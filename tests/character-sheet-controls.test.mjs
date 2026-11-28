@@ -114,5 +114,20 @@ test('large counters reserve the same number width and draw pending inside the c
  assert.match(before,/--tracker-digits:2">10<\/span>/);
  assert.match(after,/--tracker-digits:2">9<\/span>/);
  assert.doesNotMatch(before,/tracker-pending/);
- assert.match(after,/data-counter-delta="-1"[^>]*>−<i class="tracker-pending"[^>]*>•<\/i><\/button>/);
+ assert.match(after,/data-counter-delta="-1"[^>]*aria-label="Потратить одно: &lt;Лёд&gt;\. Ждёт подтверждения сервера"[^>]*>−<span class="tracker-pending" data-ui-icon="pending" aria-hidden="true"><\/span><\/button>/);
+});
+
+test('only the affected slot has the pending name and the shared marker',()=>{
+ const html=controls(2,4,true,[2]);
+ assert.equal((html.match(/Ждёт подтверждения сервера/g)||[]).length,1);
+ assert.match(html,/data-counter-delta="1"[^>]*потрачена\. Нажми — вернуть\. Ждёт подтверждения сервера"[^>]*><i[^>]*><\/i><span class="tracker-pending" data-ui-icon="pending" aria-hidden="true"><\/span>/);
+});
+
+test('a pending spend from an excess keeps the numeric control until settlement',()=>{
+ for(const max of [0,7]){
+  const pending=controls(max,max,true,[max]);
+  assert.match(pending,/Потратить одно: &lt;Лёд&gt;\. Ждёт подтверждения сервера/);
+  assert.match(pending,/data-ui-icon="pending"/);
+  assert.doesNotMatch(controls(max,max),/tracker-pending|Потратить одно/);
+ }
 });

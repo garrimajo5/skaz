@@ -49,12 +49,21 @@ function validateCasting(value){
  }
  function tracker({name,label,current,max,attributes,shape='diamond',allowed=true,pending=[],recoveryLabel=''}){
   const attr=delta=>attributes(delta)+' data-tracker="true"';
-  const pendingMark='<i class="tracker-pending" role="img" aria-label="Ждёт подтверждения сервера">•</i>';
-  const restore=max>10||current>max?'<button '+attributes(1)+' aria-label="Вернуть одно: '+esc(name)+'" '+(!allowed||current===max?'disabled':'')+'>+</button>':'';
-  const dots=max<=10&&current<=max?Array.from({length:max},(_,i)=>'<button '+attr(i<current?-1:1)+' aria-label="'+esc(label)+', '+(i<current?'доступна':'потрачена')+'. '+(i<current?'Нажми — потратить':'Нажми — вернуть')+'" title="Нажми — потратить или вернуть" '+(!allowed?'disabled':'')+'><i aria-hidden="true" class="tracker-mark '+shape+(i<current?' available':'')+'"></i>'+(pending.includes(i)?pendingMark:'')+'</button>').join(''):'<button '+attr(-1)+' aria-label="Потратить одно: '+esc(name)+'" '+(!allowed?'disabled':'')+'>−'+(pending.length?pendingMark:'')+'</button>';
+  const pendingMark='<span class="tracker-pending" data-ui-icon="pending" aria-hidden="true"></span>';
+  const pendingLabel=waiting=>waiting?'. Ждёт подтверждения сервера':'';
+  // Keep the numeric control until an optimistic spend has cleared the excess.
+  const numeric=max>10||current>max||pending.some(index=>index>=max);
+  const restore=numeric?'<button '+attributes(1)+' aria-label="Вернуть одно: '+esc(name)+'" '+(!allowed||current===max?'disabled':'')+'>+</button>':'';
+  const dots=numeric
+   ?'<button '+attr(-1)+' aria-label="Потратить одно: '+esc(name)+pendingLabel(pending.length>0)+'" '+(!allowed?'disabled':'')+'>−'+(pending.length?pendingMark:'')+'</button>'
+   :Array.from({length:max},(_,i)=>{
+    const available=i<current,waiting=pending.includes(i);
+    const status=available?'доступна. Нажми — потратить':'потрачена. Нажми — вернуть';
+    return '<button '+attr(available?-1:1)+' aria-label="'+esc(label)+', '+status+pendingLabel(waiting)+'" title="Нажми — потратить или вернуть" '+(!allowed?'disabled':'')+'><i aria-hidden="true" class="tracker-mark '+shape+(available?' available':'')+'"></i>'+(waiting?pendingMark:'')+'</button>';
+   }).join('');
   const title='<span class="tracker-name">'+esc(name)+'</span>';
   const copy=recoveryLabel?'<span class="tracker-copy">'+title+'<small class="tracker-recovery">'+esc(recoveryLabel)+'</small></span>':title;
-  return '<div class="resource-group"><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong><small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current?dots:'<span class="small">Максимум 0</span>')+restore+'</div></div>';
+  return '<div class="resource-group"><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong><small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current||numeric?dots:'<span class="small">Максимум 0</span>')+restore+'</div></div>';
  }
  function controls(){const sheet=SkazStorage.sheet();if(!sheet)return '';const context=esc(SkazStorage.snapshotKey()),allowed=SkazStorage.canResource?.()??SkazStorage.editable();return (SkazStorage.unlimitedResources?.()||[]).map(r=>'<div class="resource-group"><strong>'+esc(r.name)+' <span aria-label="Неограниченно">∞</span></strong><small>Число применений не ограничено. Эффекты учитываются вручную.</small></div>').join('')+sheet.counters.map(c=>tracker({name:c.name,label:'Ресурс '+c.name,current:c.current,max:c.max,shape:SkazStorage.isSpellSlotCounter?.(c.id)?'circle':'diamond',allowed,pending:SkazStorage.pendingResourceIndices?.({kind:'counter',counterId:c.id})||[],attributes:delta=>'data-sheet-context="'+context+'" data-counter-id="'+esc(c.id)+'" data-counter-delta="'+delta+'"'})).join('');}
  let gesture=null,suppressed=null,bound=false;
