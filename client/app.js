@@ -530,6 +530,16 @@ function restDialog() {
 }
 
 let healthDialogTrigger = null;
+function releaseDialogNotice(){
+ const dialog=$('#dialog'),notification=$('#toast');
+ if(notification.parentElement!==dialog)return;
+ clearTimeout(toastTimer);
+ toastVersion++;
+ returnToastFocus=null;
+ notification.classList.remove('show');
+ resetWorkspaceNoticeLayout(notification);
+ dialog.after(notification);
+}
 function modal(html,{retainView=false}={}){
  const menu=document.getElementById('session-menu');
  if(menu?.open){
@@ -625,16 +635,6 @@ function scheduleWorkspaceNotice(){
  });
 }
 let toastTimer,toastVersion=0,returnToastFocus;
-function releaseDialogNotice(){
- const dialog=$('#dialog'),notification=$('#toast');
- if(notification.parentElement!==dialog)return;
- clearTimeout(toastTimer);
- toastVersion++;
- returnToastFocus=null;
- notification.classList.remove('show');
- resetWorkspaceNoticeLayout(notification);
- dialog.after(notification);
-}
 function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
