@@ -49,7 +49,7 @@ function validateCasting(value){
  }
  function tracker({name,label,current,max,attributes,shape='diamond',allowed=true,pending=[],recoveryLabel=''}){
   const attr=delta=>attributes(delta)+' data-tracker="true"';
-  const pendingMark='<span class="tracker-pending" data-ui-icon="pending" aria-hidden="true"></span>';
+  const pendingMark='<i class="tracker-pending" data-ui-icon="pending" aria-hidden="true"></i>';
   const pendingLabel=waiting=>waiting?'. Ждёт подтверждения сервера':'';
   // Keep the numeric control until an optimistic spend has cleared the excess.
   const numeric=max>10||current>max||pending.some(index=>index>=max);
