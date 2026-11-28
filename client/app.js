@@ -574,10 +574,13 @@ function workspaceNoticeVisible(){
   (page!=='play'||window.matchMedia?.('(max-height: 260px) and (orientation: landscape), (max-width: 430px) and (orientation: portrait)').matches) &&
   $('#toast')?.matches?.('.show[data-kind="success"]:not(:has(> span[tabindex]))');
 }
+function resetWorkspaceNoticeLayout(message){
+ message.style?.removeProperty('--workspace-notice-shift');
+ message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
+}
 function positionWorkspaceNotice(){
  const message=$('#toast');
- message.style.removeProperty('--workspace-notice-shift');
- message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
+ resetWorkspaceNoticeLayout(message);
  if(!workspaceNoticeVisible()||$('.concentration-question'))return;
  const viewport=window.visualViewport,start=viewport?.offsetTop??0;
  const end=start+(viewport?.height??window.innerHeight);
@@ -632,8 +635,8 @@ function toast(text,undo,{error=false,persistent=false}={}){
  const hide=()=>{
   returnToastFocus();
   returnToastFocus=null;
-  notification.classList.remove('show','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
-  notification.style?.removeProperty('--workspace-notice-shift');
+  notification.classList.remove('show');
+  resetWorkspaceNoticeLayout(notification);
   if(page==='campaign')SkazCampaign.scheduleNotice();
  };
  let used=false;
@@ -643,8 +646,9 @@ function toast(text,undo,{error=false,persistent=false}={}){
   : '<button id="undo">Отменить</button>';
  notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
+ if(workspaceNoticeVisible())positionWorkspaceNotice();
+ else resetWorkspaceNoticeLayout(notification);
  if(page==='campaign')SkazCampaign.scheduleNotice();
- else if(workspaceNoticeVisible())positionWorkspaceNotice();
  if(undo){
   const action=$('#undo');
   action.onclick=()=>{
