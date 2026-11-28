@@ -236,7 +236,7 @@ const SkazPlayPresentation = (() => {
   /** @param {number} round */
   const battleLabel = round => round ? 'Завершить бой' : 'Начать бой';
   /** @param {number} round */
-  const roundText = round => 'Раунд '+round+' →';
+  const roundText = round => 'Раунд '+round;
   /** @param {number} round */
   const nextRoundLabel = round => 'Следующий раунд. Текущий раунд '+round;
 
@@ -244,11 +244,12 @@ const SkazPlayPresentation = (() => {
   function refreshBattleControls(round) {
     const toggle=document.getElementById('play-battle-toggle');
     const next=document.getElementById('play-next-round');
-    if(!toggle||!next)return;
+    const label=document.getElementById('play-round-label');
+    if(!toggle||!next||!label)return;
     toggle.textContent=battleLabel(round);
     toggle.setAttribute('aria-pressed',String(round>0));
     next.hidden=round===0;
-    next.textContent=roundText(round);
+    label.textContent=roundText(round);
     next.setAttribute('aria-label',nextRoundLabel(round));
   }
 
@@ -259,7 +260,7 @@ const SkazPlayPresentation = (() => {
     const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
       armorClass:null,tempHp:undefined,conditions:[],concentration:null,gold:undefined}:view;
     const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}">${battleLabel(round)}</button>`;
-    const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}">${roundText(round)}</button>`;
+    const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span id="play-round-label">${roundText(round)}</span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true"></span></button>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
       <button id="play-summons">${summonCount?'Призывы · '+summonCount:'Призывы'}</button>

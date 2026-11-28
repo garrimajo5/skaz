@@ -917,7 +917,9 @@ test('a manual battle starts at one, advances and ends in place',async()=>{
  assert.match(h.api.view(),/Завершить бой[\s\S]*Раунд 1/);
  await h.click('play-next-round');
  assert.match(round['aria-label'],/Текущий раунд 2/);
- assert.match(h.api.view(),/Раунд 2/);
+ assert.equal(h.get('play-round-label').textContent,'Раунд 2');
+ assert.equal(round.textContent,'','The round update must leave the icon markup intact');
+ assert.match(h.api.view(),/id="play-round-label">Раунд 2<\/span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true">/);
  await h.click('play-battle-toggle');
  assert.equal(toggle['aria-pressed'],'false');
  assert.equal(round.hidden,true);
