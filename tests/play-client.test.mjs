@@ -946,6 +946,61 @@ test('switching a summon stays in its session and keeps hero actions isolated',a
  assert.doesNotMatch(h.api.view(),/play-actor-next|Раунд 1/);
 });
 
+test('returning from two summons restores both resource panels in the current battle only',async()=>{
+ const rail={scrollTop:620,scrollLeft:0};
+ const h=harness({environment:{render(){
+  rail.scrollTop=0;
+  dock.scrollTop=dock.scrollLeft=0;
+ }}});
+ const dock=h.get('quick-state');
+ dock.scrollTop=240;
+ dock.scrollLeft=880;
+ h.document.querySelector=selector=>selector==='.play-screen .play-resources'?rail:null;
+ const key=owner=>'skaz-play-battle-v1:'+JSON.stringify(['local',owner]);
+ const summons=[{id:'a',name:'Искра',hp:2,maxHp:4},{id:'b',name:'Пепел',hp:1,maxHp:7}];
+ h.memory.set(key('hero-a'),JSON.stringify({round:1,selected:null,summons}));
+ h.api.view();
+ await h.click('play-actor-next');
+ assert.equal(dock.scrollTop,0);
+ await h.click('play-actor-next');
+ assert.equal(rail.scrollTop,0);
+ await h.click('play-actor-next');
+ assert.deepEqual([dock.scrollTop,dock.scrollLeft,rail.scrollTop],[240,880,620]);
+
+ await h.click('play-actor-next');
+ h.memory.set(key('hero-b'),JSON.stringify({round:1,selected:'b',summons}));
+ h.context('new-game','hero-b');
+ h.api.view();
+ await h.click('play-actor-next');
+ assert.deepEqual([dock.scrollTop,dock.scrollLeft,rail.scrollTop],[0,0,0]);
+});
+
+test('returning from a summon finds the same resource after the dock changes axis',async()=>{
+ const box=(left,top,width,height)=>({left,top,right:left+width,bottom:top+height});
+ const resource=(key,rect)=>({dataset:{resourceKey:key},getBoundingClientRect:rect});
+ const h=harness({environment:{render(){
+  dock.scrollTop=dock.scrollLeft=0;
+ }}});
+ const dock=h.get('quick-state');
+ const duplicate=resource('first',()=>landscape?box(80,0,80,120):box(0,-55,240,45));
+ const tracked=resource('second',()=>landscape?box(280,0,80,120):box(0,5,240,45));
+ let landscape=false;
+ Object.assign(dock,{
+  scrollLeft:0,scrollTop:120,clientWidth:240,clientHeight:120,scrollWidth:240,scrollHeight:420,clientLeft:0,clientTop:0,
+  getBoundingClientRect:()=>box(0,0,dock.clientWidth,dock.clientHeight),
+  querySelectorAll:()=>[duplicate,tracked],
+ });
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ h.memory.set(key,JSON.stringify({round:1,selected:null,summons:[{id:'a',name:'Искра',hp:2,maxHp:4}]}));
+ h.api.view();
+ await h.click('play-actor-next');
+ landscape=true;
+ Object.assign(dock,{clientWidth:160,scrollWidth:420,scrollHeight:120});
+ await h.click('play-actor-next');
+ assert.equal(dock.scrollLeft,280);
+ assert.equal(dock.scrollTop,0);
+});
+
 test('settling a hero resource keeps only the displayed summon for the current game',()=>{
  const h=harness();
  const key=id=>'skaz-play-battle-v1:'+JSON.stringify(['local',id]);

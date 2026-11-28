@@ -85,3 +85,23 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
  assert.deepEqual(pages,['play','play']);
  assert.deepEqual(focused,['shortcut','compact']);
 });
+
+test('returning from Campaign restores a captured resource pane only in the same game',()=>{
+ const body=source.slice(source.indexOf('function returnFromCampaign(){'),source.indexOf('function restDialog()'));
+ const order=[],position={scope:'battle-a',positions:[{top:140,left:0}]};
+ let current='hero-a';
+ const context=vm.createContext({
+  go:page=>order.push(page),
+  SkazStorage:{contextKey:()=>current},
+  SkazPlay:{mode:()=> 'play',restoreResourceScroll:value=>order.push(value)},
+  window:{scrollTo:value=>order.push(value.top)},
+  document:{getElementById:()=>null},
+  campaignReturn:{page:'play',context:'hero-a',scroll:320,resourceScroll:position},
+ });
+ vm.runInContext(body+'\nreturnFromCampaign();',context);
+ assert.deepEqual(order,['play',320,position]);
+ current='hero-b';
+ context.campaignReturn={page:'play',context:'hero-a',scroll:320,resourceScroll:position};
+ vm.runInContext('returnFromCampaign();',context);
+ assert.deepEqual(order,['play',320,position,'play']);
+});
