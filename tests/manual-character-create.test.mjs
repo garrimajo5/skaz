@@ -74,6 +74,50 @@ test('published manual-2014 and v15 preserve zero but still reject unknown scala
  }finally{source.close();target.close();}
 });
 
+test('reviewed slot counts survive v15 only as distinct numeric manual counters',()=>{
+ const source=openStore(':memory:',{classAdvancement:true});
+ const target=openStore(':memory:',{classAdvancement:true});
+ try{
+  for(const current of [3,0,5]){
+   const input=request(source);
+   input.manual.sheet.className='Волшебник / Колдун';
+   input.manual.sheet.counters=[
+    {id:'spellcasting-first',name:'Spellcasting · 1 круг',current,max:4},
+    {id:'pact-magic-first',name:'Pact Magic · 1 круг',current:1,max:2},
+   ];
+
+   const beforeCreate=source.read();
+   const annotatedCreate=structuredClone(input);
+   annotatedCreate.manual.sheet.counters[0].derivation={operation:'total-minus-expended',total:4,expended:1};
+   assert.throws(()=>source.createCharacter(annotatedCreate),{status:422});
+   assert.deepEqual(source.read(),beforeCreate);
+
+   source.createCharacter(input);
+   const file=source.exportActive(15);
+   assert.deepEqual(file.characterSheet.counters,input.manual.sheet.counters);
+   const beforeImport=target.read();
+   const campaignCount=target.campaigns().length;
+   for(const invalidFields of [{current:null},{max:null},{sourceKind:'spellcasting'}]){
+    const invalid=structuredClone(file);
+    Object.assign(invalid.characterSheet.counters[0],invalidFields);
+    assert.throws(()=>target.importActive(command(target,{destination:'new-campaign',file:invalid})),{status:422});
+    assert.deepEqual(target.read(),beforeImport);
+    assert.equal(target.campaigns().length,campaignCount);
+   }
+
+   target.importActive(command(target,{destination:'new-campaign',file}));
+   const imported=target.read();
+   assert.deepEqual(imported.characterSheet.counters,input.manual.sheet.counters);
+   assert.deepEqual(imported.spellSlotCounterIds,[]);
+   assert.deepEqual(imported.state.slots,{1:0,2:0,3:0});
+   assert.equal(imported.profileRuleWarnings.some(warning=>warning.key==='counter:spellcasting-first'&&warning.blocking===false),current>4);
+   const update=command(target,{characterId:imported.context.characterId,counterId:'pact-magic-first',delta:-1});
+   target.changeCharacterCounter(update);
+   assert.equal(target.changeCharacterCounter(update).replayed,true);
+   assert.deepEqual(target.read().characterSheet.counters,[input.manual.sheet.counters[0],{...input.manual.sheet.counters[1],current:0}]);
+  }
+ }finally{source.close();target.close();}
+});
 test('v15 health keeps a known zero distinct from the legacy omission and rejects explicit unknown',()=>{
  const source=openStore(':memory:'),target=openStore(':memory:');
  try{
