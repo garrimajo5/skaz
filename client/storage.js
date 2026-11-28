@@ -379,13 +379,54 @@ const SkazStorage = (() => {
     else if (draft.operation) download({ app: 'skaz-command', command: draft, note: 'Копия команды для сохранности. Повтор выполняется кнопкой в исходной вкладке; это не файл импорта прогресса.' }, 'skaz-pending-command.json');
     else download({ app: 'skaz', schemaVersion: 1, state: draft.state }, 'skaz-unsaved-draft.json');
   }
+  function historyFocusPoint(control){
+    const row=control?.closest?.('[data-history-entry]');
+    if(row)return {entry:row.dataset.historyEntry,action:control!==row};
+    if(control?.id==='history-scope'||control?.id==='history-refresh')return {id:control.id};
+    return null;
+  }
+  function historyViewPosition(content,focus,keepScroll){
+    const top=keepScroll?content.scrollTop:0;
+    const left=keepScroll?content.scrollLeft:0;
+    const anchors=[];
+    if(top>0){
+      const panel=content.getBoundingClientRect();
+      for(const entry of content.querySelectorAll('[data-history-entry]')){
+        const rect=entry.getBoundingClientRect();
+        if(rect.top>=panel.bottom)break;
+        if(rect.bottom>panel.top)anchors.push({key:entry.dataset.historyEntry,y:rect.top});
+      }
+    }
+    return {top,left,anchors,focus};
+  }
+  function restoreHistoryView(content,position){
+    const entries=[...content.querySelectorAll('[data-history-entry]')];
+    const find=key=>entries.find(entry=>entry.dataset.historyEntry===key)||
+      (key?.startsWith('queued:')?entries.find(entry=>entry.dataset.historyEntry==='saved:'+key.slice('queued:'.length)):null);
+    let firstVisible;
+    content.scrollTop=position.top;
+    content.scrollLeft=position.left;
+    for(const {key,y} of position.anchors){
+      firstVisible=find(key);
+      if(firstVisible){
+        content.scrollTop+=firstVisible.getBoundingClientRect().top-y;
+        break;
+      }
+    }
+    const focus=position.focus;
+    if(!focus)return;
+    if(focus.id){document.getElementById(focus.id)?.focus({preventScroll:true});return;}
+    const row=find(focus.entry);
+    const action=focus.action&&row?.querySelector('button:not([disabled])');
+    (action||row||firstVisible||content).focus({preventScroll:true});
+  }
   async function showResourceHistory(scope='session', previousView=null){
     const pageAtOpen=document.body?.dataset?.page;
     const dialog=document.getElementById('dialog');
     const content=document.getElementById('dialog-content');
     const wasOpen=dialog.open, before=content.firstElementChild;
     const stillShowingHistory=()=>document.body?.dataset?.page===pageAtOpen&&(previousView
-      ?dialog.open&&content.firstElementChild===previousView
+      ?dialog.open&&content.firstElementChild===previousView.element
       :dialog.open===wasOpen&&content.firstElementChild===before);
     if(!stillShowingHistory())return;
     if(!historyAvailable())return toast('История сейчас недоступна');
@@ -399,9 +440,10 @@ const SkazStorage = (() => {
       if(r.kind==='charges')return (r.name||'Заряды')+chargeInstance(r);
       return r.name||({deathSaves:'Спасброски от смерти',concentrationChecks:'Проверки концентрации',concentration:'Концентрация',health:'Здоровье',tempHp:'Временные хиты',hp:'Хиты',maxHp:'Максимум хитов',gold:'Золото',inspiration:'Вдохновение',slot:r.level+' круг',counter:'Счётчик '+r.counterId,quantity:'Количество предметов',note:'Личная заметка'}[r.kind]||'Ресурс');
     };
+    const chargeUndoName=r=>r?.kind==='charges'&&chargeInstance(r)?title(r):'';
     const chargeUndoLabel=r=>{
-      if(r?.kind!=='charges'||!chargeInstance(r))return '';
-      return ' aria-label="'+esc('Отменить · '+title(r))+'"';
+      const name=chargeUndoName(r);
+      return name?' aria-label="'+esc('Отменить · '+name)+'"':'';
     };
     const formatChange=change=>{
       if(change.resource.kind==='note')return '';
@@ -422,38 +464,73 @@ const SkazStorage = (() => {
       const manual=casting&&(command.resource.command?.cost?.kind==='manual'||castReceipt.cost?.kind==='manual');
       const label=manual?'Ручное сотворение · без расхода':casting?'Сотворение '+(command.resource.command?.spell?.name||''):title(command.resource);
       const next=casting?(command.resource.operation==='restore'?castReceipt.before:castReceipt.after):health?health.hp:command.resource.kind==='counter'?command.before+command.delta:Math.max(0,Math.min(command.maximum,command.before+command.delta));
-      return `<div class="list-row history-pending"><div><strong>${command.targetMutationId?'Отмена · ':''}${esc(label)}${manual||command.resource.kind==='note'?'':': '+command.before+' → '+next}${health?' · временные '+command.resource.temporaryBefore+' → '+health.tempHp:''}</strong><small>${esc(resourceQueue?.data?.createdAt?.[command.mutationId]?new Date(resourceQueue.data.createdAt[command.mutationId]).toLocaleString('ru-RU'):'Время не записано')} · Ждёт подтверждения сервера</small>${!allowed?'<small>'+esc(reason||'Отмена недоступна с текущими правами')+'</small>':''}</div>${allowed?'<button data-queued-undo="'+esc(command.mutationId)+'"'+chargeUndoLabel(command.resource)+'>Отменить</button>':''}</div>`;
+      return `<div class="list-row history-pending" data-history-entry="queued:${esc(command.mutationId)}" tabindex="-1"><div><strong>${command.targetMutationId?'Отмена · ':''}${esc(label)}${manual||command.resource.kind==='note'?'':': '+command.before+' → '+next}${health?' · временные '+command.resource.temporaryBefore+' → '+health.tempHp:''}</strong><small>${esc(resourceQueue?.data?.createdAt?.[command.mutationId]?new Date(resourceQueue.data.createdAt[command.mutationId]).toLocaleString('ru-RU'):'Время не записано')} · Ждёт подтверждения сервера</small>${!allowed?'<small>'+esc(reason||'Отмена недоступна с текущими правами')+'</small>':''}</div>${allowed?'<button data-queued-undo="'+esc(command.mutationId)+'"'+chargeUndoLabel(command.resource)+'>Отменить</button>':''}</div>`;
     }).join('')+(pending?'<div class="list-row history-pending"><strong>Правка листа · ждёт подтверждения сервера</strong></div>':'');
-    modal(`<h2>История изменений</h2><button id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<button id="history-refresh">Обновить историю</button><p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?`<button data-resource-undo="${i}"${chargeUndoLabel(item.changes?.length===1?item.changes[0].resource:null)}>Отменить</button>`:''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}`);
-    const historyView=document.getElementById('dialog-content').firstElementChild;
-    const refreshHistory=(nextScope=scope)=>showResourceHistory(nextScope,historyView);
+    const markup=`<h2>История изменений</h2><button id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<button id="history-refresh">Обновить историю</button><p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row" data-history-entry="saved:${esc(item.mutationId)}" tabindex="-1"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?`<button data-resource-undo="${i}"${chargeUndoLabel(item.changes?.length===1?item.changes[0].resource:null)}>Отменить</button>`:''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}`;
+    if(previousView){
+      const active=document.activeElement;
+      const lostFocus=!active||active===document.body||active===content||active===dialog;
+      const focus=historyFocusPoint(active)||(lostFocus?previousView.focus:null);
+      const position=historyViewPosition(content,focus,scope===previousView.scope);
+      modal(markup,{retainView:true});
+      restoreHistoryView(content,position);
+    }else modal(markup);
+    const historyView=content.firstElementChild;
+    const refreshHistory=(nextScope=scope,focus=null)=>showResourceHistory(nextScope,{element:historyView,scope,focus});
     $$('[data-queued-undo]').forEach(button=>button.onclick=async()=>{
       try{
         if(key!==snapshotKey()||!canResource()||resourceSending)throw new Error('Игра или очередь изменилась. Обнови историю');
+        const focus=document.activeElement===button?historyFocusPoint(button):null;
         resourceQueue.enqueueUndo(button.dataset.queuedUndo,crypto.randomUUID());resourceGeneration++;status='resource-pending';projectResources();render('resources');
-        void flushResources();await refreshHistory();
+        void flushResources();await refreshHistory(scope,focus);
       }catch(error){toast(error.message);}
     });
     const scopeButton=$('#history-scope'), refreshButton=$('#history-refresh');
-    scopeButton.onclick=()=>refreshHistory(scope==='session'?'all':'session').catch(error=>toast(error.message));
-    refreshButton.onclick=()=>refreshHistory().catch(error=>toast(error.message));
+    scopeButton.onclick=()=>refreshHistory(scope==='session'?'all':'session',historyFocusPoint(scopeButton)).catch(error=>toast(error.message));
+    refreshButton.onclick=()=>refreshHistory(scope,historyFocusPoint(refreshButton)).catch(error=>toast(error.message));
     const undoButtons=$$('[data-resource-undo]');
     const historyControls=[scopeButton,refreshButton,...undoButtons];
-    undoButtons.forEach(button=>button.onclick=async()=>{
-      if(button.disabled)return;
-      if(key!==snapshotKey()||!can('character'))return toast('Игра изменилась. Открой историю заново',undefined,{error:true,persistent:true});
-      const item=changes[Number(button.dataset.resourceUndo)];
-      historyControls.forEach(control=>control.disabled=true);
-      try{
-        await campaignCommand(item.undoKind==='inventory'?'inventory-undo':'resource-undo',
-          {characterId:activeContext.characterId,targetMutationId:item.mutationId}, undefined, {closeDialog:false});
-        await refreshHistory();
-      }catch(error){
-        toast(error.message,undefined,{error:true,persistent:true});
-      }finally{
-        historyControls.forEach(control=>control.disabled=false);
-      }
-    });
+    for(const button of undoButtons){
+      let retryCommand=null;
+      const canReplay=()=>retryCommand&&status==='pending'&&pending===retryCommand;
+      button.onclick=async()=>{
+        if(button.disabled)return;
+        const retrying=canReplay();
+        if(key!==snapshotKey()||(!retrying&&!can('character')))return toast('Игра изменилась. Открой историю заново',undefined,{error:true,persistent:true});
+        const item=changes[Number(button.dataset.resourceUndo)];
+        const operation=item.undoKind==='inventory'?'inventory-undo':'resource-undo';
+        const focus=document.activeElement===button?historyFocusPoint(button):null;
+        historyControls.forEach(control=>control.disabled=true);
+        try{
+          if(retrying){
+            await sendPending();
+            toast('Отмена сохранена');
+          }else{
+            await campaignCommand(operation,{characterId:activeContext.characterId,targetMutationId:item.mutationId},undefined,{closeDialog:false});
+          }
+          await refreshHistory(scope,focus);
+        }catch(error){
+          const temporary=!error.status||error.status===408||error.status===429||error.status>=500;
+          retryCommand=temporary&&status==='pending'&&pending?.operation===operation&&
+            pending.targetMutationId===item.mutationId&&key===snapshotKey()?pending:null;
+          if(retryCommand){
+            const name=chargeUndoName(item.changes?.length===1?item.changes[0].resource:null);
+            button.textContent='Повторить';
+            button.setAttribute('aria-label',name?'Повторить сохранение · '+name:'Повторить сохранение отмены');
+          }
+          toast(error.message,undefined,{error:true,persistent:true});
+        }finally{
+          const retryAvailable=canReplay(),canUndo=can('character');
+          for(const control of historyControls){
+            control.disabled=retryAvailable?control!==button:!canUndo&&undoButtons.includes(control);
+          }
+          if(focus&&dialog.open&&content.firstElementChild===historyView&&document.activeElement===document.body){
+            const target=button.disabled?button.closest('[data-history-entry]'):button;
+            target?.focus({preventScroll:true});
+          }
+        }
+      };
+    }
   }
   function entityDraftLabel(draft){
     const names={quest:'Задание',place:'Место',sheet:'Свой класс',stats:'Характеристики',resource:'Ресурсы'};

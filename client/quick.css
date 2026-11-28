@@ -668,6 +668,7 @@ body[data-page="play"] #dialog::backdrop{backdrop-filter:none}
 }
 
 #dialog .list-row:has(> [data-resource-undo]) { flex-wrap: wrap; }
+#dialog [data-history-entry]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #dialog .list-row > [data-resource-undo] { flex: none; white-space: nowrap; }
 
 /* Readable secondary labels without shrinking critical state text. */

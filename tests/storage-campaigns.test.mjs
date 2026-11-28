@@ -16,6 +16,7 @@ const memory = () => { const values = new Map(); return { get length() { return 
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='';
   const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;} }); return elements.get(id); };
+  Object.assign(get('dialog-content'),{scrollTop:0,scrollLeft:0,querySelectorAll:()=>[]});
   const context = vm.createContext({ SkazIcons:{markup:kind=>kind}, location: { protocol: 'http:' }, localStorage, sessionStorage, fetch, navigator, SkazAccount,
     crypto: { randomUUID }, AbortSignal, structuredClone, URL, Blob, setTimeout,
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
@@ -119,6 +120,87 @@ test('history identifies equal charge changes by item instance and undoes the ch
   assert.equal(requests.length,1);
   assert.equal(requests[0].url,'/api/resources/undo');
   assert.equal(requests[0].body.targetMutationId,'first-target');
+});
+
+test('history undo preserves a visible entry and focuses its row when its button disappears',async()=>{
+  const target={mutationId:'target-record',label:'Списание',createdAt:'2026-11-28T00:00:00Z',
+    changes:[{resource:{kind:'hp'},before:28,after:25}],canUndo:true,undoKind:'resource'};
+  const inverse={...target,mutationId:'undo-record',label:'Отмена списания',canUndo:false};
+  let confirmed=false;
+  const h=harness(memory(),memory(),async(url,options)=>{
+    if(url==='/api/history?scope=session')return response({changes:confirmed?[inverse,{...target,canUndo:false}]:[target]});
+    if(options.method==='POST'){
+      confirmed=true;
+      h.document.activeElement=h.document.body;
+    }
+    return response(payload(confirmed?1:0));
+  });
+  h.document.body={dataset:{page:'play'}};
+  const content=h.get('dialog-content');
+  content.getBoundingClientRect=()=>({top:100,bottom:400});
+  const entry=(start,hasAction)=>({
+    dataset:{historyEntry:'saved:target-record'},
+    getBoundingClientRect:()=>({top:start+100-content.scrollTop,bottom:start+180-content.scrollTop}),
+    querySelector:()=>hasAction?h.get('resource-undo-button'):null,
+    focus:options=>{assert.equal(options.preventScroll,true);h.document.activeElement=regenerated;},
+  });
+  const original=entry(1200,true),regenerated=entry(1340,false);
+  content.querySelectorAll=()=>h.dialog().includes('Отмена списания')?[regenerated]:[original];
+  await h.api.boot();
+  await h.click('sync-history-chip');
+  assert.match(h.dialog(),/data-history-entry="saved:target-record" tabindex="-1"/);
+  content.scrollTop=1150;
+  content.scrollLeft=8;
+  const button=h.get('resource-undo-button');
+  button.dataset.resourceUndo='0';
+  button.closest=()=>original;
+  h.document.activeElement=button;
+  await button.onclick();
+  assert.equal(content.scrollTop,1290);
+  assert.equal(content.scrollLeft,8);
+  assert.equal(h.document.activeElement,regenerated);
+  assert.match(h.dialog(),/Отмена списания/);
+});
+
+test('history retries only a recoverable undo with the exact original command',async()=>{
+  for(const failure of [503,409,403]){
+    const writes=[],row={mutationId:'target-charges',label:'Заряды',createdAt:'2026-11-28T00:00:00Z',
+      changes:[{resource:{kind:'charges',unit:1,name:'Посох огня'},before:7,after:4}],canUndo:true,undoKind:'resource'};
+    const h=harness(memory(),memory(),async(url,options)=>{
+      if(url==='/api/history?scope=session')return response({changes:[row]});
+      if(options.method){
+        writes.push({url,body:JSON.parse(options.body)});
+        h.document.activeElement=h.document.body;
+        if(writes.length===1)return {ok:false,status:failure,json:async()=>({error:'Проверка ответа'})};
+        row.canUndo=false;
+      }
+      return response(payload(writes.length===2?1:0));
+    });
+    h.document.body={dataset:{page:'play'}};
+    const button=h.get('resource-undo-button');
+    button.dataset.resourceUndo='0';
+    const item={dataset:{historyEntry:'saved:target-charges'},focus:()=>{h.document.activeElement=item;}};
+    button.closest=()=>item;
+    button.focus=()=>{h.document.activeElement=button;};
+    await h.api.boot();
+    await h.click('sync-history-chip');
+    h.document.activeElement=button;
+    await button.onclick();
+    assert.equal(button.disabled,failure!==503);
+    if(failure===503){
+      assert.equal(button.textContent,'Повторить');
+      assert.equal(button['aria-label'],'Повторить сохранение · Посох огня · экземпляр № 2');
+      assert.equal(h.document.activeElement,button);
+      assert.equal(h.get('#history-refresh').disabled,true);
+    }else{
+      assert.equal(h.document.activeElement,item);
+    }
+    await button.onclick();
+    if(failure===503)assert.deepEqual(writes,[writes[0],writes[0]]);
+    else assert.equal(writes.length,1);
+    assert.equal(writes[0].url,'/api/resources/undo');
+    assert.equal(writes[0].body.targetMutationId,'target-charges');
+  }
 });
 
 test('history refresh after addressed undo respects closed or replaced dialogs', async () => {
