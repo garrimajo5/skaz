@@ -627,7 +627,7 @@ function scheduleWorkspaceNotice(){
 let toastTimer,toastVersion=0,returnToastFocus;
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
- if(dialog.open||notification.parentElement!==dialog)return;
+ if(notification.parentElement!==dialog)return;
  clearTimeout(toastTimer);
  toastVersion++;
  returnToastFocus=null;
@@ -866,7 +866,9 @@ document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuer
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 $('#dialog').addEventListener('close', restoreHealthDialogFocus);
-$('#dialog').addEventListener('close', releaseDialogNotice);
+$('#dialog').addEventListener('close', event=>{
+ if(!event.currentTarget.open)releaseDialogNotice();
+});
 $('#dialog').addEventListener('cancel',event=>{if(typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())event.preventDefault();});
 $('#skip-to-content').addEventListener('click',()=>{
  const content=$('#main');

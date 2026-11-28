@@ -67,7 +67,11 @@ test('an opt-in dialog notice keeps the shared toast and clears it on close',()=
  assert.equal(notice.parentElement,dialog);
  assert.match(notice.innerHTML,/Нет доступа/);
  assert.equal(classes.has('show'),true);
- h.run('releaseDialogNotice()');
+ h.run("modal('<h2>Другое окно</h2>')");
+ assert.equal(notice.parentElement,outside);
+ assert.equal(classes.has('show'),false);
+ assert.equal(dialog.open,true);
+ h.run("toast('Новый отказ',undefined,{error:true,persistent:true,inDialog:true})");
  assert.equal(notice.parentElement,dialog);
  dialog.open=false;
  h.run('releaseDialogNotice()');
@@ -75,7 +79,7 @@ test('an opt-in dialog notice keeps the shared toast and clears it on close',()=
  assert.equal(classes.has('show'),false);
  h.run("toast('Следующее подтверждение')");
  assert.equal(notice.parentElement,outside);
- assert.equal(moves,2);
+ assert.equal(moves,4);
 });
 
 test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
