@@ -105,3 +105,18 @@ test('returning from Campaign restores a captured resource pane only in the same
  vm.runInContext('returnFromCampaign();',context);
  assert.deepEqual(order,['play',320,position,'play']);
 });
+
+
+test('switching character tabs keeps the common resource pane independent of page scroll',()=>{
+ const go=source.slice(source.indexOf('function go(p, campaignSection=null){'),source.indexOf('function returnFromCampaign(){'));
+ const events=[], position={scope:'hero-a'};
+ const context=vm.createContext({
+  page:'hero',campaignEntry:null,
+  history:{replaceState(){}},
+  window:{scrollTo:({top})=>events.push(top)},
+  SkazPlay:{captureResourceScroll(){events.push('capture');return position;},restoreResourceScroll:value=>events.push(value),remember(){}},
+  render:()=>events.push('render'),
+ });
+ vm.runInContext(go+"\ngo('spells');go('hero');go('inventory');",context);
+ assert.deepEqual(events,['capture','render',0,position,'capture','render',0,position,'render',0]);
+});
