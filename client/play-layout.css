@@ -739,10 +739,12 @@ body[data-theme="polar"] .play-effects {
   .play-armor-summary > strong { font-size: 23px; }
   .play-hp-summary strong span { font: 400 13px Inter, sans-serif; }
   .play-hp-summary progress { width: min(100%, 150px); }
+  .play-screen {
+    --play-section-caption-height: 24px;
+    --play-workspace-lead: max(var(--touch, 44px), calc(clamp(62px, 8dvh, 84px) - var(--play-section-caption-height)));
+  }
   .play-layout {
     grid-template-columns: minmax(0, 1fr) 300px;
-    --play-section-caption-height: 24px;
-    --play-workspace-lead: calc(clamp(62px, 8dvh, 84px) - var(--play-section-caption-height));
   }
   body[data-page="play"] .play-layout {
     gap: 32px;
@@ -1089,48 +1091,15 @@ body[data-theme="polar"] .play-effects {
 #play-actor-next .play-actor-chevron { rotate: -90deg; }
 
 @media (min-width: 1320px) and (min-height: 720px) and (orientation: landscape) {
-  .play-actor-strip {
-    --play-actor-base-height: 92px;
-    --play-actor-columns: var(--play-gutter) minmax(0, 1fr) 112px 100px var(--play-gutter);
-    display: grid;
-    grid-template-columns: var(--play-actor-columns);
-    min-block-size: var(--play-actor-base-height);
-    background: var(--workspace-hero-bg, var(--panel));
-    border-block: 1px solid var(--line);
-  }
-  .play-actor-strip > .play-hero-band {
-    grid-area: 1 / 2;
-    align-self: stretch;
-    min-block-size: 0;
-    padding-inline: 0 12px;
-    border-block: 0;
-  }
+  .play-hero-band { min-block-size: 92px; }
   .play-actor-tools {
-    grid-area: 1 / 1 / 2 / -1;
-    display: grid;
-    grid-template-columns: var(--play-actor-columns);
-    gap: 0;
-    padding: 0;
+    gap: 6px 8px;
     background: transparent;
-    pointer-events: none;
   }
-  .play-actor-tools button:not([hidden]) {
-    grid-row: 1;
-    align-self: start;
-    margin-block-start: max(0px, (var(--play-actor-base-height) - var(--touch, 44px)) / 2);
-    pointer-events: auto;
-  }
-  .play-actor-tools :is(#play-actor-prev, #play-actor-next) {
-    justify-self: center;
-    display: grid;
-    place-items: center;
-    border-color: transparent;
-    background: var(--workspace-play-card-bg, var(--raised));
-  }
-  .play-actor-tools #play-actor-prev { grid-column: 1; }
-  .play-actor-tools #play-actor-next { grid-column: 5; }
-  .play-actor-tools #play-summons { grid-column: 3; margin-inline: 2px; }
-  .play-actor-tools #play-next-round { grid-column: 4; margin-inline: 2px; }
+}
+@media (min-width: 1320px) and (min-height: 900px) and (orientation: landscape) {
+  .play-actor-tools { min-block-size: var(--play-workspace-lead); }
+  body[data-page="play"] .play-layout { padding-block-start: 0; }
 }
 #play-battle-toggle {
   display: inline-flex;
