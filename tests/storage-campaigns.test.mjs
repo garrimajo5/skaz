@@ -162,6 +162,47 @@ test('history undo preserves a visible entry and focuses its row when its button
   assert.match(h.dialog(),/Отмена списания/);
 });
 
+test('history retries only a recoverable undo with the exact original command',async()=>{
+  for(const failure of [503,409,403]){
+    const writes=[],row={mutationId:'target-charges',label:'Заряды',createdAt:'2026-11-28T00:00:00Z',
+      changes:[{resource:{kind:'charges',unit:1,name:'Посох огня'},before:7,after:4}],canUndo:true,undoKind:'resource'};
+    const h=harness(memory(),memory(),async(url,options)=>{
+      if(url==='/api/history?scope=session')return response({changes:[row]});
+      if(options.method){
+        writes.push({url,body:JSON.parse(options.body)});
+        h.document.activeElement=h.document.body;
+        if(writes.length===1)return {ok:false,status:failure,json:async()=>({error:'Проверка ответа'})};
+        row.canUndo=false;
+      }
+      return response(payload(writes.length===2?1:0));
+    });
+    h.document.body={dataset:{page:'play'}};
+    const button=h.get('resource-undo-button');
+    button.dataset.resourceUndo='0';
+    const item={dataset:{historyEntry:'saved:target-charges'},focus:()=>{h.document.activeElement=item;}};
+    button.closest=()=>item;
+    button.focus=()=>{h.document.activeElement=button;};
+    await h.api.boot();
+    await h.click('sync-history-chip');
+    h.document.activeElement=button;
+    await button.onclick();
+    assert.equal(button.disabled,failure!==503);
+    if(failure===503){
+      assert.equal(button.textContent,'Повторить');
+      assert.equal(button['aria-label'],'Повторить сохранение · Посох огня · экземпляр № 2');
+      assert.equal(h.document.activeElement,button);
+      assert.equal(h.get('#history-refresh').disabled,true);
+    }else{
+      assert.equal(h.document.activeElement,item);
+    }
+    await button.onclick();
+    if(failure===503)assert.deepEqual(writes,[writes[0],writes[0]]);
+    else assert.equal(writes.length,1);
+    assert.equal(writes[0].url,'/api/resources/undo');
+    assert.equal(writes[0].body.targetMutationId,'target-charges');
+  }
+});
+
 test('history refresh after addressed undo respects closed or replaced dialogs', async () => {
   for (const mode of ['closed', 'replaced', 'still open']) {
     const requestStarted = Promise.withResolvers();

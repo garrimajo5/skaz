@@ -440,9 +440,10 @@ const SkazStorage = (() => {
       if(r.kind==='charges')return (r.name||'Заряды')+chargeInstance(r);
       return r.name||({deathSaves:'Спасброски от смерти',concentrationChecks:'Проверки концентрации',concentration:'Концентрация',health:'Здоровье',tempHp:'Временные хиты',hp:'Хиты',maxHp:'Максимум хитов',gold:'Золото',inspiration:'Вдохновение',slot:r.level+' круг',counter:'Счётчик '+r.counterId,quantity:'Количество предметов',note:'Личная заметка'}[r.kind]||'Ресурс');
     };
+    const chargeUndoName=r=>r?.kind==='charges'&&chargeInstance(r)?title(r):'';
     const chargeUndoLabel=r=>{
-      if(r?.kind!=='charges'||!chargeInstance(r))return '';
-      return ' aria-label="'+esc('Отменить · '+title(r))+'"';
+      const name=chargeUndoName(r);
+      return name?' aria-label="'+esc('Отменить · '+name)+'"':'';
     };
     const formatChange=change=>{
       if(change.resource.kind==='note')return '';
@@ -489,23 +490,47 @@ const SkazStorage = (() => {
     refreshButton.onclick=()=>refreshHistory(scope,historyFocusPoint(refreshButton)).catch(error=>toast(error.message));
     const undoButtons=$$('[data-resource-undo]');
     const historyControls=[scopeButton,refreshButton,...undoButtons];
-    undoButtons.forEach(button=>button.onclick=async()=>{
-      if(button.disabled)return;
-      if(key!==snapshotKey()||!can('character'))return toast('Игра изменилась. Открой историю заново',undefined,{error:true,persistent:true});
-      const item=changes[Number(button.dataset.resourceUndo)];
-      const focus=document.activeElement===button?historyFocusPoint(button):null;
-      historyControls.forEach(control=>control.disabled=true);
-      try{
-        await campaignCommand(item.undoKind==='inventory'?'inventory-undo':'resource-undo',
-          {characterId:activeContext.characterId,targetMutationId:item.mutationId}, undefined, {closeDialog:false});
-        await refreshHistory(scope,focus);
-      }catch(error){
-        toast(error.message,undefined,{error:true,persistent:true});
-      }finally{
-        historyControls.forEach(control=>control.disabled=false);
-        if(focus&&dialog.open&&content.firstElementChild===historyView&&document.activeElement===document.body)button.focus({preventScroll:true});
-      }
-    });
+    for(const button of undoButtons){
+      let retryCommand=null;
+      const canReplay=()=>retryCommand&&status==='pending'&&pending===retryCommand;
+      button.onclick=async()=>{
+        if(button.disabled)return;
+        const retrying=canReplay();
+        if(key!==snapshotKey()||(!retrying&&!can('character')))return toast('Игра изменилась. Открой историю заново',undefined,{error:true,persistent:true});
+        const item=changes[Number(button.dataset.resourceUndo)];
+        const operation=item.undoKind==='inventory'?'inventory-undo':'resource-undo';
+        const focus=document.activeElement===button?historyFocusPoint(button):null;
+        historyControls.forEach(control=>control.disabled=true);
+        try{
+          if(retrying){
+            await sendPending();
+            toast('Отмена сохранена');
+          }else{
+            await campaignCommand(operation,{characterId:activeContext.characterId,targetMutationId:item.mutationId},undefined,{closeDialog:false});
+          }
+          await refreshHistory(scope,focus);
+        }catch(error){
+          const temporary=!error.status||error.status===408||error.status===429||error.status>=500;
+          retryCommand=temporary&&status==='pending'&&pending?.operation===operation&&
+            pending.targetMutationId===item.mutationId&&key===snapshotKey()?pending:null;
+          if(retryCommand){
+            const name=chargeUndoName(item.changes?.length===1?item.changes[0].resource:null);
+            button.textContent='Повторить';
+            button.setAttribute('aria-label',name?'Повторить сохранение · '+name:'Повторить сохранение отмены');
+          }
+          toast(error.message,undefined,{error:true,persistent:true});
+        }finally{
+          const retryAvailable=canReplay(),canUndo=can('character');
+          for(const control of historyControls){
+            control.disabled=retryAvailable?control!==button:!canUndo&&undoButtons.includes(control);
+          }
+          if(focus&&dialog.open&&content.firstElementChild===historyView&&document.activeElement===document.body){
+            const target=button.disabled?button.closest('[data-history-entry]'):button;
+            target?.focus({preventScroll:true});
+          }
+        }
+      };
+    }
   }
   function entityDraftLabel(draft){
     const names={quest:'Задание',place:'Место',sheet:'Свой класс',stats:'Характеристики',resource:'Ресурсы'};
