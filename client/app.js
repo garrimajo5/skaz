@@ -530,6 +530,16 @@ function restDialog() {
 }
 
 let healthDialogTrigger = null;
+function releaseDialogNotice(){
+ const dialog=$('#dialog'),notification=$('#toast');
+ if(notification.parentElement!==dialog)return;
+ clearTimeout(toastTimer);
+ toastVersion++;
+ returnToastFocus=null;
+ notification.classList.remove('show');
+ resetWorkspaceNoticeLayout(notification);
+ dialog.after(notification);
+}
 function modal(html,{retainView=false}={}){
  const menu=document.getElementById('session-menu');
  if(menu?.open){
@@ -542,6 +552,7 @@ function modal(html,{retainView=false}={}){
   const trigger = document.activeElement?.closest("#quick-state button[data-health]");
   healthDialogTrigger = trigger ? {trigger, page, context: SkazStorage.contextKey()} : null;
  }
+ releaseDialogNotice();
  content.innerHTML=html;SkazStorage.decorate?.(content);
  if(!dialog.open)dialog.showModal();
  if(!retainView){
@@ -624,10 +635,13 @@ function scheduleWorkspaceNotice(){
  });
 }
 let toastTimer,toastVersion=0,returnToastFocus;
-function toast(text,undo,{error=false,persistent=false}={}){
- const notification=$('#toast');
+function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
+ const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  returnToastFocus?.();
+ if(inDialog&&dialog.open){
+  if(notification.parentElement!==dialog)dialog.append(notification);
+ }else if(notification.parentElement===dialog)dialog.after(notification);
  const version=++toastVersion;
  const trigger=document.activeElement,openedPage=page,openedContext=SkazStorage.contextKey();
  const resourceFocus=undo?quickResourceFocus():null;
@@ -852,6 +866,9 @@ document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuer
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 $('#dialog').addEventListener('close', restoreHealthDialogFocus);
+$('#dialog').addEventListener('close', event=>{
+ if(!event.currentTarget.open)releaseDialogNotice();
+});
 $('#dialog').addEventListener('cancel',event=>{if(typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())event.preventDefault();});
 $('#skip-to-content').addEventListener('click',()=>{
  const content=$('#main');

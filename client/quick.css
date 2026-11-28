@@ -40,6 +40,13 @@ body[data-theme="atlas"]{--muted:#52665b;--warn:#805916}
 .counter-actions{gap:16px}.counter-actions button{min-width:48px;min-height:48px}
 
 #toast[data-kind="error"]{background:var(--panel);color:var(--red);border:2px solid var(--red)}
+#dialog > #toast {
+ position:absolute;
+ inset:auto 12px 12px;
+ transform:none;
+ max-width:none;
+ width:auto;
+}
 
 /* Resource controls share the same commands across hero, book and bottom bar. */
 .quick-resources{flex-basis:100%;min-width:0;overflow-x:auto;padding-bottom:4px}.quick-resources .resource-controls{flex-wrap:nowrap;width:max-content;margin:0 auto;gap:16px}.quick-resources .resource-group{flex:none;padding:4px 8px}.quick-resources .resource-dots button{min-width:44px;min-height:44px}.resource-group.own-counter{display:block}.resource-group .counter-actions{display:flex;align-items:center}.resource-group .resource-dots{flex-wrap:wrap}.quick-resources .resource-dots{flex-wrap:nowrap}.book-circle{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.book-circle .resource-controls{margin:0}
