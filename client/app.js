@@ -562,6 +562,7 @@ function restoreHealthDialogFocus() {
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const workspaceNoticeControls={
+ play:'#play-battle-toggle, .play-actor-tools button:not([hidden]), .play-actions button',
  quests:'#personal-quest-search, #create-personal-quest',
  journal:'.events-filter, #new-proposal, .workspace-actions button',
  spells:'.book-filters > summary, #book-add-spell, #personal-spell-search :is(input, select, button)',
@@ -570,12 +571,16 @@ const workspaceNoticeControls={
 let workspaceNoticeFrame=0;
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
+  (page!=='play'||window.matchMedia?.('(max-height: 260px) and (orientation: landscape), (max-width: 430px) and (orientation: portrait)').matches) &&
   $('#toast')?.matches?.('.show[data-kind="success"]:not(:has(> span[tabindex]))');
+}
+function resetWorkspaceNoticeLayout(message){
+ message.style?.removeProperty('--workspace-notice-shift');
+ message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
 }
 function positionWorkspaceNotice(){
  const message=$('#toast');
- message.style.removeProperty('--workspace-notice-shift');
- message.classList.remove('workspace-notice-compact');
+ resetWorkspaceNoticeLayout(message);
  if(!workspaceNoticeVisible()||$('.concentration-question'))return;
  const viewport=window.visualViewport,start=viewport?.offsetTop??0;
  const end=start+(viewport?.height??window.innerHeight);
@@ -595,6 +600,15 @@ function positionWorkspaceNotice(){
   message.classList.add('workspace-notice-compact');
   shift=offset();
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
+ }
+ if(shift===undefined&&page==='play'&&message.querySelector('#undo')){
+  message.classList.add('workspace-notice-action-only');
+  shift=offset();
+  if(shift===undefined){
+   message.classList.add('workspace-notice-icon-only');
+   shift=offset();
+   if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
+  }
  }
  if(shift?.some(Boolean))message.style.setProperty('--workspace-notice-shift',shift.map(value=>value+'px').join(' '));
 }
@@ -621,16 +635,20 @@ function toast(text,undo,{error=false,persistent=false}={}){
  const hide=()=>{
   returnToastFocus();
   returnToastFocus=null;
-  notification.classList.remove('show','workspace-notice-compact');
-  notification.style?.removeProperty('--workspace-notice-shift');
+  notification.classList.remove('show');
+  resetWorkspaceNoticeLayout(notification);
   if(page==='campaign')SkazCampaign.scheduleNotice();
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
- notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?'<button id="undo">Отменить</button>':''}`;
+ const undoMarkup=page==='play'
+  ? '<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>'
+  : '<button id="undo">Отменить</button>';
+ notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
+ if(workspaceNoticeVisible())positionWorkspaceNotice();
+ else resetWorkspaceNoticeLayout(notification);
  if(page==='campaign')SkazCampaign.scheduleNotice();
- else if(workspaceNoticeVisible())positionWorkspaceNotice();
  if(undo){
   const action=$('#undo');
   action.onclick=()=>{

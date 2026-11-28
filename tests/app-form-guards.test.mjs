@@ -31,6 +31,39 @@ test('persistent toast content can be reached by keyboard without adding a stop 
  assert.match(h.get('#toast').innerHTML,/<span tabindex="0">Проверить &lt;данные&gt;<\/span>/);
 });
 
+test('a persistent error clears the previous compact undo layout',()=>{
+ const h=harness({hash:'#play'});
+ const notice=h.get('#toast');
+ const classes=new Set();
+ let shift='';
+ notice.classList={
+  add:(...names)=>names.forEach(name=>classes.add(name)),
+  remove:(...names)=>names.forEach(name=>classes.delete(name)),
+ };
+ notice.style={removeProperty:name=>{if(name==='--workspace-notice-shift')shift='';}};
+ h.run("toast('Ячейка списана',()=>{})");
+ notice.classList.add('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
+ shift='1px 12px';
+
+ h.run("toast('Доступ отозван',undefined,{error:true,persistent:true})");
+
+ assert.deepEqual([...classes],['show']);
+ assert.equal(shift,'');
+ assert.equal(notice.dataset.kind,'error');
+ assert.equal(notice.innerHTML,'<span tabindex=\"0\">Доступ отозван</span>');
+});
+
+test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
+ const h=harness({hash:'#play'});
+ h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query.includes('landscape')&&query.includes('portrait')}); $('#toast').matches=()=>ordinary;");
+ assert.equal(h.run('workspaceNoticeVisible()'),false);
+ h.run('short=true');
+ assert.equal(h.run('workspaceNoticeVisible()'),true);
+ h.run('ordinary=false');
+ assert.equal(h.run('workspaceNoticeVisible()'),false);
+ h.run("short=false; ordinary=true; page='library'");
+ assert.equal(h.run('workspaceNoticeVisible()'),true);
+});
 test('closing or replacing a focused undo restores its current trigger without scrolling',()=>{
  const h=harness();
  const output=h.run(`(()=>{
