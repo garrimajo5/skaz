@@ -90,6 +90,34 @@ test('closing or replacing a focused undo restores its current trigger without s
  assert.deepEqual(JSON.parse(output),[true,true,true]);
 });
 
+test('undo restores the same counter when settlement replaced its original control',()=>{
+ const h=harness();
+ const outcome=h.run(`(()=>{
+  const focus=[];
+  const button=name=>({
+   isConnected:true,dataset:{counterId:'lantern'},focus:options=>{
+    focus.push([name,options.preventScroll]);document.activeElement=controls[0];
+   },
+  });
+  const original=button('original'),replacement=button('replacement');
+  let controls=[original];
+  original.closest=()=>original;
+  original.parentElement={querySelectorAll:()=>[original]};
+  const anchor={focus:options=>{focus.push(['panel',options.preventScroll]);document.activeElement=anchor;}};
+  const notice=$('#toast'),undo=$('#undo'),quick=$('#quick-state');
+  notice.contains=node=>node===undo;
+  quick.querySelectorAll=()=>controls;
+  quick.querySelector=()=>anchor;
+  document.activeElement=original;
+  toast('Потрачен фонарь',()=>{controls=[replacement];return 'restored';});
+  original.isConnected=false;
+  controls=[];
+  document.activeElement=undo;
+  return JSON.stringify({result:undo.onclick(),focus,current:document.activeElement===replacement});
+ })()`);
+ assert.deepEqual(JSON.parse(outcome),{result:'restored',focus:[['panel',true],['replacement',true]],current:true});
+});
+
 test('initial links take precedence over remembered Quick Access, which remains the default without a link',()=>{
  assert.equal(harness({hash:'#journal',rememberedMode:'play'}).run('page'),'journal');
  assert.equal(harness({hash:'',rememberedMode:'play'}).run('page'),'play');
