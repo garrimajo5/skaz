@@ -394,12 +394,14 @@ const SkazStorage = (() => {
     else unavailable=true;
     if(!stillShowingHistory()||previousView&&status==='saving')return;
     if(key!==snapshotKey())throw new Error('Игра изменилась. Открой историю заново');
+    const chargeInstance=r=>Number.isSafeInteger(r.unit)&&r.unit>=0?' · экземпляр № '+(r.unit+1):'';
     const title=r=>{
-      if(r.kind==='charges'){
-        const name=r.name||'Заряды';
-        return Number.isSafeInteger(r.unit)&&r.unit>=0?name+' · экземпляр № '+(r.unit+1):name;
-      }
+      if(r.kind==='charges')return (r.name||'Заряды')+chargeInstance(r);
       return r.name||({deathSaves:'Спасброски от смерти',concentrationChecks:'Проверки концентрации',concentration:'Концентрация',health:'Здоровье',tempHp:'Временные хиты',hp:'Хиты',maxHp:'Максимум хитов',gold:'Золото',inspiration:'Вдохновение',slot:r.level+' круг',counter:'Счётчик '+r.counterId,quantity:'Количество предметов',note:'Личная заметка'}[r.kind]||'Ресурс');
+    };
+    const chargeUndoLabel=r=>{
+      if(r?.kind!=='charges'||!chargeInstance(r))return '';
+      return ' aria-label="'+esc('Отменить · '+title(r))+'"';
     };
     const formatChange=change=>{
       if(change.resource.kind==='note')return '';
@@ -420,9 +422,9 @@ const SkazStorage = (() => {
       const manual=casting&&(command.resource.command?.cost?.kind==='manual'||castReceipt.cost?.kind==='manual');
       const label=manual?'Ручное сотворение · без расхода':casting?'Сотворение '+(command.resource.command?.spell?.name||''):title(command.resource);
       const next=casting?(command.resource.operation==='restore'?castReceipt.before:castReceipt.after):health?health.hp:command.resource.kind==='counter'?command.before+command.delta:Math.max(0,Math.min(command.maximum,command.before+command.delta));
-      return `<div class="list-row history-pending"><div><strong>${command.targetMutationId?'Отмена · ':''}${esc(label)}${manual||command.resource.kind==='note'?'':': '+command.before+' → '+next}${health?' · временные '+command.resource.temporaryBefore+' → '+health.tempHp:''}</strong><small>${esc(resourceQueue?.data?.createdAt?.[command.mutationId]?new Date(resourceQueue.data.createdAt[command.mutationId]).toLocaleString('ru-RU'):'Время не записано')} · Ждёт подтверждения сервера</small>${!allowed?'<small>'+esc(reason||'Отмена недоступна с текущими правами')+'</small>':''}</div>${allowed?'<button data-queued-undo="'+esc(command.mutationId)+'">Отменить</button>':''}</div>`;
+      return `<div class="list-row history-pending"><div><strong>${command.targetMutationId?'Отмена · ':''}${esc(label)}${manual||command.resource.kind==='note'?'':': '+command.before+' → '+next}${health?' · временные '+command.resource.temporaryBefore+' → '+health.tempHp:''}</strong><small>${esc(resourceQueue?.data?.createdAt?.[command.mutationId]?new Date(resourceQueue.data.createdAt[command.mutationId]).toLocaleString('ru-RU'):'Время не записано')} · Ждёт подтверждения сервера</small>${!allowed?'<small>'+esc(reason||'Отмена недоступна с текущими правами')+'</small>':''}</div>${allowed?'<button data-queued-undo="'+esc(command.mutationId)+'"'+chargeUndoLabel(command.resource)+'>Отменить</button>':''}</div>`;
     }).join('')+(pending?'<div class="list-row history-pending"><strong>Правка листа · ждёт подтверждения сервера</strong></div>':'');
-    modal(`<h2>История изменений</h2><button id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<button id="history-refresh">Обновить историю</button><p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?`<button data-resource-undo="${i}">Отменить</button>`:''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}`);
+    modal(`<h2>История изменений</h2><button id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<button id="history-refresh">Обновить историю</button><p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?`<button data-resource-undo="${i}"${chargeUndoLabel(item.changes?.length===1?item.changes[0].resource:null)}>Отменить</button>`:''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}`);
     const historyView=document.getElementById('dialog-content').firstElementChild;
     const refreshHistory=(nextScope=scope)=>showResourceHistory(nextScope,historyView);
     $$('[data-queued-undo]').forEach(button=>button.onclick=async()=>{

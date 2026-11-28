@@ -111,6 +111,9 @@ test('history identifies equal charge changes by item instance and undoes the ch
   assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 2: 7 → 4/);
   assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 1: 7 → 4/);
   assert.match(h.dialog(),/Старые заряды: 7 → 4/);
+  assert.match(h.dialog(),/<button data-resource-undo="0" aria-label="Отменить · Заряды: Посох огня · экземпляр № 2">/);
+  assert.match(h.dialog(),/<button data-resource-undo="1" aria-label="Отменить · Заряды: Посох огня · экземпляр № 1">/);
+  assert.match(h.dialog(),/<button data-resource-undo="2">Отменить/);
   h.get('resource-undo-button').dataset.resourceUndo='1';
   await h.get('resource-undo-button').onclick();
   assert.equal(requests.length,1);
