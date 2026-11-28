@@ -43,7 +43,10 @@ const SkazPlay = (()=>{
   saveBattle();
   closeModal();
   render();
-  document.getElementById(focusId)?.focus({preventScroll:true});
+  const control=document.getElementById(focusId);
+  control?.focus({preventScroll:true});
+  // The new actor can change the strip height. Reveal the restored control above the dock.
+  control?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
  function cycleSummon(focusId){
   const direction=focusId==='play-actor-next'?1:-1;

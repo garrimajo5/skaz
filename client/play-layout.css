@@ -98,7 +98,14 @@ body[data-page="play"] .play-session {
 }
 .play-hero-band small { display: block; color: var(--muted); }
 .play-hero-band strong { font-size: 18px; font-weight: 600; }
-.play-hero-name { display: flex; min-width: 0; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.play-hero-name { display: flex; min-width: 0; align-items: center; gap: 12px; overflow-wrap: anywhere; container-type: inline-size; }
+.play-hero-name > div { min-inline-size: 0; }
+.play-hero-name strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .play-hero-subclass { display: none; }
 .play-hero-name .play-active-hero-label { display: none; }
 .play-hero-initial {
@@ -110,6 +117,9 @@ body[data-page="play"] .play-session {
   font: 24px 'PT Serif', Georgia, serif;
   color: var(--workspace-portrait-ink, var(--ink));
   background: var(--workspace-portrait-bg, var(--accent));
+}
+@container (max-width: 120px) {
+  .play-hero-initial { display: none; }
 }
 .play-hp-summary strong { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 23px; }
 .play-hp-summary strong span { color: var(--muted); font-size: 15px; }
@@ -720,7 +730,7 @@ body[data-theme="polar"] .play-effects {
     --workspace-effect-condition: #302c22;
     --workspace-focus-bg: #322d4b;
   }
-  .play-hero-band:has(.play-gold) {
+  .play-hero-band {
     grid-template-columns: minmax(0, 1fr) 13.5% minmax(24px, max-content) minmax(0, 1.17fr) 19%;
     column-gap: 16px;
   }
@@ -1072,6 +1082,7 @@ body[data-theme="polar"] .play-effects {
   background: var(--workspace-heading-bg, var(--bg));
 }
 .play-actor-tools button {
+  scroll-margin-block: 4px;
   min-inline-size: var(--touch, 44px);
   min-block-size: var(--touch, 44px);
   padding-inline: 8px;
@@ -1145,7 +1156,12 @@ body[data-theme="polar"] .play-effects {
 .play-round-caption > span { grid-area: 1 / 1; }
 .play-round-reserve { visibility: hidden; }
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
-.play-summon-list button { min-block-size: var(--touch, 44px); }
+.play-summon-list button {
+  max-inline-size: 100%;
+  min-block-size: var(--touch, 44px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 #book-add-spell[aria-disabled="true"] { background: var(--raised); color: var(--muted); cursor: not-allowed; }
 .workspace-prepare .workspace-content :is(.catalog-tile, .book-row) {
   background: var(--workspace-play-card-bg, var(--panel));
