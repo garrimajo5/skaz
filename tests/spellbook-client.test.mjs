@@ -16,7 +16,7 @@ function harness(preparedDefault=false){let firstView=true,key='hero:0',queuedBo
  };
  const fields=Object.fromEntries(['q','scope','level','ritual','concentration'].map(name=>[name,{value:''}]));let renderCount=0;
  const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{resourceWriteInFlight:()=>writeInFlight,spellLearningMode:()=>workspaceMode,queuedSpellbook:()=>queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
- return{tasks,requests,edits,region,fields,renders:()=>renderCount,focusCount:()=>focusCount,focusBody:()=>{document.activeElement=document.body;},view:()=>{let html=vm.runInContext('SkazSpellbook.view()',context);if(firstView&&!preparedDefault){firstView=false;handlers.click({target:{closest:()=>({dataset:{bookScope:'all'}})}});html=vm.runInContext('SkazSpellbook.view()',context);}return html;},setKey:v=>key=v,setQueuedBook:value=>queuedBook=value,setInFlight:value=>writeInFlight=value,setWorkspaceMode:value=>workspaceMode=value,updateResources:(settled=false)=>vm.runInContext('SkazSpellbook.updateResources('+settled+')',context),draft:(q,scope='all',level='',flags={})=>handlers.change({target:{form:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}}}}),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),search:(q,scope='all',level='',flags={})=>handlers.submit({target:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}},preventDefault(){}})};
+ return{tasks,requests,edits,region,fields,captureFilters:open=>vm.runInContext('SkazSpellbook.captureFilters',context)({querySelector:()=>open===null?null:{open}}),renders:()=>renderCount,focusCount:()=>focusCount,focusBody:()=>{document.activeElement=document.body;},view:()=>{let html=vm.runInContext('SkazSpellbook.view()',context);if(firstView&&!preparedDefault){firstView=false;handlers.click({target:{closest:()=>({dataset:{bookScope:'all'}})}});html=vm.runInContext('SkazSpellbook.view()',context);}return html;},setKey:v=>key=v,setQueuedBook:value=>queuedBook=value,setInFlight:value=>writeInFlight=value,setWorkspaceMode:value=>workspaceMode=value,updateResources:(settled=false)=>vm.runInContext('SkazSpellbook.updateResources('+settled+')',context),draft:(q,scope='all',level='',flags={})=>handlers.change({target:{form:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}}}}),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),search:(q,scope='all',level='',flags={})=>handlers.submit({target:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}},preventDefault(){}})};
 }
 const settle=()=>new Promise(r=>setImmediate(r));
 const item=(i=0)=>({catalogId:'spell:'+i,status:i%2?'prepared':'known',entry:{id:'spell:'+i,kind:'spell',name:{ru:'Заклинание '+i,en:'Magic '+i},spell:{level:i%3,castingTime:'<action>',range:{type:'feet',feet:60},duration:'1 минута',concentration:false,ritual:true}}});
@@ -74,6 +74,25 @@ test('unfinished search survives rerenders and same-character updates but resets
  const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({entries:[item()]});await settle();h.draft('Магия <draft>','prepared','0');
  assert.match(h.view(),/value="Магия &lt;draft&gt;"/);assert.match(h.view(),/value="prepared" selected/);assert.match(h.view(),/value="0" selected/);assert.match(h.region.innerHTML,/Заклинание 0/);
  h.setKey('hero:1');assert.match(h.view(),/Магия &lt;draft&gt;/);h.setKey('other:0');assert.doesNotMatch(h.view(),/draft/);assert.match(h.view(),/value="prepared" selected/);
+});
+
+test('book captures expanded filters before a repaint and ignores the previous hero’s view',()=>{
+ const h=harness(true);
+ assert.match(h.view(),/<details class="book-filters">/);
+ h.captureFilters(true);
+ h.draft('Свет','prepared','0');
+ h.setKey('hero:1');
+ const returned=h.view();
+ assert.match(returned,/<details class="book-filters" open>/);
+ assert.match(returned,/value="Свет"/);
+ h.captureFilters(false);
+ assert.match(h.view(),/<details class="book-filters">/);
+ h.captureFilters(true);
+ h.setKey('different:0');
+ h.captureFilters(true);
+ assert.match(h.view(),/<details class="book-filters">/);
+ h.captureFilters(null);
+ assert.doesNotMatch(h.view(),/<details class="book-filters" open>|value="Свет"/);
 });
 
 test('personal ritual and concentration filters intersect and do not treat unknown metadata as false',async()=>{

@@ -43,7 +43,7 @@ const SkazPlay = (()=>{
   return current.summons.find(s=>s.id===current.selected)||null;
  }
  function captureResourceScroll(){
-  if(activeSummon())return null;
+  if(activeSummon()&&page==='play')return null;
   const panels=heroResourcePanels();
   const positions=panels.map(panel=>({
    top:panel?.scrollTop||0,left:panel?.scrollLeft||0,
@@ -66,7 +66,7 @@ const SkazPlay = (()=>{
   return {scope:battleKey,positions,active,resourceKey};
  }
  function restoreResourceScroll(position){
-  if(!position||activeSummon()||position.scope!==battleKey)return;
+  if(!position||(activeSummon()&&page==='play')||position.scope!==battleKey)return;
   const panels=heroResourcePanels();
   const previous=position.positions[position.active],panel=panels[position.active];
   // Pixel offsets belong to the original layout. A narrow dock can scroll on a different axis.

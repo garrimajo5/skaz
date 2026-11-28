@@ -346,6 +346,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
+ SkazSpellbook.captureFilters(main);
  const healthField=$('#quick-hp-amount');
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
  if(page==='play') SkazPlay.captureFocus();
@@ -450,10 +451,12 @@ function render(change,{resourceSettled=false,removedItemId}={}){
 function go(p, campaignSection=null){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
- if(p==='campaign' && page!=='campaign'){
+ const entersCampaign=p==='campaign'&&page!=='campaign';
+ const switchesCharacterSection=(page==='hero'&&p==='spells')||(page==='spells'&&p==='hero');
+ const resourceScroll=entersCampaign||switchesCharacterSection?SkazPlay.captureResourceScroll():null;
+ if(entersCampaign){
   const focus=document.activeElement;
   const target=focus?.closest?.('[data-campaign-entry]') ? focus : null;
-  const resourceScroll=page==='play'?SkazPlay.captureResourceScroll():null;
   if(page==='play')SkazPlay.captureFocus();
   campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
@@ -463,6 +466,7 @@ function go(p, campaignSection=null){
  history.replaceState(null,'','#'+p);
  render();
  window.scrollTo({top:0,behavior:'instant'});
+ if(switchesCharacterSection&&resourceScroll)SkazPlay.restoreResourceScroll(resourceScroll);
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
 function returnFromCampaign(){
