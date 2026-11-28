@@ -530,7 +530,7 @@ function restDialog() {
 }
 
 let healthDialogTrigger = null;
-function modal(html){
+function modal(html,{retainView=false}={}){
  const menu=document.getElementById('session-menu');
  if(menu?.open){
   const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
@@ -544,9 +544,11 @@ function modal(html){
  }
  content.innerHTML=html;SkazStorage.decorate?.(content);
  if(!dialog.open)dialog.showModal();
- content.scrollTop=0;
- content.scrollLeft=0;
- content.focus({preventScroll:true});
+ if(!retainView){
+  content.scrollTop=0;
+  content.scrollLeft=0;
+  content.focus({preventScroll:true});
+ }
 }
 function restoreHealthDialogFocus() {
  const dialog = $('#dialog');
