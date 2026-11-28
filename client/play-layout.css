@@ -1063,6 +1063,7 @@ body[data-theme="polar"] .play-effects {
 .play-actor-strip { position: relative; }
 .play-actor-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   padding-inline: var(--play-gutter);
@@ -1147,7 +1148,18 @@ body[data-theme="polar"] .play-effects {
   border-radius: 50%;
 }
 #play-battle-toggle[aria-pressed="true"]::before { border-width: 4px; }
-#play-next-round { margin-inline-start: auto; font-size: var(--ui-small); }
+#play-next-round {
+  margin-inline-start: auto;
+  font-size: var(--ui-small);
+  font-variant-numeric: tabular-nums;
+}
+/* Reserve the widest round label so the button keeps its position. */
+.play-round-caption {
+  display: inline-grid;
+  max-inline-size: 100%;
+}
+.play-round-caption > span { grid-area: 1 / 1; }
+.play-round-reserve { visibility: hidden; }
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
 .play-summon-list button { min-block-size: var(--touch, 44px); }
 #book-add-spell[aria-disabled="true"] { background: var(--raised); color: var(--muted); cursor: not-allowed; }
