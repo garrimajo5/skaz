@@ -571,8 +571,8 @@ const workspaceNoticeControls={
 let workspaceNoticeFrame=0;
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
-  (page!=='play'||window.matchMedia?.('(max-height: 260px) and (orientation: landscape), (max-width: 430px) and (orientation: portrait)').matches) &&
-  $('#toast')?.matches?.('.show[data-kind="success"]:not(:has(> span[tabindex]))');
+  $('#toast')?.matches?.('.show[data-kind="success"]:not(:has(> span[tabindex]))') &&
+  (page!=='play'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('--workspace-notice-shift');

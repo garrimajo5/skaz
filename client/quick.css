@@ -167,7 +167,7 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="spells"],[data-pa
  }
 }
 .toast-undo-icon { display: none; }
-@media (max-height: 260px) and (orientation: landscape), (max-width: 430px) and (orientation: portrait) {
+@media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
  body[data-page="play"]:not(:has(.concentration-question)) #toast.show[data-kind="success"]:not(:has(> span[tabindex])) {
   translate: var(--workspace-notice-shift, 0 0);
  }
