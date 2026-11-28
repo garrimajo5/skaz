@@ -332,13 +332,15 @@ function quickResourceFocus(){
  const index=[...button.parentElement.querySelectorAll('button')].indexOf(button);
  return {field,id,index};
 }
-function restoreQuickResourceFocus(quick,position){
- if(!position||document.activeElement!==document.body)return;
+function quickResourceTarget(quick,position){
+ if(!position||!quick||quick.hidden)return;
  const {field,id,index}=position;
  const buttons=[...quick.querySelectorAll('.resource-dots button')].filter(button=>button.dataset[field]===id);
  const replacement=buttons[index];
- const target=replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled);
- (target||quick.querySelector('.quick-resources'))?.focus({preventScroll:true});
+ return (replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled))||quick.querySelector('.quick-resources');
+}
+function restoreQuickResourceFocus(quick,position){
+ if(document.activeElement===document.body)quickResourceTarget(quick,position)?.focus({preventScroll:true});
 }
 function render(change,{resourceSettled=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
@@ -626,18 +628,21 @@ function toast(text,undo,{error=false,persistent=false}={}){
  returnToastFocus?.();
  const version=++toastVersion;
  const trigger=document.activeElement,openedPage=page,openedContext=SkazStorage.contextKey();
+ const resourceFocus=undo?quickResourceFocus():null;
+ const sameScope=()=>openedPage===page&&openedContext===SkazStorage.contextKey();
  returnToastFocus=()=>{
-  if(trigger?.isConnected&&trigger!==document.body&&openedPage===page&&openedContext===SkazStorage.contextKey()&&
-   !notification.contains(trigger)&&notification.contains(document.activeElement)){
-   trigger.focus({preventScroll:true});
-  }
+  if(!trigger||trigger===document.body||!sameScope()||notification.contains(trigger)||!notification.contains(document.activeElement))return;
+  const target=trigger.isConnected?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
+  target?.focus({preventScroll:true});
+  return target;
  };
  const hide=()=>{
-  returnToastFocus();
+  const target=returnToastFocus();
   returnToastFocus=null;
   notification.classList.remove('show');
   resetWorkspaceNoticeLayout(notification);
   if(page==='campaign')SkazCampaign.scheduleNotice();
+  return target;
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
@@ -655,9 +660,16 @@ function toast(text,undo,{error=false,persistent=false}={}){
    if(used||version!==toastVersion)return;
    used=true;
    clearTimeout(toastTimer);
-   hide();
+   const target=hide();
    action.disabled=true;
-   return undo();
+   const result=undo();
+   // Undo can bring back a numeric control that disappeared when the action settled.
+   if(resourceFocus&&target&&!trigger.isConnected&&sameScope()&&
+    (document.activeElement===target||document.activeElement===document.body)){
+    const restored=quickResourceTarget($('#quick-state'),resourceFocus);
+    if(restored!==document.activeElement)restored?.focus({preventScroll:true});
+   }
+   return result;
   };
  }
  if(!persistent)toastTimer=setTimeout(()=>{
