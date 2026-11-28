@@ -1093,7 +1093,7 @@ body[data-theme="polar"] .play-effects {
   padding-inline: 8px;
 }
 @media (max-height: 260px) {
-  body[data-page="play"] .bottomnav button { white-space: nowrap; }
+  .bottomnav button { white-space: nowrap; }
   /* Leave enough room to scroll a game action clear of the fixed dock. */
   body[data-page="play"] #quick-state {
     max-block-size: max(var(--touch, 44px), calc(100dvh - var(--nav-height, 0px) - var(--touch, 44px) - 20px));

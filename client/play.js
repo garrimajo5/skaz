@@ -13,6 +13,11 @@ const SkazPlay = (()=>{
 
  // Combat notes track this tab's current game. Hero data stays in the shared store.
  let battleKey='', battle={round:0,summons:[],selected:null};
+ let heroResourceScroll=null;
+ const heroResourcePanels=()=>[
+  document.getElementById('quick-state'),
+  document.querySelector?.('.play-screen .play-resources'),
+ ];
  function battleState(){
   const context=SkazStorage.contextKey();
   const user=typeof SkazAccount==='undefined'?'local':SkazAccount.userId;
@@ -20,6 +25,7 @@ const SkazPlay = (()=>{
   if(key===battleKey)return battle;
   battleKey=key;
   battle={round:0,summons:[],selected:null};
+  heroResourceScroll=null;
   try{
    const saved=JSON.parse(sessionStorage.getItem(key)||'null');
    if(!saved||!Number.isInteger(saved.round)||saved.round<0||saved.round>9999||!Array.isArray(saved.summons)||saved.summons.length>12)return battle;
@@ -36,9 +42,60 @@ const SkazPlay = (()=>{
   const current=battleState();
   return current.summons.find(s=>s.id===current.selected)||null;
  }
+ function captureResourceScroll(){
+  if(activeSummon())return null;
+  const panels=heroResourcePanels();
+  const positions=panels.map(panel=>({
+   top:panel?.scrollTop||0,left:panel?.scrollLeft||0,
+   width:panel?.clientWidth,height:panel?.clientHeight,
+  }));
+  const active=positions.findIndex(({top,left})=>top||left);
+  const panel=panels[active];
+  let resourceKey;
+  if(panel?.getBoundingClientRect){
+   const horizontal=Boolean(positions[active].left);
+   const frame=panel.getBoundingClientRect();
+   const start=horizontal?frame.left:frame.top;
+   const end=horizontal?frame.right:frame.bottom;
+   const first=[...panel.querySelectorAll('[data-resource-key]')].find(group=>{
+    const box=group.getBoundingClientRect();
+    return horizontal?box.right>start&&box.left<end:box.bottom>start&&box.top<end;
+   });
+   resourceKey=first?.dataset.resourceKey;
+  }
+  return {scope:battleKey,positions,active,resourceKey};
+ }
+ function restoreResourceScroll(position){
+  if(!position||activeSummon()||position.scope!==battleKey)return;
+  const panels=heroResourcePanels();
+  const previous=position.positions[position.active],panel=panels[position.active];
+  // Pixel offsets belong to the original layout. A narrow dock can scroll on a different axis.
+  if(position.resourceKey&&(panel?.clientWidth!==previous.width||panel?.clientHeight!==previous.height)){
+   for(const target of panels){
+    if(!target?.clientWidth||!target.clientHeight)continue;
+    const horizontal=target.scrollWidth>target.clientWidth;
+    if(!horizontal&&target.scrollHeight<=target.clientHeight)continue;
+    const group=[...target.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===position.resourceKey);
+    if(!group)continue;
+    const frame=target.getBoundingClientRect(),box=group.getBoundingClientRect();
+    if(horizontal)target.scrollLeft+=box.left-frame.left-target.clientLeft;
+    else target.scrollTop+=box.top-frame.top-target.clientTop;
+    return;
+   }
+  }
+  panels.forEach((target,index)=>{
+   if(!target)return;
+   target.scrollTop=position.positions[index].top;
+   target.scrollLeft=position.positions[index].left;
+  });
+ }
  function selectSummon(id,focusId='play-summons'){
   const current=battleState();
   if(id!==null&&!current.summons.some(s=>s.id===id))return;
+  const returning=id===null&&current.selected!==null;
+  if(id!==null&&current.selected===null){
+   heroResourceScroll=captureResourceScroll();
+  }
   current.selected=id;
   saveBattle();
   closeModal();
@@ -47,6 +104,10 @@ const SkazPlay = (()=>{
   control?.focus({preventScroll:true});
   // The new actor can change the strip height. Reveal the restored control above the dock.
   control?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  if(returning&&heroResourceScroll){
+   restoreResourceScroll(heroResourceScroll);
+   heroResourceScroll=null;
+  }
  }
  function cycleSummon(focusId){
   const direction=focusId==='play-actor-next'?1:-1;
@@ -717,5 +778,5 @@ const SkazPlay = (()=>{
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан один предмет. Эффект не применён автоматически.');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,findSpell};
+ return {actorIdentity,actorView,view,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
 })();

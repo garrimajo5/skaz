@@ -39,7 +39,7 @@ function restoreDemoResources(rest) {
 function resourceControls(level){
  if(SkazStorage.sheet?.())return level===undefined?'<section class="resource-controls" aria-label="Ручные ресурсы">'+SkazCharacterSheet.controls()+'</section>':'';
  const groups=demoResources.filter(r=>level===undefined||r.key==='slot'+level).map(r=>SkazCharacterSheet.tracker({
-  name:r.title,label:r.label,current:r.resource.kind==='slot'?state.slots[r.resource.level]:state.inspiration,
+  key:r.key,name:r.title,label:r.label,current:r.resource.kind==='slot'?state.slots[r.resource.level]:state.inspiration,
   max:r.max,shape:r.shape,recoveryLabel:SkazPlayPresentation.resourceRecovery(r.recovery),
   allowed:SkazStorage.canResource?.()??SkazStorage.editable(),pending:SkazStorage.pendingResourceIndices?.(r.resource)||[],
   attributes:delta=>'data-resource="'+r.key+'" data-delta="'+delta+'"'
@@ -453,8 +453,9 @@ function go(p, campaignSection=null){
  if(p==='campaign' && page!=='campaign'){
   const focus=document.activeElement;
   const target=focus?.closest?.('[data-campaign-entry]') ? focus : null;
+  const resourceScroll=page==='play'?SkazPlay.captureResourceScroll():null;
   if(page==='play')SkazPlay.captureFocus();
-  campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,target,focusId:focus?.id};
+  campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
  page=p;
  campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;
@@ -471,6 +472,7 @@ function returnFromCampaign(){
  go(same?back.page:SkazPlay.mode()==='play'?'play':'hero');
  if(!same)return;
  window.scrollTo({top:back.scroll,behavior:'instant'});
+ if(back.resourceScroll)SkazPlay.restoreResourceScroll(back.resourceScroll);
  let focus=back.target?.isConnected?back.target:back.focusId&&document.getElementById(back.focusId);
  if(back.target&&!focus?.getClientRects().length){
   focus=$$('[data-page="campaign"][data-campaign-entry]').find(button=>button.getClientRects().length);
