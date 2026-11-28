@@ -53,6 +53,31 @@ test('a persistent error clears the previous compact undo layout',()=>{
  assert.equal(notice.innerHTML,'<span tabindex=\"0\">Доступ отозван</span>');
 });
 
+test('an opt-in dialog notice keeps the shared toast and clears it on close',()=>{
+ const h=harness();
+ const dialog=h.get('#dialog'),notice=h.get('#toast'),outside={};
+ const classes=new Set();
+ let moves=0;
+ notice.parentElement=outside;
+ notice.classList={add:name=>classes.add(name),remove:(...names)=>names.forEach(name=>classes.delete(name))};
+ dialog.append=node=>{assert.equal(node,notice);node.parentElement=dialog;moves++;};
+ dialog.after=node=>{assert.equal(node,notice);node.parentElement=outside;moves++;};
+ dialog.open=true;
+ h.run("toast('Нет доступа',undefined,{error:true,persistent:true,inDialog:true})");
+ assert.equal(notice.parentElement,dialog);
+ assert.match(notice.innerHTML,/Нет доступа/);
+ assert.equal(classes.has('show'),true);
+ h.run('releaseDialogNotice()');
+ assert.equal(notice.parentElement,dialog);
+ dialog.open=false;
+ h.run('releaseDialogNotice()');
+ assert.equal(notice.parentElement,outside);
+ assert.equal(classes.has('show'),false);
+ h.run("toast('Следующее подтверждение')");
+ assert.equal(notice.parentElement,outside);
+ assert.equal(moves,2);
+});
+
 test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
  const h=harness({hash:'#play'});
  h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=()=>ordinary;");

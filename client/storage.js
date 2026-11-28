@@ -518,7 +518,8 @@ const SkazStorage = (() => {
             button.textContent='Повторить';
             button.setAttribute('aria-label',name?'Повторить сохранение · '+name:'Повторить сохранение отмены');
           }
-          toast(error.message,undefined,{error:true,persistent:true});
+          const visibleHistory=dialog.open&&content.firstElementChild===historyView&&document.body?.dataset?.page===pageAtOpen;
+          toast(error.message,undefined,{error:true,persistent:true,inDialog:visibleHistory&&!retryCommand});
         }finally{
           const retryAvailable=canReplay(),canUndo=can('character');
           for(const control of historyControls){
