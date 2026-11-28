@@ -453,7 +453,7 @@ function go(p, campaignSection=null){
  if(p==='campaign' && page!=='campaign'){
   const focus=document.activeElement;
   const target=focus?.closest?.('[data-campaign-entry]') ? focus : null;
-  const resourceScroll=page==='play'?SkazPlay.captureResourceScroll():null;
+  const resourceScroll=SkazPlay.captureResourceScroll();
   if(page==='play')SkazPlay.captureFocus();
   campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();

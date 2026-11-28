@@ -1,6 +1,6 @@
 const SkazSpellbook = (() => {
   let key='', contextKey='', serial=0, status='idle', data=[], error='', query='', scope='prepared', level='', ritual='', concentration='', offset=0;
-  let learningMode=null;
+  let learningMode=null, filtersOpen=false;
   const knownCaster=()=>learningMode==='known';
   const validLearning=mode=>['known','prepared','spellbook'].includes(mode)?mode:null;
   const scopes=()=>knownCaster()?[['known','Известно'],['all','Все']]:[['prepared','Подготовлено'],['all','Все'],['known','Изучено']];
@@ -17,6 +17,7 @@ const SkazSpellbook = (() => {
         learningMode=validLearning(workspaceMode);
         offset=0;query='';scope=knownCaster()?'known':'prepared';level='';ritual='';concentration='';
         draft={q:'',scope,level:'',ritual:'',concentration:''};
+        filtersOpen=false;
       }
       contextKey=next;key=current;data=[];status='idle';++serial;
     }
@@ -24,7 +25,7 @@ const SkazSpellbook = (() => {
       status='loading';
       if(!SkazStorage.resourceWriteInFlight?.()||SkazStorage.queuedSpellbook())queueMicrotask(load);
     }
-    return `<section class="personal-book" aria-label="Личные заклинания"><div class="book-toolbar"><div class="book-scopes" aria-label="Отметки заклинаний">${scopes().map(([value,label])=>`<button data-book-scope="${value}" aria-pressed="${scope===value}">${label}</button>`).join('')}</div><details class="book-filters"><summary>Поиск и фильтры</summary><p class="quest-help">${knownCaster()?'Известные заклинания добавляются вручную.':'Обычные отметки «Изучено» и «Подготовлено» задаются вручную; постоянную подготовку задаёт умение класса.'} Класс, доступные уровни, ячейки и эффекты проверяет игрок.</p><form id="personal-spell-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(draft.q)}" placeholder="Например, Свет"></label><label>Отметка<select name="scope">${scopes().map(([value,label])=>`<option value="${value}" ${draft.scope===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Уровень<select name="level"><option value="">Все уровни</option>${Array.from({length:10},(_,i)=>`<option value="${i}" ${draft.level===String(i)?'selected':''}>${i===0?'Заговор':i+' уровень'}</option>`).join('')}<option value="unknown" ${draft.level==='unknown'?'selected':''}>Не указан</option></select></label>${flagControl('ritual','Ритуал')}${flagControl('concentration','Концентрация')}<div class="personal-spell-actions"><button type="submit">Найти</button><button type="button" id="personal-spell-reset">Сбросить</button></div></form></details><a class="book-cast-link" href="#play">Перейти к сотворению</a></div><div id="spell-catalog-setup"></div><div id="personal-spell-results" role="region" aria-label="Результаты книги заклинаний" tabindex="-1" aria-live="polite" aria-busy="${status==='loading'}">${results()}</div></section>`;
+    return `<section class="personal-book" aria-label="Личные заклинания"><div class="book-toolbar"><div class="book-scopes" aria-label="Отметки заклинаний">${scopes().map(([value,label])=>`<button data-book-scope="${value}" aria-pressed="${scope===value}">${label}</button>`).join('')}</div><details class="book-filters"${filtersOpen?' open':''}><summary>Поиск и фильтры</summary><p class="quest-help">${knownCaster()?'Известные заклинания добавляются вручную.':'Обычные отметки «Изучено» и «Подготовлено» задаются вручную; постоянную подготовку задаёт умение класса.'} Класс, доступные уровни, ячейки и эффекты проверяет игрок.</p><form id="personal-spell-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(draft.q)}" placeholder="Например, Свет"></label><label>Отметка<select name="scope">${scopes().map(([value,label])=>`<option value="${value}" ${draft.scope===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Уровень<select name="level"><option value="">Все уровни</option>${Array.from({length:10},(_,i)=>`<option value="${i}" ${draft.level===String(i)?'selected':''}>${i===0?'Заговор':i+' уровень'}</option>`).join('')}<option value="unknown" ${draft.level==='unknown'?'selected':''}>Не указан</option></select></label>${flagControl('ritual','Ритуал')}${flagControl('concentration','Концентрация')}<div class="personal-spell-actions"><button type="submit">Найти</button><button type="button" id="personal-spell-reset">Сбросить</button></div></form></details><a class="book-cast-link" href="#play">Перейти к сотворению</a></div><div id="spell-catalog-setup"></div><div id="personal-spell-results" role="region" aria-label="Результаты книги заклинаний" tabindex="-1" aria-live="polite" aria-busy="${status==='loading'}">${results()}</div></section>`;
   }
   function updateResources(settled=false){
     if(contextKey!==SkazStorage.contextKey())return false;
@@ -90,6 +91,12 @@ const SkazSpellbook = (() => {
     refresh();
   }
   function rememberSearch(event){const form=event.target.form;if(form?.id!=='personal-spell-search'||key!==SkazStorage.snapshotKey())return;draft={q:form.elements.q.value,scope:form.elements.scope.value,level:form.elements.level.value,ritual:form.elements.ritual?.value||'',concentration:form.elements.concentration?.value||''};}
+  document.addEventListener('toggle',event=>{
+    const details=event.target;
+    if(details.isConnected&&details.matches?.('details.book-filters')&&key===SkazStorage.snapshotKey()){
+      filtersOpen=details.open;
+    }
+  },true);
   document.addEventListener('input',rememberSearch);
   document.addEventListener('change',rememberSearch);
   document.addEventListener('submit',event=>{if(event.target.id!=='personal-spell-search')return;event.preventDefault();if(key!==SkazStorage.snapshotKey())return;query=event.target.elements.q.value.trim();scope=event.target.elements.scope.value;level=event.target.elements.level.value;ritual=event.target.elements.ritual?.value||'';concentration=event.target.elements.concentration?.value||'';draft={q:query,scope,level,ritual,concentration};offset=0;refresh();});
