@@ -346,6 +346,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
+ SkazSpellbook.captureFilters(main);
  const healthField=$('#quick-hp-amount');
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
  if(page==='play') SkazPlay.captureFocus();

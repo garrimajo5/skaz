@@ -91,12 +91,11 @@ const SkazSpellbook = (() => {
     refresh();
   }
   function rememberSearch(event){const form=event.target.form;if(form?.id!=='personal-spell-search'||key!==SkazStorage.snapshotKey())return;draft={q:form.elements.q.value,scope:form.elements.scope.value,level:form.elements.level.value,ritual:form.elements.ritual?.value||'',concentration:form.elements.concentration?.value||''};}
-  document.addEventListener('toggle',event=>{
-    const details=event.target;
-    if(details.isConnected&&details.matches?.('details.book-filters')&&key===SkazStorage.snapshotKey()){
-      filtersOpen=details.open;
-    }
-  },true);
+  function captureFilters(root){
+    if(contextKey!==SkazStorage.contextKey())return;
+    const details=root.querySelector('.book-filters');
+    if(details)filtersOpen=details.open;
+  }
   document.addEventListener('input',rememberSearch);
   document.addEventListener('change',rememberSearch);
   document.addEventListener('submit',event=>{if(event.target.id!=='personal-spell-search')return;event.preventDefault();if(key!==SkazStorage.snapshotKey())return;query=event.target.elements.q.value.trim();scope=event.target.elements.scope.value;level=event.target.elements.level.value;ritual=event.target.elements.ritual?.value||'';concentration=event.target.elements.concentration?.value||'';draft={q:query,scope,level,ritual,concentration};offset=0;refresh();});
@@ -131,5 +130,5 @@ const SkazSpellbook = (() => {
       });
     }
   });
-  return {view,updateResources};
+  return {view,updateResources,captureFilters};
 })();
