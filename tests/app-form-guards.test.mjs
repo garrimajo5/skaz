@@ -55,7 +55,7 @@ test('a persistent error clears the previous compact undo layout',()=>{
 
 test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
  const h=harness({hash:'#play'});
- h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query.includes('landscape')&&query.includes('portrait')}); $('#toast').matches=()=>ordinary;");
+ h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=()=>ordinary;");
  assert.equal(h.run('workspaceNoticeVisible()'),false);
  h.run('short=true');
  assert.equal(h.run('workspaceNoticeVisible()'),true);
