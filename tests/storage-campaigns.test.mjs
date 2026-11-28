@@ -90,6 +90,34 @@ test('history renders numeric differences, sends addressed undo and keeps last c
  assert.equal(calls[0].url,'/api/resources/undo');assert.equal(calls[0].body.targetMutationId,'resource-target');assert.equal(calls[0].body.characterId,'first-hero');assert.equal(calls.length,1);
 });
 
+test('history identifies equal charge changes by item instance and undoes the chosen row', async () => {
+  const requests=[];
+  const makeRow=(mutationId,resource)=>({
+    mutationId,label:'Заряды: 7 → 4',createdAt:'2026-11-28T00:00:00Z',
+    changes:[{resource,before:7,after:4}],canUndo:true,undoKind:'resource',
+  });
+  const rows=[
+    makeRow('second-target',{kind:'charges',name:'Заряды: Посох огня',unit:1}),
+    makeRow('first-target',{kind:'charges',name:'Заряды: Посох огня',unit:0}),
+    makeRow('historical-target',{kind:'charges',name:'Старые заряды'}),
+  ];
+  const h=harness(memory(),memory(),async (url,options)=>{
+    if(url==='/api/history?scope=session')return response({changes:rows});
+    if(options.method)requests.push({url,body:JSON.parse(options.body)});
+    return response(payload(requests.length));
+  });
+  await h.api.boot();
+  await h.click('sync-history-chip');
+  assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 2: 7 → 4/);
+  assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 1: 7 → 4/);
+  assert.match(h.dialog(),/Старые заряды: 7 → 4/);
+  h.get('resource-undo-button').dataset.resourceUndo='1';
+  await h.get('resource-undo-button').onclick();
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].url,'/api/resources/undo');
+  assert.equal(requests[0].body.targetMutationId,'first-target');
+});
+
 test('history refresh after addressed undo respects closed or replaced dialogs', async () => {
   for (const mode of ['closed', 'replaced', 'still open']) {
     const requestStarted = Promise.withResolvers();

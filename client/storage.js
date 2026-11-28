@@ -394,7 +394,13 @@ const SkazStorage = (() => {
     else unavailable=true;
     if(!stillShowingHistory()||previousView&&status==='saving')return;
     if(key!==snapshotKey())throw new Error('Игра изменилась. Открой историю заново');
-    const title=r=>r.name||({deathSaves:'Спасброски от смерти',concentrationChecks:'Проверки концентрации',concentration:'Концентрация',health:'Здоровье',tempHp:'Временные хиты',hp:'Хиты',maxHp:'Максимум хитов',gold:'Золото',inspiration:'Вдохновение',slot:r.level+' круг',counter:'Счётчик '+r.counterId,charges:'Заряды · экземпляр '+(r.unit+1),quantity:'Количество предметов',note:'Личная заметка'}[r.kind]||'Ресурс');
+    const title=r=>{
+      if(r.kind==='charges'){
+        const name=r.name||'Заряды';
+        return Number.isSafeInteger(r.unit)&&r.unit>=0?name+' · экземпляр № '+(r.unit+1):name;
+      }
+      return r.name||({deathSaves:'Спасброски от смерти',concentrationChecks:'Проверки концентрации',concentration:'Концентрация',health:'Здоровье',tempHp:'Временные хиты',hp:'Хиты',maxHp:'Максимум хитов',gold:'Золото',inspiration:'Вдохновение',slot:r.level+' круг',counter:'Счётчик '+r.counterId,quantity:'Количество предметов',note:'Личная заметка'}[r.kind]||'Ресурс');
+    };
     const formatChange=change=>{
       if(change.resource.kind==='note')return '';
       if(change.resource.kind==='manualCast'){
