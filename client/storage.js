@@ -305,7 +305,7 @@ const SkazStorage = (() => {
     else render();
   }
   function confirmedTime(payload){return payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?'Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleString('ru-RU'):'';}
-  async function load() {
+  async function load({focusAnchor=null}={}) {
     await claimTab();
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     status = 'loading'; message = ''; paint();
@@ -324,7 +324,13 @@ const SkazStorage = (() => {
       message=confirmedTime(payload);
       try { pending = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch { pending = null; }
       status = pending ? pending.permissionDenied ? 'denied' : pending.personConflict ? 'conflict' : 'pending' : 'ready';
-      hydrateResources(payload);render();if(resourceQueue?.length&&!pending)void flushResources();
+      const restoreFocus=focusAnchor&&document.activeElement===focusAnchor;
+      hydrateResources(payload);
+      render();
+      if(restoreFocus&&document.activeElement===document.body){
+        document.getElementById(focusAnchor.id)?.focus({preventScroll:true});
+      }
+      if(resourceQueue?.length&&!pending)void flushResources();
     } catch(error) { if(![401,403,404].includes(error.status)&&recoverResources())return;status = [401,403,404].includes(error.status)?'denied':'error'; message = location.protocol==='https:'?'Не удалось подключиться. Проверь соединение и повтори попытку.':'Запусти приложение командой node scripts/dev.mjs и повтори подключение.'; paint(); }
   }
   async function sendPending() {
@@ -791,7 +797,13 @@ const SkazStorage = (() => {
       if (!visible()) return;
       if (JSON.stringify(data.context) !== key || data.revision !== revision) {
         paintInventory('<h2>Игра изменилась в другой вкладке</h2><p role="alert">Обнови данные перед просмотром инвентаря.</p><button id="inventory-reload">Обновить данные</button>');
-        $('#inventory-reload').onclick = async () => { closeModal(); await load(); };
+        const reload=$('#inventory-reload');
+        reload.onclick=async()=>{
+          const focusAnchor=inPage&&document.activeElement===reload?root:null;
+          focusAnchor?.focus({preventScroll:true});
+          closeModal();
+          await load({focusAnchor});
+        };
         return;
       }
       inventoryCache=structuredClone(data);
