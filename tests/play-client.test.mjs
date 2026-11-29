@@ -911,9 +911,10 @@ test('the spell picker uses the visual viewport only while it is reduced without
 test('a manual battle starts at one, advances and ends in place',async()=>{
  const h=harness({environment:{render:()=>assert.fail('The round controls should update without rendering Quick Access')}});
  const toggle=h.get('play-battle-toggle'),round=h.get('play-next-round');
- assert.match(h.api.view(),/Начать бой/);
+ assert.match(h.api.view(),/id="play-battle-toggle" aria-pressed="false"><span class="play-battle-caption"><span class="play-battle-start">Начать бой<\/span><span class="play-battle-stop">Завершить бой<\/span>/);
  await h.click('play-battle-toggle');
  assert.equal(toggle['aria-pressed'],'true');
+ assert.equal(toggle.textContent,'','The state change must leave both caption nodes intact');
  assert.equal(round.hidden,false);
  assert.match(h.api.view(),/Завершить бой[\s\S]*Раунд 1/);
  await h.click('play-next-round');
