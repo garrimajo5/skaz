@@ -15,7 +15,7 @@ const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8')
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:'}={}){
  let editable=true,revision=0;const elements=new Map(),handlers={},writes=[];
- const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',querySelector:()=>null,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
+ const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>handlers[key]=fn},window:{addEventListener(){},scrollTo(){}},
   SkazStorage:{historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
@@ -169,6 +169,43 @@ test('closing or replacing a focused undo restores its current trigger without s
  assert.deepEqual(JSON.parse(output),[true,true,true]);
 });
 
+test('undo across screens returns to the destination focus only within the same game',()=>{
+ const h=harness();
+ const results=JSON.parse(h.run(`(()=>{
+  const note=$('#toast'),undo=$('#undo'),main=$('#main');
+  const log=[];
+  let context='same';
+  SkazStorage.contextKey=()=>context;
+  const link=name=>({isConnected:true,focus(options){log.push([name,options.preventScroll]);document.activeElement=this;}});
+  const trigger=link('origin');
+  const focus=link('destination');
+  main.focus=options=>{log.push(['main',options.preventScroll]);document.activeElement=main;};
+  note.contains=element=>element===undo;
+  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false,returnTrip=false}={}){
+   go('hero');
+   context='same';
+   focus.isConnected=true;
+   document.activeElement=trigger;
+   toast('Ячейка списана',()=>{});
+   globalThis.SkazMap={view:()=>''};
+   go('map');
+   if(returnTrip)go('hero');
+   document.activeElement=undo;
+   rememberToastFocus({relatedTarget:focus});
+   if(disconnect)focus.isConnected=false;
+   if(changeGame)context='other';
+   if(leaveUndo)document.activeElement=focus;
+   undo.onclick();
+  }
+  undoFromNewScreen();
+  undoFromNewScreen({disconnect:true});
+  undoFromNewScreen({changeGame:true});
+  undoFromNewScreen({leaveUndo:true});
+  undoFromNewScreen({returnTrip:true});
+  return JSON.stringify(log);
+ })()`));
+ assert.deepEqual(results,[['destination',true],['main',true],['destination',true]]);
+});
 test('undo restores the same counter when settlement replaced its original control',()=>{
  const h=harness();
  const outcome=h.run(`(()=>{
@@ -223,7 +260,7 @@ test('revealing a compact navigation button scrolls only the hidden part',()=>{
 
 test('map omits combat controls and Quick Access brings them back',()=>{
  const h=harness();
- h.run("globalThis.SkazMap={view:()=>'<button id=\"new-place\">Новое место</button>'};page='map';render();");
+ h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};page='map';render();");
  assert.equal(h.get('#quick-state').hidden,true);
  assert.equal(h.get('#quick-state').innerHTML,'');
  assert.match(h.get('#main').innerHTML,/new-place/);
@@ -264,6 +301,27 @@ test('resource focus keeps the same mark when spending changes its direction',()
   return JSON.stringify(calls);
  })()`);
  assert.deepEqual(JSON.parse(result),[['second',true],['first',true]]);
+});
+
+test('resource rendering restores a rebuilt quick action in its own panel',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  const calls=[];
+  const action={id:'quick-note',closest:selector=>selector==='#quick-state button[id]'?action:null};
+  document.activeElement=action;
+  const position=quickResourceFocus();
+  const rebuilt=$('#quick-note');
+  rebuilt.focus=options=>calls.push(options.preventScroll);
+  const panel={contains:node=>node===rebuilt};
+  document.activeElement=document.body;
+  restoreQuickResourceFocus(panel,position);
+  rebuilt.disabled=true;
+  restoreQuickResourceFocus(panel,position);
+  rebuilt.disabled=false;
+  restoreQuickResourceFocus({contains:()=>false},position);
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[true]);
 });
 
 test('workspace sidebar tracks the same active hero and session and hides during initial load',()=>{
@@ -365,19 +423,29 @@ test('workspace headings reserve actions for battle and returning to the game',(
  assert.equal(h.writes.length,0);
 });
 
-test('character and journal commands use the same toolbar before the page content',()=>{
+test('page-wide commands share the toolbar under the actor and appear only once',()=>{
  const h=harness();
- for(const [route,command] of [['hero','edit-profile'],['journal','add-note']]){
+ h.run("globalThis.SkazMap={view:()=>'<section id=\"campaign-map\">Места кампании</section>'};");
+ const pages=[
+  ['hero','Характеристики шаблона',['edit-profile']],
+  ['journal','События на проверку',['add-note','export-journal','new-proposal']],
+  ['quests','Задания кампании',['create-personal-quest']],
+  ['map','Места кампании',['new-place']],
+ ];
+ for(const [route,content,commands] of pages){
   h.run("go('"+route+"')");
   const html=h.get('#main').innerHTML;
   const band=html.indexOf('class="play-actor-strip"');
   const toolbar=html.indexOf('class="workspace-actions"');
-  const button=html.indexOf('id="'+command+'"');
-  const resources=html.indexOf('id="play-quick-slot"');
-  assert.ok(band>=0&&band<toolbar&&toolbar<button&&button<resources,route);
+  const endOfToolbar=html.indexOf('</div>',toolbar);
+  const contentStart=html.indexOf(content,endOfToolbar);
+  assert.ok(band>=0&&band<toolbar&&toolbar<endOfToolbar&&endOfToolbar<contentStart,route);
+  for(const command of commands){
+   assert.ok(html.slice(toolbar,endOfToolbar).includes('id="'+command+'"'),command);
+   assert.equal(html.split('id="'+command+'"').length,2,command);
+  }
+  if(route==='map')assert.doesNotMatch(html,/id="play-quick-slot"/);
  }
- const map=h.run("renderPreparation({title:'Карта',content:'',mapOnly:true})");
- assert.doesNotMatch(map,/class="workspace-actions"/);
  assert.equal(h.writes.length,0);
 });
 

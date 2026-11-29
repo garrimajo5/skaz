@@ -5,6 +5,7 @@ if(location.protocol!=='file:')state=structuredClone(initial);
 state.theme=SkazStorage.preference();
 if(!['polar','coal','atlas'].includes(state.theme))state.theme='polar';
 let campaignReturn=null, campaignEntry=null;
+let routeVersion=0;
 let page='hero',spellFilter='all',spellQuery='',spellLevel='all',place='lighthouse',paused=false;
 const save=()=>SkazStorage.setTheme(state.theme);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -154,7 +155,8 @@ function journal(){
  if(location.protocol==='file:')return demoJournal();
  const actions=`
   <button class="secondary" id="add-note"><span class="ui-inline-icon" data-ui-icon="add"></span> Личная заметка</button>
-  <button class="secondary" id="export-journal">Скачать журнал</button>`;
+  <button class="secondary" id="export-journal">Скачать журнал</button>
+  <button type="button" class="primary" id="new-proposal">Событие из текста</button>`;
  const timelineRowsByKind=Object.fromEntries(Object.keys(journalTimelines).map(kind=>[kind,timelineRows(kind)]));
  const content=`<div class="workspace-narrative">
   ${SkazEvents.view()}
@@ -168,13 +170,15 @@ function demoJournal(){return heading(esc(SkazStorage.sessionTitle()),'Помн�
 function quests(){
  if(location.protocol==='file:')return demoQuests();
  const content=`${SkazQuests.view()}<details class="demo-map-details"><summary>Посмотреть демонстрационный сюжет</summary>${demoQuests({showHeading:false})}</details>`;
- return renderPreparation({title:'Задания',content});
+ const actions='<button type="button" class="primary" id="create-personal-quest">Новое задание</button>';
+ return renderPreparation({title:'Задания',content,actions});
 }
 function demoQuests({showHeading=true}={}){return (showHeading?heading('ЗАЦЕПКИ И ОБЕЩАНИЯ','Ни одна нить не потеряется','Здесь только то, что известно твоему персонажу.'):'')+`<div class="notice"><b>Демонстрационный сюжет.</b> Эти примеры не входят в сохранённые задания кампании.</div><div class="quest-list"><article class="panel quest"><div class="quest-icon"><span data-ui-icon="flag"></span></div><div><div class="overline">ОСНОВНАЯ НИТЬ · ${state.checks.q2?'ЗАВЕРШЕНО':'В ПРОЦЕССЕ'}</div><h2>Свет на мысе</h2><p>Выяснить, почему погас старый маяк и куда исчез картограф. Мира обещала помочь с лодкой, если вы вернётесь с новостями.</p>${[['q0','Расспросить Миру в трактире'],['q1','Добраться до старого маяка'],['q2','Найти картографа и узнать правду']].map(([id,t])=>`<label class="quest-check"><input type="checkbox" data-check="${id}" ${state.checks[id]??id==='q0'?'checked':''}>${t}</label>`).join('')}${state.accepted.includes('quest')?'<div class="notice" style="margin:15px 0 0"><b>Новая зацепка:</b> '+esc(state.eventEdits.quest||'Картограф ушёл к маяку. Источник: Мира, сессия 12.')+'</div>':''}</div><button class="secondary" data-place="lighthouse">На карте <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></article><article class="panel quest"><div class="quest-icon"><span data-ui-icon="mail"></span></div><div><div class="overline">ЛИЧНОЕ · ${state.accepted.includes('gold')?'НАГРАДА ПОЛУЧЕНА':'ЗАБРАТЬ НАГРАДУ'}</div><h2>Письмо без подписи</h2><p>Письмо доставлено Мире. Она обещала Элиану 25 золотых. Отправитель попросил не называть его имени.</p><span class="tag accent">${state.accepted.includes('gold')?(state.eventEdits.gold??25)+' зм добавлено':'Награда: 25 зм'}</span></div><button data-page="journal">В журнал <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></article></div>`}
 function mapPage(){
  if(location.protocol==='file:')return demoMapPage();
  const content=SkazMap.view()+`<details class="demo-map-details"><summary>Посмотреть демонстрационную карту</summary>${demoMapPage()}</details>`;
- return renderPreparation({title:'Карта',content,mapOnly:true});
+ const actions='<button type="button" class="primary" id="new-place">Новое место</button>';
+ return renderPreparation({title:'Карта',content,actions,mapOnly:true});
 }
 function demoMapPage(){return heading('ПОБЕРЕЖЬЕ ТУМАНОВ','Мир, который вы открыли','Карта знаний партии. Выбери место, чтобы увидеть зацепки.')+`<div class="map-layout"><div class="map"><svg viewBox="0 0 700 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width=".5"/></pattern><pattern id="trees" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 5l-8 15h16z" fill="none" stroke="var(--wash)" opacity=".3"/></pattern></defs><rect width="700" height="600" fill="var(--panel)"/><rect width="700" height="600" fill="url(#grid)"/><path d="M-20 0H535Q480 60 520 115T470 220Q570 260 440 360T390 600H0Z" fill="var(--raised)" stroke="var(--wash)" stroke-width="2"/><path d="M540 0Q480 80 535 125T490 220Q590 260 460 375T415 600" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M50 90Q180 40 300 130L320 310 100 370Z" fill="url(#trees)"/><path d="M270 400Q310 340 355 315T455 150" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 8"/><g fill="none" stroke="var(--wash)" opacity=".4"><path d="M40 490l35-60 35 60-12-10-23-37-24 39zM95 495l40-80 40 80M140 515l38-65 38 65"/><path d="M590 410h45m-30-15h45m-70 30h40M560 300h45m-10-15h35"/></g><text x="550" y="355" fill="var(--muted)" opacity=".5" font-family="Georgia" font-size="18" transform="rotate(-65 550 355)">МОРЕ ТУМАНОВ</text><g transform="translate(620 85)" fill="none" stroke="var(--accent)" opacity=".7"><path d="M0-25V25M-25 0H25M0-25l-5 10h10Z"/><circle r="18"/></g></svg><div class="map-caption">Северное побережье</div>${Object.entries(places).map(([id,p])=>`<button class="map-point ${place===id?'selected':''}" data-map-place="${id}" style="left:${p.x}%;top:${p.y}%">${id==='town'?'<span data-ui-icon="focus"></span>':'<span data-ui-icon="map"></span>'} ${p.title}</button>`).join('')}<div class="map-legend"><span data-ui-icon="focus"></span> Вы здесь &nbsp; <span data-ui-icon="map"></span> Известное место · Схематическая демо-карта</div></div><aside class="panel" id="place-details">${placeDetails()}</aside></div>`}
 function placeDetails(){let p=places[place];return `<div class="overline">${p.type}</div><h2>${p.title}</h2><span class="tag accent">${p.status}</span><p class="map-note" style="margin-top:23px">${p.text}</p>${place==='lighthouse'?'<button class="text-button" data-page="quests">Связано: Свет на мысе <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>':''}<div class="map-notes">${state.mapNotes.filter(n=>n.place===place).map(n=>`<div class="notice">${esc(n.text)}</div>`).join('')}</div><button class="secondary" id="map-note" style="width:100%;margin-top:20px"><span class="ui-inline-icon" data-ui-icon="add"></span> Заметка о месте</button>`}
@@ -330,7 +334,10 @@ function patchQuickTracker(current,draft){
 }
 function quickResourceFocus(){
  const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
- if(!button)return null;
+ if(!button){
+  const action=document.activeElement?.closest?.('#quick-state button[id]');
+  return action?{actionId:action.id}:null;
+ }
  const field=button.dataset.counterId?'counterId':'resource';
  const id=button.dataset[field];
  if(!id)return null;
@@ -339,6 +346,10 @@ function quickResourceFocus(){
 }
 function quickResourceTarget(quick,position){
  if(!position||!quick||quick.hidden)return;
+ if(position.actionId){
+  const action=document.getElementById(position.actionId);
+  return action&&quick.contains(action)&&!action.disabled?action:undefined;
+ }
  const {field,id,index}=position;
  const buttons=[...quick.querySelectorAll('.resource-dots button')].filter(button=>button.dataset[field]===id);
  const replacement=buttons[index];
@@ -465,6 +476,7 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
   if(page==='play')SkazPlay.captureFocus();
   campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
+ if(page!==p)routeVersion++;
  page=p;
  campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;
  if(p!=='campaign')SkazPlay.remember(p);
@@ -547,6 +559,7 @@ function releaseDialogNotice(){
  clearTimeout(toastTimer);
  toastVersion++;
  returnToastFocus=null;
+ toastFocusEntry=null;
  notification.classList.remove('show');
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
@@ -590,10 +603,10 @@ function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowCl
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
  play:'#play-battle-toggle, .play-actor-tools button:not([hidden]), .play-actions button',
- quests:'#personal-quest-search, #create-personal-quest',
- journal:'.events-filter, #new-proposal, .workspace-actions button',
+ quests:'#personal-quest-search, .workspace-actions button',
+ journal:'.events-filter, .workspace-actions button',
  inventory:'#inventory-page :is(input, select, button, summary)',
- map:'#campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
+ map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+', .book-filters > summary, #personal-spell-search :is(input, select, button)',
  library:'#catalog-search :is(input:not([type="hidden"]), select, button, summary)',
@@ -659,20 +672,39 @@ function scheduleWorkspaceNotice(){
   positionWorkspaceNotice();
  });
 }
-let toastTimer,toastVersion=0,returnToastFocus;
+let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry;
+function rememberToastFocus(event){
+ const target=event.relatedTarget;
+ if(target?.isConnected&&target!==document.body&&!$('#toast').contains(target)){
+  toastFocusEntry={target,routeVersion,context:SkazStorage.contextKey()};
+ }
+}
+$('#toast').addEventListener('focusin',rememberToastFocus);
 function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  returnToastFocus?.();
+ toastFocusEntry=null;
  if(inDialog&&dialog.open){
   if(notification.parentElement!==dialog)dialog.append(notification);
  }else if(notification.parentElement===dialog)dialog.after(notification);
  const version=++toastVersion;
- const trigger=document.activeElement,openedPage=page,openedContext=SkazStorage.contextKey();
+ const trigger=document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
  const resourceFocus=undo?quickResourceFocus():null;
- const sameScope=()=>openedPage===page&&openedContext===SkazStorage.contextKey();
+ const sameScope=()=>openedRoute===routeVersion&&openedContext===SkazStorage.contextKey();
  returnToastFocus=()=>{
-  if(!trigger||trigger===document.body||!sameScope()||notification.contains(trigger)||!notification.contains(document.activeElement))return;
+  if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
+  if(openedRoute!==routeVersion){
+   const entry=toastFocusEntry;
+   if(entry?.routeVersion===routeVersion&&entry.context===openedContext&&entry.target.isConnected){
+    entry.target.focus({preventScroll:true});
+    if(document.activeElement===entry.target)return entry.target;
+   }
+   const main=$('#main');
+   main?.focus({preventScroll:true});
+   return main;
+  }
+  if(!trigger||trigger===document.body||notification.contains(trigger))return;
   const target=trigger.isConnected?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
   target?.focus({preventScroll:true});
   return target;
@@ -680,6 +712,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const hide=()=>{
   const target=returnToastFocus();
   returnToastFocus=null;
+  toastFocusEntry=null;
   notification.classList.remove('show');
   resetWorkspaceNoticeLayout(notification);
   if(page==='campaign')SkazCampaign.scheduleNotice();
