@@ -1921,7 +1921,7 @@ test('a resource update retains same inventory markup, binds the confirmed revis
 
 
 test('late history preserves a newer screen or dialog and still opens on a fresh request',async()=>{
- for(const change of ['page','dialog']){
+ for(const change of ['page','round-trip','dialog']){
   let resolveHistory,delay=true;
   const row={mutationId:'history-target',label:'Confirmed resource update',createdAt:'2026-11-28T00:00:00Z',changes:[],canUndo:false};
   const h=harness(memory(),memory(),async url=>{
@@ -1930,10 +1930,12 @@ test('late history preserves a newer screen or dialog and still opens on a fresh
    return new Promise(resolve=>{resolveHistory=()=>resolve(response({changes:[row]}));});
   });
   h.document.body={dataset:{page:'play'}};
+  h.setRouteVersion(0);
   await h.api.boot();
   const open=h.click('play-health-history');
   assert.equal(typeof resolveHistory,'function');
   if(change==='page')h.document.body.dataset.page='inventory';
+  else if(change==='round-trip')h.setRouteVersion(2);
   else{h.get('dialog').open=true;h.get('dialog-content').firstElementChild={};}
   resolveHistory();await open;
   assert.equal(h.dialog(),'');
@@ -1941,6 +1943,35 @@ test('late history preserves a newer screen or dialog and still opens on a fresh
   delay=false;
   await h.click('play-health-history');
   assert.match(h.dialog(),/Confirmed resource update/);
+ }
+});
+
+test('a newer history refresh supersedes a pending scope change in either reply order',async()=>{
+ for(const order of ['older-first','newer-first']){
+  const older=Promise.withResolvers(),newer=Promise.withResolvers();
+  const history=label=>response({changes:[{mutationId:label,label,createdAt:'2026-11-28T00:00:00Z',changes:[],canUndo:false}]});
+  const scopes=[];
+  const h=harness(memory(),memory(),url=>{
+   if(url==='/api/workspace')return response(payload(0));
+   scopes.push(url);
+   if(scopes.length===1)return history('Initial');
+   return url.endsWith('scope=all')?older.promise:newer.promise;
+  });
+  await h.api.boot();
+  await h.click('sync-history-chip');
+  const changeScope=h.get('#history-scope').onclick();
+  const refresh=h.get('#history-refresh').onclick();
+  assert.deepEqual(scopes,['/api/history?scope=session','/api/history?scope=all','/api/history?scope=session']);
+  if(order==='newer-first'){newer.resolve(history('Newest'));await refresh;}
+  older.resolve(history('Obsolete'));await changeScope;
+  assert.doesNotMatch(h.dialog(),/Obsolete/);
+  if(order==='older-first'){
+   assert.match(h.dialog(),/Initial/);
+   newer.resolve(history('Newest'));await refresh;
+  }
+  assert.match(h.dialog(),/Newest/);
+  assert.match(h.dialog(),/Показать все сессии/);
+  assert.deepEqual(h.messages,[]);
  }
 });
 
