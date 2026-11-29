@@ -21,6 +21,8 @@ MARGIN_PT = 18
 MARGIN_PX = 50
 HP_FIELDS = ("hp.max", "hp.current", "hp.temp")
 HP_LABELS = ("Максимум хитов", "Текущие хиты", "Временные хиты")
+LAYER_TEST_PAGE = (320, 140)
+LAYER_VALUE_BOUNDS = (95, 64, 170, 100)
 
 
 def transformed_pdf(filename, rotation, *, margin=False, crop_right=None):
@@ -67,11 +69,11 @@ def field_box(field, raster_size):
 
 def hp_pdf(value=None, *, text_mode=0, cover=False, raster=None):
     stream = io.BytesIO()
-    page = Canvas(stream, pagesize=(320, 140), invariant=True)
+    page = Canvas(stream, pagesize=LAYER_TEST_PAGE, invariant=True)
     if raster is None:
         page.drawString(20, 112, "Maximum HP")
     else:
-        page.drawImage(ImageReader(raster), 0, 0, width=320, height=140)
+        page.drawImage(ImageReader(raster), 0, 0, width=LAYER_TEST_PAGE[0], height=LAYER_TEST_PAGE[1])
     if value is not None:
         text = page.beginText(100, 72)
         text.setFont("Helvetica", 20)
@@ -89,7 +91,7 @@ def bounded_hp_value(source):
     with pypdfium2.PdfDocument(source) as document:
         text = document[0].get_textpage()
         try:
-            return text.get_text_bounded(95, 64, 170, 100).strip()
+            return text.get_text_bounded(*LAYER_VALUE_BOUNDS).strip()
         finally:
             text.close()
 
@@ -114,6 +116,13 @@ class PdfVisibleRegions(unittest.TestCase):
         image = render(hp_pdf("38"))
         visible_only = hp_pdf(raster=image)
         rendered = render(visible_only)
+        blank_scan = render(hp_pdf(raster=render(hp_pdf())))
+        left, bottom, right, top = LAYER_VALUE_BOUNDS
+        height = LAYER_TEST_PAGE[1]
+        value_crop = (math.floor(left * SCALE), math.floor((height - top) * SCALE),
+                      math.ceil(right * SCALE), math.ceil((height - bottom) * SCALE))
+        self.assertIsNotNone(ImageChops.difference(rendered.crop(value_crop),
+                                                    blank_scan.crop(value_crop)).getbbox())
         self.assertEqual(bounded_hp_value(visible_only), "")
         for layer in ("38", "33"):
             with self.subTest(layer=layer):
