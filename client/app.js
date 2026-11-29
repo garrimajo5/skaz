@@ -609,7 +609,7 @@ const workspaceNoticeControls={
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+
-  ', .play-hero-band :is(.play-hero-name strong, .play-hp-summary strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
+  ', .play-hero-band :is(.play-hero-name strong, .play-hp-summary strong, .play-hp-summary > small:last-child, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', .book-toolbar :is(a, button, summary, input, select)'+
   ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button',
  // Keep the visible labels of full-card and full-row buttons clear.

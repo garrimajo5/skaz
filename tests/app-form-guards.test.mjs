@@ -140,7 +140,7 @@ test('resource notifications clear action controls in workspace lists',()=>{
    ['quests','#personal-quest-results'],
    ['journal','#proposal-results'],
    ['library','.catalog-row .entry-primary .entry-name'],
-   ['spells','#personal-spell-results'],
+   ['spells','#personal-spell-results :is(button:not(.entry-primary), .entry-name)'],
   ];
   return JSON.stringify(lists.map(([route,region])=>{
    page=route;
