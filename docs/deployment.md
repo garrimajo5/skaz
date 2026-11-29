@@ -15,7 +15,7 @@ cookie, v15 и точные JS/CSS, чужой Origin и выход. Вымыш�
 временные входы и каталог проверки удалены. Приложение, Nginx, таймеры
 резервной копии и сертификата активны. Nginx, переменные и флаги сохранены.
 
-Подпись ожидания в «Магии» остаётся из [69dbcfd](https://github.com/garrimajo5/skaz/blob/69dbcfd/docs/deployment.md).
+Подпись ожидания в «Магии» остаётся из [69dbcfd](https://github.com/garrimajo5/skaz/pull/637).
 [PR #632](https://github.com/garrimajo5/skaz/pull/632) ждёт касаний на свободном Pixel_8.
 Физическая приёмка Xiaomi Pad 6 остаётся в [#15](https://github.com/garrimajo5/skaz/issues/15).
 
