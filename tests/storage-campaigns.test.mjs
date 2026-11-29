@@ -27,7 +27,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
-  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
+  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     profileRecovery:()=>{context.document.body={dataset:{profileEditors:'disabled'}};},
@@ -420,6 +420,51 @@ test('session UI retains failed start command and retries POST with the same key
   assert.equal(restored.api.sessionDate(), '2026-10-19');
   assert.equal(restored.api.editable(), true);
 });
+
+test('starting a session confirms once without replacing a newer view', async () => {
+  for (const scenario of ['same view', 'different route', 'different dialog', 'other dialog closed']) {
+    const write = Promise.withResolvers();
+    let requests = 0;
+    const updated = payload(2);
+    updated.context.sessionId = 'next-session';
+    updated.session = {name:'Следующая переправа', playedOn:'2026-11-30'};
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/workspace') return response(payload(1));
+      if (url.endsWith('/sessions') && !options.method) return response({sessions:[]});
+      if (url === '/api/sessions' && options.method === 'POST') {
+        requests++;
+        return write.promise;
+      }
+      throw new Error('Unexpected request: ' + url);
+    });
+    h.enablePlay();
+    h.setRouteVersion(0);
+    await h.api.boot();
+    await h.click('session-settings');
+    await tick();
+    h.get('#new-session').onclick();
+    h.get('#session-name').value = updated.session.name;
+    h.get('#session-date').value = updated.session.playedOn;
+    const save = h.get('#new-session-form').onsubmit({preventDefault() {}});
+    assert.equal(h.get('dialog').open, false);
+    if (scenario === 'different route') h.setRouteVersion(1);
+    if (scenario === 'different dialog' || scenario === 'other dialog closed') await h.click('data-settings');
+    if (scenario === 'other dialog closed') h.get('dialog').open = false;
+    write.resolve(response(updated));
+    await save;
+
+    assert.equal(requests, 1);
+    assert.equal(h.api.sessionTitle(), updated.session.name);
+    assert.equal(h.api.contextKey(), JSON.stringify(updated.context));
+    if (scenario === 'same view') assert.match(h.dialog(), /Сессия началась/);
+    else assert.doesNotMatch(h.dialog(), /Сессия началась/, scenario);
+    if (scenario === 'different dialog') assert.match(h.dialog(), /Данные приключения/);
+    if (scenario === 'different route' || scenario === 'other dialog closed') {
+      assert.equal(h.get('dialog').open, false, scenario);
+    }
+  }
+});
+
 
 test('a late sessions response belongs only to the dialog and game that requested it', async () => {
   for (const scenario of ['closed', 'replaced', 'newer', 'route changed', 'game changed', 'late failure']) {
