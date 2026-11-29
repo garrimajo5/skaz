@@ -305,6 +305,7 @@ const SkazCatalog = (() => {
           if(typeRegion.innerHTML!==markup)typeRegion.innerHTML=markup;
         }
       }
+      if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
   }
   function facts(entry) {

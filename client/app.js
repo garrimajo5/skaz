@@ -603,15 +603,16 @@ function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowCl
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
  play:'#play-battle-toggle, .play-actor-tools button:not([hidden]), .play-actions button',
- quests:'#personal-quest-search, .workspace-actions button',
- journal:'.events-filter, .workspace-actions button',
+ quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
+ journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary)',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+', .book-filters > summary, #personal-spell-search :is(input, select, button)',
- library:'#catalog-search :is(input:not([type="hidden"]), select, button, summary)',
+ // Keep the title and reading action of full-card buttons clear.
+ library:'.catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read)',
 };
-const compactUndoPages=new Set(['play','hero','spells','inventory','map']);
+const tightNoticePages=new Set(['map','quests','journal','library']);
 let workspaceNoticeFrame=0;
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
@@ -636,6 +637,7 @@ function positionWorkspaceNotice(){
  const top=Math.max(start,header?.bottom??start);
  const bottom=Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end);
  const controls=$$(workspaceNoticeControls[page]).flatMap(control=>{
+  if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bottom;
   return intersectsViewport&&getComputedStyle(control).visibility==='visible'?[rect]:[];
@@ -648,13 +650,13 @@ function positionWorkspaceNotice(){
   shift=offset();
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
  }
- if(shift===undefined&&compactUndoPages.has(page)&&message.querySelector('#undo')){
+ if(shift===undefined&&message.querySelector('#undo')){
   message.classList.add('workspace-notice-action-only');
   shift=offset();
   if(shift===undefined){
    message.classList.add('workspace-notice-icon-only');
    shift=offset();
-   if(shift===undefined&&page==='map')shift=offset(0);
+   if(shift===undefined&&tightNoticePages.has(page))shift=offset(0);
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
@@ -932,7 +934,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, #inventory-page .entry-description, body[data-page="map"] .demo-map-details'))scheduleWorkspaceNotice();
+ if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);
@@ -968,6 +970,7 @@ if(typeof ResizeObserver!=='undefined'){
  const main = $('#main');
  const rootStyle = document.documentElement.style;
  let heading = null;
+ let content = null;
  let navWidth = 0;
  let navScrollWidth = 0;
  const measure = () => {
@@ -988,7 +991,14 @@ if(typeof ResizeObserver!=='undefined'){
  };
  const observer = new ResizeObserver(measure);
  for(const element of [bar, nav]) if(element) observer.observe(element,{box:'border-box'});
- const observeHeading = () => {
+ const contentObserver = new ResizeObserver(scheduleWorkspaceNotice);
+ const observeWorkspace = () => {
+  const nextContent = main?.querySelector('.workspace-content') || null;
+  if(nextContent!==content){
+   if(content)contentObserver.unobserve(content);
+   content=nextContent;
+   if(content)contentObserver.observe(content,{box:'border-box'});
+  }
   const next = main?.querySelector('.play-heading') || null;
   if(next===heading)return;
   if(heading)observer.unobserve(heading);
@@ -996,12 +1006,12 @@ if(typeof ResizeObserver!=='undefined'){
   if(heading)observer.observe(heading,{box:'border-box'});
   measure();
  };
- if(main && typeof MutationObserver!=='undefined')new MutationObserver(observeHeading).observe(main,{childList:true});
+ if(main && typeof MutationObserver!=='undefined')new MutationObserver(observeWorkspace).observe(main,{childList:true});
  window.addEventListener('resize',measure);
  window.addEventListener('scroll',scheduleWorkspaceNotice,{capture:true,passive:true});
  window.visualViewport?.addEventListener('resize',scheduleWorkspaceNotice);
  window.visualViewport?.addEventListener('scroll',scheduleWorkspaceNotice);
- observeHeading();
+ observeWorkspace();
  measure();
 }
 
