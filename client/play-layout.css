@@ -1217,6 +1217,11 @@ body[data-theme="polar"] .play-effects {
 .sync-status summary::-webkit-details-marker { display: none; }
 .sync-status summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .sync-status :is(summary, #sync-history-chip:not(:disabled)):hover { border-color: var(--control-line); }
+.session-menu-content #resource-send[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
 .session-menu-content {
   position: fixed;
   inset-inline-start: max(8px, env(safe-area-inset-left));
