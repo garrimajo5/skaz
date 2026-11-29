@@ -227,6 +227,38 @@ ID и SHA восьми снимков. Он не меняет рабочий к�
 ToD при доступе к ним. Следующий доступный шаг D06 — проверить
 локаторы соседних страниц приложения C для Cloud и Fire Giant.
 
+### Цветное и печатное дополнения Rise of Tiamat
+
+Официальные цветной PDF и PDF для печати содержат по 37 страниц.
+На обложке обоих стоит октябрь 2014, версия 1. После нормализации Unicode,
+апострофов и пробелов извлечённый текст совпадает на всех 37 страницах.
+На отрисованной с. 4 различается оформление. В её введении издатель
+отделяет блоки существ, упомянутых в приключении, от блоков приложения
+самой книги. [Цветное дополнение, с. 4](https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf#page=4) ·
+[Дополнение для печати, с. 4](https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf#page=4).
+
+| Заголовки, проверенные в обоих PDF | Страница |
+| --- | --- |
+| Assassin | [6](https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf#page=6) |
+| Cult Fanatic и Cultist | [10](https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf#page=10) |
+| Half-Red Dragon Veteran | [16](https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf#page=16) |
+| Mage | [18](https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf#page=18) |
+
+По общему текстовому слою нет упоминаний Guard Drake, Neronvain,
+Blagothkus и Black Earth Cultist. Это результат для двух файлов
+дополнения. Для правил именных записей и связи Cultist с иными
+именованными карточками нужен собственный блок соответствующего издания.
+В [реестре](../catalog/rise-supplement-print-scope-2014.json) закреплены
+два адреса, размеры, SHA и указатели. Воспроизведение с Python и pypdfium2:
+
+```sh
+python scripts/audit-rise-supplement-print-scope-2014.py <папка_с_двумя_PDF>
+```
+
+Поместите исходники в эту папку под именами `rot-color.pdf` и
+`rot-printer.pdf`. Исходники остаются вне Git. Из этих указателей не
+следует право публикации или новый объём покрытия каталога.
+
 ### Какие поправки Guard Drake относятся к Tyranny of Dragons
 
 На 28.11.2026 у *Rise of Tiamat* подтверждён общий адрес старого
