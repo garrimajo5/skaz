@@ -87,13 +87,14 @@ function renderPreparation({title,content,actions,actor=SkazPlay.actorView(),map
  return SkazPlayPresentation.prepare({actor,title,content,actions,mapOnly});
 }
 const spellAddPending='Дождись сохранения ячеек и зарядов.';
+const spellAddLabel='Добавить заклинание';
 function spellAddAvailable(){return (SkazStorage.can?.('character')??true)||SkazStorage.canResource?.();}
 function spellsPage(){
  if(location.protocol==='file:')return profileSections('spells')+demoSpellsPage();
  const content=SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
  const pending=SkazStorage.can?.('character')===false;
  const actions=spellAddAvailable()
-  ?'<button id="book-add-spell" class="primary" '+(pending?'aria-disabled="true" title="'+spellAddPending+'"':'')+'>Добавить заклинание</button>'
+  ?'<button id="book-add-spell" class="primary" aria-label="'+spellAddLabel+'" '+(pending?'aria-disabled="true" title="'+spellAddPending+'"':'')+'><span class="book-add-label" aria-hidden="true">'+spellAddLabel+'</span><span class="book-add-wait" aria-hidden="true">Ждём сохранения</span></button>'
   :'<button data-page="library">Открыть справочник</button>';
  return renderPreparation({title:'Персонаж',actions,content:profileSections('spells')+content});
 }

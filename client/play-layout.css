@@ -1167,6 +1167,10 @@ body[data-theme="polar"] .play-effects {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+#book-add-spell { display: inline-grid; align-items: center; text-align: center; }
+#book-add-spell > span { grid-area: 1 / 1; }
+#book-add-spell:not([aria-disabled="true"]) .book-add-wait,
+#book-add-spell[aria-disabled="true"] .book-add-label { visibility: hidden; }
 #book-add-spell[aria-disabled="true"] { background: var(--raised); color: var(--muted); cursor: not-allowed; }
 .workspace-prepare .workspace-content :is(.catalog-tile, .book-row) {
   background: var(--workspace-play-card-bg, var(--panel));
