@@ -30,3 +30,10 @@ test('shrinking the visual viewport clamps a notice when there is free space',()
  const view=rect(0,30,390,490),note=rect(20,555,370,627);
  assert.deepEqual(Array.from(noticeClearance(note,view,[])),[0,-145]);
 });
+
+test('a compact undo fits beside profile controls when the dock leaves less than 60 pixels',()=>{
+ const note=rect(780,76,832,120),viewport=rect(0,0,844,59.203125);
+ const actions=[rect(22,13,677,64)];
+ assert.deepEqual(Array.from(noticeClearance(note,viewport,actions)),[0,-68.3984375]);
+ assert.equal(noticeClearance(note,rect(0,0,844,43),actions),undefined);
+});
