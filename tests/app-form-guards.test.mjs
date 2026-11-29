@@ -257,7 +257,7 @@ test('revealing a compact navigation button scrolls only the hidden part',()=>{
 
 test('map omits combat controls and Quick Access brings them back',()=>{
  const h=harness();
- h.run("globalThis.SkazMap={view:()=>'<button id=\"new-place\">Новое место</button>'};page='map';render();");
+ h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};page='map';render();");
  assert.equal(h.get('#quick-state').hidden,true);
  assert.equal(h.get('#quick-state').innerHTML,'');
  assert.match(h.get('#main').innerHTML,/new-place/);
@@ -420,19 +420,29 @@ test('workspace headings reserve actions for battle and returning to the game',(
  assert.equal(h.writes.length,0);
 });
 
-test('character and journal commands use the same toolbar before the page content',()=>{
+test('page-wide commands share the toolbar under the actor and appear only once',()=>{
  const h=harness();
- for(const [route,command] of [['hero','edit-profile'],['journal','add-note']]){
+ h.run("globalThis.SkazMap={view:()=>'<section id=\"campaign-map\">Места кампании</section>'};");
+ const pages=[
+  ['hero','Характеристики шаблона',['edit-profile']],
+  ['journal','События на проверку',['add-note','export-journal','new-proposal']],
+  ['quests','Задания кампании',['create-personal-quest']],
+  ['map','Места кампании',['new-place']],
+ ];
+ for(const [route,content,commands] of pages){
   h.run("go('"+route+"')");
   const html=h.get('#main').innerHTML;
   const band=html.indexOf('class="play-actor-strip"');
   const toolbar=html.indexOf('class="workspace-actions"');
-  const button=html.indexOf('id="'+command+'"');
-  const resources=html.indexOf('id="play-quick-slot"');
-  assert.ok(band>=0&&band<toolbar&&toolbar<button&&button<resources,route);
+  const endOfToolbar=html.indexOf('</div>',toolbar);
+  const contentStart=html.indexOf(content,endOfToolbar);
+  assert.ok(band>=0&&band<toolbar&&toolbar<endOfToolbar&&endOfToolbar<contentStart,route);
+  for(const command of commands){
+   assert.ok(html.slice(toolbar,endOfToolbar).includes('id="'+command+'"'),command);
+   assert.equal(html.split('id="'+command+'"').length,2,command);
+  }
+  if(route==='map')assert.doesNotMatch(html,/id="play-quick-slot"/);
  }
- const map=h.run("renderPreparation({title:'Карта',content:'',mapOnly:true})");
- assert.doesNotMatch(map,/class="workspace-actions"/);
  assert.equal(h.writes.length,0);
 });
 
