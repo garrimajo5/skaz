@@ -593,11 +593,12 @@ const workspaceNoticeControls={
  quests:'#personal-quest-search, #create-personal-quest',
  journal:'.events-filter, #new-proposal, .workspace-actions button',
  inventory:'#inventory-page :is(input, select, button, summary)',
+ map:'#campaign-map :is(input, select, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+', .book-filters > summary, #personal-spell-search :is(input, select, button)',
  library:'#catalog-search :is(input:not([type="hidden"]), select, button, summary)',
 };
-const compactUndoPages=new Set(['play','hero','spells','inventory']);
+const compactUndoPages=new Set(['play','hero','spells','inventory','map']);
 let workspaceNoticeFrame=0;
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
@@ -627,7 +628,7 @@ function positionWorkspaceNotice(){
   return intersectsViewport&&getComputedStyle(control).visibility==='visible'?[rect]:[];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
- const offset=()=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom},controls);
+ const offset=gap=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom},controls,gap);
  let shift=offset();
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
@@ -639,7 +640,7 @@ function positionWorkspaceNotice(){
   shift=offset();
   if(shift===undefined){
    message.classList.add('workspace-notice-icon-only');
-   shift=offset();
+   shift=offset()??offset(0);
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }

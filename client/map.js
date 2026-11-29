@@ -22,7 +22,11 @@ const SkazMap = (() => {
   function refresh() {
     if (key !== SkazStorage.snapshotKey()) return;
     const region = document.getElementById('map-results');
-    if (region) { region.innerHTML = results(); SkazStorage.decorate?.(region); region.setAttribute('aria-busy',String(status === 'loading')); }
+    if (!region) return;
+    region.innerHTML = results();
+    SkazStorage.decorate?.(region);
+    region.setAttribute('aria-busy',String(status === 'loading'));
+    if (typeof scheduleWorkspaceNotice === 'function') scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
     if (!screen?.querySelector('#campaign-map') || contextKey !== SkazStorage.contextKey()) return false;
