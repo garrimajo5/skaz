@@ -1595,8 +1595,17 @@ test('inventory retry anchors focus in the page before replacing its contents',a
  };
  available=true;await h.get('#inventory-retry').onclick();
  assert.deepEqual(order,['request','focus','request']);
- assert.doesNotMatch(h.pageHtml(),/id="inventory-retry"/);assert.match(h.pageHtml(),/id="inventory-catalog"/);
+ assert.doesNotMatch(h.pageHtml(),/id="inventory-(?:retry|catalog)"/);assert.match(h.pageHtml(),/class="inventory-grid"/);
 });
+test('the modal inventory keeps its catalog action and closes when activated',async()=>{
+ const h=harness(memory(),memory(),async url=>response(url==='/api/inventory'?{...payload(0),entries:[]}:payload(0)));
+ await h.api.boot();
+ await h.api.inventory();
+ assert.match(h.dialog(),/id="inventory-catalog"/);
+ h.get('#inventory-catalog').onclick();
+ assert.equal(h.get('dialog').open,false);
+});
+
 test('inventory conflict reload restores the current focus anchor without taking focus back from navigation',async()=>{
  for(const movesFocus of [false,true]){
   let latest=false;
