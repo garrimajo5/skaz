@@ -15,7 +15,10 @@ test('the Archmagi import keeps the 2014 attunement and effects under its own st
   const store = openStore(':memory:');
   try {
     const lookup = id => store.catalog.lookup(new URLSearchParams({id})).entry;
-    store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
+    const bundle = bundledCatalog().bundle;
+    store.catalog.importEntries({...bundle,entries:bundle.entries.filter(entry=>entry.id!==archmagi.id)},{apply:true});
+    const update = store.catalog.previewBundled();
+    assert.equal(update.added,1);
     const before = store.read();
     const beforeEyes = lookup(eyesId);
     assert.throws(() => lookup(archmagi.id),{status:404});
@@ -23,6 +26,7 @@ test('the Archmagi import keeps the 2014 attunement and effects under its own st
     assert.throws(() => lookup(archmagi.id),{status:404});
     assert.equal(store.catalog.importEntries(pack,{apply:true}).added,1);
     assert.equal(store.catalog.importEntries(pack,{apply:true}).unchanged,1);
+    assert.equal(store.catalog.installBundled({version:update.version}).added,0);
     const robe = lookup(archmagi.id);
     assert.notEqual(robe.id,beforeEyes.id);
     assert.deepEqual(lookup(eyesId),beforeEyes);

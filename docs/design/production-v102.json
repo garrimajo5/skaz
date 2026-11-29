@@ -1,0 +1,39 @@
+{
+  "batch": "production-v102",
+  "entries": [
+    {
+      "id": "srd51:2014:item:robe-of-the-archmagi",
+      "sourcePath": "data/art-production-v102/robe-of-the-archmagi-padded.png",
+      "sourceSha256": "c696093c3faff5f6b79be659586b817ef1558295e728c90d8ee153aa7e5533f4",
+      "brief": "Create a clean margin revision of this isolated gray archmage robe illustration for SKAZ, preserving the same original garment silhouette, slightly turned level perspective, silver nonlinguistic angular embroidery, ash-gray cloth, dark slate inner fold, and cuffs. Uniformly scale the whole robe down so the visible full silhouette including the high collar and hem occupies between 79% and 83% of a square canvas height, with at least 8% completely empty alpha above and below. Preserve every visible sleeve and hem edge. Center the robe. Make the background genuinely transparent, with clean alpha silhouette, and remove any colored fringe or halo outside the fabric without smoothing away the embroidered silver threads. No person, text, frame, cast shadow, smoke, or effects. Preserve the cool rim light only on the garment and ensure the outline reads on both navy and parchment at 40 pixels.",
+      "method": "built-in image_gen",
+      "date": "2026-11-29",
+      "version": 1,
+      "previous": null,
+      "referenceSourceSha256": "b7aa1cfd2f7a381f5509218d1bcb467a2746ada55b9ddbded799aaef15a8f6b1",
+      "variants": [
+        {
+          "sourcePath": "data/art-production-v102/robe-of-the-archmagi-first.png",
+          "sourceSha256": "b7aa1cfd2f7a381f5509218d1bcb467a2746ada55b9ddbded799aaef15a8f6b1",
+          "brief": "Create a single original realistic painterly fantasy RPG compendium inventory illustration for the SKAZ item Robe of the Archmagi, depicting its neutral ash-gray version. Isolate an empty full-length ash-silver gray wizard's mantle with clearly visible sleeves and hem, no wearer, face, mannequin, or body parts. Front three-quarter view turned only slightly, level camera, upright silhouette. Large open collar and draped heavy grey woven fabric with a broad slate underlayer and a recognizable long V of brighter silver embroidered, nonlinguistic angular ornamental marks down the two front borders. Broad understated cuffs. Use crisp cool edge lights to read against dark navy, charcoal, and pale parchment; model dark slate fabric folds so the garment still reads on pale parchment. The only magical cue is the silver stitched ornament. No separate props, no eye motifs, no other garments, no readable text, no runic inscription, no halo, no smoke, no aura, no sparks, no ground, no shadow cast on background, no logos, no frames. One centered strong object, square canvas composition, motif recognizable at 40px, entire silhouette in central 78% of height and within 71% of width with at least 10% transparent clear space on every side. Fully transparent alpha background.",
+          "selected": false,
+          "reason": "The lower visible edge had only 12 pixels of padding at alpha 128, and the outer silhouette had a diffuse fringe."
+        }
+      ],
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          295,
+          114,
+          949,
+          1165
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/robe-of-the-archmagi-77.md"
+      }
+    }
+  ]
+}
