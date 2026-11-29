@@ -640,13 +640,14 @@ test('Quick Access and preparation share actor and resource panels, with combat 
  assert.doesNotMatch(map,/play-resources|play-quick-slot/);
 });
 
-test('hero band renders the saved subclass, escapes it and omits the separator for an empty subclass',()=>{
+test('hero band groups each saved subclass on a distinct line and escapes its name',()=>{
  const h=harness();
- const sheet={className:'Волшебник',level:3,subclass:'Школа <Прорицания>'};
+ const sheet={className:'Волшебник',level:3,subclass:'Артиллерист / Школа <Прорицания>'};
  h.setSheet(sheet);
  assert.equal(h.api.actorIdentity().subclass,sheet.subclass);
  const html=h.api.view();
- assert.match(html,/Волшебник · 3 уровень<span class="play-hero-subclass"> · Школа &lt;Прорицания&gt;<\/span>/);
+ assert.match(html,/<small>Волшебник · 3 уровень<\/small><small class="play-hero-subclass">/);
+ assert.match(html,/<span class="play-hero-subclass-name">Артиллерист<\/span> \/ <span class="play-hero-subclass-name">Школа &lt;Прорицания&gt;<\/span>/);
  assert.doesNotMatch(html,/<Прорицания>/);
  h.setSheet({...sheet,subclass:''});
  assert.doesNotMatch(h.api.view(),/play-hero-subclass/);
