@@ -27,7 +27,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
-  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, setPage:value=>{context.page=value;}, pageHtml:()=>get('inventory-page').innerHTML,
+  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     profileRecovery:()=>{context.document.body={dataset:{profileEditors:'disabled'}};},
@@ -1981,4 +1981,46 @@ test('a whitespace-only map title reports field validity and saves only after in
   await form.onsubmit({ preventDefault() {} });
   assert.equal(writes.length, 1);
   assert.equal(writes[0].place.title, 'Тихая пристань');
+});
+
+test('quest editor only returns to its original list dialog when its caller still owns the view', async () => {
+  for (const origin of ['workspace', 'list', 'list navigated', 'list dialog replaced']) {
+    const gate = Promise.withResolvers();
+    let revision = 0;
+    let reads = 0;
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/quests') {
+        if (options?.method === 'POST') {
+          await gate.promise;
+          return response(payload(++revision));
+        }
+        reads++;
+        return response({ revision, context: payload(revision).context, quests: [] });
+      }
+      return response(payload(revision));
+    });
+    await h.api.boot();
+    h.setRouteVersion(0);
+    if (origin === 'workspace') h.api.editQuest();
+    else {
+      await h.click('open-quests');
+      await tick();
+      assert.match(h.dialog(), /Задания кампании/);
+      await h.get('#new-quest').onclick();
+    }
+    h.get('#quest-title').value = 'Зажечь маяк';
+    const save = h.get('#quest-form').onsubmit({ preventDefault() {} });
+    if (origin === 'list navigated') h.setRouteVersion(1);
+    if (origin === 'list dialog replaced') {
+      h.get('#dialog').open = true;
+      h.get('#dialog-content').firstElementChild = { id: 'settings' };
+      h.get('#dialog').open = false;
+    }
+    gate.resolve();
+    await save;
+
+    assert.equal(revision, 1, origin);
+    assert.equal(reads, origin === 'workspace' ? 0 : origin === 'list' ? 2 : 1, origin);
+    assert.equal(h.dialog().includes('Задания кампании'), origin === 'list', origin);
+  }
 });
