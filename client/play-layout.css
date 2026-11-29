@@ -1,6 +1,7 @@
 /* Quick access uses the existing theme tokens and command controls. */
 .sidebar nav [data-campaign-people-shortcut] { display: none; }
 .workspace-brand, .workspace-summary { display: none; }
+html:has(body[data-workspace-shell="shared"]) { scrollbar-gutter: stable; }
 .sidebar nav button .nav-play-label {
   width: auto;
   height: auto;
@@ -108,7 +109,7 @@ body[data-page="play"] .play-heading > div:first-child { flex: 1; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.play-hero-subclass { display: none; }
+.play-hero-band .play-hero-subclass { display: none; }
 .play-hero-name .play-active-hero-label { display: none; }
 .play-hero-initial {
   display: grid;
@@ -714,7 +715,12 @@ body[data-theme="polar"] .play-effects {
     --workspace-charge-empty: #284752;
   }
   .sidebar nav [data-campaign-people-shortcut]:not([hidden]) { display: flex; }
-  .play-hero-subclass { display: inline; }
+  .play-hero-band .play-hero-subclass { display: block; }
+  .play-hero-subclass-name {
+    display: inline-block;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
   .play-hero-name .play-active-hero-label { display: block; }
   .play-hero-band > div > small:first-child,
   .play-active-hero-label {
