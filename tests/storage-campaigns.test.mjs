@@ -1943,3 +1943,42 @@ test('late history preserves a newer screen or dialog and still opens on a fresh
   assert.match(h.dialog(),/Confirmed resource update/);
  }
 });
+
+test('a whitespace-only map title reports field validity and saves only after input changes', async () => {
+  const writes = [];
+  const h = harness(memory(), memory(), (url, options) => {
+    if (url === '/api/places' && options?.method === 'POST') {
+      writes.push(JSON.parse(options.body));
+      return response(payload(1));
+    }
+    return response(payload(0));
+  });
+  await h.api.boot();
+  h.api.editPlace();
+  const field = h.get('#place-title');
+  let input;
+  let reported;
+  Object.assign(field, {
+    value: '   ',
+    setCustomValidity(message) { this.validationMessage = message; },
+    addEventListener(type, callback, options) {
+      assert.equal(type, 'input');
+      assert.equal(options.once, true);
+      input = callback;
+    },
+    reportValidity() { reported = this.validationMessage; },
+  });
+  const form = h.get('#place-form');
+  await form.onsubmit({ preventDefault() {} });
+  assert.equal(reported, 'Введи название места');
+  assert.equal(writes.length, 0);
+  assert.equal(field.value, '   ');
+  assert.equal(h.get('dialog').open, true);
+
+  field.value = '  Тихая пристань  ';
+  input();
+  assert.equal(field.validationMessage, '');
+  await form.onsubmit({ preventDefault() {} });
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].place.title, 'Тихая пристань');
+});
