@@ -609,8 +609,8 @@ const workspaceNoticeControls={
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+', .book-filters > summary, #personal-spell-search :is(input, select, button)',
- // Keep the title and reading action of full-card buttons clear.
- library:'.catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read)',
+ // Keep the visible labels of full-card and full-row buttons clear.
+ library:'.catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
 };
 const tightNoticePages=new Set(['map','quests','journal','library']);
 let workspaceNoticeFrame=0;
