@@ -11,6 +11,7 @@ const playSource=await readFile(new URL('../client/play.js',import.meta.url),'ut
 const castingSource=await readFile(new URL('../client/casting.js',import.meta.url),'utf8');
 const spellbookSource=await readFile(new URL('../client/spellbook.js',import.meta.url),'utf8');
 const presentationSource=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
+const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:'}={}){
  let editable=true,revision=0;const elements=new Map(),handlers={},writes=[];
@@ -92,6 +93,31 @@ test('Quick Access uses notice clearance only for an ordinary success in compact
  assert.equal(h.run('workspaceNoticeVisible()'),false);
  h.run("short=false; ordinary=true; page='library'");
  assert.equal(h.run('workspaceNoticeVisible()'),true);
+});
+test('a visible resource notice leaves space for the character tabs on either section',()=>{
+ const h=harness();
+ h.run(uiSource);
+ const offsets=JSON.parse(h.run(`(()=>{
+  const note=$('#toast'),tab={getBoundingClientRect:()=>({left:82,top:296,right:156,bottom:340,width:74})};
+  window.innerWidth=320;
+  window.innerHeight=460;
+  globalThis.getComputedStyle=()=>({position:'static',getPropertyValue:()=>''});
+  $('#quick-state').getBoundingClientRect=()=>({top:380,height:80});
+  $('.bottomnav').getBoundingClientRect=()=>({top:414,height:46});
+  const query=document.querySelector;
+  document.querySelector=selector=>selector==='.concentration-question'?null:query(selector);
+  note.matches=()=>true;
+  note.getBoundingClientRect=()=>({left:16,top:295,right:304,bottom:367});
+  document.querySelectorAll=selector=>selector.includes('.profile-sections a')?[tab]:[];
+  let shift='';
+  note.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  return JSON.stringify(['hero','spells'].map(section=>{
+   page=section;
+   positionWorkspaceNotice();
+   return shift;
+  }));
+ })()`));
+ assert.deepEqual(offsets,['0px -79px','0px -79px']);
 });
 test('closing or replacing a focused undo restores its current trigger without scrolling',()=>{
  const h=harness();

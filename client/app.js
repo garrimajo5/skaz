@@ -587,13 +587,16 @@ function restoreHealthDialogFocus() {
  if (replacement && !replacement.disabled) replacement.focus({preventScroll: true});
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
+const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
  play:'#play-battle-toggle, .play-actor-tools button:not([hidden]), .play-actions button',
  quests:'#personal-quest-search, #create-personal-quest',
  journal:'.events-filter, #new-proposal, .workspace-actions button',
- spells:'.book-filters > summary, #book-add-spell, #personal-spell-search :is(input, select, button)',
+ hero:characterNoticeControls,
+ spells:characterNoticeControls+', .book-filters > summary, #personal-spell-search :is(input, select, button)',
  library:'#catalog-search :is(input:not([type="hidden"]), select, button, summary)',
 };
+const compactUndoPages=new Set(['play','hero','spells']);
 let workspaceNoticeFrame=0;
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
@@ -627,7 +630,7 @@ function positionWorkspaceNotice(){
   shift=offset();
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
  }
- if(shift===undefined&&page==='play'&&message.querySelector('#undo')){
+ if(shift===undefined&&compactUndoPages.has(page)&&message.querySelector('#undo')){
   message.classList.add('workspace-notice-action-only');
   shift=offset();
   if(shift===undefined){
@@ -639,7 +642,12 @@ function positionWorkspaceNotice(){
  if(shift?.some(Boolean))message.style.setProperty('--workspace-notice-shift',shift.map(value=>value+'px').join(' '));
 }
 function scheduleWorkspaceNotice(){
- if(workspaceNoticeFrame||!workspaceNoticeVisible())return;
+ if(workspaceNoticeFrame)return;
+ if(!workspaceNoticeVisible()){
+  const message=$('#toast');
+  if(message?.classList?.contains?.('show'))resetWorkspaceNoticeLayout(message);
+  return;
+ }
  workspaceNoticeFrame=requestAnimationFrame(()=>{
   workspaceNoticeFrame=0;
   positionWorkspaceNotice();
@@ -673,9 +681,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
- const undoMarkup=page==='play'
-  ? '<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>'
-  : '<button id="undo">Отменить</button>';
+ const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  if(workspaceNoticeVisible())positionWorkspaceNotice();
