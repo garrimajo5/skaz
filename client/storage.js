@@ -630,7 +630,7 @@ const SkazStorage = (() => {
     requireCampaignScope(scope);
     const value=await request(path,{},timeout);
     requireCampaignScope(scope);
-    if(value.context && JSON.stringify(value.context)!==scope.key)throw new Error('Выбрана другая кампания.');
+    if(value.context && JSON.stringify(value.context)!==scope.key)throw Object.assign(new Error('Выбрана другая кампания.'),{status:409});
     return value;
   }
   async function saveCampaignPerson(command,scope,formDraftKey) {

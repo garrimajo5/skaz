@@ -2144,3 +2144,16 @@ test('a live section form permits only a read of the in-page inventory during it
     await saving;
   }
 });
+
+test('campaign reads classify a mismatched response context as a conflict', async () => {
+ const h=harness(memory(),memory(),url=>{
+  if(url==='/api/workspace')return response(payload(5));
+  assert.equal(url,'/api/campaign-people/person-test/history?beforePosition=7');
+  return response({context:payload(5,'different').context,changes:[]});
+ });
+ h.document.body={dataset:{campaignPeople:'enabled'}};
+ await h.api.boot();
+ const scope=h.api.campaignApi.scope();
+ await assert.rejects(h.api.campaignApi.history(scope,'person-test',7),{status:409,message:'Выбрана другая кампания.'});
+ assert.equal(h.api.campaignApi.scope().key,scope.key);
+});

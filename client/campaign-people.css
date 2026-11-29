@@ -101,6 +101,7 @@ body[data-page="campaign"]:not(:has(.concentration-question))
   padding-block: 10px;
   cursor: pointer;
 }
+details.campaign-record > summary:focus-visible,
 .campaign-transfer > summary:focus-visible,
 #campaign-card-history-actions:focus-visible,
 .campaign-stack:focus-visible {
@@ -126,6 +127,14 @@ body[data-page="campaign"]:not(:has(.concentration-question))
   border-top: 1px solid var(--line);
   padding-block: 12px;
   overflow-wrap: anywhere;
+}
+
+details.campaign-record { padding-block: 0; }
+details.campaign-record[open] { padding-block-end: 12px; }
+details.campaign-record > summary {
+  min-block-size: var(--touch);
+  padding-block: 12px;
+  cursor: pointer;
 }
 
 .campaign-form label,
