@@ -25785,6 +25785,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:censer-of-controlling-air-elementals",
+      "contentSha256": "c4ce365a1717794c32a14fb9c362a18e1de3e43d2ff681e98fe1778e64a4333d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v106/censer-of-controlling-air-elementals.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/air-censer-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/censer-of-controlling-air-elementals-original-b48e3002c4b6bacf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 91506,
+          "sha256": "b48e3002c4b6bacf42218884341835da01d591905dc23b4e3805096bc03bd2aa",
+          "derivedFrom": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/censer-of-controlling-air-elementals-thumbnail-58feec822dd3b32b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6609,
+          "sha256": "58feec822dd3b32b16746ca821ed6269cae6196ec44c0154549ba055caa75d77",
+          "derivedFrom": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
