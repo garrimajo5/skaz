@@ -9,7 +9,7 @@ from pathlib import Path
 import pypdfium2
 from PIL import ImageChops, ImageStat
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import BooleanObject, NameObject, TextStringObject
+from pypdf.generic import NameObject, TextStringObject
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
@@ -113,7 +113,6 @@ def acroform_pdf(appearance_value, *, canonical_value=None):
     writer = PdfWriter(clone_from=io.BytesIO(stream.getvalue()))
     form = writer.root_object["/AcroForm"]
     form["/Fields"][0].get_object()[NameObject("/V")] = TextStringObject(canonical_value)
-    form[NameObject("/NeedAppearances")] = BooleanObject(False)
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()
@@ -142,6 +141,9 @@ class PdfVisibleRegions(unittest.TestCase):
                 after = PdfReader(io.BytesIO(stale))
                 self.assertEqual(before.get_fields()["HPMax"]["/V"], appearance)
                 self.assertEqual(after.get_fields()["HPMax"]["/V"], "38")
+                before_flags = before.trailer["/Root"]["/AcroForm"]
+                after_flags = after.trailer["/Root"]["/AcroForm"]
+                self.assertEqual(after_flags.get("/NeedAppearances"), before_flags.get("/NeedAppearances"))
                 old_ap = before.pages[0]["/Annots"][0].get_object()["/AP"]["/N"].get_data()
                 new_ap = after.pages[0]["/Annots"][0].get_object()["/AP"]["/N"].get_data()
                 self.assertEqual(new_ap, old_ap)
