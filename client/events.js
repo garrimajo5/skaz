@@ -19,7 +19,11 @@ const SkazEvents = (() => {
   }
   function refresh() {
     if(key!==SkazStorage.snapshotKey())return;
-    const region=document.getElementById('proposal-results');if(region){region.innerHTML=results();SkazStorage.decorate?.(region);region.setAttribute('aria-busy',String(status==='loading'));}
+    const region=document.getElementById('proposal-results');
+    if(region){
+      region.innerHTML=results();SkazStorage.decorate?.(region);region.setAttribute('aria-busy',String(status==='loading'));
+      if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
+    }
     const badge=document.getElementById('pending-count');
     if(badge){
       const count=pendingCount();
