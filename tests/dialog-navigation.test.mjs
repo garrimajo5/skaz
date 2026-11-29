@@ -111,7 +111,7 @@ test('switching character tabs keeps the common resource pane independent of pag
  const go=source.slice(source.indexOf('function go(p, campaignSection=null){'),source.indexOf('function returnFromCampaign(){'));
  const events=[], position={scope:'hero-a'};
  const context=vm.createContext({
-  page:'hero',campaignEntry:null,
+  page:'hero',routeVersion:0,campaignEntry:null,
   history:{replaceState(){}},
   window:{scrollTo:({top})=>events.push(top)},
   SkazPlay:{captureResourceScroll(){events.push('capture');return position;},restoreResourceScroll:value=>events.push(value),remember(){}},
@@ -119,4 +119,7 @@ test('switching character tabs keeps the common resource pane independent of pag
  });
  vm.runInContext(go+"\ngo('spells');go('hero');go('inventory');",context);
  assert.deepEqual(events,['capture','render',0,position,'capture','render',0,position,'render',0]);
+ assert.equal(context.routeVersion,3);
+ vm.runInContext("go('inventory');",context);
+ assert.equal(context.routeVersion,3);
 });
