@@ -774,6 +774,7 @@ const SkazStorage = (() => {
         if(root!==document.getElementById('inventory-page')||!root)return;
         mountedInventory=null;
         root.innerHTML=html;
+        if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
       }else modal(html);
     };
     if(inPage&&!preserveDialog)closeModal();
@@ -812,6 +813,7 @@ const SkazStorage = (() => {
         if(reuse){
           reuse=false;
           updateInventoryTools(root,data.undo);
+          if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
         }else{
           paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div id="inventory-catalog-setup"></div><div class="inventory-tools"><button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>${data.undo?inventoryUndoMarkup(data.undo):''}</div><form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
           const name=esc(item.entry.name.ru),charges=(item.entry.item||item.entry.artifact)?.charges;
