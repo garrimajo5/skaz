@@ -101,7 +101,7 @@ test('a visible resource notice leaves space for the character tabs on either se
   const note=$('#toast'),tab={getBoundingClientRect:()=>({left:82,top:296,right:156,bottom:340,width:74})};
   window.innerWidth=320;
   window.innerHeight=460;
-  globalThis.getComputedStyle=()=>({position:'static',getPropertyValue:()=>''});
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
   $('#quick-state').getBoundingClientRect=()=>({top:380,height:80});
   $('.bottomnav').getBoundingClientRect=()=>({top:414,height:46});
   const query=document.querySelector;
@@ -118,6 +118,30 @@ test('a visible resource notice leaves space for the character tabs on either se
   }));
  })()`));
  assert.deepEqual(offsets,['0px -79px','0px -79px']);
+});
+test('inventory notice placement ignores a hidden undo that still reserves its space',()=>{
+ const h=harness();h.run("page='inventory'");
+ h.run(uiSource);
+ const shift=h.run(`(()=>{
+  const catalog={getBoundingClientRect:()=>({left:18,top:22,right:346,bottom:66,width:328})};
+  const reserved={getBoundingClientRect:()=>({left:354,top:22,right:682,bottom:66,width:328})};
+  window.innerWidth=700;
+  window.innerHeight=240;
+  globalThis.getComputedStyle=element=>({position:'static',visibility:element===reserved?'hidden':'visible',getPropertyValue:()=>''});
+  $('#quick-state').getBoundingClientRect=()=>({top:94,height:82});
+  $('.bottomnav').getBoundingClientRect=()=>({top:176,height:64});
+  const query=document.querySelector;
+  document.querySelector=selector=>selector==='.concentration-question'?null:query(selector);
+  document.querySelectorAll=selector=>selector.startsWith('#inventory-page')?[catalog,reserved]:[];
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.getBoundingClientRect=()=>({left:591,top:76,right:688,bottom:120});
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  positionWorkspaceNotice();
+  return shift;
+ })()`);
+ assert.equal(shift,'0px -34px');
 });
 test('closing or replacing a focused undo restores its current trigger without scrolling',()=>{
  const h=harness();
