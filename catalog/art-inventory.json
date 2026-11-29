@@ -209,6 +209,25 @@
     "contentSha256": "2f6b23fbb4b021d0f14f25f9d6f36207a9fda0a65eca6bb812bebd28d889e4df"
   },
   {
+    "id": "srd51:2014:item:brazier-of-commanding-fire-elementals",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жаровня управления огненными элементалями",
+      "en": "Brazier of Commanding Fire Elementals"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz brazier of commanding fire elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 212.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "fe66fb3443ad662c08ee29147f7e69869283757b56ed398e0f6adf24daa2fb06"
+  },
+  {
     "id": "srd51:2014:item:broom-of-flying",
     "kind": "item",
     "ruleset": "5e-2014",

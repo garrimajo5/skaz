@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 585,
+  "total": 586,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 61,
-      "accepted": 61
+      "total": 62,
+      "accepted": 62
     },
     "artifact": {
       "total": 1,
@@ -33,6 +33,7 @@
       "srd51:2014:item:boots-of-striding-and-springing",
       "srd51:2014:item:bracers-of-archery",
       "srd51:2014:item:bracers-of-defense",
+      "srd51:2014:item:brazier-of-commanding-fire-elementals",
       "srd51:2014:item:broom-of-flying",
       "srd51:2014:item:circlet-of-blasting",
       "srd51:2014:item:cloak-of-displacement",
