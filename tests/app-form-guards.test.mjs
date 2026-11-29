@@ -119,6 +119,34 @@ test('a visible resource notice leaves space for the character tabs on either se
  })()`));
  assert.deepEqual(offsets,['0px -79px','0px -79px']);
 });
+test('resource notifications clear action controls in the quests, journal and catalog lists',()=>{
+ const h=harness();
+ h.run(uiSource);
+ const shifts=JSON.parse(h.run(`(()=>{
+  const note=$('#toast'),rowButton={getBoundingClientRect:()=>({left:82,top:296,right:200,bottom:340,width:118})};
+  const closed={matches:()=>true,getBoundingClientRect:()=>({left:0,top:0,right:320,bottom:380,width:320})};
+  window.innerWidth=320;
+  window.innerHeight=460;
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  $('#quick-state').getBoundingClientRect=()=>({top:380,height:80});
+  $('.bottomnav').getBoundingClientRect=()=>({top:414,height:46});
+  const query=document.querySelector;
+  document.querySelector=selector=>selector==='.concentration-question'?null:query(selector);
+  note.matches=()=>true;
+  note.getBoundingClientRect=()=>({left:16,top:295,right:304,bottom:367});
+  let shift='';
+  note.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  const lists=[['quests','#personal-quest-results'],['journal','#proposal-results'],['library','.catalog']];
+  return JSON.stringify(lists.map(([route,region])=>{
+   page=route;
+   document.querySelectorAll=selector=>selector.includes(region)&&selector.includes('button')?[rowButton,closed]:[];
+   positionWorkspaceNotice();
+   return shift;
+  }));
+ })()`));
+ assert.deepEqual(shifts,['0px -79px','0px -79px','0px -79px']);
+});
+
 test('inventory notice placement ignores a hidden undo that still reserves its space',()=>{
  const h=harness();h.run("page='inventory'");
  h.run(uiSource);

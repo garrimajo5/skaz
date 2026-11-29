@@ -32,7 +32,9 @@ const SkazQuests = (() => {
   function refresh() {
     if (key !== SkazStorage.snapshotKey()) return;
     const region = document.getElementById('personal-quest-results');
-    if (region) { region.innerHTML = results(); SkazStorage.decorate?.(region); region.setAttribute('aria-busy',String(status === 'loading')); }
+    if (!region) return;
+    region.innerHTML = results(); SkazStorage.decorate?.(region); region.setAttribute('aria-busy',String(status === 'loading'));
+    if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
     if (!screen?.querySelector('#personal-quest-search') || contextKey !== SkazStorage.contextKey()) return false;
