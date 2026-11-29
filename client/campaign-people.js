@@ -229,15 +229,17 @@ const SkazCampaign = (function(){
     if(JSON.stringify(row.links)!==JSON.stringify(other.links))return describeLinks(row.links,refs);
     return snapshotText(row);
   }
-  function cardHistory(refs){
-    if(historyWaiting)return note('Загружаем историю…','status');
-    if(!history)return '';
-    if(history.failure)return `<p role="alert">${esc(history.failure)}</p>${button('Повторить','person-history')}`;
-    if(!history.changes.length)return note('История карточки пуста.');
-    return history.changes.map(entry=>`<details class="campaign-record"><summary>${esc(changes[entry.operation]||'Карточка изменена')}</summary>
+  function cardHistoryRecords(entries, refs){
+    return entries.map(entry=>`<details class="campaign-record"><summary>${esc(changes[entry.operation]||'Карточка изменена')}</summary>
       <p>${esc(new Date(entry.createdAt).toLocaleString('ru-RU'))}</p>
-      <p>Было: ${esc(recordedDifference(entry,'before',refs))}</p><p>Стало: ${esc(recordedDifference(entry,'after',refs))}</p></details>`).join('')+
-      (history.nextBeforePosition?button('Показать более ранние записи','person-history',String(history.nextBeforePosition)):'');
+      <p>Было: ${esc(recordedDifference(entry,'before',refs))}</p><p>Стало: ${esc(recordedDifference(entry,'after',refs))}</p></details>`).join('');
+  }
+  function cardHistoryActions(){
+    if(historyWaiting)return note('Загружаем историю…','status');
+    if(!history)return button('Показать историю','person-history');
+    if(history.failure)return `<p role="alert">${esc(history.failure)}</p>${button('Повторить','person-history')}`;
+    if(!history.changes.length)return note('История карточки пуста.','status');
+    return history.nextBeforePosition?button('Показать более ранние записи','person-history',String(history.nextBeforePosition)):'';
   }
   function card(person,refs,showEditors){
     const latest=person.encounters.find(row=>row.id===person.latestEncounterId);
@@ -264,8 +266,10 @@ const SkazCampaign = (function(){
         </div>`).join('')||note('Связей пока нет.')}
         ${showEditors?editorButton('Изменить связи','set-links'):''}
       </section>
-      <section class="panel campaign-panel"><h3>История карточки</h3>
-        ${history||historyWaiting?cardHistory(refs):button('Показать историю','person-history')}
+      <section class="panel campaign-panel" aria-labelledby="campaign-card-history-title">
+        <h3 id="campaign-card-history-title">История карточки</h3>
+        <div id="campaign-card-history-entries"></div>
+        <div id="campaign-card-history-actions" role="group" tabindex="-1" aria-labelledby="campaign-card-history-title"></div>
       </section>`;
   }
   function overview(data){
@@ -333,6 +337,17 @@ const SkazCampaign = (function(){
     region.innerHTML=markup;
     renderedMarkup.set(region,markup);
   }
+  function drawCardHistory(added){
+    const entries=el('campaign-card-history-entries'), actions=el('campaign-card-history-actions');
+    if(!entries||!actions)return;
+    if(added){
+      const markup=cardHistoryRecords(added,result);
+      entries.insertAdjacentHTML('beforeend',markup);
+      renderedMarkup.set(entries,(renderedMarkup.get(entries)||'')+markup);
+    }else paintMarkup(entries,cardHistoryRecords(history?.changes||[],result));
+    paintMarkup(actions,cardHistoryActions());
+    scheduleNotice();
+  }
   function drawResults(mayAddPerson){
     const region=el('campaign-people-results');
     if(!region)return;
@@ -366,7 +381,10 @@ const SkazCampaign = (function(){
       drawResults(showEditors);
     }else if(view.section==='actions')paintMarkup(region,actionsSection());
     else if(loading&&!result)paintMarkup(region,note('Загружаем кампанию…','status'));
-    else if(view.section==='people'&&result?.person)paintMarkup(region,card(result.person,result,showEditActions()));
+    else if(view.section==='people'&&result?.person){
+      paintMarkup(region,card(result.person,result,showEditActions()));
+      drawCardHistory();
+    }
     else if(view.section==='overview'&&result)paintMarkup(region,overview(result));
     else if(view.section==='journal'&&result)paintMarkup(region,journalSection(result));
     else paintMarkup(region,'');
@@ -392,7 +410,7 @@ const SkazCampaign = (function(){
     const panel=view.section, selected=view.selectedId, query=view.query;
     const last=holdResults?result:null;
     const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
-    loading=true;failure='';result=last;draw();
+    loading=true;failure='';result=last;historyWaiting=false;draw();
     if(focusAnchor&&document.activeElement===document.body)focusAnchor.focus({preventScroll:true});
     try{
       if(panel==='actions')result={};
@@ -506,10 +524,13 @@ const SkazCampaign = (function(){
     message?.classList.remove('campaign-notice-compact');
     message?.style.removeProperty('--campaign-notice-shift');
   }
+  function selectView(section,person){
+    if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
+    view.section=section;view.selectedId=person;history=null;historyWaiting=false;
+  }
   function navigate(section,person=null,focusAfterLoad=true){
     if(!Object.hasOwn(sections,section))return;
-    if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
-    view.section=section;view.selectedId=person;history=null;historyWaiting=false;result=null;failure='';
+    selectView(section,person);result=null;failure='';
     draw();
     void load({focus:focusAfterLoad});
   }
@@ -536,15 +557,31 @@ const SkazCampaign = (function(){
     el('campaign-reference-page').onclick=()=>{closeModal();go(path);};
   }
   async function loadHistory(before){
+    if(historyWaiting)return;
     const scope=api().scope(), request=serial, selected=view.selectedId;
-    historyWaiting=true;draw();
+    const stillSelected=()=>current(request)&&view.selectedId===selected;
+    const actions=el('campaign-card-history-actions');
+    const historyFocused=actions?.contains(document.activeElement);
+    const previousCount=before?history.changes.length:0;
+    historyWaiting=true;
+    drawCardHistory();
+    if(historyFocused)actions.focus({preventScroll:true});
+    let added;
     try{
       const data=await api().history(scope,selected,before);
-      if(current(request)&&view.selectedId===selected){
-        history={...data,changes:before?[...(history?.changes||[]),...data.changes]:data.changes};
-      }
-    }catch(error){if(current(request))history={failure:error.message};}
-    if(current(request)){historyWaiting=false;draw();el('campaign-section-heading')?.focus({preventScroll:true});}
+      if(!stillSelected())return;
+      if(before)added=data.changes;
+      history={...data,changes:before?[...history.changes,...added]:data.changes};
+    }catch(error){
+      if(!stillSelected())return;
+      history={failure:error.message};
+    }
+    historyWaiting=false;
+    drawCardHistory(added);
+    if(actions&&document.activeElement===actions){
+      const summary=el('campaign-card-history-entries')?.querySelectorAll('summary')[previousCount];
+      (summary||actions.querySelector('button'))?.focus({preventScroll:true});
+    }
   }
   function click(event){
     const target=event.target.closest('[data-campaign-action]');
@@ -611,16 +648,18 @@ const SkazCampaign = (function(){
     region.innerHTML=recovery?button(recovery.conflicted?'Сверить черновик карточки':'Открыть запрос карточки','recover-person'):'';
   }
   async function recoverPerson(origin){
-    const scope=api().scope(), recovery=api().pendingPerson(scope), request=serial;
+    const scope=api().scope(), recovery=api().pendingPerson(scope);
     if(!recovery)return;
+    let request=serial;
     origin.disabled=true;
     const {command}=recovery;
     try{
       const [refs,payload]=await Promise.all([references(scope,'',{includeQuests:true,includePlaces:true}),
         command.operation==='create'?null:api().person(scope,command.personId)]);
       if(!current(request))return;
-      view.section='people';view.selectedId=payload?.person.id??null;
-      result={...refs,person:payload?.person};history=null;failure='';loading=false;draw();
+      request=++serial;
+      selectView('people',payload?.person.id??null);
+      result={...refs,person:payload?.person};failure='';loading=false;draw();
       const id=command.operation==='remove-link-snapshot'?String(command.data.index):command.data.id??'';
       openEditor(command.operation,id,origin,recovery);
     }catch(error){
