@@ -524,10 +524,13 @@ const SkazCampaign = (function(){
     message?.classList.remove('campaign-notice-compact');
     message?.style.removeProperty('--campaign-notice-shift');
   }
+  function selectView(section,person){
+    if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
+    view.section=section;view.selectedId=person;history=null;historyWaiting=false;
+  }
   function navigate(section,person=null,focusAfterLoad=true){
     if(!Object.hasOwn(sections,section))return;
-    if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
-    view.section=section;view.selectedId=person;history=null;historyWaiting=false;result=null;failure='';
+    selectView(section,person);result=null;failure='';
     draw();
     void load({focus:focusAfterLoad});
   }
@@ -556,6 +559,7 @@ const SkazCampaign = (function(){
   async function loadHistory(before){
     if(historyWaiting)return;
     const scope=api().scope(), request=serial, selected=view.selectedId;
+    const stillSelected=()=>current(request)&&view.selectedId===selected;
     const actions=el('campaign-card-history-actions');
     const historyFocused=actions?.contains(document.activeElement);
     const previousCount=before?history.changes.length:0;
@@ -565,11 +569,11 @@ const SkazCampaign = (function(){
     let added;
     try{
       const data=await api().history(scope,selected,before);
-      if(!current(request))return;
+      if(!stillSelected())return;
       if(before)added=data.changes;
       history={...data,changes:before?[...history.changes,...added]:data.changes};
     }catch(error){
-      if(!current(request))return;
+      if(!stillSelected())return;
       history={failure:error.message};
     }
     historyWaiting=false;
@@ -644,16 +648,18 @@ const SkazCampaign = (function(){
     region.innerHTML=recovery?button(recovery.conflicted?'Сверить черновик карточки':'Открыть запрос карточки','recover-person'):'';
   }
   async function recoverPerson(origin){
-    const scope=api().scope(), recovery=api().pendingPerson(scope), request=serial;
+    const scope=api().scope(), recovery=api().pendingPerson(scope);
     if(!recovery)return;
+    let request=serial;
     origin.disabled=true;
     const {command}=recovery;
     try{
       const [refs,payload]=await Promise.all([references(scope,'',{includeQuests:true,includePlaces:true}),
         command.operation==='create'?null:api().person(scope,command.personId)]);
       if(!current(request))return;
-      view.section='people';view.selectedId=payload?.person.id??null;
-      result={...refs,person:payload?.person};history=null;failure='';loading=false;draw();
+      request=++serial;
+      selectView('people',payload?.person.id??null);
+      result={...refs,person:payload?.person};failure='';loading=false;draw();
       const id=command.operation==='remove-link-snapshot'?String(command.data.index):command.data.id??'';
       openEditor(command.operation,id,origin,recovery);
     }catch(error){

@@ -49,7 +49,7 @@ test('campaign search keeps mounted results through a background read and clears
 });
 
 test('campaign route version tracks actual section and person changes within the same workspace',()=>{
- const navigate=source.slice(source.indexOf('  function navigate('),source.indexOf('  function search('));
+ const navigate=source.slice(source.indexOf('  function selectView('),source.indexOf('  function search('));
  const sandbox=vm.createContext({
   sections:{overview:{},people:{}},view:{section:'overview',selectedId:null},routeVersion:0,
   history:null,historyWaiting:false,result:null,failure:'',draw(){},load(){}
@@ -108,6 +108,39 @@ test('campaign person history ignores a reply after another campaign view starts
  const pending=vm.runInContext('loadHistory()',sandbox);
  vm.runInContext('serial++;historyWaiting=false;',sandbox);
  read.reject(new Error('Reply for the previous view'));
+ await pending;
+ assert.equal(sandbox.history,null);
+ assert.deepEqual(draws,[undefined]);
+});
+
+test('recovering a different campaign card abandons the previous card history',async()=>{
+ const selectView=source.slice(source.indexOf('  function selectView('),source.indexOf('  function navigate('));
+ const loadHistory=source.slice(source.indexOf('  async function loadHistory('),source.indexOf('  function click('));
+ const recoverPerson=source.slice(source.indexOf('  async function recoverPerson('),source.indexOf('  function recoveredFields('));
+ const read=Promise.withResolvers(), draws=[], editor=[];
+ const sandbox=vm.createContext({
+  serial:1, view:{section:'people',selectedId:'person-a'}, routeVersion:0,
+  history:null, historyWaiting:false, result:null, failure:'', loading:false,
+  document:{activeElement:null}, el:()=>null, draw:()=>{},
+  api:()=>({
+   scope:()=>({}),
+   history:()=>read.promise,
+   pendingPerson:()=>({command:{operation:'edit',personId:'person-b',data:{}}}),
+   person:async()=>({person:{id:'person-b'}})
+  }),
+  references:async()=>({}),
+  drawCardHistory:entries=>draws.push(entries),
+  openEditor:operation=>editor.push(operation),
+  toast:error=>assert.fail(error)
+ });
+ vm.runInContext('const current=request=>request===serial;\n'+[selectView,loadHistory,recoverPerson].join('\n'),sandbox);
+ const pending=vm.runInContext('loadHistory()',sandbox);
+ await vm.runInContext('recoverPerson({isConnected:true})',sandbox);
+ assert.equal(sandbox.routeVersion,1);
+ assert.equal(sandbox.view.selectedId,'person-b');
+ assert.equal(sandbox.historyWaiting,false);
+ assert.deepEqual(editor,['edit']);
+ read.resolve({changes:[{label:'История первой карточки'}]});
  await pending;
  assert.equal(sandbox.history,null);
  assert.deepEqual(draws,[undefined]);
