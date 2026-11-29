@@ -1150,17 +1150,17 @@ body[data-theme="polar"] .play-effects {
 #play-battle-toggle[aria-pressed="true"] .play-battle-start,
 #play-battle-toggle[aria-pressed="false"] .play-battle-stop { visibility: hidden; }
 #play-next-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
   margin-inline-start: auto;
   padding-inline: 4px;
   font-size: var(--ui-small);
   font-variant-numeric: tabular-nums;
 }
-#play-next-round:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .25em;
-}
+/* Keep the wrapped row in place while the round control is unavailable. */
+#play-next-round[hidden] { visibility: hidden; }
 #play-next-round .ui-inline-icon { flex: none; }
 /* Reserve the widest round label so the button keeps its position. */
 .play-round-caption {
