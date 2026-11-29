@@ -25829,6 +25829,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:bowl-of-commanding-water-elementals",
+      "contentSha256": "e2162f06523a768c7af2d88f8f4121fb2ab4cac0a47d494572928365310ac3a6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v107/bowl-of-commanding-water-elementals.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/water-bowl-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/bowl-of-commanding-water-elementals-original-4c9f6afd54c28838.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 174173,
+          "sha256": "4c9f6afd54c288385342a41156f9153998ea5af7d7a9cd07d848caec3deedc92",
+          "derivedFrom": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/bowl-of-commanding-water-elementals-thumbnail-f7b83d1c6557da46.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12217,
+          "sha256": "f7b83d1c6557da46ef21474e1fec455dd1ad136840f19f3173299fe6f30519d1",
+          "derivedFrom": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

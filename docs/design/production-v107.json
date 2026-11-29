@@ -1,0 +1,29 @@
+{
+  "batch": "production-v107",
+  "entries": [
+    {
+      "id": "srd51:2014:item:bowl-of-commanding-water-elementals",
+      "sourcePath": "data/art-production-v107/bowl-of-commanding-water-elementals.png",
+      "sourceSha256": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+      "brief": "A single original isolated fantasy game inventory illustration for Skaz, genuinely transparent square PNG. A low round magical bowl filled with translucent teal water for calling a water elemental, no feet, no handle, no lid. About twice as wide as deep, glassy turquoise ceramic inside, deep ocean-blue body with restrained relief shaped like tide lines and thin aged brass rim. Show the water surface clearly from a slightly elevated three-quarter view, motionless surface elliptical and parallel to the bowl rim, a few quiet concentric ripples and a warm reflected highlight. Correct level perspective, balanced centered silhouette, artwork including the entire rim and base fits within 82 percent width and 78 percent height of the square with generous transparent margins. Painterly realistic, rich material rendering, readable at 40 pixels, no floor or shadow, no figures, no text or other props, no pouring water or giant magical splash. Original art direction with no copying published art.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          84,
+          360,
+          1163,
+          986
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/water-bowl-77.md"
+      }
+    }
+  ]
+}
