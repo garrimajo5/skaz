@@ -181,13 +181,15 @@ test('undo across screens returns to the destination focus only within the same 
   const focus=link('destination');
   main.focus=options=>{log.push(['main',options.preventScroll]);document.activeElement=main;};
   note.contains=element=>element===undo;
-  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false}={}){
-   page='hero';
+  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false,returnTrip=false}={}){
+   go('hero');
    context='same';
    focus.isConnected=true;
    document.activeElement=trigger;
    toast('Ячейка списана',()=>{});
-   page='map';
+   globalThis.SkazMap={view:()=>''};
+   go('map');
+   if(returnTrip)go('hero');
    document.activeElement=undo;
    rememberToastFocus({relatedTarget:focus});
    if(disconnect)focus.isConnected=false;
@@ -199,9 +201,10 @@ test('undo across screens returns to the destination focus only within the same 
   undoFromNewScreen({disconnect:true});
   undoFromNewScreen({changeGame:true});
   undoFromNewScreen({leaveUndo:true});
+  undoFromNewScreen({returnTrip:true});
   return JSON.stringify(log);
  })()`));
- assert.deepEqual(results,[['destination',true],['main',true]]);
+ assert.deepEqual(results,[['destination',true],['main',true],['destination',true]]);
 });
 test('undo restores the same counter when settlement replaced its original control',()=>{
  const h=harness();
