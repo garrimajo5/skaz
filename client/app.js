@@ -330,7 +330,10 @@ function patchQuickTracker(current,draft){
 }
 function quickResourceFocus(){
  const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
- if(!button)return null;
+ if(!button){
+  const action=document.activeElement?.closest?.('#quick-state button[id]');
+  return action?{actionId:action.id}:null;
+ }
  const field=button.dataset.counterId?'counterId':'resource';
  const id=button.dataset[field];
  if(!id)return null;
@@ -339,6 +342,10 @@ function quickResourceFocus(){
 }
 function quickResourceTarget(quick,position){
  if(!position||!quick||quick.hidden)return;
+ if(position.actionId){
+  const action=document.getElementById(position.actionId);
+  return action&&quick.contains(action)&&!action.disabled?action:undefined;
+ }
  const {field,id,index}=position;
  const buttons=[...quick.querySelectorAll('.resource-dots button')].filter(button=>button.dataset[field]===id);
  const replacement=buttons[index];
@@ -547,6 +554,7 @@ function releaseDialogNotice(){
  clearTimeout(toastTimer);
  toastVersion++;
  returnToastFocus=null;
+ toastFocusEntry=null;
  notification.classList.remove('show');
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
@@ -659,11 +667,19 @@ function scheduleWorkspaceNotice(){
   positionWorkspaceNotice();
  });
 }
-let toastTimer,toastVersion=0,returnToastFocus;
+let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry;
+function rememberToastFocus(event){
+ const target=event.relatedTarget;
+ if(target?.isConnected&&target!==document.body&&!$('#toast').contains(target)){
+  toastFocusEntry={target,page,context:SkazStorage.contextKey()};
+ }
+}
+$('#toast').addEventListener('focusin',rememberToastFocus);
 function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  returnToastFocus?.();
+ toastFocusEntry=null;
  if(inDialog&&dialog.open){
   if(notification.parentElement!==dialog)dialog.append(notification);
  }else if(notification.parentElement===dialog)dialog.after(notification);
@@ -672,7 +688,18 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const resourceFocus=undo?quickResourceFocus():null;
  const sameScope=()=>openedPage===page&&openedContext===SkazStorage.contextKey();
  returnToastFocus=()=>{
-  if(!trigger||trigger===document.body||!sameScope()||notification.contains(trigger)||!notification.contains(document.activeElement))return;
+  if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
+  if(openedPage!==page){
+   const entry=toastFocusEntry;
+   if(entry?.page===page&&entry.context===openedContext&&entry.target.isConnected){
+    entry.target.focus({preventScroll:true});
+    if(document.activeElement===entry.target)return entry.target;
+   }
+   const main=$('#main');
+   main?.focus({preventScroll:true});
+   return main;
+  }
+  if(!trigger||trigger===document.body||notification.contains(trigger))return;
   const target=trigger.isConnected?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
   target?.focus({preventScroll:true});
   return target;
@@ -680,6 +707,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const hide=()=>{
   const target=returnToastFocus();
   returnToastFocus=null;
+  toastFocusEntry=null;
   notification.classList.remove('show');
   resetWorkspaceNoticeLayout(notification);
   if(page==='campaign')SkazCampaign.scheduleNotice();
