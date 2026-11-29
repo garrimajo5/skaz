@@ -96,6 +96,7 @@ const SkazPlay = (()=>{
   if(id!==null&&current.selected===null){
    heroResourceScroll=captureResourceScroll();
   }
+  if(current.selected!==id&&typeof routeVersion==='number')routeVersion++;
   current.selected=id;
   saveBattle();
   closeModal();

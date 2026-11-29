@@ -508,6 +508,7 @@ const SkazCampaign = (function(){
   }
   function navigate(section,person=null,focusAfterLoad=true){
     if(!Object.hasOwn(sections,section))return;
+    if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
     view.section=section;view.selectedId=person;history=null;historyWaiting=false;result=null;failure='';
     draw();
     void load({focus:focusAfterLoad});

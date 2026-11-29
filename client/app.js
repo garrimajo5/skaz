@@ -5,6 +5,7 @@ if(location.protocol!=='file:')state=structuredClone(initial);
 state.theme=SkazStorage.preference();
 if(!['polar','coal','atlas'].includes(state.theme))state.theme='polar';
 let campaignReturn=null, campaignEntry=null;
+// Changes when the player selects a different workspace view, including within the same hash.
 let routeVersion=0;
 let page='hero',spellFilter='all',spellQuery='',spellLevel='all',place='lighthouse',paused=false;
 const save=()=>SkazStorage.setTheme(state.theme);
