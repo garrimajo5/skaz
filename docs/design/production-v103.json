@@ -1,0 +1,29 @@
+{
+  "batch": "production-v103",
+  "entries": [
+    {
+      "id": "srd51:2014:item:stone-of-good-luck",
+      "sourcePath": "data/art-production-v103/stone-of-good-luck.png",
+      "sourceSha256": "e05a4b454f5047b2aaeef2918d144857cb63aefe054c7b4d5289e801b22c594e",
+      "brief": "Create one original isolated inventory illustration for the Skaz tabletop RPG 2014 player app, a Stone of Good Luck (Luckstone). A single thumb-sized, gently irregular rounded polished agate. Deep forest-teal with sharply readable, curved pale cream and amber mineral banding sweeping diagonally through the stone. Smooth subtly reflective polish, quiet magical character conveyed by the rich polish and narrow warm highlights, high craft fantasy object painting with realistic materials and restrained atmospheric lighting. Viewed three-quarter from slightly above with stable coherent perspective, as a flat oval tumbled stone with coherent thickness. Icon must resolve at 40 pixels from its clear rounded silhouette and the large curved veins. Use a genuinely transparent background and tidy clean alpha. Square canvas, object centered and occupying about 72 percent across, generous transparent margin. No pedestal, mounting, jewelry, props, inscription, symbols, sparks, aura, letters, shadows on a floor, border, checkerboard, copy of any published artwork, or interface.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          133,
+          241,
+          1119,
+          1041
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/stone-of-good-luck-77.md"
+      }
+    }
+  ]
+}

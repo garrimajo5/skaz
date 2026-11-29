@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { openStore } from '../server/store.mjs';
+import { bundledCatalog } from '../server/bundled-catalog.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../catalog/'+name,import.meta.url),'utf8'));
 const pack = read('srd51-stone-of-good-luck.json');
@@ -14,13 +15,18 @@ test('the 2014 luckstone requires attunement and keeps its bonus as a reference'
  try {
   const lookup = () => store.catalog.lookup(new URLSearchParams({id:stone.id})).entry;
   assert.throws(() => store.catalog.importEntries(pack),{status:422});
-  const bundle = store.catalog.previewBundled();
-  store.catalog.installBundled({version:bundle.version});
+  const bundle = bundledCatalog().bundle;
+  const prior = {...bundle,entries:bundle.entries.filter(entry=>entry.id!==stone.id)};
+  store.catalog.importEntries(prior,{apply:true});
+  const update = store.catalog.previewBundled();
+  assert.equal(update.added,1);
+  assert.equal(update.unchanged,prior.entries.length);
   const before = store.read();
   assert.equal(store.catalog.importEntries(pack).added,1);
   assert.throws(lookup,{status:404});
   assert.equal(store.catalog.importEntries(pack,{apply:true}).added,1);
   assert.equal(store.catalog.importEntries(pack,{apply:true}).unchanged,1);
+  assert.equal(store.catalog.installBundled({version:update.version}).added,0);
   const entry = lookup();
   assert.deepEqual(entry.item,{type:'wondrous',rarity:'uncommon',attunement:true});
   assert.equal(entry.source.url,coverage.sourceUrl+'#page=246');
