@@ -284,6 +284,10 @@ const SkazStorage = (() => {
       if(token===remoteCheckSerial&&status==='ready'&&key===snapshotKey()){message='Не удалось проверить обновления. При сохранении сервер снова проверит версию.';paint();}
     }finally{if(token===remoteCheckSerial)checkingRemote=false;}
   }
+  function isSectionFormWrite(command) {
+    return Boolean(command?.formDraftKey) &&
+      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
+  }
   function apply(payload) {
     if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
@@ -296,11 +300,10 @@ const SkazStorage = (() => {
     const operation=pending?.operation,removedItemId=operation==='inventory-remove'?pending.catalogId:undefined;
     const destination=document.body?.dataset.page;
     const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&destination==='play';
-    const sectionForm=Boolean(pending?.formDraftKey)&&
-      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(operation);
-    const catalogAfterForm=sectionForm&&destination==='library';
+    const sectionForm=isSectionFormWrite(pending);
+    const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
-    const refreshResources=(catalogAfterForm||spellbookAfterForm||
+    const refreshResources=(browseAfterForm||spellbookAfterForm||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       !payload.replayed&&payload.revision===revision+1&&
       ['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
@@ -798,7 +801,8 @@ const SkazStorage = (() => {
       }else modal(html);
     };
     if(inPage&&!preserveDialog)closeModal();
-    if (demo || (status !== 'ready'&&!queuedInventory()) || !activeContext) {const message='Инвентарь доступен после подключения и сохранения черновика';if(inPage)paintInventory('<p role="status">'+message+'</p>');else toast(message);return;}
+    const readDuringFormSave=inPage&&status==='saving'&&isSectionFormWrite(pending);
+    if (demo || (status !== 'ready'&&!readDuringFormSave&&!queuedInventory()) || !activeContext) {const message='Инвентарь доступен после подключения и сохранения черновика';if(inPage)paintInventory('<p role="status">'+message+'</p>');else toast(message);return;}
     const key = JSON.stringify(activeContext), version = revision;
     const token=++inventorySerial;
     const visible=()=>token===inventorySerial && (inPage ? typeof page!=='undefined' && page==='inventory' && root && root===document.getElementById('inventory-page') && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
