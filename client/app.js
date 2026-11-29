@@ -968,6 +968,22 @@ $('#quick-state').addEventListener('focusin', event => {
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });
 });
+function revealSectionFormField(){
+ const field=document.activeElement;
+ if(!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form) :is(input,textarea,select)'))return;
+ const content=field.closest('#dialog-content');
+ const fields=field.closest('.entity-fields,.proposal-fields');
+ const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
+ const bounds=region.getBoundingClientRect(), focused=field.getBoundingClientRect();
+ const viewport=window.visualViewport, start=viewport?.offsetTop??0;
+ const top=Math.max(bounds.top,start),bottom=Math.min(bounds.bottom,start+(viewport?.height??window.innerHeight));
+ if(bottom>top&&(focused.bottom<=top||focused.top>=bottom)){
+  field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ }
+}
+window.addEventListener('resize',revealSectionFormField);
+window.visualViewport?.addEventListener('resize',revealSectionFormField);
+
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');
  const nav = $('.bottomnav');

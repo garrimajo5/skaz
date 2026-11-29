@@ -23,6 +23,28 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:'}={}){
  return {get,writes,block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,classList:{contains:()=>false}})}})};
 }
 
+test('viewport changes reveal a hidden section field without touching a visible field or another form',()=>{
+ const h=harness();
+ const result=h.run(`const scrolled=[];
+   window.innerHeight=240;
+   const content={getBoundingClientRect:()=>({top:12,bottom:228})};
+   const fields={getBoundingClientRect:()=>({top:60,bottom:200})};
+   let controlBounds={top:260,bottom:310},isSection=true,overflowY='visible';
+   getComputedStyle=()=>({overflowY});
+   document.activeElement={
+    matches:()=>isSection,
+    closest:selector=>selector==='#dialog-content'?content:fields,
+    getBoundingClientRect:()=>controlBounds,
+    scrollIntoView:options=>scrolled.push(options)
+   };
+   revealSectionFormField();
+   controlBounds={top:100,bottom:150};revealSectionFormField();
+   overflowY='auto';controlBounds={top:210,bottom:224};revealSectionFormField();
+   isSection=false;controlBounds={top:300,bottom:340};revealSectionFormField();
+   JSON.stringify(scrolled)`);
+ assert.deepEqual(JSON.parse(result),Array(2).fill({block:'nearest',inline:'nearest',behavior:'instant'}));
+});
+
 test('persistent toast content can be reached by keyboard without adding a stop to ordinary confirmations',()=>{
  const h=harness();
  h.run("toast('Обычное уведомление',()=>{})");
