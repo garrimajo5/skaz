@@ -135,11 +135,11 @@ button{min-width:var(--touch)}.dialog-close{min-width:var(--touch);min-height:va
  .quick-state>*{flex-shrink:0}.quick-state>button,.quick-state>div:first-child{white-space:nowrap}.quick-resources{order:0;flex:0 0 auto!important;overflow:visible;padding:0}.quick-resources .resource-controls{margin:0;gap:8px}.quick-resources .resource-group{padding:2px 6px}.quick-extras{margin-left:0}
  .bottomnav{padding:2px 8px;min-height:48px;height:52px}.bottomnav button{min-height:48px;padding:2px 8px;font-size:0}.bottomnav button span{display:block;font-size:12px}
 }
-body:is([data-page="quests"],[data-page="journal"],[data-page="spells"],[data-page="library"])
+body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="library"])
  #toast.show[data-kind="success"]:not(:has(> span[tabindex])) { translate: var(--workspace-notice-shift, 0 0); }
-body:is([data-page="quests"],[data-page="journal"],[data-page="spells"],[data-page="library"])
+body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="library"])
  #toast.workspace-notice-compact[data-kind="success"]:not(:has(> span[tabindex])) { padding-block: 0; }
-body:is([data-page="quests"],[data-page="journal"],[data-page="spells"],[data-page="library"])
+body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="library"])
  #toast.workspace-notice-compact > span { max-block-size: 44px; }
 #toast button { flex-shrink: 0; }
 #toast :is(button, span):focus-visible { outline-color: currentColor; }
@@ -180,23 +180,23 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="spells"],[data-pa
  }
  body[data-page="play"] #toast.workspace-notice-compact { padding-block: 0; }
  body[data-page="play"] #toast.workspace-notice-compact > span { max-block-size: 44px; }
- body[data-page="play"] #toast.workspace-notice-action-only { padding: 0 4px; }
- body[data-page="play"] #toast.workspace-notice-icon-only #undo {
-  display: grid;
-  place-items: center;
-  inline-size: var(--touch, 44px);
-  min-block-size: var(--touch, 44px);
-  padding: 0;
- }
- body[data-page="play"] #toast.workspace-notice-icon-only .toast-undo-label { display: none; }
- body[data-page="play"] #toast.workspace-notice-icon-only .toast-undo-icon { display: grid; place-items: center; }
- body[data-page="play"] #toast.workspace-notice-action-only > span {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
- }
+}
+#toast.workspace-notice-action-only { padding: 0 4px; }
+#toast.workspace-notice-icon-only #undo {
+ display: grid;
+ place-items: center;
+ inline-size: var(--touch, 44px);
+ min-block-size: var(--touch, 44px);
+ padding: 0;
+}
+#toast.workspace-notice-icon-only .toast-undo-label { display: none; }
+#toast.workspace-notice-icon-only .toast-undo-icon { display: grid; place-items: center; }
+#toast.workspace-notice-action-only > span {
+ position: absolute;
+ inline-size: 1px;
+ block-size: 1px;
+ overflow: hidden;
+ clip-path: inset(50%);
 }
 /* Game lists retain one continuous reading position instead of pagination. */
 .play-screen .play-list{display:flex;flex-direction:column;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
