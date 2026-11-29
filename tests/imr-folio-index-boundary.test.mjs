@@ -80,6 +80,37 @@ test('the printed IMR encounter distinguishes the named variant from its equal-C
   assert.equal(evidence.approvedDenominator, report.approvedDenominator);
 });
 
+test('named IMR scene references do not replace the separate Boggle and Redcap source versions', () => {
+  const evidence = JSON.parse(readFileSync(new URL('../catalog/imr-printed-npc-references-2014.json', import.meta.url)));
+  const preview = JSON.parse(readFileSync(new URL('../catalog/'+evidence.preview.sourceEvidence, import.meta.url)));
+  const report = build();
+  assert.equal(evidence.publicationSourceId, report.imrSourceId);
+  assert.equal(preview.preview.introduction.boldNamesPointToAppendixB, true);
+  assert.ok(evidence.preview.pdfPage <= preview.preview.pageCount);
+  const namedRefs = evidence.preview.namedReferences;
+  assert.deepEqual(namedRefs.map(entry => [entry.name, entry.boldCreatureName, entry.disguise]),
+    [['Olitor','redcap','satyr'],['Banrion','unicorn',null]]);
+  assert.ok(namedRefs.every(entry => !entry.namedBlockOnPage));
+  const digitalRows = [...report.ownPublisherRows, ...report.displayedReferences];
+  assert.ok(digitalRows.every(row => !namedRefs.some(entry=>row.digitalName.startsWith(entry.name))));
+  const release = evidence.publisherReleaseNote;
+  assert.deepEqual(release.affectedNames, ['Boggle','Redcap']);
+  assert.equal(release.revisedIn, 'The Wild Beyond the Witchlight');
+  assert.equal(release.publisherRestoredLegacyVersions, true);
+  assert.equal(release.confirmsExactTextAtCurrentCardUrls, false);
+  for(const name of release.affectedNames){
+    const versions = report.displayedReferences.filter(row => row.digitalName === name);
+    assert.equal(versions.length, 2);
+    assert.ok(versions.some(row => row.displayedSource === release.originalBook));
+  }
+  assert.equal(evidence.variantAttributionsChanged, false);
+  assert.equal(evidence.fullAppendixBRead, false);
+  assert.equal(evidence.accepted, false);
+  assert.equal(evidence.complete, false);
+  assert.equal(evidence.approvedDenominator, null);
+  assert.equal(evidence.reusePermission, 'not-established');
+});
+
 test('a repeated URL, changed edition label, or accepted canonical identity blocks the report', () => {
   for (const change of [
     imr => { imr.records[1].cardUrl = imr.records[0].cardUrl; },
