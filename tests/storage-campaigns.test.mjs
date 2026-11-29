@@ -27,7 +27,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
-  return { api: vm.runInContext('SkazStorage', context), document:context.document, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, setPage:value=>{context.page=value;}, pageHtml:()=>get('inventory-page').innerHTML,
+  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, setPage:value=>{context.page=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     profileRecovery:()=>{context.document.body={dataset:{profileEditors:'disabled'}};},
@@ -1478,6 +1478,45 @@ test('inventory retry anchors focus in the page before replacing its contents',a
  assert.deepEqual(order,['request','focus','request']);
  assert.doesNotMatch(h.pageHtml(),/id="inventory-retry"/);assert.match(h.pageHtml(),/id="inventory-catalog"/);
 });
+test('inventory conflict reload restores the current focus anchor without taking focus back from navigation',async()=>{
+ for(const movesFocus of [false,true]){
+  let latest=false;
+  const workspace=Promise.withResolvers(),reading=Promise.withResolvers();
+  const h=harness(memory(),memory(),async url=>{
+   if(url==='/api/inventory')return response({...payload(1),entries:[]});
+   if(!latest)return response(payload(0));
+   reading.resolve();
+   return workspace.promise;
+  });
+  await h.api.boot();h.setPage('inventory');await h.api.inventory();
+  const anchor=h.get('inventory-page'),button=h.get('#inventory-reload'),nav={id:'another-tab'};
+  h.document.body={};
+  h.document.activeElement=button;
+  let focused=0;
+  anchor.id='inventory-page';
+  anchor.focus=options=>{
+   assert.equal(options.preventScroll,true);
+   focused++;
+   h.document.activeElement=anchor;
+  };
+  latest=true;
+  const pending=h.get('#inventory-reload').onclick();
+  await reading.promise;
+  assert.equal(h.document.activeElement,anchor);
+  if(movesFocus){
+   h.setPage('hero');
+   h.document.activeElement=nav;
+  }
+  h.setRender(()=>{
+   if(h.document.activeElement===anchor)h.document.activeElement=h.document.body;
+  });
+  workspace.resolve(response(payload(1)));
+  await pending;
+  assert.equal(h.document.activeElement,movesFocus?nav:anchor);
+  assert.equal(focused,movesFocus?1:2);
+ }
+});
+
 test('inventory page prioritizes consumables and charges while actions retain original item identity',async()=>{
  const make=(id,name,info)=>({catalogId:id,quantity:1,entry:{id,name:{ru:name,en:id},item:info,source:{url:'https://example.com',title:'Test',version:'1',terms:'Test'}}});
  const entries=[make('armor','Адамантовый доспех',{type:'armor'}),make('potion','Зелье лечения',{type:'potion'}),make('wand','Волшебная палочка',{type:'wand',charges:{max:7}})];
