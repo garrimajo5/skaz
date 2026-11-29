@@ -1984,7 +1984,7 @@ test('a whitespace-only map title reports field validity and saves only after in
 });
 
 test('quest editor only returns to its original list dialog when its caller still owns the view', async () => {
-  for (const origin of ['workspace', 'list', 'list navigated']) {
+  for (const origin of ['workspace', 'list', 'list navigated', 'list dialog replaced']) {
     const gate = Promise.withResolvers();
     let revision = 0;
     let reads = 0;
@@ -2011,6 +2011,11 @@ test('quest editor only returns to its original list dialog when its caller stil
     h.get('#quest-title').value = 'Зажечь маяк';
     const save = h.get('#quest-form').onsubmit({ preventDefault() {} });
     if (origin === 'list navigated') h.setRouteVersion(1);
+    if (origin === 'list dialog replaced') {
+      h.get('#dialog').open = true;
+      h.get('#dialog-content').firstElementChild = { id: 'settings' };
+      h.get('#dialog').open = false;
+    }
     gate.resolve();
     await save;
 

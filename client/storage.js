@@ -1223,6 +1223,7 @@ const SkazStorage = (() => {
       values=>{$('#quest-title').value=values.title;$('#quest-description').value=values.description;$('#quest-status').value=values.status;steps=structuredClone(values.steps);drawSteps();});
     questId=draft.entityId;
     $('#add-quest-step').onclick = () => { if (steps.length >= 50) return; steps = readSteps(); steps.push({ id: crypto.randomUUID(), title: '', done: false }); drawSteps(); draft.save(); $('#quest-step-' + (steps.length-1)).focus(); };
+    const editorView = $('#dialog-content').firstElementChild;
     $('#quest-form').onsubmit = async event => {
       event.preventDefault();
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой задания заново.');
@@ -1237,7 +1238,8 @@ const SkazStorage = (() => {
       const quest = { title: title.value.trim(), description: $('#quest-description').value, status: $('#quest-status').value, steps };
       try {
         await campaignCommand(selected ? 'quest-update' : 'quest-create', { campaignId, questId, quest }, draft.key);
-        await returnToList?.();
+        if (returnToList && $('#dialog-content').firstElementChild === editorView &&
+            key === JSON.stringify(activeContext)) await returnToList();
       }
       catch (error) { toast(error.message); }
     };
