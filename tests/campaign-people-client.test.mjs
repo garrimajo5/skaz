@@ -47,3 +47,20 @@ test('campaign search keeps mounted results through a background read and clears
  vm.runInContext('drawResults(true);',sandbox);
  assert.deepEqual(replacements.slice(2),['']);
 });
+
+test('campaign route version tracks actual section and person changes within the same workspace',()=>{
+ const navigate=source.slice(source.indexOf('  function navigate('),source.indexOf('  function search('));
+ const sandbox=vm.createContext({
+  sections:{overview:{},people:{}},view:{section:'overview',selectedId:null},routeVersion:0,
+  history:null,historyWaiting:false,result:null,failure:'',draw(){},load(){}
+ });
+ vm.runInContext(navigate,sandbox);
+ for(const [call,version] of [
+  ["navigate('unknown')",0], ["navigate('overview')",0], ["navigate('people')",1],
+  ["navigate('people','ren')",2], ["navigate('people','ren')",2],
+  ["navigate('people')",3], ["navigate('overview')",4]
+ ]){
+  vm.runInContext(call,sandbox);
+  assert.equal(sandbox.routeVersion,version,call);
+ }
+});
