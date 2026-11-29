@@ -1142,6 +1142,11 @@ body[data-theme="polar"] .play-effects {
   border-radius: 50%;
 }
 #play-battle-toggle[aria-pressed="true"]::before { border-width: 4px; }
+/* Both labels reserve space, including with a larger minimum font size. */
+.play-battle-caption { display: inline-grid; }
+.play-battle-caption > span { grid-area: 1 / 1; }
+#play-battle-toggle[aria-pressed="true"] .play-battle-start,
+#play-battle-toggle[aria-pressed="false"] .play-battle-stop { visibility: hidden; }
 #play-next-round {
   margin-inline-start: auto;
   padding-inline: 4px;
