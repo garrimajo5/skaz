@@ -64,6 +64,24 @@ dialog:has(#quest-form),dialog:has(#place-form){height:min(860px,90dvh);max-heig
 #quest-form .dialog-actions,#place-form .dialog-actions{flex-shrink:0;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 #quest-form input,#quest-form select,#quest-form button,#place-form input,#place-form button{min-height:44px}
 #quest-form input,#quest-form select,#quest-form textarea,#place-form input,#place-form textarea{width:100%;min-width:0}
+/* On compact screens the dialog scrolls as one surface so headers and actions
+   cannot consume all of the field area. */
+@media (max-height: 440px), (max-width: 480px) {
+  #dialog-content:has(#place-form, #quest-form, #proposal-form) {
+    display: block;
+    overflow-y: auto;
+  }
+
+  :is(#place-form, #quest-form, #proposal-form) {
+    display: block;
+  }
+
+  :is(#place-form, #quest-form, #proposal-form) :is(.entity-fields, .proposal-fields) {
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+}
+
 #quest-form input[type=checkbox],#place-form input[type=checkbox]{width:20px;min-height:20px;flex-shrink:0}
 .personal-quest-card .quest-description-full{margin:0}.quest-description-full summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent)}.personal-quest-card .quest-description-full .session-text{max-height:none;overflow:visible;padding:0}
 #quest-form .quest-check,#place-form .quest-check{min-height:44px;align-items:center}
