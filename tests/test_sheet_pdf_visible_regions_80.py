@@ -9,6 +9,8 @@ from pathlib import Path
 import pypdfium2
 from PIL import ImageChops, ImageStat
 from pypdf import PdfReader, PdfWriter
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
 
 FIXTURES = Path(__file__).resolve().parents[1] / "docs/design/fixtures/sheet-visual"
 MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
@@ -63,7 +65,62 @@ def field_box(field, raster_size):
     )
 
 
+def hp_pdf(value=None, *, text_mode=0, cover=False, raster=None):
+    stream = io.BytesIO()
+    page = Canvas(stream, pagesize=(320, 140), invariant=True)
+    if raster is None:
+        page.drawString(20, 112, "Maximum HP")
+    else:
+        page.drawImage(ImageReader(raster), 0, 0, width=320, height=140)
+    if value is not None:
+        text = page.beginText(100, 72)
+        text.setFont("Helvetica", 20)
+        text.setTextRenderMode(text_mode)
+        text.textOut(value)
+        page.drawText(text)
+    if cover:
+        page.setFillColorRGB(1, 1, 1)
+        page.rect(95, 64, 75, 36, fill=1, stroke=0)
+    page.save()
+    return stream.getvalue()
+
+
+def bounded_hp_value(source):
+    with pypdfium2.PdfDocument(source) as document:
+        text = document[0].get_textpage()
+        try:
+            return text.get_text_bounded(95, 64, 170, 100).strip()
+        finally:
+            text.close()
+
+
 class PdfVisibleRegions(unittest.TestCase):
+    def test_hidden_or_covered_numeric_glyphs_do_not_change_visible_blank(self):
+        blank_pdf = hp_pdf()
+        blank = render(blank_pdf)
+        self.assertEqual(bounded_hp_value(blank_pdf), "")
+        for name, source in (
+            ("invisible text", hp_pdf("33", text_mode=3)),
+            ("glyphs covered by a white shape", hp_pdf("33", cover=True)),
+        ):
+            with self.subTest(case=name):
+                self.assertEqual(bounded_hp_value(source), "33")
+                self.assertIsNone(ImageChops.difference(render(source), blank).getbbox())
+        zero = hp_pdf("0")
+        self.assertEqual(bounded_hp_value(zero), "0")
+        self.assertIsNotNone(ImageChops.difference(render(zero), blank).getbbox())
+
+    def test_hidden_scan_layer_can_agree_or_disagree_with_the_same_render(self):
+        image = render(hp_pdf("38"))
+        visible_only = hp_pdf(raster=image)
+        rendered = render(visible_only)
+        self.assertEqual(bounded_hp_value(visible_only), "")
+        for layer in ("38", "33"):
+            with self.subTest(layer=layer):
+                source = hp_pdf(layer, text_mode=3, raster=image)
+                self.assertEqual(bounded_hp_value(source), layer)
+                self.assertIsNone(ImageChops.difference(render(source), rendered).getbbox())
+
     def test_cropbox_and_metadata_rotation_apply_before_source_coordinates(self):
         for filename in ("single-class-text.pdf", "single-class-scan.pdf"):
             original = render((FIXTURES / filename).read_bytes())
