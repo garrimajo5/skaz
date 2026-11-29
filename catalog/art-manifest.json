@@ -25741,6 +25741,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:brazier-of-commanding-fire-elementals",
+      "contentSha256": "fe66fb3443ad662c08ee29147f7e69869283757b56ed398e0f6adf24daa2fb06",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v105/brazier-of-commanding-fire-elementals.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2cd7579ad873e1a2dc618c28ec7fe9e6da7a8278151e4169b06262a387422c7a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/fire-brazier-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/brazier-of-commanding-fire-elementals-original-500430871702bad1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 156973,
+          "sha256": "500430871702bad18811b2f35266cf8bc9c84d3e76198c33c71153e50fc13338",
+          "derivedFrom": "2cd7579ad873e1a2dc618c28ec7fe9e6da7a8278151e4169b06262a387422c7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/brazier-of-commanding-fire-elementals-thumbnail-30ae687aaa80d976.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11518,
+          "sha256": "30ae687aaa80d976504f5ea10d33b69359daf73c7b66c2e09daa681b16865bbb",
+          "derivedFrom": "2cd7579ad873e1a2dc618c28ec7fe9e6da7a8278151e4169b06262a387422c7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

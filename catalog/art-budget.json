@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 585,
-  "selectedCount": 585,
+  "acceptedCount": 586,
+  "selectedCount": 586,
   "summary": {
     "thumbnail": {
-      "count": 585,
-      "totalBytes": 7930737,
+      "count": 586,
+      "totalBytes": 7942077,
       "maxBytes": 24576,
       "p95Bytes": 20924,
       "limitBytes": 32768
     },
     "card": {
-      "count": 585,
-      "totalBytes": 111611084,
+      "count": 586,
+      "totalBytes": 111767192,
       "maxBytes": 359979,
       "p95Bytes": 304579,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1170,
-  "uniqueBytes": 119541821,
+  "uniqueFiles": 1172,
+  "uniqueBytes": 119709269,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -190,6 +190,21 @@
         },
         "card": {
           "bytes": 243306,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:brazier-of-commanding-fire-elementals",
+      "files": {
+        "thumbnail": {
+          "bytes": 11340,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 156108,
           "width": 384,
           "height": 384
         }
