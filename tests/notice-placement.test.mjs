@@ -30,3 +30,10 @@ test('shrinking the visual viewport clamps a notice when there is free space',()
  const view=rect(0,30,390,490),note=rect(20,555,370,627);
  assert.deepEqual(Array.from(noticeClearance(note,view,[])),[0,-145]);
 });
+
+test('icon-only undo uses a tight free edge if the map controls leave no padded rectangle',()=>{
+ const note=rect(636,132,688,176),viewport=rect(0,0,700,176);
+ const search=[rect(18,47,402,94),rect(413,48,682,94),rect(18,106,682,150)];
+ assert.equal(noticeClearance(note,viewport,search),undefined);
+ assert.deepEqual(Array.from(noticeClearance(note,viewport,search,0)),[0,-128]);
+});
