@@ -277,7 +277,11 @@ test('the Magic deep link renders the character workspace and saved spellbook',(
  assert.match(html,/Ворота прилива/);
  assert.equal((html.match(/id="play-quick-slot"/g)||[]).length,1);
  assert.match(html,/<h1>Персонаж<\/h1>\s*<\/div>\s*<\/div>\s*<div class="play-actor-strip">/);
- assert.match(html,/class="workspace-actions" role="group" aria-label="Действия раздела"><button id="book-add-spell"[^>]*>Добавить заклинание/);
+ assert.match(html,/class="workspace-actions" role="group" aria-label="Действия раздела"><button id="book-add-spell"[^>]*aria-label="Добавить заклинание"[^>]*>/);
+ assert.match(html,/<span class="book-add-label" aria-hidden="true">Добавить заклинание<\/span>/);
+ assert.match(html,/<span class="book-add-wait" aria-hidden="true">Ждём сохранения<\/span>/);
+ const busy=h.run('SkazStorage.can=()=>false;SkazStorage.canResource=()=>true;spellsPage()');
+ assert.match(busy,/id="book-add-spell"[^>]*aria-label="Ждём сохранения\. Добавить заклинание" aria-disabled="true" title="Дождись сохранения ячеек и зарядов\."/);
  assert.match(html,/id="personal-spell-results"/);
  assert.match(html,/Демонстрационные заклинания/);
  assert.equal(h.writes.length,0);

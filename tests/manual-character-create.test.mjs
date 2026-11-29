@@ -118,6 +118,45 @@ test('reviewed slot counts survive v15 only as distinct numeric manual counters'
   }
  }finally{source.close();target.close();}
 });
+test('v15 keeps reviewed counter IDs local to each imported character after rename and reorder',()=>{
+ const source=openStore(':memory:',{classAdvancement:true});
+ const target=openStore(':memory:',{classAdvancement:true});
+ try{
+  const casting={id:'spellcasting-first',name:'Первый круг',current:3,max:4};
+  const pact={id:'pact-magic-first',name:'Ячейки пакта',current:1,max:2};
+  const input=request(source);
+  input.manual.sheet.counters=[casting,pact];
+  source.createCharacter(input);
+
+  const sheet=source.read().characterSheet;
+  const counters=[pact,{...casting,name:'Первый круг после сверки'}];
+  source.saveCharacterSheet(command(source,{characterId:input.characterId,sheet:{...sheet,counters}}));
+  const file=source.exportActive(15);
+
+  const firstImport=command(target,{destination:'new-campaign',file});
+  const priorCampaigns=target.campaigns().length;
+  target.importActive(firstImport);
+  const first=target.read();
+  assert.equal(target.importActive(firstImport).replayed,true);
+  assert.equal(target.campaigns().length,priorCampaigns+1);
+  target.importActive(command(target,{destination:'new-campaign',file}));
+  const second=target.read();
+  assert.notEqual(second.context.characterId,first.context.characterId);
+  assert.notEqual(second.context.characterId,input.characterId);
+  assert.deepEqual(first.characterSheet.counters,counters);
+  assert.deepEqual(second.characterSheet.counters,counters);
+  assert.deepEqual(first.spellSlotCounterIds,[]);
+  assert.deepEqual(second.spellSlotCounterIds,[]);
+
+  const spend=command(target,{context:second.context,resource:{kind:'counter',counterId:pact.id},delta:-1,before:1,maximum:2});
+  target.changeResource(spend);
+  assert.equal(target.changeResource(spend).replayed,true);
+  assert.deepEqual(target.read().characterSheet.counters,[{...pact,current:0},counters[1]]);
+  target.selectContext(command(target,{context:first.context}));
+  assert.deepEqual(target.read().characterSheet.counters,counters);
+ }finally{source.close();target.close();}
+});
+
 test('v15 health keeps a known zero distinct from the legacy omission and rejects explicit unknown',()=>{
  const source=openStore(':memory:'),target=openStore(':memory:');
  try{
