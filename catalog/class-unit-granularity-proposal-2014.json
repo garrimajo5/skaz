@@ -3457,7 +3457,7 @@
     "catalog/wizard-table-concordance-2014.json": "e0eb3230426253d2239dcd5cd2fa0a350d33358acacd38f6fa6c933f5b913872"
   },
   "upstreamCodeSha256": {
-    "server/catalog.mjs": "14b258ddaf457407b34f56fd1abfea06b92ef389330560f5cd6e42a288ff5a7b",
+    "server/catalog.mjs": "34ad3da0a3c06fac82a2799176a2b059cc91f5cdfa00f87dfea35324ffee683f",
     "scripts/audit-wizard-candidate-concordance-2014.py": "656b2c40e462e8987c22724dcf306d937a82d20e5fac6693ce56e1f801e1304b"
   },
   "generator": {
