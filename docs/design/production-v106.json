@@ -1,0 +1,29 @@
+{
+  "batch": "production-v106",
+  "entries": [
+    {
+      "id": "srd51:2014:item:censer-of-controlling-air-elementals",
+      "sourcePath": "data/art-production-v106/censer-of-controlling-air-elementals.png",
+      "sourceSha256": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+      "brief": "One original fantasy inventory illustration for Skaz, true transparent square PNG. Render a rare covered incense chalice to summon an air elemental, the vessel is about twice as high as it is wide including the short pedestal stem and ornate lid. Low-relief wind motifs flow across patinated warm silver with blue-steel and brushed brass highlights, sea-blue finish used sparingly. Clearly three-dimensional horizontal elliptical lid seam, restrained curved shape, straight vertical stem and outspread round foot on an imaginary level plane. A small curved plume of soft pale blue-gray incense smoke escapes vents at the lid, wisp remains distinct at miniature size and does not hide the chalice. Isolated centered object fills ~80 percent of square with clear alpha margin, no floor, no cast shadow, no chains, no nearby objects or figures, no text or background. Painterly realistic game-inventory art, large readable silhouette, coherent shading from above left, safe for both dark and light UI. Original design with no copying of published art.\n\nFraming revision:\nAdjust only the framing of the approved ornate bronze and silver incense chalice drawing supplied as the reference. Keep the shape, ornaments, blue-gray smoke, feet, perspective and palette. Give the top finial and the plume more breathing room: scale the entire chalice plus smoke down so the highest and lowest opaque pixels occupy at most 82 percent of the height, centered vertically and horizontally. Preserve the genuine transparent canvas and single readable silhouette. No floor, cast shadow, layout, text or other items. Do not crop any part of the object or plume. This output will be a square PNG asset at 384, 96 and 40 pixels.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          389,
+          162,
+          952,
+          1066
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/air-censer-77.md"
+      }
+    }
+  ]
+}
