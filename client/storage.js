@@ -440,20 +440,24 @@ const SkazStorage = (() => {
     const action=focus.action&&row?.querySelector('button:not([disabled])');
     (action||row||firstVisible||content).focus({preventScroll:true});
   }
+  let historyRequestSerial=0;
   async function showResourceHistory(scope='session', previousView=null){
     const pageAtOpen=document.body?.dataset?.page;
+    const routeAtOpen=typeof routeVersion==='number'?routeVersion:0;
     const dialog=document.getElementById('dialog');
     const content=document.getElementById('dialog-content');
     const wasOpen=dialog.open, before=content.firstElementChild;
-    const stillShowingHistory=()=>document.body?.dataset?.page===pageAtOpen&&(previousView
+    const stillShowingHistory=()=>document.body?.dataset?.page===pageAtOpen&&
+      (typeof routeVersion!=='number'||routeVersion===routeAtOpen)&&(previousView
       ?dialog.open&&content.firstElementChild===previousView.element
       :dialog.open===wasOpen&&content.firstElementChild===before);
     if(!stillShowingHistory())return;
     if(!historyAvailable())return toast('История сейчас недоступна');
+    const requestSerial=++historyRequestSerial;
     const key=snapshotKey(),queued=structuredClone(resourceContextMatches()?resourceQueue?.data?.commands||[]:[]);let changes=[],unavailable=false;
     if(can('history')){try{({changes}=await request('/api/history?scope='+scope));}catch{unavailable=true;}}
     else unavailable=true;
-    if(!stillShowingHistory()||previousView&&status==='saving')return;
+    if(requestSerial!==historyRequestSerial||!stillShowingHistory()||previousView&&status==='saving')return;
     if(key!==snapshotKey())throw new Error('Игра изменилась. Открой историю заново');
     const chargeInstance=r=>Number.isSafeInteger(r.unit)&&r.unit>=0?' · экземпляр № '+(r.unit+1):'';
     const title=r=>{
