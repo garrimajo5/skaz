@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
+import {bundledCatalog} from '../server/bundled-catalog.mjs';
 
 const slug = 'stone-of-controlling-earth-elementals';
 const read = suffix => JSON.parse(readFileSync(new URL('../catalog/srd51-' + slug + suffix + '.json', import.meta.url), 'utf8'));
@@ -13,14 +14,19 @@ const [stone] = pack.entries;
 test('the 2014 earth elemental stone imports as a rare reference with both related cards', () => {
   const store = openStore(':memory:');
   try {
-    const installed = store.catalog.previewBundled();
-    store.catalog.installBundled({version:installed.version});
+    const bundle = bundledCatalog().bundle;
+    const prior = {...bundle, entries:bundle.entries.filter(entry => entry.id !== stone.id)};
+    store.catalog.importEntries(prior, {apply:true});
+    const update = store.catalog.previewBundled();
+    assert.equal(update.added, 1);
+    assert.equal(update.unchanged, prior.entries.length);
     const before = store.read();
     const lookup = id => store.catalog.lookup(new URLSearchParams({id})).entry;
     assert.equal(store.catalog.importEntries(pack).added, 1);
     assert.throws(() => lookup(stone.id), {status:404});
     assert.equal(store.catalog.importEntries(pack, {apply:true}).added, 1);
     assert.equal(store.catalog.importEntries(pack, {apply:true}).unchanged, 1);
+    assert.equal(store.catalog.installBundled({version:update.version}).added, 0);
     const card = lookup(stone.id);
     assert.deepEqual(card.item, {type:'wondrous', rarity:'rare', attunement:false});
     assert.deepEqual(card.links.map(id => lookup(id).name.en).sort(), ['Conjure Elemental','Earth Elemental']);

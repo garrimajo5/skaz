@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 584,
+  "total": 585,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 60,
-      "accepted": 60
+      "total": 61,
+      "accepted": 61
     },
     "artifact": {
       "total": 1,
@@ -66,6 +66,7 @@
       "srd51:2014:item:slippers-of-spider-climbing",
       "srd51:2014:item:sovereign-glue",
       "srd51:2014:item:staff-of-fire",
+      "srd51:2014:item:stone-of-controlling-earth-elementals",
       "srd51:2014:item:stone-of-good-luck",
       "srd51:2014:item:universal-solvent",
       "srd51:2014:item:wand-of-binding",
