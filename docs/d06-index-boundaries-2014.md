@@ -249,7 +249,7 @@ Blagothkus и Black Earth Cultist. Это результат для двух ф�
 дополнения. Для правил именных записей и связи Cultist с иными
 именованными карточками нужен собственный блок соответствующего издания.
 В [реестре](../catalog/rise-supplement-print-scope-2014.json) закреплены
-два адреса, размеры, SHA и указатели. Воспроизведение:
+два адреса, размеры, SHA и указатели. Воспроизведение с Python и pypdfium2:
 
 ```sh
 python scripts/audit-rise-supplement-print-scope-2014.py <папка_с_двумя_PDF>
