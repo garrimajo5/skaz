@@ -42,6 +42,11 @@ async function form(scenario = 'conflicting-pages') {
  return {node,read,input,unknown,select,submit,context,requests,document};
 }
 
+test('both review dialogs expose their own visible heading as their accessible name',()=>{
+ assert.match(html,/<dialog id="fragment" aria-labelledby="fragment-title">\s*<h2 id="fragment-title">Фрагмент исходника<\/h2>/);
+ assert.match(html,/<dialog id="discard" aria-labelledby="discard-title">\s*<h2 id="discard-title">Отбросить исправления примера\?<\/h2>/);
+});
+
 test('discard decisions are applied at submit or cancel, independent of any queued close',async()=>{
  const h=await form();
  const discard=h.node('discard');
