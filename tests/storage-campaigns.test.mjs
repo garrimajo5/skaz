@@ -1386,8 +1386,24 @@ test('durable resource controls accept ten offline operations and reload without
 });
 
 test('server denial retains queued resources but disables further changes and never restores cached authority',async()=>{
- const local=memory(),session=memory();let denied=false;const fetch=async(url)=>denied?{ok:false,status:403,json:async()=>({error:'Denied'})}:response(payload(0));
- const h=harness(local,session,fetch,undefined,undefined,true);await h.api.boot();denied=true;h.api.resourceDelta({kind:'hp'},-1,h.api.snapshotKey());await tick();assert.equal(h.api.canResource(),false);assert.equal(h.state().hp,27);
+ const local=memory(),session=memory();let denied=false,writes=0;
+ const fetch=async(url,options)=>{
+  if(options.method==='POST')writes++;
+  return denied?{ok:false,status:403,json:async()=>({error:'Denied'})}:response(payload(0));
+ };
+ const h=harness(local,session,fetch,undefined,undefined,true);
+ await h.api.boot();denied=true;
+ h.api.resourceDelta({kind:'hp'},-1,h.api.snapshotKey());
+ const menu=()=>h.get('session-menu-content').innerHTML;
+ assert.match(menu(),/<button id="resource-send" aria-disabled="true" aria-describedby="session-menu-state">/);
+ await tick();
+ h.api.paint();
+ assert.equal(h.api.canResource(),false);assert.equal(h.state().hp,27);
+ assert.match(menu(),/<span id="session-menu-state">Сервер отклонил изменение по правам доступа/);
+ assert.match(menu(),/<button id="resource-send" aria-disabled="true" aria-describedby="session-menu-state">/);
+ assert.match(menu(),/<button id="resource-download">Скачать очередь<\/button>/);
+ await h.click('resource-send');
+ assert.equal(writes,1);
  const next=harness(local,session,fetch,undefined,undefined,true);await next.api.boot();assert.equal(next.api.canResource(),false);assert.equal(next.api.readyToDisplay(),false);assert.ok([...local.values.keys()].some(k=>k.startsWith('skaz-resource-v1:')));
 });
 
