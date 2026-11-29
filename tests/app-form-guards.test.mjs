@@ -119,7 +119,7 @@ test('a visible resource notice leaves space for the character tabs on either se
  })()`));
  assert.deepEqual(offsets,['0px -79px','0px -79px']);
 });
-test('resource notifications clear action controls in the quests, journal and catalog lists',()=>{
+test('resource notifications clear action controls in workspace lists',()=>{
  const h=harness();
  h.run(uiSource);
  const shifts=JSON.parse(h.run(`(()=>{
@@ -136,7 +136,12 @@ test('resource notifications clear action controls in the quests, journal and ca
   note.getBoundingClientRect=()=>({left:16,top:295,right:304,bottom:367});
   let shift='';
   note.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
-  const lists=[['quests','#personal-quest-results'],['journal','#proposal-results'],['library','.catalog-row .entry-primary .entry-name']];
+  const lists=[
+   ['quests','#personal-quest-results'],
+   ['journal','#proposal-results'],
+   ['library','.catalog-row .entry-primary .entry-name'],
+   ['spells','#personal-spell-results'],
+  ];
   return JSON.stringify(lists.map(([route,region])=>{
    page=route;
    document.querySelectorAll=selector=>selector.includes(region)&&selector.includes('button')?[rowButton,closed]:[];
@@ -144,7 +149,7 @@ test('resource notifications clear action controls in the quests, journal and ca
    return shift;
   }));
  })()`));
- assert.deepEqual(shifts,['0px -79px','0px -79px','0px -79px']);
+ assert.deepEqual(shifts,['0px -79px','0px -79px','0px -79px','0px -79px']);
 });
 
 test('inventory notice placement ignores a hidden undo that still reserves its space',()=>{
