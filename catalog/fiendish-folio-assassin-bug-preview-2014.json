@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-11-29",
+  "sourceId": "206",
+  "printedUnitId": "wotc:mffv1:contents:assassin-bug",
+  "observationId": "dndsu:bestiary:13620",
+  "sources": {
+    "printedPreview": {
+      "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/296621-sample.pdf",
+      "sha256": "745711fe9a105032275ababc376471a8b0834bf83e84475b176fb36ca0dcd269",
+      "pdfPage": 3,
+      "printedPage": 4,
+      "name": "Assassin Bug"
+    },
+    "observedReference": {
+      "url": "https://dnd.su/bestiary/13620-assasin-bug/",
+      "sha256": "37a75d6d9d0a761d7602bf0dd2ee11ee620e5798d7f3be7c8188cb6cd653f053",
+      "name": "Assasin Bug"
+    },
+    "digitalIndex": {
+      "url": "https://www.dndbeyond.com/monsters?page=13",
+      "sha256": "c4897d1faca288b35c3a5fc293ef158b5d2b5c05ba697a4391d00d332db1f3dc",
+      "cardUrl": "https://www.dndbeyond.com/monsters/588524-assassin-bug",
+      "destination": "https://marketplace.dndbeyond.com/category/SRC-00057",
+      "fullStatBlockRead": false
+    }
+  },
+  "confirmedIndexFields": {
+    "challengeRating": "3",
+    "size": "Medium",
+    "type": "Monstrosity",
+    "alignment": "Neutral"
+  },
+  "comparedRule": {
+    "action": "Ovipositor",
+    "condition": "fire applied to the wound before the end of the target's next turn",
+    "printedDamage": {
+      "amount": 1,
+      "type": "fire"
+    },
+    "observedDamage": {
+      "amount": 1,
+      "type": null
+    },
+    "status": "damage-type-omitted-in-observed-wording"
+  },
+  "accepted": false,
+  "complete": false,
+  "canonicalId": null,
+  "approvedDenominator": null,
+  "exactDigitalTextVersion": "unverified",
+  "reusePermission": "not-established",
+  "automaticRename": false,
+  "automaticSourceReplacement": false
+}

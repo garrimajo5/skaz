@@ -46,3 +46,34 @@ test('eighteen filtered digital cards keep one differently attributed source and
  assert.equal(index.rows.find(r=>r.displayedSource==='Infernal Machine Rebuild').digitalName,'Eye of Fear and Flame');
  assert.equal(d.countEvidence.printDigitalDifferenceResolved,false);
 });
+
+test('the preview rule preserves the omitted fire damage type without accepting the digital card',()=>{
+ const evidence=read('fiendish-folio-assassin-bug-preview-2014');
+ const {printedPreview,observedReference,digitalIndex}=evidence.sources;
+ const printed=d.printEvidence.rows.find(row=>row.unitId===evidence.printedUnitId);
+ const observation=scope.records.find(row=>row.id===evidence.observationId);
+ const digital=d.digitalIndexEvidence.rows.find(row=>row.cardUrl===digitalIndex.cardUrl);
+
+ assert.equal(printedPreview.url,d.printEvidence.url);
+ assert.equal(printedPreview.sha256,d.printEvidence.sha256);
+ assert.equal(printedPreview.pdfPage,3);
+ assert.equal(printedPreview.printedPage,printed.printedPage);
+ assert.equal(printedPreview.name,printed.name);
+ assert.deepEqual(observation.sourceIds,[evidence.sourceId]);
+ assert.equal(observedReference.url,observation.url);
+ assert.equal(observedReference.name,observation.names.en);
+ assert.ok(digital.observationCandidates.some(candidate=>candidate.id===observation.id));
+ assert.equal(digital.printedUnitId,printed.unitId);
+ assert.deepEqual(evidence.confirmedIndexFields,{
+  challengeRating:digital.challengeRating,size:digital.size,type:digital.type,alignment:digital.alignment
+ });
+ assert.deepEqual(evidence.comparedRule.printedDamage,{amount:1,type:'fire'});
+ assert.deepEqual(evidence.comparedRule.observedDamage,{amount:1,type:null});
+ assert.equal(evidence.comparedRule.status,'damage-type-omitted-in-observed-wording');
+ assert.equal(evidence.exactDigitalTextVersion,'unverified');
+ assert.equal(digitalIndex.fullStatBlockRead,false);
+ assert.equal(evidence.reusePermission,'not-established');
+ assert.equal(evidence.canonicalId,null);
+ assert.equal(evidence.approvedDenominator,null);
+ for(const key of ['accepted','complete','automaticRename','automaticSourceReplacement'])assert.equal(evidence[key],false);
+});
