@@ -58,6 +58,14 @@
       "attunement": false,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/magic-items/4601-censer-of-controlling-air-elementals"
+    },
+    {
+      "url": "https://dnd.su/items/246-bowl-of-commanding-water-elementals/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:bowl-of-commanding-water-elementals",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4592-bowl-of-commanding-water-elementals"
     }
   ]
 }
