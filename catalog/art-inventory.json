@@ -703,6 +703,25 @@
     "contentSha256": "9f6a0862774682496e16a6de99c452fd5588764675a84d3744cfc4a656b53dea"
   },
   {
+    "id": "srd51:2014:item:robe-of-the-archmagi",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мантия архимага",
+      "en": "Robe of the Archmagi"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=239",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-29; skaz robe of the archmagi v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 239.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Приведены условия и механика редакции 2014. Полные правила доступны в источнике."
+    },
+    "contentSha256": "d2ce8a1fa0cc5949c84dc34c5960cd590a992544e6fede453cd2b409a9f800c2"
+  },
+  {
     "id": "srd51:2014:item:rope-of-climbing",
     "kind": "item",
     "ruleset": "5e-2014",

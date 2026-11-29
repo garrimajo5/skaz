@@ -1921,7 +1921,7 @@ test('a resource update retains same inventory markup, binds the confirmed revis
 
 
 test('late history preserves a newer screen or dialog and still opens on a fresh request',async()=>{
- for(const change of ['page','dialog']){
+ for(const change of ['page','round-trip','dialog']){
   let resolveHistory,delay=true;
   const row={mutationId:'history-target',label:'Confirmed resource update',createdAt:'2026-11-28T00:00:00Z',changes:[],canUndo:false};
   const h=harness(memory(),memory(),async url=>{
@@ -1930,10 +1930,12 @@ test('late history preserves a newer screen or dialog and still opens on a fresh
    return new Promise(resolve=>{resolveHistory=()=>resolve(response({changes:[row]}));});
   });
   h.document.body={dataset:{page:'play'}};
+  h.setRouteVersion(0);
   await h.api.boot();
   const open=h.click('play-health-history');
   assert.equal(typeof resolveHistory,'function');
   if(change==='page')h.document.body.dataset.page='inventory';
+  else if(change==='round-trip')h.setRouteVersion(2);
   else{h.get('dialog').open=true;h.get('dialog-content').firstElementChild={};}
   resolveHistory();await open;
   assert.equal(h.dialog(),'');
@@ -1941,6 +1943,35 @@ test('late history preserves a newer screen or dialog and still opens on a fresh
   delay=false;
   await h.click('play-health-history');
   assert.match(h.dialog(),/Confirmed resource update/);
+ }
+});
+
+test('a newer history refresh supersedes a pending scope change in either reply order',async()=>{
+ for(const order of ['older-first','newer-first']){
+  const older=Promise.withResolvers(),newer=Promise.withResolvers();
+  const history=label=>response({changes:[{mutationId:label,label,createdAt:'2026-11-28T00:00:00Z',changes:[],canUndo:false}]});
+  const scopes=[];
+  const h=harness(memory(),memory(),url=>{
+   if(url==='/api/workspace')return response(payload(0));
+   scopes.push(url);
+   if(scopes.length===1)return history('Initial');
+   return url.endsWith('scope=all')?older.promise:newer.promise;
+  });
+  await h.api.boot();
+  await h.click('sync-history-chip');
+  const changeScope=h.get('#history-scope').onclick();
+  const refresh=h.get('#history-refresh').onclick();
+  assert.deepEqual(scopes,['/api/history?scope=session','/api/history?scope=all','/api/history?scope=session']);
+  if(order==='newer-first'){newer.resolve(history('Newest'));await refresh;}
+  older.resolve(history('Obsolete'));await changeScope;
+  assert.doesNotMatch(h.dialog(),/Obsolete/);
+  if(order==='older-first'){
+   assert.match(h.dialog(),/Initial/);
+   newer.resolve(history('Newest'));await refresh;
+  }
+  assert.match(h.dialog(),/Newest/);
+  assert.match(h.dialog(),/Показать все сессии/);
+  assert.deepEqual(h.messages,[]);
  }
 });
 
@@ -2047,5 +2078,69 @@ test('a confirmed quest write on Magic requests a retained render only with a ma
     await save;
 
     assert.deepEqual(renders, freshSpellbook ? [['resources', true]] : [[undefined, undefined]]);
+  }
+});
+
+test('a section write refreshes the current catalog in place only for a new consecutive revision', async () => {
+  for (const {revision, replayed, retained} of [
+    { revision: 1, replayed: false, retained: true },
+    { revision: 1, replayed: true, retained: false },
+    { revision: 2, replayed: false, retained: false },
+  ]) {
+    const gate = Promise.withResolvers();
+    const renders = [];
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/places' && options?.method === 'POST') {
+        await gate.promise;
+        return response({ ...payload(revision), replayed });
+      }
+      return response(payload(0));
+    });
+    await h.api.boot();
+    h.document.body = { dataset: { page: 'map' } };
+    h.setRender((name, options) => renders.push([name, options?.resourceSettled]));
+    h.api.editPlace();
+    h.get('#place-title').value = 'Берег маяка';
+    const save = h.get('#place-form').onsubmit({ preventDefault() {} });
+    h.document.body.dataset.page = 'library';
+    gate.resolve();
+    await save;
+
+    assert.deepEqual(renders, retained ? [['resources', true]] : [[undefined, undefined]]);
+  }
+});
+
+test('a live section form permits only a read of the in-page inventory during its save', async () => {
+  for (const sectionForm of [true, false]) {
+    const gate = Promise.withResolvers();
+    let reads = 0;
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/places' || options?.method === 'PUT') {
+        await gate.promise;
+        return response(payload(1));
+      }
+      if (url === '/api/inventory') {
+        reads++;
+        return response({ revision: 0, context: payload(0).context, entries: [], undo: null });
+      }
+      return response(payload(0));
+    });
+    await h.api.boot();
+    let saving;
+    if (sectionForm) {
+      h.api.editPlace();
+      h.get('#place-title').value = 'Берег маяка';
+      saving = h.get('#place-form').onsubmit({ preventDefault() {} });
+    } else {
+      saving = h.api.commit(payload(0).state, 'Редактирование профиля');
+    }
+
+    h.setPage('inventory');
+    await h.api.inventory({ preserveDialog: true });
+    assert.equal(reads, sectionForm ? 1 : 0);
+    assert.equal(h.api.can('character'), false);
+
+    gate.resolve();
+    await saving;
   }
 });

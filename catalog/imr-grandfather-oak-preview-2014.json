@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-11-29",
+  "publicationSourceId": "161",
+  "preview": {
+    "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/294711-sample.pdf",
+    "sha256": "113e56a3a36780a5f1ac2b4ede72df5c9c960cdf2575281b64535a54a36a46ac",
+    "pageCount": 5,
+    "introduction": {
+      "pdfPage": 2,
+      "printedPage": 2,
+      "heading": "Running the Adventure",
+      "appendixBCovers": [
+        "previously-published-creatures",
+        "new-creatures-and-npcs"
+      ],
+      "boldNamesPointToAppendixB": true,
+      "newSpellsAndMagicItemsPointToAppendixC": true
+    },
+    "encounter": {
+      "pdfPage": 5,
+      "printedPage": 5,
+      "heading": "Treant Beatdown",
+      "name": "Grandfather Oak",
+      "baseStatBlock": "Treant",
+      "additionalAction": "Pacifying Spores"
+    }
+  },
+  "digital": {
+    "variantCardUrl": "https://www.dndbeyond.com/monsters/584735-grandfather-oak",
+    "observedDestination": "https://marketplace.dndbeyond.com/category/SRC-00056",
+    "variantFullBodyRead": false,
+    "baseCardUrl": "https://www.dndbeyond.com/monsters/17037-treant",
+    "baseEdition": "2014",
+    "baseChallengeRating": "9"
+  },
+  "publishedAppendixBRead": false,
+  "accepted": false,
+  "complete": false,
+  "canonicalId": null,
+  "approvedDenominator": null,
+  "reusePermission": "not-established",
+  "inheritBaseReusePermission": false,
+  "automaticMergeWithBase": false
+}

@@ -284,6 +284,10 @@ const SkazStorage = (() => {
       if(token===remoteCheckSerial&&status==='ready'&&key===snapshotKey()){message='Не удалось проверить обновления. При сохранении сервер снова проверит версию.';paint();}
     }finally{if(token===remoteCheckSerial)checkingRemote=false;}
   }
+  function isSectionFormWrite(command) {
+    return Boolean(command?.formDraftKey) &&
+      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
+  }
   function apply(payload) {
     if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
@@ -294,11 +298,13 @@ const SkazStorage = (() => {
     if(pending?.formDraftKey&&payload.revision<=pending.expectedRevision)throw new Error('Сервер не подтвердил новую версию формы');
     if(pending?.formDraftKey&&['campaignId','characterId','sessionId'].some(k=>payload.context[k]!==activeContext?.[k]))throw new Error('Сервер подтвердил другую игру. Черновик сохранён.');
     const operation=pending?.operation,removedItemId=operation==='inventory-remove'?pending.catalogId:undefined;
-    const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&document.body?.dataset.page==='play';
-    const spellbookAfterForm=Boolean(pending?.formDraftKey)&&document.body?.dataset.page==='spells'&&
-      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(operation)&&
-      Array.isArray(payload.spellbook);
-    const refreshResources=(spellbookAfterForm||(operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
+    const destination=document.body?.dataset.page;
+    const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&destination==='play';
+    const sectionForm=isSectionFormWrite(pending);
+    const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
+    const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
+    const refreshResources=(browseAfterForm||spellbookAfterForm||
+      (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       !payload.replayed&&payload.revision===revision+1&&
       ['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
     const nextSheet=normalizedSheet(payload.characterSheet);
@@ -434,20 +440,24 @@ const SkazStorage = (() => {
     const action=focus.action&&row?.querySelector('button:not([disabled])');
     (action||row||firstVisible||content).focus({preventScroll:true});
   }
+  let historyRequestSerial=0;
   async function showResourceHistory(scope='session', previousView=null){
     const pageAtOpen=document.body?.dataset?.page;
+    const routeAtOpen=typeof routeVersion==='number'?routeVersion:0;
     const dialog=document.getElementById('dialog');
     const content=document.getElementById('dialog-content');
     const wasOpen=dialog.open, before=content.firstElementChild;
-    const stillShowingHistory=()=>document.body?.dataset?.page===pageAtOpen&&(previousView
+    const stillShowingHistory=()=>document.body?.dataset?.page===pageAtOpen&&
+      (typeof routeVersion!=='number'||routeVersion===routeAtOpen)&&(previousView
       ?dialog.open&&content.firstElementChild===previousView.element
       :dialog.open===wasOpen&&content.firstElementChild===before);
     if(!stillShowingHistory())return;
     if(!historyAvailable())return toast('История сейчас недоступна');
+    const requestSerial=++historyRequestSerial;
     const key=snapshotKey(),queued=structuredClone(resourceContextMatches()?resourceQueue?.data?.commands||[]:[]);let changes=[],unavailable=false;
     if(can('history')){try{({changes}=await request('/api/history?scope='+scope));}catch{unavailable=true;}}
     else unavailable=true;
-    if(!stillShowingHistory()||previousView&&status==='saving')return;
+    if(requestSerial!==historyRequestSerial||!stillShowingHistory()||previousView&&status==='saving')return;
     if(key!==snapshotKey())throw new Error('Игра изменилась. Открой историю заново');
     const chargeInstance=r=>Number.isSafeInteger(r.unit)&&r.unit>=0?' · экземпляр № '+(r.unit+1):'';
     const title=r=>{
@@ -795,7 +805,8 @@ const SkazStorage = (() => {
       }else modal(html);
     };
     if(inPage&&!preserveDialog)closeModal();
-    if (demo || (status !== 'ready'&&!queuedInventory()) || !activeContext) {const message='Инвентарь доступен после подключения и сохранения черновика';if(inPage)paintInventory('<p role="status">'+message+'</p>');else toast(message);return;}
+    const readDuringFormSave=inPage&&status==='saving'&&isSectionFormWrite(pending);
+    if (demo || (status !== 'ready'&&!readDuringFormSave&&!queuedInventory()) || !activeContext) {const message='Инвентарь доступен после подключения и сохранения черновика';if(inPage)paintInventory('<p role="status">'+message+'</p>');else toast(message);return;}
     const key = JSON.stringify(activeContext), version = revision;
     const token=++inventorySerial;
     const visible=()=>token===inventorySerial && (inPage ? typeof page!=='undefined' && page==='inventory' && root && root===document.getElementById('inventory-page') && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;

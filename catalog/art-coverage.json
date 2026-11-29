@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 582,
+  "total": 583,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 58,
-      "accepted": 58
+      "total": 59,
+      "accepted": 59
     },
     "artifact": {
       "total": 1,
@@ -59,6 +59,7 @@
       "srd51:2014:item:ring-of-warmth",
       "srd51:2014:item:ring-of-water-walking",
       "srd51:2014:item:robe-of-eyes",
+      "srd51:2014:item:robe-of-the-archmagi",
       "srd51:2014:item:rope-of-climbing",
       "srd51:2014:item:rope-of-entanglement",
       "srd51:2014:item:scarab-of-protection",

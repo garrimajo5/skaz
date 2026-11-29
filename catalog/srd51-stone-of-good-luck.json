@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:stone-of-good-luck",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Камень удачи",
+        "en": "Stone of Good Luck (Luckstone)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz stone of good luck v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 246.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Пример с инициативой следует из общего правила SRD 5.1. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nЭтот отполированный агат даёт бонус +1 к проверкам характеристик и спасброскам, пока настроенный на него персонаж носит камень при себе. Инициатива получает этот бонус один раз как проверка Ловкости. Бонус к броскам атаки камень не даёт.\nВ СКАЗ сохраняется карточка предмета. Условия настройки и бонусы учитывай вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:wearing-magic-items"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": true
+      }
+    }
+  ]
+}

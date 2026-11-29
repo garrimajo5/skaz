@@ -18,6 +18,14 @@
       "attunement": true,
       "checkedOn": "2026-11-28",
       "publisherRule": "https://www.dndbeyond.com/magic-items/4739-robe-of-eyes"
+    },
+    {
+      "url": "https://dnd.su/items/127-robe-of-the-archmagi/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:robe-of-the-archmagi",
+      "attunement": true,
+      "checkedOn": "2026-11-29",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/11422918-robe-of-the-archmagi"
     }
   ]
 }
