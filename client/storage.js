@@ -1395,7 +1395,15 @@ const SkazStorage = (() => {
           event.preventDefault();
           const name = $('#session-name').value.trim(), playedOn = $('#session-date').value;
           if (!name || !playedOn) return toast('Укажи название и дату');
-          try { await campaignCommand('session', { session: { name, playedOn } });if(typeof SkazPlay!=='undefined')modal('<h2>Сессия началась</h2><p>Перейти к подготовленным заклинаниям и расходникам?</p><button data-play-mode="play">Перейти в игру</button><button data-play-mode="prepare">Остаться в подготовке</button>'); } catch (error) { toast(error.message); }
+          const formView = content.firstElementChild;
+          const submittedRoute = typeof routeVersion === 'number' ? routeVersion : 0;
+          try {
+            const result = await campaignCommand('session', { session: { name, playedOn } });
+            if (typeof SkazPlay === 'undefined' || dialog.open || content.firstElementChild !== formView ||
+                (typeof routeVersion === 'number' && routeVersion !== submittedRoute) ||
+                contextKey() !== JSON.stringify(result.context)) return;
+            modal('<h2>Сессия началась</h2><p>Перейти к подготовленным заклинаниям и расходникам?</p><button data-play-mode="play">Перейти в игру</button><button data-play-mode="prepare">Остаться в подготовке</button>');
+          } catch (error) { toast(error.message); }
         };
       };
     } catch {
