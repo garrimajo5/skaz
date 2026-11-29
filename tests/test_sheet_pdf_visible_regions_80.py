@@ -9,6 +9,7 @@ from pathlib import Path
 import pypdfium2
 from PIL import ImageChops, ImageStat
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import BooleanObject, NameObject, TextStringObject
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
@@ -44,8 +45,10 @@ def transformed_pdf(filename, rotation, *, margin=False, crop_right=None):
     return stream.getvalue()
 
 
-def render(source, *, correction=0):
+def render(source, *, correction=0, form_fields=False):
     with pypdfium2.PdfDocument(source) as document:
+        if form_fields:
+            document.init_forms()
         page = document[0]
         bitmap = page.render(scale=SCALE, rotation=correction)
         try:
@@ -96,7 +99,56 @@ def bounded_hp_value(source):
             text.close()
 
 
+def acroform_pdf(appearance_value, *, canonical_value=None):
+    stream = io.BytesIO()
+    page = Canvas(stream, pagesize=LAYER_TEST_PAGE, invariant=True)
+    page.drawString(20, 112, "Maximum HP")
+    page.acroForm.textfield(name="HPMax", value=appearance_value, x=88, y=62,
+                            width=82, height=37, fontName="Helvetica",
+                            fontSize=20, borderWidth=0)
+    page.showPage()
+    page.save()
+    if canonical_value is None:
+        return stream.getvalue()
+    writer = PdfWriter(clone_from=io.BytesIO(stream.getvalue()))
+    form = writer.root_object["/AcroForm"]
+    form["/Fields"][0].get_object()[NameObject("/V")] = TextStringObject(canonical_value)
+    form[NameObject("/NeedAppearances")] = BooleanObject(False)
+    output = io.BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
 class PdfVisibleRegions(unittest.TestCase):
+    def test_acroform_value_can_disagree_with_the_visible_widget(self):
+        def rendered_field(source):
+            return render(source, form_fields=True).crop((
+                math.floor(88 * SCALE),
+                math.floor((LAYER_TEST_PAGE[1] - 99) * SCALE),
+                math.ceil(170 * SCALE),
+                math.ceil((LAYER_TEST_PAGE[1] - 62) * SCALE),
+            ))
+
+        correct = acroform_pdf("33")
+        blank = acroform_pdf("")
+        zero = acroform_pdf("0")
+        blank_image = rendered_field(blank)
+        for visible in (correct, zero):
+            self.assertIsNotNone(ImageChops.difference(rendered_field(visible), blank_image).getbbox())
+        for appearance, original in (("33", correct), ("", blank)):
+            with self.subTest(appearance=appearance):
+                stale = acroform_pdf(appearance, canonical_value="38")
+                before = PdfReader(io.BytesIO(original))
+                after = PdfReader(io.BytesIO(stale))
+                self.assertEqual(before.get_fields()["HPMax"]["/V"], appearance)
+                self.assertEqual(after.get_fields()["HPMax"]["/V"], "38")
+                old_ap = before.pages[0]["/Annots"][0].get_object()["/AP"]["/N"].get_data()
+                new_ap = after.pages[0]["/Annots"][0].get_object()["/AP"]["/N"].get_data()
+                self.assertEqual(new_ap, old_ap)
+                self.assertIsNone(ImageChops.difference(rendered_field(stale),
+                                                         rendered_field(original)).getbbox())
+        self.assertEqual(PdfReader(io.BytesIO(zero)).get_fields()["HPMax"]["/V"], "0")
+
     def test_hidden_or_covered_numeric_glyphs_do_not_change_visible_blank(self):
         blank_pdf = hp_pdf()
         blank = render(blank_pdf)
