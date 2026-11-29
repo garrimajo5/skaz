@@ -118,8 +118,11 @@ const SkazStorage = (() => {
     const command=resourceQueue.enqueue(resource,delta,crypto.randomUUID(),targetMutationId);resourceGeneration++;status='resource-pending';projectResources();render('resources');
     void flushResources();return command;
   }
+  function resourceSendAvailable(){
+    return !resourceSending&&!!resourceQueue?.length&&!pending&&resourceContextMatches()&&status!=='denied';
+  }
   async function flushResources(){
-    if(resourceSending||!resourceQueue?.length||pending||!resourceContextMatches()||status==='denied')return;
+    if(!resourceSendAvailable())return;
     resourceSending=true;resourceFailure='';paint();
     try{
       while(resourceQueue.length){
@@ -253,7 +256,9 @@ const SkazStorage = (() => {
       icon.innerHTML = SkazIcons.markup(chip.icon);
     }
     const menuContent = document.getElementById('session-menu-content');
-    const menuMarkup = `<span>${labels[status]}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}</span><div>${resourceQueue?.length?'<button id="resource-send">Отправить очередь</button><button id="resource-download">Скачать очередь</button><button id="resource-review">Сверить очередь</button>':''}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings">Сессии</button><button id="campaign-settings">Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
+    const queueActions=resourceQueue?.length?
+      `<button id="resource-send"${resourceSendAvailable()?'':' aria-disabled="true" aria-describedby="session-menu-state"'}>Отправить очередь</button><button id="resource-download">Скачать очередь</button><button id="resource-review">Сверить очередь</button>`:'';
+    const menuMarkup = `<span id="session-menu-state">${labels[status]}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings">Сессии</button><button id="campaign-settings">Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
     if(lastMenuMarkup !== menuMarkup){
       lastMenuMarkup = menuMarkup;
       const focused = document.activeElement;
@@ -305,7 +310,7 @@ const SkazStorage = (() => {
     else render();
   }
   function confirmedTime(payload){return payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?'Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleString('ru-RU'):'';}
-  async function load() {
+  async function load({focusAnchor=null}={}) {
     await claimTab();
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     status = 'loading'; message = ''; paint();
@@ -324,7 +329,13 @@ const SkazStorage = (() => {
       message=confirmedTime(payload);
       try { pending = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch { pending = null; }
       status = pending ? pending.permissionDenied ? 'denied' : pending.personConflict ? 'conflict' : 'pending' : 'ready';
-      hydrateResources(payload);render();if(resourceQueue?.length&&!pending)void flushResources();
+      const restoreFocus=focusAnchor&&document.activeElement===focusAnchor;
+      hydrateResources(payload);
+      render();
+      if(restoreFocus&&document.activeElement===document.body){
+        document.getElementById(focusAnchor.id)?.focus({preventScroll:true});
+      }
+      if(resourceQueue?.length&&!pending)void flushResources();
     } catch(error) { if(![401,403,404].includes(error.status)&&recoverResources())return;status = [401,403,404].includes(error.status)?'denied':'error'; message = location.protocol==='https:'?'Не удалось подключиться. Проверь соединение и повтори попытку.':'Запусти приложение командой node scripts/dev.mjs и повтори подключение.'; paint(); }
   }
   async function sendPending() {
@@ -791,7 +802,13 @@ const SkazStorage = (() => {
       if (!visible()) return;
       if (JSON.stringify(data.context) !== key || data.revision !== revision) {
         paintInventory('<h2>Игра изменилась в другой вкладке</h2><p role="alert">Обнови данные перед просмотром инвентаря.</p><button id="inventory-reload">Обновить данные</button>');
-        $('#inventory-reload').onclick = async () => { closeModal(); await load(); };
+        const reload=$('#inventory-reload');
+        reload.onclick=async()=>{
+          const focusAnchor=inPage&&document.activeElement===reload?root:null;
+          focusAnchor?.focus({preventScroll:true});
+          closeModal();
+          await load({focusAnchor});
+        };
         return;
       }
       inventoryCache=structuredClone(data);
