@@ -101,9 +101,13 @@ const SkazPlay = (()=>{
   closeModal();
   render();
   const control=document.getElementById(focusId);
-  control?.focus({preventScroll:true});
-  // The new actor can change the strip height. Reveal the restored control above the dock.
-  control?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  if(control){
+   control.focus({preventScroll:true});
+   // The workspace observer updates scroll padding after the hero dock returns.
+   requestAnimationFrame(()=>{
+    if(document.activeElement===control)control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   });
+  }
   if(returning&&heroResourceScroll){
    restoreResourceScroll(heroResourceScroll);
    heroResourceScroll=null;
