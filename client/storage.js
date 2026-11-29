@@ -1374,11 +1374,19 @@ const SkazStorage = (() => {
   function sessionTitle() { return sessionInfo?.name || (demo ? 'Демонстрационная сессия' : Number.isSafeInteger(sessionInfo?.number)&&sessionInfo.number>0?'Сессия '+sessionInfo.number:sessionInfo?.playedOn?'Сессия · '+sessionInfo.playedOn:'Текущая сессия'); }
   async function sessions() {
     if (demo || status !== 'ready' || !activeContext) return toast('Сессии доступны после подключения и сохранения черновика');
-    const key = JSON.stringify(activeContext);
-    modal('<h2>Сессии кампании</h2><p>Загружаем журнал…</p>');
+    const key = contextKey(), route = typeof routeVersion === 'number' ? routeVersion : 0;
+    const dialog = document.getElementById('dialog'), content = document.getElementById('dialog-content');
+    modal('<h2>Сессии кампании</h2><p role="status">Загружаем журнал…</p>');
+    const loading = content.firstElementChild;
+    const current = () => {
+      if (!dialog.open || content.firstElementChild !== loading) return false;
+      if (key === contextKey() && (typeof routeVersion !== 'number' || routeVersion === route)) return true;
+      closeModal();
+      return false;
+    };
     try {
       const { sessions: list } = await request('/api/campaigns/' + activeContext.campaignId + '/sessions');
-      if (key !== JSON.stringify(activeContext)) return;
+      if (!current()) return;
       modal(`<div class="overline">${esc(state.profile.campaign)}</div><h2>Сессии кампании</h2><div class="settings-actions">${list.slice().reverse().map((item, i) => `<section class="panel"><h3>${esc(item.name || 'Сессия '+(list.length-i))}</h3><p>${esc(item.playedOn || 'Дата не указана')} · ${item.archived ? 'Архив' : 'Текущая'}</p><button data-session-view="${list.length - 1 - i}">Журнал и события</button></section>`).join('')}<button id="new-session" class="primary">Начать следующую сессию</button></div>`);
       $$('[data-session-view]').forEach(button => button.onclick = () => SkazArchive.open(list[Number(button.dataset.sessionView)].id, sessions));
       $('#new-session').onclick = () => {
@@ -1390,7 +1398,11 @@ const SkazStorage = (() => {
           try { await campaignCommand('session', { session: { name, playedOn } });if(typeof SkazPlay!=='undefined')modal('<h2>Сессия началась</h2><p>Перейти к подготовленным заклинаниям и расходникам?</p><button data-play-mode="play">Перейти в игру</button><button data-play-mode="prepare">Остаться в подготовке</button>'); } catch (error) { toast(error.message); }
         };
       };
-    } catch { modal('<h2>Сессии недоступны</h2><p>Проверь соединение и открой список снова.</p>'); }
+    } catch {
+      if (!current()) return;
+      modal('<h2>Сессии кампании</h2><p role="alert">Не удалось загрузить сессии. Проверь соединение.</p><button type="button" id="retry-session-list">Повторить</button>');
+      $('#retry-session-list').onclick = sessions;
+    }
   }
   function settings() {
     const activeFormat=SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
