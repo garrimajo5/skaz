@@ -2024,3 +2024,28 @@ test('quest editor only returns to its original list dialog when its caller stil
     assert.equal(h.dialog().includes('Задания кампании'), origin === 'list', origin);
   }
 });
+
+test('a confirmed quest write on Magic requests a retained render only with a matching spellbook snapshot', async () => {
+  for (const freshSpellbook of [true, false]) {
+    const gate = Promise.withResolvers();
+    const renders = [];
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/quests' && options?.method === 'POST') {
+        await gate.promise;
+        return response({ ...payload(1), ...(freshSpellbook ? { spellbook: [] } : {}) });
+      }
+      return response(payload(0));
+    });
+    await h.api.boot();
+    h.document.body = { dataset: { page: 'quests' } };
+    h.setRender((name, options) => renders.push([name, options?.resourceSettled]));
+    h.api.editQuest();
+    h.get('#quest-title').value = 'Зажечь маяк';
+    const save = h.get('#quest-form').onsubmit({ preventDefault() {} });
+    h.document.body.dataset.page = 'spells';
+    gate.resolve();
+    await save;
+
+    assert.deepEqual(renders, freshSpellbook ? [['resources', true]] : [[undefined, undefined]]);
+  }
+});
