@@ -1146,6 +1146,14 @@ const SkazStorage = (() => {
   function validEditorDraft(value,fields){return value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===fields.length&&fields.every(([id,max])=>typeof value[id]==='string'&&value[id].length<=max);}
   // Drafts include the base revision: old text is downloadable, never silently
   // placed over a newer quest/place or another user's current game.
+  function validateSectionText(field, message) {
+    if (field.value.trim()) return true;
+    field.setCustomValidity(message);
+    field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
+    field.reportValidity();
+    return false;
+  }
+
   function entityFormDraft(kind,selected,entityId,readValues,restoreValues,validateValues) {
     const target={...activeContext},version=revision,form=$('#'+kind+'-form');
     const draftKey=draftPrefix('entity-form')+tabId+':'+encodeURIComponent(JSON.stringify({context:target,revision:version,kind,id:selected?.id||'new'}));
@@ -1211,8 +1219,15 @@ const SkazStorage = (() => {
     $('#quest-form').onsubmit = async event => {
       event.preventDefault();
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой задания заново.');
-      const quest = { title: $('#quest-title').value.trim(), description: $('#quest-description').value, status: $('#quest-status').value, steps: readSteps().map(step=>({...step,title:step.title.trim()})) };
-      if (!quest.title || quest.steps.some(step => !step.title)) return toast('Заполни название задания и каждого этапа');
+      const title = $('#quest-title');
+      if (!validateSectionText(title, 'Введи название задания')) return;
+      const steps = readSteps().map(step => ({ ...step, title: step.title.trim() }));
+      const blankStep = steps.findIndex(step => !step.title);
+      if (blankStep !== -1) {
+        validateSectionText($('#quest-step-' + blankStep), 'Введи название этапа');
+        return;
+      }
+      const quest = { title: title.value.trim(), description: $('#quest-description').value, status: $('#quest-status').value, steps };
       try { await campaignCommand(selected ? 'quest-update' : 'quest-create', { campaignId, questId, quest }, draft.key); if (typeof SkazQuests === 'undefined' || typeof page === 'undefined' || page !== 'quests') await questList(); }
       catch (error) { toast(error.message); }
     };
@@ -1251,8 +1266,10 @@ const SkazStorage = (() => {
     $('#proposal-form').onchange = rememberForm;
     $('#proposal-form').onsubmit = async event => {
       event.preventDefault(); if (key !== snapshotKey()) return toast('Игра изменилась. Открой форму заново.');
-      const text = $('#proposal-source').value.trim(), title = $('#proposal-title').value.trim(), minutes = Number($('#proposal-minute').value);
-      if (!text || !title || !Number.isSafeInteger(minutes) || minutes < 0 || minutes > 1440) return toast('Заполни текст, заголовок и минуту 0–1440');
+      const sourceField = $('#proposal-source'), titleField = $('#proposal-title');
+      if (!validateSectionText(sourceField, 'Введи текст события') || !validateSectionText(titleField, 'Введи заголовок события')) return;
+      const text = sourceField.value.trim(), title = titleField.value.trim(), minutes = Number($('#proposal-minute').value);
+      if (!Number.isSafeInteger(minutes) || minutes < 0 || minutes > 1440) return toast('Укажи минуту от 0 до 1440');
       try { await campaignCommand('proposal-create', { ...target, proposalId, source: { kind: 'manual-text', speaker: $('#proposal-speaker').value, text, offsetMs: minutes*60000 }, suggestion: { kind: $('#proposal-target').value, title, text } }, draftKey); }
       catch (error) { toast(error.message); }
     };
@@ -1312,8 +1329,9 @@ const SkazStorage = (() => {
     $('#place-form').onsubmit = async event => {
       event.preventDefault();
       if (key !== snapshotKey()) return toast('Игра изменилась. Открой место заново.');
-      const place = { title: $('#place-title').value.trim(), description: $('#place-description').value, x: Number($('#place-x').value), y: Number($('#place-y').value), visited: $('#place-visited').checked };
-      if (!place.title) return toast('Введи название места');
+      const title = $('#place-title');
+      if (!validateSectionText(title, 'Введи название места')) return;
+      const place = { title: title.value.trim(), description: $('#place-description').value, x: Number($('#place-x').value), y: Number($('#place-y').value), visited: $('#place-visited').checked };
       try { await campaignCommand(selected ? 'place-update' : 'place-create', { campaignId, placeId, place }, draft.key); }
       catch (error) { toast(error.message); }
     };
