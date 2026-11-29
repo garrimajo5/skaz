@@ -18,9 +18,10 @@ SCALE = 200 / 72
 MARGIN_PT = 18
 MARGIN_PX = 50
 HP_FIELDS = ("hp.max", "hp.current", "hp.temp")
+HP_LABELS = ("Максимум хитов", "Текущие хиты", "Временные хиты")
 
 
-def transformed_pdf(filename, rotation, *, margin=False, only_labels=False):
+def transformed_pdf(filename, rotation, *, margin=False, crop_right=None):
     reader = PdfReader(FIXTURES / filename)
     writer = PdfWriter()
     page = writer.add_page(reader.pages[0])
@@ -30,8 +31,8 @@ def transformed_pdf(filename, rotation, *, margin=False, only_labels=False):
             float(page.mediabox.right) - MARGIN_PT,
             float(page.mediabox.top) - MARGIN_PT,
         )
-    if only_labels:
-        page.cropbox.right = 250
+    if crop_right is not None:
+        page.cropbox.right = crop_right
     if rotation:
         page.rotate(rotation)
     stream = io.BytesIO()
@@ -87,7 +88,7 @@ class PdfVisibleRegions(unittest.TestCase):
                         self.assertGreater(ImageStat.Stat(ImageChops.difference(stale, reference)).mean[0], 4, field)
 
     def test_unbounded_pdf_text_retains_values_outside_cropbox(self):
-        pdf = transformed_pdf("single-class-text.pdf", 90, only_labels=True)
+        pdf = transformed_pdf("single-class-text.pdf", 90, crop_right=250)
         raw = PdfReader(io.BytesIO(pdf)).pages[0].extract_text().splitlines()
         self.assertTrue({"33", "21", "0"} <= {line.strip() for line in raw})
         with pypdfium2.PdfDocument(pdf) as document:
@@ -96,7 +97,7 @@ class PdfVisibleRegions(unittest.TestCase):
             self.assertEqual(page.get_rotation(), 90)
             self.assertEqual(page.get_bbox()[2], 250)
             visible = {line.strip() for line in text_page.get_text_bounded().splitlines()}
-        for label in ("Максимум хитов", "Текущие хиты", "Временные хиты"):
+        for label in HP_LABELS:
             self.assertIn(label, visible)
         self.assertTrue({"33", "21", "0"}.isdisjoint(visible))
 
@@ -105,6 +106,38 @@ class PdfVisibleRegions(unittest.TestCase):
         self.assertEqual(corrected.size, (math.ceil(250 * SCALE), original.height))
         for field in HP_FIELDS:
             self.assertLess(corrected.width, field_box(field, original.size)[0], field)
+
+
+    def test_partial_pdf_number_can_look_complete_in_bounded_text(self):
+        def values(raw):
+            lines = raw.splitlines()
+            return tuple(lines[lines.index(label) + 1].strip() for label in HP_LABELS)
+
+        for rotation in (0, 90, 180, 270):
+            for crop, shown, fully_inside in (
+                (277, ("3", "2", "0"), (False, False, True)),
+                (280, ("33", "21", "0"), (False, False, True)),
+                (285, ("33", "21", "0"), (True, True, True)),
+            ):
+                with self.subTest(rotation=rotation, crop=crop):
+                    source = transformed_pdf("single-class-text.pdf", rotation, crop_right=crop)
+                    with pypdfium2.PdfDocument(source) as document:
+                        page = document[0]
+                        text = page.get_textpage()
+                        raw = text.get_text_range()
+                        full_tokens = values(raw)
+                        self.assertEqual(full_tokens, ("33", "21", "0"))
+                        self.assertEqual(values(text.get_text_bounded()), shown)
+                        self.assertEqual(page.get_rotation(), rotation)
+                        left, bottom, right, top = page.get_bbox()
+                        self.assertEqual(right, crop)
+                        contained = []
+                        for label, token in zip(HP_LABELS, full_tokens):
+                            start = raw.index(label + "\r\n" + token) + len(label) + 2
+                            boxes = [text.get_charbox(start + index) for index in range(len(token))]
+                            contained.append(all(left <= x0 < x1 <= right and bottom <= y0 < y1 <= top
+                                                 for x0, y0, x1, y1 in boxes))
+                        self.assertEqual(tuple(contained), fully_inside)
 
 
 if __name__ == "__main__":
