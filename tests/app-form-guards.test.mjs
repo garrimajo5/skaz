@@ -136,7 +136,7 @@ test('resource notifications clear action controls in the quests, journal and ca
   note.getBoundingClientRect=()=>({left:16,top:295,right:304,bottom:367});
   let shift='';
   note.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
-  const lists=[['quests','#personal-quest-results'],['journal','#proposal-results'],['library','.catalog']];
+  const lists=[['quests','#personal-quest-results'],['journal','#proposal-results'],['library','.catalog-row .entry-primary .entry-name']];
   return JSON.stringify(lists.map(([route,region])=>{
    page=route;
    document.querySelectorAll=selector=>selector.includes(region)&&selector.includes('button')?[rowButton,closed]:[];
