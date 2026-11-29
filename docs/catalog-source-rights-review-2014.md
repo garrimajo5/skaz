@@ -107,6 +107,29 @@ Edge 390×844, Уголь, вымышленная игра. Проверены �
 Бонус учитывается вручную. [Штатная карточка и оригинальный арт](design/qa/stone-of-good-luck-77.md)
 проверены отдельным обновлением. Основание проклятого варианта остаётся отдельно.
 
+
+## Три предмета Ghosts of Saltmarsh · 30.11.2026
+
+[Таблица Adventurers League Adaptation Guides v2.4, с. 32](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=32)
+называет Cursed Luckstone, Helm of Underwater Action и Charm of Plant Command
+в разделе предметов Ghosts of Saltmarsh. Это три исходных наблюдения
+`2368`, `2369` и `2370` источника 128. Документ разрешает
+печатать и копировать его для личного использования.
+
+[Оглавление издания](https://www.dndbeyond.com/sources/dnd/gos) указывает Appendix B.
+[Публичная ссылка приложения](https://www.dndbeyond.com/sources/gos/magic-items) перенаправила
+в [магазин издателя](https://marketplace.dndbeyond.com/category/SRC-00043). Полный текст предметов,
+версия конкретных правил и основание их публикации требуют отдельного
+доступа и проверки. Правила организованной игры в сводке не устанавливают
+права на текст приложения.
+
+Поиск точных английских имён по 403 страницам [SRD 5.1 CC](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf)
+не нашёл ни одного из трёх заголовков. Для воспроизведения получить
+PDF с указанным SHA-256, извлечь текст каждой страницы через pypdf,
+сжать пробелы и перевести в нижний регистр. Обычный Stone of Good Luck
+на с. 246 сохранён под своим ID и своим основанием.
+[Наблюдения, адреса, страницы и SHA](../catalog/d07-saltmarsh-item-locators-2014.json).
+
 ## Проверка и обновление
 
 ```sh
