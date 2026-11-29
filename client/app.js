@@ -92,18 +92,26 @@ const spellAddLabel='Добавить заклинание';
 const spellAddWait='Ждём сохранения';
 const spellAddWaitingName=spellAddWait+'. '+spellAddLabel;
 function spellAddAvailable(){return (SkazStorage.can?.('character')??true)||SkazStorage.canResource?.();}
+function spellbookActions(){
+ const pending=SkazStorage.can?.('character')===false;
+ return spellAddAvailable()
+  ?'<button id="book-add-spell" class="primary" aria-label="'+(pending?spellAddWaitingName:spellAddLabel)+'" '+(pending?'aria-disabled="true" title="'+spellAddPending+'"':'')+'><span class="book-add-label" aria-hidden="true">'+spellAddLabel+'</span><span class="book-add-wait" aria-hidden="true">'+spellAddWait+'</span></button>'
+  :'<button data-page="library">Открыть справочник</button>';
+}
 function spellsPage(){
  if(location.protocol==='file:')return profileSections('spells')+demoSpellsPage();
  const content=SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
- const pending=SkazStorage.can?.('character')===false;
- const actions=spellAddAvailable()
-  ?'<button id="book-add-spell" class="primary" aria-label="'+(pending?spellAddWaitingName:spellAddLabel)+'" '+(pending?'aria-disabled="true" title="'+spellAddPending+'"':'')+'><span class="book-add-label" aria-hidden="true">'+spellAddLabel+'</span><span class="book-add-wait" aria-hidden="true">'+spellAddWait+'</span></button>'
-  :'<button data-page="library">Открыть справочник</button>';
- return renderPreparation({title:'Персонаж',actions,sectionNavigation:profileSections('spells'),content});
+ return renderPreparation({title:'Персонаж',actions:spellbookActions(),sectionNavigation:profileSections('spells'),content});
 }
 function updateSpellbookResources(screen,settled){
- const add=screen.querySelector('#book-add-spell');
- if(!add||!spellAddAvailable()||!screen.querySelector('.personal-book')||!SkazSpellbook.updateResources(settled))return false;
+ const actions=screen.querySelector('.workspace-actions');
+ if(!actions||!screen.querySelector('.personal-book')||!SkazSpellbook.updateResources(settled))return false;
+ const add=actions.querySelector('#book-add-spell');
+ if(Boolean(add)!==spellAddAvailable()){
+  actions.innerHTML=spellbookActions();
+  return true;
+ }
+ if(!add)return true;
  const pending=!SkazStorage.can('character');
  add.setAttribute('aria-label',pending?spellAddWaitingName:spellAddLabel);
  if(!pending){
