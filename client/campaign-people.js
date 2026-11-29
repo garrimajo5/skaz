@@ -237,7 +237,7 @@ const SkazCampaign = (function(){
   function cardHistoryActions(){
     if(historyWaiting)return note('Загружаем историю…','status');
     if(!history)return button('Показать историю','person-history');
-    if(history.failure)return `<p role="alert">${esc(history.failure)}</p>${button('Повторить','person-history')}`;
+    if(history.failure)return `<p role="alert">${esc(history.failure)}</p>${button('Повторить','person-history',String(history.retryBeforePosition??''))}`;
     if(!history.changes.length)return note('История карточки пуста.','status');
     return history.nextBeforePosition?button('Показать более ранние записи','person-history',String(history.nextBeforePosition)):'';
   }
@@ -574,7 +574,8 @@ const SkazCampaign = (function(){
       history={...data,changes:before?[...history.changes,...added]:data.changes};
     }catch(error){
       if(!stillSelected())return;
-      history={failure:error.message};
+      const retainEntries=before&&(error.status===undefined||error.status>=500||[408,429].includes(error.status));
+      history=retainEntries?{...history,failure:error.message,retryBeforePosition:before}:{failure:error.message};
     }
     historyWaiting=false;
     drawCardHistory(added);
