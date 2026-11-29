@@ -897,7 +897,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about'))scheduleWorkspaceNotice();
+ if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, #inventory-page .entry-description'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);
