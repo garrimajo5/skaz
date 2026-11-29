@@ -593,7 +593,7 @@ const workspaceNoticeControls={
  quests:'#personal-quest-search, #create-personal-quest',
  journal:'.events-filter, #new-proposal, .workspace-actions button',
  inventory:'#inventory-page :is(input, select, button, summary)',
- map:'#campaign-map :is(input, select, button)',
+ map:'#campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+', .book-filters > summary, #personal-spell-search :is(input, select, button)',
  library:'#catalog-search :is(input:not([type="hidden"]), select, button, summary)',
@@ -640,7 +640,8 @@ function positionWorkspaceNotice(){
   shift=offset();
   if(shift===undefined){
    message.classList.add('workspace-notice-icon-only');
-   shift=offset()??offset(0);
+   shift=offset();
+   if(shift===undefined&&page==='map')shift=offset(0);
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
@@ -898,7 +899,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, #inventory-page .entry-description'))scheduleWorkspaceNotice();
+ if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, #inventory-page .entry-description, body[data-page="map"] .demo-map-details'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);
