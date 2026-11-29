@@ -944,3 +944,42 @@ test('quick note cannot be sent if another game opens or resource writes are den
   assert.equal(h.get('#quick-note-body').value,'Черновик прежней игры');
  }
 });
+
+test('rebuilding a workspace restores its action focus within the same game only',()=>{
+ const h=harness({hash:'#journal'});
+ const outcome=h.run(`
+  render();
+  const main=$('#main'), focus=[];
+  let preserveLaterFocus=false;
+  const button={
+   id:'new-proposal',
+   isConnected:true,
+   closest:selector=>selector==='#main .workspace-actions button[id]'?button:null
+  };
+  const other={};
+  const next=$('#new-proposal');
+  Object.assign(next,{
+   closest:selector=>selector==='#main .workspace-actions'?main:null,
+   focus:options=>focus.push(options.preventScroll)
+  });
+  Object.defineProperty(main,'innerHTML',{
+   set(){
+    button.isConnected=false;
+    document.activeElement=preserveLaterFocus?other:document.body;
+   }
+  });
+  function redraw(){
+   button.isConnected=true;
+   document.activeElement=button;
+   render();
+  }
+  redraw();
+  preserveLaterFocus=true;
+  redraw();
+  preserveLaterFocus=false;
+  SkazStorage.contextKey=()=> 'other game';
+  redraw();
+  JSON.stringify(focus);
+ `);
+ assert.deepEqual(JSON.parse(outcome),[true]);
+});

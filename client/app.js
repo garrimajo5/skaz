@@ -365,6 +365,9 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  SkazSpellbook.captureFilters(main);
  const healthField=$('#quick-hp-amount');
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
+ const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
+  ?document.activeElement?.closest?.('#main .workspace-actions button[id]')
+  :null;
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
  const updatePlayResources=updateResources&&page==='play';
@@ -458,6 +461,10 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  SkazStorage.decorate?.();
  if(sectionFocus){
   $$('.profile-sections a').find(link=>link.hash===sectionFocus.hash)?.focus({preventScroll:true});
+ }
+ if(actionFocus&&!actionFocus.isConnected&&document.activeElement===document.body){
+  const action=document.getElementById(actionFocus.id);
+  if(action?.closest('#main .workspace-actions')&&!action.disabled)action.focus({preventScroll:true});
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();

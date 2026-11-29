@@ -1185,19 +1185,26 @@ const SkazStorage = (() => {
   async function questList() {
     if (demo || status !== 'ready') return toast('Задания доступны в локальном приложении после сохранения черновика');
     const key = JSON.stringify(activeContext), version = revision;
+    const route = typeof routeVersion === 'number' ? routeVersion : 0;
+    const dialog = $('#dialog'), wasOpen = dialog.open;
+    const content = $('#dialog-content'), initialView = content.firstElementChild;
     try {
       const data = await request('/api/quests');
+      if ((typeof routeVersion === 'number' && routeVersion !== route) || dialog.open !== wasOpen || content.firstElementChild !== initialView) return;
       if (key !== JSON.stringify(activeContext) || version !== revision || JSON.stringify(data.context) !== key || data.revision !== version) return toast('Игра изменилась. Обнови страницу и открой задания снова.');
       modal(`<div class="overline">${esc(state.profile.campaign)}</div><h2>Задания кампании</h2><button id="new-quest" class="primary">Новое задание</button><div class="settings-actions">${data.quests.map((q,i) => `<article class="panel"><h3>${esc(q.title)}</h3><p>${questStatus[q.status]} · Этапы: ${q.steps.filter(s => s.done).length}/${q.steps.length}</p><p class="session-text">${esc(q.description)}</p>${q.importedFrom ? '<p>Перенесено из другой игры; исходная сессия сохранена в файле переноса.</p>' : ''}<button data-quest-edit="${i}">Изменить задание</button></article>`).join('') || '<p>Заданий пока нет. Запиши первую зацепку или обещание.</p>'}</div><p>Награды и ресурсы меняются отдельно. Демо-сюжет не включён в этот список.</p>`);
       const open = q => {
         if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой задания заново.');
-        editQuest(q);
+        editQuest(q, async () => {
+          if ((typeof routeVersion === 'number' && routeVersion !== route) || $('#dialog').open) return;
+          await questList();
+        });
       };
       $('#new-quest').onclick = () => open(null);
       $$('[data-quest-edit]').forEach(button => button.onclick = () => open(data.quests[Number(button.dataset.questEdit)]));
     } catch (error) { toast(error.message || 'Не удалось загрузить задания'); }
   }
-  function editQuest(selected = null) {
+  function editQuest(selected = null, returnToList) {
     if(!can('shared'))return toast('Изменение заданий доступно мастеру или владельцу');
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     const key = JSON.stringify(activeContext), version = revision, campaignId = activeContext.campaignId;
@@ -1228,7 +1235,10 @@ const SkazStorage = (() => {
         return;
       }
       const quest = { title: title.value.trim(), description: $('#quest-description').value, status: $('#quest-status').value, steps };
-      try { await campaignCommand(selected ? 'quest-update' : 'quest-create', { campaignId, questId, quest }, draft.key); if (typeof SkazQuests === 'undefined' || typeof page === 'undefined' || page !== 'quests') await questList(); }
+      try {
+        await campaignCommand(selected ? 'quest-update' : 'quest-create', { campaignId, questId, quest }, draft.key);
+        await returnToList?.();
+      }
       catch (error) { toast(error.message); }
     };
   }
