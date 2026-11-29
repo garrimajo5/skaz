@@ -31,6 +31,13 @@ test('shrinking the visual viewport clamps a notice when there is free space',()
  assert.deepEqual(Array.from(noticeClearance(note,view,[])),[0,-145]);
 });
 
+test('a compact undo fits beside profile controls when the dock leaves less than 60 pixels',()=>{
+ const note=rect(780,76,832,120),viewport=rect(0,0,844,59.203125);
+ const actions=[rect(22,13,677,64)];
+ assert.deepEqual(Array.from(noticeClearance(note,viewport,actions)),[0,-68.3984375]);
+ assert.equal(noticeClearance(note,rect(0,0,844,43),actions),undefined);
+});
+
 test('icon-only undo uses a tight free edge if the map controls leave no padded rectangle',()=>{
  const note=rect(636,132,688,176),viewport=rect(0,0,700,176);
  const search=[rect(18,47,402,94),rect(413,48,682,94),rect(18,106,682,150)];

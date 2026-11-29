@@ -486,8 +486,16 @@ test('the character overview links to Magic without leaving the saved profile',(
  const h=harness();
  assert.match(h.get('#main').innerHTML,/<a href="#hero" aria-current="page">Лист<\/a>/);
  assert.match(h.get('#main').innerHTML,/<a href="#spells">Магия<\/a>/);
- h.run("go('spells'); go('hero')");
- assert.match(h.get('#main').innerHTML,/<a href="#hero" aria-current="page">Лист<\/a>/);
+ for(const [route,label] of [['spells','Магия'],['hero','Лист']]){
+  h.run("go('"+route+"')");
+  const html=h.get('#main').innerHTML;
+  const band=html.indexOf('class="play-actor-strip"');
+  const navigation=html.indexOf('class="profile-sections"');
+  const actions=html.indexOf('class="workspace-actions"');
+  assert.ok(band>=0&&band<navigation&&navigation<actions,route);
+  assert.equal((html.match(/class="profile-sections"/g)||[]).length,1);
+  assert.ok(html.includes('<a href="#'+route+'" aria-current="page">'+label+'</a>'));
+ }
  assert.equal(h.writes.length,0);
 });
 

@@ -108,7 +108,7 @@ test('returning from Campaign restores a captured resource pane only in the same
 
 
 test('switching character tabs keeps the common resource pane independent of page scroll',()=>{
- const go=source.slice(source.indexOf('function go(p, campaignSection=null){'),source.indexOf('function returnFromCampaign(){'));
+ const go=source.slice(source.indexOf('function go(p,'),source.indexOf('function returnFromCampaign(){'));
  const events=[], position={scope:'hero-a'};
  const context=vm.createContext({
   page:'hero',routeVersion:0,campaignEntry:null,
@@ -117,8 +117,8 @@ test('switching character tabs keeps the common resource pane independent of pag
   SkazPlay:{captureResourceScroll(){events.push('capture');return position;},restoreResourceScroll:value=>events.push(value),remember(){}},
   render:()=>events.push('render'),
  });
- vm.runInContext(go+"\ngo('spells');go('hero');go('inventory');",context);
- assert.deepEqual(events,['capture','render',0,position,'capture','render',0,position,'render',0]);
+ vm.runInContext(go+"\ngo('spells',null,{scrollTop:94});go('hero');go('inventory');",context);
+ assert.deepEqual(events,['capture','render',94,position,'capture','render',0,position,'render',0]);
  assert.equal(context.routeVersion,3);
  vm.runInContext("go('inventory');",context);
  assert.equal(context.routeVersion,3);
