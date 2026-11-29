@@ -212,9 +212,9 @@ const SkazPlayPresentation = (() => {
         </aside>`;
   }
 
-  /** @param {WorkspaceActor} actor @param {string} [tools] */
-  function actorStrip(actor, tools = '') {
-    return `<div class="play-actor-strip">${actorBand(actor)}${tools}</div>`;
+  /** @param {WorkspaceActor} actor */
+  function actorStrip(actor) {
+    return `<div class="play-actor-strip">${actorBand(actor)}</div>`;
   }
 
   /** @param {PreparationScreen} view */
@@ -269,9 +269,10 @@ const SkazPlayPresentation = (() => {
     </div>`;
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButton)}
-      ${actorStrip(actor,switcher)}
+      ${actorStrip(actor)}
       <div class="play-layout">
         <div class="play-actions">
+          ${switcher}
           <p class="play-section-caption" aria-hidden="true">Командная панель</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
           <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<p>Хиты призыва ведутся вручную. Действия и ресурсы героя доступны после возврата к нему.</p><button class="primary" id="play-edit-summon">Изменить хиты призыва</button>':view.content}</div>
