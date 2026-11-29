@@ -295,8 +295,11 @@ const SkazStorage = (() => {
     if(pending?.formDraftKey&&['campaignId','characterId','sessionId'].some(k=>payload.context[k]!==activeContext?.[k]))throw new Error('Сервер подтвердил другую игру. Черновик сохранён.');
     const operation=pending?.operation,removedItemId=operation==='inventory-remove'?pending.catalogId:undefined;
     const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&document.body?.dataset.page==='play';
-    const refreshResources=(operation==='resource-undo'||playInventory)&&
-      !payload.replayed&&payload.revision===revision+1&&Array.isArray(payload.inventory)&&
+    const spellbookAfterForm=Boolean(pending?.formDraftKey)&&document.body?.dataset.page==='spells'&&
+      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(operation)&&
+      Array.isArray(payload.spellbook);
+    const refreshResources=(spellbookAfterForm||(operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
+      !payload.replayed&&payload.revision===revision+1&&
       ['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
