@@ -294,11 +294,14 @@ const SkazStorage = (() => {
     if(pending?.formDraftKey&&payload.revision<=pending.expectedRevision)throw new Error('Сервер не подтвердил новую версию формы');
     if(pending?.formDraftKey&&['campaignId','characterId','sessionId'].some(k=>payload.context[k]!==activeContext?.[k]))throw new Error('Сервер подтвердил другую игру. Черновик сохранён.');
     const operation=pending?.operation,removedItemId=operation==='inventory-remove'?pending.catalogId:undefined;
-    const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&document.body?.dataset.page==='play';
-    const spellbookAfterForm=Boolean(pending?.formDraftKey)&&document.body?.dataset.page==='spells'&&
-      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(operation)&&
-      Array.isArray(payload.spellbook);
-    const refreshResources=(spellbookAfterForm||(operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
+    const destination=document.body?.dataset.page;
+    const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&destination==='play';
+    const sectionForm=Boolean(pending?.formDraftKey)&&
+      ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(operation);
+    const catalogAfterForm=sectionForm&&destination==='library';
+    const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
+    const refreshResources=(catalogAfterForm||spellbookAfterForm||
+      (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       !payload.replayed&&payload.revision===revision+1&&
       ['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
     const nextSheet=normalizedSheet(payload.characterSheet);

@@ -2049,3 +2049,32 @@ test('a confirmed quest write on Magic requests a retained render only with a ma
     assert.deepEqual(renders, freshSpellbook ? [['resources', true]] : [[undefined, undefined]]);
   }
 });
+
+test('a section write refreshes the current catalog in place only for a new consecutive revision', async () => {
+  for (const {revision, replayed, retained} of [
+    { revision: 1, replayed: false, retained: true },
+    { revision: 1, replayed: true, retained: false },
+    { revision: 2, replayed: false, retained: false },
+  ]) {
+    const gate = Promise.withResolvers();
+    const renders = [];
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/places' && options?.method === 'POST') {
+        await gate.promise;
+        return response({ ...payload(revision), replayed });
+      }
+      return response(payload(0));
+    });
+    await h.api.boot();
+    h.document.body = { dataset: { page: 'map' } };
+    h.setRender((name, options) => renders.push([name, options?.resourceSettled]));
+    h.api.editPlace();
+    h.get('#place-title').value = 'Берег маяка';
+    const save = h.get('#place-form').onsubmit({ preventDefault() {} });
+    h.document.body.dataset.page = 'library';
+    gate.resolve();
+    await save;
+
+    assert.deepEqual(renders, retained ? [['resources', true]] : [[undefined, undefined]]);
+  }
+});
