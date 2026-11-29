@@ -2078,3 +2078,38 @@ test('a section write refreshes the current catalog in place only for a new cons
     assert.deepEqual(renders, retained ? [['resources', true]] : [[undefined, undefined]]);
   }
 });
+
+test('a live section form permits only a read of the in-page inventory during its save', async () => {
+  for (const sectionForm of [true, false]) {
+    const gate = Promise.withResolvers();
+    let reads = 0;
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/places' || options?.method === 'PUT') {
+        await gate.promise;
+        return response(payload(1));
+      }
+      if (url === '/api/inventory') {
+        reads++;
+        return response({ revision: 0, context: payload(0).context, entries: [], undo: null });
+      }
+      return response(payload(0));
+    });
+    await h.api.boot();
+    let saving;
+    if (sectionForm) {
+      h.api.editPlace();
+      h.get('#place-title').value = 'Берег маяка';
+      saving = h.get('#place-form').onsubmit({ preventDefault() {} });
+    } else {
+      saving = h.api.commit(payload(0).state, 'Редактирование профиля');
+    }
+
+    h.setPage('inventory');
+    await h.api.inventory({ preserveDialog: true });
+    assert.equal(reads, sectionForm ? 1 : 0);
+    assert.equal(h.api.can('character'), false);
+
+    gate.resolve();
+    await saving;
+  }
+});
