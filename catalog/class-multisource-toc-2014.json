@@ -489,7 +489,7 @@
     "firstFamily": "bard:college.eloquence"
   },
   "inputSha256": {
-    "catalog/class-unit-residual-review-2014.json": "46b8324ab412d7e9ee922e197336220a4d9d0381306d22ecba5871f97dc9a6b4"
+    "catalog/class-unit-residual-review-2014.json": "9ac97d3e4583a58f815d95399d2a6039abab8cd1a0e3e1bd794c745fe8a5929d"
   },
   "upstreamCaptureToolSha256": {
     "scripts/capture-publication-witnesses.py": "7d095b266c4b02fcfaf18bc2526306ccf6a15e959475c658605313d2d418e76b"

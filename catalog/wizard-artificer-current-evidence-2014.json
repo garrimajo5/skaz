@@ -438,8 +438,8 @@
     "catalog/wizard-multiclass-2014.json": "eb6ce1f560cebbc6705d99a530d500c7fb8eda59d332c74d6619f87e49aefea5",
     "catalog/wizard-evocation-low-level-2014.json": "7352d7b0febbd902f0e535c3bdf5907135d65d62ca0dd2d2dfe53424deeeb7c4",
     "catalog/class-unit-granularity-proposal-2014.json": "39449ab70dfd2ef4d6236c77b38cfdf03c94dcfb2f07b814316a7c604b8f7d74",
-    "catalog/class-unit-residual-review-2014.json": "46b8324ab412d7e9ee922e197336220a4d9d0381306d22ecba5871f97dc9a6b4",
-    "catalog/class-multisource-toc-2014.json": "864176253e1d6bc599d2ae5ed1e12085dfade4196bb2a18c0761398a520971a2"
+    "catalog/class-unit-residual-review-2014.json": "9ac97d3e4583a58f815d95399d2a6039abab8cd1a0e3e1bd794c745fe8a5929d",
+    "catalog/class-multisource-toc-2014.json": "ae2a8f9835ae270ea23980ac1176b5b201648d9a046ba181480eb4836f0d91ef"
   },
   "coVersionedGeneralReference": {
     "path": "catalog/spellcasting-reference-scopes-2014.json",
