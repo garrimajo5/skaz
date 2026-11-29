@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-11-29",
+  "publicationSourceId": "161",
+  "preview": {
+    "sourceEvidence": "imr-grandfather-oak-preview-2014.json",
+    "printedPage": 4,
+    "pdfPage": 4,
+    "namedReferences": [
+      {
+        "name": "Olitor",
+        "section": "The Three Mothers",
+        "boldCreatureName": "redcap",
+        "disguise": "satyr",
+        "namedBlockOnPage": false
+      },
+      {
+        "name": "Banrion",
+        "section": "Banrion the Unicorn",
+        "boldCreatureName": "unicorn",
+        "disguise": null,
+        "namedBlockOnPage": false
+      }
+    ]
+  },
+  "publisherReleaseNote": {
+    "url": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/140925-monsters-of-the-multiverse-issues-and-support#c1",
+    "publishedOn": "2022-05-16",
+    "section": "Monster Statblock Changes",
+    "affectedNames": [
+      "Boggle",
+      "Redcap"
+    ],
+    "originalBook": "Volo's Guide to Monsters",
+    "revisedIn": "The Wild Beyond the Witchlight",
+    "publisherRestoredLegacyVersions": true,
+    "confirmsExactTextAtCurrentCardUrls": false
+  },
+  "baseUnicornUrl": "https://www.dndbeyond.com/monsters/17042-unicorn",
+  "variantAttributionsChanged": false,
+  "fullAppendixBRead": false,
+  "accepted": false,
+  "complete": false,
+  "approvedDenominator": null,
+  "reusePermission": "not-established"
+}
