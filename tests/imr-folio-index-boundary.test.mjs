@@ -55,6 +55,31 @@ test('same-name Boggle and Redcap pairs keep their two distinct source versions'
   }
 });
 
+test('the printed IMR encounter distinguishes the named variant from its equal-CR base block', () => {
+  const evidence = JSON.parse(readFileSync(new URL('../catalog/imr-grandfather-oak-preview-2014.json', import.meta.url)));
+  const report = build();
+  assert.equal(evidence.publicationSourceId, report.imrSourceId);
+  assert.match(evidence.preview.sha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(evidence.preview.introduction.appendixBCovers, ['previously-published-creatures', 'new-creatures-and-npcs']);
+  assert.ok(evidence.preview.encounter.pdfPage <= evidence.preview.pageCount);
+  assert.ok(evidence.preview.introduction.pdfPage < evidence.preview.encounter.pdfPage);
+  const indexedVariant = report.ownPublisherRows.find(row => row.cardUrl === evidence.digital.variantCardUrl);
+  assert.equal(indexedVariant.digitalName, evidence.preview.encounter.name);
+  assert.equal(indexedVariant.challengeRating, evidence.digital.baseChallengeRating);
+  assert.notEqual(indexedVariant.cardUrl, evidence.digital.baseCardUrl);
+  assert.equal(evidence.digital.baseEdition, '2014');
+  assert.deepEqual([evidence.preview.encounter.baseStatBlock, evidence.preview.encounter.additionalAction], ['Treant', 'Pacifying Spores']);
+  assert.equal(evidence.digital.variantFullBodyRead, false);
+  assert.equal(evidence.publishedAppendixBRead, false);
+  assert.equal(evidence.reusePermission, 'not-established');
+  assert.equal(evidence.inheritBaseReusePermission, false);
+  assert.equal(evidence.automaticMergeWithBase, false);
+  assert.equal(evidence.accepted, false);
+  assert.equal(evidence.complete, false);
+  assert.equal(evidence.canonicalId, null);
+  assert.equal(evidence.approvedDenominator, report.approvedDenominator);
+});
+
 test('a repeated URL, changed edition label, or accepted canonical identity blocks the report', () => {
   for (const change of [
     imr => { imr.records[1].cardUrl = imr.records[0].cardUrl; },
