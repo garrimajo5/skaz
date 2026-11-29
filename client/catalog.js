@@ -287,7 +287,11 @@ const SkazCatalog = (() => {
     const region=document.getElementById('catalog-results');
     if(!region)return;
     const html=results();
-    if(resultMarkup.get(region)!==html){region.innerHTML=html;resultMarkup.set(region,html);}
+    if(resultMarkup.get(region)!==html){
+      region.innerHTML=html;
+      resultMarkup.set(region,html);
+      if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
+    }
     region.setAttribute('aria-busy',String(status==='loading'));
   }
   function refresh() {

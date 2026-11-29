@@ -48,7 +48,19 @@ const SkazSpellbook = (() => {
     if(!matches.length)return `<div class="panel"><h2>${data.length?'Заклинания не найдены':'Твоя книга пока пуста'}</h2><p>${data.length?'Измени название или выбранные фильтры.':'Открой справочник, выбери заклинание и добавь его в свой список.'}</p></div>`;
     return `<p class="catalog-count">Найдено: ${matches.length}</p><div class="catalog-grid">${matches.slice(offset,offset+limit).map((item,index,items)=>{const x=item.entry.spell;return `${index===0||x?.level!==items[index-1].entry.spell?.level?`<div class="book-circle"><h2>${x?(x.level===0?'Заговоры':x.level+' круг'):'Без уровня'}</h2></div>`:''}${SkazUI.entryRow({entry:item.entry,name:item.entry.name,metadata:x?`${x.concentration?"Конц. · ":""}${x.ritual?"Ритуал · ":""}${escape(x.castingTime)}${x.range?" · "+escape(rangeText(x.range)):""}`:"Характеристики не указаны",badge:item.alwaysPrepared?"Постоянно подготовлено":knownCaster()?"Известно":item.status==="prepared"?"Подготовлено":"Изучено",description:item.entry.text,extra:x?`<p>${escape(x.duration)}</p>`:"",className:"book-row",primary:{attribute:"data-personal-spell",value:item.catalogId},detailsClass:"book-description",actions:`<button data-personal-spell="${escape(item.catalogId)}">${!item.alwaysPrepared&&(SkazStorage.can?.("character")??true)?"Читать и изменить":"Читать"}</button>`})}`;}).join('')}</div><div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="personal-spell-next" ${offset+limit>=matches.length?'disabled':''}>Дальше</button></div>`;
   }
-  function refresh(){if(key!==SkazStorage.snapshotKey())return;for(const b of document.querySelectorAll?.('[data-book-scope]')||[])b.setAttribute('aria-pressed',String(b.dataset.bookScope===scope));const region=document.getElementById('personal-spell-results');if(region){region.innerHTML=results();SkazStorage.decorate?.(region);region.setAttribute('aria-busy',String(status==='loading'));if(status==='ready'&&typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('spell-catalog-setup');}}
+  function refresh(){
+    if(key!==SkazStorage.snapshotKey())return;
+    for(const button of document.querySelectorAll?.('[data-book-scope]')||[]){
+      button.setAttribute('aria-pressed',String(button.dataset.bookScope===scope));
+    }
+    const region=document.getElementById('personal-spell-results');
+    if(!region)return;
+    region.innerHTML=results();
+    SkazStorage.decorate?.(region);
+    region.setAttribute('aria-busy',String(status==='loading'));
+    if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
+    if(status==='ready'&&typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('spell-catalog-setup');
+  }
   function refreshFilters(){
     const fields=document.getElementById('personal-spell-search')?.elements;
     if(fields)for(const [name,value] of Object.entries(draft)){
