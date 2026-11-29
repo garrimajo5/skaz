@@ -171,6 +171,28 @@ ID и SHA восьми снимков. Он не меняет рабочий к�
 статус прав. [Эррата Tyranny of Dragons](https://media.dndbeyond.com/compendium-images/errata/ToD/ToD-Errata.pdf) ·
 [Проверяемые данные](../catalog/skt-linked-adventure-boundaries-2014.json).
 
+## Границы адаптаций Adventurers League
+
+Два руководства издателя привязывают отдельные сюжетные объекты к приключениям.
+В v2.4 проверены страницы PDF и контрольная сумма исходного файла. Для v2026.2
+проверены текст публичного PDF, оглавление и страницы. Издатель указывает,
+что эта версия действует с 25.11.2025. Предисловие относит её указания к
+организованной игре. [Назначение руководства, с. 2](https://wizardsprod.a.bigcontent.io/v1/static/D%26D%20Adventurers%20League%20Adaptation%20Guide%20v2026.2#page=2) ·
+[Указатель версий издателя](https://www.dndbeyond.com/forums/dungeons-dragons-discussion/d-d-organized-play/192532-d-d-adventurers-league-resources-links-updated-08#c1).
+
+| Приключение | v2.4 | v2026.2 | Вывод для сверки источников |
+| --- | --- | --- | --- |
+| *Phandelver* | С. 43 различает приключение *Lost Mine of Phandelver* из набора 2014 года и его версию в *Phandelver and Below*. Для игры по исходной версии даёт условие об адаптации и уведомлении игроков. [PDF, с. 43](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=43) | С. 19 сохраняет это различие. [PDF, с. 19](https://wizardsprod.a.bigcontent.io/v1/static/D%26D%20Adventurers%20League%20Adaptation%20Guide%20v2026.2#page=19) | На с. 231 приложения A SKT указан исходный *Lost Mine of Phandelver*. Сохраняем привязку к этому изданию. Рекомендация AL сама по себе не подтверждает совпадение карточек двух версий. |
+| *Princes of the Apocalypse* | С. 46 выделяет список сюжетных предметов и адаптацию раздела *Aftermath*. [PDF, с. 46](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=46) | С. 20 сохраняет адаптацию *Aftermath* и имя Orcsplitter. [PDF, с. 20](https://wizardsprod.a.bigcontent.io/v1/static/D%26D%20Adventurers%20League%20Adaptation%20Guide%20v2026.2#page=20) | Это указатель сюжетного эпизода. Для сравнения Black Earth Cultist, Guard и Priest по-прежнему нужны их блоки. |
+| *Storm King’s Thunder* | С. 49 перечисляет сюжетные предметы и отдельно указывает реликвию из красного дракона. [PDF, с. 49](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=49) | С. 22 сохраняет указание на эту реликвию. За подробностями оба руководства отсылают к приключению. [PDF, с. 22](https://wizardsprod.a.bigcontent.io/v1/static/D%26D%20Adventurers%20League%20Adaptation%20Guide%20v2026.2#page=22) | Указание относится к конкретному объекту и не даёт свойств других реликвий или вариантов великанов. |
+| *Tyranny of Dragons* | С. 56 включает летающий замок Благофкуса в список сюжетных объектов. В отдельном уточнении для *Hoard* указано имя *white dragon scale*. [PDF, с. 56](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=56) | С. 26 называет *Hoard* и *Rise* отдельно. В том же уточнении для *Hoard* теперь явно назван *Dragon Scale Mail (White)*. [PDF, с. 26](https://wizardsprod.a.bigcontent.io/v1/static/D%26D%20Adventurers%20League%20Adaptation%20Guide%20v2026.2#page=26) | Список v2.4 подтверждает связь замка с Благофкусом. Формулировка v2026.2 определяет предмет для AL. У общей эрраты объединённой книги своё применение и такой замены в её перечне нет. [Эррата книги, с. 1](https://media.dndbeyond.com/compendium-images/errata/ToD/ToD-Errata.pdf#page=1) |
+
+В журнале изменений v2026.2 указано, что часть указаний убрана, поскольку
+их охватывают общие руководства AL. Поэтому пропуск строки прежнего списка
+сам по себе не решает статус объекта даже для AL. Указатели выше сохраняют
+границы источников и не меняют карточки, ID, покрытие или права публикации.
+[Журнал изменений, с. 30](https://wizardsprod.a.bigcontent.io/v1/static/D%26D%20Adventurers%20League%20Adaptation%20Guide%20v2026.2#page=30).
+
 ## Оглавления Hoard и Tyranny — 25.11.2026
 
 В открытом цифровом оглавлении *Hoard of the Dragon Queen* приложение B

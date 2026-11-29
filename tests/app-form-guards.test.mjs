@@ -292,7 +292,7 @@ test('workspace headings reserve actions for battle and returning to the game',(
  h.run("globalThis.SkazMap={view:()=>'<section>Места</section>'}; globalThis.SkazCatalog={view:()=>'<section>Каталог</section>'}; SkazStorage.inventory=()=>{};");
  const cases=[
   ...['hero','spells','journal','inventory','quests','map','library'].map(route=>({route,buttons:[]})),
-  {route:'play',buttons:['Начать бой']},
+  {route:'play',buttons:['play-battle-toggle']},
   {route:'campaign',buttons:['Вернуться в игру']},
  ];
  for(const {route,buttons} of cases){
@@ -307,7 +307,8 @@ test('workspace headings reserve actions for battle and returning to the game',(
   const stripStart=markup.indexOf('class="play-actor-strip"');
   assert.ok(headingStart>=0&&stripStart>headingStart,route);
   const heading=markup.slice(headingStart,stripStart);
-  assert.deepEqual([...heading.matchAll(/<button\b[^>]*>([^<]+)<\/button>/g)].map(button=>button[1]),buttons,route);
+  const headerButtons=[...heading.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+  assert.deepEqual(headerButtons.map(([,attributes,content])=>attributes.match(/(?:^|\s)id="([^"]+)"/)?.[1]??content),buttons,route);
   assert.equal((heading.match(/<button\b/g)||[]).length,buttons.length,route);
   assert.doesNotMatch(heading,/<a\b|<input\b|<select\b|<textarea\b|<summary\b/,route);
  }

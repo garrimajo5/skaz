@@ -618,7 +618,7 @@ test('quick access has one resource mount and keeps actor identity in its status
  assert.doesNotMatch(safe,/" onfocus="bad"/);
 });
 
-test('Quick Access and preparation share actor and resource panels, with combat tools beside the actor',()=>{
+test('Quick Access and preparation share actor and resource panels, with combat tools in the action column',()=>{
  const h=harness();
  h.setSheet({className:'Wizard',subclass:'Conjuration',level:6});
  const presentation=vm.runInNewContext(presentationSource+'\nSkazPlayPresentation',{});
@@ -626,15 +626,16 @@ test('Quick Access and preparation share actor and resource panels, with combat 
  const start='<div class="play-actor-strip">';
  const play=h.api.view();
  assert.ok(play.includes(start));
- const strip=play.split(start)[1].split('<div class="play-actor-tools"')[0];
+ const strip=play.slice(play.indexOf(start),play.indexOf('<div class="play-layout">')).trim();
  const prepared=presentation.prepare(view);
- assert.ok(prepared.includes(start+strip+'</div>'));
+ assert.ok(prepared.includes(strip));
+ assert.match(play,/<div class="play-layout">\s*<div class="play-actions">\s*<div class="play-actor-tools" role="group" aria-label="Участники">/);
  const resourcePanel=markup=>markup.match(/<aside class="play-resources"[\s\S]*?<\/aside>/)?.[0];
  assert.ok(resourcePanel(play));
  assert.equal(resourcePanel(prepared),resourcePanel(play));
  assert.doesNotMatch(presentation.prepare(view),/id="play-summons"/);
  const map=presentation.prepare({...view,mapOnly:true});
- assert.ok(map.includes(start+strip+'</div>'));
+ assert.ok(map.includes(strip));
  assert.match(map,/workspace-map/);
  assert.doesNotMatch(map,/play-resources|play-quick-slot/);
 });
@@ -910,9 +911,10 @@ test('the spell picker uses the visual viewport only while it is reduced without
 test('a manual battle starts at one, advances and ends in place',async()=>{
  const h=harness({environment:{render:()=>assert.fail('The round controls should update without rendering Quick Access')}});
  const toggle=h.get('play-battle-toggle'),round=h.get('play-next-round');
- assert.match(h.api.view(),/Начать бой/);
+ assert.match(h.api.view(),/id="play-battle-toggle" aria-pressed="false"><span class="play-battle-caption"><span class="play-battle-start">Начать бой<\/span><span class="play-battle-stop">Завершить бой<\/span>/);
  await h.click('play-battle-toggle');
  assert.equal(toggle['aria-pressed'],'true');
+ assert.equal(toggle.textContent,'','The state change must leave both caption nodes intact');
  assert.equal(round.hidden,false);
  assert.match(h.api.view(),/Завершить бой[\s\S]*Раунд 1/);
  await h.click('play-next-round');

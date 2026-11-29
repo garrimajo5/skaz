@@ -213,9 +213,9 @@ const SkazPlayPresentation = (() => {
         </aside>`;
   }
 
-  /** @param {WorkspaceActor} actor @param {string} [tools] */
-  function actorStrip(actor, tools = '') {
-    return `<div class="play-actor-strip">${actorBand(actor)}${tools}</div>`;
+  /** @param {WorkspaceActor} actor */
+  function actorStrip(actor) {
+    return `<div class="play-actor-strip">${actorBand(actor)}</div>`;
   }
 
   /** @param {PreparationScreen} view */
@@ -235,8 +235,7 @@ const SkazPlayPresentation = (() => {
     </section>`;
   }
 
-  /** @param {number} round */
-  const battleLabel = round => round ? 'Завершить бой' : 'Начать бой';
+
   /** @param {number} round */
   const roundText = round => 'Раунд '+round;
   /** @param {number} round */
@@ -248,7 +247,6 @@ const SkazPlayPresentation = (() => {
     const next=document.getElementById('play-next-round');
     const label=document.getElementById('play-round-label');
     if(!toggle||!next||!label)return;
-    toggle.textContent=battleLabel(round);
     toggle.setAttribute('aria-pressed',String(round>0));
     next.hidden=round===0;
     label.textContent=roundText(round);
@@ -261,7 +259,7 @@ const SkazPlayPresentation = (() => {
     const {round=0,summonCount=0,summon=null}=view.battle||{};
     const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
       armorClass:null,tempHp:undefined,conditions:[],concentration:null,gold:undefined}:view;
-    const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}">${battleLabel(round)}</button>`;
+    const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}"><span class="play-battle-caption"><span class="play-battle-start">Начать бой</span><span class="play-battle-stop">Завершить бой</span></span></button>`;
     const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-caption"><span id="play-round-label">${roundText(round)}</span><span class="play-round-reserve" aria-hidden="true">${roundText(9999)}</span></span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true"></span></button>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
@@ -271,9 +269,10 @@ const SkazPlayPresentation = (() => {
     </div>`;
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButton)}
-      ${actorStrip(actor,switcher)}
+      ${actorStrip(actor)}
       <div class="play-layout">
         <div class="play-actions">
+          ${switcher}
           <p class="play-section-caption" aria-hidden="true">Командная панель</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
           <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<p>Хиты призыва ведутся вручную. Действия и ресурсы героя доступны после возврата к нему.</p><button class="primary" id="play-edit-summon">Изменить хиты призыва</button>':view.content}</div>
