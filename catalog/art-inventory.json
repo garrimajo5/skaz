@@ -836,6 +836,44 @@
     "contentSha256": "e0e8b0d3650984a79c14eff97fe5e91610f461d494edd3720ed6a8ae503faa65"
   },
   {
+    "id": "srd51:2014:item:stone-of-controlling-earth-elementals",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень управления земляными элементалями",
+      "en": "Stone of Controlling Earth Elementals"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz stone of controlling earth elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "6fe2477c64e7856a63176b2d16d6bc515b66d691f1ce86ac3a1cabc776dab009"
+  },
+  {
+    "id": "srd51:2014:item:stone-of-good-luck",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень удачи",
+      "en": "Stone of Good Luck (Luckstone)"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz stone of good luck v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Пример с инициативой следует из общего правила SRD 5.1. Полные правила доступны в источнике."
+    },
+    "contentSha256": "d6cdd4d93a0cec4276c488752497e48d3d18c89a4eaa5055378cfbd324c66f21"
+  },
+  {
     "id": "srd51:2014:item:universal-solvent",
     "kind": "item",
     "ruleset": "5e-2014",

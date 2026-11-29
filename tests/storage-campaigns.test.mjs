@@ -421,6 +421,64 @@ test('session UI retains failed start command and retries POST with the same key
   assert.equal(restored.api.editable(), true);
 });
 
+test('a late sessions response belongs only to the dialog and game that requested it', async () => {
+  for (const scenario of ['closed', 'replaced', 'newer', 'route changed', 'game changed', 'late failure']) {
+    const slow = Promise.withResolvers();
+    let game = payload(1), reads = 0;
+    const h = harness(memory(), memory(), async url => {
+      if (url === '/api/workspace') return response(game);
+      if (url.endsWith('/sessions')) {
+        reads++;
+        if (reads === 1) return slow.promise;
+        return response({ sessions: [{ id: 'fresh', name: 'Новый список' }] });
+      }
+      throw new Error('Unexpected request: ' + url);
+    });
+    await h.api.boot();
+    h.setRouteVersion(0);
+    await h.click('session-settings');
+    assert.match(h.dialog(), /Загружаем журнал/);
+    if (scenario === 'closed' || scenario === 'late failure') h.get('dialog').open = false;
+    if (scenario === 'replaced') await h.click('data-settings');
+    if (scenario === 'newer') {
+      await h.click('session-settings');
+      await tick();
+    }
+    if (scenario === 'route changed') h.setRouteVersion(1);
+    if (scenario === 'game changed') {
+      game = payload(2, 'other');
+      await h.api.boot();
+    }
+    if (scenario === 'late failure') slow.reject(new Error('offline'));
+    else slow.resolve(response({ sessions: [{ id: 'stale', name: 'Старый список' }] }));
+    await tick();
+
+    assert.doesNotMatch(h.dialog(), /Старый список|Не удалось загрузить сессии/, scenario);
+    if (scenario === 'replaced') assert.match(h.dialog(), /Данные приключения/);
+    else if (scenario === 'newer') assert.match(h.dialog(), /Новый список/);
+    else assert.equal(h.get('dialog').open, false, scenario);
+  }
+});
+
+test('a failed sessions request can be retried in the same dialog', async () => {
+  let reads = 0;
+  const h = harness(memory(), memory(), async url => {
+    if (url === '/api/workspace') return response(payload(1));
+    if (url.endsWith('/sessions') && ++reads === 2) {
+      return response({ sessions: [{ id: 'fresh', name: 'Список после повтора' }] });
+    }
+    throw new Error('offline');
+  });
+  await h.api.boot();
+  await h.click('session-settings');
+  await tick();
+  assert.match(h.dialog(), /role="alert".*Не удалось загрузить сессии/);
+  await h.get('#retry-session-list').onclick();
+  assert.match(h.dialog(), /Список после повтора/);
+  assert.equal(reads, 2);
+});
+
+
 test('archive view uses GET only and does not change the active context', async () => {
   const calls = [];
   const h = harness(memory(), memory(), async (url, options) => {
@@ -2143,4 +2201,17 @@ test('a live section form permits only a read of the in-page inventory during it
     gate.resolve();
     await saving;
   }
+});
+
+test('campaign reads classify a mismatched response context as a conflict', async () => {
+ const h=harness(memory(),memory(),url=>{
+  if(url==='/api/workspace')return response(payload(5));
+  assert.equal(url,'/api/campaign-people/person-test/history?beforePosition=7');
+  return response({context:payload(5,'different').context,changes:[]});
+ });
+ h.document.body={dataset:{campaignPeople:'enabled'}};
+ await h.api.boot();
+ const scope=h.api.campaignApi.scope();
+ await assert.rejects(h.api.campaignApi.history(scope,'person-test',7),{status:409,message:'Выбрана другая кампания.'});
+ assert.equal(h.api.campaignApi.scope().key,scope.key);
 });

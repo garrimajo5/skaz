@@ -145,3 +145,27 @@ test('recovering a different campaign card abandons the previous card history',a
  assert.equal(sandbox.history,null);
  assert.deepEqual(draws,[undefined]);
 });
+
+test('campaign person history resumes a failed older page without retaining records on denial',async()=>{
+ const actions=source.slice(source.indexOf('  function cardHistoryActions('),source.indexOf('  function card('));
+ const loadHistory=source.slice(source.indexOf('  async function loadHistory('),source.indexOf('  function click('));
+ for(const status of [undefined,429,503,403,404,409]){
+  const error=Object.assign(new Error('Временная проверка'),{status});
+  const entries=[{position:3}], seen=[];
+  const sandbox=vm.createContext({
+   serial:1, view:{selectedId:'ren'}, history:{changes:entries,nextBeforePosition:2}, historyWaiting:false,
+   document:{activeElement:null}, el:()=>null, current:request=>request===1,
+   api:()=>({scope:()=>({}),history:async(_scope,_id,before)=>{seen.push(before);throw error;}}),
+   drawCardHistory:()=>{},esc:String,button:(_text,_action,id='')=>String(id)
+  });
+  vm.runInContext(actions+'\n'+loadHistory,sandbox);
+  await vm.runInContext('loadHistory(2)',sandbox);
+  const canRetry=status===undefined||status===429||status===503;
+  assert.equal(sandbox.history.changes,canRetry?entries:undefined);
+  assert.equal(sandbox.history.retryBeforePosition,canRetry?2:undefined);
+  const retry=vm.runInContext('cardHistoryActions()',sandbox);
+  assert.equal(retry,canRetry?'<p role="alert">Временная проверка</p>2':'<p role="alert">Временная проверка</p>');
+  assert.deepEqual(seen,[2]);
+  assert.equal(sandbox.historyWaiting,false);
+ }
+});

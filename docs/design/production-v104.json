@@ -1,0 +1,29 @@
+{
+  "batch": "production-v104",
+  "entries": [
+    {
+      "id": "srd51:2014:item:stone-of-controlling-earth-elementals",
+      "sourcePath": "data/art-production-v104/stone-of-controlling-earth-elementals.png",
+      "sourceSha256": "4e8f9f96159af52449db221e81add6b85005495fe806e1a57d4a975310629be5",
+      "brief": "One original fantasy inventory illustration for the Skaz 2014 tabletop companion, transparent PNG with clean true alpha. Subject: a rare earth-elemental control stone, a roughly fist-and-a-half sized dense dark olive-brown basalt chunk, an irregular squat angular silhouette, broad heavy relatively flat bottom as if it must touch the ground. Strong recognizable carved primitive angular mountain/tectonic motif on one tilted broad plane, deeply incised subtle warm amber in one fissure, natural irregular mineral planes and dusty ochre weathering. Distinct from a polished gemstone: rough and rugged with a heavy readable silhouette. Three-quarter view slightly above, object centered, filling about 82 percent of square canvas with margins. Painterly realistic game inventory illustration, restrained deep olive/slate and ochre earth, pronounced soft key from upper left and rim, high quality crisp value hierarchy and recognizable at 40 pixels. No extraneous floating fragments, no ground, no cast shadow, no base, no stand, no text, no faces, no elemental, no background texture or frame. The illustration is original art direction, not a reproduction of any published item image.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          40,
+          108,
+          1213,
+          1158
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/earth-elemental-stone-77.md"
+      }
+    }
+  ]
+}

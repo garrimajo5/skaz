@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-11-30",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "128",
+  "publication": {
+    "title": "Ghosts of Saltmarsh",
+    "contents": "https://www.dndbeyond.com/sources/dnd/gos",
+    "appendix": "https://www.dndbeyond.com/sources/gos/magic-items",
+    "publicResult": "marketplace-redirect",
+    "marketplace": "https://marketplace.dndbeyond.com/category/SRC-00043",
+    "productCode": "SRC-00043"
+  },
+  "adaptation": {
+    "url": "https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf",
+    "page": 32,
+    "sha256": "ee0ffa32ccab84212b518380ab81d720d15e8c1ccaa529750666fc235123dcbb",
+    "scope": "item names in the Adventurers League adaptation table",
+    "reuse": "personal printing and photocopying; no resale"
+  },
+  "srdCheck": {
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+    "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+    "pages": 403,
+    "method": "pypdf extract_text, collapsed whitespace and casefold per page, exact English names"
+  },
+  "entries": [
+    {
+      "name": "Cursed Luckstone",
+      "observation": "dndsu:items:2368",
+      "referenceUrl": "https://dnd.su/items/2368-cursed-luckstone/",
+      "alNameConfirmed": true,
+      "srdNamePages": [],
+      "canonicalId": null,
+      "fullRules": "not-read",
+      "reusePermission": "not-established-for-reference-text",
+      "needed": "authoritative item entry in the corresponding publication and a reuse basis for its wording"
+    },
+    {
+      "name": "Helm of Underwater Action",
+      "observation": "dndsu:items:2369",
+      "referenceUrl": "https://dnd.su/items/2369-helm-of-underwater-action/",
+      "alNameConfirmed": true,
+      "srdNamePages": [],
+      "canonicalId": null,
+      "fullRules": "not-read",
+      "reusePermission": "not-established-for-reference-text",
+      "needed": "authoritative item entry in the corresponding publication and a reuse basis for its wording"
+    },
+    {
+      "name": "Charm of Plant Command",
+      "observation": "dndsu:items:2370",
+      "referenceUrl": "https://dnd.su/items/2370-charm-of-plant-command/",
+      "alNameConfirmed": true,
+      "srdNamePages": [],
+      "canonicalId": null,
+      "fullRules": "not-read",
+      "reusePermission": "not-established-for-reference-text",
+      "needed": "authoritative item entry in the corresponding publication and a reuse basis for its wording"
+    }
+  ],
+  "distinctExistingItem": {
+    "observation": "dndsu:items:82",
+    "catalogId": "srd51:2014:item:stone-of-good-luck",
+    "page": 246
+  },
+  "accepted": false,
+  "approvedDenominator": null
+}

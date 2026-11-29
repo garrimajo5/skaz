@@ -26,6 +26,22 @@
       "attunement": true,
       "checkedOn": "2026-11-29",
       "publisherRule": "https://www.dndbeyond.com/magic-items/11422918-robe-of-the-archmagi"
+    },
+    {
+      "url": "https://dnd.su/items/82-stone-of-good-luck/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:stone-of-good-luck",
+      "attunement": true,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4773-stone-of-good-luck-luckstone"
+    },
+    {
+      "url": "https://dnd.su/items/80-stone-of-controlling-earth-elementals/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:stone-of-controlling-earth-elementals",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4772-stone-of-controlling-earth-elementals"
     }
   ]
 }

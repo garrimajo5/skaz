@@ -168,12 +168,14 @@ const SkazPlayPresentation = (() => {
   /** @param {WorkspaceActor} view */
   function actorBand(view) {
     const {character, initial} = identityCopy(view);
+    const subclasses = view.subclass ? view.subclass.split(' / ').filter(Boolean)
+      .map(name => `<span class="play-hero-subclass-name">${escape(name)}</span>`).join(' / ') : '';
     const effects = view.conditions.map(condition => `<span class="play-condition-effect">${escape(condition)}</span>`);
     if (view.concentration) effects.unshift(`<span class="play-concentration-effect"><span class="ui-inline-icon" data-ui-icon="focus" aria-hidden="true"></span><span class="visually-hidden">Концентрация </span>${escape(view.concentration)}</span>`);
     return `<div class="play-hero-band" role="group" aria-label="Состояние активного персонажа">
         <div class="play-hero-name">
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
-          <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small><strong>${escape(view.heroName)}</strong><small>${escape(character)}${view.subclass?`<span class="play-hero-subclass"> · ${escape(view.subclass)}</span>`:''}</small></div>
+          <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small><strong>${escape(view.heroName)}</strong><small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
         </div>
         <div class="play-hp-summary"><small>Хиты</small><strong><span class="play-hp-current" style="--play-hp-number-width:${String(view.maxHp).length}ch">${escape(view.hp)}</span><span> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</div>
         <div class="play-armor-summary"><small>КД</small><strong>${escape(view.armorClass??'—')}</strong></div>
