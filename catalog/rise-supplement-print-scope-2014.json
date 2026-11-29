@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "publication": "The Rise of Tiamat Online Supplement",
+  "edition": "October 2014 (version 1)",
+  "sources": {
+    "rot-color.pdf": {
+      "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf",
+      "bytes": 1105040,
+      "sha256": "d0a2214144644ef6d32bba86ac14b35325993904de6cb89092e1d00c5b3fe161"
+    },
+    "rot-printer.pdf": {
+      "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf",
+      "bytes": 903122,
+      "sha256": "59d549ebcf6cd92d6ea658ec83e040873af96240ac88c2f45c4cbe2947474761"
+    }
+  },
+  "normalizedTextPagesCompared": 37,
+  "monstersScope": {
+    "pdfPage": 4,
+    "includes": "referenced-monsters-outside-adventure-appendix"
+  },
+  "selectedMonsterHeadings": {
+    "Assassin": 6,
+    "Cult Fanatic": 10,
+    "Cultist": 10,
+    "Half-Red Dragon Veteran": 16,
+    "Mage": 18
+  },
+  "absentFromTextLayer": ["Guard Drake", "Neronvain", "Blagothkus", "Black Earth Cultist"],
+  "adventureAppendixVerified": false,
+  "reusePermission": "not-established"
+}

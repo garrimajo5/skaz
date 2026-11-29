@@ -77,15 +77,17 @@ body[data-workspace-shell="shared"] .shell main {
   overflow-wrap: anywhere;
 }
 .play-heading > div { min-width: 0; }
-.play-session { margin: 0 0 2px; font-size: var(--ui-small); color: var(--muted); overflow-wrap: anywhere; }
-
-body[data-page="play"] .play-heading { flex-wrap: nowrap; }
-body[data-page="play"] .play-heading > div:first-child { flex: 1; }
-body[data-page="play"] .play-session {
+.play-session {
+  margin: 0 0 2px;
+  font-size: var(--ui-small);
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+body[data-page="play"] .play-heading { flex-wrap: nowrap; }
+body[data-page="play"] .play-heading > div:first-child { flex: 1; }
 
 .play-hero-band {
   display: grid;
