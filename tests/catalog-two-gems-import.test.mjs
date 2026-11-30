@@ -24,7 +24,7 @@ test('both gems retain their 2014 charge, targeting, duration and recovery rules
   assert.equal(brightness.item.charges.max,50);
   assert.match(brightness.text,/держишь её, действием.*трёх командных слов/u);
   assert.match(brightness.text,/30 футов.*ещё на 30 футов.*Заряд не расходуется.*бонусным действием.*другую функцию/u);
-  assert.match(brightness.text,/1 заряд.*луч.*одно видимое существо.*60 футов.*Телосложения СЛ 15.*минуту.*В конце каждого своего хода/u);
+  assert.match(brightness.text,/1 заряд.*луч.*одно видимое существо.*60 футов.*Телосложения СЛ 15.*минуту.*В конце каждого своего хода.*При успехе эффект на этой цели заканчивается/u);
   assert.match(brightness.text,/5 зарядов.*30-футовый конус.*Каждое существо.*такой же спасбросок/u);
   assert.match(brightness.text,/последнего заряда остаётся немагический самоцвет стоимостью 50 зм/u);
   assert.equal(seeing.item.attunement,true);
