@@ -26844,7 +26844,7 @@
     },
     {
       "id": "srd51:2014:item:handy-haversack",
-      "contentSha256": "a8af33005b1be2a8804b46cfaeb84f294cfa23281840a1fe7c120d597efa8ef6",
+      "contentSha256": "ac4e8a42fccfe21e662c7b958969b191ec1ca18bc802e0e02df90aa90544b625",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -26888,7 +26888,7 @@
     },
     {
       "id": "srd51:2014:item:helm-of-brilliance",
-      "contentSha256": "de4b3d3ccf24628fc9ede59d7bfa3b4310816852013362df2cf19b54555b9e78",
+      "contentSha256": "685e4eb1d8ced26c885790187d52dff4959e276662ad3c6b4570b838c7ac3a2e",
       "status": "accepted",
       "version": 1,
       "crop": {
