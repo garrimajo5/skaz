@@ -26049,6 +26049,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:folding-boat",
+      "contentSha256": "9d86d467fd5b0b35b2f636680b55c6e0614f0e00e936950a14eacb56ab1048f8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v111/folding-boat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "819faa4c53f1c32ea21db579774924175a541ac130a585cde6a09b5c4dcdccdd",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/folding-boat-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/folding-boat-original-945170e326520004.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 200629,
+          "sha256": "945170e32652000421f41efe75c079450da3cba3736485dbff7debd2d3eeea17",
+          "derivedFrom": "819faa4c53f1c32ea21db579774924175a541ac130a585cde6a09b5c4dcdccdd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/folding-boat-thumbnail-2a9dc1ec9308e080.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14697,
+          "sha256": "2a9dc1ec9308e080622779138be7eb016c2f6906132bd78d3023c6d447a2eb18",
+          "derivedFrom": "819faa4c53f1c32ea21db579774924175a541ac130a585cde6a09b5c4dcdccdd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dust-of-dryness",
+      "contentSha256": "e17e69e5ff8de83005e1f43e459a6304242b5fb8a65faecab04a2aa410cb2b5e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v111/dust-of-dryness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e1f0b29b950d6c4da42961c373ee2ea510e04fe53fdae6c9ca5a25cd449554b5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/folding-boat-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dust-of-dryness-original-2423cd9bf5a7bae7.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 212154,
+          "sha256": "2423cd9bf5a7bae73dc402a9f18385ae7a73550363db307299e7606f3f3e3c66",
+          "derivedFrom": "e1f0b29b950d6c4da42961c373ee2ea510e04fe53fdae6c9ca5a25cd449554b5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dust-of-dryness-thumbnail-540211b6f334e90d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14826,
+          "sha256": "540211b6f334e90d1d007aa219fd35644889c5cd5eebbd38de9e368c2f2fe85f",
+          "derivedFrom": "e1f0b29b950d6c4da42961c373ee2ea510e04fe53fdae6c9ca5a25cd449554b5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

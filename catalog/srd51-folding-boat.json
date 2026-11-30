@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:folding-boat",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Складная лодка",
+        "en": "Folding Boat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=223",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz folding boat v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 223.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nРедкий чудесный предмет. В сложенном виде это плавучая деревянная коробка 12 × 6 × 6 дюймов весом 4 фунта. Её можно открыть и хранить внутри вещи.\nУ предмета три командных слова. Произнесение каждого требует действия.\nПервое слово разворачивает коробку в лодку 10 × 4 × 2 фута (длина, ширина, глубина), где свободно помещаются 4 существа Среднего размера. У лодки пара вёсел, якорь и мачта с косым парусом.\nВторое слово разворачивает коробку в судно 24 × 8 × 6 футов, где свободно помещаются 15 существ Среднего размера. У судна есть палуба, места для гребцов, пять комплектов вёсел, рулевое весло, якорь, каюта на палубе и мачта с прямым парусом.\nРазвёрнутая лодка или судно весит как обычное судно своего размера. Содержимое коробки остаётся на борту.\nТретье слово сворачивает лодку или судно в коробку, если на борту нет существ. Вещи, которые помещаются в коробку, остаются внутри. Остальные остаются снаружи.\nВыбранную форму, пассажиров и груз отмечай вручную.",
+      "links": [],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    }
+  ]
+}
