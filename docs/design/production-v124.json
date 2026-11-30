@@ -1,0 +1,87 @@
+{
+  "batch": "production-v124",
+  "entries": [
+    {
+      "id": "srd51:2014:item:horn-of-valhalla",
+      "sourcePath": "data/art-production-v124/horn-of-valhalla.png",
+      "sourceSha256": "ce4664e78ab4ea2e9ad8d7d9ba3e404a4fe8e311829de094d325dc01f1dd38c8",
+      "brief": "asset-packshot for SKAZ, an original square transparent inventory icon for the 2014 D&D Horn of Valhalla. Show exactly four separate matching short curved Norse hunting horns, identical size and profile, as a choice of four metal variants, arranged in a simple compact two-by-two grid with no overlap. Top left pale silver, top right bright yellow brass, bottom left reddish brown bronze, bottom right black charcoal iron with a cool bright rim. Each horn has one broad curved open bell and one small mouthpiece, no handles or strap. Subtle geometric borders, no runic letters. Strong compact C-shaped silhouettes that can still be counted at 40 px; broad calm painterly highlights, realistic historic fantasy metal. Center the four items, all horns inside the middle 78% of the square with ample true transparent alpha around and between each one. No people, no team, no icons, no extra objects, no lettering, no background, no cast shadows, no glow outside the shapes.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          142,
+          132,
+          1111,
+          1079
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/valhalla-and-horseshoes-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:horseshoes-of-a-zephyr",
+      "sourcePath": "data/art-production-v124/horseshoes-of-a-zephyr.png",
+      "sourceSha256": "7ee2c89996d08b1cf3a128432079896663fb8489decd48e2c739a3c32a53b340",
+      "brief": "Clean up the attached Horseshoes of a Zephyr icon for SKAZ. Keep exactly four steel horseshoes matching each other in a two by two arrangement, viewed from the same angle, with their curved open-U profiles and wind-wave engravings. Remove blue and white ghost pixels, colored fringes and all mist inside and outside every U so those holes and inter-item spaces are truly transparent. Preserve only narrow blue-gray highlights on the metal itself. Zoom out modestly so the complete group fills at most 78% of the square and is surrounded by a visibly clear alpha margin on every side. No floor, backgrounds, shadow, glowing dust, typography or extras.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v124/horseshoes-of-a-zephyr-initial.png",
+        "sourceSha256": "538d0b27b0d312e86faea2cb808991e2b05b7bacac417fde8757224df35c1ca7",
+        "brief": "asset-packshot for SKAZ, original 2014 D&D Horseshoes of a Zephyr icon. Exactly four separate matching iron horseshoes made from soft blue-gray iron with broad silhouettes and subtle wind-wave engravings. Arrange four visibly complete open-U shapes in a compact two-by-two grid with enough space that no two touch or overlap. Each piece identical in size and thickness, all open ends point outward or upward. A calm thin pale cyan rim reflection suggests levity; true transparent alpha between and around them. All four should be plainly countable in gray at thumbnail width 40px even on charcoal. Grounded hand-painted tabletop fantasy in the SKAZ inventory style, upper-left lighting and realistic metal. Centered in a square canvas, all artwork inside middle 76% with no clipping. No horse, hoof, surface, floating particles, mist, floor, sound lines, wing shapes, text, frame or shadows."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          192,
+          179,
+          1059,
+          1065
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/valhalla-and-horseshoes-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:horseshoes-of-speed",
+      "sourcePath": "data/art-production-v124/horseshoes-of-speed.png",
+      "sourceSha256": "3d9222325f4487a97d8e98dbd64d62341beb9b0c8d4f2c77b37e641b2a02a15d",
+      "brief": "Edit the attached SKAZ icon for Horseshoes of Speed. Preserve exactly four separate matching iron horseshoes, the exact angled open silhouette, angular bronze chevrons, their four-part two-by-two layout, and complete transparency. The existing artwork is cropped too close to the top and bottom. Zoom out so that the full matrix of four takes at most 76 percent of the square height and is centered on both axes with at least 12 percent clear alpha at every canvas edge. Retain the wide gap between items, open black-free/transparent holes and unmistakable amber metal highlights. Clean any colored edge fringing. Do not add a background, shadows, text, dust or glow.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v124/horseshoes-of-speed-initial.png",
+        "sourceSha256": "363eae5a1123475632637ed0bdb6d726b4bee4d0983be707b73fb14b3e652708",
+        "brief": "asset-packshot for SKAZ, original miniature portrait of the rare 2014 D&D Horseshoes of Speed. Exactly four distinct, separate matching dark forged iron horseshoes with bold squared open ends, warm bronze rivet-like inlays and a tapering straight chevron engraving on the arms. Arrange all four as a compact two-by-two set, each slightly clockwise angled about 20 degrees in one consistent orientation, with clear transparent intervals so every U blade is easy to count at 40 px. Keep them hardy and substantial, with bevel lighting and bright silvery outside rims against dark gray centers, amber reflections rather than blue mystical glow. Hand-painted realistic tabletop fantasy materials and softly directional light. No clipping; all four in the central 78% of a square true alpha canvas. No hoof, animal, emitted sparks, motion blur, floating particles, scenery, writing, borders or shadows."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          223,
+          168,
+          1001,
+          1045
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/valhalla-and-horseshoes-77.md"
+      }
+    }
+  ]
+}

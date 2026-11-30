@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:horseshoes-of-a-zephyr",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Подковы ветра",
+        "en": "Horseshoes of a Zephyr"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz horseshoes of a zephyr v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОчень редкий чудесный предмет. В наборе четыре железные подковы. Все четыре должны быть закреплены на копытах лошади или похожего существа.\n\nСущество двигается с обычной скоростью, паря в 4 дюймах над поверхностью. Оно может пересекать неустойчивые и нетвёрдые поверхности, например воду или лаву, и стоять над ними. Существо не оставляет следов и игнорирует труднопроходимую местность.\n\nСущество может двигаться с обычной скоростью до 12 часов в сутки без истощения от форсированного марша.\n\nПрименение свойств и итоговые значения учитывай вручную.",
+      "links": [
+        "srd51:2014:mechanic:exhaustion"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": false
+      }
+    }
+  ]
+}

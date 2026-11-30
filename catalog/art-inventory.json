@@ -931,6 +931,63 @@
     "contentSha256": "2eaa9f30d3adb39de49ffd177bb90dac18a5af851c9637f2b6b7a1608076d051"
   },
   {
+    "id": "srd51:2014:item:horn-of-valhalla",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рог Валгаллы",
+      "en": "Horn of Valhalla"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz horn of valhalla v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "ce41b36c168117efaa7709f35b17e77076a33e277ef72e3b4c391b438b585946"
+  },
+  {
+    "id": "srd51:2014:item:horseshoes-of-a-zephyr",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Подковы ветра",
+      "en": "Horseshoes of a Zephyr"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz horseshoes of a zephyr v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "32350a08268e60cddea482f1dcf05f71988d967cd978b2f77bfe9cd71d4f023c"
+  },
+  {
+    "id": "srd51:2014:item:horseshoes-of-speed",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Подковы скорости",
+      "en": "Horseshoes of Speed"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz horseshoes of speed v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "7bb883b09a412602829b6ce580e12ac68de90c09212b428599406599936da756"
+  },
+  {
     "id": "srd51:2014:item:lantern-of-revealing",
     "kind": "item",
     "ruleset": "5e-2014",
