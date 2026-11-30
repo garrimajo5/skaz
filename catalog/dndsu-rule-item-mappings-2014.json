@@ -82,6 +82,22 @@
       "attunement": false,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#LanternofRevealing"
+    },
+    {
+      "url": "https://dnd.su/items/86-luck-blade/",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#LuckBlade",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:luck-blade",
+      "attunement": true,
+      "checkedOn": "2026-11-30"
+    },
+    {
+      "url": "https://dnd.su/items/172-cloak-of-the-bat/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:cloak-of-the-bat",
+      "attunement": true,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#CloakoftheBat"
     }
   ]
 }

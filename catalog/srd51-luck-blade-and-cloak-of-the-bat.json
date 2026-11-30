@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:luck-blade",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Клинок удачи",
+        "en": "Luck Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz luck blade v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 229.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nЛегендарное магическое оружие. Клинком удачи может быть любой меч. Требует настройки. Броски атаки и урона этим мечом получают +1. Пока меч при тебе, ты также получаешь +1 к спасброскам.\nУдача. Пока меч при тебе, можно без действия перебросить один свой бросок атаки, проверку характеристики или спасбросок, результат которого тебе не подходит. Используй новый результат. После переброса это свойство недоступно до следующего рассвета.\nИсполнение желаний. У меча изначально 1к4 − 1 заряда (от 0 до 3). Пока держишь меч, действием потрать 1 заряд и наложи из него «Желание». Следующее использование этого свойства возможно только с очередного рассвета и при оставшихся зарядах. Если зарядов больше нет, меч теряет свойство исполнения желаний. Рассвет не восполняет потраченные заряды.\nВ СКАЗ остаток зарядов, два независимых ограничения до рассвета и применение свойств учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:spell:wish"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "legendary",
+        "attunement": true,
+        "charges": {
+          "max": 3,
+          "recharge": "1к4 − 1 заряд изначально. Для экземпляра укажи его фактический остаток. На рассвете заряды не восстанавливаются."
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cloak-of-the-bat",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Плащ летучей мыши",
+        "en": "Cloak of the Bat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz cloak of the bat v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 214.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nРедкий чудесный предмет с настройкой. Пока носишь плащ, совершаешь проверки Ловкости (Скрытность) с преимуществом.\nПри тусклом свете или в темноте, держась обеими руками за края плаща, можешь летать со скоростью 40 футов. Если отпустишь край или покинешь область тусклого света или темноты, эта скорость полёта пропадает.\nПока носишь плащ при тусклом свете или в темноте, действием можешь наложить на себя «Превращение» и принять облик летучей мыши. В этом облике сохраняешь значения Интеллекта, Мудрости и Харизмы. Повторное превращение доступно со следующего рассвета.\nПолёт, освещение и применение превращения в СКАЗ отмечай вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:spell:polymorph",
+        "srd51:2014:monster:bat"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": true
+      }
+    }
+  ]
+}

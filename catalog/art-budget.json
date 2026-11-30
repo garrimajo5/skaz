@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 590,
-  "selectedCount": 590,
+  "acceptedCount": 592,
+  "selectedCount": 592,
   "summary": {
     "thumbnail": {
-      "count": 590,
-      "totalBytes": 7984626,
+      "count": 592,
+      "totalBytes": 7997863,
       "maxBytes": 24576,
       "p95Bytes": 20924,
       "limitBytes": 32768
     },
     "card": {
-      "count": 590,
-      "totalBytes": 112377288,
+      "count": 592,
+      "totalBytes": 112549885,
       "maxBytes": 359979,
       "p95Bytes": 304579,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1180,
-  "uniqueBytes": 120361914,
+  "uniqueFiles": 1184,
+  "uniqueBytes": 120547748,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -316,6 +316,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:cloak-of-the-bat",
+      "files": {
+        "thumbnail": {
+          "bytes": 8425,
+          "width": 96,
+          "height": 64
+        },
+        "card": {
+          "bytes": 111601,
+          "width": 384,
+          "height": 256
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:cloak-of-the-manta-ray",
       "files": {
         "thumbnail": {
@@ -415,6 +430,21 @@
         },
         "card": {
           "bytes": 169255,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:luck-blade",
+      "files": {
+        "thumbnail": {
+          "bytes": 4812,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 60996,
           "width": 384,
           "height": 384
         }

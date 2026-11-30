@@ -25961,6 +25961,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:luck-blade",
+      "contentSha256": "7bfb2f7025768cb0e674d75650531dc9cafda3e0d81786006661dfb62579fa1d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v110/luck-blade.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9378130d4dbb4158c2caa32a479c44969810bb9c92d05f76b0f0b27d5aa9b648",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/luck-blade-and-cloak-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/luck-blade-original-a5e84e3b360e9432.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 61991,
+          "sha256": "a5e84e3b360e9432b9c31e5478f91b78d602c314c5ba78414324db71dddc607d",
+          "derivedFrom": "9378130d4dbb4158c2caa32a479c44969810bb9c92d05f76b0f0b27d5aa9b648",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/luck-blade-thumbnail-40566a52a68719fa.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5105,
+          "sha256": "40566a52a68719faf580e79ffe2c5bd8d778459fbdf0b3acf363cc8b17026562",
+          "derivedFrom": "9378130d4dbb4158c2caa32a479c44969810bb9c92d05f76b0f0b27d5aa9b648",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cloak-of-the-bat",
+      "contentSha256": "614509e03ce517718e923226420f7618613996d8ca3464c235c7418e0c790286",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v110/cloak-of-the-bat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7c008f715068db1dd61fd75d3421fd37e509b3b94d5979d8ff6f8b8054031bc9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/luck-blade-and-cloak-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/cloak-of-the-bat-original-fc25a6a5621ff5d5.png",
+          "width": 384,
+          "height": 256,
+          "bytes": 116212,
+          "sha256": "fc25a6a5621ff5d5ef548c8ca262cb7dfe734e0b65333ff33bad06c14b7f7d12",
+          "derivedFrom": "7c008f715068db1dd61fd75d3421fd37e509b3b94d5979d8ff6f8b8054031bc9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/cloak-of-the-bat-thumbnail-f6dd1521bf227a6d.png",
+          "width": 96,
+          "height": 64,
+          "bytes": 9539,
+          "sha256": "f6dd1521bf227a6d1cd7bd2dfef3391c559cc99ccbeae18d9f9c215c6f5069fd",
+          "derivedFrom": "7c008f715068db1dd61fd75d3421fd37e509b3b94d5979d8ff6f8b8054031bc9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

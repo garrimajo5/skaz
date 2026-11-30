@@ -1,4 +1,4 @@
 // Explicit reviewed bundle contract; independent of runtime-derived coverage.
-export const CATALOG_TOTAL = 643;
+export const CATALOG_TOTAL = 645;
 export const MONSTER_TOTAL = 204;
-export const OPEN_CATALOG_TOTAL = 642;
+export const OPEN_CATALOG_TOTAL = 644;

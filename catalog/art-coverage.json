@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 590,
+  "total": 592,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 66,
-      "accepted": 66
+      "total": 68,
+      "accepted": 68
     },
     "artifact": {
       "total": 1,
@@ -41,6 +41,7 @@
       "srd51:2014:item:cloak-of-displacement",
       "srd51:2014:item:cloak-of-elvenkind",
       "srd51:2014:item:cloak-of-protection",
+      "srd51:2014:item:cloak-of-the-bat",
       "srd51:2014:item:cloak-of-the-manta-ray",
       "srd51:2014:item:gauntlets-of-ogre-power",
       "srd51:2014:item:goggles-of-night",
@@ -48,6 +49,7 @@
       "srd51:2014:item:headband-of-intellect",
       "srd51:2014:item:helm-of-comprehending-languages",
       "srd51:2014:item:lantern-of-revealing",
+      "srd51:2014:item:luck-blade",
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
       "srd51:2014:item:oil-of-etherealness",
