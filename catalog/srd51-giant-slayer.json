@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:giant-slayer",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Убийца великанов",
+        "en": "Giant Slayer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=224",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz giant slayer v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 224.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкое магическое оружие: любой топор или меч. Получаешь +1 к броскам атаки и урона этим оружием.\n\nПри попадании по великану оружие наносит дополнительно 2к6 урона того же типа, что и оружие. Цель совершает спасбросок Силы СЛ 15. При провале она падает ничком.\n\nСвойство действует против существ типа «великан», включая эттинов и троллей. Размер существа сам по себе эффекта не даёт.\n\nПрименение свойств и итоговые значения учитывай вручную.",
+      "links": [
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:monster:ettin",
+        "srd51:2014:monster:troll"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "rare",
+        "attunement": false
+      }
+    }
+  ]
+}
