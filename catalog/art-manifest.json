@@ -26137,6 +26137,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:chime-of-opening",
+      "contentSha256": "bc829cff58383d2bb74e06d2c9d31d0fad813bccd82c0f646b4a176513365d55",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v112/chime-of-opening.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "72a46b89a6594edbe45c6cd172d46292e6630265be340953fe4f8bfee904124c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/chime-of-opening-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/chime-of-opening-original-540398674e0bdeb0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 61313,
+          "sha256": "540398674e0bdeb0efabc8485c586360c2c851efc9fb7b3c7f43a400e9301828",
+          "derivedFrom": "72a46b89a6594edbe45c6cd172d46292e6630265be340953fe4f8bfee904124c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/chime-of-opening-thumbnail-321a54e88d69ad78.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4770,
+          "sha256": "321a54e88d69ad785b6bb2d8783cce2a7e1c4133fce7aa1b3fe2d66c9010f28f",
+          "derivedFrom": "72a46b89a6594edbe45c6cd172d46292e6630265be340953fe4f8bfee904124c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "batch": "production-v112",
+  "entries": [
+    {
+      "id": "srd51:2014:item:chime-of-opening",
+      "sourcePath": "data/art-production-v112/chime-of-opening.png",
+      "sourceSha256": "72a46b89a6594edbe45c6cd172d46292e6630265be340953fe4f8bfee904124c",
+      "brief": "One original square isolated transparent fantasy inventory illustration for the SKAZ roleplaying catalogue: Chime of Opening, a single rare magical hollow metal sounding tube about one foot long. An elongated vertically diagonal antique silver tube with both ends physically plausible, a clearly visible wide open dark bore and bright silver rim turned toward the viewer at the top right, subtle narrow brass inlay bands, a tiny dark teal stowed cord attached to the far left lower end, soft teal sound contour close to the tube hints that a latch has released. Keep the tube dominant, gently taper only through perspective, with clear silhouette at 40 pixels and illuminated silver contrasting all three themes. Restrained antique craftsmanship, painted realism, neutral inner shadow only, interesting reflections, consistent perspective. Full silhouette with empty transparent margin around, true RGBA alpha. No separate tool, bell cluster, loose object, open lock depiction, doors, hands, ground, cast shadow, text, lettering, logo, rough text symbols, UI frame, or proprietary design.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 2,
+      "revision": "Refine this original isolated fantasy inventory artwork. Preserve the same silver hollow decorated tube, diagonal orientation, clear open dark bore, silver and brass metal and small loop of teal cord. Zoom the whole object out on a square transparent canvas, so there is at least a 9% completely clear margin on all four edges and the cord fits. Remove the big cloudy glow behind it; show only two short thin teal sound-wave marks that stay close to the open edge and well inside the canvas with no halo or mist. Keep the physical item solid, proportionate, realistic and readable against navy, graphite and paper. True transparent RGBA outside the object and two tiny wave marks. No shadows, writing, ground or extra objects.",
+      "previous": {
+        "sourcePath": "data/art-production-v112/chime-of-opening-v1.png",
+        "sourceSha256": "5be2bc715ba0a3e2e6bf99eac799d256d3737aa9258b57e9e9cbd04bbc2d2212",
+        "reason": "Diffuse illumination and unsafe margins"
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          179,
+          144,
+          1075,
+          1109
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/chime-of-opening-77.md"
+      }
+    }
+  ]
+}
