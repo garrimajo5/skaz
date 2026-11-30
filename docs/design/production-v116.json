@@ -1,0 +1,55 @@
+{
+  "batch": "production-v116",
+  "entries": [
+    {
+      "id": "srd51:2014:item:feather-token",
+      "sourcePath": "data/art-production-v116/feather-token.png",
+      "sourceSha256": "aa3e4ff394c4f8322469dbcd9b613839a2c51794057a346f8e00a8a8eb3205d0",
+      "brief": "Create one isolated original painterly fantasy inventory illustration for SKAZ, a rare single-use magical feather token for D&D 2014, transparent canvas. One single tiny carved token in the distinct shape of a full broad feather, not an actual bird or group of props. Sculpted warm cream, pale jade and antique brass material, a short thicker sculpted ferrule at its base and a subtle engraved chevron down the center vein, with smooth solid visible facets and delicate feather divisions. Slightly diagonal from lower left to upper right with a pleasing broad shape, not an overly long or narrow line. The entire object is centered, roughly 77 percent of framed image diagonal, fully in view, with 15 percent safe clearance all around, graphic silhouette legible in color or grayscale at 40px on dark navy, charcoal, or parchment. Late medieval original fantasy collectible, stylized hand-painted semi-realism, one neutral warm upper-left key light and pale edge highlights, modest depth and grounded detail, no burnt-black patches, no glare or aura. Large filled forms legible when downsampled. Square 1:1, truly transparent background and preserve alpha, no floor, no wall, no cast shadow, no loose fragments, no scene, no medallion behind it, no typography, no border, no UI frame, no watermarks. One object, no third-party design, no branded styling.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          126,
+          81,
+          1176,
+          1171
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/feather-token-and-roc-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:roc",
+      "sourcePath": "data/art-production-v116/roc.png",
+      "sourceSha256": "0c3714490cdffed9ce83c9966b91e37e730b0e5e63a9a64a53cf10d187fe6d9a",
+      "brief": "Original fantasy bestiary miniature illustration for SKAZ. A single Dungeons and Dragons 2014 roc, colossal mountain bird of prey, as an isolated painterly digital 3D-like creature bust, no scene. Powerful massive hooked beak, golden clear eagle eyes, one head in three-quarter angle facing slightly left, substantial ruffled feather collar, compact closed shoulders only, neck front visible, wing tips omitted naturally within the bust. Layered golden-brown feathers, darker warm russet collar and desaturated gray-beige beak, neutral warm upper-left illumination. It should read as one huge ancient raptor, grounded avian anatomy and believable feather textures, no griffin or animal ears, no magic sparkle; do not portray the multicolored summoned variant. Broad high-contrast recognizable silhouette and filled shapes at 40 px on dark navy, charcoal and parchment. Centered with generous clear margin approximately 13% on every side. Square 1:1 true transparent background, preserve alpha; no text, typography, ground, cast shadow, props, vignette, frame, glow, watermark or specific existing character design. Cohesive stylized semi-realist fantasy game bestiary icon in graphic painterly brushwork.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          48,
+          43,
+          1199,
+          1229
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/feather-token-and-roc-77.md"
+      }
+    }
+  ]
+}

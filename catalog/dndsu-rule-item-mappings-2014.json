@@ -162,6 +162,24 @@
       "attunement": true,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#EyesofCharming"
+    },
+    {
+      "url": "https://dnd.su/items/167-quaals-feather-token/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:feather-token",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#FeatherToken"
+    }
+  ],
+  "bestiary": [
+    {
+      "url": "https://dnd.su/bestiary/273-roc/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:roc",
+      "challenge": "11",
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-r#Roc"
     }
   ]
 }

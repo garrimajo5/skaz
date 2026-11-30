@@ -532,6 +532,25 @@
     "contentSha256": "00e911d3a4df01f10f57b036fd8cbcbea7afdb6316b99e991ec5ab959cfe6027"
   },
   {
+    "id": "srd51:2014:item:feather-token",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Перо Кваля",
+      "en": "Feather Token"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=221",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz feather token v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 221.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "5ea99f83230056fffae8a3a7e87c8b0689dab596455d9275d3aea84c6e07943e"
+  },
+  {
     "id": "srd51:2014:item:folding-boat",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -4330,6 +4349,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "c0a1f4ce762ef0a81f8d80450118322e1f19c8e62350be9d9e84c28ef192a61a"
+  },
+  {
+    "id": "srd51:2014:monster:roc",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рух",
+      "en": "Roc"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=342",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz roc v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 342.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "0db97a1ed370cb499d4026028bcbaa529a54511aeaec58e1c8e6b600c0ce81d9"
   },
   {
     "id": "srd51:2014:monster:roper",

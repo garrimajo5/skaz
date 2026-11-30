@@ -46,7 +46,8 @@ export function snapshot(folder) {
 // Apply reviewed additions only to the exact base observation. Fresh captures are audited as supplied.
 export function withReviewedItemMappings(base, supplement) {
   if (supplement.schemaVersion!==1 || supplement.ruleset!==base.ruleset ||
-      supplement.baseSnapshotSha256!==sha(JSON.stringify(base)) || !Array.isArray(supplement.items)) {
+      supplement.baseSnapshotSha256!==sha(JSON.stringify(base)) || !Array.isArray(supplement.items) ||
+      (Object.hasOwn(supplement,'bestiary') && !Array.isArray(supplement.bestiary))) {
     throw Error('Item mappings require their exact reviewed snapshot');
   }
   const snapshot=structuredClone(base);
@@ -59,6 +60,17 @@ export function withReviewedItemMappings(base, supplement) {
     row.candidateIds=[catalogId];
     row.fields={attunement};
     row.status='reviewed-item-mapping';
+  }
+  for (const {url,sourceId,catalogId,challenge} of supplement.bestiary??[]) {
+    const row=snapshot.sections.bestiary.rows.find(record=>record.url===url);
+    if (!row || row.candidateIds.length || Object.hasOwn(row,'fields') || !row.sources.includes(sourceId) ||
+        typeof catalogId!=='string' || !catalogId.startsWith('srd51:2014:monster:') ||
+        typeof challenge!=='string' || !/^(?:\d+|1\/[248])$/.test(challenge)) {
+      throw Error('Invalid reviewed bestiary mapping: '+url);
+    }
+    row.candidateIds=[catalogId];
+    row.fields={challenge};
+    row.status='reviewed-bestiary-mapping';
   }
   return snapshot;
 }
