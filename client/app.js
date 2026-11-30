@@ -65,7 +65,7 @@ function heroView(){
  const recoveryNotice=SkazStorage.profileEditorsAvailable?.()===false?'<p class="notice" role="status">Режим восстановления: редакторы характеристик и класса временно отключены. Сохранённый профиль, игра и экспорт доступны.</p>':'';
  const warnings=SkazProfileRules.render(SkazProfileRules.warnings({stats,sheet}),false,{stats,sheet});
  const content=`${recoveryNotice}${warnings}<div class="hero-grid"><section>${lineage||state.profile.tagline ? `<div class="panel character"><div class="overline">${esc(lineage)}</div>${state.profile.tagline ? `<p>${esc(state.profile.tagline)}</p>` : ''}</div>` : ''}<div class="statrow"><div class="stat"><label>КЛАСС ДОСПЕХА</label><strong>${stats.armorClass}</strong></div><div class="stat"><label>ИНИЦИАТИВА</label><strong>${signed(stats.initiative)}</strong></div><div class="stat"><label>СКОРОСТЬ</label><strong>${stats.speed} <small style="font-size:11px">фт</small></strong></div></div></section></div><p class="small">${SkazStorage.manualStats?.()?"Ручные характеристики · КД, инициатива и скорость заданы итоговыми значениями":(sheet?"Статистики шаблона: настрой их под свой класс":"Характеристики шаблона барда 5 уровня")}</p><div class="spell-stats">${SkazCharacterSheet.spellTiles(stats,sheet)}</div><div class="abilities">${[['СИЛ','str'],['ЛОВ','dex'],['ТЕЛ','con'],['ИНТ','int'],['МДР','wis'],['ХАР','cha']].map(([title,id])=>`<div class="ability"><label>${title}</label><strong>${signed(Math.floor((stats.abilities[id]-10)/2))}</strong><small>${stats.abilities[id]}</small></div>`).join('')}</div><section class="panel hero-inventory"><div class="panel-title"><div><h2>Инвентарь</h2><p>${state.gold} зм · сохранённые предметы персонажа</p></div><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div><p class="small">Расходники и предметы с зарядами — в начале списка.</p></section><div class="two-col" style="margin-top:20px">${sheet?SkazCharacterSheet.view():`<section class="panel demo-example"><div class="panel-title"><h2>Под рукой</h2><span class="tag">Демо действий</span></div><div class="action-row"><div><strong>Рапира</strong><small>Действие · 1к8 + 2 колющего</small></div><button data-roll="rapier" ${SkazStorage.manualStats?.()?'disabled title="Демо-бросок не учитывает ручные характеристики"':''}>+5 <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div><div class="action-row"><div><strong>Злая насмешка</strong><small>Заговор · Мудрость Сл 15 · 2к4</small></div><button data-spell="mockery">Читать</button></div><div class="action-row"><div><strong>Инвентарь</strong><small>Сохранённые предметы</small></div><button id="open-inventory">Открыть</button></div></section>`}<section class="panel session-card demo-example"><div class="panel-title"><h2>Нить приключения</h2><span class="tag accent">Демо сюжета</span></div><div class="overline" style="margin-top:24px">СВЕТ НА МЫСЕ</div><p class="quote">«Если маяк погас, значит, кто-то хотел, чтобы корабль не дошёл».</p><p>Мира, хозяйка трактира · Тихая гавань</p><button class="text-button" data-page="quests">Открыть задание <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button><button class="text-button" data-page="journal">${location.protocol==='file:'?(pending().length?pending().length+' события ждут подтверждения':'Все события разобраны'):'События текущей сессии'} <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section></div>`;
- return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions,content:profileSections('hero')+content,canAdvance,advanceLabel};
+ return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions,sectionNavigation:profileSections('hero'),content,canAdvance,advanceLabel};
 }
 function updateHeroResources(screen){
  if(!SkazStorage.canResource?.())return false;
@@ -84,9 +84,10 @@ function updateHeroResources(screen){
 }
 function pending(){return events.filter(e=>!state.accepted.includes(e.id)&&!state.dismissed.includes(e.id))}
 let mountedPreparation;
-function renderPreparation({title,content,actions,actor=SkazPlay.actorView(),mapOnly=false}){
+const shortCharacterLandscape=window.matchMedia?.('(max-height: 500px) and (orientation: landscape)');
+function renderPreparation({title,content,actions,sectionNavigation,actor=SkazPlay.actorView(),mapOnly=false}){
  mountedPreparation={page,context:SkazStorage.contextKey(),actor,content};
- return SkazPlayPresentation.prepare({actor,title,content,actions,mapOnly});
+ return SkazPlayPresentation.prepare({actor,title,content,actions,sectionNavigation,mapOnly});
 }
 const spellAddPending='Дождись сохранения ячеек и зарядов.';
 const spellAddLabel='Добавить заклинание';
@@ -102,7 +103,7 @@ function spellbookActions(){
 function spellsPage(){
  if(location.protocol==='file:')return profileSections('spells')+demoSpellsPage();
  const content=SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
- return renderPreparation({title:'Персонаж',actions:spellbookActions(),content:profileSections('spells')+content});
+ return renderPreparation({title:'Персонаж',actions:spellbookActions(),sectionNavigation:profileSections('spells'),content});
 }
 function updateSpellbookResources(screen,settled){
  const actions=screen.querySelector('.workspace-actions');
@@ -375,6 +376,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
+ const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
  const healthField=$('#quick-hp-amount');
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
@@ -482,12 +484,14 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
+ if(enteringCharacterTabs)revealCharacterTabsAtTop();
  scheduleWorkspaceNotice();
 }
-function go(p, campaignSection=null){
+function go(p, campaignSection=null, {scrollTop=0}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
  const entersCampaign=p==='campaign'&&page!=='campaign';
+ const returnsToCharacterTop=scrollTop===0&&page===p&&(p==='hero'||p==='spells');
  const switchesCharacterSection=(page==='hero'&&p==='spells')||(page==='spells'&&p==='hero');
  const resourceScroll=entersCampaign||switchesCharacterSection?SkazPlay.captureResourceScroll():null;
  if(entersCampaign){
@@ -502,8 +506,9 @@ function go(p, campaignSection=null){
  if(p!=='campaign')SkazPlay.remember(p);
  history.replaceState(null,'','#'+p);
  render();
- window.scrollTo({top:0,behavior:'instant'});
+ window.scrollTo({top:scrollTop,behavior:'instant'});
  if(switchesCharacterSection&&resourceScroll)SkazPlay.restoreResourceScroll(resourceScroll);
+ if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
 function returnFromCampaign(){
@@ -646,19 +651,37 @@ function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('--workspace-notice-shift');
  message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
 }
-function positionWorkspaceNotice(){
- const message=$('#toast');
- resetWorkspaceNoticeLayout(message);
- if(!workspaceNoticeVisible()||$('.concentration-question'))return;
- const viewport=window.visualViewport,start=viewport?.offsetTop??0;
+function workspaceVerticalBounds(viewport){
+ const start=viewport?.offsetTop??0;
  const end=start+(viewport?.height??window.innerHeight);
  const heading=$('#main .play-heading');
  const header=heading&&getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect():null;
  const bar=$('#quick-state');
  const nav=$('.bottomnav')?.getBoundingClientRect();
  const dock=bar&&getComputedStyle(bar).getPropertyValue('--pult-side').trim()!=='1'?bar.getBoundingClientRect():null;
- const top=Math.max(start,header?.bottom??start);
- const bottom=Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end);
+ return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
+}
+function revealCharacterTabsAtTop(){
+ if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
+ const route=routeVersion;
+ requestAnimationFrame(()=>{
+  if(route!==routeVersion||!shortCharacterLandscape.matches||window.scrollY!==0||$('#dialog')?.open)return;
+  if(document.activeElement?.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;
+  const tabs=$('#main .profile-sections');
+  if(!tabs)return;
+  const bounds=tabs.getBoundingClientRect();
+  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+  const focusMargin=4;
+  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
+  if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
+ });
+}
+function positionWorkspaceNotice(){
+ const message=$('#toast');
+ resetWorkspaceNoticeLayout(message);
+ if(!workspaceNoticeVisible()||$('.concentration-question'))return;
+ const viewport=window.visualViewport;
+ const {top,bottom}=workspaceVerticalBounds(viewport);
  const controls=$$(workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
@@ -922,8 +945,9 @@ document.addEventListener('click',e=>{
  e.preventDefault();
  const target=section.hash.slice(1);
  if(target===page)return;
+ const scrollTop=window.scrollY;
  history.pushState(null,'',section.hash);
- go(target);
+ go(target,null,{scrollTop});
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.dataset.healthStep){stepQuickHealthAmount(b.dataset.healthStep);return}
  if(b.dataset.health){
@@ -1000,8 +1024,12 @@ function revealSectionFormField(){
   field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
 }
-window.addEventListener('resize',revealSectionFormField);
-window.visualViewport?.addEventListener('resize',revealSectionFormField);
+function revealWorkspaceAfterResize(){
+ revealSectionFormField();
+ revealCharacterTabsAtTop();
+}
+window.addEventListener('resize',revealWorkspaceAfterResize);
+window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');

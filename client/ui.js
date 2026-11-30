@@ -32,7 +32,9 @@ const SkazUI = (()=>{
    if(notice.top>=top&&notice.bottom<=bottom&&clear(0))return [x,0];
    const y=noticePlacement(notice.top,notice.bottom,top,bottom,nearby,gap);
    if(y!==undefined)return [x,y];
-   const min=top+gap-notice.top,max=bottom-gap-notice.bottom;
+   const freeHeight=bottom-top-(notice.bottom-notice.top);
+   const verticalInset=Math.min(gap,Math.max(0,freeHeight/2));
+   const min=top+verticalInset-notice.top,max=bottom-verticalInset-notice.bottom;
    if(min<=max){
     const edge=Math.min(max,Math.max(min,0));
     if(clear(edge))return [x,edge];
