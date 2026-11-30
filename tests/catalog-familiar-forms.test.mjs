@@ -8,10 +8,44 @@ test('all 15 named 2014 familiar forms have distinct attributable base beasts an
  for(const e of pack.entries){assert.match(e.text,/фамильяр не может атаковать/);assert.ok(e.links.includes(spell.id));}
  const get=name=>entries.find(e=>e.name.en===name);assert.equal(get('Frog').monster.xp,0);assert.equal(get('Sea Horse').monster.xp,0);assert.equal(get('Octopus').monster.size,'small');assert.equal(get('Quipper').monster.speed.walk,0);assert.match(get('Octopus').text,/30 минут/);assert.match(get('Octopus').text,/Рывок бонусным/);assert.match(get('Poisonous Snake').text,/половина при успехе/);assert.match(get('Spider').text,/иначе получает 2/);assert.match(get('Bat').text,/пока мышь оглохла/);assert.match(get('Raven').text,/Проницательность.*10/);
 });
-function previousBundle(){const bundle=structuredClone(bundledCatalog().bundle),newIds=new Set(pack.entries.map(e=>e.id));bundle.entries=bundle.entries.filter(e=>!newIds.has(e.id));const e=bundle.entries.find(e=>e.id==='srd51:2014:spell:find-familiar');e.links=e.links.filter(id=>!id.startsWith(prefix));e.text=e.text.replace('Краткие исходные карточки всех 15 названных форм доступны по связанным материалам. Это справочные формы, отдельный лист фамильяра и его действия не создаются автоматически.','Характеристики всех форм пока не включены в каталог.');e.source.version='5.1; checked 2026-10-19; skaz level-one exploration subset v1';return bundle;}
-test('verified familiar upgrade adds 14 beasts and 15 spell links once without changing progress or saved snapshots',()=>{
- const s=openStore(':memory:');try{const before=s.read();s.catalog.importEntries(previousBundle(),{apply:true});const preview=s.catalog.previewBundled();assert.equal(preview.added,14);assert.equal(preview.updated,1);s.catalog.installBundled({version:preview.version});const detail=s.catalog.lookup(new URLSearchParams({id:'srd51:2014:spell:find-familiar'}));assert.equal(detail.related.filter(e=>e.kind==='monster').length,15);assert.equal(s.catalog.previewBundled().updated,0);assert.equal(s.catalog.previewBundled().added,0);assert.deepEqual(s.read(),before);assert.deepEqual(s.history(),[]);}finally{s.close();}
+const familiarSpellId='srd51:2014:spell:find-familiar';
+const laterCloakId='srd51:2014:item:cloak-of-the-bat';
+function previousBundle(){
+ const bundle=structuredClone(bundledCatalog().bundle);
+ const newIds=new Set(pack.entries.map(e=>e.id));
+ // This later item depends on the bat, which did not exist in the fixture.
+ newIds.add(laterCloakId);
+ bundle.entries=bundle.entries.filter(e=>!newIds.has(e.id));
+ const spell=bundle.entries.find(e=>e.id===familiarSpellId);
+ spell.links=spell.links.filter(id=>!id.startsWith(prefix));
+ spell.text=spell.text.replace(
+  'Краткие исходные карточки всех 15 названных форм доступны по связанным материалам. Это справочные формы, отдельный лист фамильяра и его действия не создаются автоматически.',
+  'Характеристики всех форм пока не включены в каталог.'
+ );
+ spell.source.version='5.1; checked 2026-10-19; skaz level-one exploration subset v1';
+ return bundle;
+}
+test('verified familiar upgrade adds 14 beasts, 15 spell links and the later cloak once without changing progress or saved snapshots',()=>{
+ const s=openStore(':memory:');
+ try{
+  const before=s.read();
+  s.catalog.importEntries(previousBundle(),{apply:true});
+  const preview=s.catalog.previewBundled();
+  assert.equal(preview.added,15);
+  assert.equal(preview.updated,1);
+  s.catalog.installBundled({version:preview.version});
+  const detail=s.catalog.lookup(new URLSearchParams({id:familiarSpellId}));
+  assert.equal(detail.related.filter(e=>e.kind==='monster').length,15);
+  const cloak=s.catalog.lookup(new URLSearchParams({id:laterCloakId}));
+  assert.ok(cloak.related.some(e=>e.id===prefix+'bat'));
+  assert.equal(s.catalog.previewBundled().updated,0);
+  assert.equal(s.catalog.previewBundled().added,0);
+  assert.deepEqual(s.read(),before);
+  assert.deepEqual(s.history(),[]);
+ }finally{
+  s.close();
+ }
 });
 test('a personally edited familiar spell blocks the entire automatic update',()=>{
- const s=openStore(':memory:');try{const old=previousBundle();old.entries.find(e=>e.id==='srd51:2014:spell:find-familiar').text+=' Personal content';s.catalog.importEntries(old,{apply:true});assert.throws(()=>s.catalog.previewBundled(),{status:409});assert.throws(()=>s.catalog.installBundled({version:bundledCatalog().version}),{status:409});assert.equal(s.catalog.coverage().total,old.entries.length);}finally{s.close();}
+ const s=openStore(':memory:');try{const old=previousBundle();old.entries.find(e=>e.id===familiarSpellId).text+=' Personal content';s.catalog.importEntries(old,{apply:true});assert.throws(()=>s.catalog.previewBundled(),{status:409});assert.throws(()=>s.catalog.installBundled({version:bundledCatalog().version}),{status:409});assert.equal(s.catalog.coverage().total,old.entries.length);}finally{s.close();}
 });
