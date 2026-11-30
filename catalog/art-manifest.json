@@ -26401,6 +26401,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:feather-token",
+      "contentSha256": "55099a5fc058ff9ddd17db85cfba027fa351ebb123609f6e7f7ec8d6072d9781",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v116/feather-token.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "aa3e4ff394c4f8322469dbcd9b613839a2c51794057a346f8e00a8a8eb3205d0",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/feather-token-and-roc-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/feather-token-original-cadfc15e61fc17ad.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 168623,
+          "sha256": "cadfc15e61fc17ad4e9ba348fe8b96ecc50937d2a4274d719bcd2da2063db9fa",
+          "derivedFrom": "aa3e4ff394c4f8322469dbcd9b613839a2c51794057a346f8e00a8a8eb3205d0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/feather-token-thumbnail-8b9d68650f81d2a8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11916,
+          "sha256": "8b9d68650f81d2a887f4cedf981eadc8f7e98e9cf0281cabed84849c7afd24ec",
+          "derivedFrom": "aa3e4ff394c4f8322469dbcd9b613839a2c51794057a346f8e00a8a8eb3205d0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:roc",
+      "contentSha256": "0db97a1ed370cb499d4026028bcbaa529a54511aeaec58e1c8e6b600c0ce81d9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v116/roc.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0c3714490cdffed9ce83c9966b91e37e730b0e5e63a9a64a53cf10d187fe6d9a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/feather-token-and-roc-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/roc-original-8e59f604f17ba495.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 280536,
+          "sha256": "8e59f604f17ba495205efdebb01adb824c03b8a84c5d5a029c6b5c57f7e60d31",
+          "derivedFrom": "0c3714490cdffed9ce83c9966b91e37e730b0e5e63a9a64a53cf10d187fe6d9a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/roc-thumbnail-5f99ec3bde29e86a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 19738,
+          "sha256": "5f99ec3bde29e86aa5a3173c565c8f3c71d0d8d4b928097b9e69afb632bcfc4a",
+          "derivedFrom": "0c3714490cdffed9ce83c9966b91e37e730b0e5e63a9a64a53cf10d187fe6d9a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

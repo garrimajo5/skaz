@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 600,
+  "total": 602,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 76,
-      "accepted": 76
+      "total": 77,
+      "accepted": 77
     },
     "artifact": {
       "total": 1,
       "accepted": 1
     },
     "monster": {
-      "total": 204,
-      "accepted": 204
+      "total": 205,
+      "accepted": 205
     }
   },
   "statuses": {
@@ -50,6 +50,7 @@
       "srd51:2014:item:eyes-of-charming",
       "srd51:2014:item:eyes-of-minute-seeing",
       "srd51:2014:item:eyes-of-the-eagle",
+      "srd51:2014:item:feather-token",
       "srd51:2014:item:folding-boat",
       "srd51:2014:item:gauntlets-of-ogre-power",
       "srd51:2014:item:goggles-of-night",
@@ -250,6 +251,7 @@
       "srd51:2014:monster:red-dragon-wyrmling",
       "srd51:2014:monster:rhinoceros",
       "srd51:2014:monster:riding-horse",
+      "srd51:2014:monster:roc",
       "srd51:2014:monster:roper",
       "srd51:2014:monster:rug-of-smothering",
       "srd51:2014:monster:rust-monster",

@@ -22,7 +22,7 @@ test('audit is deterministic and preserves the historical baseline separately fr
 });
 test('all existing indexed cards have exactly one candidate row, including grouped aliases and artifact',()=>{
   const rows=run().rows.filter(r=>r.checks);
-  assert.equal(new Set(rows.map(r=>r.id)).size,600);
+  assert.equal(new Set(rows.map(r=>r.id)).size,602);
   assert.deepEqual(new Set(rows.map(r=>r.id)),new Set(entries.filter(e=>['spell','monster','item','artifact'].includes(e.kind)).map(e=>e.id)));
   assert.equal(rows.find(r=>r.id.endsWith(':orb-of-dragonkind')).checks[0].status,'match');
   assert.equal(new Set(manifest.sources.map(s=>s.url)).size,13);
@@ -42,6 +42,19 @@ test('reviewed Staff of Fire mapping extends the current audit while preserving 
   assert.equal(staff.url,historical.url);
   assert.throws(()=>withReviewedItemMappings(snapshot,reviewed),/exact reviewed snapshot/);
   assert.throws(()=>withReviewedItemMappings(baseline,{...reviewed,items:[mapping,mapping]}),/Invalid reviewed item mapping/);
+});
+
+test('reviewed Roc metadata uses the pinned 2014 bestiary row only',()=>{
+  const [mapping]=reviewed.bestiary;
+  const source=baseline.sections.bestiary.rows.find(row=>row.url===mapping.url);
+  assert.deepEqual(source.candidateIds,[]);
+  assert.equal(source.fields,undefined);
+  const row=run().rows.find(row=>row.id===mapping.catalogId);
+  assert.deepEqual(row.checks,[{field:'challenge',expected:'11',actual:'11',status:'match'}]);
+  for(const invalid of [{sourceId:'119'},{catalogId:'srd51:2014:item:feather-token'},{challenge:'CR 11'}]){
+    const supplement={...reviewed,bestiary:[{...mapping,...invalid}]};
+    assert.throws(()=>withReviewedItemMappings(baseline,supplement),/Invalid reviewed bestiary mapping/);
+  }
 });
 
 test('metadata changes and missing values cannot pass',()=>{
