@@ -1,0 +1,59 @@
+{
+  "batch": "production-v117",
+  "entries": [
+    {
+      "id": "srd51:2014:item:flame-tongue",
+      "sourcePath": "data/art-production-v117/flame-tongue.png",
+      "sourceSha256": "4208a68036c9ad29f39cbba7ed60bd2d87b1ac2d0eca2210a0badbc755ee237b",
+      "brief": "Edit the provided SKAZ Flame Tongue sword inventory artwork only by zooming the entire single sword and its flames out by around 16 percent within the existing square canvas. Preserve the design exactly: the same tip, orange flames, steel blade, bronze crossguard and brown leather hilt; exact diagonal tilt and natural proportions. Move it down a little and center all the outline in the square so the tip flames have as much safety margin as the pommel. A full clear empty transparent margin of at least 115 pixels on all sides at 1254px. Keep the background strictly transparent after expanding the margin. No added smoke, scene, props, duplicate swords or text, no new styling. Subject shape remains crisp and unmistakable at 40 px. Change only framing and scale.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v117/flame-tongue-initial.png",
+        "sourceSha256": "5223b0b3a1fd879e0157f58f0d8eecfee206aaf767db9b54fbb8bf4b7af3a4e0",
+        "brief": "Generate one original isolated fantasy magic item for SKAZ, Dungeons and Dragons 2014 Flame Tongue generic sword family, warm inventory art. Depict one complete broad medieval longsword from pommel to tip, angled diagonally from lower left to upper right, with a practical simple flat dark steel blade visibly edged in orange tongues of flame. The steel core should remain distinct from the rim of fire. Full well-proportioned object with forged bronze crossguard and simple leather hilt, saturated saffron accents, opaque solid flames in a narrow halo widening part of the silhouette, not smoke. Compact broad shape legible even at 40 px in color and grayscale, evenly balanced diagonally with at least 8–12 percent clear margin. Warm upper-left studio lighting, no large bloom, one object only. Painterly stylized semi-realism coherent with inventory icons. True transparent square background alpha, no ground, shadows, scene, extra weapons, text, border, or watermarks. Original generic tabletop fantasy design."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          198,
+          162,
+          1068,
+          1081
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/flame-tongue-and-frost-brand-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:frost-brand",
+      "sourcePath": "data/art-production-v117/frost-brand.png",
+      "sourceSha256": "c6da92966c25862a3fe223cb80dacd18e2098cde46474121433c06afcc0d7654",
+      "brief": "Generate one original isolated fantasy magic item for SKAZ, Dungeons and Dragons 2014 Frost Brand generic sword family. Depict one complete single sturdy medieval sword from pommel to tip, tilted diagonally from upper left to lower right across the canvas. Angular steely rapier-like longsword but with a visibly broad short central fuller and a simple dark indigo grip with an angular crossguard, ice crystals adhere to the blade rather than obscure it. Pale blue concentrated frost accent with clean silver highlights and darker steel core, clearly a sword at miniature scale. Low-key warm upper-left studio light, clean silhouette and wide 10 percent safe clear margin, readable in grayscale at 40 px on charcoal and parchment. Transparent square RGBA image, leave alpha unfilled. No ground, background, cast shadow, evaporated clouds, sparkles, text, logos, frames, scenic elements, characters, or additional weapons. Original and stylized painterly semi-realism best suited to a fantasy equipment index.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          63,
+          64,
+          1180,
+          1200
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/flame-tongue-and-frost-brand-77.md"
+      }
+    }
+  ]
+}
