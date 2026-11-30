@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:chime-of-opening",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Колокольчик открывания",
+        "en": "Chime of Opening"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz chime of opening v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 213–214.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nРедкий чудесный предмет. Полая металлическая трубка длиной около 1 фута и весом 1 фунт.\nДействием ударь по трубке, направив её на предмет на расстоянии до 120 футов, который можно открыть, например дверь, крышку или замок.\nЕсли звук достигает цели, он открывает один замок или одну защёлку на предмете. Если замков и защёлок больше нет, открывается сам предмет.\nТрубку можно применить десять раз. После десятого применения она трескается и больше не действует. Применения не восстанавливаются.\nОстаток и последствия применения отмечай вручную.",
+      "links": [],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false,
+        "charges": {
+          "max": 10,
+          "recharge": "Десять применений изначально. После последнего трубка ломается. Применения не восстанавливаются."
+        }
+      }
+    }
+  ]
+}

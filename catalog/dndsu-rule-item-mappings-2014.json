@@ -114,6 +114,14 @@
       "attunement": false,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#DustofDryness"
+    },
+    {
+      "url": "https://dnd.su/items/91-chime-of-opening/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:chime-of-opening",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ChimeofOpening"
     }
   ]
 }
