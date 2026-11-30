@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 614,
+  "total": 616,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 89,
-      "accepted": 89
+      "total": 91,
+      "accepted": 91
     },
     "artifact": {
       "total": 1,
@@ -69,6 +69,8 @@
       "srd51:2014:item:helm-of-comprehending-languages",
       "srd51:2014:item:helm-of-telepathy",
       "srd51:2014:item:helm-of-teleportation",
+      "srd51:2014:item:holy-avenger",
+      "srd51:2014:item:horn-of-blasting",
       "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:luck-blade",
       "srd51:2014:item:mithral-armor",

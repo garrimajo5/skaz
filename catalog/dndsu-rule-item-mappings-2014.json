@@ -266,6 +266,22 @@
       "attunement": true,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HelmofTeleportation"
+    },
+    {
+      "url": "https://dnd.su/items/212-holy-avenger/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:holy-avenger",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HolyAvenger"
+    },
+    {
+      "url": "https://dnd.su/items/202-horn-of-blasting/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:horn-of-blasting",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HornofBlasting"
     }
   ],
   "bestiary": [
