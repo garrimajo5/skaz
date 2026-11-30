@@ -250,6 +250,22 @@
       "attunement": true,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HelmofBrilliance"
+    },
+    {
+      "url": "https://dnd.su/items/252-helm-of-telepathy/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:helm-of-telepathy",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HelmofTelepathy"
+    },
+    {
+      "url": "https://dnd.su/items/253-helm-of-teleportation/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:helm-of-teleportation",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HelmofTeleportation"
     }
   ],
   "bestiary": [

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:helm-of-teleportation",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шлем телепортации",
+        "en": "Helm of Teleportation"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz helm of teleportation v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 225.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкий чудесный предмет, требует настройки. В шлеме 3 заряда. Пока он надет, можешь действием потратить 1 заряд и сотворить из него «Телепортацию».\n\nНа рассвете восстанавливаются 1к3 потраченных зарядов. Бросок и результат отметь вручную.\n\nПрименение свойств и итоговые значения учитывай вручную.",
+      "links": [
+        "srd51:2014:spell:teleport"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": true,
+        "charges": {
+          "max": 3,
+          "recharge": "На рассвете восстанавливаются 1к3 потраченных зарядов. Подтверди результат броска вручную."
+        }
+      }
+    }
+  ]
+}

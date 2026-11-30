@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:helm-of-telepathy",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шлем телепатии",
+        "en": "Helm of Telepathy"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz helm of telepathy v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 225.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНеобычный чудесный предмет, требует настройки. Пока шлем надет, можешь действием сотворить из него «Обнаружение мыслей». СЛ спасброска — 13.\n\nПока поддерживаешь концентрацию на заклинании, можешь бонусным действием отправить телепатическое сообщение существу, на котором сосредоточен. Оно может ответить бонусным действием, пока ты продолжаешь на нём сосредотачиваться.\n\nДействием можешь сотворить из шлема «Внушение» на существо, на котором сосредоточен с помощью «Обнаружения мыслей». СЛ спасброска — 13. После использования «Внушение» из шлема недоступно до следующего рассвета.\n\nПрименение свойств и итоговые значения учитывай вручную.",
+      "links": [
+        "srd51:2014:spell:detect-thoughts",
+        "srd51:2014:spell:suggestion"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": true
+      }
+    }
+  ]
+}
