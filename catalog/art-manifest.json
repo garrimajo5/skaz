@@ -26753,6 +26753,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:gloves-of-missile-snaring",
+      "contentSha256": "f7eab6e96c73017bb4939e8046b0a5bf38a348a7f7077d32bdcda31dac812f3f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v120/gloves-of-missile-snaring.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f8d612bb1fdeaefbb53c5007c0680045e5cc1343fc12eba84f3744fedc2b4bf4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-gloves-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/gloves-of-missile-snaring-original-070773f15b0066da.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 96565,
+          "sha256": "070773f15b0066da4848756ec27467eb6c32bb07b3a62e28a1e18cd411175efd",
+          "derivedFrom": "f8d612bb1fdeaefbb53c5007c0680045e5cc1343fc12eba84f3744fedc2b4bf4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/gloves-of-missile-snaring-thumbnail-e2c9b65e59e974aa.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7145,
+          "sha256": "e2c9b65e59e974aa1ccd67ff97852d6a744525c2793bb3827b81596291ea6546",
+          "derivedFrom": "f8d612bb1fdeaefbb53c5007c0680045e5cc1343fc12eba84f3744fedc2b4bf4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:gloves-of-swimming-and-climbing",
+      "contentSha256": "1e923db7f68f1064fe8cdcffadc9940dcb2c4cf52b233e1d34f3f05e9f674b39",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v120/gloves-of-swimming-and-climbing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3ea08bc50b207755fa5d7a8e294237b24b7c3f9307f662b4028c030dd5cb4b8f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-gloves-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/gloves-of-swimming-and-climbing-original-b5b53f2929ad0dab.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 121099,
+          "sha256": "b5b53f2929ad0dab0d7729350dfa56b17a9faeb87ddc2efc6722b59d0f53e265",
+          "derivedFrom": "3ea08bc50b207755fa5d7a8e294237b24b7c3f9307f662b4028c030dd5cb4b8f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/gloves-of-swimming-and-climbing-thumbnail-e615d7e90ad3e2e6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8463,
+          "sha256": "e615d7e90ad3e2e65af802ddc10adfa093124ac10630768e2abde0729a801a6b",
+          "derivedFrom": "3ea08bc50b207755fa5d7a8e294237b24b7c3f9307f662b4028c030dd5cb4b8f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
