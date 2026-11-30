@@ -1,6 +1,7 @@
 // @ts-check
 
 /**
+ * @typedef {'wounded' | 'dying' | 'stable' | 'dead' | 'alive'} HealthStatus
  * @typedef {object} WorkspaceActor
  * @property {string} heroName
  * @property {string} className
@@ -10,6 +11,7 @@
  * @property {number} hp
  * @property {number} maxHp
  * @property {number | undefined} tempHp
+ * @property {HealthStatus} [healthStatus]
  * @property {number|null} armorClass
  * @property {string | null | undefined} concentration
  * @property {string[]} conditions
@@ -167,14 +169,23 @@ const SkazPlayPresentation = (() => {
     return true;
   }
 
+  /** @param {HealthStatus | undefined} status */
+  function healthStatusLabel(status) {
+    if (!status) return '';
+    return {wounded:'Тяжело ранен',dying:'Без сознания',stable:'Стабилизирован · без сознания',dead:'Погиб',alive:''}[status];
+  }
+
   /** @param {WorkspaceActor} view */
   function actorBand(view) {
     const {character, initial} = identityCopy(view);
     const subclasses = view.subclass ? view.subclass.split(' / ').filter(Boolean)
       .map(name => `<span class="play-hero-subclass-name">${escape(name)}</span>`).join(' / ') : '';
-    const hits = "Хиты: "+view.hp+" из "+view.maxHp+(view.tempHp?", временные хиты: "+view.tempHp:"");
+    const status = healthStatusLabel(view.healthStatus);
+    const hits = `Хиты: ${view.hp} из ${view.maxHp}` +
+      (view.tempHp ? `, временные хиты: ${view.tempHp}` : '') + (status ? `. ${status}` : '');
     const effects = view.conditions.map(condition => `<span class="play-condition-effect">${escape(condition)}</span>`);
     if (view.concentration) effects.unshift(`<span class="play-concentration-effect"><span class="ui-inline-icon" data-ui-icon="focus" aria-hidden="true"></span><span class="visually-hidden">Концентрация </span>${escape(view.concentration)}</span>`);
+    if (status) effects.unshift(`<span class="play-condition-effect">${escape(status)}</span>`);
     return `<div class="play-hero-band" role="group" aria-label="Состояние активного персонажа">
         <div class="play-hero-name">
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
@@ -250,7 +261,7 @@ const SkazPlayPresentation = (() => {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
     const {round=0,summonCount=0,summon=null}=view.battle||{};
     const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
-      armorClass:null,tempHp:undefined,conditions:[],concentration:null,gold:undefined}:view;
+      armorClass:null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined}:view;
     const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}"><span class="play-battle-caption"><span class="play-battle-start">Начать бой</span><span class="play-battle-stop">Завершить бой</span></span></button>`;
     const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-caption"><span id="play-round-label">${roundText(round)}</span><span class="play-round-reserve" aria-hidden="true">${roundText(9999)}</span></span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true"></span></button>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
@@ -290,5 +301,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, resourceRecovery, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, note};
+  return {castCost, commandCopy, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, note};
 })();

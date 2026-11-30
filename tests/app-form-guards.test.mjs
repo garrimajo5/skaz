@@ -913,6 +913,7 @@ test('manual concentration end clears pending questions and its one undo restore
 test('the health button at zero opens death saves and allows healing a living character',()=>{
  const h=harness();
  h.run("state.hp=0;state.deathSaves={successes:1,failures:2,status:'dying'}");
+ assert.match(h.run('hero()'),/class="play-condition-effect">Без сознания/);
  h.click('workspace-health');
  const saves=h.get('#dialog-content').innerHTML;
  assert.match(saves,/Без сознания/);
@@ -922,7 +923,10 @@ test('the health button at zero opens death saves and allows healing a living ch
  assert.match(saves,/id="death-heal" >Лечение/);
  h.get('#death-heal').onclick();
  assert.match(h.get("#dialog-content").innerHTML,/<h2 id="hp-title">Восстановить хиты/);
+ h.run("state.deathSaves={successes:0,failures:0,status:'stable'}");
+ assert.match(h.run("hero()"),/class="play-condition-effect">Стабилизирован · без сознания/);
  h.run("state.deathSaves={successes:0,failures:3,status:'dead'}");
+ assert.match(h.run("hero()"),/class="play-condition-effect">Погиб/);
  h.click('workspace-health');
  assert.match(h.get("#dialog-content").innerHTML,/id="death-heal" disabled/);
  h.run('hpDialog(true)');
@@ -950,6 +954,14 @@ test('the health button announces temporary HP separately from ordinary health',
  assert.match(html,/\+7 временных/);
  h.run('state.tempHp=0');
  assert.match(h.run("hero()"),/aria-label="Хиты: 12 из 30\. Изменить хиты"/);
+});
+
+test('the shared actor band flags low positive health only at the established threshold',()=>{
+ const h=harness();
+ h.run('state.hp=11;state.maxHp=40');
+ assert.doesNotMatch(h.run('hero()'),/Тяжело ранен/);
+ h.run('state.hp=10');
+ assert.match(h.run("hero()"),/class="play-condition-effect">Тяжело ранен/);
 });
 
 test('a pending concentration check remains actionable on Map without the resource panel',()=>{

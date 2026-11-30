@@ -208,12 +208,15 @@ const SkazPlay = (()=>{
   return {heroName:state.profile.name,className:sheet?.className||'Бард',level:actorLevel(sheet),subclass:sheet?.subclass||''};
  }
  function actorView(sheet=SkazStorage.sheet?.(),stats=SkazStorage.stats()){
+  const healthStatus=state.hp===0?SkazHealth.deathState(state.hp,state.deathSaves).status:
+   state.hp<=state.maxHp/4?'wounded':undefined;
   return {
    ...actorIdentity(sheet),
    session:SkazPlayPresentation.sessionCaption(SkazStorage.currentSession?.(),SkazStorage.sessionTitle?.()||''),
    hp:state.hp,
    maxHp:state.maxHp,
    tempHp:state.tempHp,
+   healthStatus,
    armorClass:stats.armorClass,
    concentration:state.concentration,
    conditions:typeof SkazConditions==='undefined'?[]:SkazConditions.names(state.conditions),
