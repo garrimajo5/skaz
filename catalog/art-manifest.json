@@ -26665,6 +26665,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:giant-slayer",
+      "contentSha256": "2a22be213d67966422b96eee4f4fa2a357101fa43f3358047ba4902178f7d197",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v119/giant-slayer.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7c6d3d7f81a35ad73388cbbb37a349dea85a372451ec18419aa106827e920961",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/giant-slayer-and-glamoured-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/giant-slayer-original-b1bb4645aad87c34.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 115247,
+          "sha256": "b1bb4645aad87c342108d1e0968a41d10bfe26d45ef7acc9eabbb4685e698908",
+          "derivedFrom": "7c6d3d7f81a35ad73388cbbb37a349dea85a372451ec18419aa106827e920961",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/giant-slayer-thumbnail-5b567cb95cde5ba0.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8560,
+          "sha256": "5b567cb95cde5ba0bc78987ad48873b2ec274ef585b8487e73e7780ae48442b1",
+          "derivedFrom": "7c6d3d7f81a35ad73388cbbb37a349dea85a372451ec18419aa106827e920961",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:glamoured-studded-leather",
+      "contentSha256": "ea783f29da3eebf54f495ec9f159ccb827d6752340c44c3b7467b29a7a72be53",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v119/glamoured-studded-leather.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "acedd51e9da61a076d1b570a64358a363de9b5cd037746a4b10546fe5e8f552f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/giant-slayer-and-glamoured-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/glamoured-studded-leather-original-a95aa811fc22fd1b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 162013,
+          "sha256": "a95aa811fc22fd1b2e537a7401d90d82d22602486c17f74dc82d603bbdf3caf1",
+          "derivedFrom": "acedd51e9da61a076d1b570a64358a363de9b5cd037746a4b10546fe5e8f552f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/glamoured-studded-leather-thumbnail-95e45d71d8da075e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11282,
+          "sha256": "95e45d71d8da075ec9df0c0b0a1d333b722f87d5df66ed7863ec7fa6748f97cc",
+          "derivedFrom": "acedd51e9da61a076d1b570a64358a363de9b5cd037746a4b10546fe5e8f552f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

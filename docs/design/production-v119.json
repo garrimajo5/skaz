@@ -1,0 +1,55 @@
+{
+  "batch": "production-v119",
+  "entries": [
+    {
+      "id": "srd51:2014:item:giant-slayer",
+      "sourcePath": "data/art-production-v119/giant-slayer.png",
+      "sourceSha256": "7c6d3d7f81a35ad73388cbbb37a349dea85a372451ec18419aa106827e920961",
+      "brief": "Original fantasy inventory illustration for SKAZ of a Giant Slayer magic axe from tabletop D&D 2014 (one representative form in the axe-or-sword family). A single complete storied broad bearded battleaxe, with a strong asymmetrical crescent head, bright brushed steel blade, bronze geometric bands and a short broad dark walnut haft gripped with leather. A small abstract copper mountain facet inlaid in the cheek suggests giants of the hills without lettering. Diagonal blade-up silhouette with plenty of negative space between head and handle. Show every edge and full pommel, centered with 10–13 percent margins all around, clearly readable at 40px and in grayscale, weight suggested by architectural silhouette and filled shapes. One object only, medium realism, painterly tabletop fantasy item, neutral warm upper-left key light, restrained brushwork, no effects or scene. 1:1 true transparent RGBA background, no ground, shadows, UI border, text, logo, watermark, blood or alternate weapons.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          103,
+          60,
+          1190,
+          1197
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/giant-slayer-and-glamoured-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:glamoured-studded-leather",
+      "sourcePath": "data/art-production-v119/glamoured-studded-leather.png",
+      "sourceSha256": "acedd51e9da61a076d1b570a64358a363de9b5cd037746a4b10546fe5e8f552f",
+      "brief": "Original SKAZ fantasy inventory art for Glamoured Studded Leather, magical studded leather light armor in D&D 2014. Show a single tailored dark teal and brown sleeveless leather cuirass garment with modest shaped collar, orderly small copper rivet studs on reinforced leather panels, visible stitching and adjustable side straps. The armor floats naturally as an empty hollow garment, upper chest and hip-length silhouette, arms and face absent. A faint localized violet iridescent border on one side suggests illusory appearance but preserves the garment shape. Realistic artisan detail, warm neutral upper-left studio key light, painterly semi-realism. Compact dark light contrast readable in grayscale at 40px on both pale parchment and charcoal, silhouette fully inside centered transparent square canvas, margins 10–14 percent. True transparent alpha, one unique object, no mannequin, face, separate clothing layer, props, background, scene, cast shadow, text, frame or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          265,
+          59,
+          911,
+          1211
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/giant-slayer-and-glamoured-armor-77.md"
+      }
+    }
+  ]
+}
