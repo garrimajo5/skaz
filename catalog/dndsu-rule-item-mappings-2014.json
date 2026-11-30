@@ -234,6 +234,22 @@
       "attunement": true,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#GlovesofSwimmingandClimbing"
+    },
+    {
+      "url": "https://dnd.su/items/242-hewards-handy-haversack/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:handy-haversack",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HandyHaversack"
+    },
+    {
+      "url": "https://dnd.su/items/250-helm-of-brilliance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:helm-of-brilliance",
+      "attunement": true,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HelmofBrilliance"
     }
   ],
   "bestiary": [

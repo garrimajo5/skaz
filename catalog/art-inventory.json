@@ -760,6 +760,25 @@
     "contentSha256": "942eac42a336b793d1f69d5b1cba4853121ab03d7c2bfccd44c40c72715c993b"
   },
   {
+    "id": "srd51:2014:item:handy-haversack",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Удобный рюкзак Хеварда",
+      "en": "Handy Haversack"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=224",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz handy haversack v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 224–225.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "ac4e8a42fccfe21e662c7b958969b191ec1ca18bc802e0e02df90aa90544b625"
+  },
+  {
     "id": "srd51:2014:item:hat-of-disguise",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -796,6 +815,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "401cf3024b1219488df904b75f6b9abab92a685b555d28c7fc4f44a83f515043"
+  },
+  {
+    "id": "srd51:2014:item:helm-of-brilliance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Шлем блеска",
+      "en": "Helm of Brilliance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz helm of brilliance v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 225.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "685e4eb1d8ced26c885790187d52dff4959e276662ad3c6b4570b838c7ac3a2e"
   },
   {
     "id": "srd51:2014:item:helm-of-comprehending-languages",
