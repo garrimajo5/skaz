@@ -318,6 +318,35 @@ Tyranny и Volo, точные редакции MotM и права остаютс
 Четыре исходных материала совпали по SHA с проверкой Guard Drake.
 Старые полные блоки, печатное соответствие и права остаются на сверке.
 
+### Локаторы Северина и Нэйргота · 30.11.2026
+
+Сверены два наблюдения источника 106. Оглавление отдельного *Rise of
+Tiamat* ведёт к общему приложению D. Оглавление объединённого *Tyranny of
+Dragons* даёт две именные ссылки приложения D. В фильтре издателя 102
+каждому полному имени соответствует одна карточка с подписью
+*Tyranny of Dragons*.
+
+| Наблюдение | Именной указатель | Публичная строка каталога |
+| --- | --- | --- |
+| 486/106, Северин | [Severin](https://www.dndbeyond.com/sources/tod/monsters#Severin) | Гуманоид (человек), Средний, CR 11. [21914](https://www.dndbeyond.com/monsters/21914-severin) · [Выдача](https://www.dndbeyond.com/monsters?filter-search=severin&filter-source=102). |
+| 488/106, Нэйргот | [Naergoth Bladelord](https://www.dndbeyond.com/sources/tod/monsters#NaergothBladelord) | Нежить, Средний, CR 11. [21906](https://www.dndbeyond.com/monsters/21906-naergoth-bladelord) · [Выдача](https://www.dndbeyond.com/monsters?filter-search=naergoth+bladelord&filter-source=102). |
+
+При открытии карточек без учётной записи оба адреса вернули 303 на страницу
+магазина объединённого издания. Адрес старого приложения D вернул 301 на
+канонический адрес, а тот 307 на страницу магазина отдельного Rise. Для сверки
+блоков нужен доступ к приложениям обоих изданий. Равный CR в выдаче не подтверждает
+равенство правил, а публичные ссылки не подтверждают права на публикацию текста.
+[Оглавление Rise](https://www.dndbeyond.com/sources/dnd/rot) ·
+[Оглавление Tyranny](https://www.dndbeyond.com/sources/dnd/tod).
+
+[Два наблюдения, четыре HTTP-перехода, исходные URL и SHA](../catalog/rise-npc-locators-2014.json)
+воспроизводятся из четырёх HTML-снимков и `redirects.json`.
+Снимки остаются за пределами Git. Оглавления совпали с ранее проверенными SHA.
+
+```sh
+python scripts/audit-rise-npc-locators-2014.py data/rise-npc-locators-20261130
+```
+
 ## Infernal Machine Rebuild и Fiendish Folio
 
 Индекс IMR содержит 56 карточек. У 26 указан IMR, из них у пяти есть наблюдения исходного источника IMR. У 30 карточек указаны другие книги. Boggle и Redcap имеют отдельные цифровые версии. Число 26 на странице издателя относится к доступности в Encounter Builder. Ссылка на приложение B ведёт в магазин при публичной проверке. [Оглавление IMR](https://www.dndbeyond.com/sources/dnd/imr), [страница IMR](https://marketplace.dndbeyond.com/adventures/SRC-00056).
