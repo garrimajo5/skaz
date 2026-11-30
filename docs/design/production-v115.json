@@ -1,0 +1,30 @@
+{
+  "batch": "production-v115",
+  "entries": [
+    {
+      "id": "srd51:2014:item:eyes-of-charming",
+      "sourcePath": "data/art-production-v115/eyes-of-charming.png",
+      "sourceSha256": "092cc23cfa32fcd069b0c4fb67150b3f366cedb5182d052e679d77d6d19c660e",
+      "brief": "Original isolated transparent inventory illustration for the SKAZ tabletop catalogue: Eyes of Charming, a pair of enchanted crystal eye lenses, viewed from the front at a slight stable raised angle. Two tilted oval clear pale green jade crystal lenses with softly lit reflective centers, restrained copper filigree outlines and a broad small vine-like copper bridge. Thin elegant leaf shapes are integrated into the lower edges, compact, distinctively green with oval eye shapes, readable at 40 pixels on dark or pale backgrounds and in gray. Highlights remain within the glass and metal. The whole short wide connected pair sits in the central 73 percent of a square RGBA canvas, broad fully clear transparent margins, no ambient halo. Warm painterly realistic fantasy inventory art. No face, character, hands, detached elements, text, ground, cast shadow, border or proprietary character design.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          66,
+          459,
+          1190,
+          797
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/eyes-of-charming-77.md"
+      }
+    }
+  ]
+}

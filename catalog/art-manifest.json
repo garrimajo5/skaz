@@ -26357,6 +26357,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:eyes-of-charming",
+      "contentSha256": "e98bd881d58b38951243574bab251857be9458f2708f539c35867627d596cf4a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v115/eyes-of-charming.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "092cc23cfa32fcd069b0c4fb67150b3f366cedb5182d052e679d77d6d19c660e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/eyes-of-charming-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/eyes-of-charming-original-4ac3cd0975796eec.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 86188,
+          "sha256": "4ac3cd0975796eecea8c814f3958a4b9ac6c6298baa58c9e76cfea7dbef0c952",
+          "derivedFrom": "092cc23cfa32fcd069b0c4fb67150b3f366cedb5182d052e679d77d6d19c660e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/eyes-of-charming-thumbnail-63a11bbe2ce05fc8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6299,
+          "sha256": "63a11bbe2ce05fc84a26760421520eb469f3e404912c28144ff4ece8b05cc729",
+          "derivedFrom": "092cc23cfa32fcd069b0c4fb67150b3f366cedb5182d052e679d77d6d19c660e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
