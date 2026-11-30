@@ -1,0 +1,55 @@
+{
+  "batch": "production-v118",
+  "entries": [
+    {
+      "id": "srd51:2014:item:gem-of-brightness",
+      "sourcePath": "data/art-production-v118/gem-of-brightness.png",
+      "sourceSha256": "310a6b9c3ffa66d7176f7ab704ca96c96565122520b20c18716f861a27d24dfe",
+      "brief": "Original isolated SKAZ fantasy inventory icon for Dungeons and Dragons 2014 Gem of Brightness. One slim but solid prismatic piece of clear faceted glass, readable hexagonal prism with bevelled ends, held diagonally or nearly upright centered, with a concentrated honey-yellow and creamy white luminosity contained within the glass. One clear body, angular chamfer planes, gentle chromatic divisions and restrained subtle internal fire. Differ from a round cut gemstone: geometric prism and one broad luminous top face unmistakable at 40px, high-contrast edges on both graphite and pale parchment when grayscale. Painterly semi-realistic original tabletop fantasy item with modest warm upper-left studio light, 1:1 fully in frame with a 12 percent transparent safety margin. Preserve genuine transparent RGBA. No base, stand, floating fragments, cast shadow, clouds, glow flooding the frame, lettering, logo, border, character or other objects. Compact one-object silhouette.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          239,
+          104,
+          1015,
+          1151
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:gem-of-seeing",
+      "sourcePath": "data/art-production-v118/gem-of-seeing.png",
+      "sourceSha256": "0b2d33a67f101a428dc61bfe441807051a7364837297c55d7d5b362631602363",
+      "brief": "Create one original isolated SKAZ fantasy inventory miniature for the 2014 Gem of Seeing, an optically clear gemstone a tabletop character can peer through. One solid polished squat ovoid stone like a short faceted biconvex lens; broad sideways silhouette, independent of any eyeglass mechanism. Show luminous cool teal outer facets, a clear central face with a subtle prismatic internal caustic forming an almond-shaped suggestion of perception, and darker prussian edge facets balanced by clean soft highlights. No actual eyeball, runes, casing, jewelry pendant, mount or stem. Crisp major planes, recognizable distinct broad silhouette even at 40px in grayscale against charcoal and parchment. Original painterly semi-realistic medieval fantasy collectible, warm upper-left light. Square RGBA, transparent all around, fully framed with clear 12 percent margin. No background, candles, clutter, cast shadow, projected lines, text, frame or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          72,
+          355,
+          1182,
+          903
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-gems-77.md"
+      }
+    }
+  ]
+}

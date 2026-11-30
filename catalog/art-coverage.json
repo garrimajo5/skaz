@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 604,
+  "total": 606,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 79,
-      "accepted": 79
+      "total": 81,
+      "accepted": 81
     },
     "artifact": {
       "total": 1,
@@ -55,6 +55,8 @@
       "srd51:2014:item:folding-boat",
       "srd51:2014:item:frost-brand",
       "srd51:2014:item:gauntlets-of-ogre-power",
+      "srd51:2014:item:gem-of-brightness",
+      "srd51:2014:item:gem-of-seeing",
       "srd51:2014:item:goggles-of-night",
       "srd51:2014:item:hat-of-disguise",
       "srd51:2014:item:headband-of-intellect",

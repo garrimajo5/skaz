@@ -186,6 +186,22 @@
       "attunement": true,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#FrostBrand"
+    },
+    {
+      "url": "https://dnd.su/items/81-gem-of-brightness/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:gem-of-brightness",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#GemofBrightness"
+    },
+    {
+      "url": "https://dnd.su/items/78-gem-of-seeing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:gem-of-seeing",
+      "attunement": true,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#GemofSeeing"
     }
   ],
   "bestiary": [
