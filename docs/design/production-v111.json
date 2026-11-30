@@ -1,0 +1,55 @@
+{
+  "batch": "production-v111",
+  "entries": [
+    {
+      "id": "srd51:2014:item:folding-boat",
+      "sourcePath": "data/art-production-v111/folding-boat.png",
+      "sourceSha256": "819faa4c53f1c32ea21db579774924175a541ac130a585cde6a09b5c4dcdccdd",
+      "brief": "Create one original isolated transparent inventory illustration for the SKAZ tabletop fantasy catalogue: a Folding Boat, a rare enchantment that turns a simple portable wooden box into a small sailing vessel. A single connected object, shown in a coherent unfolding intermediate state: in the lower left the honey-walnut wooden box body and its brass hinge are still visibly intact, then its lid and planks open directly into the curved clinker-built hull diagonally toward the right; a short mast and a broad ivory triangular lateen sail rise from the unfolded half. One small subdued line of teal magical light traces the seam from the box corner into the hull. Crafted miniature fantasy illustration, realistically painted natural wood and luminous warm pale sail, spare arrangement, neutral shadows within the object, gentle soft light, stern and bow and sail all fully visible. Slightly elevated three-quarter orthographic view with consistent angles. One thumbnail-readable silhouette, warm brass edging contrasts the wood against light paper, graphite and dark navy backgrounds. At least 9 percent transparent margin, true RGBA transparency outside all shapes. No coastline, water, ground, cast shadow, separate vignettes, freestanding second boat, characters, hand, numbers, writing, border, or existing proprietary design. Square canvas.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          23,
+          52,
+          1221,
+          1223
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/folding-boat-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dust-of-dryness",
+      "sourcePath": "data/art-production-v111/dust-of-dryness.png",
+      "sourceSha256": "e1f0b29b950d6c4da42961c373ee2ea510e04fe53fdae6c9ca5a25cd449554b5",
+      "brief": "One original square isolated transparent inventory illustration for the SKAZ fantasy roleplaying catalogue: Dust of Dryness. Its magical pinch of powder absorbs a large volume of water into one marble-sized pellet. A simple small open parchment packet folded like an apothecary's waxed paper pouch, with a broad thick folded collar, held upright on its own at a slight three-quarter angle; a small spoon-shaped pile of pale ochre sand visibly crests the opening, and a single luminous saturated turquoise water marble rests in the foreground beside the packet, with an opaque teal core and a bright white clean rim. A tiny connected curl of dust and one visible water ribbon ending at the marble suggest the effect. Make both the unmistakable paper powder packet and the contrasting marble clear and visually connected at 40px, no many separate magic sparkles. Warm amber and cream paper, one localized turquoise light accent. Painted realistic tabletop inventory collectible, restrained craftsmanship, coherent perspective of all parts. Use only two dominant forms, preserve large clear transparent margins all around, full silhouette, genuine RGBA alpha. No backdrop, surface plane, cast shadow, character, hand, monster, text, lettering, symbols, labels, logo, UI card, or existing proprietary art.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          128,
+          104,
+          1047,
+          1094
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/folding-boat-77.md"
+      }
+    }
+  ]
+}

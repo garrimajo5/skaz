@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 592,
+  "total": 594,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 68,
-      "accepted": 68
+      "total": 70,
+      "accepted": 70
     },
     "artifact": {
       "total": 1,
@@ -43,6 +43,8 @@
       "srd51:2014:item:cloak-of-protection",
       "srd51:2014:item:cloak-of-the-bat",
       "srd51:2014:item:cloak-of-the-manta-ray",
+      "srd51:2014:item:dust-of-dryness",
+      "srd51:2014:item:folding-boat",
       "srd51:2014:item:gauntlets-of-ogre-power",
       "srd51:2014:item:goggles-of-night",
       "srd51:2014:item:hat-of-disguise",
