@@ -1,0 +1,60 @@
+{
+  "batch": "production-v113",
+  "entries": [
+    {
+      "id": "srd51:2014:item:dust-of-disappearance",
+      "sourcePath": "data/art-production-v113/dust-of-disappearance.png",
+      "sourceSha256": "f73ff656ebed0588e9338637236a88f7b0766cf8fb3944daa8ec95f6798b5dc9",
+      "brief": "Original transparent fantasy inventory illustration for the SKAZ tabletop reference library: a single-use Dust of Disappearance. One small wide low lavender linen sachet with a short open drawstring neck and restrained old silver embroidery, turned in slightly elevated three-quarter view. At its opening a small tight circular wisp of white-silver glitter partly dissolves the edge of the cloth into empty transparency, like fading from view. Keep a clean asymmetrical compact silhouette, pale lavender fabric, desaturated violet shadow and high-luminance silver accent. It must read as an enchanted pouch at 40 pixels on navy, graphite or paper, with the pouch filling about 75 percent of a square canvas and genuine transparent margins of at least 10% on every side. Painted realistic tabletop item and coherent perspective. No water, beads, orb, bone, figure, hand, ground, shadows, ring of scattered particles, lettering or proprietary design. True RGBA empty background.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          127,
+          226,
+          1109,
+          1066
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/disappearance-and-smoke-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:eversmoking-bottle",
+      "sourcePath": "data/art-production-v113/eversmoking-bottle.png",
+      "sourceSha256": "e7372175388f03ec309bf2a9ce8478e97671ae17e11a4a928b4a2270b0f32d2e",
+      "brief": "Original transparent fantasy inventory illustration for the SKAZ tabletop reference library: an Eversmoking Bottle. One upright opaque broad-bellied medieval cobalt glass vessel with a thin neck, flared brass mouth, and tethered displaced stopper hanging neatly to the side. One short continuous white-gray plume coils from the open mouth like figurative smoke and ends clearly inside the canvas. Silver-blue glass highlights and one warm brushed brass collar make the volume clearly readable on graphite and navy as well as on pale paper. Compact silhouette at 40 pixels, isolated three-quarter view, painted realistic fantasy collectible, no sharp glare. Occupies about 77 percent of a square canvas. Genuinely transparent RGBA with at least ten percent margin on all edges. No table, floor, scene, cast shadow, hand, figure, second vial, bottle label, writing, framing, symbols or existing proprietary designs.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 2,
+      "revision": "Refine the isolated fantasy inventory art for this specific item. Keep the exact broad bottle silhouette, flared mouth, short shaped gray-white smoke plume and one small tethered stopper. Change the main BLUE GLASS body to OPAQUE hammered BRASS across the entire round vessel and neck, with naturally warm highlights, dark desaturated brass shadows and a little patina in seams. The stopper itself is dull blue-gray lead, clearly a solid plug, with a small loop for the cord. Reduce the scale a little so smoke and foot both have genuinely empty space around the silhouette. Clear rim and opaque brass distinguish it from a glass potion bottle. No scene or external shadow, full true transparency, restrained painterly realism. No additional items or text.",
+      "previous": {
+        "sourcePath": "data/art-production-v113/eversmoking-bottle-v1.png",
+        "sourceSha256": "8ff1c6a383db18b8c38f0cd611cc57589cb7c2c5f9e9bbbaf53df7e5c3ff0d9a",
+        "reason": "The 2014 source specifies brass and a lead stopper"
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          351,
+          142,
+          899,
+          1139
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/disappearance-and-smoke-77.md"
+      }
+    }
+  ]
+}

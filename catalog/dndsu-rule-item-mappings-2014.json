@@ -122,6 +122,22 @@
       "attunement": false,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ChimeofOpening"
+    },
+    {
+      "url": "https://dnd.su/items/182-dust-of-disappearance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dust-of-disappearance",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#DustofDisappearance"
+    },
+    {
+      "url": "https://dnd.su/items/15-eversmoking-bottle/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:eversmoking-bottle",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#EversmokingBottle"
     }
   ]
 }
