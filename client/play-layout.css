@@ -421,7 +421,11 @@ body[data-theme="polar"] .play-effects {
   }
 }
 @media (max-width: 480px) and (orientation: portrait) {
-  .workspace-character .play-layout { padding-block-start: 6px; }
+  .workspace-character .play-layout {
+    /* Keep enough scroll space while the other section is still loading. */
+    min-block-size: calc(100dvh - var(--bottom-reserve, 190px));
+    padding-block-start: 6px;
+  }
   .workspace-character .profile-sections { margin-block-end: 6px; }
   body[data-page="spells"] .book-toolbar { gap: 4px 8px; margin-block-end: 0; }
   body[data-page="spells"] .personal-book .catalog-count { margin-block: 2px; }
