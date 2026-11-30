@@ -1,0 +1,60 @@
+{
+  "batch": "production-v114",
+  "entries": [
+    {
+      "id": "srd51:2014:item:eyes-of-minute-seeing",
+      "sourcePath": "data/art-production-v114/eyes-of-minute-seeing.png",
+      "sourceSha256": "883d2412a3ddef7fc85f8a7b34027e25311a17117658ad9277e7d93ff0b128d1",
+      "brief": "Original isolated transparent tabletop inventory illustration for SKAZ: Eyes of Minute Seeing from fantasy 2014 rules, a fitted PAIR of small clear round crystal lenses for close study. Two crisp circular silvery pewter rims with a compact curved bridge, thin little blue-violet facet highlights and a few subtle magnifying concentric glints inside the lenses. View from front with mild raised perspective, both lenses symmetrical and complete. Compact wide silhouette centered in a square: fully visible at 40 px against slate blue, charcoal and pale paper; use dark blue inner lens shading and bright silver rims, no diffuse magic. Painted realistic fantasy book illustration, polished hand-worked silver. Genuine clear RGBA outside, wide empty margins. No face, hands, characters, table, external shadow, beam, words, numbers, label, frame or proprietary design.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1774,
+        "height": 887,
+        "alphaBounds": [
+          161,
+          174,
+          1606,
+          744
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-vision-lenses-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:eyes-of-the-eagle",
+      "sourcePath": "data/art-production-v114/eyes-of-the-eagle.png",
+      "sourceSha256": "3f9232d8c3ba8c9ae694cae32f71832da5821a1aa05f791e60ecca7d2fc4693d",
+      "brief": "Original isolated transparent tabletop inventory illustration for SKAZ: Eyes of the Eagle from fantasy 2014 rules, PAIR of warm clear amber crystal eye lenses set in a single strong golden bronze brow frame with folded feather shapes. The two lenses are symmetrical tapered almond shapes, with deep warm orange centers and bright gold cut-metal rims, tightly fitted ancient fantasy optical item. Sweeping sculpted wings are part of the frame, broad and balanced, no loose feathers. Straight stable three-quarter-front camera, both eyes fully visible and same height, room around all edges, wide readable silhouette distinct even at 40 pixels in grayscale on three themes. Painted realistic brass, warm soft specular glints, no glow cloud. True transparent square RGBA. No head, creature or beak, hands, text, numbers, background, shadow, extra accessories, graphic frame or proprietary design.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 2,
+      "revision": "Refine this existing original paired amber eye lenses artwork. Keep the exactly symmetrical twin almond amber crystals, bronze feather brow frame, and balanced level front view. Zoom out the entire connected eyewear as one rigid object so its LEFT and RIGHT wing tips and every part have a clean 12 percent completely transparent margin. Preserve the shape and angle, show both whole outer tips, preserve metal texture, and remove any colored fringe outside the bronze edges. Center it horizontally and vertically in the square RGBA canvas with completely transparent surroundings. No glow, head, writing, border or additional objects.",
+      "previous": {
+        "sourcePath": "data/art-production-v114/eyes-of-the-eagle-v1.png",
+        "sourceSha256": "9dc4acd34c8a6343cdf81a4e1279915d8622af572136365823a63997d1c4609b",
+        "reason": "The first artwork reached the canvas edge"
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          71,
+          393,
+          1184,
+          803
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-vision-lenses-77.md"
+      }
+    }
+  ]
+}
