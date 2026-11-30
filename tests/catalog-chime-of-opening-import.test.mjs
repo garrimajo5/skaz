@@ -29,15 +29,20 @@ test('a chime imported once can be exhausted and retained without changing the h
   const store=openStore(':memory:');
   try{
     const {bundle}=bundledCatalog();
-    const previous={...bundle,entries:bundle.entries.filter(entry=>entry.id!==chime.id)};
+    // The later fortress links to the chime and did not exist in this snapshot.
+    const fortressId='srd51:2014:item:instant-fortress';
+    const later=new Set([chime.id,fortressId]);
+    const previous={...bundle,entries:bundle.entries.filter(entry=>!later.has(entry.id))};
     store.catalog.importEntries(previous,{apply:true});
     const before=store.read();
     const upgrade=store.catalog.previewBundled();
-    assert.equal(upgrade.added,1);
+    assert.equal(upgrade.added,2);
     assert.equal(upgrade.unchanged,previous.entries.length);
     assert.equal(store.catalog.importEntries(pack,{apply:true}).added,1);
     assert.equal(store.catalog.importEntries(pack,{apply:true}).unchanged,1);
-    assert.equal(store.catalog.installBundled({version:upgrade.version}).added,0);
+    assert.equal(store.catalog.installBundled({version:upgrade.version}).added,1);
+    const fortress=store.catalog.lookup(new URLSearchParams({id:fortressId}));
+    assert.ok(fortress.related.some(entry=>entry.id===chime.id));
     for(const q of [chime.name.ru,chime.name.en]){
       const results=store.catalog.search(new URLSearchParams({q,kind:'item',rarity:'rare'}));
       assert.deepEqual(results.entries.map(row=>row.id),[chime.id]);

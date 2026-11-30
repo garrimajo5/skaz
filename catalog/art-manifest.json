@@ -27237,6 +27237,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:immovable-rod",
+      "contentSha256": "25934ec62e7dc7fc643a68e3ee1ec677270204ef742c75282714b6c77df2023d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v125/immovable-rod.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d3ca1d6772a1d4fa833d5b060d1ec14644280be6095a38b3721601554dad7e7a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/immovable-rod-and-fortress-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/immovable-rod-original-7d7068de106de538.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 58865,
+          "sha256": "7d7068de106de5386cec60859c5dcdde056b5f4da0f865b237678e07fa2ec6ee",
+          "derivedFrom": "d3ca1d6772a1d4fa833d5b060d1ec14644280be6095a38b3721601554dad7e7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/immovable-rod-thumbnail-07ce87161343cd58.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4503,
+          "sha256": "07ce87161343cd5820d36dffea5a4efe2c1f194a7ba5e25c0c00311b7f0ff83f",
+          "derivedFrom": "d3ca1d6772a1d4fa833d5b060d1ec14644280be6095a38b3721601554dad7e7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:instant-fortress",
+      "contentSha256": "24e1fb12fe4a87686217239278502d43eba82174c3ab4aaac1c2e85fe7ad6871",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v125/instant-fortress.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c4ae79f91777935450107035f9266f2d9859ddbb645e3df38a38014e173afa30",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/immovable-rod-and-fortress-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/instant-fortress-original-6f200837909d8e94.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 190145,
+          "sha256": "6f200837909d8e94d609a8283c6105d1cd663a864b9b0d0756c8a149b5d95bf3",
+          "derivedFrom": "c4ae79f91777935450107035f9266f2d9859ddbb645e3df38a38014e173afa30",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/instant-fortress-thumbnail-1471174abf156301.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12928,
+          "sha256": "1471174abf156301b3fe6b03c63ef2aeb3e5ec9d3904c0c80f93f52ec3dc27e5",
+          "derivedFrom": "c4ae79f91777935450107035f9266f2d9859ddbb645e3df38a38014e173afa30",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

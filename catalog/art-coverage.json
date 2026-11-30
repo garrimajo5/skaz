@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 619,
+  "total": 621,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 94,
-      "accepted": 94
+      "total": 96,
+      "accepted": 96
     },
     "artifact": {
       "total": 1,
@@ -74,6 +74,8 @@
       "srd51:2014:item:horn-of-valhalla",
       "srd51:2014:item:horseshoes-of-a-zephyr",
       "srd51:2014:item:horseshoes-of-speed",
+      "srd51:2014:item:immovable-rod",
+      "srd51:2014:item:instant-fortress",
       "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:luck-blade",
       "srd51:2014:item:mithral-armor",
