@@ -26577,6 +26577,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:gem-of-brightness",
+      "contentSha256": "695ba77d1bb569a116304d1eeac51d88f771b8a44ced2e9ec51261e349b16c0f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v118/gem-of-brightness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "310a6b9c3ffa66d7176f7ab704ca96c96565122520b20c18716f861a27d24dfe",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-gems-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/gem-of-brightness-original-580dbf36211a2c43.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 110465,
+          "sha256": "580dbf36211a2c4395a39ab60a8501399f5a231708fac4d63dda0436f2768ffc",
+          "derivedFrom": "310a6b9c3ffa66d7176f7ab704ca96c96565122520b20c18716f861a27d24dfe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/gem-of-brightness-thumbnail-55ccba9885f9b895.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7823,
+          "sha256": "55ccba9885f9b89518f5cc2f48d8c1f3208328f78e46bb92c62dbb894e6beef9",
+          "derivedFrom": "310a6b9c3ffa66d7176f7ab704ca96c96565122520b20c18716f861a27d24dfe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:gem-of-seeing",
+      "contentSha256": "c3d060e93ea28beda7c53b3db286c582ee02862aeee9a1e8bff03344542e0e4c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v118/gem-of-seeing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0b2d33a67f101a428dc61bfe441807051a7364837297c55d7d5b362631602363",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-gems-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/gem-of-seeing-original-24e326d840033726.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 141893,
+          "sha256": "24e326d84003372654196db1b7177b624c318ded6d921dad0e70ba427baa5853",
+          "derivedFrom": "0b2d33a67f101a428dc61bfe441807051a7364837297c55d7d5b362631602363",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/gem-of-seeing-thumbnail-8c355c083b63bfa1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9845,
+          "sha256": "8c355c083b63bfa18d8849ed1d19397cc0bbe80ac16d50febd0159b7d8146095",
+          "derivedFrom": "0b2d33a67f101a428dc61bfe441807051a7364837297c55d7d5b362631602363",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

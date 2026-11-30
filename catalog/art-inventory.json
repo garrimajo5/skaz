@@ -627,6 +627,44 @@
     "contentSha256": "a01e9f587d88f9431fb88d4f767019b3bcdfcbfba15656e86c051556a6723695"
   },
   {
+    "id": "srd51:2014:item:gem-of-brightness",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень сияния",
+      "en": "Gem of Brightness"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=223",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz gem of brightness v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 223.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "695ba77d1bb569a116304d1eeac51d88f771b8a44ced2e9ec51261e349b16c0f"
+  },
+  {
+    "id": "srd51:2014:item:gem-of-seeing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень зрения",
+      "en": "Gem of Seeing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=223",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz gem of seeing v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 223.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "c3d060e93ea28beda7c53b3db286c582ee02862aeee9a1e8bff03344542e0e4c"
+  },
+  {
     "id": "srd51:2014:item:goggles-of-night",
     "kind": "item",
     "ruleset": "5e-2014",
