@@ -84,6 +84,7 @@ function updateHeroResources(screen){
 }
 function pending(){return events.filter(e=>!state.accepted.includes(e.id)&&!state.dismissed.includes(e.id))}
 let mountedPreparation;
+const shortCharacterLandscape=window.matchMedia?.('(max-height: 500px) and (orientation: landscape)');
 function renderPreparation({title,content,actions,sectionNavigation,actor=SkazPlay.actorView(),mapOnly=false}){
  mountedPreparation={page,context:SkazStorage.contextKey(),actor,content};
  return SkazPlayPresentation.prepare({actor,title,content,actions,sectionNavigation,mapOnly});
@@ -375,6 +376,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
+ const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
  const healthField=$('#quick-hp-amount');
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
@@ -482,6 +484,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
+ if(enteringCharacterTabs)revealCharacterTabsAtTop();
  scheduleWorkspaceNotice();
 }
 function go(p, campaignSection=null, {scrollTop=0}={}){
@@ -504,6 +507,7 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
  render();
  window.scrollTo({top:scrollTop,behavior:'instant'});
  if(switchesCharacterSection&&resourceScroll)SkazPlay.restoreResourceScroll(resourceScroll);
+ if(!switchesCharacterSection&&scrollTop===0)revealCharacterTabsAtTop();
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
 function returnFromCampaign(){
@@ -646,19 +650,36 @@ function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('--workspace-notice-shift');
  message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
 }
-function positionWorkspaceNotice(){
- const message=$('#toast');
- resetWorkspaceNoticeLayout(message);
- if(!workspaceNoticeVisible()||$('.concentration-question'))return;
- const viewport=window.visualViewport,start=viewport?.offsetTop??0;
+function workspaceVerticalBounds(viewport){
+ const start=viewport?.offsetTop??0;
  const end=start+(viewport?.height??window.innerHeight);
  const heading=$('#main .play-heading');
  const header=heading&&getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect():null;
  const bar=$('#quick-state');
  const nav=$('.bottomnav')?.getBoundingClientRect();
  const dock=bar&&getComputedStyle(bar).getPropertyValue('--pult-side').trim()!=='1'?bar.getBoundingClientRect():null;
- const top=Math.max(start,header?.bottom??start);
- const bottom=Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end);
+ return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
+}
+function revealCharacterTabsAtTop(){
+ if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells')||window.scrollY!==0)return;
+ const route=routeVersion;
+ requestAnimationFrame(()=>{
+  if(route!==routeVersion||!shortCharacterLandscape.matches||window.scrollY!==0||$('#dialog')?.open)return;
+  const tabs=$('#main .profile-sections');
+  if(!tabs)return;
+  const bounds=tabs.getBoundingClientRect();
+  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+  const focusMargin=4;
+  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
+  if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
+ });
+}
+function positionWorkspaceNotice(){
+ const message=$('#toast');
+ resetWorkspaceNoticeLayout(message);
+ if(!workspaceNoticeVisible()||$('.concentration-question'))return;
+ const viewport=window.visualViewport;
+ const {top,bottom}=workspaceVerticalBounds(viewport);
  const controls=$$(workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
@@ -1003,6 +1024,7 @@ function revealSectionFormField(){
 }
 window.addEventListener('resize',revealSectionFormField);
 window.visualViewport?.addEventListener('resize',revealSectionFormField);
+shortCharacterLandscape?.addEventListener('change',revealCharacterTabsAtTop);
 
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');

@@ -13,11 +13,11 @@ const spellbookSource=await readFile(new URL('../client/spellbook.js',import.met
 const presentationSource=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
-function harness({hash='#hero',rememberedMode=null,protocol='http:'}={}){
+function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}={}){
  let editable=true,revision=0;const elements=new Map(),handlers={},writes=[];
  const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
-  document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>handlers[key]=fn},window:{addEventListener(){},scrollTo(){}},
+  document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>handlers[key]=fn},window:{addEventListener(){},scrollTo(){},matchMedia},
   SkazStorage:{historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(source,context);
  return {get,writes,block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,classList:{contains:()=>false}})}})};
@@ -43,6 +43,33 @@ test('viewport changes reveal a hidden section field without touching a visible 
    isSection=false;controlBounds={top:300,bottom:340};revealSectionFormField();
    JSON.stringify(scrolled)`);
  assert.deepEqual(JSON.parse(result),Array(2).fill({block:'nearest',inline:'nearest',behavior:'instant'}));
+});
+
+test('short landscape reveals obscured character tabs only from the page top',()=>{
+ const h=harness({matchMedia:()=>({matches:true,addEventListener(){}})});
+ const result=h.run(`
+  const frames=[], scrolls=[];
+  requestAnimationFrame=callback=>frames.push(callback);
+  window.innerHeight=303;
+  window.scrollY=0;
+  window.scrollBy=options=>scrolls.push(options);
+  const makeBounds=(top,bottom)=>({top,bottom,height:bottom-top});
+  let tabBounds=makeBounds(172,216);
+  const elements={
+   '#main .profile-sections':{getBoundingClientRect:()=>tabBounds},
+   '#quick-state':{getBoundingClientRect:()=>makeBounds(157,240)},
+   '.bottomnav':{getBoundingClientRect:()=>makeBounds(240,303)}
+  };
+  document.querySelector=selector=>elements[selector]??null;
+  getComputedStyle=()=>({getPropertyValue:()=>''});
+  const flush=()=>{while(frames.length)frames.shift()();};
+  revealCharacterTabsAtTop();flush();
+  tabBounds=makeBounds(80,124);revealCharacterTabsAtTop();flush();
+  tabBounds=makeBounds(172,216);window.scrollY=18;revealCharacterTabsAtTop();flush();
+  window.scrollY=0;elements['#dialog']={open:true};revealCharacterTabsAtTop();flush();
+  elements['#dialog'].open=false;revealCharacterTabsAtTop();routeVersion++;flush();
+  JSON.stringify(scrolls)`);
+ assert.deepEqual(JSON.parse(result),[{top:63,behavior:'instant'}]);
 });
 
 test('persistent toast content can be reached by keyboard without adding a stop to ordinary confirmations',()=>{
