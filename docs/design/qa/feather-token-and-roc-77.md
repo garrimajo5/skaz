@@ -4,7 +4,7 @@
 параметры руха, выполняет простые команды и не атакует. Карточка ссылается
 на обычного руха и сохраняет отдельные ограничения для птицы. Обе записи
 доставляются в [одном файле импорта](../../../catalog/srd51-feather-token.json).
-[Перо, CC SRD 5.1 с. 221–222](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=221) ·
+[Перо, CC SRD 5.1 с. 221](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=221) ·
 [Рух, CC SRD 5.1 с. 342](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=342).
 
 ## Границы источников

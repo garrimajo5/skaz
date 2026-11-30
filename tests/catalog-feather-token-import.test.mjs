@@ -12,7 +12,7 @@ const [item,roc]=pack.entries;
 
 test('the 2014 Feather Token retains six distinct single-use effects',()=>{
   assert.equal(coverage.expectedSubsetCount,pack.entries.length);
-  assert.deepEqual(coverage.entries,[{id:item.id,nameEn:item.name.en,pages:[221,222]},{id:roc.id,nameEn:roc.name.en,pages:[342]}]);
+  assert.deepEqual(coverage.entries,[{id:item.id,nameEn:item.name.en,pages:[221]},{id:roc.id,nameEn:roc.name.en,pages:[342]}]);
   assert.equal(item.source.url,coverage.sourceUrl+'#page=221');
   assert.equal(item.source.usage,'cc-by-4.0');
   assert.deepEqual(item.item,{type:'wondrous',rarity:'rare',attunement:false});
