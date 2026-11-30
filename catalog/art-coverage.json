@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 608,
+  "total": 610,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 83,
-      "accepted": 83
+      "total": 85,
+      "accepted": 85
     },
     "artifact": {
       "total": 1,
@@ -59,6 +59,8 @@
       "srd51:2014:item:gem-of-seeing",
       "srd51:2014:item:giant-slayer",
       "srd51:2014:item:glamoured-studded-leather",
+      "srd51:2014:item:gloves-of-missile-snaring",
+      "srd51:2014:item:gloves-of-swimming-and-climbing",
       "srd51:2014:item:goggles-of-night",
       "srd51:2014:item:hat-of-disguise",
       "srd51:2014:item:headband-of-intellect",

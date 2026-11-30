@@ -1,0 +1,63 @@
+{
+  "batch": "production-v120",
+  "entries": [
+    {
+      "id": "srd51:2014:item:gloves-of-missile-snaring",
+      "sourcePath": "data/art-production-v120/gloves-of-missile-snaring.png",
+      "sourceSha256": "f8d612bb1fdeaefbb53c5007c0680045e5cc1343fc12eba84f3744fedc2b4bf4",
+      "brief": "Keep this exact single SKAZ glove with its spread five fingers, brown leather, bronze finger accents and ochre circles. Fix only framing: scale the entire glove down by about 18 percent, and center it on an unchanged square transparent canvas so that the fingertip and open cuff both have at least 125 pixels of visible clear transparent margin. Do not lose or add any fingers. Preserve shape, angle, texture, proportions and color. One empty glove, clean alpha all around, no new scene, props, text, watermarks or light rays.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v120/gloves-of-missile-snaring-initial.png",
+        "sourceSha256": "429973712b0b9cfb8435f4fce5212661b68e249b013ac201cadfa0ae57a2b5cc",
+        "brief": "One original isolated SKAZ tabletop Dungeons and Dragons 2014 equipment icon for Gloves of Missile Snaring. Show one representative supple fitted fantasy glove as an empty garment with the palm facing the viewer at a slight angle, fingers confidently spread so the silhouette reads as a catching hand. Chestnut and dark umber fine leather, lightweight segmented brass finger accents and one ochre concentric embossed circle in the palm. All digits clearly anatomically plausible, no skin, no actual hand, no arm or mannequin. The cuff and fingertips remain fully inside generous transparent padding. Design must read at 40 pixels or in grayscale. Painterly semi-realism with warm upper-left studio lighting, one item only, 1:1 transparent RGBA canvas. No ammunition, arrows, second glove, cast shadow, effect field, lettering, rune text, background or UI frame."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          269,
+          180,
+          988,
+          1051
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-gloves-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:gloves-of-swimming-and-climbing",
+      "sourcePath": "data/art-production-v120/gloves-of-swimming-and-climbing.png",
+      "sourceSha256": "3ea08bc50b207755fa5d7a8e294237b24b7c3f9307f662b4028c030dd5cb4b8f",
+      "brief": "Keep this specific single dark teal and slate SKAZ glove, cuff buckle, wave stitching and curved grasping pose. Fix only framing: scale the full glove down by 13 percent and center it on an unchanged square transparent canvas with at least 115px clear empty padding on every edge. Preserve exactly five anatomical digits with the small finger partly occluded if needed by angle, thumb separated, no new digits, leather and accents unchanged. One empty glove, clean alpha all around, no background, scene, water, other props or text.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v120/gloves-of-swimming-and-climbing-initial.png",
+        "sourceSha256": "791b6a5862190670a121671e58e8acb277ffc5f9d4df14dfd72da5dcabb68d10",
+        "brief": "One original isolated SKAZ fantasy inventory icon for Dungeons and Dragons 2014 Gloves of Swimming and Climbing. Show one representative sturdy fingered glove as an empty garment in three-quarter view, loosely curved working fingers to suggest grip, not a fist. It has a deep teal pebbled leather outer shell, sky blue fabric between contours and a broad short slate cuff fastened by a simple silvery buckle. Textured dark rubber-like grip pads and a subtle wavelike stitched seam suggest swimming and climbing; no actual flipper, claw, exposed skin, hand, or body. Compact cool-toned silhouette materially distinct from a brown thin palm-open catcher's glove. Original painterly fantasy semi-realism with a neutral warm upper-left key light, clean high contrast reading at 40px and grayscale. Square genuine transparent alpha canvas, fully framed with clear safety margins. No floor, cast shadow, water, climbing scene, second object, text, frame or watermark."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          221,
+          186,
+          1054,
+          1078
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-gloves-77.md"
+      }
+    }
+  ]
+}
