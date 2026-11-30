@@ -1,0 +1,53 @@
+{
+  "batch": "production-v110",
+  "entries": [
+    {
+      "id": "srd51:2014:item:luck-blade",
+      "sourcePath": "data/art-production-v110/luck-blade.png",
+      "sourceSha256": "9378130d4dbb4158c2caa32a479c44969810bb9c92d05f76b0f0b27d5aa9b648",
+      "brief": "One original square transparent item illustration for the SKAZ tabletop fantasy catalogue: Luck Blade. Full view of a single straight sword as an illustrative variant of a general magical sword. Draw the complete broad silver leaf-shaped blade with a clear point and fuller, diagonal from lower-left hilt to upper-right point, an antique gold crossguard with a simple four-petal luck motif, warm dark green wrapped grip and one small faceted emerald in the pommel. Restrained gold glints and slightly cool steel, magic hinted by the gem only. Bold at 40 pixels, painted realistic fantasy inventory illustration, polished textures but no visual clutter, sensible consistent perspective. Leave at least 9% EMPTY transparent margin on all sides; never crop blade or handle. True transparent alpha outside, no scabbard, alternate views, text, digits, labels, character, hand, ground, cast shadow, scene, UI rim, or existing proprietary art. Unique original design.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          80,
+          78,
+          1187,
+          1186
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/luck-blade-and-cloak-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:cloak-of-the-bat",
+      "sourcePath": "data/art-production-v110/cloak-of-the-bat.png",
+      "sourceSha256": "7c008f715068db1dd61fd75d3421fd37e509b3b94d5979d8ff6f8b8054031bc9",
+      "brief": "One original fantasy apparel inventory icon for the SKAZ roleplaying game: a rare Cloak of the Bat, shown as a single empty garment laid out neatly on a transparent canvas from a slightly raised three-quarter view. Short cape folded into a broad readable symmetric oval silhouette, with a soft velvet hood opening at the top, a single antique-silver crescent-like clasp, and a bat-wing scalloped hem with four clear points. Dark desaturated plum velvet with a broad medium lavender-gray silk lining visible between the folds, bright silver edge stitching and softly lit folds to stay distinct on charcoal, blue, and light backgrounds at 40 pixels in grayscale. Painted realistic collectible game item, restrained cool accent. Completely visible with ample real transparent margins, absolutely no mannequin, head, figure, hand, bat creature, animal, setting, ground, shadow, panel, text, marks, watermarks or borders. True alpha. An original garment design.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1536,
+        "height": 1024,
+        "alphaBounds": [
+          55,
+          27,
+          1485,
+          1000
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/luck-blade-and-cloak-77.md"
+      }
+    }
+  ]
+}

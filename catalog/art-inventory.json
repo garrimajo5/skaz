@@ -361,6 +361,25 @@
     "contentSha256": "c70e85d37e7ea07ad0405e5b20cd4eeb58bf1b9276822e3ad4e005ce69b1d5ee"
   },
   {
+    "id": "srd51:2014:item:cloak-of-the-bat",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Плащ летучей мыши",
+      "en": "Cloak of the Bat"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz cloak of the bat v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 214.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "614509e03ce517718e923226420f7618613996d8ca3464c235c7418e0c790286"
+  },
+  {
     "id": "srd51:2014:item:cloak-of-the-manta-ray",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -492,6 +511,25 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "a7994f65ddb2fcaf627ffef71ebb5066989102d449dfa2deaa8827be6849559b"
+  },
+  {
+    "id": "srd51:2014:item:luck-blade",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Клинок удачи",
+      "en": "Luck Blade"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz luck blade v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "7bfb2f7025768cb0e674d75650531dc9cafda3e0d81786006661dfb62579fa1d"
   },
   {
     "id": "srd51:2014:item:mithral-armor",
