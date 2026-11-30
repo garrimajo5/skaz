@@ -120,7 +120,7 @@ const SkazPlay = (()=>{
   const members=[null,...current.summons.map(s=>s.id)];
   selectSummon(members[(members.indexOf(current.selected)+direction+members.length)%members.length],focusId);
  }
- function manageSummons(){
+ function manageSummons(triggerId='play-summons'){
   const current=battleState(),captured=battleKey;
   const selected=activeSummon();
   const options=[{id:'',name:state.profile.name},...current.summons].map(s=>
@@ -152,7 +152,7 @@ const SkazPlay = (()=>{
      !Number.isInteger(hp)||hp<0||hp>9999||!Number.isInteger(maxHp)||maxHp<1||maxHp>9999)return;
    if(event.submitter?.value==='update'&&selected&&battle.summons.includes(selected)){
     Object.assign(selected,{name,hp,maxHp});
-    selectSummon(selected.id);
+    selectSummon(selected.id,triggerId);
    }else if(battle.summons.length<12){
     const id=crypto.randomUUID();
     battle.summons.push({id,name,hp,maxHp});
@@ -170,7 +170,7 @@ const SkazPlay = (()=>{
    SkazPlayPresentation.refreshBattleControls(current.round);
    return true;
   }
-  if(button.id==='play-summons'||button.id==='play-edit-summon'){manageSummons();return true;}
+  if(button.id==='play-summons'){manageSummons();return true;}
   if(button.id==='play-actor-prev'||button.id==='play-actor-next'){cycleSummon(button.id);return true;}
   return false;
  }
@@ -783,5 +783,5 @@ const SkazPlay = (()=>{
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан один предмет. Эффект не применён автоматически.');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
 })();

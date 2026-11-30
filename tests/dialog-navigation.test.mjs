@@ -14,20 +14,19 @@ test('replacing an open long dialog resets reading position and returns keyboard
 });
 
 test('health dialog returns focus to a refreshed button only on the same screen and game', () => {
- const original = {dataset: {health: 'damage'}, isConnected: true};
- const heal = {dataset: {health: 'heal'}, focus() {assert.fail('focus moved to heal');}};
+ const original = {isConnected: true};
+ const newerFocus = {};
  const body = {};
  const dialog = {open: false, showModal() {this.open = true;}, contains: element => element === content};
  const document = {body, activeElement: body, getElementById() {return null;}};
  const content = {focus() {}};
  const focusOptions = [];
- const replacement = {dataset: {health: 'damage'}, focus(options) {focusOptions.push({...options});}};
+ const replacement = {focus(options) {focusOptions.push({...options});}};
  const context = vm.createContext({
   document,
-  page: 'spells',
+  page: 'spells', routeVersion: 0,
   SkazStorage: {contextKey: () => 'campaign A'},
-  $: id => id === '#dialog' ? dialog : content,
-  $$: () => [heal, replacement]
+  $: id => ({'#dialog':dialog,'#dialog-content':content,'#workspace-health':replacement,'#toast':{}})[id]
  });
  vm.runInContext(modal, context);
  const openHealth = () => {
@@ -48,7 +47,12 @@ test('health dialog returns focus to a refreshed button only on the same screen 
  assert.equal(focusOptions.length, 2);
 
  openHealth();
- document.activeElement = heal;
+ document.activeElement = newerFocus;
+ vm.runInContext('restoreHealthDialogFocus()', context);
+ assert.equal(focusOptions.length, 2);
+
+ openHealth();
+ context.routeVersion++;
  vm.runInContext('restoreHealthDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
@@ -107,18 +111,18 @@ test('returning from Campaign restores a captured resource pane only in the same
 });
 
 
-test('switching character tabs keeps the common resource pane independent of page scroll',()=>{
+test('switching character tabs preserves requested page scroll without restoring a resource pane',()=>{
  const go=source.slice(source.indexOf('function go(p,'),source.indexOf('function returnFromCampaign(){'));
- const events=[], position={scope:'hero-a'};
+ const events=[];
  const context=vm.createContext({
   page:'hero',routeVersion:0,campaignEntry:null,
   history:{replaceState(){}},
   window:{scrollTo:({top})=>events.push(top)},
-  SkazPlay:{captureResourceScroll(){events.push('capture');return position;},restoreResourceScroll:value=>events.push(value),remember(){}},
+  SkazPlay:{remember(){}},
   render:()=>events.push('render'),
  });
  vm.runInContext(go+"\ngo('spells',null,{scrollTop:94});go('hero');go('inventory');",context);
- assert.deepEqual(events,['capture','render',94,position,'capture','render',0,position,'render',0]);
+ assert.deepEqual(events,['render',94,'render',0,'render',0]);
  assert.equal(context.routeVersion,3);
  vm.runInContext("go('inventory');",context);
  assert.equal(context.routeVersion,3);

@@ -124,6 +124,18 @@ body[data-page="play"] .play-heading > div:first-child { flex: 1; }
 @container (max-width: 120px) {
   .play-hero-initial { display: none; }
 }
+.play-hp-summary {
+  min-inline-size: var(--touch, 44px);
+  min-block-size: var(--touch, 44px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+.play-hp-summary:hover { background: var(--raised); filter: none; }
+.play-hp-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.play-hp-summary > small:first-child .ui-icon { width: 12px; height: 12px; }
+
 .play-hp-summary strong { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 23px; }
 .play-hp-summary strong span { color: var(--muted); font-size: 15px; }
 .play-hp-summary .play-hp-current {
@@ -441,7 +453,6 @@ body[data-theme="polar"] .play-effects {
 .play-character-checks summary { display: list-item; padding: 10px 0; min-height: var(--touch); cursor: pointer; }
 .play-character-checks summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.quick-health-amount { display: none; }
 .play-resources { border-inline-start: 1px solid var(--workspace-play-rule, var(--line)); padding-inline-start: 15px; }
 .play-resources #play-history { min-height: var(--touch); width: 100%; margin-top: 12px; }
 .play-resources :is(#play-history, #play-health-history) .ui-icon { width: 16px; height: 16px; }
@@ -631,48 +642,7 @@ body[data-theme="polar"] .play-effects {
   .play-resources .resource-dots button:not(:disabled):hover { background: var(--raised); }
   .play-resources .resource-dots button:disabled { border: 1px dashed var(--muted); }
   .play-resources .tracker-mark.circle { width: 100%; height: 8px; border-radius: 4px; }
-  .play-resources .quick-vitals { padding-top: 8px; border-top: 1px solid var(--line); }
-  .play-resources .quick-vitals:not(.zero-hp) > :is([data-health="damage"], [data-health="heal"]) {
-    padding-inline: 6px;
-    overflow-wrap: break-word;
-  }
   body[data-page="play"] #toast { left: 50%; max-width: 90vw; transform: translateX(-50%); }
-}
-@media (min-width: 1000px) and (min-height: 720px) and (orientation: landscape) {
-  .play-resources .quick-health-amount {
-    display: grid;
-    grid-template-columns: var(--touch) minmax(0, 1fr) var(--touch);
-    flex: 1 0 100%;
-  }
-  .quick-health-amount label {
-    grid-column: 1 / -1;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-  .quick-health-amount input {
-    appearance: textfield;
-    color: var(--text);
-    background: var(--workspace-play-health-value-bg, var(--panel));
-    border: 1px solid var(--control-line);
-    font: 24px 'PT Serif', Georgia, serif;
-    text-align: center;
-    width: 100%;
-    min-width: 0;
-    min-height: var(--touch);
-  }
-  .quick-health-amount input::-webkit-inner-spin-button { appearance: none; }
-  .quick-vitals .quick-health-amount button {
-    min-width: var(--touch);
-    min-height: var(--touch);
-    padding: 4px;
-    background: var(--workspace-play-health-adjust-bg, var(--raised));
-  }
-  .quick-health-amount button:first-of-type { border-radius: var(--radius-s) 0 0 var(--radius-s); }
-  .quick-health-amount button:last-of-type { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
-  .play-resources button[data-health="damage"] {
-    background: var(--workspace-play-damage-bg, color-mix(in srgb, var(--red) 11%, var(--panel)));
-  }
-  .play-resources button[data-health="heal"] { background: var(--workspace-play-heal-bg, var(--raised)); }
 }
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 719px) and (orientation: landscape) {
   .workspace-session-card { display: none; }
@@ -732,7 +702,7 @@ body[data-theme="polar"] .play-effects {
     max-inline-size: 100%;
   }
   .play-hero-name .play-active-hero-label { display: block; }
-  .play-hero-band > div > small:first-child,
+  .play-hero-band > :is(div, .play-hp-summary) > small:first-child,
   .play-active-hero-label {
     font-size: 11px;
     letter-spacing: .08em;
@@ -799,58 +769,6 @@ body[data-theme="polar"] .play-effects {
   .play-resources { padding-inline-start: 28px; }
   .play-resources .resource-controls { row-gap: 2px; }
   .play-resources .resource-dots button:focus-visible { outline-offset: -2px; }
-  /* Keep the current value beside the control label while the hero band scrolls away. */
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) {
-    display: grid;
-    grid-template-columns: var(--touch) repeat(2, minmax(0, 1fr)) var(--touch);
-    align-items: stretch;
-    gap: 8px 0;
-    min-width: 0;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) > strong {
-    grid-column: 3 / -1;
-    grid-row: 1;
-    justify-self: end;
-    margin: 0;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.4;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip))
-    .quick-health-meter { display: none; }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) .quick-health-amount {
-    display: contents;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) .quick-health-amount label {
-    grid-column: 1 / 3;
-    grid-row: 1;
-    align-self: center;
-    margin: 0;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) .quick-health-amount input {
-    grid-column: 2 / 4;
-    grid-row: 2;
-    padding-block: 4px;
-    border-radius: 0;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) .quick-health-amount input:focus-visible { z-index: 1; }
-  body[data-page="play"] .quick-state .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip))
-    button:is([data-health-step], [data-health="damage"], [data-health="heal"]) {
-    min-block-size: var(--touch);
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) .quick-health-amount button {
-    grid-row: 2;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) button[data-health="damage"] {
-    grid-column: 1 / 3;
-    grid-row: 3;
-    margin-inline-end: 4px;
-  }
-  body[data-page="play"] .quick-vitals:not(.wounded, .zero-hp, :has(.temp-hp-chip)) button[data-health="heal"] {
-    grid-column: 3 / -1;
-    grid-row: 3;
-    margin-inline-start: 4px;
-  }
   .play-resources .tracker-heading:has(.tracker-copy) { align-items: center; }
   .play-resources .tracker-copy {
     display: grid;
@@ -1004,9 +922,6 @@ body[data-theme="polar"] .play-effects {
   .play-layout { --play-card-min-block-size: 80px; }
   .play-layout .play-spell-action { margin-block-end: 9px; }
 }
-@media (min-width: 1000px) and (min-height: 600px) and (max-height: 720px) and (orientation: landscape) {
-  .play-resources .quick-vitals { order: -2; padding: 0 0 8px; border: 0; border-bottom: 1px solid var(--line); }
-}
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
   html:has(body[data-workspace-shell="shared"]) {
     /* On short screens, drop only the extra scroll space below the focus target. */
@@ -1091,7 +1006,8 @@ body[data-theme="polar"] .play-effects {
 .skip-to-content:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 #main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-.workspace-map .play-layout { display: block; }
+.workspace-prepare .play-layout,
+.play-screen[data-play-summon-id] .play-layout { display: block; }
 .play-actor-tools {
   display: flex;
   flex-wrap: wrap;
@@ -1288,5 +1204,19 @@ body[data-theme="polar"] .play-effects {
   .session-menu-content {
     inset-block-end: var(--nav-height, 64px);
     max-height: calc(100dvh - var(--nav-height, 64px) - 8px);
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  #workspace-concentration-check .concentration-question {
+    position: fixed;
+    z-index: 35;
+    inset-inline-end: 24px;
+    inset-block-end: 24px;
+    inline-size: min(360px, calc(100vw - 48px));
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-m);
   }
 }
