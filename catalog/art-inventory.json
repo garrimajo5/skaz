@@ -855,6 +855,44 @@
     "contentSha256": "ade038e701bb85e37204e3003b34d24f0ef1360ce286cd74c03a5078548b614a"
   },
   {
+    "id": "srd51:2014:item:helm-of-telepathy",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Шлем телепатии",
+      "en": "Helm of Telepathy"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz helm of telepathy v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 225.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "3cc9d9b9258d0163231e66198633ac41b75eba3067958472892f2f1e89a415b8"
+  },
+  {
+    "id": "srd51:2014:item:helm-of-teleportation",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Шлем телепортации",
+      "en": "Helm of Teleportation"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz helm of teleportation v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 225.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "f0b2062ff33232c2b1347043a8313e685cb636e614d07cc58d3d28c9c2573ae1"
+  },
+  {
     "id": "srd51:2014:item:lantern-of-revealing",
     "kind": "item",
     "ruleset": "5e-2014",

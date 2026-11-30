@@ -26929,6 +26929,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:helm-of-telepathy",
+      "contentSha256": "3cc9d9b9258d0163231e66198633ac41b75eba3067958472892f2f1e89a415b8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v122/helm-of-telepathy.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c9a1b8c4910f1a6ada6baf4df9df31a12578fdf692bee2bb58c7be233bd2b5ae",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/telepathy-and-teleport-helms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/helm-of-telepathy-original-ab8070f6223f01dd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 190379,
+          "sha256": "ab8070f6223f01ddb712f9fba26240b8d29f8eecd2214daf726ab1d4b217ab0e",
+          "derivedFrom": "c9a1b8c4910f1a6ada6baf4df9df31a12578fdf692bee2bb58c7be233bd2b5ae",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/helm-of-telepathy-thumbnail-64551cf67a8abb0d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13862,
+          "sha256": "64551cf67a8abb0dd8895965cebc7370fc6d2282a74f4c53d0f971eae6cf73f8",
+          "derivedFrom": "c9a1b8c4910f1a6ada6baf4df9df31a12578fdf692bee2bb58c7be233bd2b5ae",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:helm-of-teleportation",
+      "contentSha256": "f0b2062ff33232c2b1347043a8313e685cb636e614d07cc58d3d28c9c2573ae1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v122/helm-of-teleportation.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c6655ac1cef466fb195b10028f680d995139e51347864b1e3f55d51864f75aa9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/telepathy-and-teleport-helms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/helm-of-teleportation-original-560418e994daff07.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 133999,
+          "sha256": "560418e994daff077bd84fc55824db6c4f4d6a80b9cfe480f6575b8057a56cc5",
+          "derivedFrom": "c6655ac1cef466fb195b10028f680d995139e51347864b1e3f55d51864f75aa9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/helm-of-teleportation-thumbnail-428e6853086735ba.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9304,
+          "sha256": "428e6853086735bad19fdd4b73acc9d0f4e1fe530e89e58bbdca4b82435b548d",
+          "derivedFrom": "c6655ac1cef466fb195b10028f680d995139e51347864b1e3f55d51864f75aa9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

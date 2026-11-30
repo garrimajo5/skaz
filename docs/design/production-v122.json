@@ -1,0 +1,53 @@
+{
+  "batch": "production-v122",
+  "entries": [
+    {
+      "id": "srd51:2014:item:helm-of-telepathy",
+      "sourcePath": "data/art-production-v122/helm-of-telepathy.png",
+      "sourceSha256": "c9a1b8c4910f1a6ada6baf4df9df31a12578fdf692bee2bb58c7be233bd2b5ae",
+      "brief": "asset-packshot for SKAZ, original miniature portrait of the 2014 D&D Helm of Telepathy. A single isolated, fully visible open-faced medieval fantasy helmet of charcoal hammered silver steel, shown at a level three-quarter angle. Its unmistakable silhouette is a broad domed skull cap, no face mask, straight short cheek guards and two small amethyst set pieces at the temples. Two groups of subtle violet engraved arcs curve inward across its satin forehead band to suggest focused telepathic speech; the arcs are ornament, without letters. Cool lavender highlights against a silver outline so the simple silhouette remains readable at 40 px on dark navy, charcoal, and ivory. Grounded hand-painted tabletop fantasy, realistic metal material and controlled illumination. Centered square composition, full helmet visible, at least 11% genuinely clear transparent alpha around all outer edges. No person, eyes, face, background, shadow, loose objects, gold crown, jewels in a row, font, border, watermark, excessive bloom.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          140,
+          80,
+          1092,
+          1153
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/telepathy-and-teleport-helms-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:helm-of-teleportation",
+      "sourcePath": "data/art-production-v122/helm-of-teleportation.png",
+      "sourceSha256": "c6655ac1cef466fb195b10028f680d995139e51347864b1e3f55d51864f75aa9",
+      "brief": "asset-packshot for SKAZ, original miniature portrait of D&D 2014 Helm of Teleportation. One isolated wearable fantasy helmet shown fully in a three-quarter view on true transparent alpha. A deep cobalt, slightly pointed medieval bascinet with a raised rounded visor and a long tapered back below a clear edge, one small brass portal-arch inlay centered above the brow, and a single luminous turquoise arch-shaped enamel inlay on the large visible cheek plate. Include three small separate turquoise insets along the rim, a visual echo of the three charges. Make the black horizontal visor slit and tall silhouette unmistakable beside an open-faced helmet. Grounded hand-painted tabletop fantasy, bold material contrast between cobalt blue steel and warm brass, restrained fine highlights. Upright level camera, entire centered silhouette occupies 70–78% of square canvas height, generous fully transparent edges. No wearer or face, no knight plume or spikes, no scenery or hovering portal, no lettering, no background, no cast shadow, no aura or frame.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          293,
+          72,
+          959,
+          1097
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/telepathy-and-teleport-helms-77.md"
+      }
+    }
+  ]
+}
