@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:horn-of-valhalla",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рог Валгаллы",
+        "en": "Horn of Valhalla"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz horn of valhalla v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЧудесный предмет. Редкость зависит от металла: серебро и латунь — редкие, бронза — очень редкая, железо — легендарное.\n\nДействием протруби в рог. В пределах 60 футов от тебя появляются духи воинов из Валгаллы с параметрами берсеркеров. Каждый дух возвращается через 1 час или когда его хиты падают до 0. Повторно использовать рог можно через 7 дней.\n\nМастер выбирает материал или определяет его броском к100. Результат задаёт число духов и требование к тому, кто трубит:\n\n01–40. Серебро: 2к4 + 2. Требований нет.\n\n41–75. Латунь: 3к4 + 3. Владение всем простым оружием.\n\n76–90. Бронза: 4к4 + 4. Владение всеми средними доспехами.\n\n91–100. Железо: 5к4 + 5. Владение всем воинским оружием.\n\nЕсли ты выполняешь требование, духи дружественны тебе и спутникам и выполняют твои команды. Если требование не выполнено, рог всё равно призывает духов, но они нападают на тебя.\n\nПрименение свойств и итоговые значения учитывай вручную.",
+      "links": [
+        "srd51:2014:monster:berserker"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "varies",
+        "attunement": false
+      }
+    }
+  ]
+}

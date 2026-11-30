@@ -27105,6 +27105,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:horn-of-valhalla",
+      "contentSha256": "ce41b36c168117efaa7709f35b17e77076a33e277ef72e3b4c391b438b585946",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v124/horn-of-valhalla.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ce4664e78ab4ea2e9ad8d7d9ba3e404a4fe8e311829de094d325dc01f1dd38c8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/valhalla-and-horseshoes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/horn-of-valhalla-original-b7b4486fd0884e29.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 148734,
+          "sha256": "b7b4486fd0884e29f738fb8321105e1857cfdb6478a59b02ce9dda8be3a9514b",
+          "derivedFrom": "ce4664e78ab4ea2e9ad8d7d9ba3e404a4fe8e311829de094d325dc01f1dd38c8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/horn-of-valhalla-thumbnail-00f165a4a8a4aca8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11142,
+          "sha256": "00f165a4a8a4aca8ae0120f1615f29c465e332f196c3ec5e2fc26873e93c3505",
+          "derivedFrom": "ce4664e78ab4ea2e9ad8d7d9ba3e404a4fe8e311829de094d325dc01f1dd38c8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:horseshoes-of-a-zephyr",
+      "contentSha256": "32350a08268e60cddea482f1dcf05f71988d967cd978b2f77bfe9cd71d4f023c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v124/horseshoes-of-a-zephyr.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7ee2c89996d08b1cf3a128432079896663fb8489decd48e2c739a3c32a53b340",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/valhalla-and-horseshoes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/horseshoes-of-a-zephyr-original-db83099a64efee45.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 121318,
+          "sha256": "db83099a64efee459438976ff7adb0e27bef02d5eeb4f9b2f2e732490c95cddb",
+          "derivedFrom": "7ee2c89996d08b1cf3a128432079896663fb8489decd48e2c739a3c32a53b340",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/horseshoes-of-a-zephyr-thumbnail-dc4fb3b7b4eeafcd.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9535,
+          "sha256": "dc4fb3b7b4eeafcd8a8c2973b35c1e75b96fe1263043f7d1793c6a55e7c8b0f8",
+          "derivedFrom": "7ee2c89996d08b1cf3a128432079896663fb8489decd48e2c739a3c32a53b340",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:horseshoes-of-speed",
+      "contentSha256": "7bb883b09a412602829b6ce580e12ac68de90c09212b428599406599936da756",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v124/horseshoes-of-speed.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3d9222325f4487a97d8e98dbd64d62341beb9b0c8d4f2c77b37e641b2a02a15d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/valhalla-and-horseshoes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/horseshoes-of-speed-original-f2a548d0f2139ae3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 101347,
+          "sha256": "f2a548d0f2139ae376151b1ae7d3530df2ba1ed0fa85a7933fa61e7f05216f31",
+          "derivedFrom": "3d9222325f4487a97d8e98dbd64d62341beb9b0c8d4f2c77b37e641b2a02a15d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/horseshoes-of-speed-thumbnail-21aab129de14589a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7965,
+          "sha256": "21aab129de14589aa95695f3a6f2597bae3a7717dcdb966dbbdc0b4ad51910e5",
+          "derivedFrom": "3d9222325f4487a97d8e98dbd64d62341beb9b0c8d4f2c77b37e641b2a02a15d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

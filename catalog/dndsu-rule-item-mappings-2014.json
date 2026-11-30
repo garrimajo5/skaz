@@ -282,6 +282,30 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HornofBlasting"
+    },
+    {
+      "url": "https://dnd.su/items/201-horn-of-valhalla/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:horn-of-valhalla",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HornofValhalla"
+    },
+    {
+      "url": "https://dnd.su/items/179-horseshoes-of-a-zephyr/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:horseshoes-of-a-zephyr",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HorseshoesofaZephyr"
+    },
+    {
+      "url": "https://dnd.su/items/180-horseshoes-of-speed/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:horseshoes-of-speed",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HorseshoesofSpeed"
     }
   ],
   "bestiary": [
