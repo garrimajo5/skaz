@@ -33,7 +33,7 @@ test('Holy Avenger and Horn of Blasting retain the 2014 limits and exceptions', 
 
   assert.deepEqual(horn.item, {type: 'wondrous', rarity: 'rare', attunement: false});
   assert.match(horn.text, /Действием произнеси командное слово.*30-футовым конусом.*600 футов/u);
-  assert.match(horn.text, /спасбросок Телосложения СЛ 15.*провале.*5к6 урона громом.*оглушено на 1 минуту.*успехе.*половину урона и не оглушается/u);
+  assert.match(horn.text, /спасбросок Телосложения СЛ 15.*провале.*5к6 урона громом.*состояние «Глухота» на 1 минуту.*успехе.*половину урона без глухоты/u);
   assert.match(horn.text, /Существа и предметы из стекла или кристалла.*с помехой.*10к6 вместо 5к6/u);
   assert.match(horn.text, /При каждом применении.*20 %.*взорвётся.*10к6 урона огнём тому, кто протрубил.*уничтожает рог/u);
 });
