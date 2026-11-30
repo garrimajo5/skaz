@@ -12,6 +12,7 @@ const [blade,cloak]=bundle.entries;
 const command=(store,fields)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
 
 test('the 2014 cards preserve the blade’s daily limits and both cloak powers',()=>{
+  assert.equal(source.expectedSubsetCount,bundle.entries.length);
   assert.deepEqual(source.entries,[{id:blade.id,nameEn:blade.name.en,pages:[229]},{id:cloak.id,nameEn:cloak.name.en,pages:[214]}]);
   for(const [entry,page] of [[blade,229],[cloak,214]]){
     assert.equal(entry.ruleset,'5e-2014');
