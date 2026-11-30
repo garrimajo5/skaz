@@ -475,6 +475,25 @@
     "contentSha256": "ade038e701bb85e37204e3003b34d24f0ef1360ce286cd74c03a5078548b614a"
   },
   {
+    "id": "srd51:2014:item:lantern-of-revealing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Фонарь обнаружения",
+      "en": "Lantern of Revealing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=228",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz lantern of revealing v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "a7994f65ddb2fcaf627ffef71ebb5066989102d449dfa2deaa8827be6849559b"
+  },
+  {
     "id": "srd51:2014:item:mithral-armor",
     "kind": "item",
     "ruleset": "5e-2014",
