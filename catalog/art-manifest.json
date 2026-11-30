@@ -26181,6 +26181,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:dust-of-disappearance",
+      "contentSha256": "3e4b0e6e20b5c62a1c1c7b2af5c7cf3da6da14d65bf7ede26a7bca17a796a4a5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v113/dust-of-disappearance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f73ff656ebed0588e9338637236a88f7b0766cf8fb3944daa8ec95f6798b5dc9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/disappearance-and-smoke-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dust-of-disappearance-original-367380871e7ef700.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 151114,
+          "sha256": "367380871e7ef700e9711e2659fddf5e382398b1a68810730ca8ee18f120b645",
+          "derivedFrom": "f73ff656ebed0588e9338637236a88f7b0766cf8fb3944daa8ec95f6798b5dc9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dust-of-disappearance-thumbnail-d14d39cdc2f043ef.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10776,
+          "sha256": "d14d39cdc2f043ef1503f0c0c9a7325865c911d78454bdc9bcada56fdd358832",
+          "derivedFrom": "f73ff656ebed0588e9338637236a88f7b0766cf8fb3944daa8ec95f6798b5dc9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:eversmoking-bottle",
+      "contentSha256": "2d2890f667a4c946a282f5d24f5cc73d4bb6dfdbf2e8248b8734a6eb60545505",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v113/eversmoking-bottle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e7372175388f03ec309bf2a9ce8478e97671ae17e11a4a928b4a2270b0f32d2e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/disappearance-and-smoke-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/eversmoking-bottle-original-f0e1eaec34832e5f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 86656,
+          "sha256": "f0e1eaec34832e5fcb28056f41bec5a4f4c1dbbfe0c93af477bf4bb44fa94bba",
+          "derivedFrom": "e7372175388f03ec309bf2a9ce8478e97671ae17e11a4a928b4a2270b0f32d2e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/eversmoking-bottle-thumbnail-05ec9b1ec52c8ed7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6749,
+          "sha256": "05ec9b1ec52c8ed78759f4760c5e79bfe769682bc5daed00f4d52806a6277d1e",
+          "derivedFrom": "e7372175388f03ec309bf2a9ce8478e97671ae17e11a4a928b4a2270b0f32d2e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
