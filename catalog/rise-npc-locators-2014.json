@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-11-30",
+  "rulesetTarget": "5e-2014",
+  "originalAppendixLink": "https://www.dndbeyond.com/sources/rot/appendix-d-monsters",
+  "combinedIndexFilter": "102",
+  "sources": {
+    "rot-toc.html": {
+      "url": "https://www.dndbeyond.com/sources/dnd/rot",
+      "bytes": 239999,
+      "sha256": "ed028d0d281acd09de0f5b2d07b44d5cbd6f7932bbe41828ac2b5416bcf84254"
+    },
+    "tod-toc.html": {
+      "url": "https://www.dndbeyond.com/sources/dnd/tod",
+      "bytes": 249755,
+      "sha256": "2cf2da55174a68e5d6effef9932c35cdf36b2f49e3fad694bd5c07e61a58b476"
+    },
+    "severin-query.html": {
+      "url": "https://www.dndbeyond.com/monsters?filter-search=severin&filter-source=102",
+      "bytes": 375556,
+      "sha256": "e6d6741a821eecb0cc428fa0b11fc1645e7b7d32dcdb9bfc91c063ae7f81d174"
+    },
+    "naergoth-query.html": {
+      "url": "https://www.dndbeyond.com/monsters?filter-search=naergoth+bladelord&filter-source=102",
+      "bytes": 375534,
+      "sha256": "f1cda316f8366fbbb606b7ff40b2431ab5f8d8f004c08eded5000b7d8b7f966b"
+    },
+    "redirects.json": {
+      "bytes": 730,
+      "sha256": "0aa93beb57ee7569df1b911b4b1deaa771e06541eecbafbea4442cbabe762849"
+    }
+  },
+  "observedPublicRedirects": [
+    {
+      "url": "https://www.dndbeyond.com/monsters/21914-severin",
+      "status": 303,
+      "target": "https://marketplace.dndbeyond.com/category/tyranny-of-dragons"
+    },
+    {
+      "url": "https://www.dndbeyond.com/monsters/21906-naergoth-bladelord",
+      "status": 303,
+      "target": "https://marketplace.dndbeyond.com/category/tyranny-of-dragons"
+    },
+    {
+      "url": "https://www.dndbeyond.com/sources/rot/appendix-d-monsters",
+      "status": 301,
+      "target": "https://www.dndbeyond.com/sources/dnd/rot/appendix-d-monsters"
+    },
+    {
+      "url": "https://www.dndbeyond.com/sources/dnd/rot/appendix-d-monsters",
+      "status": 307,
+      "target": "https://www.dndbeyond.com/marketplace/source/rise-of-tiamat"
+    }
+  ],
+  "entries": [
+    {
+      "observation": {
+        "id": "dndsu:bestiary:486",
+        "names": {
+          "ru": "Носящий пурпур Северин",
+          "en": "Severin"
+        },
+        "sourceIds": [
+          "106"
+        ]
+      },
+      "combinedAppendixLink": "https://www.dndbeyond.com/sources/tod/monsters#Severin",
+      "publicIndex": {
+        "name": "Severin",
+        "nameMatch": "exact",
+        "cardUrl": "https://www.dndbeyond.com/monsters/21914-severin",
+        "displayedPublication": "Tyranny of Dragons",
+        "indexType": "Humanoid (human)",
+        "indexSize": "Medium",
+        "indexChallengeColumn": "11"
+      },
+      "originalStatBlockVerified": false,
+      "combinedStatBlockVerified": false
+    },
+    {
+      "observation": {
+        "id": "dndsu:bestiary:488",
+        "names": {
+          "ru": "Нэйргот лорд Клинков",
+          "en": "Naergoth bladelord"
+        },
+        "sourceIds": [
+          "106"
+        ]
+      },
+      "combinedAppendixLink": "https://www.dndbeyond.com/sources/tod/monsters#NaergothBladelord",
+      "publicIndex": {
+        "name": "Naergoth Bladelord",
+        "nameMatch": "exact",
+        "cardUrl": "https://www.dndbeyond.com/monsters/21906-naergoth-bladelord",
+        "displayedPublication": "Tyranny of Dragons",
+        "indexType": "Undead",
+        "indexSize": "Medium",
+        "indexChallengeColumn": "11"
+      },
+      "originalStatBlockVerified": false,
+      "combinedStatBlockVerified": false
+    }
+  ],
+  "printedEquivalenceEstablished": false,
+  "textReusePermission": "not-established",
+  "accepted": false,
+  "approvedDenominator": null,
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/tod-npc-errata-evidence-2014.json": "b2648719c3278de16c62ce49e527cce565ebf64631bd25b0740ded73f9ea8f94"
+  }
+}
