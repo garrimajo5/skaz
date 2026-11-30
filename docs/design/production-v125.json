@@ -1,0 +1,58 @@
+{
+  "batch": "production-v125",
+  "entries": [
+    {
+      "id": "srd51:2014:item:immovable-rod",
+      "sourcePath": "data/art-production-v125/immovable-rod.png",
+      "sourceSha256": "d3ca1d6772a1d4fa833d5b060d1ec14644280be6095a38b3721601554dad7e7a",
+      "brief": "asset-packshot for SKAZ, an original miniature of the 2014 D&D Immovable Rod. One isolated simple flat-sided iron bar with a long rectangular cross-section, a single clearly visible round brass push-button at its upper end, a modest silver bevel, dark blue-gray metal and two thin brass accent collars. The button is on the physical end face and distinct from a jewel; show three-quarter angle enough to read the button and squared shaft. Use a simple diagonal from lower left to upper right in a square transparent composition, entire object visible with generous alpha margins. Recognizable mechanical magic tool and less like a wand, readable at 40px on charcoal, navy, ivory. Grounded hand-painted tabletop fantasy, realistic weathered wrought iron, restrained green-blue reflected highlight on one edge and warm tiny button. No hands, text, glyphs, aura, spark, cast shadow, background, frame or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          69,
+          56,
+          1183,
+          1212
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/immovable-rod-and-fortress-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:instant-fortress",
+      "sourcePath": "data/art-production-v125/instant-fortress.png",
+      "sourceSha256": "c4ae79f91777935450107035f9266f2d9859ddbb645e3df38a38014e173afa30",
+      "brief": "Revise the attached SKAZ Instant Fortress miniature while preserving its style, small matching cube, consistent level perspective and genuine transparent alpha. The tower must visibly have exactly TWO floors. Remove one of the three horizontal stacked wall sections. Keep one ground floor that combines the small door and a slim arrow slit at the same height, and one upper floor with arrow slits beneath the roof parapet. Give those two floors one horizontal dividing band, plus the simple roof trim. Shorten and broaden the square tower slightly so a 20×20 footprint and 30-foot height read naturally. Maintain straight verticals, consistent horizontal directions, no terrain and no cast shadow. Zoom out modestly so both the entire two-floor tower and the small cube have 11% clear transparent margins. No third floor, no additional floor under the door, no people, no text.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v125/instant-fortress-initial.png",
+        "sourceSha256": "22937217dc54bf7655e50af9c27a9b16180ec826e8b0bb0af14f5c25301e8013",
+        "brief": "asset-packshot for SKAZ, an original square transparent inventory icon of the 2014 D&D Instant Fortress in its two states. A single square adamantine tower, cool blue-gray dark hammered metal plates, taller than wide in a 30-to-20-height ratio, two visible levels of slim arrow slits, crenellated parapet roof and one small inset metal door facing the viewer on the first floor. In the lower-left foreground, offset so it does not touch the tower, one small matching metal cube with a restrained turquoise chamfer suggests its portable form. Isolated objects only, no rocks underneath and no landscape. Level camera with straight upright walls, consistent level three-quarter perspective across top, corners and base. Entire tower fully visible with room above, clean alpha margins and generous gap to the small cube. Grounded hand-painted tabletop fantasy, realistic metallic texture, matte silver-blue edge reflections, clean contrast on dark and ivory. At 40px read tower silhouette and cube as two deliberate forms, no person, figures, lettering, floor, frame, smoke or shadow."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          112,
+          148,
+          1128,
+          1088
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/immovable-rod-and-fortress-77.md"
+      }
+    }
+  ]
+}

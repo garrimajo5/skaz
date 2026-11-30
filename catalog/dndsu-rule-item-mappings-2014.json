@@ -306,6 +306,22 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#HorseshoesofSpeed"
+    },
+    {
+      "url": "https://dnd.su/items/153-immovable-rod/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:immovable-rod",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ImmovableRod"
+    },
+    {
+      "url": "https://dnd.su/items/136-daerns-instant-fortress/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:instant-fortress",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#InstantFortress"
     }
   ],
   "bestiary": [
