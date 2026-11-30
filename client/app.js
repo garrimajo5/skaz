@@ -216,7 +216,11 @@ function library(){
  });
 }
 function inventoryPage(){
- return renderPreparation({title:'Инвентарь',content:'<section id="inventory-page" tabindex="-1" aria-label="Сохранённые предметы"><p role="status">Загружаем предметы…</p></section>'});
+ return renderPreparation({
+  title:'Инвентарь',
+  actions:'<button id="inventory-catalog" class="primary" data-page="library">Найти предмет в справочнике</button>',
+  content:'<section id="inventory-page" tabindex="-1" aria-label="Сохранённые предметы"><p role="status">Загружаем предметы…</p></section>',
+ });
 }
 function concentrationQuestion(){
   const checks=state.concentrationChecks;
@@ -621,7 +625,7 @@ const workspaceNoticeControls={
  play:'#play-battle-toggle, .play-actor-tools button:not([hidden]), .play-actions button',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
- inventory:'#inventory-page :is(input, select, button, summary)',
+ inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+
