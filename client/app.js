@@ -491,6 +491,7 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
  const entersCampaign=p==='campaign'&&page!=='campaign';
+ const returnsToCharacterTop=scrollTop===0&&page===p&&(p==='hero'||p==='spells');
  const switchesCharacterSection=(page==='hero'&&p==='spells')||(page==='spells'&&p==='hero');
  const resourceScroll=entersCampaign||switchesCharacterSection?SkazPlay.captureResourceScroll():null;
  if(entersCampaign){
@@ -507,7 +508,7 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
  render();
  window.scrollTo({top:scrollTop,behavior:'instant'});
  if(switchesCharacterSection&&resourceScroll)SkazPlay.restoreResourceScroll(resourceScroll);
- if(!switchesCharacterSection&&scrollTop===0)revealCharacterTabsAtTop();
+ if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
 function returnFromCampaign(){
@@ -661,10 +662,11 @@ function workspaceVerticalBounds(viewport){
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
 }
 function revealCharacterTabsAtTop(){
- if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells')||window.scrollY!==0)return;
+ if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
  const route=routeVersion;
  requestAnimationFrame(()=>{
   if(route!==routeVersion||!shortCharacterLandscape.matches||window.scrollY!==0||$('#dialog')?.open)return;
+  if(document.activeElement?.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;
   const tabs=$('#main .profile-sections');
   if(!tabs)return;
   const bounds=tabs.getBoundingClientRect();
@@ -1022,9 +1024,12 @@ function revealSectionFormField(){
   field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
 }
-window.addEventListener('resize',revealSectionFormField);
-window.visualViewport?.addEventListener('resize',revealSectionFormField);
-shortCharacterLandscape?.addEventListener('change',revealCharacterTabsAtTop);
+function revealWorkspaceAfterResize(){
+ revealSectionFormField();
+ revealCharacterTabsAtTop();
+}
+window.addEventListener('resize',revealWorkspaceAfterResize);
+window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');
