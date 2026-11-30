@@ -74,6 +74,14 @@
       "attunement": true,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofElementalCommand"
+    },
+    {
+      "url": "https://dnd.su/items/244-lantern-of-revealing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:lantern-of-revealing",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#LanternofRevealing"
     }
   ]
 }

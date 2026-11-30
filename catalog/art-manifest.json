@@ -25917,6 +25917,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:lantern-of-revealing",
+      "contentSha256": "a7994f65ddb2fcaf627ffef71ebb5066989102d449dfa2deaa8827be6849559b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v109/lantern-of-revealing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bf5d6872f71c82a463e9c43aaa6612e621243632332883b5ccada5218c488a27",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/lantern-of-revealing-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/lantern-of-revealing-original-2ea8773424a99f8d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 169914,
+          "sha256": "2ea8773424a99f8d9de1c57ae2d8afd07acec12a5a49860f84ca184b8fd597e1",
+          "derivedFrom": "bf5d6872f71c82a463e9c43aaa6612e621243632332883b5ccada5218c488a27",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/lantern-of-revealing-thumbnail-8e5cd339320d7af1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11811,
+          "sha256": "8e5cd339320d7af18fe87669642c40b808538979d5c37a4c053d1b63f9fa258f",
+          "derivedFrom": "bf5d6872f71c82a463e9c43aaa6612e621243632332883b5ccada5218c488a27",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

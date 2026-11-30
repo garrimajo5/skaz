@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 589,
+  "total": 590,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 65,
-      "accepted": 65
+      "total": 66,
+      "accepted": 66
     },
     "artifact": {
       "total": 1,
@@ -47,6 +47,7 @@
       "srd51:2014:item:hat-of-disguise",
       "srd51:2014:item:headband-of-intellect",
       "srd51:2014:item:helm-of-comprehending-languages",
+      "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
       "srd51:2014:item:oil-of-etherealness",

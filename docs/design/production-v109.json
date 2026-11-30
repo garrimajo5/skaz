@@ -1,0 +1,29 @@
+{
+  "batch": "production-v109",
+  "entries": [
+    {
+      "id": "srd51:2014:item:lantern-of-revealing",
+      "sourcePath": "data/art-production-v109/lantern-of-revealing.png",
+      "sourceSha256": "bf5d6872f71c82a463e9c43aaa6612e621243632332883b5ccada5218c488a27",
+      "brief": "Create one original RPG inventory icon for the Russian D&D player dashboard SKAZ: the Lantern of Revealing, an uncommon hooded oil lantern. One compact, clearly recognizable object in gentle three-quarter view. Sturdy old brass cage with four large glass panels, broad lantern cap, gripping loop, a visible simple hinged hood partly raised on the side, bottom oil reservoir, one warm amber wick flame inside clean glass. A restrained teal gleam along the edges of the glass suggests revealing magic, but no ray beams, no halo outside the silhouette, no conjured figure. Painterly realistic fantasy game inventory art, tactile metal and brushed glass, neat readable silhouette at 40px, gold and amber dominant, cool subtle accent. Full silhouette with 12 percent transparent padding, centered on a square composition, polished object render. True transparent alpha around the outer shape and inside the handle hole. No ground, cast shadow, text, typography, border, UI, marks, logo, hand, person, background, or scenery. A unique design, no recreation of a published illustration.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          276,
+          20,
+          1007,
+          1224
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/lantern-of-revealing-77.md"
+      }
+    }
+  ]
+}
