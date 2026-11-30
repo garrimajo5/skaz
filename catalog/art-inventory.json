@@ -893,6 +893,44 @@
     "contentSha256": "f0b2062ff33232c2b1347043a8313e685cb636e614d07cc58d3d28c9c2573ae1"
   },
   {
+    "id": "srd51:2014:item:holy-avenger",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Святой мститель",
+      "en": "Holy Avenger"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz holy avenger v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 225–226.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "e9dd17ae6f10afb5dd1f14500e3bb4cfb8c37ecb6d259027c87496a2a56b2526"
+  },
+  {
+    "id": "srd51:2014:item:horn-of-blasting",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рог взрыва",
+      "en": "Horn of Blasting"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz horn of blasting v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "3b1ef258d9a50a4169c59b089817d07a0c68d8938e81814cb0cf540ffdff5738"
+  },
+  {
     "id": "srd51:2014:item:lantern-of-revealing",
     "kind": "item",
     "ruleset": "5e-2014",

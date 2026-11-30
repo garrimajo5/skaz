@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:holy-avenger",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Святой мститель",
+        "en": "Holy Avenger"
+      },
+      "item": {
+        "type": "weapon",
+        "rarity": "legendary",
+        "attunement": true,
+        "attunementRequirement": "Паладин."
+      },
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=225",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz holy avenger v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 225–226.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЛегендарное магическое оружие, любой меч. Для настройки нужно быть паладином. Получаешь +3 к броскам атаки и урона этим мечом.\n\nПри попадании по исчадию или нежити меч наносит дополнительно 2к10 урона излучением.\n\nПока держишь обнажённый меч, вокруг тебя действует аура радиусом 10 футов. Ты и дружественные тебе существа в ней совершаете с преимуществом спасброски от заклинаний и других магических эффектов.\n\nЕсли у тебя не меньше 17 уровней именно в классе паладина, радиус ауры увеличивается до 30 футов.\n\nПрименение свойств и итоговые значения учитывай вручную."
+    }
+  ]
+}

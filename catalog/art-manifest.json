@@ -27017,6 +27017,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:holy-avenger",
+      "contentSha256": "e9dd17ae6f10afb5dd1f14500e3bb4cfb8c37ecb6d259027c87496a2a56b2526",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v123/holy-avenger.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1f622d28af1d026b47a6a1697dc47474c7b848da1723dccb669776ba9288ae13",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/holy-avenger-and-horn-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/holy-avenger-original-36c4576d2cdcd320.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 41702,
+          "sha256": "36c4576d2cdcd320c75f0642bb2c7a84801f0732e5af3c4a7b368fc40faa1fcb",
+          "derivedFrom": "1f622d28af1d026b47a6a1697dc47474c7b848da1723dccb669776ba9288ae13",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/holy-avenger-thumbnail-8299873fcedb291b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3594,
+          "sha256": "8299873fcedb291bdd0cc60b1d734402463e300839d5a982aeb80920b4a6a517",
+          "derivedFrom": "1f622d28af1d026b47a6a1697dc47474c7b848da1723dccb669776ba9288ae13",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:horn-of-blasting",
+      "contentSha256": "3b1ef258d9a50a4169c59b089817d07a0c68d8938e81814cb0cf540ffdff5738",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v123/horn-of-blasting.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "77df864af437f85c38b333eddb04750a64035547a9ff3604fdfdb381633ae806",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/holy-avenger-and-horn-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/horn-of-blasting-original-d246418fb3ad6cf9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 57129,
+          "sha256": "d246418fb3ad6cf954f19abca6cefe20dd365a2a8cf92ef044173e0684537f8b",
+          "derivedFrom": "77df864af437f85c38b333eddb04750a64035547a9ff3604fdfdb381633ae806",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/horn-of-blasting-thumbnail-167c44969d5cc39c.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4248,
+          "sha256": "167c44969d5cc39cb0570886bb549b0c8cbac1f1f44c84844a161493b7990f83",
+          "derivedFrom": "77df864af437f85c38b333eddb04750a64035547a9ff3604fdfdb381633ae806",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:horn-of-blasting",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рог взрыва",
+        "en": "Horn of Blasting"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      },
+      "links": [
+        "srd51:2014:mechanic:deafened"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=226",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz horn of blasting v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 226.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкий чудесный предмет. Действием произнеси командное слово и протруби в рог. Грохот расходится 30-футовым конусом и слышен на расстоянии до 600 футов.\n\nКаждое существо в конусе совершает спасбросок Телосложения СЛ 15. При провале оно получает 5к6 урона громом и оглушено на 1 минуту. При успехе получает половину урона и не оглушается.\n\nСущества и предметы из стекла или кристалла совершают этот спасбросок с помехой. Для них исходный урон громом составляет 10к6 вместо 5к6.\n\nПри каждом применении магии рога есть вероятность 20 %, что рог взорвётся. Взрыв наносит 10к6 урона огнём тому, кто протрубил, и уничтожает рог.\n\nПрименение свойств и итоговые значения учитывай вручную."
+    }
+  ]
+}

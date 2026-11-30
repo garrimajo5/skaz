@@ -1,0 +1,58 @@
+{
+  "batch": "production-v123",
+  "entries": [
+    {
+      "id": "srd51:2014:item:holy-avenger",
+      "sourcePath": "data/art-production-v123/holy-avenger.png",
+      "sourceSha256": "1f622d28af1d026b47a6a1697dc47474c7b848da1723dccb669776ba9288ae13",
+      "brief": "asset-packshot for SKAZ, original miniature portrait of the legendary 2014 D&D Holy Avenger in one illustrative longsword form. Isolated complete fantasy sword with a straight broad double-edged bright silver blade, a balanced practical antique brass crossguard with a restrained sunburst engraved into its rectangular central block, dark leather grip, and round pale amber pommel. A narrow, soft, warm reflection travels along one beveled blade edge to imply radiant magic. Keep the full tip, crossguard, handle and pommel visible. Centered diagonal from lower left grip to upper right tip, entire shape fitting within 78 percent of the square canvas, clear true transparent alpha around every edge. Grounded hand-painted tabletop fantasy, realistic metallurgy, strong recognisable knightly sword silhouette in gray at 40 px on navy, charcoal, and ivory. No text, person, heraldic logo, scenery, smoke, cast shadow, detached glows, wings, extra weapons or scabbard.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          122,
+          109,
+          1149,
+          1161
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/holy-avenger-and-horn-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:horn-of-blasting",
+      "sourcePath": "data/art-production-v123/horn-of-blasting.png",
+      "sourceSha256": "77df864af437f85c38b333eddb04750a64035547a9ff3604fdfdb381633ae806",
+      "brief": "Edit the attached SKAZ Horn of Blasting illustration and preserve its exact curved bronze horn, storm engravings, leather wrap, materials, viewing angle, and genuine transparency. Shrink the existing complete horn uniformly so its horizontal silhouette spans at most 76 percent of the square canvas, then center the whole object horizontally and vertically. A completely empty transparent margin of at least 12 percent of the canvas must remain on both the left and the right, with ample transparent space above and below. Retain the entire narrow mouthpiece and the entire flared rim. Keep the existing level angle, crisp silhouette and restrained blue reflected light, no added cutout artifacts. No black or colored matte, no checkerboard, no background, no lettering, no cast shadow, no new decoration.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v123/horn-of-blasting-initial.png",
+        "sourceSha256": "304d448b5a380f41863d25fb11d44d82fef12f1e862f92438888b00d07c98d13",
+        "brief": "asset-packshot for SKAZ, original miniature portrait of the rare 2014 D&D Horn of Blasting. One isolated curved gilded bronze fantasy signal horn with a wide flared mouth, clear dark opening, narrow brass mouthpiece, engraved storm-cloud and lightning motifs along its sweep and leather wrap held close to the middle. Emphasize the single C-shaped profile of the usable horn; choose a calm blue highlight across the metal against aged brown bronze. Grounded hand-painted tabletop fantasy, realistic hammered finish and restrained directional highlights. The instrument is clearly readable at 40 px on navy, charcoal, and ivory. Upright level camera three-quarter side view, object fully visible and centered on a square canvas, all edges safely separated from the canvas boundary by genuine transparent alpha. No person, lettering, floor, floating particles, scene, emitted shockwave, detached objects or straps, border, watermark, cast shadow."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          190,
+          378,
+          1065,
+          850
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/holy-avenger-and-horn-77.md"
+      }
+    }
+  ]
+}
