@@ -26489,6 +26489,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:flame-tongue",
+      "contentSha256": "e9782f06462810e239da4e95b637560db7f9c2b042f022dd7246bfaba6cda865",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v117/flame-tongue.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4208a68036c9ad29f39cbba7ed60bd2d87b1ac2d0eca2210a0badbc755ee237b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/flame-tongue-and-frost-brand-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/flame-tongue-original-e1c5777ce19fd516.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 67129,
+          "sha256": "e1c5777ce19fd5160cec326bd5448aebab792a66604b25e2c1d1bc6a9bf5e3d7",
+          "derivedFrom": "4208a68036c9ad29f39cbba7ed60bd2d87b1ac2d0eca2210a0badbc755ee237b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/flame-tongue-thumbnail-c3e8246c82ec2a9f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5193,
+          "sha256": "c3e8246c82ec2a9fe69865bf93c97d0e92d9ef03bd03153125ff30ce8b260659",
+          "derivedFrom": "4208a68036c9ad29f39cbba7ed60bd2d87b1ac2d0eca2210a0badbc755ee237b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:frost-brand",
+      "contentSha256": "3ce9876fa1e11b9bbdba37c364f1a72594a630a822ef806db8d88e028019e231",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v117/frost-brand.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c6da92966c25862a3fe223cb80dacd18e2098cde46474121433c06afcc0d7654",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/flame-tongue-and-frost-brand-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/frost-brand-original-ff96a2f74937d9c1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 56053,
+          "sha256": "ff96a2f74937d9c1d275baa18858d9c6bf40e06afd5e09970437630814cc8de1",
+          "derivedFrom": "c6da92966c25862a3fe223cb80dacd18e2098cde46474121433c06afcc0d7654",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/frost-brand-thumbnail-3cb33c7465c1f0ad.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4509,
+          "sha256": "3cb33c7465c1f0ad12414b105e8b6c5f84c9fe524af6372397ac581e03641bac",
+          "derivedFrom": "c6da92966c25862a3fe223cb80dacd18e2098cde46474121433c06afcc0d7654",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

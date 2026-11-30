@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:frost-brand",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Морозный клинок",
+        "en": "Frost Brand"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=223",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz frost brand v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 223.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПодходит любой меч. Очень редкий магический предмет, требует настройки.\n\nПри попадании атакой этим мечом цель получает дополнительно 1к6 урона холодом. Пока держишь меч, у тебя сопротивление урону огнём.\n\nПри морозе клинок даёт яркий свет в радиусе 10 футов и тусклый ещё на 10 футов. Вынимая меч из ножен, можешь погасить всё немагическое пламя в пределах 30 футов от себя. Не чаще одного раза в час.\n\nУкажи вид меча и учитывай свойства вручную. Добавление в инвентарь не меняет характеристики персонажа.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "very-rare",
+        "attunement": true
+      }
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 602,
+  "total": 604,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 77,
-      "accepted": 77
+      "total": 79,
+      "accepted": 79
     },
     "artifact": {
       "total": 1,
@@ -51,7 +51,9 @@
       "srd51:2014:item:eyes-of-minute-seeing",
       "srd51:2014:item:eyes-of-the-eagle",
       "srd51:2014:item:feather-token",
+      "srd51:2014:item:flame-tongue",
       "srd51:2014:item:folding-boat",
+      "srd51:2014:item:frost-brand",
       "srd51:2014:item:gauntlets-of-ogre-power",
       "srd51:2014:item:goggles-of-night",
       "srd51:2014:item:hat-of-disguise",
