@@ -42,6 +42,38 @@
       "attunement": false,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/magic-items/4772-stone-of-controlling-earth-elementals"
+    },
+    {
+      "url": "https://dnd.su/items/39-brazier-of-commanding-fire-elementals/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:brazier-of-commanding-fire-elementals",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4595-brazier-of-commanding-fire-elementals"
+    },
+    {
+      "url": "https://dnd.su/items/77-censer-of-controlling-air-elementals/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:censer-of-controlling-air-elementals",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4601-censer-of-controlling-air-elementals"
+    },
+    {
+      "url": "https://dnd.su/items/246-bowl-of-commanding-water-elementals/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:bowl-of-commanding-water-elementals",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4592-bowl-of-commanding-water-elementals"
+    },
+    {
+      "url": "https://dnd.su/items/96-ring-of-elemental-command/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-elemental-command",
+      "attunement": true,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofElementalCommand"
     }
   ]
 }

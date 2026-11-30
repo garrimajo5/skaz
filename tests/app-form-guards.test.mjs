@@ -426,6 +426,17 @@ test('profile and inventory render the same escaped hero and a single resource m
  }
 });
 
+test('the Inventory reference command stays in the workspace above the asynchronous list',()=>{
+ const html=harness().run('inventoryPage()');
+ const band=html.indexOf('class="play-hero-band"');
+ const actions=html.indexOf('class="workspace-actions"');
+ const reference=html.indexOf('id="inventory-catalog"');
+ const list=html.indexOf('id="inventory-page"');
+ assert.ok(band>=0 && band<actions && actions<reference && reference<list);
+ assert.match(html,/<button id="inventory-catalog" class="primary" data-page="library">Найти предмет в справочнике<\/button>/);
+ assert.equal((html.match(/id="inventory-catalog"/g)||[]).length,1);
+});
+
 test('the Magic deep link renders the character workspace and saved spellbook',()=>{
  const h=harness({hash:'#spells'});
  h.run("state.profile.name='<Мирен>';SkazStorage.sessionTitle=()=> 'Ворота прилива';render();");

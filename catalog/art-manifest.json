@@ -25741,6 +25741,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:brazier-of-commanding-fire-elementals",
+      "contentSha256": "fe66fb3443ad662c08ee29147f7e69869283757b56ed398e0f6adf24daa2fb06",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v105/brazier-of-commanding-fire-elementals.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2cd7579ad873e1a2dc618c28ec7fe9e6da7a8278151e4169b06262a387422c7a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/fire-brazier-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/brazier-of-commanding-fire-elementals-original-500430871702bad1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 156973,
+          "sha256": "500430871702bad18811b2f35266cf8bc9c84d3e76198c33c71153e50fc13338",
+          "derivedFrom": "2cd7579ad873e1a2dc618c28ec7fe9e6da7a8278151e4169b06262a387422c7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/brazier-of-commanding-fire-elementals-thumbnail-30ae687aaa80d976.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11518,
+          "sha256": "30ae687aaa80d976504f5ea10d33b69359daf73c7b66c2e09daa681b16865bbb",
+          "derivedFrom": "2cd7579ad873e1a2dc618c28ec7fe9e6da7a8278151e4169b06262a387422c7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:censer-of-controlling-air-elementals",
+      "contentSha256": "c4ce365a1717794c32a14fb9c362a18e1de3e43d2ff681e98fe1778e64a4333d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v106/censer-of-controlling-air-elementals.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/air-censer-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/censer-of-controlling-air-elementals-original-b48e3002c4b6bacf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 91506,
+          "sha256": "b48e3002c4b6bacf42218884341835da01d591905dc23b4e3805096bc03bd2aa",
+          "derivedFrom": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/censer-of-controlling-air-elementals-thumbnail-58feec822dd3b32b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6609,
+          "sha256": "58feec822dd3b32b16746ca821ed6269cae6196ec44c0154549ba055caa75d77",
+          "derivedFrom": "5e0cc5d99d95531eb904368f6a9e7ac6f8f108c645856c32d69294f02dea2abe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bowl-of-commanding-water-elementals",
+      "contentSha256": "e2162f06523a768c7af2d88f8f4121fb2ab4cac0a47d494572928365310ac3a6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v107/bowl-of-commanding-water-elementals.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/water-bowl-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/bowl-of-commanding-water-elementals-original-4c9f6afd54c28838.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 174173,
+          "sha256": "4c9f6afd54c288385342a41156f9153998ea5af7d7a9cd07d848caec3deedc92",
+          "derivedFrom": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/bowl-of-commanding-water-elementals-thumbnail-f7b83d1c6557da46.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12217,
+          "sha256": "f7b83d1c6557da46ef21474e1fec455dd1ad136840f19f3173299fe6f30519d1",
+          "derivedFrom": "8786c06039db72621e34fbf436ecc0774033aee3c8f3c5095f2ef653a93c8f9a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-elemental-command",
+      "contentSha256": "c04c4703428a73948e2308668b4556cbe512d2a2b78aefd09c642184e3cd71ec",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v108/ring-of-elemental-command.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/elemental-command-ring-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-elemental-command-original-6e8b00866cff5445.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 177745,
+          "sha256": "6e8b00866cff544586da5d20160b1cc213295fc72501adb8ff2446cc2876cf34",
+          "derivedFrom": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-elemental-command-thumbnail-20a51548f4ff407e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12809,
+          "sha256": "20a51548f4ff407efd4da76b7a6fb8636305f5e008aa61b30416692c59aa9f3d",
+          "derivedFrom": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

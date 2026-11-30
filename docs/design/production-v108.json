@@ -1,0 +1,29 @@
+{
+  "batch": "production-v108",
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-elemental-command",
+      "sourcePath": "data/art-production-v108/ring-of-elemental-command.png",
+      "sourceSha256": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+      "brief": "Create one reusable inventory illustration for SKAZ, a 2014 tabletop fantasy catalogue. Subject: Ring of Elemental Command, neutral catalogue view for an item that is each individually linked to one of four planes. Show exactly one broad sculpted antique warm bronze-gold finger ring with a clearly open shank, in a stable level three-quarter product view. It reads unmistakably as a single ring at 40 pixels. The crown has one modest pale neutral polished cabochon. Around the outside of the bezel are four very small engraved heraldic motifs, a stylized gust, a mountain ridge, a flame and a water ripple. They are muted purely decorative engravings in the metal of a representative example, not four glowing gems, not simultaneous elemental powers. Natural handcrafted metal patina and warm top-left controlled lighting, realistic detailed polished illustrative rendering. Strong distinct outer silhouette and hole, restrained highlights, medium-value amber edges that read against light parchment as well as a dark blue or charcoal UI. One large centered freestanding object occupying about 80 percent of a square image frame, with transparent air margin around the outer silhouette and true alpha through the finger hole. The entire transparent-background cutout is in frame, zero external shadow or glow, no stand, plinth, text, lettering, border, props, spell effects or watermark. Original composition, no third-party art or design reproduction.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "previous": null,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          108,
+          84,
+          1142,
+          1160
+        ],
+        "alphaThreshold": 128,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/elemental-command-ring-77.md"
+      }
+    }
+  ]
+}

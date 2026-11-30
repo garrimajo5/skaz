@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:censer-of-controlling-air-elementals",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кадило управления воздушными элементалями",
+        "en": "Censer of Controlling Air Elementals"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-11-30; skaz censer of controlling air elementals v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 213.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nПока в кадиле горят благовония, действием произнеси командное слово и призови воздушного элементаля по правилам заклинания «Призыв элементаля». Повтор возможен со следующего рассвета. Кадило похоже на чашу с украшенной крышкой. Высота 1 фут, ширина 6 дюймов, вес 1 фунт.\nВ СКАЗ призыв, концентрацию и восстановление использования отмечай вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-elemental",
+        "srd51:2014:monster:air-elemental"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    }
+  ]
+}

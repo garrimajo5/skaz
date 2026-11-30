@@ -171,6 +171,25 @@
     "contentSha256": "0cb04dbfeefe219f46a9d6a5e342d4c197789e575c0307208be57b9ea7c8000d"
   },
   {
+    "id": "srd51:2014:item:bowl-of-commanding-water-elementals",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Чаша управления водными элементалями",
+      "en": "Bowl of Commanding Water Elementals"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz bowl of commanding water elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 212.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "e2162f06523a768c7af2d88f8f4121fb2ab4cac0a47d494572928365310ac3a6"
+  },
+  {
     "id": "srd51:2014:item:bracers-of-archery",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -209,6 +228,25 @@
     "contentSha256": "2f6b23fbb4b021d0f14f25f9d6f36207a9fda0a65eca6bb812bebd28d889e4df"
   },
   {
+    "id": "srd51:2014:item:brazier-of-commanding-fire-elementals",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жаровня управления огненными элементалями",
+      "en": "Brazier of Commanding Fire Elementals"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz brazier of commanding fire elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 212.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "fe66fb3443ad662c08ee29147f7e69869283757b56ed398e0f6adf24daa2fb06"
+  },
+  {
     "id": "srd51:2014:item:broom-of-flying",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -226,6 +264,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5f339a411a0e2298520f52cffb55400664de9ce12279497acab90276606fabf6"
+  },
+  {
+    "id": "srd51:2014:item:censer-of-controlling-air-elementals",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кадило управления воздушными элементалями",
+      "en": "Censer of Controlling Air Elementals"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz censer of controlling air elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 213.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "c4ce365a1717794c32a14fb9c362a18e1de3e43d2ff681e98fe1778e64a4333d"
   },
   {
     "id": "srd51:2014:item:circlet-of-blasting",
@@ -606,6 +663,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "a4561d1dacd58c9caac122cd1c94ec70e6348509cb306e09b79c977ac46c60c6"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-elemental-command",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо командования элементалями",
+      "en": "Ring of Elemental Command"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-11-30; skaz ring of elemental command v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 235–236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "c04c4703428a73948e2308668b4556cbe512d2a2b78aefd09c642184e3cd71ec"
   },
   {
     "id": "srd51:2014:item:ring-of-protection",
