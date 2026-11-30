@@ -25873,6 +25873,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-elemental-command",
+      "contentSha256": "c04c4703428a73948e2308668b4556cbe512d2a2b78aefd09c642184e3cd71ec",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v108/ring-of-elemental-command.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/elemental-command-ring-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-elemental-command-original-6e8b00866cff5445.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 177745,
+          "sha256": "6e8b00866cff544586da5d20160b1cc213295fc72501adb8ff2446cc2876cf34",
+          "derivedFrom": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-elemental-command-thumbnail-20a51548f4ff407e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12809,
+          "sha256": "20a51548f4ff407efd4da76b7a6fb8636305f5e008aa61b30416692c59aa9f3d",
+          "derivedFrom": "1db279a53e58edaff903ddb3687792f97d2ccfc9dff0d2664cde6ee430b26d37",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
