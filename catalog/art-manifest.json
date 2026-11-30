@@ -26269,6 +26269,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:eyes-of-minute-seeing",
+      "contentSha256": "9dd5aefc752b403b7d4b3560a7fef20f3e8017facfd65e55d17bf5e71571ac2b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v114/eyes-of-minute-seeing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "883d2412a3ddef7fc85f8a7b34027e25311a17117658ad9277e7d93ff0b128d1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-vision-lenses-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/eyes-of-minute-seeing-original-a4d9d17e2823a421.png",
+          "width": 384,
+          "height": 192,
+          "bytes": 95827,
+          "sha256": "a4d9d17e2823a421696b44b461e4f0a5e101b7f56d6fbdb1d2c835d000f2aea4",
+          "derivedFrom": "883d2412a3ddef7fc85f8a7b34027e25311a17117658ad9277e7d93ff0b128d1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/eyes-of-minute-seeing-thumbnail-e095f20a4a20032d.png",
+          "width": 96,
+          "height": 48,
+          "bytes": 7240,
+          "sha256": "e095f20a4a20032d5ee65c7a87c806a985e0f4ab96e2ba1f1847238937c00abf",
+          "derivedFrom": "883d2412a3ddef7fc85f8a7b34027e25311a17117658ad9277e7d93ff0b128d1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:eyes-of-the-eagle",
+      "contentSha256": "00e911d3a4df01f10f57b036fd8cbcbea7afdb6316b99e991ec5ab959cfe6027",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v114/eyes-of-the-eagle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3f9232d8c3ba8c9ae694cae32f71832da5821a1aa05f791e60ecca7d2fc4693d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-vision-lenses-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/eyes-of-the-eagle-original-171310edd645da2e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 84377,
+          "sha256": "171310edd645da2e0bf6e4fe04422a6e5c4e0dc92513a4f9a970bc6f37ef1d2b",
+          "derivedFrom": "3f9232d8c3ba8c9ae694cae32f71832da5821a1aa05f791e60ecca7d2fc4693d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/eyes-of-the-eagle-thumbnail-a6d658aafb9fbac7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6245,
+          "sha256": "a6d658aafb9fbac7ecbb777b0a4a97cd55d78c8e61ea8dad6536429a73184ce7",
+          "derivedFrom": "3f9232d8c3ba8c9ae694cae32f71832da5821a1aa05f791e60ecca7d2fc4693d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

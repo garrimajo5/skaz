@@ -138,6 +138,22 @@
       "attunement": false,
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#EversmokingBottle"
+    },
+    {
+      "url": "https://dnd.su/items/162-eyes-of-minute-seeing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:eyes-of-minute-seeing",
+      "attunement": false,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#EyesofMinuteSeeing"
+    },
+    {
+      "url": "https://dnd.su/items/163-eyes-of-the-eagle/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:eyes-of-the-eagle",
+      "attunement": true,
+      "checkedOn": "2026-11-30",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#EyesoftheEagle"
     }
   ]
 }
