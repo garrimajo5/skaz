@@ -1,6 +1,7 @@
 // @ts-check
 
 /**
+ * @typedef {'wounded' | 'dying' | 'stable' | 'dead' | 'alive'} HealthStatus
  * @typedef {object} WorkspaceActor
  * @property {string} heroName
  * @property {string} className
@@ -10,6 +11,7 @@
  * @property {number} hp
  * @property {number} maxHp
  * @property {number | undefined} tempHp
+ * @property {HealthStatus} [healthStatus]
  * @property {number|null} armorClass
  * @property {string | null | undefined} concentration
  * @property {string[]} conditions
@@ -154,6 +156,8 @@ const SkazPlayPresentation = (() => {
     const [nextLabel, nextAmount, nextBar, nextTemporary] = draft.children;
     if (!label?.isEqualNode(nextLabel) || amount?.tagName !== 'STRONG' || nextAmount?.tagName !== 'STRONG' ||
         bar?.tagName !== 'PROGRESS' || nextBar?.tagName !== 'PROGRESS') return false;
+    const labelText = draft.getAttribute('aria-label');
+    if (labelText !== null && labelText !== current.getAttribute('aria-label')) current.setAttribute('aria-label', labelText);
     if (!amount.isEqualNode(nextAmount)) amount.replaceChildren(...Array.from(nextAmount.childNodes));
     for (const attribute of ['value', 'max']) {
       const desired = nextBar.getAttribute(attribute);
@@ -165,37 +169,35 @@ const SkazPlayPresentation = (() => {
     return true;
   }
 
+  /** @param {HealthStatus | undefined} status */
+  function healthStatusLabel(status) {
+    if (!status) return '';
+    return {wounded:'Тяжело ранен',dying:'Без сознания',stable:'Стабилизирован · без сознания',dead:'Погиб',alive:''}[status];
+  }
+
   /** @param {WorkspaceActor} view */
   function actorBand(view) {
     const {character, initial} = identityCopy(view);
     const subclasses = view.subclass ? view.subclass.split(' / ').filter(Boolean)
       .map(name => `<span class="play-hero-subclass-name">${escape(name)}</span>`).join(' / ') : '';
+    const status = healthStatusLabel(view.healthStatus);
+    const hits = `Хиты: ${view.hp} из ${view.maxHp}` +
+      (view.tempHp ? `, временные хиты: ${view.tempHp}` : '') + (status ? `. ${status}` : '');
     const effects = view.conditions.map(condition => `<span class="play-condition-effect">${escape(condition)}</span>`);
     if (view.concentration) effects.unshift(`<span class="play-concentration-effect"><span class="ui-inline-icon" data-ui-icon="focus" aria-hidden="true"></span><span class="visually-hidden">Концентрация </span>${escape(view.concentration)}</span>`);
+    if (status) effects.unshift(`<span class="play-condition-effect">${escape(status)}</span>`);
     return `<div class="play-hero-band" role="group" aria-label="Состояние активного персонажа">
         <div class="play-hero-name">
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
           <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small><strong>${escape(view.heroName)}</strong><small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
         </div>
-        <div class="play-hp-summary"><small>Хиты</small><strong><span class="play-hp-current" style="--play-hp-number-width:${String(view.maxHp).length}ch">${escape(view.hp)}</span><span> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</div>
+        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${String(view.maxHp).length}ch">${escape(view.hp)}</span><span> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
         <div class="play-armor-summary"><small>КД</small><strong>${escape(view.armorClass??'—')}</strong></div>
         <div class="play-effects"><small>Состояния и эффекты</small>
           <div>${effects.join('') || '<span>Без отмеченных эффектов</span>'}</div>
         </div>
         ${typeof view.gold === 'number' ? `<div class="play-gold"><small>Кошелёк</small><strong>${escape(view.gold)} зм</strong></div>` : ''}
       </div>`;
-  }
-
-  /**
-   * @param {string} context
-   */
-  function healthAmount(context) {
-    return `<div class="quick-health-amount">
-      <label for="quick-hp-amount">Изменить хиты</label>
-      <button type="button" data-health-step="-1" aria-label="Уменьшить количество хитов">−</button>
-      <input id="quick-hp-amount" type="number" inputmode="numeric" min="1" max="999" step="1" value="" data-health-context="${escape(context)}" autocomplete="off">
-      <button type="button" data-health-step="1" aria-label="Увеличить количество хитов">+</button>
-    </div>`;
   }
 
   /** @param {string} [id] */
@@ -232,7 +234,6 @@ const SkazPlayPresentation = (() => {
           ${view.actions ? `<div class="workspace-actions" role="group" aria-label="Действия раздела">${view.actions}</div>` : ''}
           ${view.content}
         </div>
-        ${view.mapOnly?'':resources(view.actor.historyAvailable)}
       </div>
     </section>`;
   }
@@ -260,7 +261,7 @@ const SkazPlayPresentation = (() => {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
     const {round=0,summonCount=0,summon=null}=view.battle||{};
     const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
-      armorClass:null,tempHp:undefined,conditions:[],concentration:null,gold:undefined}:view;
+      armorClass:null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined}:view;
     const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}"><span class="play-battle-caption"><span class="play-battle-start">Начать бой</span><span class="play-battle-stop">Завершить бой</span></span></button>`;
     const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-caption"><span id="play-round-label">${roundText(round)}</span><span class="play-round-reserve" aria-hidden="true">${roundText(9999)}</span></span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true"></span></button>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
@@ -277,13 +278,13 @@ const SkazPlayPresentation = (() => {
           ${switcher}
           <p class="play-section-caption" aria-hidden="true">Командная панель</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
-          <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<p>Хиты призыва ведутся вручную. Действия и ресурсы героя доступны после возврата к нему.</p><button class="primary" id="play-edit-summon">Изменить хиты призыва</button>':view.content}</div>
+          <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
           <details class="play-character-checks" ${summon?'hidden':''}>
             <summary>Характеристики и проверки</summary>
             <div class="play-stats"><span>Инициатива ${escape(initiative)}</span><span>Скорость ${escape(view.speed)} фт</span><div class="play-spell-stats">${view.magicStats}</div>${view.checks}</div>
           </details>
         </div>
-        ${summon?'<aside class="play-resources"><h2>Хиты призыва</h2><p>'+escape(summon.hp)+' / '+escape(summon.maxHp)+'</p></aside>':resources(view.historyAvailable)}
+        ${summon?'':resources(view.historyAvailable)}
       </div>
     </section>`;
   }
@@ -300,5 +301,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, healthAmount, resourceRecovery, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, note};
+  return {castCost, commandCopy, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, note};
 })();

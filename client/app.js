@@ -241,25 +241,8 @@ function concentrationQuestion(){
   </div>`;
 }
 function answerConcentration(answer,id,snapshot){if(!['pass','fail'].includes(answer)||snapshot!==SkazStorage.snapshotKey()||state.concentrationChecks?.[0]?.id!==id)return toast('Проверка изменилась. Открой текущую игру');return resourceAction({kind:'health',operation:answer,checkId:id,temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration},1,answer==='pass'?'Концентрация сохранена':'Концентрация провалена');}
-function quickHealthAmount() {
- if (page !== 'play') return '';
- return SkazPlayPresentation.healthAmount(SkazStorage.contextKey());
-}
-function restoreQuickHealthDraft(previous,field){
- if(previous&&field&&previous!==field&&previous.dataset.healthContext===field.dataset.healthContext)field.value=previous.value;
-}
-function stepQuickHealthAmount(step) {
- const field = $('#quick-hp-amount');
- if (!field) return;
- if (step === '1') field.stepUp();
- else if (field.value) field.stepDown();
-}
-
-function healthVitals(){const d=SkazHealth.deathState(state.hp,state.deathSaves),low=state.hp>0&&state.hp<=state.maxHp/4;const hp=`<strong aria-label="Хиты: ${state.hp} из ${state.maxHp}${state.tempHp?`; временные хиты: ${state.tempHp}`:''}">${state.hp}/${state.maxHp} <span>ХИТЫ</span><i class="quick-health-meter" aria-hidden="true"><i style="width:${100*state.hp/(state.maxHp+(state.tempHp||0))}%"></i>${state.tempHp?`<i class="hp-temporary" style="width:${100*state.tempHp/(state.maxHp+state.tempHp)}%"></i>`:''}</i>${state.tempHp?`<span class="temp-hp-chip"><span data-ui-icon="shield" aria-hidden="true"></span>+${state.tempHp} временных</span>`:''}</strong>`;
- if(state.hp>0)return `<div class="quick-vitals ${low?'wounded':''}">${hp}${low?'<span class="health-state-label">Тяжело ранен</span>':''}${quickHealthAmount()}<button data-health="damage" class="red">− Урон</button><button data-health="heal" class="green">+ Лечение</button></div>`;
- const label={dying:'Без сознания',stable:'Стабилизирован · без сознания',dead:'Погиб'}[d.status];return `<div class="quick-vitals zero-hp">${hp}<strong class="health-state-label">${label}</strong><button id="death-saves" aria-label="Спасброски от смерти. Успехи: ${d.successes} из 3. Провалы: ${d.failures} из 3.">Успехи: ${d.successes}/3 · Провалы: ${d.failures}/3</button><button data-health="heal" ${d.status==='dead'?'disabled data-resource-unavailable="true"':''}>+ Лечение — очнуться</button></div>`;}
-function deathDialog(){const d=SkazHealth.deathState(state.hp,state.deathSaves),key=SkazStorage.snapshotKey();if(state.hp!==0)return;modal(`<h2>Спасброски от смерти</h2><p>${{dying:'Без сознания',stable:'Стабилизирован · без сознания',dead:'Погиб'}[d.status]}</p><p>Успехи: ${d.successes}/3 · Провалы: ${d.failures}/3</p><div class="death-actions">${[['death-success','Успех (итог ≥10)'],['death-failure','Провал (итог <10)'],['death-1','Натуральная 1 · два провала'],['death-20','Натуральная 20 · 1 хит'],['death-stabilize','Стабилизировать']].map(([op,label])=>`<button data-death-operation="${op}" ${d.status!=='dying'?'disabled':''}>${label}</button>`).join('')}<button id="death-damage" ${d.status==='dead'?'disabled':''}>Урон при 0 хитов</button><button id="death-critical" ${d.status==='dead'?'disabled':''}>Критический урон при 0 хитов</button></div><p>Бросок выполняется вручную. При 0 хитов урон означает провал, критический — два. Натуральная 20 восстанавливает 1 хит. Обычное лечение не воскрешает погибшего.</p>`);
- $$('[data-death-operation]').forEach(b=>b.onclick=()=>{if(key!==SkazStorage.snapshotKey())return toast('Игра изменилась. Открой спасброски заново');const r={kind:'health',operation:b.dataset.deathOperation,temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration,deathBefore:SkazHealth.deathState(state.hp,state.deathSaves)},p=SkazHealth.project(state.hp,state.maxHp,state.tempHp||0,r,1);const apply=()=>{if(resourceAction(r,1,b.textContent)){closeModal();}};if(p.deathSaves.status==='dead')confirmDeath(apply,key);else apply();});$('#death-damage').onclick=()=>hpDialog(false,false);$('#death-critical').onclick=()=>hpDialog(false,true);}
+function deathDialog(){const d=SkazHealth.deathState(state.hp,state.deathSaves),key=SkazStorage.snapshotKey();if(state.hp!==0)return;modal(`<h2>Спасброски от смерти</h2><p>${SkazPlayPresentation.healthStatusLabel(d.status)}</p><p>Успехи: ${d.successes}/3 · Провалы: ${d.failures}/3</p><div class="death-actions">${[['death-success','Успех (итог ≥10)'],['death-failure','Провал (итог <10)'],['death-1','Натуральная 1 · два провала'],['death-20','Натуральная 20 · 1 хит'],['death-stabilize','Стабилизировать']].map(([op,label])=>`<button data-death-operation="${op}" ${d.status!=='dying'?'disabled':''}>${label}</button>`).join('')}<button id="death-damage" ${d.status==='dead'?'disabled':''}>Урон при 0 хитов</button><button id="death-critical" ${d.status==='dead'?'disabled':''}>Критический урон при 0 хитов</button><button id="death-heal" ${d.status==='dead'?'disabled':''}>Лечение — очнуться</button></div><p>Бросок выполняется вручную. При 0 хитов урон означает провал, критический — два. Натуральная 20 восстанавливает 1 хит. Обычное лечение не воскрешает погибшего.</p>`);
+ $$('[data-death-operation]').forEach(b=>b.onclick=()=>{if(key!==SkazStorage.snapshotKey())return toast('Игра изменилась. Открой спасброски заново');const r={kind:'health',operation:b.dataset.deathOperation,temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration,deathBefore:SkazHealth.deathState(state.hp,state.deathSaves)},p=SkazHealth.project(state.hp,state.maxHp,state.tempHp||0,r,1);const apply=()=>{if(resourceAction(r,1,b.textContent)){closeModal();}};if(p.deathSaves.status==='dead')confirmDeath(apply,key);else apply();});$('#death-damage').onclick=()=>hpDialog(false,false);$('#death-critical').onclick=()=>hpDialog(false,true);$('#death-heal').onclick=()=>hpDialog(true);}
 function confirmDeath(apply,key){modal('<h2>Подтвердить гибель?</h2><p>Это действие приведёт к состоянию «Погиб». Можно отменить его после применения.</p><button id="confirm-death" class="primary">Подтвердить гибель</button><button id="cancel-death">Отказаться</button>');let used=false;$('#confirm-death').onclick=()=>{if(used)return;if(key!==SkazStorage.snapshotKey())return toast('Игра изменилась. Проверь действие заново');used=true;apply();};$('#cancel-death').onclick=closeModal;}
 function conditionChips(){
  if(typeof SkazConditions==='undefined')return '';
@@ -271,12 +254,11 @@ function editConditions(){
  $('#conditions-form').onsubmit=event=>{event.preventDefault();try{if(key!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой состояния заново.');if(!canChange())return;const next=SkazConditions.validate({active:[...document.querySelectorAll('#conditions-form input:checked')].map(input=>input.value),exhaustion:Number($('#condition-exhaustion').value)});closeModal();if(JSON.stringify(value)===JSON.stringify(next))return;change('Состояния обновлены',()=>{state.conditions=next;log('Состояния',SkazConditions.names(next).join(', ')||'Отметки сняты');});}catch(error){$('#conditions-error').textContent=error.message;}};
 }
 function quickPanel(){
- const charges=page==='play'?'<div id="play-quick-item-charges"></div>':'';
  const history=SkazPlay.actorView().historyAvailable
   ?SkazPlayPresentation.historyButton('play-health-history'):'';
  const question=concentrationQuestion();
  const concentration=`<div class="quick-concentration-row ${question?'concentration-pending':''}">${state.concentration?`<span class="quick-concentration" title="Концентрация: ${esc(state.concentration)}"><span data-ui-icon="focus"></span> ${esc(state.concentration)}</span><button id="quick-end-concentration" data-concentration="${esc(state.concentration)}" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-label="Завершить концентрацию: ${esc(state.concentration)}" ${SkazStorage.editable()?'':'disabled'}>Снять</button>`:'<span class="quick-concentration">Без концентрации</span>'}${question}</div>`;
- return `${question?concentration:''}${healthVitals()}${history}<div class="quick-resources" tabindex="0" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>${charges}${question?'':concentration}${conditionChips()}<div class="quick-extras"><button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button><button id="rest" class="secondary"><span data-ui-icon="rest"></span> Отдых</button><button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button></div>`;}
+ return `${question?concentration:''}${history}<div class="quick-resources" tabindex="0" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div><div id="play-quick-item-charges"></div>${question?'':concentration}${conditionChips()}<div class="quick-extras"><button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button><button id="rest" class="secondary"><span data-ui-icon="rest"></span> Отдых</button><button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button></div>`;}
 function revealBottomNavButton(nav, button) {
  if(!button || !nav.clientWidth || nav.scrollWidth <= nav.clientWidth || !button.getClientRects().length) return;
  const left = nav.getBoundingClientRect().left + nav.clientLeft;
@@ -378,7 +360,6 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  if(!main||!quick||!home)return;
  const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
- const healthField=$('#quick-hp-amount');
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
   ?document.activeElement?.closest?.('#main .workspace-actions button[id]')
@@ -387,17 +368,16 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
  const updatePlayResources=updateResources&&page==='play';
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
- const retainQuickPanel=updatePlayResources||updatePreparedResources||updateResources&&page==='campaign';
+ const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
  const resourceFocus=updateResources?quickResourceFocus():null;
  const resourceScroll=updateResources?{top:quick.scrollTop,left:quick.scrollLeft}:null;
  if(!retainQuickPanel&&quick.parentElement!==home) home.append(quick);
- quick.hidden=page==='map'||page==='play'&&SkazPlay.summonActive();
+ quick.hidden=page!=='play'||SkazPlay.summonActive();
  document.body.dataset.page=page;
  const workspacePage=['play','hero','inventory','library','campaign'].includes(page)||
   (location.protocol!=='file:'&&['spells','journal','quests','map'].includes(page));
  document.body.dataset.workspaceShell=workspacePage?'shared':'';
- document.body.dataset.hpState=state.hp===0?'zero':'normal';
  document.body.dataset.examples=SkazStorage.showExamples?.()?'show':'hide';
  document.body.dataset.theme=state.theme;
  SkazStorage.paint();
@@ -407,6 +387,9 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const playMode=page==='campaign' ? (campaignReturn?.page==='play' || SkazPlay.mode()==='play') : page==='play';
  $$('[data-play-mode]').forEach(button=>button.setAttribute('aria-pressed',String((playMode?'play':'prepare')===button.dataset.playMode)));
  const ready=SkazStorage.readyToDisplay?.()!==false;
+ const concentrationHost=$('#workspace-concentration-check');
+ const floatingCheck=ready&&quick.hidden?concentrationQuestion():'';
+ if(concentrationHost.innerHTML!==floatingCheck)concentrationHost.innerHTML=floatingCheck;
  workspaceSummary.hidden=!ready;
  if(!ready){
   if(page==='campaign')SkazCampaign.unmount();
@@ -435,7 +418,6 @@ function render(change,{resourceSettled=false,removedItemId}={}){
   quick.innerHTML=quickMarkup;
   for(const part of quick.children||[])quickPartMarkup.set(part,part.outerHTML);
  }
- restoreQuickHealthDraft(healthField,$('#quick-hp-amount'));
  if(page==='campaign'){
   const entry=campaignEntry;
   campaignEntry=null;
@@ -492,8 +474,7 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
  const entersCampaign=p==='campaign'&&page!=='campaign';
  const returnsToCharacterTop=scrollTop===0&&page===p&&(p==='hero'||p==='spells');
- const switchesCharacterSection=(page==='hero'&&p==='spells')||(page==='spells'&&p==='hero');
- const resourceScroll=entersCampaign||switchesCharacterSection?SkazPlay.captureResourceScroll():null;
+ const resourceScroll=entersCampaign?SkazPlay.captureResourceScroll():null;
  if(entersCampaign){
   const focus=document.activeElement;
   const target=focus?.closest?.('[data-campaign-entry]') ? focus : null;
@@ -507,7 +488,6 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
  history.replaceState(null,'','#'+p);
  render();
  window.scrollTo({top:scrollTop,behavior:'instant'});
- if(switchesCharacterSection&&resourceScroll)SkazPlay.restoreResourceScroll(resourceScroll);
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
@@ -598,8 +578,8 @@ function modal(html,{retainView=false}={}){
  }
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest("#quick-state button[data-health]");
-  healthDialogTrigger = trigger ? {trigger, page, context: SkazStorage.contextKey()} : null;
+  const trigger = document.activeElement?.closest('#workspace-health');
+  healthDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
  content.innerHTML=html;SkazStorage.decorate?.(content);
@@ -616,12 +596,11 @@ function restoreHealthDialogFocus() {
  const previous = healthDialogTrigger;
  healthDialogTrigger = null;
  // The server can refresh the panel while this dialog is open.
- if (!previous || previous.trigger.isConnected || previous.page !== page ||
+ if (!previous || previous.trigger.isConnected || previous.route !== routeVersion ||
      previous.context !== SkazStorage.contextKey()) return;
  const focused = document.activeElement;
  if (focused !== document.body && !dialog.contains(focused)) return;
- const replacement = $$("#quick-state button[data-health]").find(button =>
-  button.dataset.health === previous.trigger.dataset.health);
+ const replacement = $('#workspace-health');
  if (replacement && !replacement.disabled) replacement.focus({preventScroll: true});
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
@@ -634,7 +613,7 @@ const workspaceNoticeControls={
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls,
  spells:characterNoticeControls+
-  ', .play-hero-band :is(.play-hero-name strong, .play-hp-summary strong, .play-hp-summary > small:last-child, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
+  ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', .book-toolbar :is(a, button, summary, input, select)'+
   ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button',
  // Keep the visible labels of full-card and full-row buttons clear.
@@ -682,7 +661,7 @@ function positionWorkspaceNotice(){
  if(!workspaceNoticeVisible()||$('.concentration-question'))return;
  const viewport=window.visualViewport;
  const {top,bottom}=workspaceVerticalBounds(viewport);
- const controls=$$(workspaceNoticeControls[page]).flatMap(control=>{
+ const controls=$$('#workspace-health, '+workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bottom;
@@ -839,13 +818,12 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId){
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();
-function hpDialog(heal=false,critical=false,prefill=''){
+function hpDialog(heal=false,critical=false){
  if(state.deathSaves?.status==='dead')return toast('Обычное лечение не воскрешает погибшего');
  const openedKey=SkazStorage.snapshotKey(),context=(typeof SkazAccount==='undefined'?'local':SkazAccount.userId||'local')+':'+SkazStorage.contextKey(),old=state.hp;
  let temporary=false,resistance=false,vulnerability=false,submitted=false;const recent=healthRecent.get(context)||[];
  modal('<div class="hp-entry"><div class="overline">ЗДОРОВЬЕ · '+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>');
  const field=$('#hp-value'),apply=$('#apply-hp'),preview=$('#hp-preview');
- field.value=prefill;
  const value=()=>Number(field.value),valid=()=>Number.isInteger(value())&&value()>=(temporary?0:1)&&value()<=999&&field.value!=='';
  const amount=()=>heal||temporary?value():Math.floor(value()/(resistance?2:1))*(vulnerability?2:1);
  const result=()=>SkazHealth.project(old,state.maxHp,state.tempHp||0,{kind:'health',operation:temporary?'temporary':heal?'heal':critical?'critical-damage':'damage',temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration,deathBefore:SkazHealth.deathState(state.hp,state.deathSaves)},amount());
@@ -949,10 +927,11 @@ document.addEventListener('click',e=>{
  history.pushState(null,'',section.hash);
  go(target,null,{scrollTop});
 });
-document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.dataset.healthStep){stepQuickHealthAmount(b.dataset.healthStep);return}
- if(b.dataset.health){
-  const amount=b.closest?.('.play-resources')?$('#quick-hp-amount'):null;
-  hpDialog(b.dataset.health==='heal',false,amount?.getClientRects().length?amount.value:'');
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
+  b.focus({preventScroll:true});
+  if(page==='play'&&SkazPlay.summonActive())SkazPlay.manageSummons(b.id);
+  else if(state.hp===0)deathDialog();
+  else hpDialog();
   return;
  }if(b.dataset.resource){
  if(SkazStorage.sheet?.()||(SkazStorage.resourceDelta&&location.protocol!=='file:'?!SkazStorage.canResource():!canChange()))return;
@@ -966,7 +945,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  }
  if(b.dataset.campaignPeopleShortcut!==undefined){go('campaign','people');return;}
  if(b.dataset.page){go(b.dataset.page);return}if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
-if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){case'quick-conditions':editConditions();break;case'death-saves':deathDialog();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'damage':hpDialog();break;case'heal':hpDialog(true);break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog();break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
+if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){case'quick-conditions':editConditions();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog();break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});

@@ -618,7 +618,7 @@ test('quick access has one resource mount and keeps actor identity in its status
  assert.doesNotMatch(safe,/" onfocus="bad"/);
 });
 
-test('Quick Access and preparation share actor and resource panels, with combat tools in the action column',()=>{
+test('Quick Access and preparation share the actor band, while only Quick Access mounts resources',()=>{
  const h=harness();
  h.setSheet({className:'Wizard',subclass:'Conjuration',level:6});
  const presentation=vm.runInNewContext(presentationSource+'\nSkazPlayPresentation',{});
@@ -632,7 +632,8 @@ test('Quick Access and preparation share actor and resource panels, with combat 
  assert.match(play,/<div class="play-layout">\s*<div class="play-actions">\s*<div class="play-actor-tools" role="group" aria-label="Участники">/);
  const resourcePanel=markup=>markup.match(/<aside class="play-resources"[\s\S]*?<\/aside>/)?.[0];
  assert.ok(resourcePanel(play));
- assert.equal(resourcePanel(prepared),resourcePanel(play));
+ assert.equal(resourcePanel(prepared),undefined);
+ assert.match(strip,/id="workspace-health"/);
  assert.doesNotMatch(presentation.prepare(view),/id="play-summons"/);
  const map=presentation.prepare({...view,mapOnly:true});
  assert.ok(map.includes(strip));
@@ -712,7 +713,9 @@ test('health refresh keeps the actor band, vital value and progress nodes mounte
    getAttribute(name){return this.attributes[name];},setAttribute(name,value){this.attributes[name]=value;}};
   const children=[label,amount,bar];
   if(temp)children.push({textContent:'+'+temp,remove(){children.splice(3,1);}});
-  return {className:'play-hp-summary',classList:{contains:value=>value==='play-hp-summary'},
+  return {attributes:{'aria-label':'Хиты: '+hp+(temp?' +'+temp:'')},
+   getAttribute(name){return this.attributes[name];},setAttribute(name,value){this.attributes[name]=value;},
+   className:'play-hp-summary',classList:{contains:value=>value==='play-hp-summary'},
    children,isEqualNode:()=>false,append(node){children.push(node);node.remove=()=>children.splice(children.indexOf(node),1);},replaceWith(){assert.fail('Vitals replaced');}};
  };
  const mounted=health(20,0),name={className:'play-hero-name',isEqualNode:()=>true};
@@ -730,6 +733,7 @@ test('health refresh keeps the actor band, vital value and progress nodes mounte
   assert.equal(mounted.children[2],bar);
   assert.equal(amount.textContent,hp);
   assert.equal(bar.getAttribute('value'),String(hp));
+  assert.equal(mounted.getAttribute('aria-label'),'Хиты: '+hp+(temp?' +'+temp:''));
   assert.equal(mounted.children.length,temp?4:3);
  }
 });
@@ -947,12 +951,12 @@ test('switching a summon restores the arrow after layout without scrolling a new
  frames.shift()();
  assert.deepEqual(restored,['focus:true','scroll:nearest:nearest:instant']);
  assert.equal(h.api.summonActive(),true);
- assert.match(h.api.view(),/Сова[\s\S]*0 \/ 2/);
+ assert.match(h.api.view(),/Сова[\s\S]*Хиты: 0 из 2/);
  await h.click('play-actor-next');
  h.document.activeElement=h.document.body;
  frames.shift()();
  assert.deepEqual(restored,['focus:true','scroll:nearest:nearest:instant','focus:true']);
- assert.match(h.api.view(),/Фея[\s\S]*3 \/ 4/);
+ assert.match(h.api.view(),/Фея[\s\S]*Хиты: 3 из 4/);
  await h.click('play-actor-next');
  assert.equal(h.api.summonActive(),false);
  assert.equal(h.routeVersion(),3);

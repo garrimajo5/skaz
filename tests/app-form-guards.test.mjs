@@ -20,7 +20,7 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>handlers[key]=fn},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(source,context);
- return {get,writes,block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,classList:{contains:()=>false}})}})};
+ return {get,writes,block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
 test('viewport changes reveal a hidden section field without touching a visible field or another form',()=>{
@@ -291,7 +291,7 @@ test('undo across screens returns to the destination focus only within the same 
  assert.deepEqual(results,[['destination',true],['main',true],['destination',true]]);
 });
 test('undo restores the same counter when settlement replaced its original control',()=>{
- const h=harness();
+ const h=harness({hash:"#play"});
  const outcome=h.run(`(()=>{
   const focus=[];
   const button=name=>({
@@ -350,7 +350,9 @@ test('map omits combat controls and Quick Access brings them back',()=>{
  assert.match(h.get('#main').innerHTML,/new-place/);
  h.run("page='play';render();");
  assert.equal(h.get('#quick-state').hidden,false);
- assert.match(h.get('#quick-state').innerHTML,/data-health=\"damage\"/);
+ assert.match(h.get('#quick-state').innerHTML,/data-resource="slot1"/);
+ assert.doesNotMatch(h.get('#quick-state').innerHTML,/data-health|quick-hp-amount/);
+ assert.match(h.get('#main').innerHTML,/id="workspace-health"[^>]*aria-haspopup="dialog"/);
 });
 
 test('resource rendering keeps the loaded Quick Access screen when its update succeeds',()=>{
@@ -442,7 +444,7 @@ test('the shared workspace keeps the session number in headings and uses the sav
  assert.equal(h.writes.length,0);
 });
 
-test('profile and inventory render the same escaped hero and a single resource mount',()=>{
+test('profile and inventory render the same escaped hero and single health button',()=>{
  const h=harness();
  h.run("state.profile.name='<Miren>';state.tempHp=3");
  for(const [expression,title] of [['hero()','Персонаж'],['inventoryPage()','Инвентарь']]){
@@ -451,7 +453,8 @@ test('profile and inventory render the same escaped hero and a single resource m
   assert.ok(html.includes('<h1>'+title+'</h1>'));
   assert.match(html,/&lt;Miren&gt;/);
   assert.match(html,/<small>\+3 временных<\/small>/);
-  assert.equal((html.match(/id="play-quick-slot"/g)||[]).length,1);
+  assert.doesNotMatch(html,/id="play-quick-slot"/);
+  assert.equal((html.match(/id="workspace-health"/g)||[]).length,1);
  }
 });
 
@@ -478,7 +481,8 @@ test('the Magic deep link renders the character workspace and saved spellbook',(
  assert.doesNotMatch(html,/Командная панель/);
  assert.match(html,/&lt;Мирен&gt;/);
  assert.match(html,/Ворота прилива/);
- assert.equal((html.match(/id="play-quick-slot"/g)||[]).length,1);
+ assert.doesNotMatch(html,/id="play-quick-slot"/);
+ assert.equal((html.match(/id="workspace-health"/g)||[]).length,1);
  assert.match(html,/<h1>Персонаж<\/h1>\s*<\/div>\s*<\/div>\s*<div class="play-actor-strip">/);
  assert.match(html,/class="workspace-actions" role="group" aria-label="Действия раздела"><button id="book-add-spell"[^>]*aria-label="Добавить заклинание"[^>]*>/);
  assert.match(html,/<span class="book-add-label" aria-hidden="true">Добавить заклинание<\/span>/);
@@ -539,7 +543,7 @@ test('page-wide commands share the toolbar under the actor and appear only once'
    assert.ok(html.slice(toolbar,endOfToolbar).includes('id="'+command+'"'),command);
    assert.equal(html.split('id="'+command+'"').length,2,command);
   }
-  if(route==='map')assert.doesNotMatch(html,/id="play-quick-slot"/);
+  assert.doesNotMatch(html,/id="play-quick-slot"/);
  }
  assert.equal(h.writes.length,0);
 });
@@ -603,7 +607,7 @@ test('the shared hero page keeps manual-rule warnings and recovery status',()=>{
  assert.match(restored,/QA Герой/);
  assert.match(restored,/Режим восстановления/);
  assert.match(restored,/Ловкость: 31/);
- assert.equal((restored.match(/id="play-quick-slot"/g)||[]).length,1);
+ assert.doesNotMatch(restored,/id="play-quick-slot"/);
  h.run('SkazStorage.profileEditorsAvailable=()=>true');
  const editable=h.run('hero()');
  assert.doesNotMatch(editable,/Режим восстановления/);
@@ -621,7 +625,8 @@ test('campaign routes reuse one active actor and separate session records from p
  assert.match(quests,/<h1>Задания<\/h1>/);
  for(const html of [journal,quests]){
   assert.equal((html.match(/<h1>/g)||[]).length,1);
-  assert.equal((html.match(/id="play-quick-slot"/g)||[]).length,1);
+  assert.doesNotMatch(html,/id="play-quick-slot"/);
+  assert.equal((html.match(/id="workspace-health"/g)||[]).length,1);
  }
 });
 
@@ -719,27 +724,18 @@ test('undo refuses a different game and failed undo does not create a new invers
  assert.equal(failed.state().hp,21);assert.match(failed.get('#toast').innerHTML,/Не сохранено/);assert.doesNotMatch(failed.get('#toast').innerHTML,/<button/);
 });
 
-test('wide hit amount is scoped to the current game and prefills the existing health preview',()=>{
+test('the shared health button opens an empty dialog and previews the entered amount',()=>{
  const h=harness();
- const inline=h.get('#quick-hp-amount');
- inline.dataset.healthContext='same';
- inline.value='5';
- h.run("page='play'");
- assert.match(h.run('quickHealthAmount()'),/value="" data-health-context="same"/);
- assert.equal(h.run(`restoreQuickHealthDraft($('#quick-hp-amount'),$('#quick-hp-amount'));$('#quick-hp-amount').value`),'5');
- assert.equal(h.run(`var replacement={value:'',dataset:{healthContext:'same'}};restoreQuickHealthDraft($('#quick-hp-amount'),replacement);replacement.value`),'5');
- h.run("SkazStorage.contextKey=()=> 'another hero'");
- assert.match(h.run('quickHealthAmount()'),/value="" data-health-context="another hero"/);
- assert.equal(h.run(`var otherField={value:'',dataset:{healthContext:'another hero'}};restoreQuickHealthDraft($('#quick-hp-amount'),otherField);otherField.value`),'');
- h.run("page='hero'");
- assert.equal(h.run('quickHealthAmount()'),'');
- h.run("hpDialog(false,false,'5')");
- assert.equal(h.get('#hp-value').value,'5');
+ h.click('workspace-health');
+ assert.equal(h.get('#dialog').open,true);
+ assert.equal(h.get('#hp-value').value,'');
+ h.get('#hp-value').value='5';
+ h.get('#hp-value').oninput();
  assert.match(h.get('#hp-preview').textContent,/28 → 23 хитов/);
  h.get('#hp-half').onclick();
  assert.match(h.get('#hp-preview').textContent,/28 → 26 хитов/);
- assert.equal(h.writes.length,0);
- h.run("hpDialog(false,false,'1000')");
+ h.get('#hp-value').value='1000';
+ h.get('#hp-value').oninput();
  assert.equal(h.get('#apply-hp').disabled,true);
  assert.equal(h.writes.length,0);
 });
@@ -766,7 +762,7 @@ test('quick resources spend and restore one unit, obey bounds and refuse manual 
 
 
 test('fixed resource groups render only their book circle and remain in the bottom panel',()=>{
- const h=harness();const one=h.run('resourceControls(1)');assert.equal((one.match(/data-resource="slot1"/g)||[]).length,4);assert.doesNotMatch(one,/data-resource="(?:slot2|slot3|inspiration)"/);assert.doesNotMatch(h.run('resourceControls(0)'),/data-resource/);assert.match(h.get('#quick-state').innerHTML,/quick-resources/);
+ const h=harness({hash:'#play'});const one=h.run('resourceControls(1)');assert.equal((one.match(/data-resource="slot1"/g)||[]).length,4);assert.doesNotMatch(one,/data-resource="(?:slot2|slot3|inspiration)"/);assert.doesNotMatch(h.run('resourceControls(0)'),/data-resource/);assert.match(h.get('#quick-state').innerHTML,/quick-resources/);
  h.run('SkazStorage.sheet=()=>({counters:[]});');assert.equal(h.run('resourceControls(1)'),'');
 });
 
@@ -790,7 +786,7 @@ test('ending concentration has one-shot undo and rejects stale control from anot
 });
 
 test('bottom bar escapes concentration and leaves queue notifications to the fixed header',()=>{
- const h=harness();h.run("state.concentration='<img src=x>';SkazStorage.pendingCount=()=>3;render()");const html=h.get('#quick-state').innerHTML;assert.doesNotMatch(html,/<img/);assert.match(html,/&lt;img/);assert.doesNotMatch(html,/quick-pending/);assert.match(html,/quick-note/);
+ const h=harness({hash:'#play'});h.run("state.concentration='<img src=x>';SkazStorage.pendingCount=()=>3;render()");const html=h.get('#quick-state').innerHTML;assert.doesNotMatch(html,/<img/);assert.match(html,/&lt;img/);assert.doesNotMatch(html,/quick-pending/);assert.match(html,/quick-note/);
 });
 
 test('resource toast undo references its original mutation rather than an unrelated increment',async()=>{
@@ -798,12 +794,15 @@ test('resource toast undo references its original mutation rather than an unrela
  await h.get('#undo').onclick();const commands=h.run('queuedCommands');assert.equal(commands.length,2);assert.equal(commands[1].targetMutationId,commands[0].mutationId);assert.equal(commands[1].delta,1);assert.doesNotMatch(h.get('#toast').innerHTML,/<button/);
 });
 
-test('combat values render only in the common panel across hero and demo spell pages',()=>{
+test('resource commands stay in Quick Access while health stays in the actor band',()=>{
  const h=harness();
  for(const page of ['hero()','demoSpellsPage()']){
   const html=h.run(page);assert.doesNotMatch(html,/data-resource=|class="hp-number"|id="inspire"|id="rest"|class="slots"/);
  }
- const panel=h.run('quickPanel()');assert.equal((panel.match(/data-health="damage"/g)||[]).length,1);assert.equal((panel.match(/data-health="heal"/g)||[]).length,1);assert.equal((panel.match(/id="rest"/g)||[]).length,1);assert.match(panel,/Хиты: 28 из 38/);
+ const panel=h.run('quickPanel()');
+ assert.doesNotMatch(panel,/data-health|quick-hp-amount/);
+ assert.equal((panel.match(/id="rest"/g)||[]).length,1);
+ assert.match(h.run("hero()"),/id="workspace-health"[^>]*aria-label="Хиты: 28 из 38/);
  h.run("SkazStorage.sheet=()=>({counters:[],level:2,className:'Тест'});SkazStorage.snapshotKey=()=> 'test'");
  assert.doesNotMatch(h.run('hero()'),/data-counter-delta|id="rest"/);
  assert.doesNotMatch(h.run('quickPanel()'),/id="rest" class="secondary" disabled/);
@@ -911,9 +910,27 @@ test('manual concentration end clears pending questions and its one undo restore
  await h.get('#undo').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().concentration,'Bless');assert.equal(h.state().concentrationChecks.length,1);
 });
 
-test('zero health replaces ordinary damage with named death state and a touch-sized saves dialog',()=>{
- const h=harness();h.run("state.hp=0;state.deathSaves={successes:1,failures:2,status:'dying'}");const html=h.run('healthVitals()');assert.match(html,/Без сознания/);assert.match(html,/Успехи: 1\/3 · Провалы: 2\/3/);assert.doesNotMatch(html,/data-health="damage"/);h.run('deathDialog()');assert.match(h.get('#dialog-content').innerHTML,/Натуральная 20/);assert.match(h.get('#dialog-content').innerHTML,/Критический урон/);
- h.run("state.deathSaves={successes:0,failures:3,status:'dead'}");assert.match(h.run('healthVitals()'),/data-health="heal" disabled/);h.run('hpDialog(true)');assert.match(h.get('#toast').innerHTML,/не воскрешает/);
+test('the health button at zero opens death saves and allows healing a living character',()=>{
+ const h=harness();
+ h.run("state.hp=0;state.deathSaves={successes:1,failures:2,status:'dying'}");
+ assert.match(h.run('hero()'),/class="play-condition-effect">Без сознания/);
+ h.click('workspace-health');
+ const saves=h.get('#dialog-content').innerHTML;
+ assert.match(saves,/Без сознания/);
+ assert.match(saves,/Успехи: 1\/3 · Провалы: 2\/3/);
+ assert.match(saves,/Натуральная 20/);
+ assert.match(saves,/Критический урон/);
+ assert.match(saves,/id="death-heal" >Лечение/);
+ h.get('#death-heal').onclick();
+ assert.match(h.get("#dialog-content").innerHTML,/<h2 id="hp-title">Восстановить хиты/);
+ h.run("state.deathSaves={successes:0,failures:0,status:'stable'}");
+ assert.match(h.run("hero()"),/class="play-condition-effect">Стабилизирован · без сознания/);
+ h.run("state.deathSaves={successes:0,failures:3,status:'dead'}");
+ assert.match(h.run("hero()"),/class="play-condition-effect">Погиб/);
+ h.click('workspace-health');
+ assert.match(h.get("#dialog-content").innerHTML,/id="death-heal" disabled/);
+ h.run('hpDialog(true)');
+ assert.match(h.get('#toast').innerHTML,/не воскрешает/);
 });
 
 test('conditions form preserves manual resources and renders explicit condition chips',async()=>{
@@ -929,12 +946,37 @@ test('conditions form cannot submit across revision changes or after write permi
 });
 
 
-test('temporary HP has a decorative shield and accessible amount without changing ordinary health',()=>{
- const h=harness();h.run('state.hp=12;state.maxHp=30;state.tempHp=7');
- const html=h.run('healthVitals()');assert.match(html,/aria-label="Хиты: 12 из 30; временные хиты: 7"/);
- assert.match(html,/data-ui-icon="shield" aria-hidden="true"/);assert.match(html,/\+7 временных/);
- h.run('state.tempHp=0');const empty=h.run('healthVitals()');assert.doesNotMatch(empty,/temp-hp-chip|data-ui-icon="shield"|временные хиты/);assert.match(empty,/Хиты: 12 из 30/);
- h.run("state.hp=0;state.tempHp=7;state.deathSaves={successes:0,failures:0,status:'dying'}");const down=h.run('healthVitals()');assert.match(down,/Без сознания/);assert.match(down,/\+7 временных/);assert.match(down,/Хиты: 0 из 30; временные хиты: 7/);
+test('the health button announces temporary HP separately from ordinary health',()=>{
+ const h=harness();
+ h.run('state.hp=12;state.maxHp=30;state.tempHp=7');
+ const html=h.run('hero()');
+ assert.match(html,/aria-label="Хиты: 12 из 30, временные хиты: 7\. Изменить хиты"/);
+ assert.match(html,/\+7 временных/);
+ h.run('state.tempHp=0');
+ assert.match(h.run("hero()"),/aria-label="Хиты: 12 из 30\. Изменить хиты"/);
+});
+
+test('the shared actor band flags low positive health only at the established threshold',()=>{
+ const h=harness();
+ h.run('state.hp=11;state.maxHp=40');
+ assert.doesNotMatch(h.run('hero()'),/Тяжело ранен/);
+ h.run('state.hp=10');
+ assert.match(h.run("hero()"),/class="play-condition-effect">Тяжело ранен/);
+});
+
+test('a pending concentration check remains actionable on Map without the resource panel',()=>{
+ const h=harness({hash:'#play'});
+ h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};state.concentration='Свет';state.concentrationChecks=[{id:'check-1',spell:'Свет',damage:8,dc:10}];render()");
+ const floating=h.get('#workspace-concentration-check');
+ assert.equal(floating.innerHTML,'');
+ assert.match(h.get("#quick-state").innerHTML,/data-check-id="check-1"/);
+ h.run("go('map')");
+ assert.equal(h.get('#quick-state').hidden,true);
+ assert.match(floating.innerHTML,/Проверка концентрации/);
+ assert.match(floating.innerHTML,/data-concentration-answer="pass" data-check-id="check-1"/);
+ h.run("go('play')");
+ assert.equal(floating.innerHTML,'');
+ assert.match(h.get("#quick-state").innerHTML,/data-check-id="check-1"/);
 });
 
 test('profile entered during a resource save shows the advance control disabled until a write scope is available',()=>{
