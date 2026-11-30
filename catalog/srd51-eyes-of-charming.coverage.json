@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Eyes of Charming, SRD 5.1 2014, pp. 220–221",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-11-30",
+  "expectedSubsetCount": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:eyes-of-charming",
+      "nameEn": "Eyes of Charming",
+      "pages": [
+        220,
+        221
+      ]
+    }
+  ]
+}

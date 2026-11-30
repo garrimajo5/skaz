@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 599,
+  "total": 600,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 75,
-      "accepted": 75
+      "total": 76,
+      "accepted": 76
     },
     "artifact": {
       "total": 1,
@@ -47,6 +47,7 @@
       "srd51:2014:item:dust-of-disappearance",
       "srd51:2014:item:dust-of-dryness",
       "srd51:2014:item:eversmoking-bottle",
+      "srd51:2014:item:eyes-of-charming",
       "srd51:2014:item:eyes-of-minute-seeing",
       "srd51:2014:item:eyes-of-the-eagle",
       "srd51:2014:item:folding-boat",
