@@ -1,0 +1,53 @@
+{
+  "batch": "production-v121",
+  "entries": [
+    {
+      "id": "srd51:2014:item:handy-haversack",
+      "sourcePath": "data/art-production-v121/handy-haversack.png",
+      "sourceSha256": "b1df7de87e7253ec36ae44a21a2b23a050714a15472e85df6547dd64f28a1797",
+      "brief": "asset-packshot for SKAZ, original miniature portrait of the 2014 D&D Handy Haversack. One isolated fantasy explorer's backpack in a readable three-quarter view on a genuinely transparent alpha background. A single large central compartment beneath a softly rounded flap and exactly two clearly recognizable small side pouches, one per side, both visibly attached; dark warm brown oiled leather with coarse stitching, weathered antique brass buckles, and a tiny teal reflection emerging from a seam suggesting the three extradimensional pockets. Distinct from a simple drawstring bag: wide squat substantial pack, thick shoulder straps tucked into the silhouette, side pouches balanced, no separate objects or runes. Grounded hand-painted tabletop fantasy, painterly material and controlled broad highlights, warm leather against cool accent, directional upper-left lighting. Readable shape and pouches when reduced to 40 px on navy, charcoal, and ivory. Upright level camera, entire pack and straps visible, centered on square canvas, all artwork comfortably between 16% and 84% of canvas on both axes with generous completely transparent margins. No cast shadow, no floor, no halo, no writing, no logo, no labels, no border.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          122,
+          138,
+          1127,
+          1114
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/haversack-and-helm-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:helm-of-brilliance",
+      "sourcePath": "data/art-production-v121/helm-of-brilliance.png",
+      "sourceSha256": "96984e4d52f32e392dcebe9ee8f54c335cd1c5c099a6323c469898366ffa334c",
+      "brief": "asset-packshot for SKAZ, original miniature portrait of the 2014 D&D Helm of Brilliance. One isolated wearable high-fantasy helmet seen three quarters, entire silhouette visible. A compact rounded bronze-gold medieval helmet with a dark narrow T-shaped face opening, sculpted cheek guards and a low broad brow band. Four clearly differentiated jewel colors set into the brow band as samples of its variable gemstone inventory: icy faceted diamond, deep ruby red, glowing orange fire opal, and milky pale blue opal. Large jewel shapes remain legible at 40 px, cool diamond rimlight against warm antique gold; refined hand-painted realistic fantasy inventory art, soft directional light and controlled contrast, no flare. Upright camera and centered square composition with enough transparent margin. The helmet fits inside the central 70% of the canvas and is fully surrounded by clear true transparent alpha. No person, no face, no head, no loose stones, no crown silhouette, no horns, no feathers, no text, no frame, no floor, no shadow beyond the object.",
+      "method": "built-in image_gen",
+      "date": "2026-11-30",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          209,
+          113,
+          1001,
+          1107
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/haversack-and-helm-77.md"
+      }
+    }
+  ]
+}

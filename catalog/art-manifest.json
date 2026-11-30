@@ -26841,6 +26841,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:handy-haversack",
+      "contentSha256": "a8af33005b1be2a8804b46cfaeb84f294cfa23281840a1fe7c120d597efa8ef6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v121/handy-haversack.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b1df7de87e7253ec36ae44a21a2b23a050714a15472e85df6547dd64f28a1797",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/haversack-and-helm-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/handy-haversack-original-0e43dcaf954effa1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 221256,
+          "sha256": "0e43dcaf954effa1ececf9598194be70739ed5795de4ff2e23f563bed3bc9fb2",
+          "derivedFrom": "b1df7de87e7253ec36ae44a21a2b23a050714a15472e85df6547dd64f28a1797",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/handy-haversack-thumbnail-ce5b2879fdf2fb46.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15776,
+          "sha256": "ce5b2879fdf2fb46e1093690f6e2d3ed985ccbe8389702349ca0994b7dfb4106",
+          "derivedFrom": "b1df7de87e7253ec36ae44a21a2b23a050714a15472e85df6547dd64f28a1797",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:helm-of-brilliance",
+      "contentSha256": "de4b3d3ccf24628fc9ede59d7bfa3b4310816852013362df2cf19b54555b9e78",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v121/helm-of-brilliance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "96984e4d52f32e392dcebe9ee8f54c335cd1c5c099a6323c469898366ffa334c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/haversack-and-helm-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/helm-of-brilliance-original-be30a506ac38aee3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 171570,
+          "sha256": "be30a506ac38aee302b3315cdbfebb3eb7a7362a486825b8a4eb17997d5a6b07",
+          "derivedFrom": "96984e4d52f32e392dcebe9ee8f54c335cd1c5c099a6323c469898366ffa334c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/helm-of-brilliance-thumbnail-8f5621d7e971a8fb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11926,
+          "sha256": "8f5621d7e971a8fbf12103a55ac64ebdd0779c9bc941962d6140b663710cf92a",
+          "derivedFrom": "96984e4d52f32e392dcebe9ee8f54c335cd1c5c099a6323c469898366ffa334c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
