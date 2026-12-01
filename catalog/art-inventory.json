@@ -3819,6 +3819,25 @@
     "contentSha256": "dc0611e131e203a2a263e77f44292e7bdd12fe86ec3a25f1870c3f872f26f865"
   },
   {
+    "id": "srd51:2014:monster:crocodile",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Крокодил",
+      "en": "Crocodile"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=370",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz aquatic beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 370.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "09e126b9ddf8cb75a6689d1937ea50836bad1ca3adef755874e9e5340c4b61f3"
+  },
+  {
     "id": "srd51:2014:monster:cult-fanatic",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4389,6 +4408,44 @@
     "contentSha256": "3e35241139e588ddf5317bf5ca55d3a1b813259fc9a7ce60bb5505ae1aecd384"
   },
   {
+    "id": "srd51:2014:monster:giant-crab",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский краб",
+      "en": "Giant Crab"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=374",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz aquatic beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 374.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6d21d5dc29795ab7c6516580354ed7c601944e349c2c30d152583aa3c06375f7"
+  },
+  {
+    "id": "srd51:2014:monster:giant-crocodile",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский крокодил",
+      "en": "Giant Crocodile"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=374",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz aquatic beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 374, 375.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e2f136c8330c3b2730533a24f7b3bdde33e4e6f66bcdf6a13644b0fe6046127b"
+  },
+  {
     "id": "srd51:2014:monster:giant-eagle",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4406,6 +4463,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "6379dcac81869320e2ed09a60f2dfe6595492b549099a47a8834029f419c55b1"
+  },
+  {
+    "id": "srd51:2014:monster:giant-octopus",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский осьминог",
+      "en": "Giant Octopus"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=377",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz aquatic beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 377.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "92914c8d7e9f5822e9959f4099cfb7c982b3afa8690c572f4c503c9fcb349481"
   },
   {
     "id": "srd51:2014:monster:giant-owl",

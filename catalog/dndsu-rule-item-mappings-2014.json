@@ -868,6 +868,38 @@
       "challenge": "1/2",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16994-reef-shark"
+    },
+    {
+      "url": "https://dnd.su/bestiary/372-crocodile/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:crocodile",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16834-crocodile"
+    },
+    {
+      "url": "https://dnd.su/bestiary/352-giant-crocodile/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-crocodile",
+      "challenge": "5",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16880-giant-crocodile"
+    },
+    {
+      "url": "https://dnd.su/bestiary/351-giant-crab/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-crab",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16879-giant-crab"
+    },
+    {
+      "url": "https://dnd.su/bestiary/357-giant-octopus/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-octopus",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16888-giant-octopus"
     }
   ]
 }

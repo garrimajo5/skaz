@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 688,
+  "total": 692,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 232,
-      "accepted": 232
+      "total": 236,
+      "accepted": 236
     }
   },
   "statuses": {
@@ -223,6 +223,7 @@
       "srd51:2014:monster:copper-dragon-wyrmling",
       "srd51:2014:monster:couatl",
       "srd51:2014:monster:crab",
+      "srd51:2014:monster:crocodile",
       "srd51:2014:monster:cult-fanatic",
       "srd51:2014:monster:cultist",
       "srd51:2014:monster:deva",
@@ -253,7 +254,10 @@
       "srd51:2014:monster:ghost",
       "srd51:2014:monster:ghoul",
       "srd51:2014:monster:giant-badger",
+      "srd51:2014:monster:giant-crab",
+      "srd51:2014:monster:giant-crocodile",
       "srd51:2014:monster:giant-eagle",
+      "srd51:2014:monster:giant-octopus",
       "srd51:2014:monster:giant-owl",
       "srd51:2014:monster:giant-scorpion",
       "srd51:2014:monster:giant-shark",
