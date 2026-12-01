@@ -1,0 +1,53 @@
+{
+  "batch": "production-v150",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:swarm-of-bats",
+      "sourcePath": "data/art-production-v150/swarm-of-bats.png",
+      "sourceSha256": "a73d3c8530a95a193fdbae7d8e55d429c2fac5a4eea61e6795e2bee3a6839046",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration for a swarm of Tiny animals, translucent transparent-alpha background around one compact silhouette with graceful central negative space, distinguish individuals and group clearly at 40px, painterly tactile warm fantasy realism with clean rim lighting, no border, text, rocks, base, opaque background, unrelated effects or existing artwork. All members fully inside a square composition. Seven tiny dark russet bats spiraling in a tight diagonal crescent, separated leather wings and tiny pointed ears, varied wing angles and body sizes due to perspective, flight over no scenery. One open center, highlights warm amber against soft black-brown wing membranes, clearly a group of small bats at inventory size. No giant central bat.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          33,
+          47,
+          1223,
+          1203
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-swarms-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-quippers",
+      "sourcePath": "data/art-production-v150/swarm-of-quippers.png",
+      "sourceSha256": "4492be981dda34b2f5e8d253fb5b5cea5507a914ede4cb1cd9399eece2735ed1",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration for a swarm of Tiny animals, translucent transparent-alpha background around one compact silhouette with graceful central negative space, distinguish individuals and group clearly at 40px, painterly tactile warm fantasy realism with clean rim lighting, no border, text, rocks, base, opaque background, unrelated effects or existing artwork. All members fully inside a square composition. Seven small aggressive piranha-like quippers in compact fan-shaped shoal, water-free silhouette, muted metallic green-gray scales with warm copper red bellies, large squarish jaws with discreet small teeth, distinct fish profiles and tail shapes, tight formation swimming down-left. Clear no-gore fantasy nature illustration. No shark, one fish not overwhelmingly large, no bubbles or splashes.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          45,
+          28,
+          1230,
+          1195
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-swarms-77.md"
+      }
+    }
+  ]
+}

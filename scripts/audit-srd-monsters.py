@@ -31,12 +31,13 @@ def statistics(text, name):
     # The pinned PDF encodes some hyphens as ASCII + soft hyphen + U+2010.
     clean = lambda value: re.sub(r'[-\u00ad\u2010\u2011]+', '-', normalize(value).replace('ft .','ft.'))
     text = clean(text)
-    heading = re.search(re.escape(clean(name)) + r'\s+(' + SIZES + r')\s+(' + TYPES + r')\b', text)
+    creature_type = TYPES + '|swarm of Tiny beasts'
+    heading = re.search(re.escape(clean(name)) + r'\s+(' + SIZES + r')\s+(' + creature_type + r')\b', text)
     if not heading:
         raise ValueError('Missing creature heading: ' + name)
     body = text[heading.end():]
     # Never borrow a missing field from the next statblock.
-    next_block = re.search(r'\b(?:' + SIZES + r')\s+(?:' + TYPES + r')\b', body)
+    next_block = re.search(r'\b(?:' + SIZES + r')\s+(?:' + creature_type + r')\b', body)
     if next_block:
         body = body[:next_block.start()]
     def field(pattern, label):
@@ -57,7 +58,7 @@ def statistics(text, name):
     ability_text = field(r'STR DEX CON INT WIS CHA ((?:\d+ \([+−-]\d+\)\s*){6})', 'abilities')[1]
     scores = list(map(int, re.findall(r'(\d+) \(', ability_text)))
     cr = field(r'Challenge (\d+(?:/\d+)?) \(([\d,]+) XP\)', 'challenge/XP')
-    return {'size': heading[1].lower(), 'type': heading[2], 'armorClass': ac,
+    return {'size': heading[1].lower(), 'type': 'beast' if heading[2] == 'swarm of Tiny beasts' else heading[2], 'armorClass': ac,
             'hitPoints': hp, 'speed': speeds,
             'abilities': dict(zip(['str','dex','con','int','wis','cha'], scores)),
             'challenge': cr[1], 'xp': int(cr[2].replace(',', ''))}

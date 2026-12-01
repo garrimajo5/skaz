@@ -964,6 +964,22 @@
       "challenge": "1",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16896-giant-toad"
+    },
+    {
+      "url": "https://dnd.su/bestiary/402-swarm-of-bats/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-bats",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17028-swarm-of-bats"
+    },
+    {
+      "url": "https://dnd.su/bestiary/400-swarm-of-quippers/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-quippers",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17031-swarm-of-quippers"
     }
   ]
 }
