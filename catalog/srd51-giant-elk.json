@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-elk",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Гигантский лось",
+        "en": "Giant Elk"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=375",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz charging beasts v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 375.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 42 (5к12 + 10). Внимательность +4, пассивная Внимательность 14. Владеет языком гигантских лосей, понимает Общий, Эльфийский и Сильван, но не говорит на них.\n\nРазбег. Если зверь переместился минимум на 20 футов по прямой к цели и в тот же ход попал по ней тараном, цель получает дополнительно 7 (2к6) урона. Существо при этом совершает спасбросок Силы СЛ 14. При провале оно сбито с ног.\n\nТаран. Рукопашная атака оружием: +6 к попаданию, досягаемость 10 футов, одна цель. При попадании 11 (2к6 + 4) дробящего урона.\n\nКопыта. Рукопашная атака оружием: +6 к попаданию, досягаемость 5 футов, одно сбитое с ног существо. При попадании 22 (4к8 + 4) дробящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-animals",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "huge",
+        "type": "beast",
+        "armorClass": 14,
+        "hitPoints": 42,
+        "speed": {
+          "walk": 60
+        },
+        "abilities": {
+          "str": 19,
+          "dex": 16,
+          "con": 14,
+          "int": 7,
+          "wis": 14,
+          "cha": 10
+        },
+        "challenge": "2",
+        "xp": 450
+      }
+    }
+  ]
+}

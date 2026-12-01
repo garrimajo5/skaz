@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 714,
+  "total": 718,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 258,
-      "accepted": 258
+      "total": 262,
+      "accepted": 262
     }
   },
   "statuses": {
@@ -207,6 +207,7 @@
       "srd51:2014:monster:blink-dog",
       "srd51:2014:monster:blood-hawk",
       "srd51:2014:monster:blue-dragon-wyrmling",
+      "srd51:2014:monster:boar",
       "srd51:2014:monster:bone-devil",
       "srd51:2014:monster:brass-dragon-wyrmling",
       "srd51:2014:monster:bronze-dragon-wyrmling",
@@ -255,13 +256,16 @@
       "srd51:2014:monster:ghoul",
       "srd51:2014:monster:giant-badger",
       "srd51:2014:monster:giant-bat",
+      "srd51:2014:monster:giant-boar",
       "srd51:2014:monster:giant-centipede",
       "srd51:2014:monster:giant-constrictor-snake",
       "srd51:2014:monster:giant-crab",
       "srd51:2014:monster:giant-crocodile",
       "srd51:2014:monster:giant-eagle",
+      "srd51:2014:monster:giant-elk",
       "srd51:2014:monster:giant-fire-beetle",
       "srd51:2014:monster:giant-frog",
+      "srd51:2014:monster:giant-goat",
       "srd51:2014:monster:giant-lizard",
       "srd51:2014:monster:giant-octopus",
       "srd51:2014:monster:giant-owl",

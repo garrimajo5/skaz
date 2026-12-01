@@ -3515,6 +3515,25 @@
     "contentSha256": "2b0a71f40a060f373a4c0d588245182759ff3fb3e3141cc7609c0518e208bd95"
   },
   {
+    "id": "srd51:2014:monster:boar",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кабан",
+      "en": "Boar"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=368",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz charging beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 368, 369.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "72ba3383033f68a2c594334b3aaea945cba987679ef8c6fd058a045d75140909"
+  },
+  {
     "id": "srd51:2014:monster:bone-devil",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4427,6 +4446,25 @@
     "contentSha256": "914727e07d9f60182ccfa41fb81bd2389e5545ca6843d6d6e03008aa46037367"
   },
   {
+    "id": "srd51:2014:monster:giant-boar",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский кабан",
+      "en": "Giant Boar"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=373",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz charging beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 373, 374.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c27fe624109997a5f20cb988aa6328934f8edef1a94e37d27f634bba953fd38d"
+  },
+  {
     "id": "srd51:2014:monster:giant-centipede",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4522,6 +4560,25 @@
     "contentSha256": "6379dcac81869320e2ed09a60f2dfe6595492b549099a47a8834029f419c55b1"
   },
   {
+    "id": "srd51:2014:monster:giant-elk",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский лось",
+      "en": "Giant Elk"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=375",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz charging beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 375.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "47f0661fc42bbb46e3dd85c64fa53eec2bfc9d5ede528c6a5e33b5cf68e3999e"
+  },
+  {
     "id": "srd51:2014:monster:giant-fire-beetle",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4558,6 +4615,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "75a4b13e38b23f219a1b345c60f559a8af1ce2c5222dccd941f626ddcb6bf61a"
+  },
+  {
+    "id": "srd51:2014:monster:giant-goat",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский козёл",
+      "en": "Giant Goat"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=376",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz charging beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 376.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "75b56fd099c3a03a6c8eb17278ad883215399c334fd7d14bd9c0b9faa0734c0d"
   },
   {
     "id": "srd51:2014:monster:giant-lizard",

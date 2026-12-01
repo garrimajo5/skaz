@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-goat",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Гигантский козёл",
+        "en": "Giant Goat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=376",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz charging beasts v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 376.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 19 (3к10 + 3). Пассивная Внимательность 11. Не владеет языками.\n\nРазбег. Если зверь переместился минимум на 20 футов по прямой к цели и в тот же ход попал по ней тараном, цель получает дополнительно 5 (2к4) дробящего урона. Существо при этом совершает спасбросок Силы СЛ 13. При провале оно сбито с ног.\n\nУстойчивость. Козёл получает преимущество на спасброски Силы и Ловкости против эффектов, которые могут сбить его с ног.\n\nТаран. Рукопашная атака оружием: +5 к попаданию, досягаемость 5 футов, одна цель. При попадании 8 (2к4 + 3) дробящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-animals",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "beast",
+        "armorClass": 11,
+        "hitPoints": 19,
+        "speed": {
+          "walk": 40
+        },
+        "abilities": {
+          "str": 17,
+          "dex": 11,
+          "con": 12,
+          "int": 3,
+          "wis": 12,
+          "cha": 6
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    }
+  ]
+}

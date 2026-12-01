@@ -1,0 +1,101 @@
+{
+  "batch": "production-v154",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:boar",
+      "sourcePath": "data/art-production-v154/boar.png",
+      "sourceSha256": "a7fdfcf2fc4101f83054ade9ced6206dc5b61f2418aac4080a9041ec5c706524",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory art, one realistic woodland hoofed animal, whole body candid three-quarter pose, tactile painterly colors with clean readable silhouette on navy charcoal ivory at 40px, transparent alpha background, no ground, forest, dust, words, external effects or existing artwork. All feet and antlers or tusks in frame. One common compact European wild forest boar, dark russet-brown dense bristles, short stout legs, natural snout and moderate ivory tusks, calmly trotting toward left front, short tail. No armor or enlarged tusks. Earthy highlights, cheeks and front shoulders clear.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1536,
+        "height": 1024,
+        "alphaBounds": [
+          198,
+          9,
+          1405,
+          1011
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-boar",
+      "sourcePath": "data/art-production-v154/giant-boar.png",
+      "sourceSha256": "aad38d3068548cd6c2497a389e8f538077420ccea62a8af087fa02dd678af669",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory art, one realistic woodland hoofed animal, whole body candid three-quarter pose, tactile painterly colors with clean readable silhouette on navy charcoal ivory at 40px, transparent alpha background, no ground, forest, dust, words, external effects or existing artwork. All feet and antlers or tusks in frame. One massive giant wild boar depicted as visibly bulkier and taller than an ordinary boar, broad stocky chest, dark slate bristles with light ochre mane ridge, long high-curved prominent ivory tusks and bulky shoulders. Charging low toward lower right, hooves readable, huge muscular but genuine boar anatomy. No scars or blood.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1536,
+        "height": 1024,
+        "alphaBounds": [
+          31,
+          9,
+          1496,
+          1015
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-elk",
+      "sourcePath": "data/art-production-v154/giant-elk.png",
+      "sourceSha256": "15102edfb290d0e19353f3fc755712832ca8623ee364cea62b4d0aca8422a772",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory art, one realistic woodland hoofed animal, whole body candid three-quarter pose, tactile painterly colors with clean readable silhouette on navy charcoal ivory at 40px, transparent alpha background, no ground, forest, dust, words, external effects or existing artwork. All feet and antlers or tusks in frame. One majestic huge elk (wapiti), broad branched gracefully spread antlers, black-brown thick neck with warm cream chest lighting and tawny haunches, very tall strong legs and calm alert left diagonal stance. Noble natural regal silhouette with antlers entirely in frame, no opaque base. Use branching pointed rack from elk rather than moose paddles.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1216,
+        "height": 1293,
+        "alphaBounds": [
+          87,
+          13,
+          1050,
+          1266
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-goat",
+      "sourcePath": "data/art-production-v154/giant-goat.png",
+      "sourceSha256": "d3168e28aa94f66f1182ba402e9af89e612976666218a104d96d3c895954be1e",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory art, one realistic woodland hoofed animal, whole body candid three-quarter pose, tactile painterly colors with clean readable silhouette on navy charcoal ivory at 40px, transparent alpha background, no ground, forest, dust, words, external effects or existing artwork. All feet and antlers or tusks in frame. One giant shaggy alpine billy goat with cream and warm ash gray thick coat, strong backward curved dark horns with natural annulations, black eyes, recognizable short beard and cloven hooves, front three-quarter standing on nothing. Bold compact silhouette and sturdy neck, markings distinct from elk and boar.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1216,
+        "height": 1293,
+        "alphaBounds": [
+          52,
+          5,
+          1164,
+          1288
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 8,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      }
+    }
+  ]
+}
