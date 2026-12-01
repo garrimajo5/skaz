@@ -1,0 +1,77 @@
+{
+  "batch": "production-v162",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:griffon",
+      "sourcePath": "data/art-production-v162/griffon.png",
+      "sourceSha256": "402f16257f98ed16b6cf6a582841fd1c7bc68e2622706dbc87a5efc30da20d7e",
+      "brief": "A classic fantasy griffon with front half of a golden eagle and rear half of a tawny lion: hooked ochre beak, bronze-gold eagle neck feathers, powerful taloned forelegs, two muscular feline hind legs and clearly visible lion tail with tuft. Broad golden-brown feathered wings rise in a compact V entirely within the frame. Crouched ready-to-launch 3/4 pose, gaze to the left, apex predator with sharper silhouette. Create one original high-quality isolated bestiary token for a D&D tabletop companion with realistic fantasy painterly rendering, warm motivated side light, tactile anatomy, dark undersides but high legibility at 96px. Center the full single subject in a square with clear generous margins around all ears, wings, tails and feet. Transparent alpha background. No text, logo, frame, props, floor, rocks, vegetation, glowing effects, or environmental backdrop. Soft edge render only on fur and feathers. Preserve anatomically plausible exactly four legs and no duplicate heads.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          38,
+          39,
+          1229,
+          1225
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-hybrid-predators-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hippogriff",
+      "sourcePath": "data/art-production-v162/hippogriff.png",
+      "sourceSha256": "bbafeaeea0ec04d64e52b287801d092d32387d4fed442a17a715435a2c4a9cec",
+      "brief": "A classic fantasy hippogriff, with dark slate-and-cream eagle head and taloned front feet, chestnut horse hindquarters clearly ending in true equine hooves, long unbraided horsehair tail. Large cream-gray feathered wings tucked in a high sweep, head alert and raised. Distinct from a griffon through its narrower, longer equine body, horse leg joints and clean horse tail. Standing in a compact 3/4 profile facing right, dignified and alert. Create one original high-quality isolated bestiary token for a D&D tabletop companion with realistic fantasy painterly rendering, warm motivated side light, tactile anatomy, dark undersides but high legibility at 96px. Center the full single subject in a square with clear generous margins around all ears, wings, tails and feet. Transparent alpha background. No text, logo, frame, props, floor, rocks, vegetation, glowing effects, or environmental backdrop. Soft edge render only on fur and feathers. Preserve anatomically plausible exactly four legs and no duplicate heads.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          47,
+          46,
+          1164,
+          1187
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-hybrid-predators-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:owlbear",
+      "sourcePath": "data/art-production-v162/owlbear.png",
+      "sourceSha256": "531411fa67c43da7b224a2e1d32768967ac5e79a92d3ea7bc161445761480d7f",
+      "brief": "An adult fantasy owlbear, heavy quadrupedal grizzly body with shaggy dark umber fur, rounded horn-owl-shaped tawny feathered facial disc, genuine black beak and bright ochre eyes, shaggy feathers blending into fur, massive clawed bear paws. No wings. Full body three-quarter crouch facing left, broad low compact silhouette with head and both front claws clearly visible. Atmospheric forest predator without blood or aggression details. Create one original high-quality isolated bestiary token for a D&D tabletop companion with realistic fantasy painterly rendering, warm motivated side light, tactile anatomy, dark undersides but high legibility at 96px. Center the full single subject in a square with clear generous margins around all ears, wings, tails and feet. Transparent alpha background. No text, logo, frame, props, floor, rocks, vegetation, glowing effects, or environmental backdrop. Soft edge render only on fur and feathers. Preserve anatomically plausible exactly four legs and no duplicate heads.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          34,
+          128,
+          1233,
+          1179
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-hybrid-predators-77.md"
+      }
+    }
+  ]
+}

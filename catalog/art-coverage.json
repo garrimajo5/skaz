@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 743,
+  "total": 746,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 287,
-      "accepted": 287
+      "total": 290,
+      "accepted": 290
     }
   },
   "statuses": {
@@ -301,12 +301,14 @@
       "srd51:2014:monster:green-dragon-wyrmling",
       "srd51:2014:monster:green-hag",
       "srd51:2014:monster:grick",
+      "srd51:2014:monster:griffon",
       "srd51:2014:monster:guard",
       "srd51:2014:monster:harpy",
       "srd51:2014:monster:hawk",
       "srd51:2014:monster:hell-hound",
       "srd51:2014:monster:hezrou",
       "srd51:2014:monster:hill-giant",
+      "srd51:2014:monster:hippogriff",
       "srd51:2014:monster:hobgoblin",
       "srd51:2014:monster:homunculus",
       "srd51:2014:monster:horned-devil",
@@ -350,6 +352,7 @@
       "srd51:2014:monster:orc",
       "srd51:2014:monster:otyugh",
       "srd51:2014:monster:owl",
+      "srd51:2014:monster:owlbear",
       "srd51:2014:monster:panther",
       "srd51:2014:monster:pegasus",
       "srd51:2014:monster:phase-spider",
