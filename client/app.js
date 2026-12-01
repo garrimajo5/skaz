@@ -394,14 +394,12 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  if(!ready){
   if(page==='campaign')SkazCampaign.unmount();
   quick.innerHTML='';
-  main.innerHTML='<div class="panel" role="status"><h1>Открываем твою игру</h1><p>Загружаем сохранённый лист и проверяем доступ.</p></div>';
+  main.innerHTML='<div class="panel workspace-loading" role="status"><h1>Открываем твою игру</h1><p>Загружаем сохранённый лист и проверяем доступ.</p></div>';
   return;
  }
  const sessionTitle=SkazStorage.sessionTitle(),sessionDate=SkazStorage.sessionDate();
  const workspaceSession=workspacePage?SkazStorage.currentSession?.():undefined;
  const sessionName=SkazPlayPresentation.sessionCaption(workspaceSession,sessionTitle);
- const actor=SkazPlay.actorIdentity();
- const identity=SkazPlayPresentation.identityCopy(actor);
  const sessionCardTitle=$('#workspace-session-name');
  sessionCardTitle.textContent=workspaceSession?.name||sessionName;
  sessionCardTitle.title=sessionCardTitle.textContent;
@@ -409,9 +407,6 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  workspaceDate.textContent=sessionDate;
  workspaceDate.dateTime=sessionDate;
  workspaceDate.hidden=!sessionDate;
- $('#workspace-player-initial').textContent=identity.initial;
- $('#workspace-player-name').textContent=actor.heroName;
- $('#workspace-player-class').textContent=identity.character;
  const quickMarkup=quick.hidden?'':quickPanel();
  if(retainQuickPanel&&quick.firstElementChild)paintQuickPanel(quick,quickMarkup);
  else {

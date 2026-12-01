@@ -410,21 +410,19 @@ test('resource rendering restores a rebuilt quick action in its own panel',()=>{
  assert.deepEqual(JSON.parse(result),[true]);
 });
 
-test('workspace sidebar tracks the same active hero and session and hides during initial load',()=>{
+test('workspace sidebar tracks the session and leaves the hero identity in the shared strip',()=>{
  const h=harness();
  h.run("SkazStorage.readyToDisplay=()=>false;render();");
  assert.equal(h.get('.workspace-summary').hidden,true);
  h.run("SkazStorage.readyToDisplay=()=>true;state.profile.name='🔭 Мира';SkazStorage.sheet=()=>({className:'Волшебник',level:6,counters:[]});SkazStorage.sessionTitle=()=>'<Башня>';SkazStorage.sessionDate=()=> '2026-11-24';render();");
  assert.equal(h.get('.workspace-summary').hidden,false);
- assert.equal(h.get('#workspace-player-name').textContent,'🔭 Мира');
- assert.equal(h.get('#workspace-player-initial').textContent,'🔭');
- assert.equal(h.get('#workspace-player-class').textContent,'Волшебник · 6 уровень');
+ assert.match(h.get('#main').innerHTML,/🔭 Мира/);
+ assert.match(h.get('#main').innerHTML,/Волшебник · 6 уровень/);
  assert.equal(h.get('#workspace-session-name').textContent,'<Башня>');
  assert.equal(h.get('#workspace-session-date').dateTime,'2026-11-24');
  assert.equal(h.get('#workspace-session-date').hidden,false);
  h.run("state.profile.name='Луна';SkazStorage.sheet=()=>({className:'Воин',level:null,counters:[]});SkazStorage.sessionTitle=()=> 'Другой берег';SkazStorage.sessionDate=()=>'';render();");
- assert.equal(h.get('#workspace-player-class').textContent,'Воин');
- assert.equal(h.get('#workspace-player-name').textContent,'Луна');
+ assert.match(h.get('#main').innerHTML,/Луна/);
  assert.equal(h.get('#workspace-session-name').textContent,'Другой берег');
  assert.equal(h.get('#workspace-session-date').hidden,true);
  assert.equal(h.writes.length,0);
