@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:robe-of-useful-items",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мантия полезных предметов",
+        "en": "Robe of Useful Items"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      },
+      "links": [
+        "srd51:2014:monster:riding-horse",
+        "srd51:2014:item:potion-of-healing",
+        "srd51:2014:monster:mastiff"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=239",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz robe of useful items v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 239.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНеобычный чудесный предмет. Пока мантия надета, действием оторви одну нашивку. Она становится изображённым на ней предметом или существом. Когда снята последняя нашивка, мантия становится обычной одеждой.\n\nНа мантии по две нашивки каждого из шести видов: кинжал, заправленный и горящий направленный фонарь, стальное зеркало, шест длиной 10 футов, моток пеньковой верёвки длиной 50 футов и мешок.\n\nЕсть ещё 4к4 нашивки. Для каждой мастер выбирает её вид или бросает к100.\n\nДополнительные нашивки (к100)\n01–08 — мешок со 100 зм.\n09–15 — серебряный ларец стоимостью 500 зм. Длина 1 фут, ширина и глубина по 6 дюймов.\n16–22 — железная дверь шириной и высотой до 10 футов. Выбери сторону для засова. Помести дверь в проём, до которого дотягиваешься. Она принимает его форму, закрепляется и получает петли.\n23–30 — 10 самоцветов по 100 зм.\n31–44 — деревянная лестница длиной 24 фута.\n45–51 — верховая лошадь с седельными сумками.\n52–59 — яма в форме куба со стороной 10 футов. Помести её на земле в пределах 10 футов от себя.\n60–68 — 4 зелья лечения.\n69–75 — вёсельная лодка длиной 12 футов.\n76–83 — свиток с одним заклинанием 1–3-го круга.\n84–90 — 2 мастифа.\n91–96 — окно размером 2 × 4 фута и глубиной до 2 футов. Помести его на вертикальную поверхность, до которой дотягиваешься.\n97–00 — переносной таран.\n\nСостав нашивок и их использование отмечай вручную."
+    }
+  ]
+}

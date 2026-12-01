@@ -1558,6 +1558,25 @@
     "contentSha256": "28a90446076cf189c7070e4d38b470d0695abd81a4a5f30e4685367a06c09dfc"
   },
   {
+    "id": "srd51:2014:item:ring-of-spell-storing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо хранения заклинаний",
+      "en": "Ring of Spell Storing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of spell storing v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "4712b6c3ad0098c63b1921393257f57aaa203bce4002607870575a548e55dd12"
+  },
+  {
     "id": "srd51:2014:item:ring-of-swimming",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1651,6 +1670,25 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Приведены условия и механика редакции 2014. Полные правила доступны в источнике."
     },
     "contentSha256": "d2ce8a1fa0cc5949c84dc34c5960cd590a992544e6fede453cd2b409a9f800c2"
+  },
+  {
+    "id": "srd51:2014:item:robe-of-useful-items",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мантия полезных предметов",
+      "en": "Robe of Useful Items"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=239",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz robe of useful items v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 239.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "f9dbc7b0d04521933826e3f9a532c591b0f72de1154371cd987f90a725c46aca"
   },
   {
     "id": "srd51:2014:item:rope-of-climbing",

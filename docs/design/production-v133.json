@@ -1,0 +1,53 @@
+{
+  "batch": "production-v133",
+  "entries": [
+    {
+      "id": "srd51:2014:item:robe-of-useful-items",
+      "sourcePath": "data/art-production-v133/robe-of-useful-items.png",
+      "sourceSha256": "a6c67c9b7b49c86246da82654638f4e847d271c5dfeddd92400458f1140cd766",
+      "brief": "Create an ORIGINAL fantasy RPG inventory illustration, subject is one rugged warm brown and dusty sage traveling robe, clothing displayed in a natural gravity drape as on an invisible mannequin, full garment including hem in frame, 18 percent empty margins. Seven separately sewn embroidered patches decorate the front, each clearly shaped as recognizable miniature everyday tools: a dagger silhouette, lantern, pole, steel mirror, coiled rope, drawstring sack, and one small ladder. Muted varied patch colors, visible embroidery edge, no lettering. Modest draping hood, careful old fabric textures, natural soft light. Simple compact silhouette, recognizable on three light and dark skins at 40px, realistic painterly item aesthetic, not a character, no face, no human body, no stands, no sparks outside, no floor or background shadows. Centered entirely within square canvas with genuine transparent alpha around object; original composition.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          297,
+          33,
+          946,
+          1238
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/robe-and-ring-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-spell-storing",
+      "sourcePath": "data/art-production-v133/ring-of-spell-storing.png",
+      "sourceSha256": "e610b744cf0b05141697a4f700adebd377f65bd02094958c1036545731912d3c",
+      "brief": "Create an ORIGINAL single fantasy RPG inventory icon. One thick old sterling-silver magical finger ring in a three-quarter view on empty genuine transparency; the band is solid, uninterrupted and set with one low oval blue-violet cabochon, within which curved wisps of three delicate spell-like colored sparks are trapped, suggesting a small magical reservoir while keeping the jewelry recognizable. Thin engraved wave-like motifs on the shoulders, no alphabet, clear purposeful light and shadow, tactile antique polish, no extra jewelry, no cast shadows outside, no floor, no supporting props, no words. Strong round negative space inside the ring and strong rim contrast, concise dramatic dark/light fantasy item style, legible at 40px. Keep the whole ring and its outer contour within a square canvas with roughly 14 percent margin on every side, with a truly transparent alpha background.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          167,
+          174,
+          1067,
+          1097
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/robe-and-ring-77.md"
+      }
+    }
+  ]
+}
