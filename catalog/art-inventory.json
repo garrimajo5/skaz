@@ -3629,6 +3629,25 @@
     "contentSha256": "dd2dbeded70844469694b9914940b6bb186e485957d291c0dd422f7da443f4bf"
   },
   {
+    "id": "srd51:2014:monster:bulette",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Панцирница",
+      "en": "Bulette"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=266",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz field monstrosities v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 266–267.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f52a58edb77677d2be5867873809ffcf6b0374a568f0acb2e5b9e5144b8a1c42"
+  },
+  {
     "id": "srd51:2014:monster:camel",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -3667,6 +3686,25 @@
     "contentSha256": "2bfffd6285fad6b30169ea14590144742877029d2b209b448a159645cc0679e1"
   },
   {
+    "id": "srd51:2014:monster:centaur",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кентавр",
+      "en": "Centaur"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=267",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz field monstrosities v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 267.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "13b0d56564f031585b91281e7869a3a05f44d42c52b77db2fc69d66e41d0949a"
+  },
+  {
     "id": "srd51:2014:monster:chain-devil",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -3684,6 +3722,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "17a6854a08d335c209c60e9cf089b12a3e5caa66e4ebaee2eacfbdc0d3e69db5"
+  },
+  {
+    "id": "srd51:2014:monster:chimera",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Химера",
+      "en": "Chimera"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=267",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz field monstrosities v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 267.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9a27badc03db70ef09e9a46c830a38bbb23a9acaa0fd3cd4796d9206e8720b2c"
   },
   {
     "id": "srd51:2014:monster:chuul",

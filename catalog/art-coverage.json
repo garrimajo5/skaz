@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 746,
+  "total": 749,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 290,
-      "accepted": 290
+      "total": 293,
+      "accepted": 293
     }
   },
   "statuses": {
@@ -213,9 +213,12 @@
       "srd51:2014:monster:bronze-dragon-wyrmling",
       "srd51:2014:monster:brown-bear",
       "srd51:2014:monster:bugbear",
+      "srd51:2014:monster:bulette",
       "srd51:2014:monster:camel",
       "srd51:2014:monster:cat",
+      "srd51:2014:monster:centaur",
       "srd51:2014:monster:chain-devil",
+      "srd51:2014:monster:chimera",
       "srd51:2014:monster:chuul",
       "srd51:2014:monster:clay-golem",
       "srd51:2014:monster:cloaker",

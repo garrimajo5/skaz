@@ -1308,6 +1308,30 @@
       "challenge": "3",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/16975-owlbear"
+    },
+    {
+      "url": "https://dnd.su/bestiary/48-bulette/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:bulette",
+      "challenge": "5",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16818-bulette"
+    },
+    {
+      "url": "https://dnd.su/bestiary/52-centaur/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:centaur",
+      "challenge": "2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16821-centaur"
+    },
+    {
+      "url": "https://dnd.su/bestiary/53-chimera/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:chimera",
+      "challenge": "6",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16823-chimera"
     }
   ],
   "publisherOnly": [
