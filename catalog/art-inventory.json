@@ -4693,6 +4693,25 @@
     "contentSha256": "397a3cc9bf31fb5d0b3c2c7e4dc05031e122e188355406cdb1bde434183367e1"
   },
   {
+    "id": "srd51:2014:monster:invisible-stalker",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Невидимый охотник",
+      "en": "Invisible Stalker"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=323",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz elemental creatures v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 323.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "abb71b983050e0e1b83fa703a8cb1e9d46d4ee1dc35c7c64ce20ac0b774bc674"
+  },
+  {
     "id": "srd51:2014:monster:iron-golem",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4843,6 +4862,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "9331960608c3e9a166ad40caa39706b525c865eb57ef91936269d78fbf5abc58"
+  },
+  {
+    "id": "srd51:2014:monster:magmin",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Магмин",
+      "en": "Magmin"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=329",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz elemental creatures v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 329.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "577f05416f73ab665b1c588a0a996c95ac475add2c4c0c683eae316dfa6bb1cf"
   },
   {
     "id": "srd51:2014:monster:marilith",

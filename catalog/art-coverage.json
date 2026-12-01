@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 663,
+  "total": 665,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 207,
-      "accepted": 207
+      "total": 209,
+      "accepted": 209
     }
   },
   "statuses": {
@@ -269,6 +269,7 @@
       "srd51:2014:monster:horned-devil",
       "srd51:2014:monster:ice-devil",
       "srd51:2014:monster:imp",
+      "srd51:2014:monster:invisible-stalker",
       "srd51:2014:monster:iron-golem",
       "srd51:2014:monster:knight",
       "srd51:2014:monster:kobold",
@@ -277,6 +278,7 @@
       "srd51:2014:monster:lizard",
       "srd51:2014:monster:lizardfolk",
       "srd51:2014:monster:mage",
+      "srd51:2014:monster:magmin",
       "srd51:2014:monster:marilith",
       "srd51:2014:monster:mastiff",
       "srd51:2014:monster:mimic",
