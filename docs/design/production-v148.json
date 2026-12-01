@@ -1,0 +1,101 @@
+{
+  "batch": "production-v148",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-sea-horse",
+      "sourcePath": "data/art-production-v148/giant-sea-horse.png",
+      "sourceSha256": "ffb3e949150f4ba459af7702422c61abb141e8605794117a2778cd3aff96edcd",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One giant seahorse with distinct curled prehensile tail, small crown spines and horse-like elongated snout, compact upright three-quarter profile facing left. Luminous coral orange armor rings with soft warm gold highlights and dark ocean teal fin. Authentic seahorse anatomy, distinct torso and curled tail, no saddle, cavalry equipment or dragon wings.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          262,
+          12,
+          962,
+          1240
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:killer-whale",
+      "sourcePath": "data/art-production-v148/killer-whale.png",
+      "sourceSha256": "e42806c5196dd0f81a55772e5eaddc9a8818e4c6d2c2eaa1c6e7822a23d7c07f",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One unmistakable orca, clear black-and-white patches including the pale eye patch, strong tall dorsal fin, stout rounded head and broad muscular body, sweeping forward toward left front, both flukes in frame. Navy reflections on black body and bright warm ivory markings, large readable volumes, animal anatomy, no splash.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          8,
+          50,
+          1251,
+          1165
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 6,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-poisonous-snake",
+      "sourcePath": "data/art-production-v148/giant-poisonous-snake.png",
+      "sourceSha256": "053b44f8b0a30d3b767ece4d871fe68c3a201af6109bb39cdcef44ddf3e0c55e",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One giant venomous viper on transparent alpha, raised head in sharply hooked strike position, two curved fangs visible but no venom droplets, vivid moss olive with a yellow-ochre zigzag, compact broad S-coil with an open silhouette, triangular head, clean separation of the underside and body. No hood and no rattlesnake rattle.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          14,
+          12,
+          1231,
+          1244
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-constrictor-snake",
+      "sourcePath": "data/art-production-v148/giant-constrictor-snake.png",
+      "sourceSha256": "bbea7bffc11208a57832ce20700f27e961b392432371ed7b95b607d40e26eb38",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One powerful giant constrictor snake with a thick rust-ochre and deep mahogany constrictor body coiled in one broad heavy shape, visible small rounded python-like head lifted to the right, closed mouth and dark saddle scales. Strong curved silhouette distinct from upright small viper, read the heavy overlapping coils at inventory size. No object or prey in the coils.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          14,
+          89,
+          1245,
+          1205
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      }
+    }
+  ]
+}

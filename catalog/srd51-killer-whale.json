@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:killer-whale",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Косатка",
+        "en": "Killer Whale"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=383",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz swimmers v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 383.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 90 (12к12 + 12). Внимательность +3. Слепое зрение 120 футов, пассивная Внимательность 13. Не владеет языками.\n\nЭхолокация. Косатка не может пользоваться слепым зрением, пока оглохла.\n\nЗадержка дыхания. Косатка может задерживать дыхание на 30 минут.\n\nОстрый слух. Косатка получает преимущество на проверки Мудрости (Внимательность), полагающиеся на слух.\n\nУкус. Рукопашная атака оружием: +6 к попаданию, досягаемость 5 футов, одна цель. При попадании 21 (5к6 + 4) колющего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:polymorph",
+        "srd51:2014:mechanic:deafened"
+      ],
+      "monster": {
+        "size": "huge",
+        "type": "beast",
+        "armorClass": 12,
+        "hitPoints": 90,
+        "speed": {
+          "walk": 0,
+          "swim": 60
+        },
+        "abilities": {
+          "str": 19,
+          "dex": 10,
+          "con": 13,
+          "int": 3,
+          "wis": 12,
+          "cha": 7
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    }
+  ]
+}
