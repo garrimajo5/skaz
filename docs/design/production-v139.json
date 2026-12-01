@@ -1,0 +1,53 @@
+{
+  "batch": "production-v139",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:magmin",
+      "sourcePath": "data/art-production-v139/magmin.png",
+      "sourceSha256": "b46b89f5b45283d158405506bb9cebc9aaab11f62d7111539092556c6e2a2b04",
+      "brief": "A small crouching humanoid fire elemental made of jagged dark basalt with bright amber lava glowing between individual rock plates, slightly oversized angular hands with thick fingers, short limbs, eyes like two hot points in a low craggy skull, a few flames grow out of the shoulders and head. Three-quarter view with face fully visible, grounded silhouette, clear difference from a rock golem and no humanoid armor. Compact fire effects only. Original SKAZ dark-fantasy D&D bestiary illustration. Hand-painted realistic materials, expressive anatomy and restrained edges. One isolated full creature occupying the middle of a square composition, exact generous margin on all four sides. Bold readable silhouette at 40px on midnight blue, charcoal and parchment ivory. Genuine transparent alpha surrounding creature; no opaque background layer, no scenery, floor, frame, text, letters or watermark. No resemblance to official book artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          62,
+          63,
+          1201,
+          1161
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-elemental-trackers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:invisible-stalker",
+      "sourcePath": "data/art-production-v139/invisible-stalker.png",
+      "sourceSha256": "78b63126004c5cd0707e25d7a5340a11301b33d54775c3161c4825514c81059e",
+      "brief": "A tall unsettling air elemental whose elusive humanoid torso and sweeping hands are defined by a few refractive cold-white air ribbons and pale graphite streamlines. An almost empty hood-shaped head formed by wind curls, no fabric or armor, the torso turns into a low vortex that belongs to the figure, strong slim profile leaning forward as if tracking. Hint of partial translucency inside the figure while contours stay strong on a dark or ivory surface. Distinct from a genie or ghost; it is wind shifting light. Original SKAZ dark-fantasy D&D bestiary illustration. Hand-painted realistic materials, expressive anatomy and restrained edges. One isolated full creature occupying the middle of a square composition, exact generous margin on all four sides. Bold readable silhouette at 40px on midnight blue, charcoal and parchment ivory. Genuine transparent alpha surrounding creature; no opaque background layer, no scenery, floor, frame, text, letters or watermark. No resemblance to official book artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          117,
+          7,
+          1138,
+          1229
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 46,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-elemental-trackers-77.md"
+      }
+    }
+  ]
+}

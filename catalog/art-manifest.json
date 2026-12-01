@@ -29173,6 +29173,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:magmin",
+      "contentSha256": "577f05416f73ab665b1c588a0a996c95ac475add2c4c0c683eae316dfa6bb1cf",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v139/magmin.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b46b89f5b45283d158405506bb9cebc9aaab11f62d7111539092556c6e2a2b04",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-elemental-trackers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/magmin-original-2e0d79b5060d0f44.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 204311,
+          "sha256": "2e0d79b5060d0f44894df8822f00ff1516eb7791af4e0a85110ce3aada3f10ff",
+          "derivedFrom": "b46b89f5b45283d158405506bb9cebc9aaab11f62d7111539092556c6e2a2b04",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/magmin-thumbnail-4b4fff6c7932427e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14814,
+          "sha256": "4b4fff6c7932427ef1e8a20b29fd2c94baf61cfaf1bb7182b6fa0a6e7c2fe73c",
+          "derivedFrom": "b46b89f5b45283d158405506bb9cebc9aaab11f62d7111539092556c6e2a2b04",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:invisible-stalker",
+      "contentSha256": "abb71b983050e0e1b83fa703a8cb1e9d46d4ee1dc35c7c64ce20ac0b774bc674",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v139/invisible-stalker.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "78b63126004c5cd0707e25d7a5340a11301b33d54775c3161c4825514c81059e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-elemental-trackers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/invisible-stalker-original-bc93e328eca51765.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 323721,
+          "sha256": "bc93e328eca51765c5dfaa9b63c57da7507d53bd59fc185b74b61a36f4ed278a",
+          "derivedFrom": "78b63126004c5cd0707e25d7a5340a11301b33d54775c3161c4825514c81059e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/invisible-stalker-thumbnail-feed108fce34c149.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 24187,
+          "sha256": "feed108fce34c1494c5340f573af14b2d1017a923575c0023eb0d9613c953fc8",
+          "derivedFrom": "78b63126004c5cd0707e25d7a5340a11301b33d54775c3161c4825514c81059e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

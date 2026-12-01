@@ -668,6 +668,22 @@
       "challenge": "11",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16854-efreeti"
+    },
+    {
+      "url": "https://dnd.su/bestiary/225-magmin/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:magmin",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16949-magmin"
+    },
+    {
+      "url": "https://dnd.su/bestiary/206-invisible-stalker/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:invisible-stalker",
+      "challenge": "6",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16934-invisible-stalker"
     }
   ]
 }
