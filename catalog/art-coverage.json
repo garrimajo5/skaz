@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 643,
+  "total": 645,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 118,
-      "accepted": 118
+      "total": 120,
+      "accepted": 120
     },
     "artifact": {
       "total": 1,
@@ -44,6 +44,8 @@
       "srd51:2014:item:cloak-of-protection",
       "srd51:2014:item:cloak-of-the-bat",
       "srd51:2014:item:cloak-of-the-manta-ray",
+      "srd51:2014:item:cube-of-force",
+      "srd51:2014:item:cubic-gate",
       "srd51:2014:item:decanter-of-endless-water",
       "srd51:2014:item:dust-of-disappearance",
       "srd51:2014:item:dust-of-dryness",

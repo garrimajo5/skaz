@@ -43,11 +43,12 @@ test('both entries add and replay separately, with linked rules and no changes t
   const restored = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const ids = new Set([sword.id, horn.id]);
+    const forceCube = 'srd51:2014:item:cube-of-force';
+    const ids = new Set([sword.id, horn.id, forceCube]);
     store.catalog.importEntries({...bundle, entries: bundle.entries.filter(entry => !ids.has(entry.id))}, {apply: true});
     const before = store.read();
     const update = store.catalog.previewBundled();
-    assert.equal(update.added, 2);
+    assert.equal(update.added, 3);
 
     for (const {bundle: single, entry, link} of records) {
       assert.equal(store.catalog.importEntries(single).added, 1);
@@ -59,7 +60,8 @@ test('both entries add and replay separately, with linked rules and no changes t
       store.addInventory(request);
       assert.equal(store.addInventory(request).replayed, true);
     }
-    assert.equal(store.catalog.installBundled({version: update.version}).added, 0);
+    assert.equal(store.catalog.installBundled({version: update.version}).added, 1);
+    assert.ok(store.catalog.lookup(new URLSearchParams({id: forceCube})).related.some(entry => entry.id === horn.id));
     assert.deepEqual(store.read().state, before.state);
     assert.ok(store.inventory().entries.every(row => row.chargeCounts === undefined));
 

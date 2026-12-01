@@ -1,0 +1,53 @@
+{
+  "batch": "production-v135",
+  "entries": [
+    {
+      "id": "srd51:2014:item:cube-of-force",
+      "sourcePath": "data/art-production-v135/cube-of-force.png",
+      "sourceSha256": "fb0a485991bd4a8f5b6abb6d90460df7d13eef8a9061b6e22b05f3b03c08b8cd",
+      "brief": "Original isolated inventory art of one palm-sized cubic protective magical device, genuine transparent alpha. A precise three-quarter engineering perspective with a level optical axis, three square faces of equal physical size, corners line up cleanly and edges in each direction remain coherent. Material worn silver steel and icy-glass, sturdy bevels, one shallow inset touch plate on each visible face, discrete engraved arcs and small raised dots. The top touch plate glows faint blue, suggesting a defence field contained within the cube, no surrounding force field. Cold silver edge light and dark charcoal recesses, readable simple compact shape at 40px, painterly grounded fantasy. One centered subject with 16 percent truly transparent margin; no pedestal, hands, labels, words, background glow, room, floor or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1372,
+        "height": 1147,
+        "alphaBounds": [
+          262,
+          96,
+          1111,
+          1034
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-cubes-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:cubic-gate",
+      "sourcePath": "data/art-production-v135/cubic-gate.png",
+      "sourceSha256": "7ee250ceeb552c4412d446d2abe744efc2b66e6d79d439ba82d40db09f701dea",
+      "brief": "Original standalone magical artifact inventory art of one palm-sized solid cube made of red garnet and warm worn bronze filigree. Show 3 masked square planes in a consistent realistic three-quarter perspective, with clear corners and aligned edges, basic shape unmistakably a cube. Each visible face has a separate tiny circular bezel inset like a window: a teal horizon on the front, blue starlit mist on the side, and a pale gold cloudscape on the top. Deep wine red edges and gold details, compact distinct silhouette; this is a planar key, not a dice or technological device. No numerals or lettering. Isolated entirely on real transparent alpha, no background, floor, pedestal, hands, portal outside cube or external effects. Margins 16 percent, centered, read at 40 px on both light and dark tiles.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1312,
+        "height": 1199,
+        "alphaBounds": [
+          255,
+          143,
+          1056,
+          1038
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/two-cubes-77.md"
+      }
+    }
+  ]
+}
