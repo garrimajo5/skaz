@@ -31769,6 +31769,226 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:constrictor-snake",
+      "contentSha256": "1fbe8167686e3db9f4344c0057280aa4d47b0ea2ce7de8bc10ba5de85215f156",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v156/constrictor-snake.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "981543b138eba62959b97ed7b9eb9663c23a89c7d7c6b43a35c9e4d0f10a4d1b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/constrictor-snake-original-8f56bc62fbb7b8b1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 258388,
+          "sha256": "8f56bc62fbb7b8b11d42248880f168ac697a74a4d3765b38ec952803289b39c1",
+          "derivedFrom": "981543b138eba62959b97ed7b9eb9663c23a89c7d7c6b43a35c9e4d0f10a4d1b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/constrictor-snake-thumbnail-742765d2f3221467.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17571,
+          "sha256": "742765d2f3221467b66278fa9b09d2e9c0bcea2776599550b3d23ff18e7b6830",
+          "derivedFrom": "981543b138eba62959b97ed7b9eb9663c23a89c7d7c6b43a35c9e4d0f10a4d1b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:flying-snake",
+      "contentSha256": "71e4c6f8795d83f814db0dc5a45ef2ee7626c57c5345f95833af866700728ccc",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v156/flying-snake.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8877be78368a61c515d87fa74c00ff4344a3a7e9efcbf91b16a0f9249e45a2e7",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/flying-snake-original-8250e0823b681eb1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 197630,
+          "sha256": "8250e0823b681eb19479cd9addb7c5159acfe153448777f720a015f648b26e8a",
+          "derivedFrom": "8877be78368a61c515d87fa74c00ff4344a3a7e9efcbf91b16a0f9249e45a2e7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/flying-snake-thumbnail-072d682f2b4e8006.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14155,
+          "sha256": "072d682f2b4e8006b26f4f45f0507ecea4085022a66dcd8b12e4ce3dc9e0efae",
+          "derivedFrom": "8877be78368a61c515d87fa74c00ff4344a3a7e9efcbf91b16a0f9249e45a2e7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-rat",
+      "contentSha256": "0464e9bbecab2a11579befb8971f9176392a6dc1db7cad7589a211affdc82b9d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v156/giant-rat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1631199d3e29902a02319a7412aad9f16ef3ffdf31cda0c519b9ba5dd3081266",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-rat-original-131543acee37f1f5.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 305204,
+          "sha256": "131543acee37f1f55db9f34f192ebac384c9c2fb805996891e7720c31d3796da",
+          "derivedFrom": "1631199d3e29902a02319a7412aad9f16ef3ffdf31cda0c519b9ba5dd3081266",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-rat-thumbnail-e7627072c14cd201.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 22602,
+          "sha256": "e7627072c14cd201392a0cf3b03da4743c93182c7e751059cd8890e39aaae10c",
+          "derivedFrom": "1631199d3e29902a02319a7412aad9f16ef3ffdf31cda0c519b9ba5dd3081266",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:jackal",
+      "contentSha256": "32f4e2549623916b5afeec464536eb01d649fcf18da23a0b81227f594c68b79b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v156/jackal.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3f5372e312f890f186a0eec55a4a771d03a2b08558005a90829446da51b48907",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/jackal-original-bc71cae43ee47a52.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 178764,
+          "sha256": "bc71cae43ee47a52aba2edce2a4c7a4383cb47dcbf8b1b78fa758542d79ad6b4",
+          "derivedFrom": "3f5372e312f890f186a0eec55a4a771d03a2b08558005a90829446da51b48907",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/jackal-thumbnail-910d774b6737540f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13094,
+          "sha256": "910d774b6737540f1678229a7b777ffe8b7ccb010550f2a92734fd5967af7b4c",
+          "derivedFrom": "3f5372e312f890f186a0eec55a4a771d03a2b08558005a90829446da51b48907",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:scorpion",
+      "contentSha256": "381c984e54dbbac832b00a8b59205a97d4ccdf4ab2de07eca91df34e692a6845",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v156/scorpion.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "725088e72818fa7f9107700bac4315d05fa6fceac02efcdba5372d43b04b0853",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/scorpion-original-cd8b73f78bc885a4.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 196466,
+          "sha256": "cd8b73f78bc885a4057d955de4d69cb1a270df870d982197558e05b842056a4c",
+          "derivedFrom": "725088e72818fa7f9107700bac4315d05fa6fceac02efcdba5372d43b04b0853",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/scorpion-thumbnail-c1251cb292cb4a3f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14367,
+          "sha256": "c1251cb292cb4a3ff77803d70a63fb986084f85c94027168dd959a06cfcc737e",
+          "derivedFrom": "725088e72818fa7f9107700bac4315d05fa6fceac02efcdba5372d43b04b0853",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

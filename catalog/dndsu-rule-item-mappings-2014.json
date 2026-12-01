@@ -1116,6 +1116,46 @@
       "challenge": "1/8",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16960-mule"
+    },
+    {
+      "url": "https://dnd.su/bestiary/411-constrictor-snake/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:constrictor-snake",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16830-constrictor-snake"
+    },
+    {
+      "url": "https://dnd.su/bestiary/376-flying-snake/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:flying-snake",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16864-flying-snake"
+    },
+    {
+      "url": "https://dnd.su/bestiary/336-giant-rat/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-rat",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16891-giant-rat"
+    },
+    {
+      "url": "https://dnd.su/bestiary/415-jackal/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:jackal",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16936-jackal"
+    },
+    {
+      "url": "https://dnd.su/bestiary/406-scorpion/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:scorpion",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17006-scorpion"
     }
   ],
   "publisherOnly": [
