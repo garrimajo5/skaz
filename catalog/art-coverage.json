@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 692,
+  "total": 696,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 236,
-      "accepted": 236
+      "total": 240,
+      "accepted": 240
     }
   },
   "statuses": {
@@ -254,12 +254,15 @@
       "srd51:2014:monster:ghost",
       "srd51:2014:monster:ghoul",
       "srd51:2014:monster:giant-badger",
+      "srd51:2014:monster:giant-constrictor-snake",
       "srd51:2014:monster:giant-crab",
       "srd51:2014:monster:giant-crocodile",
       "srd51:2014:monster:giant-eagle",
       "srd51:2014:monster:giant-octopus",
       "srd51:2014:monster:giant-owl",
+      "srd51:2014:monster:giant-poisonous-snake",
       "srd51:2014:monster:giant-scorpion",
+      "srd51:2014:monster:giant-sea-horse",
       "srd51:2014:monster:giant-shark",
       "srd51:2014:monster:giant-spider",
       "srd51:2014:monster:giant-vulture",
@@ -288,6 +291,7 @@
       "srd51:2014:monster:imp",
       "srd51:2014:monster:invisible-stalker",
       "srd51:2014:monster:iron-golem",
+      "srd51:2014:monster:killer-whale",
       "srd51:2014:monster:knight",
       "srd51:2014:monster:kobold",
       "srd51:2014:monster:lemure",

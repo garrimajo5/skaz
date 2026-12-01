@@ -4408,6 +4408,25 @@
     "contentSha256": "3e35241139e588ddf5317bf5ca55d3a1b813259fc9a7ce60bb5505ae1aecd384"
   },
   {
+    "id": "srd51:2014:monster:giant-constrictor-snake",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский удав",
+      "en": "Giant Constrictor Snake"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=374",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz swimmers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 374.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b09786b2afb60aa15b324c35e28a2508aee3b9dc2db994df3128b7421f12ef54"
+  },
+  {
     "id": "srd51:2014:monster:giant-crab",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4503,6 +4522,25 @@
     "contentSha256": "e8c55c3e75206611c866a01b69bf5f66a77f4a500e024c72bfa311cb4700e3a7"
   },
   {
+    "id": "srd51:2014:monster:giant-poisonous-snake",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская ядовитая змея",
+      "en": "Giant Poisonous Snake"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=378",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz swimmers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 378.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b7984c300417d406ac4c1fa16c94347d9b75f95bfd4b2e94bc52493705e74765"
+  },
+  {
     "id": "srd51:2014:monster:giant-scorpion",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4520,6 +4558,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "818e6b393e0297cfed9613f107059ed9a14b58a1d583bcdecb098f53cf863686"
+  },
+  {
+    "id": "srd51:2014:monster:giant-sea-horse",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский морской конёк",
+      "en": "Giant Sea Horse"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=378",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz swimmers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 378, 379.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e7d6983e82b868873669b9483a1adf10a57f9135bf8197a0c3bc662b73022d92"
   },
   {
     "id": "srd51:2014:monster:giant-shark",
@@ -5052,6 +5109,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "2d4dbc845b295c071de60e8ae9d3dabcc023fe8e614a240362aac6aa4f7e17cd"
+  },
+  {
+    "id": "srd51:2014:monster:killer-whale",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Косатка",
+      "en": "Killer Whale"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=383",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz swimmers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 383.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "3e86dcc1539513910c6f9b23299294da44dab6d682a5627970dfc498369a18df"
   },
   {
     "id": "srd51:2014:monster:knight",

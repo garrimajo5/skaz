@@ -900,6 +900,38 @@
       "challenge": "1",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16888-giant-octopus"
+    },
+    {
+      "url": "https://dnd.su/bestiary/354-giant-sea-horse/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-sea-horse",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16893-giant-sea-horse"
+    },
+    {
+      "url": "https://dnd.su/bestiary/368-killer-whale/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:killer-whale",
+      "challenge": "3",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16937-killer-whale"
+    },
+    {
+      "url": "https://dnd.su/bestiary/345-giant-poisonous-snake/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-poisonous-snake",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16890-giant-poisonous-snake"
+    },
+    {
+      "url": "https://dnd.su/bestiary/360-giant-constrictor-snake/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-constrictor-snake",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16878-giant-constrictor-snake"
     }
   ]
 }

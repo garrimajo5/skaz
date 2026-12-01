@@ -30449,6 +30449,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-sea-horse",
+      "contentSha256": "e7d6983e82b868873669b9483a1adf10a57f9135bf8197a0c3bc662b73022d92",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v148/giant-sea-horse.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ffb3e949150f4ba459af7702422c61abb141e8605794117a2778cd3aff96edcd",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-sea-horse-original-5dd0b97acec64bbd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 149154,
+          "sha256": "5dd0b97acec64bbd6daed33bb949ed75d30cfb614d0a3211a01d288115658140",
+          "derivedFrom": "ffb3e949150f4ba459af7702422c61abb141e8605794117a2778cd3aff96edcd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-sea-horse-thumbnail-3785d752236321b8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10686,
+          "sha256": "3785d752236321b8baed7ec74fadd1609f11f5bb442ea223833d1b59c3989c48",
+          "derivedFrom": "ffb3e949150f4ba459af7702422c61abb141e8605794117a2778cd3aff96edcd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:killer-whale",
+      "contentSha256": "3e86dcc1539513910c6f9b23299294da44dab6d682a5627970dfc498369a18df",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v148/killer-whale.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e42806c5196dd0f81a55772e5eaddc9a8818e4c6d2c2eaa1c6e7822a23d7c07f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/killer-whale-original-f00dc9b75fcd6ca5.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 159421,
+          "sha256": "f00dc9b75fcd6ca55728ceb7a30c694cd4752898ceb4743f025736f674be8457",
+          "derivedFrom": "e42806c5196dd0f81a55772e5eaddc9a8818e4c6d2c2eaa1c6e7822a23d7c07f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/killer-whale-thumbnail-83e3b10d12624ebb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12341,
+          "sha256": "83e3b10d12624ebbfbbea303f315fb4e0bc53a67b33f9355a323d55ba401e398",
+          "derivedFrom": "e42806c5196dd0f81a55772e5eaddc9a8818e4c6d2c2eaa1c6e7822a23d7c07f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-poisonous-snake",
+      "contentSha256": "b7984c300417d406ac4c1fa16c94347d9b75f95bfd4b2e94bc52493705e74765",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v148/giant-poisonous-snake.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "053b44f8b0a30d3b767ece4d871fe68c3a201af6109bb39cdcef44ddf3e0c55e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-poisonous-snake-original-278b8a42093dca95.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 281421,
+          "sha256": "278b8a42093dca95600e175a67663ea224cc6769e969ee406384d9fa66270b31",
+          "derivedFrom": "053b44f8b0a30d3b767ece4d871fe68c3a201af6109bb39cdcef44ddf3e0c55e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-poisonous-snake-thumbnail-44862632b2d248cd.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 19434,
+          "sha256": "44862632b2d248cdc38e4b129b08411d981f2b2964b3ebac70ff1bea53d6a95a",
+          "derivedFrom": "053b44f8b0a30d3b767ece4d871fe68c3a201af6109bb39cdcef44ddf3e0c55e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-constrictor-snake",
+      "contentSha256": "b09786b2afb60aa15b324c35e28a2508aee3b9dc2db994df3128b7421f12ef54",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v148/giant-constrictor-snake.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bbea7bffc11208a57832ce20700f27e961b392432371ed7b95b607d40e26eb38",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-swimmers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-constrictor-snake-original-606d22dc3cc22982.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 309059,
+          "sha256": "606d22dc3cc22982688b17e8f8e4b22adffd24308248c9668ae3a3bc12f0f841",
+          "derivedFrom": "bbea7bffc11208a57832ce20700f27e961b392432371ed7b95b607d40e26eb38",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-constrictor-snake-thumbnail-b446018bde130fa2.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 20762,
+          "sha256": "b446018bde130fa24bb5a65097a7d907af3f2ae1ed4830f65eb7060e0b438038",
+          "derivedFrom": "bbea7bffc11208a57832ce20700f27e961b392432371ed7b95b607d40e26eb38",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
