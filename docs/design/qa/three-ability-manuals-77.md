@@ -30,3 +30,7 @@
 [Телесное здоровье, Edge](manual-of-bodily-health-77-browser.png) ·
 [полезные упражнения, Edge](manual-of-gainful-exercise-77-browser.png) ·
 [быстрота действий, Edge](manual-of-quickness-of-action-77-browser.png).
+
+На 4e3e148 независимое ревью сверило правила, импорт, отсутствие автоматической правки героя, прежние записи и SHA.
+Выпуск 9ef001f. Linux 2396/2396. Защищённая проверка шести PNG трёх карточек прошла.
+[Резерв, восстановление и откат](../../deployment.md).
