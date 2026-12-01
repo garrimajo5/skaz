@@ -980,6 +980,38 @@
       "challenge": "1",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17031-swarm-of-quippers"
+    },
+    {
+      "url": "https://dnd.su/bestiary/401-swarm-of-rats/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-rats",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17032-swarm-of-rats"
+    },
+    {
+      "url": "https://dnd.su/bestiary/404-swarm-of-poisonous-snakes/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-poisonous-snakes",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17030-swarm-of-poisonous-snakes"
+    },
+    {
+      "url": "https://dnd.su/bestiary/403-swarm-of-insects/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-insects",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17029-swarm-of-insects"
+    },
+    {
+      "url": "https://dnd.su/bestiary/399-swarm-of-ravens/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-ravens",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17033-swarm-of-ravens"
     }
   ]
 }

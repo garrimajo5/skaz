@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:swarm-of-rats",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Рой крыс",
+        "en": "Swarm of Rats"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=390",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz mixed swarms v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 390, 391.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nСредний рой Крошечных зверей, без мировоззрения. Хиты 24 (7к8 − 7). Тёмное зрение 30 футов, пассивная Внимательность 10. Не владеет языками.\n\nСопротивление дробящему, колющему и рубящему урону. Иммунитет к состояниям «Очарование», «Испуг», «Захват», «Паралич», «Окаменение», «Ничком», «Опутывание» и «Ошеломление».\n\nОстрый нюх. Рой получает преимущество на проверки Мудрости (Внимательность), полагающиеся на обоняние.\n\nРой. Рой может занимать пространство другого существа, и наоборот. Рой проходит через любое отверстие, достаточное для Крошечной крысы. Он не восстанавливает хиты и не получает временные хиты.\n\nУкусы. Рукопашная атака оружием: +2 к попаданию, досягаемость 0 футов, одна цель в пространстве роя. При попадании 7 (2к6) колющего урона или 3 (1к6), если у роя осталось не больше половины максимума хитов.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:grappled",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:petrified",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:stunned"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "beast",
+        "armorClass": 10,
+        "hitPoints": 24,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 9,
+          "dex": 11,
+          "con": 9,
+          "int": 2,
+          "wis": 10,
+          "cha": 3
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    }
+  ]
+}

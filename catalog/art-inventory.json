@@ -6593,6 +6593,44 @@
     "contentSha256": "49321dbe1d7c265ff17dc368ae29a39d5ab86ee83992da0dee80d804e3a67c39"
   },
   {
+    "id": "srd51:2014:monster:swarm-of-insects",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой насекомых",
+      "en": "Swarm of Insects"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=389",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mixed swarms v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 389, 390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c74951e004f119abc8c4600b2335881b3ede2ead972c9481981bb166877227e4"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-poisonous-snakes",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой ядовитых змей",
+      "en": "Swarm of Poisonous Snakes"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=390",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mixed swarms v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "54b4cd2ed5ad0d60ad735fd961e4bff6c285d6b40f1b832126bcf98f2990ae76"
+  },
+  {
     "id": "srd51:2014:monster:swarm-of-quippers",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6610,6 +6648,44 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f144e2b7c28226d7888fd2739be2487f9c26c5f52fa082f01a84e20c135bf996"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-rats",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой крыс",
+      "en": "Swarm of Rats"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=390",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mixed swarms v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 390, 391.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "abaa9132eee230d9ceae5a968a18b468e0a9961a67c4a72bae9ad69d28f3fde7"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-ravens",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой воронов",
+      "en": "Swarm of Ravens"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=391",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mixed swarms v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 391.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "41fabe8036955ba8b4516ccbcc5a143fdccd51665b0066a76c602fb344547e46"
   },
   {
     "id": "srd51:2014:monster:thug",
