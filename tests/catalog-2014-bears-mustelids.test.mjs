@@ -20,6 +20,7 @@ const records = [
 const [black,polar,badger,weasel] = records.map(record => record.entry);
 
 test('the 2014 bears have distinct movement and separate bite and claws', () => {
+  assert.match(black.text,/Официальная эррата Monster Manual \(2014\), с\. 318, повышает бонус попадания укуса и когтей с \+3 до \+4/u);
   for (const bear of [black,polar]) {
     assert.match(bear.text,/Острый нюх.*проверки Мудрости \(Внимательность\).*зависят от обоняния/u);
     assert.match(bear.text,/По одной атаке укусом и когтями/u);
