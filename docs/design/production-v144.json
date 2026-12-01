@@ -1,0 +1,101 @@
+{
+  "batch": "production-v144",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:axe-beak",
+      "sourcePath": "data/art-production-v144/axe-beak.png",
+      "sourceSha256": "4b3176ee90a897210c2d303177c8bdc7540e47166ea7a70addac22e8da6dc1e9",
+      "brief": "A fearsome flightless terror bird, Axe Beak, shown in a three-quarter running pose, long rugged black-brown scaled legs, short amber plumage with small visibly flightless wings, stout muscular neck and oversized wedge-shaped hatchet-like bird beak attached naturally to its head. Beak is a bony dark chitin shape, not metal. No actual weapon. Earthy russet and dark olive plumage, clear head silhouette. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          57,
+          24,
+          1205,
+          1242
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:blood-hawk",
+      "sourcePath": "data/art-production-v144/blood-hawk.png",
+      "sourceSha256": "590ff579fde461b13da9ea37c3b908c3577ef07bfb6883c2ea76e0e81d281ef8",
+      "brief": "An alert compact blood hawk diving diagonally in a three-quarter profile, rich red-copper crown and rust-red shoulder feathers contrasting with dark cream streaked wings underneath, dark slate hooked beak and bright ochre eye. Wings held in an asymmetric sweep, tail fanned, strong sharp small-raptor shape. Feathers are naturally red; no blood on the bird, no prey, no injury. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          34,
+          11,
+          1229,
+          1193
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:eagle",
+      "sourcePath": "data/art-production-v144/eagle.png",
+      "sourceSha256": "51c259f87e62045059f2f7de72e5b249ad7b18736ac8df5816e50aee58ad6c41",
+      "brief": "A realistic ordinary brown eagle just landing in profile, wings partly open near the body but not displayed in a huge spread, sturdy golden talons, finely layered tawny chest and ochre-dark feathers, a lighter nape, forward head with downturned pale hooked beak and focused amber eye. Both feet visible, no object, flight motion implied. Intentionally intimate and quieter than a giant eagle. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          38,
+          161,
+          1214,
+          1075
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:vulture",
+      "sourcePath": "data/art-production-v144/vulture.png",
+      "sourceSha256": "55e38a57796a7dedf6010b5176ce623a1957807b81b6c36a540a4c414071d691",
+      "brief": "A realistic ordinary vulture standing in three-quarter side profile with both wings folded low against its rounded back, bare cool dusty rose and slate head slightly bowed, short ruff of ivory feathers, charcoal flight feathers with pale brown edge highlights and both black scaled feet visible. The distinctive head and posture read at a tiny size. No remains, prey, ground, gore or branches. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          125,
+          76,
+          1148,
+          1196
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      }
+    }
+  ]
+}

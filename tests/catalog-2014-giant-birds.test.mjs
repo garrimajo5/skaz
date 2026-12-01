@@ -46,12 +46,15 @@ test('the 2014 giant birds import separately, keep source and related cards, and
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle,entries:bundle.entries.filter(entry => !ids.has(entry.id))};
+    // These two ordinary birds were added later and link to giants omitted from this fixture.
+    const laterPairs = [['srd51:2014:monster:eagle',eagle.id], ['srd51:2014:monster:vulture',vulture.id]];
+    const excluded = new Set([...ids, ...laterPairs.map(([id]) => id)]);
+    const baseline = {...bundle,entries:bundle.entries.filter(entry => !excluded.has(entry.id))};
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 3);
+    assert.equal(preview.added, 5);
     assert.equal(preview.updated, 0);
 
     for (const {slug,page,bundle:single,entry,stats} of records) {
@@ -69,7 +72,11 @@ test('the 2014 giant birds import separately, keep source and related cards, and
       assert.ok(store.catalog.search(query).entries.some(row => row.id === entry.id));
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, 0);
+    assert.equal(store.catalog.installBundled({version:preview.version}).added, 2);
+    for (const [id,giantId] of laterPairs) {
+      const related = store.catalog.lookup(new URLSearchParams({id})).related;
+      assert.ok(related.some(entry => entry.id === giantId));
+    }
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {
