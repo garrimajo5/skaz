@@ -18,6 +18,19 @@ const SkazPlay = (()=>{
   document.getElementById('quick-state'),
   document.querySelector?.('.play-screen .play-resources'),
  ];
+ /** @param {unknown} value */
+ function validSummonEntry(value){
+  if(!value||typeof value!=='object')return false;
+  const entry=value,monster=entry.monster;
+  return entry.kind==='monster'&&entry.ruleset==='5e-2014'&&typeof entry.id==='string'&&entry.id.length<=200&&
+   typeof entry.name?.ru==='string'&&Boolean(entry.name.ru.trim())&&typeof entry.name?.en==='string'&&
+   typeof entry.source?.url==='string'&&typeof entry.source?.title==='string'&&
+   typeof entry.text==='string'&&Boolean(entry.text.trim())&&entry.text.length<=65536&&
+   Array.isArray(entry.links)&&entry.links.every(link=>typeof link==='string')&&
+   Number.isInteger(monster?.armorClass)&& Number.isInteger(monster?.hitPoints)&&monster.hitPoints>=1&&monster.hitPoints<=9999&&
+   monster.speed&&typeof monster.speed==='object'&&Object.values(monster.speed).every(Number.isFinite)&&
+   ['str','dex','con','int','wis','cha'].every(key=>Number.isInteger(monster.abilities?.[key]));
+ }
  function battleState(){
   const context=SkazStorage.contextKey();
   const user=typeof SkazAccount==='undefined'?'local':SkazAccount.userId;
@@ -31,6 +44,7 @@ const SkazPlay = (()=>{
    if(!saved||!Number.isInteger(saved.round)||saved.round<0||saved.round>9999||!Array.isArray(saved.summons)||saved.summons.length>12)return battle;
    const summons=saved.summons.filter(summon=>summon&&typeof summon.id==='string'&&typeof summon.name==='string'&&summon.name.trim()&&summon.name.length<=80&&
     Number.isInteger(summon.hp)&&summon.hp>=0&&summon.hp<=9999&&Number.isInteger(summon.maxHp)&&summon.maxHp>=1&&summon.maxHp<=9999);
+   for(const summon of summons)if(!validSummonEntry(summon.entry))delete summon.entry;
    battle={round:saved.round,summons,selected:summons.some(s=>s.id===saved.selected)?saved.selected:null};
   }catch{}
   return battle;
@@ -93,14 +107,14 @@ const SkazPlay = (()=>{
   const current=battleState();
   if(id!==null&&!current.summons.some(s=>s.id===id))return;
   const returning=id===null&&current.selected!==null;
-  if(id!==null&&current.selected===null){
+  if(id!==null&&current.selected===null&&active()){
    heroResourceScroll=captureResourceScroll();
   }
   if(current.selected!==id&&typeof routeVersion==='number')routeVersion++;
   current.selected=id;
   saveBattle();
   closeModal();
-  render();
+  if(active())render();else go('play');
   const control=document.getElementById(focusId);
   if(control){
    control.focus({preventScroll:true});
@@ -113,6 +127,30 @@ const SkazPlay = (()=>{
    restoreResourceScroll(heroResourceScroll);
    heroResourceScroll=null;
   }
+ }
+ function canSummonEntry(entry){
+  return SkazStorage.readyToDisplay?.()!==false&&validSummonEntry(entry)&&battleState().summons.length<12;
+ }
+ function addSummon({name,hp,maxHp,entry}){
+  const current=battleState();
+  if(current.summons.length>=12)return;
+  const id=crypto.randomUUID();
+  current.summons.push({id,name,hp,maxHp,...(entry?{entry}:{})});
+  selectSummon(id,entry?'play-summon-stat-block':'play-summons');
+ }
+ function addCatalogSummon(entry){
+  if(!canSummonEntry(entry))return;
+  const snapshot={id:entry.id,ruleset:entry.ruleset,kind:entry.kind,name:entry.name,
+   source:entry.source,monster:entry.monster,text:entry.text,links:entry.links};
+  const hp=snapshot.monster.hitPoints;
+  addSummon({name:snapshot.name.ru.slice(0,80).trim(),hp,maxHp:hp,entry:snapshot});
+ }
+ function readSummonStatBlock(){
+  const summon=activeSummon(),captured=battleKey;
+  if(!summon?.entry)return;
+  const valid=()=>active()&&activeSummon()===summon&&battleKey===captured;
+  const back=()=>{closeModal();document.getElementById('play-summon-stat-block')?.focus({preventScroll:true});};
+  SkazCatalog.readSnapshot(summon.entry,back,valid,'К призыву');
  }
  function cycleSummon(focusId){
   const direction=focusId==='play-actor-next'?1:-1;
@@ -127,9 +165,10 @@ const SkazPlay = (()=>{
    '<button type="button" data-play-select-summon="'+escape(s.id)+'" aria-pressed="'+((current.selected||'')===s.id)+'">'+escape(s.name)+'</button>').join('');
   const fields=selected?{name:selected.name,hp:selected.hp,max:selected.maxHp}:{name:'',hp:'',max:''};
   modal('<section id="play-summon-dialog"><h2>Призывы</h2><div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>'+
+   (location.protocol==='file:'||current.summons.length>=12?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
    '<form id="play-summon-form"><label>Имя<input name="name" maxlength="80" required value="'+escape(fields.name)+'"></label>'+
-   '<label>Текущие хиты<input name="hp" type="number" min="0" max="9999" step="1" required value="'+fields.hp+'"></label>'+
-   '<label>Максимум хитов<input name="maximum" type="number" min="1" max="9999" step="1" required value="'+fields.max+'"></label>'+
+   '<label>Текущие хиты<input name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+fields.hp+'"></label>'+
+   '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+fields.max+'"></label>'+
    '<div class="dialog-actions"><button type="submit" value="new" '+(current.summons.length>=12?'disabled':'')+'>Добавить призыв</button>'+
    (selected?'<button type="submit" class="primary" value="update">Сохранить изменения</button><button type="button" id="play-remove-summon">Убрать призыв</button>':'')+
    '</div></form></section>');
@@ -138,6 +177,11 @@ const SkazPlay = (()=>{
   dialog.onclick=event=>{
    const button=event.target.closest('button');
    if(!button||!valid())return;
+   if(button.id==='play-summon-bestiary'){
+    closeModal();
+    SkazCatalog.openBestiary();
+    return;
+   }
    if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
    if(button.id==='play-remove-summon'&&selected&&battle.summons.includes(selected)){
     battle.summons=battle.summons.filter(s=>s!==selected);
@@ -148,16 +192,12 @@ const SkazPlay = (()=>{
    event.preventDefault();
    const fields=event.target.elements;
    const name=fields.name.value.trim(),hp=Number(fields.hp.value),maxHp=Number(fields.maximum.value);
-   if(!name||!valid()||!fields.hp.value||!fields.maximum.value||
+   if(!name||!valid()||!/^\d{1,4}$/.test(fields.hp.value)||!/^\d{1,4}$/.test(fields.maximum.value)||
      !Number.isInteger(hp)||hp<0||hp>9999||!Number.isInteger(maxHp)||maxHp<1||maxHp>9999)return;
    if(event.submitter?.value==='update'&&selected&&battle.summons.includes(selected)){
     Object.assign(selected,{name,hp,maxHp});
     selectSummon(selected.id,triggerId);
-   }else if(battle.summons.length<12){
-    const id=crypto.randomUUID();
-    battle.summons.push({id,name,hp,maxHp});
-    selectSummon(id);
-   }
+   }else addSummon({name,hp,maxHp});
   };
  }
  function battleClick(button){
@@ -171,6 +211,7 @@ const SkazPlay = (()=>{
    return true;
   }
   if(button.id==='play-summons'){manageSummons();return true;}
+  if(button.id==='play-summon-stat-block'){readSummonStatBlock();return true;}
   if(button.id==='play-actor-prev'||button.id==='play-actor-next'){cycleSummon(button.id);return true;}
   return false;
  }
@@ -240,7 +281,10 @@ const SkazPlay = (()=>{
    checks:SkazCharacterSheet.abilityRow(stats,sheet),
    magicStats:SkazCharacterSheet.spellTiles(stats,sheet),
    content:summon?'':content(actor.level),
-   battle:{round:currentBattle.round,summonCount:currentBattle.summons.length,summon},
+   battle:{round:currentBattle.round,summonCount:currentBattle.summons.length,summon:summon&&{
+    id:summon.id,name:summon.name,hp:summon.hp,maxHp:summon.maxHp,
+    hasStatBlock:Boolean(summon.entry),armorClass:summon.entry?.monster.armorClass
+   }},
   });
  }
  function castingGroup(spell){
@@ -786,5 +830,5 @@ const SkazPlay = (()=>{
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан один предмет. Эффект не применён автоматически.');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
 })();

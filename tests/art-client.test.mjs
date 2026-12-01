@@ -64,7 +64,7 @@ test('decorative slots escape IDs, preserve roles and omit unsupported mechanics
 test('offscreen slots make no requests; visible slots share one index and reserve intrinsic image size',async()=>{
  const h=harness(),a=h.node(),b=h.node();h.scan();await settle();assert.equal(h.observed.length,2);assert.equal(h.requests.length,0);
  h.visible(a);h.visible(b);await settle();assert.equal(h.requests.length,1);assert.equal(h.images.length,2);
- const image=a.children[0];assert.equal(image.alt,'');assert.equal(image.width,96);assert.equal(image.height,48);assert.equal(image.loading,'lazy');assert.equal(image.src,file.url);
+ const image=a.children[0];assert.equal(image.alt,'');assert.equal(image.width,96);assert.equal(image.height,48);assert.equal(image.loading,'eager');assert.equal(image.src,file.url);
  image.handlers.load();assert.ok(a.classes.has('skaz-art-loaded'));image.handlers.error();assert.equal(image.removed,true);assert.equal(a.classes.has('skaz-art-loaded'),false);
 });
 test('untrusted URLs and duplicate IDs fail closed without inserting external images',async()=>{
@@ -133,4 +133,18 @@ test('clearing storage detaches in-flight thumbnails before a new copy is reques
  deliveries[1](new Response('fresh',{headers:{'Content-Type':'image/png'}}));await settle();
  assert.deepEqual(sizes,[5]);
  assert.equal(second.children[0].src,'blob:test');
+});
+
+test('catalog art index can start before visible images and a cache write never delays or duplicates display',async()=>{
+ let finish;
+ const cache={get:async()=>null,put:()=>new Promise(resolve=>{finish=resolve;})};
+ const h=harness(index,'http:',cache,()=>new Response('png',{headers:{'Content-Type':'image/png'}}));
+ h.api.preloadIndex();await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art']);
+ const first=h.node();h.visible(first);await settle();
+ assert.equal(first.children[0].src,'blob:test');
+ const next=h.node();h.visible(next);await settle();
+ assert.equal(next.children[0].src,'blob:test');
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art',file.url]);
+ finish();await settle();
 });

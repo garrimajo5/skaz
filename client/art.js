@@ -7,7 +7,7 @@ const SkazArt=(()=>{
  const objectUrls=new Map(),thumbnailLoads=new Map();
  const cache=(()=>{try{return typeof createSkazArtCache==='function'?createSkazArtCache({storage:globalThis.caches,locks:globalThis.navigator?.locks,identity:typeof SkazAccount!=='undefined'?SkazAccount.userId||'local':'local',origin:location.origin}):null;}catch{return null;}})();
  async function index(){
-  if(!pendingIndex&&Date.now()<retryAfter)return null;
+  if(closed||location.protocol==='file:'||!pendingIndex&&Date.now()<retryAfter)return null;
   if(!pendingIndex){indexLoading=true;pendingIndex=fetch('/api/art',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(async response=>{
    if(!response.ok)throw Error('Art unavailable');const data=await response.json();
    if(data.schemaVersion!==1||!Array.isArray(data.entries)||data.entries.length>1000)throw Error('Invalid art index');
@@ -35,7 +35,8 @@ const SkazArt=(()=>{
  async function fetchThumbnail(url,generation){
   try{
    const saved=await cache.get(url);
-   if(saved||closed)return saved;
+   if(saved)return {blob:saved};
+   if(closed)return null;
    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
    if(response.status===401||response.status===403){
     if(typeof SkazAccount!=='undefined'&&SkazAccount.userId)SkazAccount.lock();else lock();
@@ -46,18 +47,21 @@ const SkazArt=(()=>{
    }
    const blob=await response.blob();
    if(!blob.size||blob.size>32768)return null;
-   if(!closed&&generation===cacheGeneration)await cache.put(url,blob);
-   return blob;
+   const caching=!closed&&generation===cacheGeneration?cache.put(url,blob):null;
+   return {blob,caching};
   }catch{return null;}
  }
  function loadThumbnail(url,generation){
   // A clear or a scope change detaches old requests. They may finish painting
   // the same public asset, but only the current generation may write its cache.
-  if(generation!==cacheGeneration)return fetchThumbnail(url,generation);
+  if(generation!==cacheGeneration)return fetchThumbnail(url,generation).then(result=>result?.blob??null);
   const pending=thumbnailLoads.get(url);
   if(pending)return pending;
-  const request=fetchThumbnail(url,generation).finally(()=>{
-   if(thumbnailLoads.get(url)===request)thumbnailLoads.delete(url);
+  const request=fetchThumbnail(url,generation).then(result=>{
+   const clear=()=>{if(thumbnailLoads.get(url)===request)thumbnailLoads.delete(url);};
+   if(result?.caching)void result.caching.then(clear,clear);
+   else clear();
+   return result?.blob??null;
   });
   thumbnailLoads.set(url,request);
   return request;
@@ -80,7 +84,7 @@ const SkazArt=(()=>{
   const blob=useThumbnailCache?await loadThumbnail(file.url,generation):null;
   if(closed||!node.isConnected||renderVersion!==renderGeneration)return;
   if(useThumbnailCache&&!blob){failed.add(node);return;}
-  const img=document.createElement('img');img.alt='';img.width=file.width;img.height=file.height;img.loading='lazy';img.decoding='async';
+  const img=document.createElement('img');img.alt='';img.width=file.width;img.height=file.height;img.loading='eager';img.decoding='async';
   img.addEventListener('load',()=>node.classList.add('skaz-art-loaded'),{once:true});
   img.addEventListener('error',()=>{node.classList.remove('skaz-art-loaded');img.remove();const url=objectUrls.get(node);if(url){URL.revokeObjectURL(url);objectUrls.delete(node);}void cache?.remove(file.url);if(node.isConnected)failed.add(node);},{once:true});
   if(blob){const url=URL.createObjectURL(blob);objectUrls.set(node,url);img.src=url;}else img.src=file.url;
@@ -110,5 +114,5 @@ const SkazArt=(()=>{
  function refreshPrivate(){renderGeneration++;invalidateThumbnails();for(const url of objectUrls.values())URL.revokeObjectURL(url);objectUrls.clear();for(const node of document.querySelectorAll('[data-skaz-art]')){for(const img of node.querySelectorAll?.('img')||[])img.remove();node.classList.remove('skaz-art-loaded');seen.delete(node);}failed.clear();scan();}
  async function clearCache(){invalidateThumbnails();return cache?cache.clear():false;}
  function lock(){closed=true;invalidateThumbnails();pendingIndex=null;failed.clear();for(const url of objectUrls.values())URL.revokeObjectURL(url);objectUrls.clear();void cache?.clear({lock:true});}
- return {refreshPrivate,markup,clearCache,cacheStats:async()=>cache?cache.stats():null,lock};
+ return {refreshPrivate,markup,preloadIndex:()=>{void index();},clearCache,cacheStats:async()=>cache?cache.stats():null,lock};
 })();

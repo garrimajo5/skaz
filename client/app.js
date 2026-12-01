@@ -619,7 +619,7 @@ let workspaceNoticeFrame=0;
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
   $('#toast')?.matches?.('.show[data-kind="success"]:not(:has(> span[tabindex]))') &&
-  (page!=='play'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
+  (page!=='play'||$('#toast')?.dataset?.position==='top'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('--workspace-notice-shift');
@@ -655,11 +655,15 @@ function positionWorkspaceNotice(){
  resetWorkspaceNoticeLayout(message);
  if(!workspaceNoticeVisible()||$('.concentration-question'))return;
  const viewport=window.visualViewport;
- const {top,bottom}=workspaceVerticalBounds(viewport);
- const controls=$$('#workspace-health, '+workspaceNoticeControls[page]).flatMap(control=>{
+ const bounds=workspaceVerticalBounds(viewport);
+ const topUndo=message.dataset?.position==='top';
+ const top=topUndo?(viewport?.offsetTop??0):bounds.top;
+ let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
+ const headingControls=topUndo?'#session-menu-trigger, .play-heading h1, .play-heading button, ':'';
+ const controls=$$(headingControls+'#workspace-health, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
-  const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bottom;
+  const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   return intersectsViewport&&getComputedStyle(control).visibility==='visible'?[rect]:[];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
@@ -677,6 +681,10 @@ function positionWorkspaceNotice(){
    message.classList.add('workspace-notice-icon-only');
    shift=offset();
    if(shift===undefined&&tightNoticePages.has(page))shift=offset(0);
+   if(shift===undefined&&topUndo){
+    bottom=bounds.bottom;
+    shift=offset();
+   }
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
@@ -742,6 +750,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
+ notification.dataset.position=undo&&!error&&!persistent&&!inDialog?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
@@ -939,6 +948,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  change(title+': '+before+' → '+next,()=>{if(key==='inspiration')state.inspiration=next;else state.slots[level]=next;log(title,before+' → '+next,'Ресурс')});return;
  }
  if(b.dataset.campaignPeopleShortcut!==undefined){go('campaign','people');return;}
+ if(b.id==='workspace-hero-link'){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  go('hero');
+  const heading=$('#main .play-heading h1');
+  if(heading){ heading.tabIndex=-1; heading.focus({preventScroll:true}); }
+  return;
+ }
  if(b.dataset.page){go(b.dataset.page);return}if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
 if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){case'quick-conditions':editConditions();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog();break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
@@ -987,7 +1004,7 @@ $('#quick-state').addEventListener('focusin', event => {
 });
 function revealSectionFormField(){
  const field=document.activeElement;
- if(!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form) :is(input,textarea,select)'))return;
+ if(!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,#play-summon-form) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const fields=field.closest('.entity-fields,.proposal-fields');
  const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;

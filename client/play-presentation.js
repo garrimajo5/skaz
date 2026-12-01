@@ -17,10 +17,11 @@
  * @property {string[]} conditions
  * @property {number | undefined} gold
  * @property {boolean} historyAvailable
+ * @property {boolean} [isSummon]
  */
 
 /**
- * @typedef {{round:number,summonCount:number,summon:{id:string,name:string,hp:number,maxHp:number}|null}} PlayBattleView
+ * @typedef {{round:number,summonCount:number,summon:{id:string,name:string,hp:number,maxHp:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
  * @typedef {WorkspaceActor & {initiative:number, speed:number, checks:string, magicStats:string, content:string, battle?:PlayBattleView}} QuickAccessScreen
  */
 
@@ -180,6 +181,8 @@ const SkazPlayPresentation = (() => {
     const {character, initial} = identityCopy(view);
     const subclasses = view.subclass ? view.subclass.split(' / ').filter(Boolean)
       .map(name => `<span class="play-hero-subclass-name">${escape(name)}</span>`).join(' / ') : '';
+    const title = '<strong>'+escape(view.heroName)+'</strong>';
+    const name = view.isSummon ? title : '<a id="workspace-hero-link" class="play-hero-link" href="#hero">'+title+'</a>';
     const status = healthStatusLabel(view.healthStatus);
     const hits = `Хиты: ${view.hp} из ${view.maxHp}` +
       (view.tempHp ? `, временные хиты: ${view.tempHp}` : '') + (status ? `. ${status}` : '');
@@ -189,7 +192,7 @@ const SkazPlayPresentation = (() => {
     return `<div class="play-hero-band" role="group" aria-label="Состояние активного персонажа">
         <div class="play-hero-name">
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
-          <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small><strong>${escape(view.heroName)}</strong><small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
+          <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small>${name}<small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
         </div>
         <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${String(view.maxHp).length}ch">${escape(view.hp)}</span><span> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
         <div class="play-armor-summary"><small>КД</small><strong>${escape(view.armorClass??'—')}</strong></div>
@@ -261,7 +264,8 @@ const SkazPlayPresentation = (() => {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
     const {round=0,summonCount=0,summon=null}=view.battle||{};
     const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
-      armorClass:null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined}:view;
+      armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
+    const statBlock=summon?.hasStatBlock?'<button id="play-summon-stat-block" aria-haspopup="dialog">Статблок призыва</button>':'';
     const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}"><span class="play-battle-caption"><span class="play-battle-start">Начать бой</span><span class="play-battle-stop">Завершить бой</span></span></button>`;
     const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-caption"><span id="play-round-label">${roundText(round)}</span><span class="play-round-reserve" aria-hidden="true">${roundText(9999)}</span></span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true"></span></button>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
@@ -278,7 +282,7 @@ const SkazPlayPresentation = (() => {
           ${switcher}
           <p class="play-section-caption" aria-hidden="true">Командная панель</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
-          <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
+          <div id="play-content" tabindex="-1" aria-live="polite">${summon?statBlock+'<p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
           <details class="play-character-checks" ${summon?'hidden':''}>
             <summary>Характеристики и проверки</summary>
             <div class="play-stats"><span>Инициатива ${escape(initiative)}</span><span>Скорость ${escape(view.speed)} фт</span><div class="play-spell-stats">${view.magicStats}</div>${view.checks}</div>
