@@ -491,6 +491,16 @@ class MonsterAuditTests(unittest.TestCase):
         self.assertEqual(module['type_headings'](pages, 'fiend')[0]['nameEn'], 'Night Hag')
         with self.assertRaises(ValueError): module['type_headings'](pages, 'beast')
 
+    def test_elemental_headings_keep_genies_and_mephits_without_section_labels(self):
+        module = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        pages = {310: 'Genies Djinni Large elemental, chaotic good. Efreeti Large elemental, lawful evil.',
+                 330: 'Mephits Dust Mephit Small elemental, neutral evil.',
+                 331: 'Ice Mephit Small elemental, neutral evil.'}
+        rows = module['type_headings'](pages, 'elemental')
+        self.assertEqual([(row['id'],row['page']) for row in rows],
+                         [('srd51:2014:monster:djinni',310), ('srd51:2014:monster:efreeti',310),
+                          ('srd51:2014:monster:dust-mephit',330), ('srd51:2014:monster:ice-mephit',331)])
+
     def test_typed_inventory_rejects_missing_duplicate_wrong_type_page_or_source(self):
         import copy
         module = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))

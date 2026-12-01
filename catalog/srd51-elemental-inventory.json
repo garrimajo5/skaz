@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Elemental headings in pinned SRD 5.1 pages 254–394",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    254,
+    394
+  ],
+  "sections": [
+    {
+      "monsterType": "elemental",
+      "expectedCount": 16,
+      "entries": [
+        {
+          "id": "srd51:2014:monster:azer",
+          "nameEn": "Azer",
+          "page": 265
+        },
+        {
+          "id": "srd51:2014:monster:air-elemental",
+          "nameEn": "Air Elemental",
+          "page": 305
+        },
+        {
+          "id": "srd51:2014:monster:earth-elemental",
+          "nameEn": "Earth Elemental",
+          "page": 306
+        },
+        {
+          "id": "srd51:2014:monster:fire-elemental",
+          "nameEn": "Fire Elemental",
+          "page": 306
+        },
+        {
+          "id": "srd51:2014:monster:water-elemental",
+          "nameEn": "Water Elemental",
+          "page": 307
+        },
+        {
+          "id": "srd51:2014:monster:gargoyle",
+          "nameEn": "Gargoyle",
+          "page": 309
+        },
+        {
+          "id": "srd51:2014:monster:djinni",
+          "nameEn": "Djinni",
+          "page": 310
+        },
+        {
+          "id": "srd51:2014:monster:efreeti",
+          "nameEn": "Efreeti",
+          "page": 310
+        },
+        {
+          "id": "srd51:2014:monster:invisible-stalker",
+          "nameEn": "Invisible Stalker",
+          "page": 323
+        },
+        {
+          "id": "srd51:2014:monster:magmin",
+          "nameEn": "Magmin",
+          "page": 329
+        },
+        {
+          "id": "srd51:2014:monster:dust-mephit",
+          "nameEn": "Dust Mephit",
+          "page": 330
+        },
+        {
+          "id": "srd51:2014:monster:ice-mephit",
+          "nameEn": "Ice Mephit",
+          "page": 331
+        },
+        {
+          "id": "srd51:2014:monster:magma-mephit",
+          "nameEn": "Magma Mephit",
+          "page": 331
+        },
+        {
+          "id": "srd51:2014:monster:steam-mephit",
+          "nameEn": "Steam Mephit",
+          "page": 331
+        },
+        {
+          "id": "srd51:2014:monster:salamander",
+          "nameEn": "Salamander",
+          "page": 344
+        },
+        {
+          "id": "srd51:2014:monster:xorn",
+          "nameEn": "Xorn",
+          "page": 356
+        }
+      ]
+    }
+  ]
+}

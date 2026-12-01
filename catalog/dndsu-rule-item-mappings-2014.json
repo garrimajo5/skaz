@@ -732,6 +732,30 @@
       "challenge": "5",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17066-xorn"
+    },
+    {
+      "url": "https://dnd.su/bestiary/90-plesiosaurus/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:plesiosaurus",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16981-plesiosaurus"
+    },
+    {
+      "url": "https://dnd.su/bestiary/93-triceratops/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:triceratops",
+      "challenge": "5",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17039-triceratops"
+    },
+    {
+      "url": "https://dnd.su/bestiary/91-tyrannosaurus-rex/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:tyrannosaurus-rex",
+      "challenge": "8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17041-tyrannosaurus-rex"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 671,
+  "total": 674,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 215,
-      "accepted": 215
+      "total": 218,
+      "accepted": 218
     }
   },
   "statuses": {
@@ -305,6 +305,7 @@
       "srd51:2014:monster:phase-spider",
       "srd51:2014:monster:pit-fiend",
       "srd51:2014:monster:planetar",
+      "srd51:2014:monster:plesiosaurus",
       "srd51:2014:monster:poisonous-snake",
       "srd51:2014:monster:pony",
       "srd51:2014:monster:priest",
@@ -345,7 +346,9 @@
       "srd51:2014:monster:thug",
       "srd51:2014:monster:treant",
       "srd51:2014:monster:tribal-warrior",
+      "srd51:2014:monster:triceratops",
       "srd51:2014:monster:troll",
+      "srd51:2014:monster:tyrannosaurus-rex",
       "srd51:2014:monster:unicorn",
       "srd51:2014:monster:vampire",
       "srd51:2014:monster:vampire-spawn",

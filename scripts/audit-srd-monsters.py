@@ -301,13 +301,13 @@ def type_headings(pages, kind):
     if kind == 'fiend':return fiend_headings(pages)
     if kind == 'construct':
         return animated_headings(pages)
-    if kind not in ('fey', 'plant','celestial','giant','aberration'):
+    if kind not in ('fey', 'plant','celestial','giant','aberration','elemental'):
         raise ValueError('Unsupported source inventory type')
     rows = []
     for page, text in sorted(pages.items()):
         for match in re.finditer(r'([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:' + SIZES + r') ' + kind + r'\b', normalize(text)):
-            # The section heading immediately precedes Shrieker on page 309.
-            name = match[1].removeprefix('Fungi ').removeprefix('Angels ')
+            # A section heading can immediately precede the first stat block.
+            name = match[1].removeprefix('Fungi ').removeprefix('Angels ').removeprefix('Genies ')
             rows.append({'id': 'srd51:2014:monster:' + name.lower().replace(' ', '-'),
                          'nameEn': name, 'page': page})
     return rows
@@ -770,6 +770,8 @@ def main():
     type_counts.update(check_type_inventory(monster_pages,giant_inventory,cards,('giant',)))
     aberration_inventory=json.loads((ROOT/'catalog/srd51-aberration-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,aberration_inventory,cards,('aberration',)))
+    elemental_inventory=json.loads((ROOT/'catalog/srd51-elemental-inventory.json').read_text(encoding='utf-8-sig'))
+    type_counts.update(check_type_inventory(monster_pages,elemental_inventory,cards,('elemental',)))
     fiend_inventory=json.loads((ROOT/'catalog/srd51-fiend-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,fiend_inventory,cards,('fiend',),allow_missing=True))
     dragon_inventory=json.loads((ROOT/'catalog/srd51-dragon-inventory.json').read_text(encoding='utf-8-sig'))
