@@ -29657,6 +29657,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-eagle",
+      "contentSha256": "6379dcac81869320e2ed09a60f2dfe6595492b549099a47a8834029f419c55b1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v143/giant-eagle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2b4372fe54df7ecdfb1056dfa8959f91ff13b0a95c82be14171d1708d3f138f4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-eagle-original-6ed9297d0216d033.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 185339,
+          "sha256": "6ed9297d0216d033b4bb66b978ce287f26ac6e7e2fe31d955a4f366025c710e6",
+          "derivedFrom": "2b4372fe54df7ecdfb1056dfa8959f91ff13b0a95c82be14171d1708d3f138f4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-eagle-thumbnail-bc53f382e01357d2.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13441,
+          "sha256": "bc53f382e01357d2343b9e00bd27dab3ba5b24f80cd1229fb9d7ae0121b8f8ab",
+          "derivedFrom": "2b4372fe54df7ecdfb1056dfa8959f91ff13b0a95c82be14171d1708d3f138f4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-owl",
+      "contentSha256": "5895af8d76a798a09def5787ef5fe0482c005bc6c8de894be54be5a5e2c17b58",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v143/giant-owl.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "06cef749a22c2b07865476f79cdf8eef06d833417583cc4d96483dd1cc17f38e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-owl-original-35fc7de7ae6aa9bf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 211225,
+          "sha256": "35fc7de7ae6aa9bffe3303e7ee93e3ab025fc4bd2aaf0bcac1a35fc61b4b7ecf",
+          "derivedFrom": "06cef749a22c2b07865476f79cdf8eef06d833417583cc4d96483dd1cc17f38e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-owl-thumbnail-c511eefbbec8dc02.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14890,
+          "sha256": "c511eefbbec8dc02bc587f1ccf70b6190dd82ba5d984a190a98f896f91d759c8",
+          "derivedFrom": "06cef749a22c2b07865476f79cdf8eef06d833417583cc4d96483dd1cc17f38e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-vulture",
+      "contentSha256": "f3628feef0872b6c49f7e2abdcf425cbde76892afe5278e7a1f9f43d1a3267a7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v143/giant-vulture.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1c51953ab9e5617072f3cf9a424a66e50c8efa0e4e3598e1273b43f1657a86a6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-vulture-original-f05abce589be8a94.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 172963,
+          "sha256": "f05abce589be8a94a28af175b9bd8eab828c5bc8a929d91597217497d573bf79",
+          "derivedFrom": "1c51953ab9e5617072f3cf9a424a66e50c8efa0e4e3598e1273b43f1657a86a6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-vulture-thumbnail-c6031563185b41ac.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12562,
+          "sha256": "c6031563185b41aca3d751276f65d0595a7925a5692ea03ab4b9e346d88d945b",
+          "derivedFrom": "1c51953ab9e5617072f3cf9a424a66e50c8efa0e4e3598e1273b43f1657a86a6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

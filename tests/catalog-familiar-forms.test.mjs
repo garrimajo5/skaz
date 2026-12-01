@@ -10,11 +10,13 @@ test('all 15 named 2014 familiar forms have distinct attributable base beasts an
 });
 const familiarSpellId='srd51:2014:spell:find-familiar';
 const laterCloakId='srd51:2014:item:cloak-of-the-bat';
+const laterGiantOwlId=prefix+'giant-owl';
 function previousBundle(){
  const bundle=structuredClone(bundledCatalog().bundle);
  const newIds=new Set(pack.entries.map(e=>e.id));
- // This later item depends on the bat, which did not exist in the fixture.
+ // These later cards depend on the bat and owl, which did not exist in the fixture.
  newIds.add(laterCloakId);
+ newIds.add(laterGiantOwlId);
  bundle.entries=bundle.entries.filter(e=>!newIds.has(e.id));
  const spell=bundle.entries.find(e=>e.id===familiarSpellId);
  spell.links=spell.links.filter(id=>!id.startsWith(prefix));
@@ -25,19 +27,22 @@ function previousBundle(){
  spell.source.version='5.1; checked 2026-10-19; skaz level-one exploration subset v1';
  return bundle;
 }
-test('verified familiar upgrade adds 14 beasts, 15 spell links and the later cloak once without changing progress or saved snapshots',()=>{
+test('verified familiar upgrade adds 14 forms, 15 spell links and the two later dependent cards once without changing progress or saved snapshots',()=>{
  const s=openStore(':memory:');
  try{
   const before=s.read();
   s.catalog.importEntries(previousBundle(),{apply:true});
   const preview=s.catalog.previewBundled();
-  assert.equal(preview.added,15);
+  assert.equal(preview.added,16);
   assert.equal(preview.updated,1);
   s.catalog.installBundled({version:preview.version});
   const detail=s.catalog.lookup(new URLSearchParams({id:familiarSpellId}));
   assert.equal(detail.related.filter(e=>e.kind==='monster').length,15);
   const cloak=s.catalog.lookup(new URLSearchParams({id:laterCloakId}));
   assert.ok(cloak.related.some(e=>e.id===prefix+'bat'));
+  const giantOwl=s.catalog.lookup(new URLSearchParams({id:laterGiantOwlId}));
+  assert.ok(giantOwl.related.some(e=>e.id===prefix+'owl'));
+  assert.ok(!detail.related.some(e=>e.id===laterGiantOwlId));
   assert.equal(s.catalog.previewBundled().updated,0);
   assert.equal(s.catalog.previewBundled().added,0);
   assert.deepEqual(s.read(),before);

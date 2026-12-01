@@ -1,0 +1,77 @@
+{
+  "batch": "production-v143",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-eagle",
+      "sourcePath": "data/art-production-v143/giant-eagle.png",
+      "sourceSha256": "2b4372fe54df7ecdfb1056dfa8959f91ff13b0a95c82be14171d1708d3f138f4",
+      "brief": "A majestic giant golden eagle in an assertive three-quarter banking pose, two powerful wings with individually readable primary feathers, tawny golden cape and dark chocolate feather body, pale strong hooked beak and bright ochre eyes, both sturdy talons forward below the body. Heavy shoulder structure and broad symmetrical-looking wings, full wingspan contained within the square with ample margins. No fantasy armor. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          6,
+          117,
+          1246,
+          1096
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 4,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-birds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-owl",
+      "sourcePath": "data/art-production-v143/giant-owl.png",
+      "sourceSha256": "06cef749a22c2b07865476f79cdf8eef06d833417583cc4d96483dd1cc17f38e",
+      "brief": "A huge snowy-and-barred forest owl seen head-on in soft gliding flight, pale gray and ivory radial facial disk with two distinct amber eyes and dark facial framing, broad smooth rounded wings at an upswept angle, subtle brown banding on the pale feathers, both small talons tucked. Characterful intelligent expression, true owl body and upright round head that reads in silhouette. No horns, feathers imitate real soft down. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          8,
+          107,
+          1246,
+          1123
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 7,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-birds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-vulture",
+      "sourcePath": "data/art-production-v143/giant-vulture.png",
+      "sourceSha256": "1c51953ab9e5617072f3cf9a424a66e50c8efa0e4e3598e1273b43f1657a86a6",
+      "brief": "A menacing but realistic giant old-world vulture with immense dark slate wings open into a low V shape, a recognizable short cream feather ruff around its neck and a bare brick-red hooked head. Bone-white neck highlights and deep charcoal wings with readable warm edge light, feet clearly aligned under body, flying three-quarter profile with head angled to the left. No bloody materials, prey or corpses. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          9,
+          187,
+          1248,
+          1000
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 4,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-birds-77.md"
+      }
+    }
+  ]
+}

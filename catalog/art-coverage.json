@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 674,
+  "total": 677,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 218,
-      "accepted": 218
+      "total": 221,
+      "accepted": 221
     }
   },
   "statuses": {
@@ -248,8 +248,11 @@
       "srd51:2014:monster:ghast",
       "srd51:2014:monster:ghost",
       "srd51:2014:monster:ghoul",
+      "srd51:2014:monster:giant-eagle",
+      "srd51:2014:monster:giant-owl",
       "srd51:2014:monster:giant-scorpion",
       "srd51:2014:monster:giant-spider",
+      "srd51:2014:monster:giant-vulture",
       "srd51:2014:monster:gibbering-mouther",
       "srd51:2014:monster:glabrezu",
       "srd51:2014:monster:gladiator",

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-vulture",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Гигантский гриф",
+        "en": "Giant Vulture"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=380",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz giant birds v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 380.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНейтрально-злой. Хиты 22 (3к10 + 6). Внимательность +3, пассивная Внимательность 13. Понимает Общий, но не говорит на нём.\n\nОстрые зрение и нюх. Преимущество на проверки Мудрости (Внимательность), если они зависят от зрения или обоняния.\n\nТактика стаи. Преимущество на бросок атаки против существа, если в пределах 5 футов от него есть хотя бы один союзник грифа, который не находится в состоянии «Недееспособность».\n\nМультиатака. По одной атаке клювом и когтями.\n\nКлюв. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 7 (2к4 + 2) колющего урона.\n\nКогти. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 9 (2к6 + 2) рубящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:spell:conjure-animals"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "beast",
+        "armorClass": 10,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 10,
+          "fly": 60
+        },
+        "abilities": {
+          "str": 15,
+          "dex": 10,
+          "con": 15,
+          "int": 6,
+          "wis": 12,
+          "cha": 7
+        },
+        "challenge": "1",
+        "xp": 200
+      }
+    }
+  ]
+}
