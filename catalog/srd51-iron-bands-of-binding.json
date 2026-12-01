@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:iron-bands-of-binding",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Железные ленты Биларро",
+        "en": "Iron Bands of Binding"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      },
+      "links": [
+        "srd51:2014:mechanic:restrained"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=228",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz iron bands of binding v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 228.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкий чудесный предмет. Ржавый железный шар диаметром 3 дюйма весит 1 фунт.\n\nДействием произнеси командное слово и брось шар в видимое существо Огромного размера или меньше в пределах 60 футов. В полёте шар раскрывается в переплетение лент.\n\nСоверши бросок дальнобойной атаки. Бонус атаки равен модификатору Ловкости плюс бонус мастерства. При попадании цель опутана, пока ты бонусным действием снова не произнесёшь командное слово, чтобы её освободить. После освобождения или при промахе ленты снова сворачиваются в шар.\n\nЛюбое существо, в том числе опутанное, может действием совершить проверку Силы СЛ 20, чтобы разорвать ленты. При успехе предмет уничтожен и цель свободна. При провале дальнейшие попытки этого существа автоматически проваливаются в течение 24 часов.\n\nПосле применения лент их нельзя использовать снова до следующего рассвета.\n\nПрименение свойств и итоговые значения учитывай вручную."
+    }
+  ]
+}

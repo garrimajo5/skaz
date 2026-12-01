@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "ruleset": "5e-2014",
   "basis": "Порядок производства по кругу заклинания и опасности существа; не телеметрия частоты. Только проверенные accepted считаются покрытием.",
-  "total": 621,
-  "accepted": 621,
+  "total": 623,
+  "accepted": 623,
   "queues": [
     {
       "id": "spell-0-3",
@@ -50,8 +50,8 @@
     {
       "id": "item-artifact",
       "label": "Предметы и артефакты",
-      "total": 97,
-      "accepted": 97,
+      "total": 99,
+      "accepted": 99,
       "remaining": []
     },
     {

@@ -322,6 +322,22 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#InstantFortress"
+    },
+    {
+      "url": "https://dnd.su/items/49-iron-bands-of-bilarro/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:iron-bands-of-binding",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#IronBandsofBinding"
+    },
+    {
+      "url": "https://dnd.su/items/141-javelin-of-lightning/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:javelin-of-lightning",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#JavelinofLightning"
     }
   ],
   "bestiary": [

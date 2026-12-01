@@ -27325,6 +27325,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:iron-bands-of-binding",
+      "contentSha256": "8a1c8ab07c2b685b79954e262b40e36868135fbcdc8c966f980510237be159bf",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v126/iron-bands-of-binding.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9e25770f839f3e8434eda436489f62598d312e9be076be2d5961d4284e8335e5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/iron-bands-and-javelin-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/iron-bands-of-binding-original-d623f80f6b34c035.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 205348,
+          "sha256": "d623f80f6b34c035c3b4ff020d77af6683eebaebf9073a4bdcca2ae5c968a2f0",
+          "derivedFrom": "9e25770f839f3e8434eda436489f62598d312e9be076be2d5961d4284e8335e5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/iron-bands-of-binding-thumbnail-461ea61d86ff96c7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14198,
+          "sha256": "461ea61d86ff96c772c98fec7e209b426fa0de2296f129ca200203dd6325421e",
+          "derivedFrom": "9e25770f839f3e8434eda436489f62598d312e9be076be2d5961d4284e8335e5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:javelin-of-lightning",
+      "contentSha256": "26469918ea6ec8d4a0de8429cb5a486da1064221cf471e7495aa4e3abf58cb50",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v126/javelin-of-lightning.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "36d6ac3f2e5b9aea9aafad032dd679efa88a347c594639f372dd93f5f12074db",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/iron-bands-and-javelin-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/javelin-of-lightning-original-421a962320676385.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 35192,
+          "sha256": "421a962320676385ebea749987d69fb9d8061eb89bdceef5ad0e6a7d461526fd",
+          "derivedFrom": "36d6ac3f2e5b9aea9aafad032dd679efa88a347c594639f372dd93f5f12074db",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/javelin-of-lightning-thumbnail-5c35775b1fb174d5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 2961,
+          "sha256": "5c35775b1fb174d509d3763226efbaffa58a4500b7e6c8da18c5105d9e6b7d00",
+          "derivedFrom": "36d6ac3f2e5b9aea9aafad032dd679efa88a347c594639f372dd93f5f12074db",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
