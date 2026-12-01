@@ -175,6 +175,15 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
   max-width: min(340px, 50vw);
  }
 }
+body[data-page]:not(:has(.concentration-question)) > #toast.show[data-position="top"][data-kind="success"]:not(:has(> span[tabindex])) {
+ top: max(8px, env(safe-area-inset-top, 0px));
+ bottom: auto;
+ left: 50%;
+ right: auto;
+ transform: translateX(-50%);
+ max-width: min(440px, 90vw);
+ translate: var(--workspace-notice-shift, 0 0);
+}
 .toast-undo-icon { display: none; }
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
  body[data-page="play"]:not(:has(.concentration-question)) #toast.show[data-kind="success"]:not(:has(> span[tabindex])) {

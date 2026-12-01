@@ -103,6 +103,8 @@ body[data-page="play"] .play-heading > div:first-child { flex: 1; }
 .play-hero-band strong { font-size: 18px; font-weight: 600; }
 .play-hero-name { display: flex; min-width: 0; align-items: center; gap: 12px; overflow-wrap: anywhere; container-type: inline-size; }
 .play-hero-name > div { min-inline-size: 0; }
+.play-hero-link { display: inline-block; max-inline-size: 100%; color: var(--text); overflow-wrap: anywhere; }
+.play-hero-link:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .15em; }
 .play-hero-name strong {
   display: block;
   overflow: hidden;
@@ -1186,9 +1188,10 @@ body[data-theme="polar"] .play-effects {
   }
   .bottomnav button {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 22px 2.4em;
-    align-content: center;
+    min-inline-size: max-content;
+    grid-template-columns: max-content;
+    grid-template-rows: 22px 1.2em;
+    place-content: center;
     justify-items: center;
     align-items: start;
     gap: 2px;
@@ -1196,7 +1199,7 @@ body[data-theme="polar"] .play-effects {
     text-align: center;
   }
   .bottomnav button > [data-ui-icon] { align-self: center; grid-row: 1; }
-  .bottomnav button > span:not([data-ui-icon]) { grid-row: 2; grid-column: 1; }
+  .bottomnav button > span:not([data-ui-icon]) { grid-row: 2; grid-column: 1; line-height: 1.2; white-space: nowrap; }
 }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
