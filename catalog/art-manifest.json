@@ -30273,6 +30273,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:crocodile",
+      "contentSha256": "09e126b9ddf8cb75a6689d1937ea50836bad1ca3adef755874e9e5340c4b61f3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v147/crocodile.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cb4bc7966c2a41a5b28b19ebd596ada7f621abf3ee57fa97bea5e4669d5a3701",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/crocodile-original-4a375afb0580f4a8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 160560,
+          "sha256": "4a375afb0580f4a8a5bbd66f5a0653921293496ce0abec9f5f9a7f5100adf6f0",
+          "derivedFrom": "cb4bc7966c2a41a5b28b19ebd596ada7f621abf3ee57fa97bea5e4669d5a3701",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/crocodile-thumbnail-27094fbb9e9cbee1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11142,
+          "sha256": "27094fbb9e9cbee1dcbc9c4449e6477a53eff5f91180eaf38b5844f472b03920",
+          "derivedFrom": "cb4bc7966c2a41a5b28b19ebd596ada7f621abf3ee57fa97bea5e4669d5a3701",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-crocodile",
+      "contentSha256": "e2f136c8330c3b2730533a24f7b3bdde33e4e6f66bcdf6a13644b0fe6046127b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v147/giant-crocodile.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f7c1772a14d313de791805c01646eef246bbacf194601b9ec4ed375cfe5f012d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-crocodile-original-5a49e9735fd92591.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 264717,
+          "sha256": "5a49e9735fd925918874a477fe920a5ad441c2662f59ae4fc604e9cc14440155",
+          "derivedFrom": "f7c1772a14d313de791805c01646eef246bbacf194601b9ec4ed375cfe5f012d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-crocodile-thumbnail-f79486988ad2b784.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18108,
+          "sha256": "f79486988ad2b7841fcff423342a47015f453c58a00264fa510c82133becf405",
+          "derivedFrom": "f7c1772a14d313de791805c01646eef246bbacf194601b9ec4ed375cfe5f012d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-crab",
+      "contentSha256": "6d21d5dc29795ab7c6516580354ed7c601944e349c2c30d152583aa3c06375f7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v147/giant-crab.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6d4351d6fd1419ad6d579697af76e389610f8b89965d9dff7919ca9b83ab2fde",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-crab-original-05fa6055c5ee81ff.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 162976,
+          "sha256": "05fa6055c5ee81ff5965026f728fa18b4e26179e13649c1b88f0213ba43688a8",
+          "derivedFrom": "6d4351d6fd1419ad6d579697af76e389610f8b89965d9dff7919ca9b83ab2fde",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-crab-thumbnail-9d98a04fe0e218c6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11693,
+          "sha256": "9d98a04fe0e218c66d3dd49fad90c57b25eab251eb4417918a55d87b88bdf397",
+          "derivedFrom": "6d4351d6fd1419ad6d579697af76e389610f8b89965d9dff7919ca9b83ab2fde",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-octopus",
+      "contentSha256": "92914c8d7e9f5822e9959f4099cfb7c982b3afa8690c572f4c503c9fcb349481",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v147/giant-octopus.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "64e20d575837f114d538164958ce0aa5ba557e7696dc0a57540a0cbe1d8ca4d5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-octopus-original-0b3d9914a5fae2da.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 300233,
+          "sha256": "0b3d9914a5fae2daede5a3b568120dfcbf73dbb8b291460a650beb399cea574f",
+          "derivedFrom": "64e20d575837f114d538164958ce0aa5ba557e7696dc0a57540a0cbe1d8ca4d5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-octopus-thumbnail-b5ebd50c2604ea06.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 21889,
+          "sha256": "b5ebd50c2604ea06e053b46522857933dbbb540f46fbe2146c4896dd51eb15cf",
+          "derivedFrom": "64e20d575837f114d538164958ce0aa5ba557e7696dc0a57540a0cbe1d8ca4d5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

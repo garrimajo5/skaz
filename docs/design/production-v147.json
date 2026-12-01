@@ -1,0 +1,101 @@
+{
+  "batch": "production-v147",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:crocodile",
+      "sourcePath": "data/art-production-v147/crocodile.png",
+      "sourceSha256": "cb4bc7966c2a41a5b28b19ebd596ada7f621abf3ee57fa97bea5e4669d5a3701",
+      "brief": "Original SKAZ D&D 2014 bestiary inventory illustration. One recognizable whole animal in tight three-quarter composition with the entire silhouette, moderate rim light, tactile painterly realistic animal anatomy, crisp collectible game art with muted earth colors and distinct midtone edges on dark navy, charcoal, and ivory. Strong shape readable at 40px, restrained reflected light. Entire animal within a square centered with approximately 6% padding on left and right. Transparent alpha background, no base, scenery, bubbles, separate water, border, letters, labels, blood, or copy of existing game artwork. One medium-sized olive and sand freshwater crocodile low to the ground seen from slightly above. Long narrow tapering snout half open, heavy armor scutes clearly visible, head toward lower right and curved tail toward upper left. Short sturdy limbs anatomically correct; calm stalking pose, compact S curve, simple silhouette.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          80,
+          123,
+          1176,
+          1109
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-crocodile",
+      "sourcePath": "data/art-production-v147/giant-crocodile.png",
+      "sourceSha256": "f7c1772a14d313de791805c01646eef246bbacf194601b9ec4ed375cfe5f012d",
+      "brief": "Original SKAZ D&D 2014 bestiary inventory illustration. One recognizable whole animal in tight three-quarter composition with the entire silhouette, moderate rim light, tactile painterly realistic animal anatomy, crisp collectible game art with muted earth colors and distinct midtone edges on dark navy, charcoal, and ivory. Strong shape readable at 40px, restrained reflected light. Entire animal within a square centered with approximately 6% padding on left and right. Transparent alpha background, no base, scenery, bubbles, separate water, border, letters, labels, blood, or copy of existing game artwork. One colossal muscular crocodile, old slate and dark gray scales with ochre highlights, huge wide armored skull, pronounced rocky scales, visible heavy short limbs and powerful armored tail. Elevated frontal lunge in a shallow diagonal with gaping crocodilian jaw to viewer left, teeth and pale jaw visible, no gore. Distinct from a common slender crocodile with a broader head, scarred rough plates and heavier stance.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          20,
+          28,
+          1246,
+          1227
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-crab",
+      "sourcePath": "data/art-production-v147/giant-crab.png",
+      "sourceSha256": "6d4351d6fd1419ad6d579697af76e389610f8b89965d9dff7919ca9b83ab2fde",
+      "brief": "Original SKAZ D&D 2014 bestiary inventory illustration. One recognizable whole animal in tight three-quarter composition with the entire silhouette, moderate rim light, tactile painterly realistic animal anatomy, crisp collectible game art with muted earth colors and distinct midtone edges on dark navy, charcoal, and ivory. Strong shape readable at 40px, restrained reflected light. Entire animal within a square centered with approximately 6% padding on left and right. Transparent alpha background, no base, scenery, bubbles, separate water, border, letters, labels, blood, or copy of existing game artwork. One large reddish brown rocky shore crab, broad low carapace, exactly two strongly shaped heavy front pincers in open guard pose, four pairs of slender walking legs plausibly arranged behind, small paired eyes. Front three-quarter view with generous breathing room around leg tips. Copper shell with sea-worn ochre accents and crisp outer silhouette.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          26,
+          296,
+          1224,
+          1021
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-octopus",
+      "sourcePath": "data/art-production-v147/giant-octopus.png",
+      "sourceSha256": "64e20d575837f114d538164958ce0aa5ba557e7696dc0a57540a0cbe1d8ca4d5",
+      "brief": "Original SKAZ D&D 2014 bestiary inventory illustration. One recognizable whole animal in tight three-quarter composition with the entire silhouette, moderate rim light, tactile painterly realistic animal anatomy, crisp collectible game art with muted earth colors and distinct midtone edges on dark navy, charcoal, and ivory. Strong shape readable at 40px, restrained reflected light. Entire animal within a square centered with approximately 6% padding on left and right. Transparent alpha background, no base, scenery, bubbles, separate water, border, letters, labels, blood, or copy of existing game artwork. One giant deep brick-red octopus, large organic bulbous mantle and intelligent eye, plausibly arranged eight muscular curling arms with visible suckers, dynamic spiral pose through clear water, no body besides the one cephalopod. Plum shadows, warm red-orange mantle and pale suckers. Keep all eight arm ends inside frame, avoid overly dense overlapping rim, recognizable silhouette.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          19,
+          30,
+          1236,
+          1224
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-aquatic-beasts-77.md"
+      }
+    }
+  ]
+}
