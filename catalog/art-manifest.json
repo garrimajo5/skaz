@@ -27765,6 +27765,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:mantle-of-spell-resistance",
+      "contentSha256": "05752c7872583de80167b3b367ff54dc3112c383f2f7431c77025fa33de39911",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v130/mantle-of-spell-resistance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bb911d0684b926ecca2a28c00cab08a6edbf5af6e4b0d3cb67921e6e0948680a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/mantle-medallion-prayer-beads-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/mantle-of-spell-resistance-original-99840b0bf9ce26a8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 185177,
+          "sha256": "99840b0bf9ce26a8fd995a09f3ca7c956e6079d9c2d20e911ee50fcdfcee2722",
+          "derivedFrom": "bb911d0684b926ecca2a28c00cab08a6edbf5af6e4b0d3cb67921e6e0948680a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/mantle-of-spell-resistance-thumbnail-520b3eeab1b686ef.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13244,
+          "sha256": "520b3eeab1b686efa312e7f152eec7bd9f510c979f59026d7f00e5aefe7ccd77",
+          "derivedFrom": "bb911d0684b926ecca2a28c00cab08a6edbf5af6e4b0d3cb67921e6e0948680a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:medallion-of-thoughts",
+      "contentSha256": "0de481c9ebcb9c933e654b4bf0c8955d0e5317ce0ad9af9a59f9c45afeb15fe2",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v130/medallion-of-thoughts.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "472c76a6fa225e85402f40bc4f403860e572ca37f8a8af877df756a6d339e2c9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/mantle-medallion-prayer-beads-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/medallion-of-thoughts-original-987d511e38310135.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 154075,
+          "sha256": "987d511e3831013540bb03b6698e04f92e12814bd79c6d5930ba24e91719b3f8",
+          "derivedFrom": "472c76a6fa225e85402f40bc4f403860e572ca37f8a8af877df756a6d339e2c9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/medallion-of-thoughts-thumbnail-e98bea7597a87dd5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10719,
+          "sha256": "e98bea7597a87dd5f69b4d59fddab7c864df85d01e679f69b25d8778f9c5af61",
+          "derivedFrom": "472c76a6fa225e85402f40bc4f403860e572ca37f8a8af877df756a6d339e2c9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:necklace-of-prayer-beads",
+      "contentSha256": "d0151026a329071665f49f5a33de9134d2c1b41190f99fc622e06c58bb6c1b50",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v130/necklace-of-prayer-beads.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cf6e5c2c8c338244f40102d7667feeb52320316ce0dd4c6160bc1ff1bbfb62ee",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/mantle-medallion-prayer-beads-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/necklace-of-prayer-beads-original-918c6ad56ae1cb8f.png",
+          "width": 384,
+          "height": 379,
+          "bytes": 59505,
+          "sha256": "918c6ad56ae1cb8feb54e07e6be6eb507212fc829b77db3f8a691023ea75c332",
+          "derivedFrom": "cf6e5c2c8c338244f40102d7667feeb52320316ce0dd4c6160bc1ff1bbfb62ee",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/necklace-of-prayer-beads-thumbnail-aa0d93c232226019.png",
+          "width": 96,
+          "height": 95,
+          "bytes": 5019,
+          "sha256": "aa0d93c232226019637f04e33bd3a74a84ea4344d04f49f18ea45e57d25a2ebf",
+          "derivedFrom": "cf6e5c2c8c338244f40102d7667feeb52320316ce0dd4c6160bc1ff1bbfb62ee",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

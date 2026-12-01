@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 631,
-  "selectedCount": 631,
+  "acceptedCount": 634,
+  "selectedCount": 634,
   "summary": {
     "thumbnail": {
-      "count": 631,
-      "totalBytes": 8372273,
+      "count": 634,
+      "totalBytes": 8400545,
       "maxBytes": 24576,
       "p95Bytes": 20769,
       "limitBytes": 32768
     },
     "card": {
-      "count": 631,
-      "totalBytes": 117846766,
+      "count": 634,
+      "totalBytes": 118242753,
       "maxBytes": 359979,
       "p95Bytes": 299596,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1262,
-  "uniqueBytes": 126219039,
+  "uniqueFiles": 1268,
+  "uniqueBytes": 126643298,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -916,6 +916,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:mantle-of-spell-resistance",
+      "files": {
+        "thumbnail": {
+          "bytes": 13072,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 184448,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:manual-of-bodily-health",
       "files": {
         "thumbnail": {
@@ -961,6 +976,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:medallion-of-thoughts",
+      "files": {
+        "thumbnail": {
+          "bytes": 10531,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 153430,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:mithral-armor",
       "files": {
         "thumbnail": {
@@ -987,6 +1017,21 @@
           "bytes": 107996,
           "width": 384,
           "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:necklace-of-prayer-beads",
+      "files": {
+        "thumbnail": {
+          "bytes": 4669,
+          "width": 96,
+          "height": 95
+        },
+        "card": {
+          "bytes": 58109,
+          "width": 384,
+          "height": 379
         }
       }
     },

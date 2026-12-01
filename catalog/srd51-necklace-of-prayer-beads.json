@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:necklace-of-prayer-beads",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ожерелье молитвенных чёток",
+        "en": "Necklace of Prayer Beads"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": true,
+        "attunementRequirement": "Жрец, друид или паладин."
+      },
+      "links": [
+        "srd51:2014:spell:bless",
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:spell:greater-restoration",
+        "srd51:2014:spell:branding-smite",
+        "srd51:2014:spell:planar-ally",
+        "srd51:2014:spell:wind-walk"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz necklace of prayer beads v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 231.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкий чудесный предмет. Настройка доступна жрецу, друиду или паладину.\n\nУ ожерелья 1к4 + 2 магические бусины из аквамарина, чёрного жемчуга или топаза и обычные бусины из других камней. Снятая с ожерелья магическая бусина теряет магию.\n\nМастер выбирает вид каждой магической бусины или определяет его броском к20. Виды могут повторяться.\n\nПока носишь ожерелье, можешь бонусным действием наложить заклинание из одной бусины. Если нужен спасбросок, используй свою СЛ заклинаний. Использованная бусина снова доступна на следующем рассвете.\n\nВиды магических бусин по броску к20\n1–6 — Благословение: «Благословение».\n7–12 — Исцеление: «Лечение ран» 2-го круга или «Малое восстановление».\n13–16 — Благосклонность: «Высшее восстановление».\n17–18 — Кара: «Клеймящая кара».\n19 — Призыв: «Планарный союзник».\n20 — Хождение по ветру: «Хождение по ветру».\n\nОтмечай состав ожерелья и применение каждой бусины вручную."
+    }
+  ]
+}

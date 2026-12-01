@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 631,
+  "total": 634,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 106,
-      "accepted": 106
+      "total": 109,
+      "accepted": 109
     },
     "artifact": {
       "total": 1,
@@ -81,11 +81,14 @@
       "srd51:2014:item:javelin-of-lightning",
       "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:luck-blade",
+      "srd51:2014:item:mantle-of-spell-resistance",
       "srd51:2014:item:manual-of-bodily-health",
       "srd51:2014:item:manual-of-gainful-exercise",
       "srd51:2014:item:manual-of-quickness-of-action",
+      "srd51:2014:item:medallion-of-thoughts",
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
+      "srd51:2014:item:necklace-of-prayer-beads",
       "srd51:2014:item:oil-of-etherealness",
       "srd51:2014:item:oil-of-slipperiness",
       "srd51:2014:item:pearl-of-power",
