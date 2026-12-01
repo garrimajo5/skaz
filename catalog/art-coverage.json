@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 685,
+  "total": 688,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 229,
-      "accepted": 229
+      "total": 232,
+      "accepted": 232
     }
   },
   "statuses": {
@@ -256,6 +256,7 @@
       "srd51:2014:monster:giant-eagle",
       "srd51:2014:monster:giant-owl",
       "srd51:2014:monster:giant-scorpion",
+      "srd51:2014:monster:giant-shark",
       "srd51:2014:monster:giant-spider",
       "srd51:2014:monster:giant-vulture",
       "srd51:2014:monster:giant-weasel",
@@ -277,6 +278,7 @@
       "srd51:2014:monster:hobgoblin",
       "srd51:2014:monster:homunculus",
       "srd51:2014:monster:horned-devil",
+      "srd51:2014:monster:hunter-shark",
       "srd51:2014:monster:ice-devil",
       "srd51:2014:monster:ice-mephit",
       "srd51:2014:monster:imp",
@@ -326,6 +328,7 @@
       "srd51:2014:monster:rat",
       "srd51:2014:monster:raven",
       "srd51:2014:monster:red-dragon-wyrmling",
+      "srd51:2014:monster:reef-shark",
       "srd51:2014:monster:rhinoceros",
       "srd51:2014:monster:riding-horse",
       "srd51:2014:monster:roc",

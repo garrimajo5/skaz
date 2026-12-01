@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:reef-shark",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Рифовая акула",
+        "en": "Reef Shark"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=387",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz sharks v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 387, 388.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 22 (4к8 + 4). Внимательность +2. Слепое зрение 30 футов, пассивная Внимательность 12. Не владеет языками.\n\nТактика стаи. Акула получает преимущество на бросок атаки, если в пределах 5 футов от цели есть хотя бы один союзник акулы и у этого союзника нет состояния «Недееспособность».\n\nВодное дыхание. Акула дышит только под водой.\n\nУкус. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 6 (1к8 + 2) колющего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:spell:conjure-animals"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "beast",
+        "armorClass": 12,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 0,
+          "swim": 40
+        },
+        "abilities": {
+          "str": 14,
+          "dex": 13,
+          "con": 13,
+          "int": 1,
+          "wis": 10,
+          "cha": 4
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    }
+  ]
+}

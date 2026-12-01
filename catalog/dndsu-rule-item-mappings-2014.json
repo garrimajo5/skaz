@@ -844,6 +844,30 @@
       "challenge": "1/8",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16899-giant-weasel"
+    },
+    {
+      "url": "https://dnd.su/bestiary/334-giant-shark/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-shark",
+      "challenge": "5",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16894-giant-shark"
+    },
+    {
+      "url": "https://dnd.su/bestiary/390-hunter-shark/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:hunter-shark",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16928-hunter-shark"
+    },
+    {
+      "url": "https://dnd.su/bestiary/398-reef-shark/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:reef-shark",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16994-reef-shark"
     }
   ]
 }

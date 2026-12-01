@@ -4446,6 +4446,25 @@
     "contentSha256": "818e6b393e0297cfed9613f107059ed9a14b58a1d583bcdecb098f53cf863686"
   },
   {
+    "id": "srd51:2014:monster:giant-shark",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская акула",
+      "en": "Giant Shark"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=379",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz sharks v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 379.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8eec4a6542b79099d6747671342669e9139213aee79dede619fb190f63b57109"
+  },
+  {
     "id": "srd51:2014:monster:giant-spider",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4843,6 +4862,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "fef3309c95f56b930e8c15b3073b5f34eca24c9643fb98c2dfe2b74317910eb2"
+  },
+  {
+    "id": "srd51:2014:monster:hunter-shark",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Охотничья акула",
+      "en": "Hunter Shark"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=382",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz sharks v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 382.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2f48e82829438724e87ac36808ea6bda039f525a1b90a73ea8747b7d7dc3694e"
   },
   {
     "id": "srd51:2014:monster:ice-devil",
@@ -5774,6 +5812,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "455b60263e69c02bc6de200207365c4d925952a60a22dd197737e8d9d27aab5a"
+  },
+  {
+    "id": "srd51:2014:monster:reef-shark",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рифовая акула",
+      "en": "Reef Shark"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=387",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz sharks v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 387, 388.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "baf421f5b6ec59f016540ff707386f1ff4ad3cd9378b143e483c385b081f98b9"
   },
   {
     "id": "srd51:2014:monster:rhinoceros",

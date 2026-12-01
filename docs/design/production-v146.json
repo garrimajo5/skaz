@@ -1,0 +1,77 @@
+{
+  "batch": "production-v146",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-shark",
+      "sourcePath": "data/art-production-v146/giant-shark.png",
+      "sourceSha256": "68bf3f6698c05f649bb9a97d8c122edf5fa1824d8fb05c8ae4a665835412e15c",
+      "brief": "A huge robust great-white-like shark, massive broad conical head and muscular shoulders, scarred slate-blue back and warm ivory belly. Full body in three-quarter front angled slightly toward the left, gently curved asymmetrical crescent tail, distinct dorsal and pectoral fins. Natural small eyes and a slightly parted jaw with clean teeth, no gore. Use strong light on the head and fins; the body shape suggests imposing scale. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full shark is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, water background, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          28,
+          87,
+          1220,
+          1141
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-sharks-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hunter-shark",
+      "sourcePath": "data/art-production-v146/hunter-shark.png",
+      "sourceSha256": "b95f2d3f40b4d9ca6390624356d17f05863204deadfc708765a98ef6e9a4cd93",
+      "brief": "A long, streamlined mako-like hunter shark in a fast diagonal turn, full pointed snout, slender metallic deep indigo-blue body with silver-gray belly, narrow distinct fins and a strong forked tail. Three-quarter overhead perspective, nose to lower right, highlights along the leading edges for a clear narrow aggressive silhouette. Mouth closed, no prey. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full shark is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, water background, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          38,
+          36,
+          1208,
+          1093
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-sharks-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:reef-shark",
+      "sourcePath": "data/art-production-v146/reef-shark.png",
+      "sourceSha256": "166c2bf39b89ad4c93fb960da52b039586e37f45eeff2c76e34bb5ffe2a8f772",
+      "brief": "A compact realistic blacktip reef shark in a graceful side profile swimming left, slender tan-gray body with pale warm belly, sharply readable black triangular tips on dorsal and pectoral fins and the tail. Rounded face and small eye, one gently curling tail, full silhouette with clear fins. Soft turquoise reflected edge light only on the body, no water trails, sand or corals. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full shark is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, water background, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1273,
+        "height": 1236,
+        "alphaBounds": [
+          67,
+          369,
+          1246,
+          842
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-sharks-77.md"
+      }
+    }
+  ]
+}

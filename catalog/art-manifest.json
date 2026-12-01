@@ -30141,6 +30141,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-shark",
+      "contentSha256": "8eec4a6542b79099d6747671342669e9139213aee79dede619fb190f63b57109",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v146/giant-shark.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "68bf3f6698c05f649bb9a97d8c122edf5fa1824d8fb05c8ae4a665835412e15c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-sharks-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-shark-original-eba191cec5a11da5.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 173890,
+          "sha256": "eba191cec5a11da5853a9a9f50440fc8577f6616f7aa99dafc97942e057beb5b",
+          "derivedFrom": "68bf3f6698c05f649bb9a97d8c122edf5fa1824d8fb05c8ae4a665835412e15c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-shark-thumbnail-e56d22c8c9ed8a4b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12721,
+          "sha256": "e56d22c8c9ed8a4b989c135ee8f919ff5018684c0ebe88abc2e4e11874142959",
+          "derivedFrom": "68bf3f6698c05f649bb9a97d8c122edf5fa1824d8fb05c8ae4a665835412e15c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hunter-shark",
+      "contentSha256": "2f48e82829438724e87ac36808ea6bda039f525a1b90a73ea8747b7d7dc3694e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v146/hunter-shark.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b95f2d3f40b4d9ca6390624356d17f05863204deadfc708765a98ef6e9a4cd93",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-sharks-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/hunter-shark-original-091ab8d1ce37b658.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 94988,
+          "sha256": "091ab8d1ce37b658fa73dc80434a94c4e6e66154b4bf4ee3c7e76b6fb330a58e",
+          "derivedFrom": "b95f2d3f40b4d9ca6390624356d17f05863204deadfc708765a98ef6e9a4cd93",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/hunter-shark-thumbnail-860f34074053d269.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7138,
+          "sha256": "860f34074053d2696bb229f9917116ccf337ced467776e383f1f786302207dd0",
+          "derivedFrom": "b95f2d3f40b4d9ca6390624356d17f05863204deadfc708765a98ef6e9a4cd93",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:reef-shark",
+      "contentSha256": "baf421f5b6ec59f016540ff707386f1ff4ad3cd9378b143e483c385b081f98b9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v146/reef-shark.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "166c2bf39b89ad4c93fb960da52b039586e37f45eeff2c76e34bb5ffe2a8f772",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-sharks-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/reef-shark-original-09f15c7901022d5f.png",
+          "width": 384,
+          "height": 373,
+          "bytes": 65808,
+          "sha256": "09f15c7901022d5fd4daa1aa4192ef9ff0d69f60ce8bed9e7044a2c0fbf0473c",
+          "derivedFrom": "166c2bf39b89ad4c93fb960da52b039586e37f45eeff2c76e34bb5ffe2a8f772",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/reef-shark-thumbnail-7cffb042af13c988.png",
+          "width": 96,
+          "height": 93,
+          "bytes": 5111,
+          "sha256": "7cffb042af13c988aa4009644ed9542d7eda91f428cd5c7d149022da441616d4",
+          "derivedFrom": "166c2bf39b89ad4c93fb960da52b039586e37f45eeff2c76e34bb5ffe2a8f772",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
