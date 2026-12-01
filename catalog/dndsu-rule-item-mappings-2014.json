@@ -514,6 +514,70 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#CubicGate"
+    },
+    {
+      "url": "https://dnd.su/items/112-ring-of-evasion/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-evasion",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofEvasion"
+    },
+    {
+      "url": "https://dnd.su/items/100-ring-of-feather-falling/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-feather-falling",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofFeatherFalling"
+    },
+    {
+      "url": "https://dnd.su/items/106-ring-of-free-action/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-free-action",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofFreeAction"
+    },
+    {
+      "url": "https://dnd.su/items/95-ring-of-mind-shielding/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-mind-shielding",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofMindShielding"
+    },
+    {
+      "url": "https://dnd.su/items/105-ring-of-regeneration/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-regeneration",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofRegeneration"
+    },
+    {
+      "url": "https://dnd.su/items/107-ring-of-resistance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-resistance",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofResistance"
+    },
+    {
+      "url": "https://dnd.su/items/98-ring-of-spell-turning/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-spell-turning",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofSpellTurning"
+    },
+    {
+      "url": "https://dnd.su/items/109-ring-of-telekinesis/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-telekinesis",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofTelekinesis"
     }
   ],
   "bestiary": [

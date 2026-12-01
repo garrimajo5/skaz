@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-resistance",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо сопротивления",
+        "en": "Ring of Resistance"
+      },
+      "item": {
+        "type": "ring",
+        "rarity": "rare",
+        "attunement": true
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz ring of resistance v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкое кольцо, требующее настройки. Пока носишь кольцо, получаешь сопротивление одному типу урона. Тип соответствует камню и определяется мастером по выбору или броском к10.\n\nк10 · тип урона и камень\n1 — кислота · жемчуг.\n2 — холод · турмалин.\n3 — огонь · гранат.\n4 — силовое поле · сапфир.\n5 — электричество · цитрин.\n6 — некротическая энергия · гагат.\n7 — яд · аметист.\n8 — психическая энергия · нефрит.\n9 — излучение · топаз.\n10 — гром · шпинель.\n\nНа иллюстрации показан пример с гранатом. Тип сопротивления своего кольца отмечай вручную."
+    }
+  ]
+}

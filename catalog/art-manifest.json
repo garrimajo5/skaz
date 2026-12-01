@@ -28381,6 +28381,358 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-evasion",
+      "contentSha256": "f0b86db6881a3a0a6898d0ce1ed148fe7196448d948c0d8b7d062907e190bf58",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-evasion.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "13501e40532aac4160c9694952f569b0c2390899f4da9b8d4694581ba4805da4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-evasion-original-94e062bbea7dd107.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 138523,
+          "sha256": "94e062bbea7dd107fc7150e013b6a9628eafa26cc2123009c0cde494a215487e",
+          "derivedFrom": "13501e40532aac4160c9694952f569b0c2390899f4da9b8d4694581ba4805da4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-evasion-thumbnail-826a7cee5abb7f2b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10684,
+          "sha256": "826a7cee5abb7f2b29243cacf8c0e807903cd6f9cce9e0b0be7c6d83ebcd6cc5",
+          "derivedFrom": "13501e40532aac4160c9694952f569b0c2390899f4da9b8d4694581ba4805da4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-feather-falling",
+      "contentSha256": "9b7d31d40e37f8214216d4c6edac9ea62c147fb00ab4f125ff5ef9995ef34725",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-feather-falling.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "52ba37ac2c741839404f1b5ee35eece709d2d8db1ba1d0187d684da286a1bf64",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-feather-falling-original-6f3597525193c090.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 98093,
+          "sha256": "6f3597525193c0909429be25769c3a807d04d93421f00b3407a9c804e73fb664",
+          "derivedFrom": "52ba37ac2c741839404f1b5ee35eece709d2d8db1ba1d0187d684da286a1bf64",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-feather-falling-thumbnail-cef5400ecd26da22.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7598,
+          "sha256": "cef5400ecd26da22e612ed804291ff9e0fd6d962b0f0f233eb3ec6de894cb886",
+          "derivedFrom": "52ba37ac2c741839404f1b5ee35eece709d2d8db1ba1d0187d684da286a1bf64",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-free-action",
+      "contentSha256": "56107d7cff8dea438116c557a062edde778c86eed6cd415b869778f5b056b9af",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-free-action.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c66ed4f520cb051480c5a02e02795ad7f1d01b412ce7b558c332028098a36266",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-free-action-original-df99969854913281.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 159149,
+          "sha256": "df99969854913281a762e5bad30cc03878321955bd0333cd8b02bdf399183679",
+          "derivedFrom": "c66ed4f520cb051480c5a02e02795ad7f1d01b412ce7b558c332028098a36266",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-free-action-thumbnail-a3e3de1461c5be05.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11554,
+          "sha256": "a3e3de1461c5be05bbb60e2ed7fdf330ea421229bf3d2cd13d7b46ecb5972cdb",
+          "derivedFrom": "c66ed4f520cb051480c5a02e02795ad7f1d01b412ce7b558c332028098a36266",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-mind-shielding",
+      "contentSha256": "e23616b067e0c61e063bea877981236288d8c63d41e2941a8ee431e4c3b09147",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-mind-shielding.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ea976fd9dda936d6c92b30a8ea7aa92b769eb70d3ca3e2eafff778696b5421ac",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-mind-shielding-original-749cdd2ee6585b57.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 189173,
+          "sha256": "749cdd2ee6585b57a439269d86870f09cb6c9e3b5c9ef8fb6bbeb9731de6f489",
+          "derivedFrom": "ea976fd9dda936d6c92b30a8ea7aa92b769eb70d3ca3e2eafff778696b5421ac",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-mind-shielding-thumbnail-b04a9aefb446da4b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14005,
+          "sha256": "b04a9aefb446da4b5adb6e99a38910ce2e2dcd836217b87338ca473a389c2448",
+          "derivedFrom": "ea976fd9dda936d6c92b30a8ea7aa92b769eb70d3ca3e2eafff778696b5421ac",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-regeneration",
+      "contentSha256": "0e5983df3d1a5b87bc898a00dbe1915c5c98fb9340ee1f0e98547c25b11ab8cc",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-regeneration.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f0c6517cb160d68703803e5f601a105a080a30a6eafaefbc21a3c1fcab884fa0",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-regeneration-original-dbff574247c44f41.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 183982,
+          "sha256": "dbff574247c44f41523e6a8eec94feba2cbf7ab1b151c2d24d048314a0926514",
+          "derivedFrom": "f0c6517cb160d68703803e5f601a105a080a30a6eafaefbc21a3c1fcab884fa0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-regeneration-thumbnail-5154b0744e881b9e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12858,
+          "sha256": "5154b0744e881b9e8dd6f031bfc3565f9101261126559e5576472914c2f8da6b",
+          "derivedFrom": "f0c6517cb160d68703803e5f601a105a080a30a6eafaefbc21a3c1fcab884fa0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-resistance",
+      "contentSha256": "a0fa62bbe5635eed541ad19a4ae3e32e903f980e768ce50b0da8e8cf7b6395a1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-resistance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0f273ff41b0cf6583fc500ed765e06ab22b3a6d2b1650a827103b77de886be5f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-resistance-original-bd03e019015fdf82.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 177871,
+          "sha256": "bd03e019015fdf82d146cda9366b77235766570548b894a3fddbc5ff33187854",
+          "derivedFrom": "0f273ff41b0cf6583fc500ed765e06ab22b3a6d2b1650a827103b77de886be5f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-resistance-thumbnail-1c91156efafd31bb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12895,
+          "sha256": "1c91156efafd31bb688aec0d62405bd179df17d898fb149933740ace6d624cdc",
+          "derivedFrom": "0f273ff41b0cf6583fc500ed765e06ab22b3a6d2b1650a827103b77de886be5f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-spell-turning",
+      "contentSha256": "8c6f81ec48a8ef609dced0f749fa999bf29e48ccc56896a9dbc8d761a5e4e333",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-spell-turning.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5eb2e56a62e489cc48e5e6b98d2f3adf7280511ed613250ee172b9605d09fc4b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-spell-turning-original-7b24ea105bd6150b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 201613,
+          "sha256": "7b24ea105bd6150b5fd148c17c24dcb4ed4d06a13ac8b0f9e2f879cadb6aa6e3",
+          "derivedFrom": "5eb2e56a62e489cc48e5e6b98d2f3adf7280511ed613250ee172b9605d09fc4b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-spell-turning-thumbnail-812e88ec756d9c9b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14266,
+          "sha256": "812e88ec756d9c9b339b8ba9277f8f7dfad2cc949d3faf75f8cfd32b95924ec4",
+          "derivedFrom": "5eb2e56a62e489cc48e5e6b98d2f3adf7280511ed613250ee172b9605d09fc4b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-telekinesis",
+      "contentSha256": "736b7fbf0d5a57b23b87e6b7ee34a91c94f64ec00976da6d721a1d8bb54782c4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v136/ring-of-telekinesis.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6cfe666cf65fe4864a793cbcfd1ba46959bc86de92b616cd67f610311be24934",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-telekinesis-original-0b004694b9d2ae5a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 109595,
+          "sha256": "0b004694b9d2ae5a1c0a02fb9440def7b931e95de6971496fe6b7389d45a640d",
+          "derivedFrom": "6cfe666cf65fe4864a793cbcfd1ba46959bc86de92b616cd67f610311be24934",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-telekinesis-thumbnail-61f7e79cdcf9322d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8269,
+          "sha256": "61f7e79cdcf9322d7c37fb89dd6c111550876bc977e0e4eb9a64b89b1e039059",
+          "derivedFrom": "6cfe666cf65fe4864a793cbcfd1ba46959bc86de92b616cd67f610311be24934",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
