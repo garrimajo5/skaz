@@ -1,0 +1,101 @@
+{
+  "batch": "production-v153",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-centipede",
+      "sourcePath": "data/art-production-v153/giant-centipede.png",
+      "sourceSha256": "9d0c2075b00f9c36b858fb51f631eda2fd2145b4f7178768ebc49a7de494bdf2",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory illustration, one whole giant arthropod with plausible anatomy, tactile painted fantasy realism, crisp silhouette and readable midtones on navy charcoal ivory at 40px, camera three-quarter, transparent alpha background, no base, scenery, lettering or other creatures. Every part inside square canvas. One large reddish copper giant centipede curving into a compact C, repeating tapered segmented plates and paired yellow ivory articulated legs clearly split along both sides, paired thin antennae, large dark head pointed diagonally toward lower left. No snake body or spiky dragon armor.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          17,
+          59,
+          1238,
+          1209
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-fire-beetle",
+      "sourcePath": "data/art-production-v153/giant-fire-beetle.png",
+      "sourceSha256": "761c3bcc5cb094d499cbf87808f7902391c243034320b2704648a7ab09199238",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory illustration, one whole giant arthropod with plausible anatomy, tactile painted fantasy realism, crisp silhouette and readable midtones on navy charcoal ivory at 40px, camera three-quarter, transparent alpha background, no base, scenery, lettering or other creatures. Every part inside square canvas. One chunky nocturnal giant fire beetle, armored black-brown wing cases and splayed six beetle legs, two unmistakably luminous warm orange glands flanking the head on the dorsal thorax, softly reflected amber on shell. Strong natural beetle outline, no detached flame or magical aura.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          9,
+          152,
+          1237,
+          1138
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-wasp",
+      "sourcePath": "data/art-production-v153/giant-wasp.png",
+      "sourceSha256": "2761dd6ce216f772146c1713d5bc435552c35e494de5b4b68684189c65b6ca9c",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory illustration, one whole giant arthropod with plausible anatomy, tactile painted fantasy realism, crisp silhouette and readable midtones on navy charcoal ivory at 40px, camera three-quarter, transparent alpha background, no base, scenery, lettering or other creatures. Every part inside square canvas. One giant slender yellow and charcoal wasp in forward hovering side view, realistically attached translucent warm wings, pinched waist, dark legs hanging, long pointed abdomen with a faint visible stinger, large clear side and varied wing planes. Bright honey edge highlights and coherent insect form.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          11,
+          12,
+          1243,
+          1145
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-wolf-spider",
+      "sourcePath": "data/art-production-v153/giant-wolf-spider.png",
+      "sourceSha256": "bd9be7289c1cc8a1539b37599c56d800f92f7db221651fc5e0ef3ab356889898",
+      "brief": "Original SKAZ D&D 2014 bestiary creature inventory illustration, one whole giant arthropod with plausible anatomy, tactile painted fantasy realism, crisp silhouette and readable midtones on navy charcoal ivory at 40px, camera three-quarter, transparent alpha background, no base, scenery, lettering or other creatures. Every part inside square canvas. One sturdy giant wolf spider in stalking front three-quarter view, textured sandy brown and slate hairy body, eight clearly segmented splayed legs and dark intelligent spider eyes with tiny points of warm sheen, compact broad silhouette and enough spacing between feet. No big web, egg sac or other spiders.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          9,
+          165,
+          1245,
+          1127
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      }
+    }
+  ]
+}
