@@ -780,6 +780,38 @@
       "challenge": "1",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16897-giant-vulture"
+    },
+    {
+      "url": "https://dnd.su/bestiary/410-axe-beak/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:axe-beak",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16793-axe-beak"
+    },
+    {
+      "url": "https://dnd.su/bestiary/371-blood-hawk/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:blood-hawk",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16810-blood-hawk"
+    },
+    {
+      "url": "https://dnd.su/bestiary/388-eagle/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:eagle",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16852-eagle"
+    },
+    {
+      "url": "https://dnd.su/bestiary/362-vulture/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:vulture",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17048-vulture"
     }
   ]
 }

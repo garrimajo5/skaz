@@ -3173,6 +3173,25 @@
     "contentSha256": "9557b364625b995862aebedfd7d5a02aed2deab9e7fb2cac640bec761807029e"
   },
   {
+    "id": "srd51:2014:monster:axe-beak",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Топороклюв",
+      "en": "Axe Beak"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=366",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 366–367.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a51c1b94a04f49b33c4c92527057280b3e2081b575dd412a03e0115069edfa41"
+  },
+  {
     "id": "srd51:2014:monster:azer",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -3437,6 +3456,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "578c83e30842365826647810666fa7b50ba68831b35e9670eb774c95deb519f3"
+  },
+  {
+    "id": "srd51:2014:monster:blood-hawk",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кровавый ястреб",
+      "en": "Blood Hawk"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=368",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 368.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ce6534fa371f898d55d2e5eadc459cf5da78d6656a94e0442ca206be39eabed7"
   },
   {
     "id": "srd51:2014:monster:blue-dragon-wyrmling",
@@ -3950,6 +3988,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "be73a40642e0ecf2e6363e3fbac50b345cf3adad85a18c79b70d94dc02f874ba"
+  },
+  {
+    "id": "srd51:2014:monster:eagle",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Орёл",
+      "en": "Eagle"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=371",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 371.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1e660cc4db45144224d6b6625913cca232783d1992669f04abe34dff0bceb5b5"
   },
   {
     "id": "srd51:2014:monster:earth-elemental",
@@ -6382,6 +6439,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "a11dfcf06833521ca5acc6a7daec9486067046160f9415d5ccf40f6451708795"
+  },
+  {
+    "id": "srd51:2014:monster:vulture",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гриф",
+      "en": "Vulture"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=392",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 392.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "922052b3d6b26584f3ed4362f2f50839a0a9a15e7cc2ff03e5c79fd1bb21168d"
   },
   {
     "id": "srd51:2014:monster:warhorse",

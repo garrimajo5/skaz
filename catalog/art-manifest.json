@@ -29789,6 +29789,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:axe-beak",
+      "contentSha256": "a51c1b94a04f49b33c4c92527057280b3e2081b575dd412a03e0115069edfa41",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v144/axe-beak.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4b3176ee90a897210c2d303177c8bdc7540e47166ea7a70addac22e8da6dc1e9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/axe-beak-original-844bb3faefc4b920.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 167258,
+          "sha256": "844bb3faefc4b9203f73cbb5aceda5d64e706292af27f33886bfb73dff12cde5",
+          "derivedFrom": "4b3176ee90a897210c2d303177c8bdc7540e47166ea7a70addac22e8da6dc1e9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/axe-beak-thumbnail-2654909653a291be.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12086,
+          "sha256": "2654909653a291bed70127ce2e8e55d37b9bb3e08b149c0e0d7fe62e609df896",
+          "derivedFrom": "4b3176ee90a897210c2d303177c8bdc7540e47166ea7a70addac22e8da6dc1e9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:blood-hawk",
+      "contentSha256": "ce6534fa371f898d55d2e5eadc459cf5da78d6656a94e0442ca206be39eabed7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v144/blood-hawk.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "590ff579fde461b13da9ea37c3b908c3577ef07bfb6883c2ea76e0e81d281ef8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/blood-hawk-original-57a9825e9bda71f0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 210798,
+          "sha256": "57a9825e9bda71f0cc09a70684e95756cc776a05ade58b14bc057965a73bca08",
+          "derivedFrom": "590ff579fde461b13da9ea37c3b908c3577ef07bfb6883c2ea76e0e81d281ef8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/blood-hawk-thumbnail-4f63ea583228c25f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14964,
+          "sha256": "4f63ea583228c25f628ce5c5f069d528c7691b869fc91786d2a046a57eab6071",
+          "derivedFrom": "590ff579fde461b13da9ea37c3b908c3577ef07bfb6883c2ea76e0e81d281ef8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:eagle",
+      "contentSha256": "1e660cc4db45144224d6b6625913cca232783d1992669f04abe34dff0bceb5b5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v144/eagle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "51c259f87e62045059f2f7de72e5b249ad7b18736ac8df5816e50aee58ad6c41",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/eagle-original-e45714340f757fa9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 208488,
+          "sha256": "e45714340f757fa9490f834b6091b313fd9a1afb70470dd719edd098d9867434",
+          "derivedFrom": "51c259f87e62045059f2f7de72e5b249ad7b18736ac8df5816e50aee58ad6c41",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/eagle-thumbnail-d28fc5a05f4ef926.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14954,
+          "sha256": "d28fc5a05f4ef926fccc89ae4ed518fc6844665413c57c705e57d43f6cd03b12",
+          "derivedFrom": "51c259f87e62045059f2f7de72e5b249ad7b18736ac8df5816e50aee58ad6c41",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:vulture",
+      "contentSha256": "922052b3d6b26584f3ed4362f2f50839a0a9a15e7cc2ff03e5c79fd1bb21168d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v144/vulture.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "55e38a57796a7dedf6010b5176ce623a1957807b81b6c36a540a4c414071d691",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-wild-birds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/vulture-original-c7f08ecac0d74cc6.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 204875,
+          "sha256": "c7f08ecac0d74cc671b2978d2201d5673c541753e819412c3e0b90ba77193545",
+          "derivedFrom": "55e38a57796a7dedf6010b5176ce623a1957807b81b6c36a540a4c414071d691",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/vulture-thumbnail-9598200a75490cee.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14751,
+          "sha256": "9598200a75490cee3cc03b95b313bbaecfad0f947ca1df3dbb57d5be7dd5f3cd",
+          "derivedFrom": "55e38a57796a7dedf6010b5176ce623a1957807b81b6c36a540a4c414071d691",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

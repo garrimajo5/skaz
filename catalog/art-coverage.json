@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 677,
+  "total": 681,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 221,
-      "accepted": 221
+      "total": 225,
+      "accepted": 225
     }
   },
   "statuses": {
@@ -189,6 +189,7 @@
       "srd51:2014:monster:assassin",
       "srd51:2014:monster:awakened-shrub",
       "srd51:2014:monster:awakened-tree",
+      "srd51:2014:monster:axe-beak",
       "srd51:2014:monster:azer",
       "srd51:2014:monster:baboon",
       "srd51:2014:monster:badger",
@@ -203,6 +204,7 @@
       "srd51:2014:monster:black-dragon-wyrmling",
       "srd51:2014:monster:black-pudding",
       "srd51:2014:monster:blink-dog",
+      "srd51:2014:monster:blood-hawk",
       "srd51:2014:monster:blue-dragon-wyrmling",
       "srd51:2014:monster:bone-devil",
       "srd51:2014:monster:brass-dragon-wyrmling",
@@ -230,6 +232,7 @@
       "srd51:2014:monster:druid",
       "srd51:2014:monster:dryad",
       "srd51:2014:monster:dust-mephit",
+      "srd51:2014:monster:eagle",
       "srd51:2014:monster:earth-elemental",
       "srd51:2014:monster:efreeti",
       "srd51:2014:monster:elephant",
@@ -358,6 +361,7 @@
       "srd51:2014:monster:veteran",
       "srd51:2014:monster:violet-fungus",
       "srd51:2014:monster:vrock",
+      "srd51:2014:monster:vulture",
       "srd51:2014:monster:warhorse",
       "srd51:2014:monster:warhorse-skeleton",
       "srd51:2014:monster:water-elemental",
