@@ -1,0 +1,53 @@
+{
+  "batch": "production-v132",
+  "entries": [
+    {
+      "id": "srd51:2014:item:mirror-of-life-trapping",
+      "sourcePath": "data/art-production-v132/mirror-of-life-trapping.png",
+      "sourceSha256": "411313e33390261e2573b5b688c12f9bbe1c38604bb9385bcef979ab71ac4b7b",
+      "brief": "Original standalone magical item illustration for a Russian D&D player cabinet, high-quality hand-painted realistic fantasy game inventory icon, not copying any published visual. Exactly one tall upright actual glass wall mirror with a finely engraved weathered old silver rim, subtle angular wood and silver framing, visible flat counter-light gray reflective pane showing two impossibly faint humanoid wisps contained deep inside the reflection, tiny restrained blue sparks only inside glass. Pure front view with 10 degrees horizontal yaw, fundamentally level and upright, strong readable silhouette at 40 pixels, broad distressed silver bevel, subdued warm and cool highlights. Complete cutout is well visible on cream or dark blue. Thick enough to recognize in catalog. Single centered subject, isolated on genuine transparent alpha, no room, no ground, no pedestal, no gradient background, no lettering or labels, margin 12 percent all around. Square canvas.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          304,
+          7,
+          947,
+          1232
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/mirror-and-portable-hole-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:portable-hole",
+      "sourcePath": "data/art-production-v132/portable-hole.png",
+      "sourceSha256": "e3036546e058af94c8ac0e245cc71ae9708371d12cbcea6f86b12cc717dc609b",
+      "brief": "Original standalone magical item illustration for a Russian D&D player cabinet, high-quality hand-painted realistic fantasy game inventory icon, not copying a published visual. Exactly one piece of folded and partly unfurled fine pitch-black silk with corners visible around a wide circular magic hole. Slightly overhead three-quarter view. The circular hole opens IN the cloth and its short visible inside wall sinks down as a deep recessed midnight indigo cylindrical opening in the center. Broad charcoal-black textile folds with a subtle warm silver rim reflection, slightly irregular four folded sheets all are one cloth, gentle pale edge highlight for legibility against dark tiles, opaque interior with restrained deep navy cool value contrast, no luminous portal beam and no rings detached from the cloth. Strong recognizable compact cutout at 40px. Seamlessly isolated on true transparent alpha, fully inside square canvas with margins. No shadow outside the shape, floor, room, characters, text, frame or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          22,
+          145,
+          1230,
+          1157
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/mirror-and-portable-hole-77.md"
+      }
+    }
+  ]
+}

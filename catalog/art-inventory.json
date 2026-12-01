@@ -1254,6 +1254,25 @@
     "contentSha256": "0de481c9ebcb9c933e654b4bf0c8955d0e5317ce0ad9af9a59f9c45afeb15fe2"
   },
   {
+    "id": "srd51:2014:item:mirror-of-life-trapping",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зеркало похищения жизни",
+      "en": "Mirror of Life Trapping"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=230",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mirror of life trapping v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 230–231.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "628e772db3226cc05bb30307a3372c0a24f615942672b1ef9c5a14c27bedf988"
+  },
+  {
     "id": "srd51:2014:item:mithral-armor",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1385,6 +1404,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "41991fd1d56a19cfa3cb5b8175001751f94b2ec947701c850cbc4b0f116f6040"
+  },
+  {
+    "id": "srd51:2014:item:portable-hole",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Переносная дыра",
+      "en": "Portable Hole"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz portable hole v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "a69ce8b26e67f0a378d8dd402dbde380f4b6d631243009a85d5aab0644a9a148"
   },
   {
     "id": "srd51:2014:item:potion-of-greater-healing",

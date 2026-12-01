@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 636,
+  "total": 638,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 111,
-      "accepted": 111
+      "total": 113,
+      "accepted": 113
     },
     "artifact": {
       "total": 1,
@@ -88,6 +88,7 @@
       "srd51:2014:item:manual-of-quickness-of-action",
       "srd51:2014:item:marvelous-pigments",
       "srd51:2014:item:medallion-of-thoughts",
+      "srd51:2014:item:mirror-of-life-trapping",
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
       "srd51:2014:item:necklace-of-prayer-beads",
@@ -95,6 +96,7 @@
       "srd51:2014:item:oil-of-slipperiness",
       "srd51:2014:item:pearl-of-power",
       "srd51:2014:item:periapt-of-wound-closure",
+      "srd51:2014:item:portable-hole",
       "srd51:2014:item:potion-of-greater-healing",
       "srd51:2014:item:potion-of-healing",
       "srd51:2014:item:potion-of-superior-healing",

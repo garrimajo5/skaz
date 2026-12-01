@@ -442,6 +442,22 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MarvelousPigments"
+    },
+    {
+      "url": "https://dnd.su/items/75-mirror-of-life-trapping/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:mirror-of-life-trapping",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MirrorofLifeTrapping"
+    },
+    {
+      "url": "https://dnd.su/items/166-portable-hole/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:portable-hole",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#PortableHole"
     }
   ],
   "bestiary": [
