@@ -1052,6 +1052,38 @@
       "challenge": "1/4",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16900-giant-wolf-spider"
+    },
+    {
+      "url": "https://dnd.su/bestiary/365-boar/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:boar",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16812-boar"
+    },
+    {
+      "url": "https://dnd.su/bestiary/349-giant-boar/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-boar",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16876-giant-boar"
+    },
+    {
+      "url": "https://dnd.su/bestiary/353-giant-elk/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-elk",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16882-giant-elk"
+    },
+    {
+      "url": "https://dnd.su/bestiary/350-giant-goat/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-goat",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16885-giant-goat"
     }
   ],
   "publisherOnly": [

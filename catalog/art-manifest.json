@@ -31417,6 +31417,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:boar",
+      "contentSha256": "72ba3383033f68a2c594334b3aaea945cba987679ef8c6fd058a045d75140909",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v154/boar.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a7fdfcf2fc4101f83054ade9ced6206dc5b61f2418aac4080a9041ec5c706524",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/boar-original-eb020fb478d5184f.png",
+          "width": 384,
+          "height": 256,
+          "bytes": 150914,
+          "sha256": "eb020fb478d5184fd21d650c1cec27398cab4fb0047488bea9db7d049709a13d",
+          "derivedFrom": "a7fdfcf2fc4101f83054ade9ced6206dc5b61f2418aac4080a9041ec5c706524",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/boar-thumbnail-5ccd62be27102ef5.png",
+          "width": 96,
+          "height": 64,
+          "bytes": 11659,
+          "sha256": "5ccd62be27102ef57233fb624d53836053fbabd16c8165c06d2b9c9cf57204b3",
+          "derivedFrom": "a7fdfcf2fc4101f83054ade9ced6206dc5b61f2418aac4080a9041ec5c706524",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-boar",
+      "contentSha256": "c27fe624109997a5f20cb988aa6328934f8edef1a94e37d27f634bba953fd38d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v154/giant-boar.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "aad38d3068548cd6c2497a389e8f538077420ccea62a8af087fa02dd678af669",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-boar-original-f0e1ccb66ee88012.png",
+          "width": 384,
+          "height": 256,
+          "bytes": 182517,
+          "sha256": "f0e1ccb66ee8801245468e656579cb32a977e6d872cada72a1ed612a9829609c",
+          "derivedFrom": "aad38d3068548cd6c2497a389e8f538077420ccea62a8af087fa02dd678af669",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-boar-thumbnail-9383c9bb5ef5bba8.png",
+          "width": 96,
+          "height": 64,
+          "bytes": 14644,
+          "sha256": "9383c9bb5ef5bba8b1d740c91a3758099dff4b15bd2e02784db060f6c54f3f9c",
+          "derivedFrom": "aad38d3068548cd6c2497a389e8f538077420ccea62a8af087fa02dd678af669",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-elk",
+      "contentSha256": "47f0661fc42bbb46e3dd85c64fa53eec2bfc9d5ede528c6a5e33b5cf68e3999e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v154/giant-elk.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "15102edfb290d0e19353f3fc755712832ca8623ee364cea62b4d0aca8422a772",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-elk-original-e2197a688e8b9c43.png",
+          "width": 361,
+          "height": 384,
+          "bytes": 146205,
+          "sha256": "e2197a688e8b9c436bfd74cf4cf4d5fdfa51c897f3825d63c9655bed4234ef29",
+          "derivedFrom": "15102edfb290d0e19353f3fc755712832ca8623ee364cea62b4d0aca8422a772",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-elk-thumbnail-e86b670a9eb865c6.png",
+          "width": 90,
+          "height": 96,
+          "bytes": 11706,
+          "sha256": "e86b670a9eb865c66e88748859bb4211d6394f5c34c7e5b199e41b9c79cf4e10",
+          "derivedFrom": "15102edfb290d0e19353f3fc755712832ca8623ee364cea62b4d0aca8422a772",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-goat",
+      "contentSha256": "75b56fd099c3a03a6c8eb17278ad883215399c334fd7d14bd9c0b9faa0734c0d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v154/giant-goat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d3168e28aa94f66f1182ba402e9af89e612976666218a104d96d3c895954be1e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charging-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-goat-original-120944e9cf4b881a.png",
+          "width": 361,
+          "height": 384,
+          "bytes": 235182,
+          "sha256": "120944e9cf4b881ac9175146384d02590b0b378efd7964f970ef0cf6fba92191",
+          "derivedFrom": "d3168e28aa94f66f1182ba402e9af89e612976666218a104d96d3c895954be1e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-goat-thumbnail-47b2f01b48e72335.png",
+          "width": 90,
+          "height": 96,
+          "bytes": 17468,
+          "sha256": "47b2f01b48e723357123c9bc0afc5eaa6bc2edf3ee986056418c928e5af479b2",
+          "derivedFrom": "d3168e28aa94f66f1182ba402e9af89e612976666218a104d96d3c895954be1e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
