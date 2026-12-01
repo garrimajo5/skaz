@@ -4408,6 +4408,25 @@
     "contentSha256": "3e35241139e588ddf5317bf5ca55d3a1b813259fc9a7ce60bb5505ae1aecd384"
   },
   {
+    "id": "srd51:2014:monster:giant-bat",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская летучая мышь",
+      "en": "Giant Bat"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=373",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 373.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "914727e07d9f60182ccfa41fb81bd2389e5545ca6843d6d6e03008aa46037367"
+  },
+  {
     "id": "srd51:2014:monster:giant-constrictor-snake",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4482,6 +4501,44 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "6379dcac81869320e2ed09a60f2dfe6595492b549099a47a8834029f419c55b1"
+  },
+  {
+    "id": "srd51:2014:monster:giant-frog",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская лягушка",
+      "en": "Giant Frog"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=376",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 376.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "75a4b13e38b23f219a1b345c60f559a8af1ce2c5222dccd941f626ddcb6bf61a"
+  },
+  {
+    "id": "srd51:2014:monster:giant-lizard",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская ящерица",
+      "en": "Giant Lizard"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=377",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 377.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9a68a835bd101c78009e54575fa950e7e6d74c8c407ea37e9c329a73aff0b062"
   },
   {
     "id": "srd51:2014:monster:giant-octopus",
@@ -4615,6 +4672,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "54af8a7a5fc79f997c43aa725204e3c3548d91fe4ff116e87b1f40d00bd04d22"
+  },
+  {
+    "id": "srd51:2014:monster:giant-toad",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская жаба",
+      "en": "Giant Toad"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=380",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 380.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ba892b6f7950cb5a9991a9d255e6a654af44ef085b4e1dc7026174824be9789b"
   },
   {
     "id": "srd51:2014:monster:giant-vulture",

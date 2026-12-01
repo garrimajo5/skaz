@@ -30625,6 +30625,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-bat",
+      "contentSha256": "914727e07d9f60182ccfa41fb81bd2389e5545ca6843d6d6e03008aa46037367",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v149/giant-bat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "18ed4c3886ebbacc5680e2687b72e4276d7adbbbaad286282f4c13f3c6fa0819",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-bat-original-f32fc0e346a9ef21.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 166641,
+          "sha256": "f32fc0e346a9ef21e874ae5d551121b2c738a90b5e914d7b0f944f964d0c9784",
+          "derivedFrom": "18ed4c3886ebbacc5680e2687b72e4276d7adbbbaad286282f4c13f3c6fa0819",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-bat-thumbnail-db8426ba84b7bdfe.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11906,
+          "sha256": "db8426ba84b7bdfe17569ab0096c18d0870dce5424174cfd999b6b658ef5c194",
+          "derivedFrom": "18ed4c3886ebbacc5680e2687b72e4276d7adbbbaad286282f4c13f3c6fa0819",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-frog",
+      "contentSha256": "75a4b13e38b23f219a1b345c60f559a8af1ce2c5222dccd941f626ddcb6bf61a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v149/giant-frog.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "621e7204113b39239c5e28c789b97b7cdd117dcc289b6a39f7cb6d95f6d76008",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-frog-original-3da94a9caa181875.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 182435,
+          "sha256": "3da94a9caa1818753b82afc970bf55b8f5274c39062130a23610ae207d5eff1d",
+          "derivedFrom": "621e7204113b39239c5e28c789b97b7cdd117dcc289b6a39f7cb6d95f6d76008",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-frog-thumbnail-3b8c5017eae766b7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12994,
+          "sha256": "3b8c5017eae766b7b26eed70073154ac0cd6ba1103ab7814f54c066f0dca3484",
+          "derivedFrom": "621e7204113b39239c5e28c789b97b7cdd117dcc289b6a39f7cb6d95f6d76008",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-lizard",
+      "contentSha256": "9a68a835bd101c78009e54575fa950e7e6d74c8c407ea37e9c329a73aff0b062",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v149/giant-lizard.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7f90e7896e488284db9201751dc61daeebea6c4408848ba587165334860dee38",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-lizard-original-9366fc480fe6e6c1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 148155,
+          "sha256": "9366fc480fe6e6c1c9f84b0f593362bf257cad4e9a276845b7b53830b9166271",
+          "derivedFrom": "7f90e7896e488284db9201751dc61daeebea6c4408848ba587165334860dee38",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-lizard-thumbnail-3dca378199234684.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10770,
+          "sha256": "3dca378199234684387c1c2e0749d8a47366488d4b2a84e2e20ee0ca84af4139",
+          "derivedFrom": "7f90e7896e488284db9201751dc61daeebea6c4408848ba587165334860dee38",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-toad",
+      "contentSha256": "ba892b6f7950cb5a9991a9d255e6a654af44ef085b4e1dc7026174824be9789b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v149/giant-toad.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "69346a3580844e89b708a4f6b86bf111cd27c58c133122291d64ac2df6cbe1ce",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-toad-original-c91d7c5d84502662.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 232169,
+          "sha256": "c91d7c5d84502662d77d8c16747ee5990bf2aa31a413ae0591af6ff2bafed546",
+          "derivedFrom": "69346a3580844e89b708a4f6b86bf111cd27c58c133122291d64ac2df6cbe1ce",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-toad-thumbnail-39ccec00b45ffe51.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15773,
+          "sha256": "39ccec00b45ffe51851af644d100522c856c01ba1f6256cbab8e2df0a6d3a9e4",
+          "derivedFrom": "69346a3580844e89b708a4f6b86bf111cd27c58c133122291d64ac2df6cbe1ce",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

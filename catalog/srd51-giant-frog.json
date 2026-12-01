@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-frog",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Гигантская лягушка",
+        "en": "Giant Frog"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=376",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz giant beasts v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 376.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Хиты 18 (4к8). Внимательность +2, Скрытность +3. Тёмное зрение 30 футов, пассивная Внимательность 12. Не владеет языками.\n\nАмфибия. Лягушка дышит воздухом и под водой. Прыжок с места. Она прыгает до 20 футов в длину и до 10 футов в высоту с разбегом или без него.\n\nУкус. Рукопашная атака оружием: +3 к попаданию, досягаемость 5 футов, одна цель. При попадании 4 (1к6 + 1) колющего урона и захват (СЛ высвобождения 11). До конца захвата цель опутана, а лягушка не может укусить другую цель.\n\nПроглатывание. Лягушка один раз атакует укусом удерживаемую цель Маленького размера или меньше. При попадании цель проглочена и захват заканчивается. Внутри лягушки цель ослеплена, опутана, полностью укрыта от атак и других эффектов извне. В начале каждого хода лягушки цель получает 5 (2к4) урона кислотой. Внутри одновременно может быть только одна цель.\n\nЕсли лягушка погибает, проглоченное существо больше не опутано ею. Оно может потратить 5 футов перемещения, чтобы выбраться, и оказывается сбитым с ног.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-animals",
+        "srd51:2014:mechanic:grappled",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "beast",
+        "armorClass": 11,
+        "hitPoints": 18,
+        "speed": {
+          "walk": 30,
+          "swim": 30
+        },
+        "abilities": {
+          "str": 12,
+          "dex": 13,
+          "con": 11,
+          "int": 2,
+          "wis": 10,
+          "cha": 3
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    }
+  ]
+}
