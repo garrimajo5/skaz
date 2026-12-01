@@ -1,0 +1,77 @@
+{
+  "batch": "production-v128",
+  "entries": [
+    {
+      "id": "srd51:2014:item:manual-of-bodily-health",
+      "sourcePath": "data/art-production-v128/manual-of-bodily-health.png",
+      "sourceSha256": "316fc55e0be4be64642c89574f98caf8da27fcece5e8a270b7e6f087ffa3e60b",
+      "brief": "A single original square fantasy tabletop interface inventory icon, fully transparent PNG alpha. A compact, thick TRADE BOOK, closed, seen from above in three-quarter view and tilted very slightly left. Dark olive-green leather covers with warm small oxidized-copper corners, thick cream parchment block strongly visible at the lower right. Center of front cover has one simple engraved/embossed stylized seed with a pair of leaves under a wide oval border (shape only, no text), glowing very subtly sage only on the cover. Solid book fills the middle 68 percent of the square and complete silhouette surrounded by clear totally transparent margin on all four sides. Art hand-painted tactile grounded realistic fantasy, strong silhouette and color separation for a 40px inventory icon. Absolutely no backdrop, floor, atmospheric haze, drop shadow, background halo, second object, lettering, signage, framing or floating elements.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          156,
+          152,
+          1083,
+          1133
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/three-ability-manuals-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:manual-of-gainful-exercise",
+      "sourcePath": "data/art-production-v128/manual-of-gainful-exercise.png",
+      "sourceSha256": "7dad0c36d447f0c70d67792c3f0a1c498162f22ad2dca111867f557b9ab33241",
+      "brief": "A single original square fantasy tabletop inventory book illustration, fully transparent PNG alpha. One compact broad closed manual, in three-quarter view from above, turned just slightly right. Thick angular book with terracotta-orange worn leather, two narrow dark leather bands crossing only the spine, dark bronze corners and a single centered bulging sun-bronze hexagonal boss stamped on the cover. Ochre cream page block. Broad strong rectangular silhouette like an enduring exercise manual, distinct at 40px, material edges lightly illuminated. Center aligned, entire book occupies around 65 percent of square width and height with generous clear alpha on all sides. Isolated, no floor, background, atmospheric haze, shadow, limbs, props, second book, typography, frame or particles. Hand painted painterly realism, original.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          168,
+          208,
+          1086,
+          1089
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/three-ability-manuals-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:manual-of-quickness-of-action",
+      "sourcePath": "data/art-production-v128/manual-of-quickness-of-action.png",
+      "sourceSha256": "aca6a8a8b4815ca7e34ff39d9246d34e63920de16897faaaa5610037af46564f",
+      "brief": "Original single asset for SKAZ tabletop fantasy inventory, fully transparent PNG alpha. Depict a single physically thin closed book of balance and coordination, midnight sapphire blue supple leather with crisp silver edges and pale paper block. Three-quarter view from above, tilt cover slightly to the left, unmistakable book spine and visible page edge. On cover an elegant diagonal silver curve with a second smaller aligned turquoise inlay shaped like a sweeping feather, inlaid into the book only. Narrow airy and slanted silhouette, detailed material edges, distinct cobalt and silver contrast even at 40px. Keep the entire book in center 70 percent of square canvas, all four margins empty transparent; no drop shadow, effects, floor, backdrop, text, letters, floating feather, hands, person, border, second object. Grounded hand-painted fantasy.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          146,
+          195,
+          1067,
+          1052
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/three-ability-manuals-77.md"
+      }
+    }
+  ]
+}

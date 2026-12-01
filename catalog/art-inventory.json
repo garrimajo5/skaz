@@ -1121,6 +1121,63 @@
     "contentSha256": "7bfb2f7025768cb0e674d75650531dc9cafda3e0d81786006661dfb62579fa1d"
   },
   {
+    "id": "srd51:2014:item:manual-of-bodily-health",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Справочник телесного здоровья",
+      "en": "Manual of Bodily Health"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz manual of bodily health v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "27b87d6607927b70ec2a2a287114908d27e48d4ade4375fcd410b99e15563b85"
+  },
+  {
+    "id": "srd51:2014:item:manual-of-gainful-exercise",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Справочник полезных упражнений",
+      "en": "Manual of Gainful Exercise"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz manual of gainful exercise v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "4255778d83f3e4efb46bf2ea4e8e05c16ccb00dc255851776d1d57b2afd3f3f2"
+  },
+  {
+    "id": "srd51:2014:item:manual-of-quickness-of-action",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Справочник быстроты действий",
+      "en": "Manual of Quickness of Action"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=230",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz manual of quickness of action v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 230.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "39f2bda6292a7bf963536431e45dcbe6a437401370a116358c14ee8cac0800ee"
+  },
+  {
     "id": "srd51:2014:item:mithral-armor",
     "kind": "item",
     "ruleset": "5e-2014",

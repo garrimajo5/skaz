@@ -354,6 +354,30 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#KeoghtomsOintment"
+    },
+    {
+      "url": "https://dnd.su/items/221-manual-of-bodily-health/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:manual-of-bodily-health",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ManualofBodilyHealth"
+    },
+    {
+      "url": "https://dnd.su/items/220-manual-of-gainful-exercise/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:manual-of-gainful-exercise",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ManualofGainfulExercise"
+    },
+    {
+      "url": "https://dnd.su/items/218-manual-of-quickness-of-action/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:manual-of-quickness-of-action",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ManualofQuicknessofAction"
     }
   ],
   "bestiary": [
