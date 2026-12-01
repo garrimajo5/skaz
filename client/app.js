@@ -933,7 +933,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
   b.focus({preventScroll:true});
-  if(page==='play'&&SkazPlay.summonActive())SkazPlay.manageSummons(b.id);
+  if(page==='play'&&SkazPlay.summonActive())SkazPlay.manageSummons(b.id, 'health');
   else if(state.hp===0)deathDialog();
   else hpDialog();
   return;

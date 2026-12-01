@@ -282,7 +282,7 @@ const SkazPlayPresentation = (() => {
           ${switcher}
           <p class="play-section-caption" aria-hidden="true">Командная панель</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
-          <div id="play-content" tabindex="-1" aria-live="polite">${summon?statBlock+'<p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
+          <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<div class="dialog-actions">'+statBlock+'<button type="button" id="play-remove-active-summon" aria-haspopup="dialog">Убрать призыв</button></div><p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
           <details class="play-character-checks" ${summon?'hidden':''}>
             <summary>Характеристики и проверки</summary>
             <div class="play-stats"><span>Инициатива ${escape(initiative)}</span><span>Скорость ${escape(view.speed)} фт</span><div class="play-spell-stats">${view.magicStats}</div>${view.checks}</div>
