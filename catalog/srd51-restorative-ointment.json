@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:restorative-ointment",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мазь Кеогтома",
+        "en": "Restorative Ointment"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false,
+        "charges": {
+          "max": 5,
+          "recharge": "В новой банке 1к4 + 1 доза. Укажи фактический остаток доз. Потраченные дозы не восстанавливаются."
+        }
+      },
+      "links": [
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz restorative ointment v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 235.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНеобычный чудесный предмет. В Basic Rules 2014 он называется Keoghtom’s Ointment.\n\nВ стеклянной банке диаметром 3 дюйма находится 1к4 + 1 доза густой мази с лёгким запахом алоэ. Полная банка весит полфунта.\n\nДействием одну дозу можно проглотить или нанести на кожу. Получившее её существо восстанавливает 2к8 + 2 хита, освобождается от состояния «Отравленный» и излечивается от всех болезней.\n\nОтметь расход одной дозы в счётчике зарядов банки. Хиты, отравление и болезни меняются вручную."
+    }
+  ]
+}

@@ -338,6 +338,22 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#JavelinofLightning"
+    },
+    {
+      "url": "https://dnd.su/items/48-iron-flask/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:iron-flask",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#IronFlask"
+    },
+    {
+      "url": "https://dnd.su/items/126-keoghtoms-ointment/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:restorative-ointment",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#KeoghtomsOintment"
     }
   ],
   "bestiary": [

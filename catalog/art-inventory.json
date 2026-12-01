@@ -1045,6 +1045,25 @@
     "contentSha256": "8a1c8ab07c2b685b79954e262b40e36868135fbcdc8c966f980510237be159bf"
   },
   {
+    "id": "srd51:2014:item:iron-flask",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Железная фляга",
+      "en": "Iron Flask"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=228",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz iron flask v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "f3bd8c3cf5d5549bdd2812a18b8d5640fb90aea094bf4687bfe1e0dd088e85e9"
+  },
+  {
     "id": "srd51:2014:item:javelin-of-lightning",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1290,6 +1309,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "a4561d1dacd58c9caac122cd1c94ec70e6348509cb306e09b79c977ac46c60c6"
+  },
+  {
+    "id": "srd51:2014:item:restorative-ointment",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мазь Кеогтома",
+      "en": "Restorative Ointment"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz restorative ointment v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 235.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "624980fd29d67beb75f351aa9839ad6cee0cc52bec546247d0f15e7b9477ff99"
   },
   {
     "id": "srd51:2014:item:ring-of-elemental-command",
