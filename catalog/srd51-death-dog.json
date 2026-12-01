@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:death-dog",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Пёс смерти",
+        "en": "Death Dog"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=370",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz monstrous hounds v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 370.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНейтрально-злой. Хиты 39 (6к8 + 12). Внимательность +5, Скрытность +4. Тёмное зрение 120 футов, пассивная Внимательность 15. Не владеет языками.\n\nДве головы. Пёс получает преимущество на проверки Мудрости (Внимательность) и на спасброски от ослепления, очарования, глухоты, испуга, оглушения и потери сознания.\n\nМультиатака. Пёс кусает дважды.\n\nУкус. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 5 (1к6 + 2) колющего урона. Если цель — существо, она совершает спасбросок Телосложения СЛ 12 от болезни. При провале она отравлена до излечения.\n\nКаждые 24 часа заболевшая цель повторяет спасбросок. При провале максимум её хитов уменьшается на 5 (1к10). Уменьшение сохраняется до излечения. Если болезнь снижает максимум хитов до 0, цель умирает.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:spell:lesser-restoration"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "monstrosity",
+        "armorClass": 12,
+        "hitPoints": 39,
+        "speed": {
+          "walk": 40
+        },
+        "abilities": {
+          "str": 15,
+          "dex": 14,
+          "con": 14,
+          "int": 3,
+          "wis": 13,
+          "cha": 6
+        },
+        "challenge": "1",
+        "xp": 200
+      }
+    }
+  ]
+}

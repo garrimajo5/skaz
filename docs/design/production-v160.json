@@ -1,0 +1,77 @@
+{
+  "batch": "production-v160",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:cockatrice",
+      "sourcePath": "data/art-production-v160/cockatrice.png",
+      "sourceSha256": "b9da302d1962b5f97cf2b991e4d0a7d86b712999b3ebf404a649dea8d1a69d72",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset, single whole cockatrice. Scrawny vivid copper and burnt umber rooster torso with a narrow reptilian head, readable rusty comb, two taloned chicken legs, one pair of broad membranous bat wings, and a slender long olive-yellow scaled curling tail. Compact alert standing three-quarter silhouette, bold shape clear at 40px on navy, charcoal, parchment, warm rim light. No petrified victim, eggs, rock, lettering, scenery or shadow. Fully visible creature and wingtips in square framing. Painterly naturalistic hand-painted RPG inventory art, genuinely transparent alpha background.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          11,
+          61,
+          1245,
+          1188
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-cave-field-threats-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:darkmantle",
+      "sourcePath": "data/art-production-v160/darkmantle.png",
+      "sourceSha256": "238c6e5668808404103df0e4ebbd1cdc38241291c7bde3e16385cd2d6f46f12e",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset, one darkmantle, an eyeless cave creature combining a descending leathery tear-shaped mantle and a narrow stalactite-like head. A single speckled charcoal violet body shape with pale stone gray tip and ocher rim light; several short tucked gripping tendrils around the underside and one readable primitive underbody opening, no viscera. Whole compact three-quarter silhouette of this original fantasy animal in flight, broad mantled section clearly legible at 40px, front underside partially visible, hard edge balanced with soft painterly textures. No separate wings, no black aura, background, prop, lettering, imitation existing artwork, or other creature. Transparent alpha and clear square padding on all sides.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          39,
+          161,
+          1215,
+          1041
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-cave-field-threats-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:grick",
+      "sourcePath": "data/art-production-v160/grick.png",
+      "sourceSha256": "853f7ea6542e3ec1f266d0c95493583be1d15ef690b7ffeb0cbcbbff01e2635e",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset. Single grick, a pony-length slate umber worm-serpent lurking in caves, no legs, long tapered muscular gently coiled body with piled stone-like scales, one pale curved central birdlike beak clearly encircled by exactly four distinct tough tracking tentacles spaced like four points of a crown. Eye-less head, warm cream stone highlights separate the four limbs at thumbnail scale, arc of body distinct from head, three-quarter angle. No vegetation, stand, props, floor, rocks, blood, text, mixed creatures, Existing D&D artwork or photo collage. Whole specimen fills tight square with uncropped tentacles and tail. Transparent alpha; naturalistic hand-painted inventory style, readable on navy charcoal and parchment.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          32,
+          10,
+          1231,
+          1242
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-cave-field-threats-77.md"
+      }
+    }
+  ]
+}

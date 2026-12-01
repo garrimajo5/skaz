@@ -91,6 +91,60 @@ def insect_swarm_variant_statistics(pages,page,name):
     return result
 
 
+def diseased_rat_statistics(pages, page):
+    text = normalize(pages[page])
+    heading = re.search(r'\bVariant: Diseased Giant Rats\b', text)
+    if not heading:
+        raise ValueError('Missing Diseased Giant Rats variant section.')
+    definition = re.search(
+        r'A diseased giant rat has a challeng\s*e rating of (\d+/\d+) \(([\d,]+) XP\)'
+        r' and the following action instead of its normal bite attack\. Bite\.',
+        text[heading.end():],
+    )
+    if not definition:
+        raise ValueError('Missing Diseased Giant Rat challenge or replacement bite.')
+    result = statistics(pages[page], 'Giant Rat')
+    result.update(challenge=definition[1], xp=int(definition[2].replace(',', '')))
+    return result
+
+
+def beast_variant_inventory(pages):
+    sections = {}
+    for page, source in pages.items():
+        text = normalize(source)
+        for match in re.finditer(r'\bVariant: (Diseased Giant Rats|Insect Swarms)\b', text):
+            section = match[1]
+            if section in sections:
+                raise ValueError('Duplicate beast variant section: ' + section)
+            sections[section] = (page, text[match.end():])
+    if sections.keys() != {'Diseased Giant Rats', 'Insect Swarms'}:
+        raise ValueError('Missing pinned beast variant section.')
+    rat_page, _ = sections['Diseased Giant Rats']
+    swarm_page, swarm_body = sections['Insect Swarms']
+    variants = re.findall(r'\bSwarm of (Beetles|Centipedes|Spiders|Wasps)\.', swarm_body)
+    if sorted(variants) != ['Beetles', 'Centipedes', 'Spiders', 'Wasps']:
+        raise ValueError('Missing or duplicated pinned insect swarm variant.')
+    entries = {
+        (rat_page, 'Diseased Giant Rat'): ('diseased-giant-rat', diseased_rat_statistics(pages, rat_page))
+    }
+    for label in variants:
+        name = f'Swarm of Insects ({label})'
+        entries[swarm_page, name] = (
+            'swarm-of-insects-' + label.lower(),
+            insect_swarm_variant_statistics(pages, swarm_page, name),
+        )
+    return entries
+
+
+def check_beast_variant_cards(variants, cards):
+    for (page, name), (slug, _) in variants.items():
+        matches = [card for card in cards if card['id'] == 'srd51:2014:monster:' + slug]
+        if (len(matches) != 1 or matches[0]['name']['en'] != name
+                or matches[0]['monster']['type'] != 'beast'
+                or not matches[0]['source']['url'].endswith('#page=' + str(page))):
+            raise ValueError('Missing or mismatched beast variant card: ' + name)
+
+
 def spellcasting_levels(text,name):
     """Read a prepared spell list and slots; not spell effects or class progression."""
     text=normalize(text)
@@ -325,23 +379,25 @@ def dragon_headings(pages):
 
 
 
-def beast_headings(pages):
+def line_type_headings(pages, kind):
+    creature_type = r'(?:beast|swarm of Tiny beasts)' if kind == 'beast' else re.escape(kind)
+    heading_pattern = re.compile(r'^(?:' + SIZES + r') ' + creature_type + r'\b')
     rows = []
     for page,text in sorted(pages.items()):
         # The PDF uses carriage returns inside visible lines.
         lines = [re.sub(r'[-\u00ad\u2010\u2011]+','-',normalize(line)) for line in text.split('\n')]
         for name,heading in zip(lines,lines[1:]):
-            if not re.match(r'^(' + SIZES + r') (?:beast|swarm of Tiny beasts)\b',heading):
+            if not heading_pattern.match(heading):
                 continue
             if not re.fullmatch(r"[A-Z][A-Za-z'-]*(?: (?:of |the )?[A-Z][A-Za-z'-]*)*",name):
-                raise ValueError('Unsupported beast heading on page ' + str(page))
+                raise ValueError(f'Unsupported {kind} heading on page {page}')
             rows.append({'id':'srd51:2014:monster:'+name.lower().replace("'",'').replace(' ','-'),
                          'nameEn':name,'page':page})
     return rows
 
 
 def type_headings(pages, kind):
-    if kind == 'beast':return beast_headings(pages)
+    if kind in ('beast', 'monstrosity'):return line_type_headings(pages, kind)
     if kind == 'dragon':return dragon_headings(pages)
     if kind == 'fiend':return fiend_headings(pages)
     if kind == 'construct':
@@ -823,6 +879,10 @@ def main():
     type_counts.update(check_type_inventory(monster_pages,fiend_inventory,cards,('fiend',),allow_missing=True))
     dragon_inventory=json.loads((ROOT/'catalog/srd51-dragon-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,dragon_inventory,cards,('dragon',),allow_missing=True))
+    monstrosity_inventory=json.loads((ROOT/'catalog/srd51-monstrosity-inventory.json').read_text(encoding='utf-8-sig'))
+    type_counts.update(check_type_inventory(monster_pages,monstrosity_inventory,cards,('monstrosity',),allow_missing=True))
+    variants = beast_variant_inventory(monster_pages)
+    check_beast_variant_cards(variants, cards)
     animated_manifest = json.loads((ROOT / 'catalog/srd51-animated-objects.coverage.json').read_text(encoding='utf-8-sig'))
     animated_count = check_animated_coverage({p:reader.pages[p-1].extract_text() for p in [263,264]}, animated_manifest, cards)
     familiar = json.loads((ROOT / 'catalog/srd51-familiar-forms.coverage.json').read_text(encoding='utf-8-sig'))
@@ -890,8 +950,8 @@ def main():
                 pages[n] = reader.pages[n-1].extract_text()
         try:
             name = card['name']['en']
-            if name.startswith('Swarm of Insects ('):
-                expected = insect_swarm_variant_statistics(pages,page,name)
+            if (page, name) in variants:
+                _, expected = variants[page, name]
             else:
                 expected = statistics(pages[page] + pages.get(page+1, ''),name)
             errors = [key for key in expected if expected[key] != card['monster'][key]]
@@ -899,7 +959,7 @@ def main():
                 failures.append({'id': card['id'], 'fields': errors, 'source': expected})
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
-    print(json.dumps({'checked': len(cards), 'npcHeadingsChecked': len(appendix), 'familiarFormsChecked': len(familiar_names), 'oozeHeadingsChecked': ooze_count, 'typedHeadingsChecked': type_counts, 'animatedHeadingsChecked': animated_count, 'undeadHeadingsChecked':undead_count, 'preparedCasterSpellsChecked':caster_counts,'innateCasterSpellsChecked':innate_counts, 'selectedFiendCardsChecked':selected_fiends, 'selectedDragonCardsChecked':selected_dragons, 'breathWeaponsChecked':breath_checked, 'secondaryBreathsChecked':secondary_checked, 'metallicTraitsChecked':metallic_traits_checked, 'legendaryDragonBlocksChecked':legendary_checked, 'changeShapeBlocksChecked':shape_checked, 'meleeAttacksChecked':melee_checked, 'additionalMeleeDamageGroupsChecked':additional_melee_checked, 'failures': failures,
+    print(json.dumps({'checked': len(cards), 'npcHeadingsChecked': len(appendix), 'familiarFormsChecked': len(familiar_names), 'oozeHeadingsChecked': ooze_count, 'typedHeadingsChecked': type_counts, 'beastVariantCardsChecked': len(variants), 'animatedHeadingsChecked': animated_count, 'undeadHeadingsChecked':undead_count, 'preparedCasterSpellsChecked':caster_counts,'innateCasterSpellsChecked':innate_counts, 'selectedFiendCardsChecked':selected_fiends, 'selectedDragonCardsChecked':selected_dragons, 'breathWeaponsChecked':breath_checked, 'secondaryBreathsChecked':secondary_checked, 'metallicTraitsChecked':metallic_traits_checked, 'legendaryDragonBlocksChecked':legendary_checked, 'changeShapeBlocksChecked':shape_checked, 'meleeAttacksChecked':melee_checked, 'additionalMeleeDamageGroupsChecked':additional_melee_checked, 'failures': failures,
                       'scope': 'Base statistics, declared prepared/innate spells, selected melee damage, dragon breaths, metallic traits and dragon legendary/Change Shape fields; other effects need manual source review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)

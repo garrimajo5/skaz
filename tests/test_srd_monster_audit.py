@@ -489,7 +489,7 @@ class MonsterAuditTests(unittest.TestCase):
         self.assertEqual([row['nameEn'] for row in plants], ['Shrieker','Violet Fungus'])
         self.assertEqual(plants[0]['id'], 'srd51:2014:monster:shrieker')
         self.assertEqual(module['type_headings'](pages, 'fiend')[0]['nameEn'], 'Night Hag')
-        with self.assertRaises(ValueError): module['type_headings'](pages, 'monstrosity')
+        with self.assertRaises(ValueError): module['type_headings'](pages, 'humanoid')
 
     def test_elemental_headings_keep_genies_and_mephits_without_section_labels(self):
         module = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
@@ -642,3 +642,52 @@ class BeastInventory(unittest.TestCase):
         self.assertEqual(module['check_type_inventory'](pages,manifest,cards,('beast',)),{'beast':3})
         with self.assertRaisesRegex(ValueError,'Missing or mismatched typed card: Stirge'):
             module['check_type_inventory'](pages,manifest,cards[1:],('beast',))
+
+    def test_pinned_beast_variants_are_separate_and_require_replacement(self):
+        module=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        pages={
+            378:('Giant Rat Small beast, unaligned Armor Class 12 Hit Points 7 Speed 30 ft. '
+                 'STR DEX CON INT WIS CHA 7 (-2) 15 (+2) 11 (+0) 2 (-4) 10 (+0) 4 (-3) '
+                 'Challenge 1/8 (25 XP) Variant: Diseased Giant Rats A diseased giant rat has a '
+                 'challeng e rating of 1/8 (25 XP) and the following action instead of its normal bite attack. Bite.'),
+            389:('Swarm of Insects Medium swarm of Tiny beasts, unaligned Armor Class 12 Hit Points 22 '
+                 'Speed 20 ft., climb 20 ft. STR DEX CON INT WIS CHA 3 (-4) 13 (+1) 10 (+0) '
+                 '1 (-5) 7 (-2) 1 (-5) Challenge 1/2 (100 XP)'),
+            390:'',
+            391:('Variant: Insect Swarms Swarm of Beetles. A swarm of beetles has a burrowing speed of 5 feet. '
+                 'Swarm of Centipedes. One trait. Swarm of Spiders. Another trait. '
+                 'Swarm of Wasps. A swarm of wasps has a walking speed of 5 feet, a flying speed of 30 feet, '
+                 'and no climbing speed.'),
+        }
+        variants=module['beast_variant_inventory'](pages)
+        self.assertEqual(len(variants),5)
+        self.assertEqual(variants[378,'Diseased Giant Rat'][1]['challenge'],'1/8')
+        self.assertEqual(variants[391,'Swarm of Insects (Wasps)'][1]['speed'],{'walk':5,'fly':30})
+        self.assertEqual(variants[391,'Swarm of Insects (Beetles)'][1]['speed']['burrow'],5)
+        cards=[{'id':'srd51:2014:monster:'+slug,'name':{'en':name},'monster':stats,
+                'source':{'url':'https://example.test/srd#page='+str(page)}}
+               for (page,name),(slug,stats) in variants.items()]
+        module['check_beast_variant_cards'](variants,cards)
+        with self.assertRaisesRegex(ValueError,'Missing or mismatched beast variant card: Diseased Giant Rat'):
+            module['check_beast_variant_cards'](variants,cards[1:])
+        with self.assertRaisesRegex(ValueError,'Missing Diseased Giant Rat challenge or replacement bite'):
+            module['beast_variant_inventory'](dict(pages)|{378:pages[378].replace('normal bite attack','normal speed')})
+        with self.assertRaisesRegex(ValueError,'Missing or duplicated pinned insect swarm variant'):
+            module['beast_variant_inventory'](dict(pages)|{391:pages[391].replace('Swarm of Beetles.','Beetles.')})
+
+    def test_partial_monstrosity_inventory_counts_gaps_and_checks_page(self):
+        module=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        pages={268:'Cockatrice\nSmall monstrosity, unaligned',
+               279:'Doppelganger\nMedium monstrosity (shapechanger), neutral'}
+        rows=module['type_headings'](pages,'monstrosity')
+        self.assertEqual([(row['nameEn'],row['page']) for row in rows],[('Cockatrice',268),('Doppelganger',279)])
+        manifest={'sourceSha256':module['SHA256'],'ruleset':'5e-2014','sourcePageRange':[254,394],
+                  'sections':[{'monsterType':'monstrosity','expectedCount':2,'entries':rows}]}
+        first=rows[0]
+        card={'id':first['id'],'name':{'en':first['nameEn']},'monster':{'type':'monstrosity'},
+              'source':{'url':'https://example.test/srd#page=268'}}
+        self.assertEqual(module['check_type_inventory'](pages,manifest,[card],('monstrosity',),allow_missing=True),
+                         {'monstrosity':{'expected':2,'prepared':1}})
+        card['source']['url']='https://example.test/srd#page=279'
+        with self.assertRaisesRegex(ValueError,'Missing or mismatched typed card: Cockatrice'):
+            module['check_type_inventory'](pages,manifest,[card],('monstrosity',),allow_missing=True)

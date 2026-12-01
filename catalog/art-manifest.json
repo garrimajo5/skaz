@@ -32385,6 +32385,314 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:diseased-giant-rat",
+      "contentSha256": "0eeee94c99f61abd4429c8cae0a24b011fc2b4c89cab3e9ded5dbb92392af7d4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v159/diseased-giant-rat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3cfde728ab9312c29ef7f704874cdfd30d89aad04e95e87b2a74155e6ec90c78",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-beast-variants-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/diseased-giant-rat-original-534ec4c3360f44e2.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 220436,
+          "sha256": "534ec4c3360f44e2dcc2c29e977eba3a2478850b709b3fb1c5db688a8619cb8d",
+          "derivedFrom": "3cfde728ab9312c29ef7f704874cdfd30d89aad04e95e87b2a74155e6ec90c78",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/diseased-giant-rat-thumbnail-53fa506ea60cb7b6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16098,
+          "sha256": "53fa506ea60cb7b62bb91b408a5b2040977139ad9a825a96110517a0ba05ff6e",
+          "derivedFrom": "3cfde728ab9312c29ef7f704874cdfd30d89aad04e95e87b2a74155e6ec90c78",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:cockatrice",
+      "contentSha256": "a70e5f6f59c3709a4a5bf56f001520a62ab0efbf7570479a771b32158ee4878b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v160/cockatrice.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b9da302d1962b5f97cf2b991e4d0a7d86b712999b3ebf404a649dea8d1a69d72",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-cave-field-threats-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/cockatrice-original-dd4829c906e7197f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 226689,
+          "sha256": "dd4829c906e7197fbb4a2767e62335d675dc49d06c1ebf96acec51f686898cd5",
+          "derivedFrom": "b9da302d1962b5f97cf2b991e4d0a7d86b712999b3ebf404a649dea8d1a69d72",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/cockatrice-thumbnail-9820984b57f283dd.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16688,
+          "sha256": "9820984b57f283ddcbd90c72e84366c857de967ecaea4fd95e1a3050db8c10e9",
+          "derivedFrom": "b9da302d1962b5f97cf2b991e4d0a7d86b712999b3ebf404a649dea8d1a69d72",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:darkmantle",
+      "contentSha256": "3c9693b6a3ad005576f00abab8d7c10c9aa3fcc64377752328c97d840be5a3ce",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v160/darkmantle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "238c6e5668808404103df0e4ebbd1cdc38241291c7bde3e16385cd2d6f46f12e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-cave-field-threats-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/darkmantle-original-dbeb8ec739406afc.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 164768,
+          "sha256": "dbeb8ec739406afc19f79f368ed9708028b6f08a20b0eebe3fcd90eb2eb035ed",
+          "derivedFrom": "238c6e5668808404103df0e4ebbd1cdc38241291c7bde3e16385cd2d6f46f12e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/darkmantle-thumbnail-f59b477153cee747.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11791,
+          "sha256": "f59b477153cee7472350551901c0b32483b785191d3211217db528c70454dc96",
+          "derivedFrom": "238c6e5668808404103df0e4ebbd1cdc38241291c7bde3e16385cd2d6f46f12e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:grick",
+      "contentSha256": "ac9b1d64165e88c6d672715c1f2f980d8b07b239a4eadc2f8df08996fa48dc84",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v160/grick.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "853f7ea6542e3ec1f266d0c95493583be1d15ef690b7ffeb0cbcbbff01e2635e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-cave-field-threats-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/grick-original-d0c012b37d7cfa6a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 258524,
+          "sha256": "d0c012b37d7cfa6a814c9c023afde5b88508595a332c5d21d8b7f57e18686ca9",
+          "derivedFrom": "853f7ea6542e3ec1f266d0c95493583be1d15ef690b7ffeb0cbcbbff01e2635e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/grick-thumbnail-997ec12c0549741a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18216,
+          "sha256": "997ec12c0549741af1a5ece578cc098bfda52b3b8ad652afb1ff6a6b8feee88d",
+          "derivedFrom": "853f7ea6542e3ec1f266d0c95493583be1d15ef690b7ffeb0cbcbbff01e2635e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:death-dog",
+      "contentSha256": "71b2bc5d4c74cbd6512419dbc57c333c14c5f69f8172e4aacafa6ca7de894d17",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v161/death-dog.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "68c127c48c2aa5a77a40b6a255b46da8244994fb4c1e19690be3e222486c18e1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-monstrous-hounds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/death-dog-original-77574612c983b521.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 196971,
+          "sha256": "77574612c983b521644b485cfc01d5625d6a2a7ef720acb81f268b7c529e2ae4",
+          "derivedFrom": "68c127c48c2aa5a77a40b6a255b46da8244994fb4c1e19690be3e222486c18e1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/death-dog-thumbnail-9bc1861a933a9a82.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14004,
+          "sha256": "9bc1861a933a9a829968aa8838121463188cb083da1ddc3515234ce49003a712",
+          "derivedFrom": "68c127c48c2aa5a77a40b6a255b46da8244994fb4c1e19690be3e222486c18e1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:winter-wolf",
+      "contentSha256": "1bae5c9cc67e75f451303af0ea9885ab5169050dcefbb8abb12e12e15d189b7c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v161/winter-wolf.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f47c59d299f3f3be8fa160d8c630bc15832254fee41f0480cc234498c61c17f8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-monstrous-hounds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/winter-wolf-original-2ddd56e9205bd3d3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 215354,
+          "sha256": "2ddd56e9205bd3d313b3b82ca852caf5a5d58527ec1378c42c1603cf6dfdfc7f",
+          "derivedFrom": "f47c59d299f3f3be8fa160d8c630bc15832254fee41f0480cc234498c61c17f8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/winter-wolf-thumbnail-55556fda809c8aeb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16118,
+          "sha256": "55556fda809c8aeb601ae19c0c9ebd91976cbd999af1ef39358b79624d5385f1",
+          "derivedFrom": "f47c59d299f3f3be8fa160d8c630bc15832254fee41f0480cc234498c61c17f8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:worg",
+      "contentSha256": "cc6da78342cd8074868fee459b34d17f10ee3fbad8a8cb5c2fa871c1e3632c25",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v161/worg.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9dd74ca03eb552c29e6b55fb97acc50c9bd4688534bc4010bece0f5fcf89ad7a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-monstrous-hounds-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/worg-original-31393561e4e43505.png",
+          "width": 384,
+          "height": 351,
+          "bytes": 203921,
+          "sha256": "31393561e4e43505a1d0c5b67a65c8d7535bc9a56f886d4689fc0001cafcbb7d",
+          "derivedFrom": "9dd74ca03eb552c29e6b55fb97acc50c9bd4688534bc4010bece0f5fcf89ad7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/worg-thumbnail-711e0c8e6ccab1ab.png",
+          "width": 96,
+          "height": 88,
+          "bytes": 14722,
+          "sha256": "711e0c8e6ccab1ab01e0ef7c667c4d0c05a6b6a42310ad0d27115c910ae55c42",
+          "derivedFrom": "9dd74ca03eb552c29e6b55fb97acc50c9bd4688534bc4010bece0f5fcf89ad7a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

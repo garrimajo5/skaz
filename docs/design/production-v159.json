@@ -1,0 +1,29 @@
+{
+  "batch": "production-v159",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:diseased-giant-rat",
+      "sourcePath": "data/art-production-v159/diseased-giant-rat.png",
+      "sourceSha256": "3cfde728ab9312c29ef7f704874cdfd30d89aad04e95e87b2a74155e6ec90c78",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset, one diseased giant rat distinct from the healthy giant rat. A single whole feral brown-gray rat with hunched back, sparse uneven sable fur, nicked ears, prominent pale incisors and a long tapered curled tail. Alert pose with four anatomically plausible paws, three-quarter angle. Subtle pale patchy fur around muzzle and shoulders gives it an unhealthy look. Clean contour with warm amber rim lighting, no wounds, gore, magic aura, green fog or ground. Legible rat silhouette at 40 px on slate navy, charcoal and parchment. Painterly naturalistic hand-painted RPG inventory artwork, transparent alpha background, no cast shadow, props, text, frame or scenery. Subject fills a square with clear padding on all sides and fully visible feet and tail.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          21,
+          92,
+          1212,
+          1144
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-beast-variants-77.md"
+      }
+    }
+  ]
+}

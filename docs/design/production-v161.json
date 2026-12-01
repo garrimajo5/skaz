@@ -1,0 +1,77 @@
+{
+  "batch": "production-v161",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:death-dog",
+      "sourcePath": "data/art-production-v161/death-dog.png",
+      "sourceSha256": "68c127c48c2aa5a77a40b6a255b46da8244994fb4c1e19690be3e222486c18e1",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset, one Death Dog. One full dark tawny feral mastiff body with exactly two clearly separate compact canine heads joined at the shoulders, both mouths closed except short visible ivory fangs, four plausible dog legs, one tail, short patchy brindle fur with layered illuminated contour. Distinct two-headed silhouette and warm rim light on navy charcoal and parchment at 40px, compact three-quarter poised stance without a fight scene. No wounds, blood, props, other figures, magical green glow, text, frame or ground. Transparent alpha background, whole uncropped subject, ample square padding, naturalistic hand-painted RPG inventory art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          60,
+          97,
+          1167,
+          1155
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-monstrous-hounds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:winter-wolf",
+      "sourcePath": "data/art-production-v161/winter-wolf.png",
+      "sourceSha256": "f47c59d299f3f3be8fa160d8c630bc15832254fee41f0480cc234498c61c17f8",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset of a single Winter Wolf. Full oversized thick-furred icy-white wolf with slate blue-gray shadows along muzzle and paws, triangular upright ears, rounded fluffy lowered tail, pale attentive amber eyes, four anatomically plausible paws. Three-quarter protective stance in cool soft light with a distinctly sharp gray silhouette. White fur remains defined on parchment, highlights visible on navy and charcoal. No attack, snow ground, breath, ice spikes, scenery, lettering or other creatures. Transparent alpha background, whole creature with ample square padding, naturalistic painterly fantasy inventory style.\nFinal refinement of the first unchanged original's eye color: Edit the existing original SKAZ winter wolf art. Change only both amber irises to natural pale icy blue irises, as in the 2014 source description. Preserve the pupils, specular highlights, fur strokes, muzzle, pose, anatomical proportions, framing, all four paws, border and original transparent alpha. No color change anywhere else. No new props or effects.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          26,
+          60,
+          1232,
+          1200
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-monstrous-hounds-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:worg",
+      "sourcePath": "data/art-production-v161/worg.png",
+      "sourceSha256": "9dd74ca03eb552c29e6b55fb97acc50c9bd4688534bc4010bece0f5fcf89ad7a",
+      "brief": "Original SKAZ 2014 tabletop fantasy bestiary asset of one Worg. Massive charcoal-gray lupine body, broad square blunt muzzle, deep russet brown chest and dark rough mane, visible large ears, amber eyes, oversized heavy paws, bushy single tail. Four anatomical legs, full animal in crouched stalking three-quarter silhouette, amber and copper contour strokes to distinguish dark shape on navy and charcoal at 40 px. No riding gear, no other creature, flame, wounds, landscape, stand, floor, lettering, crop or badge. Truly transparent alpha background, centered complete uncropped subject, clear square padding. Naturalistic textured hand painted world inventory.\nThumbnail contrast refinement: Edit this SKAZ Worg asset for contrast at 40 pixel thumbnails. Preserve its exact crouched lupine silhouette, large paws, amber eyes, rough mane, framing, and transparent alpha. Lift the deepest charcoal fur to clearly readable medium-dark slate brown with slightly wider warm diffuse contour accents through the ears, muzzle, legs and back. Keep the mane and russet chest dark overall. Naturalistic textured fantasy inventory painting. No ground or shadow, no aura, no objects, no change to anatomy.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1312,
+        "height": 1199,
+        "alphaBounds": [
+          31,
+          120,
+          1262,
+          1091
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-monstrous-hounds-77.md"
+      }
+    }
+  ]
+}

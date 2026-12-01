@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:worg",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Ворг",
+        "en": "Worg"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=393",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz monstrous hounds v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 393.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНейтрально-злой. Природный доспех. Хиты 26 (4к10 + 4). Внимательность +4. Тёмное зрение 60 футов, пассивная Внимательность 14. Гоблинский и язык воргов.\n\nОстрый слух и нюх. Ворг получает преимущество на проверки Мудрости (Внимательность), полагающиеся на слух или обоняние.\n\nУкус. Рукопашная атака оружием: +5 к попаданию, досягаемость 5 футов, одна цель. При попадании 10 (2к6 + 3) колющего урона. Если цель — существо, она совершает спасбросок Силы СЛ 13. При провале она сбита с ног.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 13,
+        "hitPoints": 26,
+        "speed": {
+          "walk": 50
+        },
+        "abilities": {
+          "str": 16,
+          "dex": 13,
+          "con": 13,
+          "int": 7,
+          "wis": 11,
+          "cha": 8
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    }
+  ]
+}
