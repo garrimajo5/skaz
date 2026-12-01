@@ -1,0 +1,125 @@
+{
+  "batch": "production-v156",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:constrictor-snake",
+      "sourcePath": "data/art-production-v156/constrictor-snake.png",
+      "sourceSha256": "981543b138eba62959b97ed7b9eb9663c23a89c7d7c6b43a35c9e4d0f10a4d1b",
+      "brief": "Original SKAZ D&D 2014 one whole bestiary animal, painterly tactile inventory art with clear silhouette and readable midtones at 40px on dark navy charcoal and ivory. Transparent alpha background, no base, scenery, lettering or copies of other artwork, all animal parts inside the square canvas. One ordinary olive and golden brown constrictor snake with compact rounded head, closed mouth, organically thick body resting in two low oval overlapping coils, high three-quarter view. The olive pattern is refined and pale gold along outer edges. The weight and silhouette distinguish it from a venomous viper or giant constrictor.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          64,
+          126,
+          1212,
+          1163
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:flying-snake",
+      "sourcePath": "data/art-production-v156/flying-snake.png",
+      "sourceSha256": "8877be78368a61c515d87fa74c00ff4344a3a7e9efcbf91b16a0f9249e45a2e7",
+      "brief": "Original SKAZ D&D 2014 one whole bestiary animal, painterly tactile inventory art with clear silhouette and readable midtones at 40px on dark navy charcoal and ivory. Transparent alpha background, no base, scenery, lettering or copies of other artwork, all animal parts inside the square canvas. One small magical emerald and teal flying snake with two delicate but strongly silhouetted pale green feathered wings attached naturally near the upper body, no legs, long head-forward serpent body in a compact curved lift pose, detailed scales, pale warm belly and thin red-gold accents. Whole serpentine tail and both wings visible.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          25,
+          15,
+          1233,
+          1208
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-rat",
+      "sourcePath": "data/art-production-v156/giant-rat.png",
+      "sourceSha256": "1631199d3e29902a02319a7412aad9f16ef3ffdf31cda0c519b9ba5dd3081266",
+      "brief": "Original SKAZ D&D 2014 one whole bestiary animal, painterly tactile inventory art with clear silhouette and readable midtones at 40px on dark navy charcoal and ivory. Transparent alpha background, no base, scenery, lettering or copies of other artwork, all animal parts inside the square canvas. One large shaggy tawny black-gray brown rat with plump sturdy body, whiskered pointed head and pink ears, long tapered opposable-looking natural rat tail looping behind; urgent alert forward lean, bright edges accent shape. One rat, no other rodents, lean realistic beast, no disease features or trappings.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          8,
+          76,
+          1234,
+          1086
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 20,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:jackal",
+      "sourcePath": "data/art-production-v156/jackal.png",
+      "sourceSha256": "3f5372e312f890f186a0eec55a4a771d03a2b08558005a90829446da51b48907",
+      "brief": "Original SKAZ D&D 2014 one whole bestiary animal, painterly tactile inventory art with clear silhouette and readable midtones at 40px on dark navy charcoal and ivory. Transparent alpha background, no base, scenery, lettering or copies of other artwork, all animal parts inside the square canvas. One ordinary golden jackal, slim long-legged wild canid with black and wheat saddle fur, pointed ears and narrow face, tail hangs softly curved, standing three-quarter left. Warm sharp contours and svelte proportions, smaller head, higher ears than a wolf. Natural sandy midtones.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          140,
+          18,
+          1124,
+          1220
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:scorpion",
+      "sourcePath": "data/art-production-v156/scorpion.png",
+      "sourceSha256": "725088e72818fa7f9107700bac4315d05fa6fceac02efcdba5372d43b04b0853",
+      "brief": "Original SKAZ D&D 2014 one whole bestiary animal, painterly tactile inventory art with clear silhouette and readable midtones at 40px on dark navy charcoal and ivory. Transparent alpha background, no base, scenery, lettering or copies of other artwork, all animal parts inside the square canvas. One accurate small amber-brown scorpion with two clear front pincers, eight articulated legs in natural positions and a visible segmented tail arching over the back with stinger. Diagonal low front three-quarter perspective, sharp highlights along armor plates, natural scorpion form, no background and no venom droplets.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          29,
+          25,
+          1237,
+          1226
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-small-beasts-77.md"
+      }
+    }
+  ]
+}

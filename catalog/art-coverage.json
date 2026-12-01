@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 722,
+  "total": 727,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 266,
-      "accepted": 266
+      "total": 271,
+      "accepted": 271
     }
   },
   "statuses": {
@@ -221,6 +221,7 @@
       "srd51:2014:monster:cloaker",
       "srd51:2014:monster:cloud-giant",
       "srd51:2014:monster:commoner",
+      "srd51:2014:monster:constrictor-snake",
       "srd51:2014:monster:copper-dragon-wyrmling",
       "srd51:2014:monster:couatl",
       "srd51:2014:monster:crab",
@@ -248,6 +249,7 @@
       "srd51:2014:monster:fire-elemental",
       "srd51:2014:monster:fire-giant",
       "srd51:2014:monster:flesh-golem",
+      "srd51:2014:monster:flying-snake",
       "srd51:2014:monster:flying-sword",
       "srd51:2014:monster:frog",
       "srd51:2014:monster:frost-giant",
@@ -272,6 +274,7 @@
       "srd51:2014:monster:giant-octopus",
       "srd51:2014:monster:giant-owl",
       "srd51:2014:monster:giant-poisonous-snake",
+      "srd51:2014:monster:giant-rat",
       "srd51:2014:monster:giant-scorpion",
       "srd51:2014:monster:giant-sea-horse",
       "srd51:2014:monster:giant-shark",
@@ -306,6 +309,7 @@
       "srd51:2014:monster:imp",
       "srd51:2014:monster:invisible-stalker",
       "srd51:2014:monster:iron-golem",
+      "srd51:2014:monster:jackal",
       "srd51:2014:monster:killer-whale",
       "srd51:2014:monster:knight",
       "srd51:2014:monster:kobold",
@@ -361,6 +365,7 @@
       "srd51:2014:monster:rust-monster",
       "srd51:2014:monster:salamander",
       "srd51:2014:monster:satyr",
+      "srd51:2014:monster:scorpion",
       "srd51:2014:monster:scout",
       "srd51:2014:monster:sea-hag",
       "srd51:2014:monster:sea-horse",
