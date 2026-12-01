@@ -663,7 +663,7 @@ function positionWorkspaceNotice(){
  const controls=$$(headingControls+'#workspace-health, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
-  const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bottom;
+  const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   return intersectsViewport&&getComputedStyle(control).visibility==='visible'?[rect]:[];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);

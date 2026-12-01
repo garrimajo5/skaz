@@ -1065,3 +1065,21 @@ test('rebuilding a workspace restores its action focus within the same game only
  `);
  assert.deepEqual(JSON.parse(outcome),[true]);
 });
+
+test('undo that cannot fit above the midpoint also avoids controls below it',()=>{
+ const h=harness({hash:'#play'});
+ h.run(uiSource);
+ const shift=h.run('(()=>{'+
+  'const notice=$("#toast");notice.matches=()=>true;notice.dataset.position="top";notice.querySelector=id=>id==="#undo"?{}:null;'+
+  'notice.getBoundingClientRect=()=>({left:110,right:210,top:12,bottom:62,width:100});'+
+  'window.innerWidth=320;window.innerHeight=400;'+
+  '$(".bottomnav").getBoundingClientRect=()=>({height:0});'+
+  '$("#quick-state").getBoundingClientRect=()=>({height:0});'+
+  'globalThis.getComputedStyle=()=>({position:"static",visibility:"visible",getPropertyValue:()=>""});'+
+  'const original=document.querySelector;document.querySelector=s=>s===".concentration-question"?null:original(s);'+
+  'const box=(top,bottom)=>({getBoundingClientRect:()=>({left:0,right:320,top,bottom,width:320})});'+
+  'document.querySelectorAll=()=>[box(0,205),box(215,270)];'+
+  'let shift="";notice.style={removeProperty(){shift="";},setProperty(name,value){shift=value;}};'+
+  'positionWorkspaceNotice();return shift;})()');
+ assert.equal(shift,'0px 266px');
+});
