@@ -716,6 +716,22 @@
       "challenge": "1/4",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17022-steam-mephit"
+    },
+    {
+      "url": "https://dnd.su/bestiary/280-salamander/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:salamander",
+      "challenge": "5",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17004-salamander"
+    },
+    {
+      "url": "https://dnd.su/bestiary/314-xorn/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:xorn",
+      "challenge": "5",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17066-xorn"
     }
   ]
 }

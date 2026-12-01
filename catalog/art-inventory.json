@@ -5681,6 +5681,25 @@
     "contentSha256": "3d0eebe551ae027ead907d4775d19a68a4e86ff7d09cfe7e34705d1f0025a23e"
   },
   {
+    "id": "srd51:2014:monster:salamander",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Саламандра",
+      "en": "Salamander"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=344",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz fire and earth elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 344.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c9cb2b4694a1cb84b8f4e223f05ce1c4ba81aad821a8963c5f4116a0561f661e"
+  },
+  {
     "id": "srd51:2014:monster:satyr",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6439,6 +6458,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "e8550edd35f956729081cbedce26fdda67ba56dba9420d581174c71ecdff614d"
+  },
+  {
+    "id": "srd51:2014:monster:xorn",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зорн",
+      "en": "Xorn"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=356",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz fire and earth elementals v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 356.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "cd40410653835e301936e8c93a3283277149373ab7b8aff0669244f4d744c5e1"
   },
   {
     "id": "srd51:2014:monster:young-black-dragon",

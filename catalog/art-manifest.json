@@ -29437,6 +29437,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:salamander",
+      "contentSha256": "c9cb2b4694a1cb84b8f4e223f05ce1c4ba81aad821a8963c5f4116a0561f661e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v141/salamander.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ae476c8d335f8070a922b6d24e339c9faa827108c1faa747d822f780876db4b7",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-salamander-xorn-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/salamander-original-02be8d675dda5c9c.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 212130,
+          "sha256": "02be8d675dda5c9c68378e4a8dcd766975782fd73177c979fd0ea59676d2fb29",
+          "derivedFrom": "ae476c8d335f8070a922b6d24e339c9faa827108c1faa747d822f780876db4b7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/salamander-thumbnail-5aef2f1c524b6b90.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15111,
+          "sha256": "5aef2f1c524b6b90c12b645afae4d7f629bd38199a55a273a4b05b96f0d80037",
+          "derivedFrom": "ae476c8d335f8070a922b6d24e339c9faa827108c1faa747d822f780876db4b7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:xorn",
+      "contentSha256": "cd40410653835e301936e8c93a3283277149373ab7b8aff0669244f4d744c5e1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v141/xorn.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4760bf5635c4870c7309f0d6fa009902f3b0b60a38602e53b0082e310a6b202a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-salamander-xorn-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/xorn-original-115347ae1c0d670b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 231617,
+          "sha256": "115347ae1c0d670b7a628a227a1a2ea6e7e744ab1a67cf4a0cde9fb4c9be5f92",
+          "derivedFrom": "4760bf5635c4870c7309f0d6fa009902f3b0b60a38602e53b0082e310a6b202a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/xorn-thumbnail-e97041fc3fbfbb2a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16327,
+          "sha256": "e97041fc3fbfbb2a53817a438ef9e8e57d282f66f30f39dc5f35ed80b9a24bf8",
+          "derivedFrom": "4760bf5635c4870c7309f0d6fa009902f3b0b60a38602e53b0082e310a6b202a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
