@@ -1160,3 +1160,17 @@ test('removing a summon confirms the active ID and ignores an old confirmation a
  assert.equal(h.memory.get(key('hero-b')),other);
  assert.equal(JSON.parse(h.memory.get(key('hero-a'))).summons.length,1);
 });
+
+test('canceling removal from the summon manager restores the unsaved draft',async()=>{
+ const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:0,selected:'a',summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ const form=h.get('play-summon-form');
+ form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
+ h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
+ form.elements={name:{value:'Искра'},hp:{value:'3'},maximum:{value:'5'}};
+ h.get('play-cancel-remove-summon').onclick();
+ assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','6']);
+ assert.equal(h.memory.get(key),initial);
+});

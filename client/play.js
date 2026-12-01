@@ -178,6 +178,7 @@ const SkazPlay = (()=>{
    (selected&&!healthOnly?'<button type="button" id="play-remove-summon" aria-haspopup="dialog">Убрать призыв</button>':'')+
    '</div></form></section>');
   const dialog=document.getElementById('play-summon-dialog');
+  const form=document.getElementById('play-summon-form');
   const valid=()=>active()&&activeSummon()===activeMember&&captured===battleKey&&document.getElementById('dialog').open&&
    document.getElementById('play-summon-dialog')===dialog;
   dialog.onclick=event=>{
@@ -194,9 +195,17 @@ const SkazPlay = (()=>{
     return;
    }
    if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
-   if(button.id==='play-remove-summon'&&selected)confirmRemoveSummon(selected,triggerId);
+   if(button.id==='play-remove-summon'&&selected){
+    const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
+    confirmRemoveSummon(selected,()=>{
+     manageSummons(triggerId);
+     const fields=document.getElementById('play-summon-form').elements;
+     for(const [field,value] of draft)fields[field].value=value;
+     document.getElementById('play-remove-summon').focus({preventScroll:true});
+    });
+   }
   };
-  document.getElementById('play-summon-form').onsubmit=event=>{
+  form.onsubmit=event=>{
    event.preventDefault();
    const fields=event.target.elements;
    const name=healthOnly?selected.name:fields.name.value.trim(),hp=Number(fields.hp.value),maxHp=Number(fields.maximum.value);
@@ -209,7 +218,7 @@ const SkazPlay = (()=>{
   };
   if(healthOnly)document.getElementById('play-summon-hp').focus({preventScroll:true});
  }
- function confirmRemoveSummon(summon,managerTrigger){
+ function confirmRemoveSummon(summon,returnToManager){
   if(!summon)return;
   const captured=battleKey;
   const confirmationId='play-remove-summon-confirmation';
@@ -222,9 +231,8 @@ const SkazPlay = (()=>{
   const cancel=document.getElementById('play-cancel-remove-summon');
   cancel.onclick=()=>{
    if(!valid())return;
-   if(managerTrigger){
-    manageSummons(managerTrigger);
-    document.getElementById('play-remove-summon').focus({preventScroll:true});
+   if(returnToManager){
+    returnToManager();
    }else{
     closeModal();
     document.getElementById('play-remove-active-summon')?.focus({preventScroll:true});
