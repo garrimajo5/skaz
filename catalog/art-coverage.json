@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 638,
+  "total": 640,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 113,
-      "accepted": 113
+      "total": 115,
+      "accepted": 115
     },
     "artifact": {
       "total": 1,
@@ -104,11 +104,13 @@
       "srd51:2014:item:restorative-ointment",
       "srd51:2014:item:ring-of-elemental-command",
       "srd51:2014:item:ring-of-protection",
+      "srd51:2014:item:ring-of-spell-storing",
       "srd51:2014:item:ring-of-swimming",
       "srd51:2014:item:ring-of-warmth",
       "srd51:2014:item:ring-of-water-walking",
       "srd51:2014:item:robe-of-eyes",
       "srd51:2014:item:robe-of-the-archmagi",
+      "srd51:2014:item:robe-of-useful-items",
       "srd51:2014:item:rope-of-climbing",
       "srd51:2014:item:rope-of-entanglement",
       "srd51:2014:item:scarab-of-protection",

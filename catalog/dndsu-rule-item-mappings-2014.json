@@ -458,6 +458,22 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#PortableHole"
+    },
+    {
+      "url": "https://dnd.su/items/130-robe-of-useful-items/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:robe-of-useful-items",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RobeofUsefulItems"
+    },
+    {
+      "url": "https://dnd.su/items/114-ring-of-spell-storing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-spell-storing",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofSpellStoring"
     }
   ],
   "bestiary": [

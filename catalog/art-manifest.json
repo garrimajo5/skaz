@@ -28073,6 +28073,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:robe-of-useful-items",
+      "contentSha256": "f9dbc7b0d04521933826e3f9a532c591b0f72de1154371cd987f90a725c46aca",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v133/robe-of-useful-items.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a6c67c9b7b49c86246da82654638f4e847d271c5dfeddd92400458f1140cd766",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/robe-and-ring-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/robe-of-useful-items-original-9e0658fe5b53679e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 158372,
+          "sha256": "9e0658fe5b53679e12fae88fe44a83e3527333e0de8611530c3478c395937181",
+          "derivedFrom": "a6c67c9b7b49c86246da82654638f4e847d271c5dfeddd92400458f1140cd766",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/robe-of-useful-items-thumbnail-97f121ffc657e4fa.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10897,
+          "sha256": "97f121ffc657e4fa92aa38fde25a7a3fd49525ed62cb73551071756d31374558",
+          "derivedFrom": "a6c67c9b7b49c86246da82654638f4e847d271c5dfeddd92400458f1140cd766",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-spell-storing",
+      "contentSha256": "4712b6c3ad0098c63b1921393257f57aaa203bce4002607870575a548e55dd12",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v133/ring-of-spell-storing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e610b744cf0b05141697a4f700adebd377f65bd02094958c1036545731912d3c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/robe-and-ring-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-spell-storing-original-673d0c05080c0a1b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 141399,
+          "sha256": "673d0c05080c0a1b09daf9237ba94ab906d331d51144b8967f5d38cc040c3ace",
+          "derivedFrom": "e610b744cf0b05141697a4f700adebd377f65bd02094958c1036545731912d3c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-spell-storing-thumbnail-07d5f2c92e3bbc1d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10120,
+          "sha256": "07d5f2c92e3bbc1d2a58639f8c5648beab1292a5af72b506c5f3e8c6e975caa6",
+          "derivedFrom": "e610b744cf0b05141697a4f700adebd377f65bd02094958c1036545731912d3c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
