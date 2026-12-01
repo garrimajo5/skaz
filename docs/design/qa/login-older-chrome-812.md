@@ -1,6 +1,6 @@
 # Вход на Android Chrome 94 — #812
 
-В журнале HTTPS форма и скрипт входа загружены на Chrome 94. POST из этого браузера в соответствующем интервале отсутствует. Современный Firefox прошёл вход. Chrome добавил AbortSignal.timeout в 103 и structuredClone в 98. [Chrome 103](https://developer.chrome.com/blog/new-in-chrome-103/) · [Chrome 98](https://developer.chrome.com/blog/new-in-chrome-98/).
+В журнале HTTPS форма и скрипт входа загружены на Chrome 94. POST из этого браузера в соответствующем интервале отсутствует. Современный Firefox прошёл вход. Chrome добавил AbortSignal.timeout в 103 и structuredClone в 98. [Chrome 103](https://developer.chrome.com/blog/new-in-chrome-103/) · [Chrome 98](https://web.dev/articles/structured-clone).
 
 Для входа и кабинета добавлен один слой совместимости, который сохраняет нативные API, если они уже есть. Тайм-аут использует AbortController, а копирование состояния поддерживает обычные записи и массивы. Механизм входа, проверки происхождения и формат cookie остаются прежними.
 
