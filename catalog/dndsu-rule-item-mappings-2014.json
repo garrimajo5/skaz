@@ -426,6 +426,22 @@
       "attunement": true,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#NecklaceofPrayerBeads"
+    },
+    {
+      "url": "https://dnd.su/items/219-manual-of-golems/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:manual-of-golems",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ManualofGolems"
+    },
+    {
+      "url": "https://dnd.su/items/247-nolzurs-marvelous-pigments/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:marvelous-pigments",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MarvelousPigments"
     }
   ],
   "bestiary": [

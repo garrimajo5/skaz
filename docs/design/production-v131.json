@@ -1,0 +1,53 @@
+{
+  "batch": "production-v131",
+  "entries": [
+    {
+      "id": "srd51:2014:item:manual-of-golems",
+      "sourcePath": "data/art-production-v131/manual-of-golems.png",
+      "sourceSha256": "d88c109cda0e7d51f7d381cbfcc0464817c1995c2f77430991ebe78ccf73dcf6",
+      "brief": "Single original compact SKAZ inventory illustration in true transparent square PNG alpha. A stone-gray magical construction grimoire for golems, closed with thick parchment visible, short wide silhouette, substantial ochre-brown stitched leather spine, weathered terracotta cover. Broad central relief of an abstract clay mask stamped in its thick rectangular stone-copper fitting with visible chiselled planes and two non-luminous dark eye divots. Keep the relief physically inset into the cover, no faces or people outside the book. Slight three-quarter view from above, book in middle 68 percent of square, generous empty alpha on every edge. Realistic hand-painted tabletop fantasy equipment, strong silhouette and relief at 40px. No writing, letters, backdrop, shadow, smoke, display stand, glow, book stack or separate pieces.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          91,
+          136,
+          1140,
+          1144
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/golem-manual-and-pigments-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:marvelous-pigments",
+      "sourcePath": "data/art-production-v131/marvelous-pigments.png",
+      "sourceSha256": "61b15b04620d54860776ddfabae05fc5d44a1ebc6b30a558bfda47cb4991a6b9",
+      "brief": "Single original SKAZ fantasy inventory illustration in true transparent square PNG alpha. A small rectangular fine walnut paintbox with its hinged lid open at 55 degrees. Inside the box sit three fitted short earthenware paint cups with visible thick teal, warm saffron and magenta pigments and one simple wooden brush resting diagonally inside the lower lip. All components touch and belong to this single compact open paintbox; no spilled paint, floating effect or detached props. Three-quarter view from just above with unobstructed contents, natural soft restrained studio highlights on wood and squeezed pigments, visually legible at 40px. Painterly realistic tabletop equipment, object centered in the middle 68% of a square, empty true alpha all around. No lettering, signage, hands, person, pedestal, floor, frame, background, shadow or haze.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          108,
+          147,
+          1144,
+          1134
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/golem-manual-and-pigments-77.md"
+      }
+    }
+  ]
+}

@@ -1178,6 +1178,25 @@
     "contentSha256": "4255778d83f3e4efb46bf2ea4e8e05c16ccb00dc255851776d1d57b2afd3f3f2"
   },
   {
+    "id": "srd51:2014:item:manual-of-golems",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Справочник по големам",
+      "en": "Manual of Golems"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz manual of golems v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 229–230.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "2afc9ff8501896427807d29c88d98a0147c5521f9e2273c5c141ed5cdd542c63"
+  },
+  {
     "id": "srd51:2014:item:manual-of-quickness-of-action",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1195,6 +1214,25 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "39f2bda6292a7bf963536431e45dcbe6a437401370a116358c14ee8cac0800ee"
+  },
+  {
+    "id": "srd51:2014:item:marvelous-pigments",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Чудесные краски Нолзура",
+      "en": "Marvelous Pigments"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=230",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz marvelous pigments v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 230.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "194cb64f67ea85d704392bb548988058eae1cf234d8d5ffc54de9210b79ae64e"
   },
   {
     "id": "srd51:2014:item:medallion-of-thoughts",

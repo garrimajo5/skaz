@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 634,
+  "total": 636,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 109,
-      "accepted": 109
+      "total": 111,
+      "accepted": 111
     },
     "artifact": {
       "total": 1,
@@ -84,7 +84,9 @@
       "srd51:2014:item:mantle-of-spell-resistance",
       "srd51:2014:item:manual-of-bodily-health",
       "srd51:2014:item:manual-of-gainful-exercise",
+      "srd51:2014:item:manual-of-golems",
       "srd51:2014:item:manual-of-quickness-of-action",
+      "srd51:2014:item:marvelous-pigments",
       "srd51:2014:item:medallion-of-thoughts",
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
