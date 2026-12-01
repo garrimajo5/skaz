@@ -1,0 +1,101 @@
+{
+  "batch": "production-v157",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-hyena",
+      "sourcePath": "data/art-production-v157/giant-hyena.png",
+      "sourceSha256": "714903bcd1b3781d09e494973b83651c7783b7adc7488d303e809bb4c7158014",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary artwork, one complete realistic predator, crisp readable silhouette and clearly lit midtones at 40px on dark navy, charcoal, ivory. Warm tactile fantasy painting, transparent alpha background, no base, scenery, lettering or copy of existing game artwork. Entire body, feet and tail inside the square canvas. One muscular outsized spotted hyena charging toward lower right in oblique view, broad raised shoulders and powerful muzzle, heavy rust and gold mottled coarse fur, long low black-tipped tail and short ears. Natural spotted hyena anatomy, forceful large front and lean hindquarters. Bright amber side light, mouth slightly open, no gore.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          29,
+          39,
+          1226,
+          1225
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hyena",
+      "sourcePath": "data/art-production-v157/hyena.png",
+      "sourceSha256": "66cee4b1b6a572e9dfa50aa568ecbcb5454851d489f35b7fcc4471c6b7483879",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary artwork, one complete realistic predator, crisp readable silhouette and clearly lit midtones at 40px on dark navy, charcoal, ivory. Warm tactile fantasy painting, transparent alpha background, no base, scenery, lettering or copy of existing game artwork. Entire body, feet and tail inside the square canvas. One ordinary slender East African spotted hyena walking left in profile with three-quarter head, small dark fluffy ears, low hindquarters and black spots on tawny sand coat, restrained attentive pose, pale beige side highlights. Natural adult animal without exaggerated jaws, distinct from giant hyena.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          52,
+          230,
+          1204,
+          1045
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:lion",
+      "sourcePath": "data/art-production-v157/lion.png",
+      "sourceSha256": "d98e359bff9e04f8c0e56ec4bbd90d5822271797f96c67ce725f8752f07b1663",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary artwork, one complete realistic predator, crisp readable silhouette and clearly lit midtones at 40px on dark navy, charcoal, ivory. Warm tactile fantasy painting, transparent alpha background, no base, scenery, lettering or copy of existing game artwork. Entire body, feet and tail inside the square canvas. One adult male lion with beautiful rich burnt umber mane and golden ochre body, ears half visible in mane, alert and standing proud with head turned gently toward left viewer. Strong neck silhouette, left forepaw raised, long tail curves outward with dark tuft.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          12,
+          8,
+          1241,
+          1202
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:panther",
+      "sourcePath": "data/art-production-v157/panther.png",
+      "sourceSha256": "9f003cff393b6cf99bcf6dbd780971cead685d733e19c93d5894179c056f265a",
+      "brief": "SKAZ original collectible token painting, full-body melanistic black leopard clearly recognizable on a TRANSPARENT background. Wide horizontal left-facing silhouette with the long cat tail rising, powerful feline shoulders and low crouching profile, face and four feet distinct. Paint graphite-silver medium highlights over most of its upper body as if lit by a bright overcast sky, large blue-gray light areas across face, shoulders and back, visible deep dark charcoal rosette markings. Pale warm warm reflected edges around the silhouette. Use a much brighter medium value than pure black (perceptual L* about 58 on shoulder). Still a melanistic leopard and no orange. At 40px miniature on charcoal must show whole cat and face. All parts inside square with margin, no ground or clouds, no scenery, no lettering/marks. Tactile believable fantasy inventory painting.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1263,
+        "height": 1246,
+        "alphaBounds": [
+          31,
+          93,
+          1255,
+          1035
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 5,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      }
+    }
+  ]
+}

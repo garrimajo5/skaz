@@ -4712,6 +4712,25 @@
     "contentSha256": "75b56fd099c3a03a6c8eb17278ad883215399c334fd7d14bd9c0b9faa0734c0d"
   },
   {
+    "id": "srd51:2014:monster:giant-hyena",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская гиена",
+      "en": "Giant Hyena"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=376",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 376, 377.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6db2584ef4b355aa7f3c4f821281333f2ef4baf2ceff0d875ab3e24f6b0d4b79"
+  },
+  {
     "id": "srd51:2014:monster:giant-lizard",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5358,6 +5377,25 @@
     "contentSha256": "2f48e82829438724e87ac36808ea6bda039f525a1b90a73ea8747b7d7dc3694e"
   },
   {
+    "id": "srd51:2014:monster:hyena",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гиена",
+      "en": "Hyena"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=382",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 382.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "039a09adf0f7781c4d6ac80af25cd5e1f955837a836db2d759fd7c52fe37e9e9"
+  },
+  {
     "id": "srd51:2014:monster:ice-devil",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5565,6 +5603,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f7eda55a031155dbc004486b252bc9a42cc019fff0261108015ebd75f86ff441"
+  },
+  {
+    "id": "srd51:2014:monster:lion",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Лев",
+      "en": "Lion"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=383",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 383.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d0e480e9f3c1a26861996e7ee3bd05c2f036cf026164c9067da3817ba1dc0017"
   },
   {
     "id": "srd51:2014:monster:lizard",
@@ -6040,6 +6097,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f8355cc93542878a4f4f9f2c29f632826edd549fc06052776bf6732094ccb186"
+  },
+  {
+    "id": "srd51:2014:monster:panther",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пантера",
+      "en": "Panther"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=385",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 385.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "5e02d9a5591a6aacd7c8a2eba8ee8a4325de27a0ff23f6e8072bdf084fe85cd1"
   },
   {
     "id": "srd51:2014:monster:pegasus",
