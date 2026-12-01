@@ -79,6 +79,7 @@ test('persistent toast content can be reached by keyboard without adding a stop 
  h.run("toast('Обычное уведомление',()=>{})");
  assert.doesNotMatch(h.get('#toast').innerHTML,/<span tabindex=/);
  assert.match(h.get('#toast').innerHTML,/id="undo"/);
+ assert.equal(h.get('#toast').dataset.position,'top');
  h.run("toast('Проверить <данные>',undefined,{error:true,persistent:true})");
  assert.match(h.get('#toast').innerHTML,/<span tabindex="0">Проверить &lt;данные&gt;<\/span>/);
 });
@@ -102,6 +103,7 @@ test('a persistent error clears the previous compact undo layout',()=>{
  assert.deepEqual([...classes],['show']);
  assert.equal(shift,'');
  assert.equal(notice.dataset.kind,'error');
+ assert.equal(notice.dataset.position,'default');
  assert.equal(notice.innerHTML,'<span tabindex=\"0\">Доступ отозван</span>');
 });
 

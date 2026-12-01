@@ -1069,3 +1069,34 @@ test('a stale summon dialog cannot select or remove a summon in the new session'
  assert.equal(h.memory.get(key('hero-b')),state('summon-b','Фея'));
  assert.match(h.api.view(),/Фея/);
 });
+
+test('a bestiary summon keeps its complete rules snapshot in the battle context',async()=>{
+ const h=harness(),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const entry=bundledCatalog().bundle.entries.find(row=>row.id==='srd51:2014:monster:winter-wolf');
+ assert.equal(h.api.canSummonEntry({...entry,text:''}),false);
+ assert.equal(h.api.canSummonEntry(entry),true);
+ h.setPage('library');
+ h.api.addCatalogSummon(entry);
+ assert.equal(h.page(),'play');
+ const saved=JSON.parse(h.memory.get(key));
+ const [summon]=saved.summons;
+ assert.equal(saved.selected,summon.id);
+ assert.deepEqual([summon.hp,summon.maxHp],[75,75]);
+ assert.deepEqual(summon.entry,entry);
+ assert.match(h.api.view(),/id="play-summon-stat-block"/);
+
+ h.context('other','hero-b');
+ assert.equal(h.api.summonActive(),false);
+ h.context('again','hero-a');
+ assert.equal(h.api.summonActive(),true);
+ await h.click('play-summon-stat-block');
+ assert.deepEqual(JSON.parse(JSON.stringify(h.reads[0][0])),entry);
+ assert.equal(h.reads[0][2](),true);
+
+ h.context('new-view','hero-b');
+ assert.equal(h.reads[0][2](),false);
+ h.memory.set(key,JSON.stringify({...saved,summons:[{...summon,entry:{kind:'monster'}}]}));
+ h.context('reload','hero-a');
+ assert.equal(h.api.summonActive(),true);
+ assert.doesNotMatch(h.api.view(),/id="play-summon-stat-block"/);
+});
