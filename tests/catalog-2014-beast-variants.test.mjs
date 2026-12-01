@@ -16,6 +16,7 @@ const records = [
 });
 test('the 2014 beast variants preserve their specific source clauses', () => {
   assert.match(records.find(record => record.slug === "diseased-giant-rat").entry.text, /Этот укус заменяет обычный укус/u);
+  assert.match(records.find(record => record.slug === "diseased-giant-rat").entry.text, /Тактика стаи.*5 футов от цели.*дееспособный союзник крысы/u);
   assert.match(records.find(record => record.slug === "diseased-giant-rat").entry.text, /Укус.*\+4.*5 футов.*4 \(1к4 \+ 2\).*Телосложения СЛ 10.*При провале она заболевает/u);
   assert.match(records.find(record => record.slug === "diseased-giant-rat").entry.text, /Пока болезнь не вылечена.*только магией.*Каждые 24 часа.*3 \(1к6\).*из-за этой болезни максимум хитов становится равным 0.*умирает/u);
 });

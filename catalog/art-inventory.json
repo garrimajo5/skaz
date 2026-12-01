@@ -3774,11 +3774,11 @@
       "title": "System Reference Document 5.1",
       "version": "5.1; checked 2026-12-01; skaz threats of caves and fields v1",
       "usage": "cc-by-4.0",
-      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 268.",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 268–269.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d2358f506a7e0fd1b4b95e8f20c425f93714db0ce115ea10dfa92895a891e3f3"
+    "contentSha256": "a70e5f6f59c3709a4a5bf56f001520a62ab0efbf7570479a771b32158ee4878b"
   },
   {
     "id": "srd51:2014:monster:commoner",
@@ -3945,11 +3945,11 @@
       "title": "System Reference Document 5.1",
       "version": "5.1; checked 2026-12-01; skaz threats of caves and fields v1",
       "usage": "cc-by-4.0",
-      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 269.",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 269–270.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d0c86cf093932079ff962219e987948216cdf09fb119c37902ae6494d9581da9"
+    "contentSha256": "3c9693b6a3ad005576f00abab8d7c10c9aa3fcc64377752328c97d840be5a3ce"
   },
   {
     "id": "srd51:2014:monster:death-dog",
@@ -4044,7 +4044,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "21256a63fd11c69f623bb84271489705e881d83e91c397f3572557b0130d9f5a"
+    "contentSha256": "0eeee94c99f61abd4429c8cae0a24b011fc2b4c89cab3e9ded5dbb92392af7d4"
   },
   {
     "id": "srd51:2014:monster:djinni",
@@ -7745,11 +7745,11 @@
       "title": "System Reference Document 5.1",
       "version": "5.1; checked 2026-12-02; skaz monstrous hounds v1",
       "usage": "cc-by-4.0",
-      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 392.",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 392–393.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "41f33ffa7fd65331fe6b63778e5a7bdc328f15c7530eb8a0befc5b2ccd41aa6e"
+    "contentSha256": "1bae5c9cc67e75f451303af0ea9885ab5169050dcefbb8abb12e12e15d189b7c"
   },
   {
     "id": "srd51:2014:monster:wolf",

@@ -6,8 +6,8 @@ import {openStore} from '../server/store.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url), 'utf8'));
 const records = [
-  ["cockatrice",[268],"small",11,27,{"walk":20,"fly":40},[6,12,12,2,13,5],"1/2",100],
-  ["darkmantle",[269],"small",11,22,{"walk":10,"fly":30},[16,12,13,2,10,5],"1/2",100],
+  ["cockatrice",[268,269],"small",11,27,{"walk":20,"fly":40},[6,12,12,2,13,5],"1/2",100],
+  ["darkmantle",[269,270],"small",11,22,{"walk":10,"fly":30},[16,12,13,2,10,5],"1/2",100],
   ["grick",[318],"medium",14,27,{"walk":30,"climb":30},[14,14,11,3,14,5],"2",450]
 ].map(([slug,pages,size,armorClass,hitPoints,speed,scores,challenge,xp]) => {
   const bundle = read('srd51-' + slug);

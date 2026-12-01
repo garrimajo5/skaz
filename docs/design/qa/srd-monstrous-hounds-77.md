@@ -5,7 +5,7 @@
 | Карточка | CC SRD | Legacy WotC |
 | --- | --- | --- |
 | Пёс смерти | [Стр. 370](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=370) | [Death Dog](https://www.dndbeyond.com/monsters/16838-death-dog) |
-| Полярный волк | [Стр. 392](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=392) | [Winter Wolf](https://www.dndbeyond.com/monsters/17061-winter-wolf) |
+| Полярный волк | [Стр. 392–393](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=392) | [Winter Wolf](https://www.dndbeyond.com/monsters/17061-winter-wolf) |
 | Ворг | [Стр. 393](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=393) | [Worg](https://www.dndbeyond.com/monsters/17063-worg) |
 
 У Пса смерти две атаки, преимущество проверок и строго названных спасбросков, отдельный повторный спасбросок при заболевании. Уменьшение максимума применяется только при провале и длится до излечения. У Ворга и Полярного волка разные СЛ сбивания с ног. Для дыхания волка подтверждена Ловкость, СЛ 12, 15-футовый конус, половина урона при успехе и перезарядка 5–6. Формулировки используют редакцию 2014.

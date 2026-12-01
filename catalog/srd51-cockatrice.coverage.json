@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "Cockatrice, SRD 5.1 2014, pp. 268",
+  "scope": "Cockatrice, SRD 5.1 2014, pp. 268–269",
   "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
   "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
   "checkedOn": "2026-12-01",
@@ -11,7 +11,8 @@
       "id": "srd51:2014:monster:cockatrice",
       "nameEn": "Cockatrice",
       "pages": [
-        268
+        268,
+        269
       ]
     }
   ],

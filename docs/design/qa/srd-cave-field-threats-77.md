@@ -4,8 +4,8 @@
 
 | Карточка | CC SRD | Legacy WotC |
 | --- | --- | --- |
-| Куролиск | [Стр. 268](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=268) | [Cockatrice](https://www.dndbeyond.com/monsters/16828-cockatrice) |
-| Тёмная мантия | [Стр. 269](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=269) | [Darkmantle](https://www.dndbeyond.com/monsters/16837-darkmantle) |
+| Куролиск | [Стр. 268–269](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=268) | [Cockatrice](https://www.dndbeyond.com/monsters/16828-cockatrice) |
+| Тёмная мантия | [Стр. 269–270](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=269) | [Darkmantle](https://www.dndbeyond.com/monsters/16837-darkmantle) |
 | Грик | [Стр. 318](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=318) | [Grick](https://www.dndbeyond.com/monsters/16912-grick) |
 
 У Куролиска СЛ 11 и второй бросок в конце следующего хода цели. У мантии отдельно проверены прикрепление, захват головы только при преимуществе и подходящем размере цели, отсоединение, концентрация и рассеивание перекрывающегося света от заклинания. Грик атакует клювом по той же цели только после попадания щупальцами.
