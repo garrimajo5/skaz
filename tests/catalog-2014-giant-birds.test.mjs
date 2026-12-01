@@ -28,7 +28,7 @@ test('the 2014 giant eagle separates spoken and understood languages, sight and 
 
 test('the 2014 giant owl only avoids opportunity attacks when flying out of enemy reach', () => {
   assert.match(owl.text,/Тёмное зрение 120 футов.*Общий, Эльфийский и Сильван, но не говорит на них/u);
-  assert.match(owl.text,/Облёт\. Сова не провоцирует атаки, когда вылетает из досягаемости противника/u);
+  assert.match(owl.text,/Облёт\. Сова не вызывает провоцированных атак, когда вылетает из досягаемости противника/u);
   assert.match(owl.text,/Острые слух и зрение.*проверки Мудрости \(Внимательность\).*слуха или зрения/u);
   assert.match(owl.text,/Когти.*\+3.*5 футов.*8 \(2к6 \+ 1\) рубящего урона/u);
 });
