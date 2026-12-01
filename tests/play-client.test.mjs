@@ -1100,3 +1100,77 @@ test('a bestiary summon keeps its complete rules snapshot in the battle context'
  assert.equal(h.api.summonActive(),true);
  assert.doesNotMatch(h.api.view(),/id="play-summon-stat-block"/);
 });
+
+test('editing summon hits has one save action and an implicit submit keeps the selected summon at zero',async()=>{
+ const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const original={id:'a',name:'Искра',hp:14,maxHp:20};
+ h.memory.set(key,JSON.stringify({round:2,selected:'a',summons:[original]}));
+ h.api.manageSummons('workspace-health','health');
+ assert.match(h.html(),/Хиты призыва/);
+ assert.equal((h.html().match(/type="submit"/g)||[]).length,1);
+ assert.doesNotMatch(h.html(),/Добавить призыв|Выбрать в бестиарии|Убрать призыв/);
+ const submit=h.get('play-summon-form').onsubmit;
+ const input={preventDefault(){},target:{elements:{hp:{value:'0'},maximum:{value:'20'}}}};
+ submit(input);
+ assert.deepEqual(JSON.parse(h.memory.get(key)),{round:2,selected:'a',summons:[{...original,hp:0}]});
+ assert.match(h.api.view(),/Искра[\s\S]*Хиты: 0 из 20/);
+ input.target.elements.hp.value='9';
+ submit(input);
+ assert.equal(JSON.parse(h.memory.get(key)).summons[0].hp,0);
+
+ await h.click('play-summons');
+ assert.equal((h.html().match(/type="submit"/g)||[]).length,1);
+ assert.match(h.html(),/Сохранить изменения/);
+ const form=h.get('play-summon-form');
+ form.elements={name:{focus(){}}};
+ h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-summon-new',dataset:{}})}});
+ assert.match(h.html(),/Новый призыв/);
+ assert.match(h.html(),/name="name" maxlength="80" required value=""/);
+ assert.doesNotMatch(h.html(),/Сохранить изменения/);
+ form.onsubmit({preventDefault(){},target:{elements:{name:{value:'Фея'},hp:{value:'4'},maximum:{value:'5'}}}});
+ const saved=JSON.parse(h.memory.get(key));
+ assert.equal(saved.summons.length,2);
+ assert.deepEqual(saved.summons[0],{...original,hp:0});
+ assert.equal(saved.summons[1].name,'Фея');
+});
+
+test('removing a summon confirms the active ID and ignores an old confirmation after changing game',async()=>{
+ const h=harness({environment:{render(){}}}),key=id=>'skaz-play-battle-v1:'+JSON.stringify(['local',id]);
+ const first={id:'a',name:'Искра',hp:0,maxHp:3};
+ const second={id:'b',name:'Искра',hp:3,maxHp:3};
+ const original=JSON.stringify({round:2,selected:'a',summons:[first,second]});
+ h.memory.set(key('hero-a'),original);
+ assert.match(h.api.view(),/id="play-remove-active-summon"[^>]*>Убрать призыв/);
+ await h.click('play-remove-active-summon');
+ assert.match(h.html(),/Убрать призыв\?[\s\S]*«Искра»/);
+ h.get('play-cancel-remove-summon').onclick();
+ assert.equal(h.memory.get(key('hero-a')),original);
+ await h.click('play-remove-active-summon');
+ h.get('play-confirm-remove-summon').onclick();
+ assert.deepEqual(JSON.parse(h.memory.get(key('hero-a'))),{round:2,selected:null,summons:[second]});
+ assert.doesNotMatch(h.api.view(),/id="play-remove-active-summon"/);
+
+ await h.click('play-actor-next');
+ await h.click('play-remove-active-summon');
+ const confirmOld=h.get('play-confirm-remove-summon').onclick;
+ const other=JSON.stringify({round:7,selected:'b',summons:[second]});
+ h.memory.set(key('hero-b'),other);
+ h.context('new-game','hero-b');
+ confirmOld();
+ assert.equal(h.memory.get(key('hero-b')),other);
+ assert.equal(JSON.parse(h.memory.get(key('hero-a'))).summons.length,1);
+});
+
+test('canceling removal from the summon manager restores the unsaved draft',async()=>{
+ const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:0,selected:'a',summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ const form=h.get('play-summon-form');
+ form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
+ h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
+ form.elements={name:{value:'Искра'},hp:{value:'3'},maximum:{value:'5'}};
+ h.get('play-cancel-remove-summon').onclick();
+ assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','6']);
+ assert.equal(h.memory.get(key),initial);
+});

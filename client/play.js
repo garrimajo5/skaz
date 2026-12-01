@@ -158,22 +158,29 @@ const SkazPlay = (()=>{
   const members=[null,...current.summons.map(s=>s.id)];
   selectSummon(members[(members.indexOf(current.selected)+direction+members.length)%members.length],focusId);
  }
- function manageSummons(triggerId='play-summons'){
+ function manageSummons(triggerId='play-summons',mode='manage'){
   const current=battleState(),captured=battleKey;
-  const selected=activeSummon();
+  const activeMember=activeSummon(),selected=mode==='create'?null:activeMember;
+  const healthOnly=mode==='health';
+  if(healthOnly&&!selected)return;
   const options=[{id:'',name:state.profile.name},...current.summons].map(s=>
    '<button type="button" data-play-select-summon="'+escape(s.id)+'" aria-pressed="'+((current.selected||'')===s.id)+'">'+escape(s.name)+'</button>').join('');
-  const fields=selected?{name:selected.name,hp:selected.hp,max:selected.maxHp}:{name:'',hp:'',max:''};
-  modal('<section id="play-summon-dialog"><h2>Призывы</h2><div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>'+
+  const heading=healthOnly?'Хиты призыва':mode==='create'?'Новый призыв':'Призывы';
+  const actions=healthOnly?'<p>'+escape(selected.name)+'</p>':
+   '<div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>'+
    (location.protocol==='file:'||current.summons.length>=12?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
-   '<form id="play-summon-form"><label>Имя<input name="name" maxlength="80" required value="'+escape(fields.name)+'"></label>'+
-   '<label>Текущие хиты<input name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+fields.hp+'"></label>'+
-   '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+fields.max+'"></label>'+
-   '<div class="dialog-actions"><button type="submit" value="new" '+(current.summons.length>=12?'disabled':'')+'>Добавить призыв</button>'+
-   (selected?'<button type="submit" class="primary" value="update">Сохранить изменения</button><button type="button" id="play-remove-summon">Убрать призыв</button>':'')+
+   (selected&&current.summons.length<12?'<button type="button" class="text-button" id="play-summon-new">Добавить вручную</button>':'');
+  modal('<section id="play-summon-dialog"><h2>'+heading+'</h2>'+actions+
+   '<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
+   '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
+   '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
+   '<div class="dialog-actions"><button type="submit" class="primary" '+(!selected&&current.summons.length>=12?'disabled':'')+'>'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
+   (selected&&!healthOnly?'<button type="button" id="play-remove-summon" aria-haspopup="dialog">Убрать призыв</button>':'')+
    '</div></form></section>');
   const dialog=document.getElementById('play-summon-dialog');
-  const valid=()=>{battleState();return active()&&captured===battleKey&&document.getElementById('play-summon-dialog')===dialog;};
+  const form=document.getElementById('play-summon-form');
+  const valid=()=>active()&&activeSummon()===activeMember&&captured===battleKey&&document.getElementById('dialog').open&&
+   document.getElementById('play-summon-dialog')===dialog;
   dialog.onclick=event=>{
    const button=event.target.closest('button');
    if(!button||!valid())return;
@@ -182,22 +189,60 @@ const SkazPlay = (()=>{
     SkazCatalog.openBestiary();
     return;
    }
+   if(button.id==='play-summon-new'){
+    manageSummons(triggerId,'create');
+    document.getElementById('play-summon-form').elements.name.focus({preventScroll:true});
+    return;
+   }
    if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
-   if(button.id==='play-remove-summon'&&selected&&battle.summons.includes(selected)){
-    battle.summons=battle.summons.filter(s=>s!==selected);
-    selectSummon(null);
+   if(button.id==='play-remove-summon'&&selected){
+    const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
+    confirmRemoveSummon(selected,()=>{
+     manageSummons(triggerId);
+     const fields=document.getElementById('play-summon-form').elements;
+     for(const [field,value] of draft)fields[field].value=value;
+     document.getElementById('play-remove-summon').focus({preventScroll:true});
+    });
    }
   };
-  document.getElementById('play-summon-form').onsubmit=event=>{
+  form.onsubmit=event=>{
    event.preventDefault();
    const fields=event.target.elements;
-   const name=fields.name.value.trim(),hp=Number(fields.hp.value),maxHp=Number(fields.maximum.value);
+   const name=healthOnly?selected.name:fields.name.value.trim(),hp=Number(fields.hp.value),maxHp=Number(fields.maximum.value);
    if(!name||!valid()||!/^\d{1,4}$/.test(fields.hp.value)||!/^\d{1,4}$/.test(fields.maximum.value)||
      !Number.isInteger(hp)||hp<0||hp>9999||!Number.isInteger(maxHp)||maxHp<1||maxHp>9999)return;
-   if(event.submitter?.value==='update'&&selected&&battle.summons.includes(selected)){
+   if(selected){
     Object.assign(selected,{name,hp,maxHp});
     selectSummon(selected.id,triggerId);
    }else addSummon({name,hp,maxHp});
+  };
+  if(healthOnly)document.getElementById('play-summon-hp').focus({preventScroll:true});
+ }
+ function confirmRemoveSummon(summon,returnToManager){
+  if(!summon)return;
+  const captured=battleKey;
+  const confirmationId='play-remove-summon-confirmation';
+  modal('<section id="'+confirmationId+'"><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
+   '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
+   '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>');
+  const confirmation=document.getElementById(confirmationId);
+  const valid=()=>active()&&activeSummon()===summon&&captured===battleKey&&document.getElementById('dialog').open&&
+   document.getElementById(confirmationId)===confirmation;
+  const cancel=document.getElementById('play-cancel-remove-summon');
+  cancel.onclick=()=>{
+   if(!valid())return;
+   if(returnToManager){
+    returnToManager();
+   }else{
+    closeModal();
+    document.getElementById('play-remove-active-summon')?.focus({preventScroll:true});
+   }
+  };
+  cancel.focus({preventScroll:true});
+  document.getElementById('play-confirm-remove-summon').onclick=()=>{
+   if(!valid())return;
+   battle.summons=battle.summons.filter(s=>s!==summon);
+   selectSummon(null);
   };
  }
  function battleClick(button){
@@ -212,6 +257,7 @@ const SkazPlay = (()=>{
   }
   if(button.id==='play-summons'){manageSummons();return true;}
   if(button.id==='play-summon-stat-block'){readSummonStatBlock();return true;}
+  if(button.id==='play-remove-active-summon'){confirmRemoveSummon(activeSummon());return true;}
   if(button.id==='play-actor-prev'||button.id==='play-actor-next'){cycleSummon(button.id);return true;}
   return false;
  }
