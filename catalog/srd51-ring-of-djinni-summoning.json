@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-djinni-summoning",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо призыва джинна",
+        "en": "Ring of Djinni Summoning"
+      },
+      "item": {
+        "type": "ring",
+        "rarity": "legendary",
+        "attunement": true
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz ring of djinni summoning v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 235.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЛегендарное кольцо, требующее настройки. Пока носишь его, действием произнеси командное слово, чтобы призвать конкретного джинна со Стихийного Плана Воздуха. Выбери свободное место в пределах 120 футов от себя.\n\nДжинн остаётся, пока ты поддерживаешь концентрацию как на заклинании, не дольше 1 часа. Если его хиты падают до 0, призыв заканчивается. При завершении призыва джинн возвращается на свой план.\n\nДжинн дружелюбен к тебе и спутникам и выполняет твои команды на любом языке. Без команды он защищается от нападающих и не предпринимает других действий.\n\nПосле ухода джинна нельзя призвать снова 24 часа. Если он погибает, кольцо утрачивает магию.\n\nПризыв, его завершение и время до следующего призыва отмечай вручную."
+    }
+  ]
+}

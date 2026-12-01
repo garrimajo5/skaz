@@ -1,0 +1,197 @@
+{
+  "batch": "production-v137",
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-animal-influence",
+      "sourcePath": "data/art-production-v137/ring-of-animal-influence.png",
+      "sourceSha256": "7643fd411dfaf2bc5f7986618bd97121d660058716a3df2a2553d8b1a74680af",
+      "brief": "Hammered silver-grey finger ring with a low wide oval band, a small cobalt-blue ceramic bezel decorated with a single dark PAW print in inlaid enamel, rounded toe pads and a large clear central pad. Ring continuous and functional, small punched-leaf patterns on shoulder, restrained cool outer edges. Paw is emblem only; no animal outside. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          174,
+          228,
+          1082,
+          987
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-djinni-summoning",
+      "sourcePath": "data/art-production-v137/ring-of-djinni-summoning.png",
+      "sourceSha256": "7b3cf655f6bcc14c856920e04568d39b705f677306aea2218839ed94316de436",
+      "brief": "Wrought brass finger ring with a raised openwork spiral of swirling pale blue mist trapped inside a single delicately cut domed aqua-stone cabochon. The shank and hollow index opening are clearly visible. Engraved trailing cloud curls around the outer brass, warm silhouettes against cool stone. No genie body, no smoke extending off the artifact, no feet or container elsewhere. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          297,
+          152,
+          982,
+          1083
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-invisibility",
+      "sourcePath": "data/art-production-v137/ring-of-invisibility.png",
+      "sourceSha256": "bba2f3c5c0a43841512f9c00ff536a6b35271315fdee055d96dd4349b0d5b5cc",
+      "brief": "Damascened asymmetrical silver ring, cool charcoal on one flank, the opposing shoulder transitions into a clear glass-like, nearly invisible silver segment whose boundary remains readable by highlights. A small negative-space cutout shape on the face evokes a disappearing silhouette while preserving one closed wearable band. Restrained smoky grey and white; no gemstone. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          209,
+          234,
+          1029,
+          1019
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-jumping",
+      "sourcePath": "data/art-production-v137/ring-of-jumping.png",
+      "sourceSha256": "a60ffc0ae6baef02e9f0c1001419f12e31d5fc891ab42bea27d68d6780beb482",
+      "brief": "A dark bronze signet with a short embossed hare mid-leap on a broad clean oval pale-green weathered enamel face. Keep the hare clearly attached relief, very simplified with a single long ear shape and stretched hind legs. Broad warm edges and simple continuous brown band. Green muted, clearly distinct from sword-like shiny jewelry. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          176,
+          195,
+          1068,
+          1080
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-shooting-stars",
+      "sourcePath": "data/art-production-v137/ring-of-shooting-stars.png",
+      "sourceSha256": "444bd842bcef46712048a26247efae229b4e8cbf8535572442115941f0459f6f",
+      "brief": "Blackened midnight-blue steel finger ring whose broad shank has three silver-gold thin engraved meteor tails running diagonally in parallel, three small four-point star heads distinctly inlaid across the same intact face. No round bezel or separate gem, stars belong to face only. Cold dark steel, crisp warm streak light, muted colors outside jeweled lines. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          207,
+          224,
+          1048,
+          1034
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-the-ram",
+      "sourcePath": "data/art-production-v137/ring-of-the-ram.png",
+      "sourceSha256": "dc5dafaf33da798e2a64ff4302b20b86edd232987f9e41163a18be04101b29da",
+      "brief": "Deep oxidized brass heavy finger signet crowned with one small carved ram HEAD facing outward along the ring axis, two short spiraling horns frame the muzzle, warm edge light on the horns set against a recessed dark patina. Ram shape belongs to the single complete ring, no ghost trails, no animal body, no action depiction. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          169,
+          170,
+          1081,
+          1081
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-three-wishes",
+      "sourcePath": "data/art-production-v137/ring-of-three-wishes.png",
+      "sourceSha256": "13d1e851ac541deff9bfca0c1a8e501e8d994785c5cd1477528b2bfec1a14577",
+      "brief": "Antique solid yellow-gold ring, sculptural stepped setting with exactly THREE separate triangular crimson stones of equal size in a row across the top. Each gem has its own clearly visible gold bezel and inter-gem gaps, all equally red. Generous open ring hole and contrast. Trim is spare. No fourth gemstone, no extra rings, no signs or human forms. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          180,
+          187,
+          1074,
+          1073
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-x-ray-vision",
+      "sourcePath": "data/art-production-v137/ring-of-x-ray-vision.png",
+      "sourceSha256": "a52eb59f0ef1a5c7b16d3dcfc5cbc392481ba9ff8ab9030dbd91f222c81c3be7",
+      "brief": "A compact smoky blue steel ring with a horizontal rectangular cutaway window on its broad face, where subtle pale blue lines reveal two layers of tiny differently shaped mineral inclusions seemingly visible inside the black metal. A slim lead-grey rim, clearly visible band hole, bright rectangular edges. No eyes, human forms, letters, radiography icons or beams. Original SKAZ table-top character inventory art. A single complete wearable ring isolated on true transparent alpha, centered square canvas with at least 12% empty margin. Painterly realistic tactile materials, consistent three-quarter perspective, silhouette legible at 40 px on navy, charcoal, and ivory. No text, letters, lettering, person, pedestal, floor, or shadow outside object, no stock art.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          180,
+          256,
+          1072,
+          1012
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      }
+    }
+  ]
+}

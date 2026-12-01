@@ -28733,6 +28733,358 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-animal-influence",
+      "contentSha256": "7ed0076f7fd8d64cee5b08040f6ed3fa0ca3f9079dd04143843be93ab7f5bb53",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-animal-influence.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7643fd411dfaf2bc5f7986618bd97121d660058716a3df2a2553d8b1a74680af",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-animal-influence-original-d9bb83a5e22e71b2.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 151090,
+          "sha256": "d9bb83a5e22e71b2d3c434ad67bdae04dcd28db68be5b3fb4c17c28bb525ec01",
+          "derivedFrom": "7643fd411dfaf2bc5f7986618bd97121d660058716a3df2a2553d8b1a74680af",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-animal-influence-thumbnail-c47721723e486373.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10624,
+          "sha256": "c47721723e486373df4bc236f61ab50e97c97382146d816845ae9135f52285d9",
+          "derivedFrom": "7643fd411dfaf2bc5f7986618bd97121d660058716a3df2a2553d8b1a74680af",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-djinni-summoning",
+      "contentSha256": "bb8d0731a42366ca54883de2c33a897ec6421f7ae719e15e01a652183036be0a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-djinni-summoning.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7b3cf655f6bcc14c856920e04568d39b705f677306aea2218839ed94316de436",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-djinni-summoning-original-20072e6014d637ee.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 147044,
+          "sha256": "20072e6014d637ee56cadf249b2fa0a9ace57d019157187f918f597d27a2d6fa",
+          "derivedFrom": "7b3cf655f6bcc14c856920e04568d39b705f677306aea2218839ed94316de436",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-djinni-summoning-thumbnail-ca84efe2f7d7e268.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10273,
+          "sha256": "ca84efe2f7d7e2685a24017867f8b7a676fdfa0987d91773aff80f1dd11df3f9",
+          "derivedFrom": "7b3cf655f6bcc14c856920e04568d39b705f677306aea2218839ed94316de436",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-invisibility",
+      "contentSha256": "fc35e19529dbcbd7e22d0b4f45225230f2d9f01f299366e1e9447946d27ca6ff",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-invisibility.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bba2f3c5c0a43841512f9c00ff536a6b35271315fdee055d96dd4349b0d5b5cc",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-invisibility-original-e4cb408e31292f69.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 109596,
+          "sha256": "e4cb408e31292f69d6f434e7b853180b5e6bfd01011ba7c489439ce6b17fd226",
+          "derivedFrom": "bba2f3c5c0a43841512f9c00ff536a6b35271315fdee055d96dd4349b0d5b5cc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-invisibility-thumbnail-23410132ace0ea55.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8147,
+          "sha256": "23410132ace0ea55946e74b04d6a8ef4f4f1561ed74fabc7b88d245540b1d608",
+          "derivedFrom": "bba2f3c5c0a43841512f9c00ff536a6b35271315fdee055d96dd4349b0d5b5cc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-jumping",
+      "contentSha256": "85a152915c6ba2e938e01e867ca447b9f1302b0a39f5cab8531e6ed5acce7963",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-jumping.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a60ffc0ae6baef02e9f0c1001419f12e31d5fc891ab42bea27d68d6780beb482",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-jumping-original-498fb29f495e66fb.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 165220,
+          "sha256": "498fb29f495e66fb6acceda63a21353d2ff3694a35c47ab2eb5d9d82700b0d98",
+          "derivedFrom": "a60ffc0ae6baef02e9f0c1001419f12e31d5fc891ab42bea27d68d6780beb482",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-jumping-thumbnail-a300cca7dffb835b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11772,
+          "sha256": "a300cca7dffb835bdea14d76ca7de3036307ac3b688c3a2992847b59ff7f0aac",
+          "derivedFrom": "a60ffc0ae6baef02e9f0c1001419f12e31d5fc891ab42bea27d68d6780beb482",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-shooting-stars",
+      "contentSha256": "7e74723ec7aab8af13fa41ee1cfa02ea910cfeafc78af77ee01f730a7ba294f9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-shooting-stars.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "444bd842bcef46712048a26247efae229b4e8cbf8535572442115941f0459f6f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-shooting-stars-original-0e07caa65e45800e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 134034,
+          "sha256": "0e07caa65e45800e53910b42e115ac2b583851c5aea05eb9cda4054a6fd9bd86",
+          "derivedFrom": "444bd842bcef46712048a26247efae229b4e8cbf8535572442115941f0459f6f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-shooting-stars-thumbnail-548645868e2ce0cc.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9735,
+          "sha256": "548645868e2ce0ccb521e619fef0555dcd6f8f811454bc5bcdf000a58e72efd8",
+          "derivedFrom": "444bd842bcef46712048a26247efae229b4e8cbf8535572442115941f0459f6f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-the-ram",
+      "contentSha256": "aeafd059c0c77229172a962aac64de3da827bdfc52a61b82791f3c74a130905a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-the-ram.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "dc5dafaf33da798e2a64ff4302b20b86edd232987f9e41163a18be04101b29da",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-the-ram-original-a4e3351809384ca8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 175697,
+          "sha256": "a4e3351809384ca8eb07d90b3f755f76748defe47b0ad7ad94a12d3abe622c69",
+          "derivedFrom": "dc5dafaf33da798e2a64ff4302b20b86edd232987f9e41163a18be04101b29da",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-the-ram-thumbnail-a618cc618bec0ee7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12212,
+          "sha256": "a618cc618bec0ee7870cf1544c66ecfb3fba13f8cf897ec9f662a79f6ab2a842",
+          "derivedFrom": "dc5dafaf33da798e2a64ff4302b20b86edd232987f9e41163a18be04101b29da",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-three-wishes",
+      "contentSha256": "f36e2e2e49a4fe52c44ccbf50f33b3d29775f272220140593f614a607580178a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-three-wishes.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "13d1e851ac541deff9bfca0c1a8e501e8d994785c5cd1477528b2bfec1a14577",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-three-wishes-original-084c4ceed25d2993.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 135472,
+          "sha256": "084c4ceed25d29939f670ffc824b1e10896d89b4605ec5b2e114a80bf5a920a4",
+          "derivedFrom": "13d1e851ac541deff9bfca0c1a8e501e8d994785c5cd1477528b2bfec1a14577",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-three-wishes-thumbnail-81c50c6e0bc0a056.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9996,
+          "sha256": "81c50c6e0bc0a056ea6a4fa3a6520b15bb2cf6155fb060ef32960a4f3dcf796a",
+          "derivedFrom": "13d1e851ac541deff9bfca0c1a8e501e8d994785c5cd1477528b2bfec1a14577",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-x-ray-vision",
+      "contentSha256": "ad58f192d9a565b4360cfcd65ba6bee5429ef6704b17a9d8b5090bfbdf3119fa",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v137/ring-of-x-ray-vision.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a52eb59f0ef1a5c7b16d3dcfc5cbc392481ba9ff8ab9030dbd91f222c81c3be7",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-rings-effects-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ring-of-x-ray-vision-original-eab96deb448a4461.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 148376,
+          "sha256": "eab96deb448a44615503f984862a2652a293fe20e421c1d5c64d83e1c1058818",
+          "derivedFrom": "a52eb59f0ef1a5c7b16d3dcfc5cbc392481ba9ff8ab9030dbd91f222c81c3be7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ring-of-x-ray-vision-thumbnail-604453da6ad243d4.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10601,
+          "sha256": "604453da6ad243d4389bf50af32d39ff84d721a067336cdc8f206f453b111e12",
+          "derivedFrom": "a52eb59f0ef1a5c7b16d3dcfc5cbc392481ba9ff8ab9030dbd91f222c81c3be7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

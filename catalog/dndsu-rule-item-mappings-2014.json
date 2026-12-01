@@ -578,6 +578,70 @@
       "attunement": true,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofTelekinesis"
+    },
+    {
+      "url": "https://dnd.su/items/93-ring-of-animal-influence/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-animal-influence",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofAnimalInfluence"
+    },
+    {
+      "url": "https://dnd.su/items/102-ring-of-djinni-summoning/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-djinni-summoning",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofDjinniSummoning"
+    },
+    {
+      "url": "https://dnd.su/items/97-ring-of-invisibility/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-invisibility",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofInvisibility"
+    },
+    {
+      "url": "https://dnd.su/items/104-ring-of-jumping/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-jumping",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofJumping"
+    },
+    {
+      "url": "https://dnd.su/items/99-ring-of-shooting-stars/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-shooting-stars",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofShootingStars"
+    },
+    {
+      "url": "https://dnd.su/items/108-ring-of-the-ram/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-the-ram",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingoftheRam"
+    },
+    {
+      "url": "https://dnd.su/items/111-ring-of-three-wishes/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-three-wishes",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofThreeWishes"
+    },
+    {
+      "url": "https://dnd.su/items/103-ring-of-x-ray-vision/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:ring-of-x-ray-vision",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofXrayVision"
     }
   ],
   "bestiary": [

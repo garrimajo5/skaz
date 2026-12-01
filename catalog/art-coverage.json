@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 653,
+  "total": 661,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 128,
-      "accepted": 128
+      "total": 136,
+      "accepted": 136
     },
     "artifact": {
       "total": 1,
@@ -105,20 +105,28 @@
       "srd51:2014:item:potion-of-superior-healing",
       "srd51:2014:item:potion-of-supreme-healing",
       "srd51:2014:item:restorative-ointment",
+      "srd51:2014:item:ring-of-animal-influence",
+      "srd51:2014:item:ring-of-djinni-summoning",
       "srd51:2014:item:ring-of-elemental-command",
       "srd51:2014:item:ring-of-evasion",
       "srd51:2014:item:ring-of-feather-falling",
       "srd51:2014:item:ring-of-free-action",
+      "srd51:2014:item:ring-of-invisibility",
+      "srd51:2014:item:ring-of-jumping",
       "srd51:2014:item:ring-of-mind-shielding",
       "srd51:2014:item:ring-of-protection",
       "srd51:2014:item:ring-of-regeneration",
       "srd51:2014:item:ring-of-resistance",
+      "srd51:2014:item:ring-of-shooting-stars",
       "srd51:2014:item:ring-of-spell-storing",
       "srd51:2014:item:ring-of-spell-turning",
       "srd51:2014:item:ring-of-swimming",
       "srd51:2014:item:ring-of-telekinesis",
+      "srd51:2014:item:ring-of-the-ram",
+      "srd51:2014:item:ring-of-three-wishes",
       "srd51:2014:item:ring-of-warmth",
       "srd51:2014:item:ring-of-water-walking",
+      "srd51:2014:item:ring-of-x-ray-vision",
       "srd51:2014:item:robe-of-eyes",
       "srd51:2014:item:robe-of-the-archmagi",
       "srd51:2014:item:robe-of-useful-items",
