@@ -215,7 +215,7 @@ const SkazStorage = (() => {
     badgeSavingSince=null;
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
     if(['error','pending','resource-pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
-    if(status==='ready'&&message===remoteCheckWarning)return {text:'Не удалось проверить связь',kind:'pending',icon:'offline'};
+    if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
     if(status==='stale')return {text:'Есть обновления',kind:'pending',icon:'refresh'};
     return {text:status==='demo'?'Демо':status==='loading'?'Подключение…':'Сохранено',kind:status==='ready'?'saved':'pending',icon:status==='ready'?'saved':'pending'};
   }
