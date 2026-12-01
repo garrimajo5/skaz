@@ -1,0 +1,53 @@
+{
+  "batch": "production-v141",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:salamander",
+      "sourcePath": "data/art-production-v141/salamander.png",
+      "sourceSha256": "ae476c8d335f8070a922b6d24e339c9faa827108c1faa747d822f780876db4b7",
+      "brief": "An imposing fire salamander elemental: tall muscular serpentine body, smooth copper-red and ember-orange scales, exactly two strong arms, no legs, long broad snake tail coiled below and visibly narrowing to its tip, angular reptilian head with small lava-bright crests. One metal spear held with both anatomy and full spear tip visible, diagonal along the figure entirely within the frame. The fire is captured in stone-red scales and restrained edge glow. No humanoid armor or wings. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full creature is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          54,
+          28,
+          1214,
+          1222
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-salamander-xorn-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:xorn",
+      "sourcePath": "data/art-production-v141/xorn.png",
+      "sourceSha256": "4760bf5635c4870c7309f0d6fa009902f3b0b60a38602e53b0082e310a6b202a",
+      "brief": "An earth elemental resembling a squat angular rock tripod. Exactly three short stone legs spaced evenly, exactly three segmented stone arms with broad digging claws at alternating positions, a crown-like wide toothed mouth on top of its headless body, three small amber eyes farther down the front facets. Warm sandstone, dark slate crevices, ochre-gray grain. Three-quarter view showing the three feet, front two arms and rearmost arm clearly, no extra limbs, no gemstones held or floating, no platform. Distinct from a human-shaped golem. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full creature is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          30,
+          81,
+          1225,
+          1139
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-salamander-xorn-77.md"
+      }
+    }
+  ]
+}

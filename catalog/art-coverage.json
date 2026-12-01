@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 669,
+  "total": 671,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 213,
-      "accepted": 213
+      "total": 215,
+      "accepted": 215
     }
   },
   "statuses": {
@@ -321,6 +321,7 @@
       "srd51:2014:monster:roper",
       "srd51:2014:monster:rug-of-smothering",
       "srd51:2014:monster:rust-monster",
+      "srd51:2014:monster:salamander",
       "srd51:2014:monster:satyr",
       "srd51:2014:monster:scout",
       "srd51:2014:monster:sea-hag",
@@ -361,6 +362,7 @@
       "srd51:2014:monster:wolf",
       "srd51:2014:monster:wraith",
       "srd51:2014:monster:wyvern",
+      "srd51:2014:monster:xorn",
       "srd51:2014:monster:young-black-dragon",
       "srd51:2014:monster:young-blue-dragon",
       "srd51:2014:monster:young-brass-dragon",
