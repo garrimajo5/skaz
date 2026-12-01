@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 621,
+  "total": 623,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 96,
-      "accepted": 96
+      "total": 98,
+      "accepted": 98
     },
     "artifact": {
       "total": 1,
@@ -76,6 +76,8 @@
       "srd51:2014:item:horseshoes-of-speed",
       "srd51:2014:item:immovable-rod",
       "srd51:2014:item:instant-fortress",
+      "srd51:2014:item:iron-bands-of-binding",
+      "srd51:2014:item:javelin-of-lightning",
       "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:luck-blade",
       "srd51:2014:item:mithral-armor",

@@ -1026,6 +1026,44 @@
     "contentSha256": "24e1fb12fe4a87686217239278502d43eba82174c3ab4aaac1c2e85fe7ad6871"
   },
   {
+    "id": "srd51:2014:item:iron-bands-of-binding",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Железные ленты Биларро",
+      "en": "Iron Bands of Binding"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=228",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz iron bands of binding v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "8a1c8ab07c2b685b79954e262b40e36868135fbcdc8c966f980510237be159bf"
+  },
+  {
+    "id": "srd51:2014:item:javelin-of-lightning",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Метательное копьё молнии",
+      "en": "Javelin of Lightning"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=228",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz javelin of lightning v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "26469918ea6ec8d4a0de8429cb5a486da1064221cf471e7495aa4e3abf58cb50"
+  },
+  {
     "id": "srd51:2014:item:lantern-of-revealing",
     "kind": "item",
     "ruleset": "5e-2014",

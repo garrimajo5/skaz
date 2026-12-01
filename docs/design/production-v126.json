@@ -1,0 +1,58 @@
+{
+  "batch": "production-v126",
+  "entries": [
+    {
+      "id": "srd51:2014:item:iron-bands-of-binding",
+      "sourcePath": "data/art-production-v126/iron-bands-of-binding.png",
+      "sourceSha256": "9e25770f839f3e8434eda436489f62598d312e9be076be2d5961d4284e8335e5",
+      "brief": "asset-packshot for SKAZ, isolated icon of an original tabletop fantasy relic, one small spherical ball woven from broad tarnished iron ribbons with tiny open gaps. Rust-red ochre patina on the outside and silver metal edge highlights. Show only the closed spherical form of the Iron Bands of Binding as a single centered floating object. A thick outer silhouette that remains legible at 40px, rendered in grounded painterly material with softly directional daylight. Square icon canvas, object occupies around 70% of width and height, absolutely empty true transparent alpha around it and through its visible gaps. No second object, grey or black backdrop, floor, shadows in the canvas, atmospheric haze, smoke, vignette, text, frame or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v126/iron-bands-of-binding-initial.png",
+        "sourceSha256": "f95e94fc1b8ec41b310c4cef4b8d69c86d858a1fc447f188e72eee9191156873",
+        "brief": "asset-packshot for SKAZ, an original square transparent miniature for the 2014 D&D Iron Bands of Binding. Depict only the in-game magical rusted iron object in two forms: a small closed rust-dark sphere at lower left, made of interlaced narrow bands, and a larger free-floating opened coil of gracefully tangled iron bands above and to the right. The opened form should look like a compact sculptural nest of metal strips, without any person, limb, restraints in use or real mechanism. Keep the two forms separated by clear alpha. Grounded hand-painted tabletop fantasy, realistic russet iron patina, contrasting teal-gray bevel highlights and simplified outer silhouette readable at 40 px. Centered with generous transparent margins and no clipping. No text, floor, background, shadow, smoke, violent action, extra props or sparks."
+      },
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          159,
+          151,
+          1091,
+          1108
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/iron-bands-and-javelin-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:javelin-of-lightning",
+      "sourcePath": "data/art-production-v126/javelin-of-lightning.png",
+      "sourceSha256": "36d6ac3f2e5b9aea9aafad032dd679efa88a347c594639f372dd93f5f12074db",
+      "brief": "asset-packshot for SKAZ, original miniature portrait for the 2014 D&D Javelin of Lightning, a fictional fantasy magical item. One complete thin dark ash wooden shaft with a short steel spearhead, small warm weathered brass bindings, and a single luminous cyan lightning motif hugging the upper third of the object. Full tip and butt visible, no fingers, diagonal lower left to upper right in a square canvas, fit inside 77% with generous true transparent margins. Strong readable silhouette when reduced to 40px, painterly material, restrained cool lighting, blue-white magical highlight close to the head rather than background. No text, target, action scene, person, shadow on canvas, extra weapon, loose effects, fog, terrain, background or frame.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          150,
+          142,
+          1096,
+          1101
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/iron-bands-and-javelin-77.md"
+      }
+    }
+  ]
+}
