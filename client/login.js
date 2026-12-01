@@ -10,6 +10,6 @@
    let body;try{body=await r.json();}catch{throw new Error('Сервер временно недоступен. Попробуй ещё раз.');}if(!r.ok)throw new Error(body.error||'Не удалось войти');
    if(body.signedIn!==true)throw new Error('Сервер не подтвердил вход. Попробуй ещё раз.');
    password.value='';try{localStorage.setItem('skaz-auth-change',crypto.randomUUID());}catch{}location.replace('/');
-  }catch(error){password.value='';status.textContent=error.name==='TimeoutError'||error.name==='TypeError'?'Нет связи с сервером. Попробуй ещё раз.':error.message;submit.disabled=false;password.focus();}
+  }catch(error){password.value='';status.textContent=['AbortError','TimeoutError','TypeError'].includes(error.name)?'Нет связи с сервером. Попробуй ещё раз.':error.message;submit.disabled=false;password.focus();}
  });
 })();
