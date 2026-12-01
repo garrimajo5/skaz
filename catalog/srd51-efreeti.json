@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:efreeti",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Ифрит",
+        "en": "Efreeti"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=310",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz genies v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 310.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБольшой элементаль, законно злой. КД 17 (природный доспех). Хиты 200 (16к10 + 112). Ходьба 40 футов, полёт 60 футов. Спасброски: Инт +7, Мдр +6, Хар +7. Иммунитет к огню. Тёмное зрение 120 футов, пассивное Восприятие 12. Язык Игнан.\n\nСтихийная гибель. При гибели ифрита тело рассеивается вспышкой пламени и облачком дыма. Остаётся только снаряжение, которое он носил и нёс.\n\nВрождённая магия. Харизма, СЛ 15, бонус атаки заклинанием +7. Материальные компоненты не нужны.\n\nПо желанию — «Обнаружение магии».\nТри раза в день каждое — «Увеличение/Уменьшение», «Языки».\nОдин раз в день каждое — «Призыв элементаля» (только огненный элементаль), «Газообразная форма», «Невидимость», «Большой образ», «Уход в иной мир», «Огненная стена».\n\nМультиатака. Две атаки скимитаром или два броска пламени.\n\nСкимитар. Рукопашная атака оружием +10, досягаемость 5 футов, одна цель. Попадание наносит 13 (2к6 + 6) рубящего урона и 7 (2к6) урона огнём.\n\nБросок пламени. Дальнобойная атака заклинанием +7, дистанция 120 футов, одна цель. При попадании 17 (5к6) урона огнём.\n\nОсобенности, атаки и призыв отыгрываются вручную.",
+      "links": [
+        "srd51:2014:monster:fire-elemental",
+        "srd51:2014:spell:wall-of-fire"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "elemental",
+        "armorClass": 17,
+        "hitPoints": 200,
+        "speed": {
+          "walk": 40,
+          "fly": 60
+        },
+        "abilities": {
+          "str": 22,
+          "dex": 12,
+          "con": 24,
+          "int": 16,
+          "wis": 15,
+          "cha": 16
+        },
+        "challenge": "11",
+        "xp": 7200
+      }
+    }
+  ]
+}

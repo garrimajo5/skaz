@@ -66,11 +66,14 @@ test('each ring imports once, keeps separate charge pools and restores a nonzero
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
+    // Djinni was added later and links to the ring being imported by this fixture.
+    const djinni = 'srd51:2014:monster:djinni';
+    ids.add(djinni);
     const previous = {...bundle, entries: bundle.entries.filter(entry => !ids.has(entry.id))};
     store.catalog.importEntries(previous, {apply: true});
     const before = store.read();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 8);
+    assert.equal(preview.added, 9);
 
     for (const {slug, bundle: single, entry, page, rarity, attunement, charges, requirement} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
@@ -91,7 +94,9 @@ test('each ring imports once, keeps separate charge pools and restores a nonzero
       store.addInventory(add);
       assert.equal(store.addInventory(add).replayed, true);
     }
-    assert.equal(store.catalog.installBundled({version: preview.version}).added, 0);
+    assert.equal(store.catalog.installBundled({version: preview.version}).added, 1);
+    assert.ok(store.catalog.lookup(new URLSearchParams({id: djinni})).related
+      .some(row => row.id === 'srd51:2014:item:ring-of-djinni-summoning'));
     assert.deepEqual(store.read().state, before.state);
     assert.ok(store.inventory().entries.every(row => row.chargeCounts === undefined && row.quantity === 1));
 

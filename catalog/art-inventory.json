@@ -3838,6 +3838,25 @@
     "contentSha256": "73303be91aa04b63b06dd43e726fdfaf7ac84f92d0443a4345b6159a3b0c773c"
   },
   {
+    "id": "srd51:2014:monster:djinni",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Джинн",
+      "en": "Djinni"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=310",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz genies v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 310.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "94fda6987ac90dd62d64527b14489b1a0f5be6802e4bd463ff549425e29399d9"
+  },
+  {
     "id": "srd51:2014:monster:dragon-turtle",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -3931,6 +3950,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "21d1022abdeefba1f0e0d8fb398d4bdb887912437b2105979119db60df938319"
+  },
+  {
+    "id": "srd51:2014:monster:efreeti",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ифрит",
+      "en": "Efreeti"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=310",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz genies v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 310.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a6df22c418f06231dd65aebe194244767d11a301f7c03ac37045530d2d2845ba"
   },
   {
     "id": "srd51:2014:monster:elephant",

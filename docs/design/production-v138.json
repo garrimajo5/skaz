@@ -1,0 +1,53 @@
+{
+  "batch": "production-v138",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:djinni",
+      "sourcePath": "data/art-production-v138/djinni.png",
+      "sourceSha256": "dc05eee558d38e8a264d3b85bb9338de117cddfe3755d7fa04d812070d2cdef3",
+      "brief": "A noble male air-genie, blue-gray skin and dignified warm features, dark luxurious beard, decorated off-white and turquoise fabric armor and fitted silk sleeves, poised open left hand with confined pale wind spiral, curved sheathed scimitar at the hip. The bottom of his blue robe narrows to a single tight clear wind vortex merging with cloud. Strong coherent posture, 3/4 front, pale blue and ivory edges on vigorous dark blue cloth. Nothing resembling modern costume. No detached clouds, no floating weapons. Original SKAZ D&D inventory illustration separate from any official visual. Realistic painterly fantasy anatomy and fabric. Centered wholly inside a square frame with safe margins. Bold silhouette recognizable at 40px on dark navy, charcoal, and ivory. Genuine transparent alpha surrounding character and effects. No letters, platform, foreground props, architecture, landscape, watermark, or background.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          138,
+          8,
+          1107,
+          1241
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 5,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-genies-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:efreeti",
+      "sourcePath": "data/art-production-v138/efreeti.png",
+      "sourceSha256": "e0ef3eb297851ac2d173aedbcd946c739e8b480f0dc0e642565fc4cb3229cd51",
+      "brief": "A large imposing fire-genie, deep cinnabar skin with one pair of short dark sculptural horns, wearing dark embossed bronze armor over mahogany cloth and a richly woven belt, facing left three-quarter confidently. His legs are solid and visible, a narrow ribbon of ember light close to one gloved hand; fiery body but no plume obscuring face or armor. Curved sheathed blade at his waist, wide angular silhouette and warm brass edge light, no gore, no background. Visually distinct from the air-genie. Original SKAZ D&D inventory illustration separate from any official visual. Realistic painterly fantasy anatomy and fabric. Centered wholly inside a square frame with safe margins. Bold silhouette recognizable at 40px on dark navy, charcoal, and ivory. Genuine transparent alpha surrounding character and effects. No letters, platform, foreground props, architecture, landscape, watermark, or background.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          171,
+          7,
+          965,
+          1246
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-genies-77.md"
+      }
+    }
+  ]
+}
