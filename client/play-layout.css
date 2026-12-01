@@ -1188,9 +1188,10 @@ body[data-theme="polar"] .play-effects {
   }
   .bottomnav button {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: max-content;
+    grid-template-columns: max-content;
     grid-template-rows: 22px 1.2em;
-    align-content: center;
+    place-content: center;
     justify-items: center;
     align-items: start;
     gap: 2px;
