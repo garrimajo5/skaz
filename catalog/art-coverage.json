@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 731,
+  "total": 736,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 275,
-      "accepted": 275
+      "total": 280,
+      "accepted": 280
     }
   },
   "statuses": {
@@ -258,6 +258,7 @@
       "srd51:2014:monster:ghast",
       "srd51:2014:monster:ghost",
       "srd51:2014:monster:ghoul",
+      "srd51:2014:monster:giant-ape",
       "srd51:2014:monster:giant-badger",
       "srd51:2014:monster:giant-bat",
       "srd51:2014:monster:giant-boar",
@@ -323,6 +324,7 @@
       "srd51:2014:monster:mage",
       "srd51:2014:monster:magma-mephit",
       "srd51:2014:monster:magmin",
+      "srd51:2014:monster:mammoth",
       "srd51:2014:monster:marilith",
       "srd51:2014:monster:mastiff",
       "srd51:2014:monster:mimic",
@@ -367,6 +369,7 @@
       "srd51:2014:monster:roper",
       "srd51:2014:monster:rug-of-smothering",
       "srd51:2014:monster:rust-monster",
+      "srd51:2014:monster:saber-toothed-tiger",
       "srd51:2014:monster:salamander",
       "srd51:2014:monster:satyr",
       "srd51:2014:monster:scorpion",
@@ -385,6 +388,7 @@
       "srd51:2014:monster:sprite",
       "srd51:2014:monster:spy",
       "srd51:2014:monster:steam-mephit",
+      "srd51:2014:monster:stirge",
       "srd51:2014:monster:stone-giant",
       "srd51:2014:monster:stone-golem",
       "srd51:2014:monster:storm-giant",
@@ -400,6 +404,7 @@
       "srd51:2014:monster:swarm-of-rats",
       "srd51:2014:monster:swarm-of-ravens",
       "srd51:2014:monster:thug",
+      "srd51:2014:monster:tiger",
       "srd51:2014:monster:treant",
       "srd51:2014:monster:tribal-warrior",
       "srd51:2014:monster:triceratops",

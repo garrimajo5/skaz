@@ -1188,6 +1188,46 @@
       "challenge": "1/4",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16976-panther"
+    },
+    {
+      "url": "https://dnd.su/bestiary/344-giant-ape/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-ape",
+      "challenge": "7",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16873-giant-ape"
+    },
+    {
+      "url": "https://dnd.su/bestiary/381-mammoth/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:mammoth",
+      "challenge": "6",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16950-mammoth"
+    },
+    {
+      "url": "https://dnd.su/bestiary/405-saber-toothed-tiger/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:saber-toothed-tiger",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17002-saber-toothed-tiger"
+    },
+    {
+      "url": "https://dnd.su/bestiary/409-tiger/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:tiger",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17036-tiger"
+    },
+    {
+      "url": "https://dnd.su/bestiary/11-stirge/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:stirge",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17023-stirge"
     }
   ],
   "publisherOnly": [

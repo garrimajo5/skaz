@@ -324,7 +324,24 @@ def dragon_headings(pages):
     return rows
 
 
+
+def beast_headings(pages):
+    rows = []
+    for page,text in sorted(pages.items()):
+        # The PDF uses carriage returns inside visible lines.
+        lines = [re.sub(r'[-\u00ad\u2010\u2011]+','-',normalize(line)) for line in text.split('\n')]
+        for name,heading in zip(lines,lines[1:]):
+            if not re.match(r'^(' + SIZES + r') (?:beast|swarm of Tiny beasts)\b',heading):
+                continue
+            if not re.fullmatch(r"[A-Z][A-Za-z'-]*(?: (?:of |the )?[A-Z][A-Za-z'-]*)*",name):
+                raise ValueError('Unsupported beast heading on page ' + str(page))
+            rows.append({'id':'srd51:2014:monster:'+name.lower().replace("'",'').replace(' ','-'),
+                         'nameEn':name,'page':page})
+    return rows
+
+
 def type_headings(pages, kind):
+    if kind == 'beast':return beast_headings(pages)
     if kind == 'dragon':return dragon_headings(pages)
     if kind == 'fiend':return fiend_headings(pages)
     if kind == 'construct':
@@ -800,6 +817,8 @@ def main():
     type_counts.update(check_type_inventory(monster_pages,aberration_inventory,cards,('aberration',)))
     elemental_inventory=json.loads((ROOT/'catalog/srd51-elemental-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,elemental_inventory,cards,('elemental',)))
+    beast_inventory=json.loads((ROOT/'catalog/srd51-beast-inventory.json').read_text(encoding='utf-8-sig'))
+    type_counts.update(check_type_inventory(monster_pages,beast_inventory,cards,('beast',)))
     fiend_inventory=json.loads((ROOT/'catalog/srd51-fiend-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,fiend_inventory,cards,('fiend',),allow_missing=True))
     dragon_inventory=json.loads((ROOT/'catalog/srd51-dragon-inventory.json').read_text(encoding='utf-8-sig'))

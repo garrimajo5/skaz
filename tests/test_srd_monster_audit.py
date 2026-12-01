@@ -489,7 +489,7 @@ class MonsterAuditTests(unittest.TestCase):
         self.assertEqual([row['nameEn'] for row in plants], ['Shrieker','Violet Fungus'])
         self.assertEqual(plants[0]['id'], 'srd51:2014:monster:shrieker')
         self.assertEqual(module['type_headings'](pages, 'fiend')[0]['nameEn'], 'Night Hag')
-        with self.assertRaises(ValueError): module['type_headings'](pages, 'beast')
+        with self.assertRaises(ValueError): module['type_headings'](pages, 'monstrosity')
 
     def test_elemental_headings_keep_genies_and_mephits_without_section_labels(self):
         module = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
@@ -620,3 +620,25 @@ class DragonSpacing(unittest.TestCase):
         breath='Dragon Huge dragon Poison Breath (Rech arge 5 – 6). The dragon exhale s gas in a 15 - foot cone. Each creature in that area must make a DC 11 Constitution saving throw, t aking 21 (6d6) poison dama ge on a failed sa ve, or half as much damage on a successful one.'
         row=audit['dragon_breath'](breath,'Dragon','Poison Breath')
         self.assertEqual(row['length'],15);self.assertEqual(row['recharge'],[5,6]);self.assertEqual(row['averageDamage'],21)
+
+class BeastInventory(unittest.TestCase):
+    def test_base_headings_include_outside_appendix_and_swarms(self):
+        module=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        pages={
+            389:'Swarm\t\r of Bats\nMedium swarm of Tiny beasts, unaligned',
+            349:'Stirge\nTiny beast, unaligned\nSuccubus\nMedium fiend, neutral evil',
+            388:'Saber-\u00ad\u2010Toothed Tiger\nLarge beast, unaligned',
+        }
+        rows=[
+            {'id':'srd51:2014:monster:stirge','nameEn':'Stirge','page':349},
+            {'id':'srd51:2014:monster:saber-toothed-tiger','nameEn':'Saber-Toothed Tiger','page':388},
+            {'id':'srd51:2014:monster:swarm-of-bats','nameEn':'Swarm of Bats','page':389},
+        ]
+        self.assertEqual(module['type_headings'](pages,'beast'),rows)
+        manifest={'sourceSha256':module['SHA256'],'ruleset':'5e-2014','sourcePageRange':[254,394],
+                  'sections':[{'monsterType':'beast','expectedCount':3,'entries':rows}]}
+        cards=[{'id':row['id'],'name':{'en':row['nameEn']},'monster':{'type':'beast'},
+                'source':{'url':'https://example.test/srd#page='+str(row['page'])}} for row in rows]
+        self.assertEqual(module['check_type_inventory'](pages,manifest,cards,('beast',)),{'beast':3})
+        with self.assertRaisesRegex(ValueError,'Missing or mismatched typed card: Stirge'):
+            module['check_type_inventory'](pages,manifest,cards[1:],('beast',))
