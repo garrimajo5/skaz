@@ -1084,6 +1084,38 @@
       "challenge": "1/2",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16885-giant-goat"
+    },
+    {
+      "url": "https://dnd.su/bestiary/387-deer/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:deer",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16839-deer"
+    },
+    {
+      "url": "https://dnd.su/bestiary/412-draft-horse/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:draft-horse",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16844-draft-horse"
+    },
+    {
+      "url": "https://dnd.su/bestiary/367-goat/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:goat",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16906-goat"
+    },
+    {
+      "url": "https://dnd.su/bestiary/385-mule/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:mule",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16960-mule"
     }
   ],
   "publisherOnly": [

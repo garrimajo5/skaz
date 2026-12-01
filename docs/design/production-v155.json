@@ -1,0 +1,101 @@
+{
+  "batch": "production-v155",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:deer",
+      "sourcePath": "data/art-production-v155/deer.png",
+      "sourceSha256": "b471a4b7f2c81109695200ea7f5cece5c07c06ae427f981f5eb0d74cef274ce2",
+      "brief": "Original SKAZ D&D 2014 bestiary artwork, one complete realistic animal, warm natural painterly collectible inventory style, crisp silhouette and readable midtones at 40px on dark navy, charcoal, ivory. Transparent alpha background, no scene, base, dirt, dust, weapons, text, frame or existing artwork. All feet and ears inside square with space to edges. One ordinary slender small woodland deer, light warm tan summer coat and pale chest, two small branching antlers (much smaller than elk), big natural eyes and ears, elegant body in a forward alert three-quarter pose, soft bronze highlights, slim cloven hooves.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          254,
+          24,
+          993,
+          1189
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:draft-horse",
+      "sourcePath": "data/art-production-v155/draft-horse.png",
+      "sourceSha256": "ceeca4b742c5c9faaaf2d21404768e7258e11ba75fb0e2adb74d531995a77eea",
+      "brief": "Original SKAZ D&D 2014 bestiary artwork, one complete realistic animal, warm natural painterly collectible inventory style, crisp silhouette and readable midtones at 40px on dark navy, charcoal, ivory. Transparent alpha background, no scene, base, dirt, dust, weapons, text, frame or existing artwork. All feet and ears inside square with space to edges. One heavy tall draft horse with muscular broad chest, gentle face and thick legs with feathered pale socks, dark chestnut body and black-tipped tawny mane. Facing left in standing three-quarter, no tack, harness or saddle, distinct bulky Clydesdale-like workhorse silhouette, sharp chest and forelock highlights.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          100,
+          2,
+          1190,
+          1230
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 20,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:goat",
+      "sourcePath": "data/art-production-v155/goat.png",
+      "sourceSha256": "537b3bd75cb912514ebf4f09022404f0176a9d1a173d50067a2d6ee7dfdfb0dd",
+      "brief": "Original SKAZ D&D 2014 bestiary artwork, one complete realistic animal, warm natural painterly collectible inventory style, crisp silhouette and readable midtones at 40px on dark navy, charcoal, ivory. Transparent alpha background, no scene, base, dirt, dust, weapons, text, frame or existing artwork. All feet and ears inside square with space to edges. One ordinary compact domestic goat, pale cream short shaggy coat with warm taupe neck accents, small dark backward curved horns, slender legs, pointed little beard, bright amber eyes, front three-quarter left. Smaller and far less shaggy than a giant mountain goat.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          134,
+          14,
+          1044,
+          1228
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:mule",
+      "sourcePath": "data/art-production-v155/mule.png",
+      "sourceSha256": "2575aac36db608460dba36c93a8d620222d218b1449fca0ab447b3d73fc92ceb",
+      "brief": "Original SKAZ D&D 2014 bestiary artwork, one complete realistic animal, warm natural painterly collectible inventory style, crisp silhouette and readable midtones at 40px on dark navy, charcoal, ivory. Transparent alpha background, no scene, base, dirt, dust, weapons, text, frame or existing artwork. All feet and ears inside square with space to edges. One sure-footed brown mule, graceful blocky donkey-like head and two noticeably long upright ears, short black mane, buff muzzle and compact strong legs, standing turned slightly right with its left front hoof lifted. A mule with natural equine body, unladen and without harness, distinct from horse and pony.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          134,
+          10,
+          1046,
+          1214
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      }
+    }
+  ]
+}

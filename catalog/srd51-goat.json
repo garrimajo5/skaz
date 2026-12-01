@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:goat",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Козёл",
+        "en": "Goat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=381",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz draft animals v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 381, 382.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Хиты 4 (1к8). Пассивная Внимательность 10. Не владеет языками.\n\nРазбег. Если козёл переместился минимум на 20 футов по прямой к цели и в тот же ход попал по ней тараном, цель получает дополнительно 2 (1к4) дробящего урона. Существо при этом совершает спасбросок Силы СЛ 10. При провале оно сбито с ног.\n\nУстойчивость. Зверь получает преимущество на спасброски Силы и Ловкости против эффектов, которые могут сбить его с ног.\n\nТаран. Рукопашная атака оружием: +3 к попаданию, досягаемость 5 футов, одна цель. При попадании 3 (1к4 + 1) дробящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-animals",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "beast",
+        "armorClass": 10,
+        "hitPoints": 4,
+        "speed": {
+          "walk": 40
+        },
+        "abilities": {
+          "str": 12,
+          "dex": 10,
+          "con": 11,
+          "int": 2,
+          "wis": 10,
+          "cha": 5
+        },
+        "challenge": "0",
+        "xp": 10
+      }
+    }
+  ]
+}
