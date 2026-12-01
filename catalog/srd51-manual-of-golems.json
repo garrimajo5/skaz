@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:manual-of-golems",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Справочник по големам",
+        "en": "Manual of Golems"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": false
+      },
+      "links": [
+        "srd51:2014:monster:clay-golem",
+        "srd51:2014:monster:flesh-golem",
+        "srd51:2014:monster:iron-golem",
+        "srd51:2014:monster:stone-golem"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz manual of golems v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 229–230.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОчень редкий чудесный предмет. Книга объясняет, как создать голема определённого вида. Мастер выбирает этот вид или определяет его броском к20.\n\nЧтобы разобрать текст и пользоваться книгой, нужно быть заклинателем как минимум с двумя ячейками 5-го круга. Если существо не может пользоваться книгой и пытается читать её, оно получает 6к6 урона психической энергией.\n\nВид голема, время и стоимость материалов\n1–5 — Глиняный голем · 30 дней · 65 000 зм.\n6–17 — Мясной голем · 60 дней · 50 000 зм.\n18 — Железный голем · 120 дней · 100 000 зм.\n19–20 — Каменный голем · 90 дней · 80 000 зм.\n\nПотрать указанное время и купи материалы на указанную сумму. Работай без перерывов, держа книгу под рукой и отдыхая не более 8 часов в сутки.\n\nПо завершении работы книга сгорает в магическом пламени. Посыпь голема её пеплом, чтобы он ожил. Ты управляешь им, а он понимает и выполняет твои устные команды.\n\nСогласуй вид, время и расходы с мастером и внеси их вручную."
+    }
+  ]
+}

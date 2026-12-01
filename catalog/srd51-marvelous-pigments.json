@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:marvelous-pigments",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Чудесные краски Нолзура",
+        "en": "Marvelous Pigments"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": false
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=230",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz marvelous pigments v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 230.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОчень редкий чудесный предмет. Обычно это 1к4 горшочка с краской и кисть в деревянной шкатулке. Весь набор весит 1 фунт.\n\nНарисуй нужный предмет на поверхности, удерживая его образ в уме. По окончании рисунка неодушевлённый предмет или часть местности становится реальной и немагической. Нарисованная дверь открывается туда, что находится за стеной.\n\nОдного горшочка хватает на 1 000 квадратных футов поверхности. Он позволяет создать до 10 000 кубических футов объёма. На 100 квадратных футов уходит 10 минут. Глубина нарисованной ямы учитывается в общем лимите создаваемых объектов.\n\nЦенность созданного объекта не превышает 25 зм. Изображённая дорогая вещь может выглядеть настоящей, но при внимательном осмотре видно, что она сделана из дешёвого материала.\n\nНарисованная энергия, например пламя, рассеивается, когда рисунок закончен, и не наносит вреда.\n\nРасход краски и итоговые параметры отмечай вручную."
+    }
+  ]
+}
