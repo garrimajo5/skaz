@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 625,
+  "total": 628,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 100,
-      "accepted": 100
+      "total": 103,
+      "accepted": 103
     },
     "artifact": {
       "total": 1,
@@ -81,6 +81,9 @@
       "srd51:2014:item:javelin-of-lightning",
       "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:luck-blade",
+      "srd51:2014:item:manual-of-bodily-health",
+      "srd51:2014:item:manual-of-gainful-exercise",
+      "srd51:2014:item:manual-of-quickness-of-action",
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
       "srd51:2014:item:oil-of-etherealness",
