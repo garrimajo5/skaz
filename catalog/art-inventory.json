@@ -6612,6 +6612,82 @@
     "contentSha256": "c74951e004f119abc8c4600b2335881b3ede2ead972c9481981bb166877227e4"
   },
   {
+    "id": "srd51:2014:monster:swarm-of-insects-beetles",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой жуков",
+      "en": "Swarm of Insects (Beetles)"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=391",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz insect swarm variants v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 391. Базовые характеристики: с. 389–390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "3c09f9780d85a94fc81cc54d3af31b0bb6bca5a0c54937128e740675bf382b6d"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-insects-centipedes",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой многоножек",
+      "en": "Swarm of Insects (Centipedes)"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=391",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz insect swarm variants v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 391. Базовые характеристики: с. 389–390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d7d19fb2dd2cba02201c7f8e16a90cb73132f78312294546bf8982027afa3aa4"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-insects-spiders",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой пауков",
+      "en": "Swarm of Insects (Spiders)"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=391",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz insect swarm variants v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 391. Базовые характеристики: с. 389–390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a5ee4843de1e61ea2bb96e31acf177d96e35c4cb223e8f5f1686501eca149520"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-insects-wasps",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой ос",
+      "en": "Swarm of Insects (Wasps)"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=391",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz insect swarm variants v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 391. Базовые характеристики: с. 389–390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "96bdbd310178545f54885a2788a09a8ec83739cbac11033855b78bb32a6278cc"
+  },
+  {
     "id": "srd51:2014:monster:swarm-of-poisonous-snakes",
     "kind": "monster",
     "ruleset": "5e-2014",

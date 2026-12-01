@@ -72,6 +72,9 @@ export function withReviewedItemMappings(base, supplement) {
     row.fields={challenge};
     row.status='reviewed-bestiary-mapping';
   }
+  if (supplement.publisherOnly?.length) {
+    snapshot.publisherOnly=structuredClone(supplement.publisherOnly);
+  }
   return snapshot;
 }
 
@@ -99,9 +102,20 @@ export function audit(snapshot, entries, clauses=[]) {
       rows.push({url:row.url,id,section,checks,clauses:selected,fullRules:'unverified'});
     }
   }
-  for(const entry of entries.filter(e=>['spell','monster','item','artifact'].includes(e.kind)))if(!candidateIds.has(entry.id))throw Error('Unmapped catalog card; refresh snapshot: '+entry.id);
+  const publisherOnlyIds=new Set();
+  for(const {catalogId,baseCatalogId,publisherRule} of snapshot.publisherOnly??[]) {
+    const entry=byId.get(catalogId);
+    if(entry?.kind!=='monster'||candidateIds.has(catalogId)||publisherOnlyIds.has(catalogId)||
+       !candidateIds.has(baseCatalogId)||!entry.links?.includes(baseCatalogId)||
+       !/^https:\/\/www\.dndbeyond\.com\/monsters\/[0-9]+-[a-z0-9-]+$/.test(publisherRule)) {
+      throw Error('Invalid publisher-only bestiary variant: '+catalogId);
+    }
+    publisherOnlyIds.add(catalogId);
+    rows.push({id:catalogId,section:'bestiary',status:'publisher-only',publisherRule,baseCatalogId,fullRules:'unverified'});
+  }
+  for(const entry of entries.filter(e=>['spell','monster','item','artifact'].includes(e.kind)))if(!candidateIds.has(entry.id)&&!publisherOnlyIds.has(entry.id))throw Error('Unmapped catalog card; refresh snapshot: '+entry.id);
   const checked=rows.filter(r=>r.checks);
-  return {schemaVersion:1,ruleset:'5e-2014',snapshotSha256:sha(JSON.stringify(snapshot)),catalogSha256:sha(JSON.stringify(entries)),summary:{sourcePages:Object.values(snapshot.sections).reduce((n,s)=>n+s.rows.length,0),noNameCandidate:rows.filter(r=>!r.checks).length,candidateCards:checked.length,fieldChecks:checked.reduce((n,r)=>n+r.checks.length,0),differences:checked.flatMap(r=>r.checks).filter(c=>c.status==='different').length,clauseChecks:checked.flatMap(r=>r.clauses).length,clauseGaps:checked.flatMap(r=>r.clauses).filter(c=>c.status!=='present').length,fullRulesVerified:0},rows};
+  return {schemaVersion:1,ruleset:'5e-2014',snapshotSha256:sha(JSON.stringify(snapshot)),catalogSha256:sha(JSON.stringify(entries)),summary:{sourcePages:Object.values(snapshot.sections).reduce((n,s)=>n+s.rows.length,0),noNameCandidate:rows.filter(r=>r.status==='no-name-candidate').length,candidateCards:checked.length,fieldChecks:checked.reduce((n,r)=>n+r.checks.length,0),differences:checked.flatMap(r=>r.checks).filter(c=>c.status==='different').length,clauseChecks:checked.flatMap(r=>r.clauses).length,clauseGaps:checked.flatMap(r=>r.clauses).filter(c=>c.status!=='present').length,fullRulesVerified:0},rows};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [mode,input,output]=process.argv.slice(2);

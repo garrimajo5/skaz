@@ -64,6 +64,33 @@ def statistics(text, name):
             'challenge': cr[1], 'xp': int(cr[2].replace(',', ''))}
 
 
+
+def insect_swarm_variant_statistics(pages,page,name):
+    variant = re.fullmatch(r'Swarm of Insects \((Beetles|Centipedes|Spiders|Wasps)\)',name)
+    if page != 391 or not variant:
+        raise ValueError('Missing insect swarm variant locator: ' + name)
+    text = normalize(pages[page])
+    heading = re.search(r'Variant: Insect Swarms\b',text)
+    if not heading:
+        raise ValueError('Missing insect swarm variant section')
+    label = variant[1]
+    entry = re.search(r'\bSwarm of ' + label + r'\.\s*(.*?)(?=\bSwarm of (?:Beetles|Centipedes|Spiders|Wasps)\.|$)',text[heading.end():])
+    if not entry:
+        raise ValueError('Missing insect swarm variant: ' + label)
+    result = statistics(pages[389]+pages[390],'Swarm of Insects')
+    if label == 'Beetles':
+        speed = re.search(r'burrowing speed of (\d+) feet',entry[1])
+        if not speed:
+            raise ValueError('Missing beetle burrowing speed')
+        result['speed']['burrow'] = int(speed[1])
+    elif label == 'Wasps':
+        speed = re.search(r'walking speed of (\d+) feet, a flying speed of (\d+) feet, and no climbing speed',entry[1])
+        if not speed:
+            raise ValueError('Missing wasp speed replacement')
+        result['speed'] = {'walk':int(speed[1]),'fly':int(speed[2])}
+    return result
+
+
 def spellcasting_levels(text,name):
     """Read a prepared spell list and slots; not spell effects or class progression."""
     text=normalize(text)
@@ -843,7 +870,11 @@ def main():
             if n not in pages:
                 pages[n] = reader.pages[n-1].extract_text()
         try:
-            expected = statistics(pages[page] + pages.get(page+1, ''), card['name']['en'])
+            name = card['name']['en']
+            if name.startswith('Swarm of Insects ('):
+                expected = insect_swarm_variant_statistics(pages,page,name)
+            else:
+                expected = statistics(pages[page] + pages.get(page+1, ''),name)
             errors = [key for key in expected if expected[key] != card['monster'][key]]
             if errors:
                 failures.append({'id': card['id'], 'fields': errors, 'source': expected})

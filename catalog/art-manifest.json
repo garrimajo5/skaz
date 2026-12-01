@@ -31065,6 +31065,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-beetles",
+      "contentSha256": "3c09f9780d85a94fc81cc54d3af31b0bb6bca5a0c54937128e740675bf382b6d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v152/swarm-of-insects-beetles.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2bdff303cf048e93fdf5f746b4426910d60bdf6581dff31099410652fd3d32fa",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-insects-beetles-original-abea028de3977ee4.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 107140,
+          "sha256": "abea028de3977ee476c6d3d2c21c6b2e814ae8f54a84a493dbe8dfa1974224b7",
+          "derivedFrom": "2bdff303cf048e93fdf5f746b4426910d60bdf6581dff31099410652fd3d32fa",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-insects-beetles-thumbnail-fac28525d6376d16.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8862,
+          "sha256": "fac28525d6376d168ffb3732d2c0d6f4e8c02824cc7fa74900b57d8fa3b108fe",
+          "derivedFrom": "2bdff303cf048e93fdf5f746b4426910d60bdf6581dff31099410652fd3d32fa",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-centipedes",
+      "contentSha256": "d7d19fb2dd2cba02201c7f8e16a90cb73132f78312294546bf8982027afa3aa4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v152/swarm-of-insects-centipedes.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9016b4a7b79c7acfd1aa02e7293cfb85ee9ce3e64b797e0c05c0b1859389bb5f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-insects-centipedes-original-287ea9286266a32f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 297603,
+          "sha256": "287ea9286266a32f9e2f5a20c685f74fc28103f740bfd3350dafd7c63dcf0d8e",
+          "derivedFrom": "9016b4a7b79c7acfd1aa02e7293cfb85ee9ce3e64b797e0c05c0b1859389bb5f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-insects-centipedes-thumbnail-2353dee6243021ee.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 22922,
+          "sha256": "2353dee6243021ee7e7b0f8eb8db68576784390860a654cb9df542fd7de1b647",
+          "derivedFrom": "9016b4a7b79c7acfd1aa02e7293cfb85ee9ce3e64b797e0c05c0b1859389bb5f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-spiders",
+      "contentSha256": "a5ee4843de1e61ea2bb96e31acf177d96e35c4cb223e8f5f1686501eca149520",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v152/swarm-of-insects-spiders.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d024c6d90b90f807e7149f5ca06f65dfceee2dc222bcb8967f7e9f3c964bc243",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-insects-spiders-original-86b1919aa57bb683.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 198120,
+          "sha256": "86b1919aa57bb68331836714e1d4dbc48c68cbe0d54688e93854aea0b6415738",
+          "derivedFrom": "d024c6d90b90f807e7149f5ca06f65dfceee2dc222bcb8967f7e9f3c964bc243",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-insects-spiders-thumbnail-b8506074e55c2ef7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15101,
+          "sha256": "b8506074e55c2ef7143aa6fb0cf48b11c9539729f5f810b51da7668e5ac406b3",
+          "derivedFrom": "d024c6d90b90f807e7149f5ca06f65dfceee2dc222bcb8967f7e9f3c964bc243",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-wasps",
+      "contentSha256": "96bdbd310178545f54885a2788a09a8ec83739cbac11033855b78bb32a6278cc",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v152/swarm-of-insects-wasps.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "28466e7dadfcea4ac586276247a088878747137f9cfb984e33a1a02a66a7ee54",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-insects-wasps-original-1e89b9dd96908dfd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 141816,
+          "sha256": "1e89b9dd96908dfdd4e43148813d1c307330254e7e612cb32eca6351d2028a5f",
+          "derivedFrom": "28466e7dadfcea4ac586276247a088878747137f9cfb984e33a1a02a66a7ee54",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-insects-wasps-thumbnail-514bfdb04dbdc993.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11657,
+          "sha256": "514bfdb04dbdc993df6dba37bd2fe6c8024fa3b2a75d04c6da5acb6460d3dffc",
+          "derivedFrom": "28466e7dadfcea4ac586276247a088878747137f9cfb984e33a1a02a66a7ee54",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

@@ -37,12 +37,14 @@ test('each of the four 2014 swarms installs separately with its own source and l
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle,entries:bundle.entries.filter(entry => !ids.has(entry.id))};
+    const dependents = bundle.entries.filter(entry => entry.links?.some(id => ids.has(id)));
+    const omittedIds = new Set([...ids,...dependents.map(entry => entry.id)]);
+    const baseline = {...bundle,entries:bundle.entries.filter(entry => !omittedIds.has(entry.id))};
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 4);
+    assert.equal(preview.added, ids.size + dependents.length);
     assert.equal(preview.updated, 0);
 
     for (const {slug,pages,bundle:single,entry,stats} of records) {
@@ -60,7 +62,7 @@ test('each of the four 2014 swarms installs separately with its own source and l
       assert.ok(store.catalog.search(query).entries.some(row => row.id === entry.id));
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, 0);
+    assert.equal(store.catalog.installBundled({version:preview.version}).added, dependents.length);
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {
