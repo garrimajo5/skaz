@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:portable-hole",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Переносная дыра",
+        "en": "Portable Hole"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      },
+      "links": [
+        "srd51:2014:item:bag-of-holding",
+        "srd51:2014:item:handy-haversack"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz portable hole v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nРедкий чудесный предмет. Мягкая чёрная ткань складывается до размера платка. В развёрнутом виде это круг диаметром 6 футов.\n\nДействием разверни ткань и приложи её к твёрдой поверхности. Откроется цилиндрическая внепространственная полость глубиной 10 футов. Полость лежит на другом плане и не образует сквозного прохода. Из открытой дыры можно вылезти.\n\nЧтобы закрыть дыру, действием возьми ткань за края и сложи. Существа и предметы внутри остаются в полости. Ткань почти ничего не весит при любом содержимом.\n\nИз закрытой дыры существо может выбраться действием, преуспев в проверке Силы СЛ 10. Оно появляется в пределах 5 футов от дыры или того, кто её несёт. Дышащее существо в закрытой дыре может прожить до 10 минут, после чего начинает задыхаться.\n\nЕсли поместить дыру во внепространственную полость Сумки хранения, Удобного рюкзака Хеварда или подобного предмета, оба предмета сразу уничтожаются. В месте вложения открываются врата на Астральный план. Любое существо в пределах 10 футов от врат затягивает в случайное место на этом плане. Врата односторонние, затем закрываются и больше не открываются.\n\nОткрытие, содержимое и последствия отмечай вручную."
+    }
+  ]
+}

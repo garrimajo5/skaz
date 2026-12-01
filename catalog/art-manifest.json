@@ -27985,6 +27985,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:mirror-of-life-trapping",
+      "contentSha256": "628e772db3226cc05bb30307a3372c0a24f615942672b1ef9c5a14c27bedf988",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v132/mirror-of-life-trapping.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "411313e33390261e2573b5b688c12f9bbe1c38604bb9385bcef979ab71ac4b7b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/mirror-and-portable-hole-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/mirror-of-life-trapping-original-5cd406eeb0010db8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 171832,
+          "sha256": "5cd406eeb0010db83587b6678c896a68443cd488cf2d935e26efe572684de560",
+          "derivedFrom": "411313e33390261e2573b5b688c12f9bbe1c38604bb9385bcef979ab71ac4b7b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/mirror-of-life-trapping-thumbnail-0513d6f9e4b1f0fa.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12373,
+          "sha256": "0513d6f9e4b1f0faf75b910197185cd9c163d5aeef1f68d47ce7f0249855d040",
+          "derivedFrom": "411313e33390261e2573b5b688c12f9bbe1c38604bb9385bcef979ab71ac4b7b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:portable-hole",
+      "contentSha256": "a69ce8b26e67f0a378d8dd402dbde380f4b6d631243009a85d5aab0644a9a148",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v132/portable-hole.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e3036546e058af94c8ac0e245cc71ae9708371d12cbcea6f86b12cc717dc609b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/mirror-and-portable-hole-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/portable-hole-original-69caf198c3d22b0d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 155728,
+          "sha256": "69caf198c3d22b0dab6dad74312e03605092d49c4488d270025d1ea8c16faac0",
+          "derivedFrom": "e3036546e058af94c8ac0e245cc71ae9708371d12cbcea6f86b12cc717dc609b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/portable-hole-thumbnail-0d5344762b151998.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12184,
+          "sha256": "0d5344762b151998849a05872471b58ee9841c8c4863a5a5e65533eb5ba11239",
+          "derivedFrom": "e3036546e058af94c8ac0e245cc71ae9708371d12cbcea6f86b12cc717dc609b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
