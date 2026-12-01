@@ -1198,12 +1198,7 @@ body[data-theme="polar"] .play-effects {
     text-align: center;
   }
   .bottomnav button > [data-ui-icon] { align-self: center; grid-row: 1; }
-  .bottomnav button > span:not([data-ui-icon]) { grid-row: 2; grid-column: 1; }
-}
-
-@media (max-width: 699px) {
-  .bottomnav button { grid-template-rows: 22px minmax(1.2em, max-content); }
-  .bottomnav button > span:not([data-ui-icon]) { line-height: 1.2; }
+  .bottomnav button > span:not([data-ui-icon]) { grid-row: 2; grid-column: 1; line-height: 1.2; white-space: nowrap; }
 }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
