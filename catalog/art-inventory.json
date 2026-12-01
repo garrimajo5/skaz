@@ -1121,6 +1121,25 @@
     "contentSha256": "7bfb2f7025768cb0e674d75650531dc9cafda3e0d81786006661dfb62579fa1d"
   },
   {
+    "id": "srd51:2014:item:mantle-of-spell-resistance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мантия сопротивления заклинаниям",
+      "en": "Mantle of Spell Resistance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mantle of spell resistance v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "05752c7872583de80167b3b367ff54dc3112c383f2f7431c77025fa33de39911"
+  },
+  {
     "id": "srd51:2014:item:manual-of-bodily-health",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1178,6 +1197,25 @@
     "contentSha256": "39f2bda6292a7bf963536431e45dcbe6a437401370a116358c14ee8cac0800ee"
   },
   {
+    "id": "srd51:2014:item:medallion-of-thoughts",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Медальон мыслей",
+      "en": "Medallion of Thoughts"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=230",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz medallion of thoughts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 230.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "0de481c9ebcb9c933e654b4bf0c8955d0e5317ce0ad9af9a59f9c45afeb15fe2"
+  },
+  {
     "id": "srd51:2014:item:mithral-armor",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1214,6 +1252,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "e6c1b98c9013b02321620cfe7a6b6f25f99041fe94069dd72679ade32a7851fe"
+  },
+  {
+    "id": "srd51:2014:item:necklace-of-prayer-beads",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ожерелье молитвенных чёток",
+      "en": "Necklace of Prayer Beads"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz necklace of prayer beads v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 231.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "d0151026a329071665f49f5a33de9134d2c1b41190f99fc622e06c58bb6c1b50"
   },
   {
     "id": "srd51:2014:item:oil-of-etherealness",

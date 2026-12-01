@@ -402,6 +402,30 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#TomeofUnderstanding"
+    },
+    {
+      "url": "https://dnd.su/items/132-mantle-of-spell-resistance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:mantle-of-spell-resistance",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MantleofSpellResistance"
+    },
+    {
+      "url": "https://dnd.su/items/140-medallion-of-thoughts/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:medallion-of-thoughts",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MedallionofThoughts"
+    },
+    {
+      "url": "https://dnd.su/items/157-necklace-of-prayer-beads/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:necklace-of-prayer-beads",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#NecklaceofPrayerBeads"
     }
   ],
   "bestiary": [

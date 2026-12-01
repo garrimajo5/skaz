@@ -1,0 +1,83 @@
+{
+  "batch": "production-v130",
+  "entries": [
+    {
+      "id": "srd51:2014:item:mantle-of-spell-resistance",
+      "sourcePath": "data/art-production-v130/mantle-of-spell-resistance.png",
+      "sourceSha256": "bb911d0684b926ecca2a28c00cab08a6edbf5af6e4b0d3cb67921e6e0948680a",
+      "brief": "One original grounded fantasy inventory asset for SKAZ, a short ceremonial defensive mantle with no wearer, on true transparent PNG alpha. A freestanding folded shoulder cape, deep indigo and muted plum fine cloth, broad silver-gray embroidered border with a subtle interlocking diamond pattern, solid small silver clasp at closed high collar, realistically draped heavy folds. Three-quarter overhead view, like an isolated neatly arranged garment. Foreground occupies middle 70% square, simple cape silhouette with clear continuous perimeter, recognizable at 40px on dark background. Restrained hand painted realistic material highlights. No humanoid silhouette, head, sleeve, armor, hands, mannequin, floor, background, shadow, writing, borders or other objects.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          38,
+          132,
+          1221,
+          1101
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/mantle-medallion-prayer-beads-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:medallion-of-thoughts",
+      "sourcePath": "data/art-production-v130/medallion-of-thoughts.png",
+      "sourceSha256": "472c76a6fa225e85402f40bc4f403860e572ca37f8a8af877df756a6d339e2c9",
+      "brief": "One original compact fantasy inventory illustration for SKAZ, true transparent square PNG alpha. Single bronze circular pendant with substantial oval blue-green cabochon and simple carved concentric curved lines in the surrounding wide bronze rim, suspended on a short thick dark bronze chain arranged in a small loop just above it. Slight three-quarter view to show thickness and patina. Faint turquoise reflected edge, tasteful hand-painted realism, large one-piece silhouette legible at 40 pixels. Asset centered with generous alpha padding on all four sides. No text, eye, figure, loose components, floor, shadow, floating effects, background, frame, holder or second item.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          278,
+          52,
+          926,
+          1187
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/mantle-medallion-prayer-beads-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:necklace-of-prayer-beads",
+      "sourcePath": "data/art-production-v130/necklace-of-prayer-beads.png",
+      "sourceSha256": "cf6e5c2c8c338244f40102d7667feeb52320316ce0dd4c6160bc1ff1bbfb62ee",
+      "brief": "Clean isolated videogame inventory asset for SKAZ, one oval necklace formed by a continuous chain of polished stone beads. True TRANSPARENT PNG with empty alpha outside and inside the oval, precise hard foreground silhouette, no shadows of any kind. Use a straight on front view like a hanging strand, an upright teardrop loop rather than lying flat. Roughly seventeen small alternated muted brown and cream beads joined by visible dark wire, with three larger aquamarine, honey topaz and black pearl beads embedded in the string across the bottom (one continuous object). Distinct polished surfaces, no glows. Grounded hand-painted tabletop fantasy equipment, graphic shape made of physically rendered stone beads. Compact and centered at 68 percent of total image, large nonempty margin at every edge. No background, no ground, no ambient haze, no bloom, no white or grey rings, no light behind, no shadow, no text, no pendant or tassel. Render only the beads and their thin connecting wire in the alpha channel.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "previous": {
+        "sourcePath": "data/art-production-v130/necklace-of-prayer-beads-initial.png",
+        "sourceSha256": "98fa5969d2fd7f6cbafdcc5da7bf31eb9279a67143d8e8d42bf61708957d69e5",
+        "brief": "One original SKAZ fantasy inventory illustration, transparent square PNG alpha. One continuous compact oval loop of stone prayer beads, several small off-white quartz and moss jade beads as a base, a few individually larger clearly visible faceted aquamarine, amber-topaz and lustrous black pearl beads near the lower half. Thin dark bronze cord visible between the beads. Four or five larger beads dominate a strong color and basic loop can be read at 40 pixels. No cross, large pendant or tassel. Three-quarter tabletop equipment presentation with the entire oval centered within 68 percent canvas and empty alpha around it and through its center. Hand-painted realistic stone texture and simple grounded studio light. No hands, person, stand, floor, shadow, effects, background, letters, frame or detached beads.",
+        "rejectedBecause": "Continuous translucent halo around and inside the necklace"
+      },
+      "review": {
+        "width": 1262,
+        "height": 1246,
+        "alphaBounds": [
+          277,
+          119,
+          978,
+          1133
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/mantle-medallion-prayer-beads-77.md"
+      }
+    }
+  ]
+}
