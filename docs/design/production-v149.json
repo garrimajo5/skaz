@@ -1,0 +1,101 @@
+{
+  "batch": "production-v149",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-bat",
+      "sourcePath": "data/art-production-v149/giant-bat.png",
+      "sourceSha256": "18ed4c3886ebbacc5680e2687b72e4276d7adbbbaad286282f4c13f3c6fa0819",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One giant bat with furry russet chest, long black-brown wing fingers and leathery translucent amber wing membranes, flying in a frontal diagonal, mammalian bat head with pointed ears and accurate short snout, wings spread high and wide and tips visible. Whole wings form clean asymmetrical V silhouette.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          8,
+          11,
+          1248,
+          1149
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 3,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-frog",
+      "sourcePath": "data/art-production-v149/giant-frog.png",
+      "sourceSha256": "621e7204113b39239c5e28c789b97b7cdd117dcc289b6a39f7cb6d95f6d76008",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One giant smooth emerald pond frog crouched to leap, bright mint-olive moist skin with pale underside, narrow head and clear gold black eyes, powerful folded long hindlegs with webbed feet, alert dynamic side three-quarter pose looking toward left. Distinguished from a brown warty toad by slim smooth shape, sharply organized legs. Mouth closed, no prey.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          23,
+          202,
+          1175,
+          1087
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-lizard",
+      "sourcePath": "data/art-production-v149/giant-lizard.png",
+      "sourceSha256": "7f90e7896e488284db9201751dc61daeebea6c4408848ba587165334860dee38",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One large broad-footed gecko-like giant lizard seen from oblique upper side, slender emerald and dark slate body with sandy blue patches, splayed gripping toes, rounded delicate head and tail sweeping left with coherent anatomy. Mouth closed, silhouette diagonally ascending to right. No crocodilian scutes, horns or wings.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          27,
+          42,
+          1220,
+          1233
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-toad",
+      "sourcePath": "data/art-production-v149/giant-toad.png",
+      "sourceSha256": "69346a3580844e89b708a4f6b86bf111cd27c58c133122291d64ac2df6cbe1ce",
+      "brief": "Original SKAZ bestiary artwork for D&D 2014, one entire realistic animal, collectible fantasy inventory style with warm painterly texture, clean outer silhouette and neutral side lighting, readable on dark navy, charcoal, and ivory at 40px, compact square composition, all parts in frame with visible padding. Transparent alpha background. No text, frame, people, base, water, other animals, blood, or copy of existing game artwork. One giant broad heavy common toad, warm tawny umber skin with visible broad bumps and warts, thick stout short legs, compact ribbony body, broad square head and pronounced parotoid glands, gold eyes. Three-quarter frontal very low crouch facing slightly right. Differ from a thin smooth green frog. Mouth closed, no prey or external effects.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          13,
+          245,
+          1235,
+          1042
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-beasts-77.md"
+      }
+    }
+  ]
+}

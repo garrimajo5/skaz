@@ -932,6 +932,38 @@
       "challenge": "2",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16878-giant-constrictor-snake"
+    },
+    {
+      "url": "https://dnd.su/bestiary/339-giant-bat/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-bat",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16875-giant-bat"
+    },
+    {
+      "url": "https://dnd.su/bestiary/340-giant-frog/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-frog",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16884-giant-frog"
+    },
+    {
+      "url": "https://dnd.su/bestiary/346-giant-lizard/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-lizard",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16887-giant-lizard"
+    },
+    {
+      "url": "https://dnd.su/bestiary/337-giant-toad/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-toad",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16896-giant-toad"
     }
   ]
 }
