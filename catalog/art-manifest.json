@@ -32165,6 +32165,226 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-ape",
+      "contentSha256": "8a0cebccb8b20605a1985f68ced19e69a29042773743134b2430b10aee097828",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v158/giant-ape.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "fec3a89b8a9c79ebd868d39e99edb9e48da6324a20cae01fa8fb7dee348ccb8d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-ape-original-ecae6dea444e050f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 254639,
+          "sha256": "ecae6dea444e050f3ede9db92f7ea20e731bb6a2828dd58bc809681555f9a7a6",
+          "derivedFrom": "fec3a89b8a9c79ebd868d39e99edb9e48da6324a20cae01fa8fb7dee348ccb8d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-ape-thumbnail-03c501a91a3346ab.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18121,
+          "sha256": "03c501a91a3346ab1472622855566b51c20cff91ac16c64d69d6e2538423c93a",
+          "derivedFrom": "fec3a89b8a9c79ebd868d39e99edb9e48da6324a20cae01fa8fb7dee348ccb8d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:mammoth",
+      "contentSha256": "51bfd3dd6ba9bea84f078f5fc5e43200b9d3e4f7a145ab87721c21f57bfc0929",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v158/mammoth.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "043ebc2086eb2ea956e010fd5e3b2c74568eeacfc11f6d47aff4524b1c2ba350",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/mammoth-original-377ad08aa89a9044.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 252588,
+          "sha256": "377ad08aa89a90446d8570eeb5ad35d0cc8f7021743d9ed7b93bd20c448a31da",
+          "derivedFrom": "043ebc2086eb2ea956e010fd5e3b2c74568eeacfc11f6d47aff4524b1c2ba350",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/mammoth-thumbnail-f2f6db41301bea5c.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18191,
+          "sha256": "f2f6db41301bea5cdaeed603315101acbabf896772f2857291c1982799754bd3",
+          "derivedFrom": "043ebc2086eb2ea956e010fd5e3b2c74568eeacfc11f6d47aff4524b1c2ba350",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:saber-toothed-tiger",
+      "contentSha256": "b7cce124fbf2b7c7ed69eabf556898daf909da7453cd8aa655db2f6e3b6b444f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v158/saber-toothed-tiger.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d70832a922c768b73bcb73a5564350f0db9a9bdf7f3e0edabe65d5cc2fea8e20",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/saber-toothed-tiger-original-f062d644ca725c83.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 287746,
+          "sha256": "f062d644ca725c838761e48793f9db9bea4f882910d107d027ed69f9547fc406",
+          "derivedFrom": "d70832a922c768b73bcb73a5564350f0db9a9bdf7f3e0edabe65d5cc2fea8e20",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/saber-toothed-tiger-thumbnail-90e744adf06e2dd0.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 20318,
+          "sha256": "90e744adf06e2dd067094ce0247d735b1626c977721498b72a74413b8fde9f41",
+          "derivedFrom": "d70832a922c768b73bcb73a5564350f0db9a9bdf7f3e0edabe65d5cc2fea8e20",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:tiger",
+      "contentSha256": "deadefcbd3b053c124a3661541cb6faca19a0187867fcfd778e40193abba1a8e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v158/tiger.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "65c074faccf9b8be973c825b3455410acc0d16eff21c2f0324b50badb0f1b65c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/tiger-original-16560f1cbf565f91.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 201294,
+          "sha256": "16560f1cbf565f91c5ba6842446f93131fbff5647eaa551fd526dfd2c6dbf95a",
+          "derivedFrom": "65c074faccf9b8be973c825b3455410acc0d16eff21c2f0324b50badb0f1b65c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/tiger-thumbnail-0f827d17928a5949.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14279,
+          "sha256": "0f827d17928a5949cfe330e915fa25160d60a70da54f299dda2ce31c2702a37a",
+          "derivedFrom": "65c074faccf9b8be973c825b3455410acc0d16eff21c2f0324b50badb0f1b65c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:stirge",
+      "contentSha256": "046e57b3b35e2cd8b31f7c9a3422ecc60a7f8cfe5b5f266496ed9d303b972aa1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v158/stirge.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "27e10354e29eec5d7d55afdba38e71037f0a894722981b89bf9f52d9b778cac5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/stirge-original-2bbccc708f025265.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 173330,
+          "sha256": "2bbccc708f0252651900b9fb4376cd5ac73440d1105d78a804b58233e6716d9b",
+          "derivedFrom": "27e10354e29eec5d7d55afdba38e71037f0a894722981b89bf9f52d9b778cac5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/stirge-thumbnail-99ec05d984c23b75.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12476,
+          "sha256": "99ec05d984c23b75ac6b18dfe1867f4a2c7c9c6fa7d595a5d832cee700b2c7a3",
+          "derivedFrom": "27e10354e29eec5d7d55afdba38e71037f0a894722981b89bf9f52d9b778cac5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

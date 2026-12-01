@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:mammoth",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Мамонт",
+        "en": "Mammoth"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=384",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz final base beasts v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 384.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 126 (11к12 + 55). Пассивная Внимательность 10. Не владеет языками.\n\nЗатаптывающий разбег. Если мамонт переместился минимум на 20 футов по прямой к существу и в тот же ход попал по нему бивнями, цель совершает спасбросок Силы СЛ 18. При провале она сбита с ног. Если цель ничком, мамонт может один раз топнуть по ней бонусным действием.\n\nБивни. Рукопашная атака оружием: +10 к попаданию, досягаемость 10 футов, одна цель. При попадании 25 (4к8 + 7) колющего урона.\n\nТопот. Рукопашная атака оружием: +10 к попаданию, досягаемость 5 футов, одно сбитое с ног существо. При попадании 29 (4к10 + 7) дробящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:polymorph",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "huge",
+        "type": "beast",
+        "armorClass": 13,
+        "hitPoints": 126,
+        "speed": {
+          "walk": 40
+        },
+        "abilities": {
+          "str": 24,
+          "dex": 9,
+          "con": 21,
+          "int": 3,
+          "wis": 11,
+          "cha": 6
+        },
+        "challenge": "6",
+        "xp": 2300
+      }
+    }
+  ]
+}

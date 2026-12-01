@@ -4484,6 +4484,25 @@
     "contentSha256": "1cb1735518578ba14e6f1b8e471f5b65d78c639ed108bea561cc6cf6d8e8294b"
   },
   {
+    "id": "srd51:2014:monster:giant-ape",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская человекообразная обезьяна",
+      "en": "Giant Ape"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=373",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz final base beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 373.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8a0cebccb8b20605a1985f68ced19e69a29042773743134b2430b10aee097828"
+  },
+  {
     "id": "srd51:2014:monster:giant-badger",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5719,6 +5738,25 @@
     "contentSha256": "577f05416f73ab665b1c588a0a996c95ac475add2c4c0c683eae316dfa6bb1cf"
   },
   {
+    "id": "srd51:2014:monster:mammoth",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мамонт",
+      "en": "Mammoth"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=384",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz final base beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 384.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "51bfd3dd6ba9bea84f078f5fc5e43200b9d3e4f7a145ab87721c21f57bfc0929"
+  },
+  {
     "id": "srd51:2014:monster:marilith",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6555,6 +6593,25 @@
     "contentSha256": "3d0eebe551ae027ead907d4775d19a68a4e86ff7d09cfe7e34705d1f0025a23e"
   },
   {
+    "id": "srd51:2014:monster:saber-toothed-tiger",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Саблезубый тигр",
+      "en": "Saber-Toothed Tiger"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=388",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz final base beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 388.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b7cce124fbf2b7c7ed69eabf556898daf909da7453cd8aa655db2f6e3b6b444f"
+  },
+  {
     "id": "srd51:2014:monster:salamander",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6897,6 +6954,25 @@
     "contentSha256": "0721955b16f4152f83f74aed27787434a31482f631d7cd53e1d017afb24ce48f"
   },
   {
+    "id": "srd51:2014:monster:stirge",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кровопийца",
+      "en": "Stirge"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=349",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz final base beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 349.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "046e57b3b35e2cd8b31f7c9a3422ecc60a7f8cfe5b5f266496ed9d303b972aa1"
+  },
+  {
     "id": "srd51:2014:monster:stone-giant",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -7180,6 +7256,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "bfa15600a2fc2554a63f76477d0a2d01e2b1e53fa6afb057cb0e50b12d736036"
+  },
+  {
+    "id": "srd51:2014:monster:tiger",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Тигр",
+      "en": "Tiger"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=391",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz final base beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 391, 392.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "deadefcbd3b053c124a3661541cb6faca19a0187867fcfd778e40193abba1a8e"
   },
   {
     "id": "srd51:2014:monster:treant",

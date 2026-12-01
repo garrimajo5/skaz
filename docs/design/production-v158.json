@@ -1,0 +1,125 @@
+{
+  "batch": "production-v158",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:giant-ape",
+      "sourcePath": "data/art-production-v158/giant-ape.png",
+      "sourceSha256": "fec3a89b8a9c79ebd868d39e99edb9e48da6324a20cae01fa8fb7dee348ccb8d",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary art in tactile painted fantasy natural realism, one whole creature with clean recognizable silhouette and midtone lighting at 40px on dark navy charcoal and ivory. Transparent alpha background, no ground, base, scenery, lettering or copies of other artwork. Every part including feet/tail/tusks visible and in square canvas. One massive muscular silverback giant ape, gorilla-like quadrupedal posture with foreknuckles low and head lifted, bold broad shoulders, graphite-slate fur with strong warm silver light on back and bronze midtones across face, dark black shadows only in folds. Alert eyes, natural ape anatomy, no object in hands.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          35,
+          8,
+          1233,
+          1252
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 7,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:mammoth",
+      "sourcePath": "data/art-production-v158/mammoth.png",
+      "sourceSha256": "043ebc2086eb2ea956e010fd5e3b2c74568eeacfc11f6d47aff4524b1c2ba350",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary art in tactile painted fantasy natural realism, one whole creature with clean recognizable silhouette and midtone lighting at 40px on dark navy charcoal and ivory. Transparent alpha background, no ground, base, scenery, lettering or copies of other artwork. Every part including feet/tail/tusks visible and in square canvas. One huge shaggy woolly mammoth, coherent high curved ivory paired tusks and long flexible trunk loops gently away from feet, tawny russet dark body, wool fringe, large four sturdy feet and small natural ears. Stand facing left front with whole compact figure visible, primarily realistic ice age elephant anatomy.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          19,
+          42,
+          1232,
+          1180
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:saber-toothed-tiger",
+      "sourcePath": "data/art-production-v158/saber-toothed-tiger.png",
+      "sourceSha256": "d70832a922c768b73bcb73a5564350f0db9a9bdf7f3e0edabe65d5cc2fea8e20",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary art in tactile painted fantasy natural realism, one whole creature with clean recognizable silhouette and midtone lighting at 40px on dark navy charcoal and ivory. Transparent alpha background, no ground, base, scenery, lettering or copies of other artwork. Every part including feet/tail/tusks visible and in square canvas. One prehistoric saber-toothed cat, powerful muscular short-legged tawny smilodon, unusually thick neck, distinctly visible long fang pair without blood, small short tail, subtle dusty marks lighter than stripes, front three-quarter alert stalking stance. Distinct from a striped modern tiger.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          24,
+          21,
+          1228,
+          1212
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:tiger",
+      "sourcePath": "data/art-production-v158/tiger.png",
+      "sourceSha256": "65c074faccf9b8be973c825b3455410acc0d16eff21c2f0324b50badb0f1b65c",
+      "brief": "Original SKAZ D&D 2014 inventory bestiary art in tactile painted fantasy natural realism, one whole creature with clean recognizable silhouette and midtone lighting at 40px on dark navy charcoal and ivory. Transparent alpha background, no ground, base, scenery, lettering or copies of other artwork. Every part including feet/tail/tusks visible and in square canvas. One Bengal tiger, orange ochre and charcoal black stripes with white cheek ruff, large natural feline body moving quietly forward and slightly right, strong long tail, clear digits and paw positions, balanced dynamic cat pose, alert green eyes, closed mouth and realistic anatomy.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          10,
+          181,
+          1228,
+          1071
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:stirge",
+      "sourcePath": "data/art-production-v158/stirge.png",
+      "sourceSha256": "27e10354e29eec5d7d55afdba38e71037f0a894722981b89bf9f52d9b778cac5",
+      "brief": "Original SKAZ D&D 2014 bestiary inventory illustration of a single tiny flying bloodsucking fantasy beast, an original bat-mosquito animal known as a stirge. Lean compact brown and russet furry bat-like body, clear long slim insectlike pointed proboscis, leathery muted russet wings, small clawed feet, no blood and no existing game artwork. Entire main creature in square in three-quarter ascending flight, wings and proboscis uncropped, readable warm contour light at 40px on navy charcoal ivory. Transparent alpha background, no base, scenery, lettering or other creatures. Tactile naturalistic painterly inventory style.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          12,
+          41,
+          1244,
+          1196
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-base-beasts-77.md"
+      }
+    }
+  ]
+}

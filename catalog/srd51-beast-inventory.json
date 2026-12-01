@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Base beast and swarm stat block headings in pinned CC SRD 5.1 pages 254–394",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    254,
+    394
+  ],
+  "sections": [
+    {
+      "monsterType": "beast",
+      "expectedCount": 92,
+      "entries": [
+        {
+          "id": "srd51:2014:monster:plesiosaurus",
+          "nameEn": "Plesiosaurus",
+          "page": 279
+        },
+        {
+          "id": "srd51:2014:monster:triceratops",
+          "nameEn": "Triceratops",
+          "page": 279
+        },
+        {
+          "id": "srd51:2014:monster:tyrannosaurus-rex",
+          "nameEn": "Tyrannosaurus Rex",
+          "page": 279
+        },
+        {
+          "id": "srd51:2014:monster:stirge",
+          "nameEn": "Stirge",
+          "page": 349
+        },
+        {
+          "id": "srd51:2014:monster:ape",
+          "nameEn": "Ape",
+          "page": 366
+        },
+        {
+          "id": "srd51:2014:monster:axe-beak",
+          "nameEn": "Axe Beak",
+          "page": 366
+        },
+        {
+          "id": "srd51:2014:monster:baboon",
+          "nameEn": "Baboon",
+          "page": 367
+        },
+        {
+          "id": "srd51:2014:monster:badger",
+          "nameEn": "Badger",
+          "page": 367
+        },
+        {
+          "id": "srd51:2014:monster:bat",
+          "nameEn": "Bat",
+          "page": 367
+        },
+        {
+          "id": "srd51:2014:monster:black-bear",
+          "nameEn": "Black Bear",
+          "page": 367
+        },
+        {
+          "id": "srd51:2014:monster:blood-hawk",
+          "nameEn": "Blood Hawk",
+          "page": 368
+        },
+        {
+          "id": "srd51:2014:monster:boar",
+          "nameEn": "Boar",
+          "page": 368
+        },
+        {
+          "id": "srd51:2014:monster:brown-bear",
+          "nameEn": "Brown Bear",
+          "page": 369
+        },
+        {
+          "id": "srd51:2014:monster:camel",
+          "nameEn": "Camel",
+          "page": 369
+        },
+        {
+          "id": "srd51:2014:monster:cat",
+          "nameEn": "Cat",
+          "page": 369
+        },
+        {
+          "id": "srd51:2014:monster:constrictor-snake",
+          "nameEn": "Constrictor Snake",
+          "page": 369
+        },
+        {
+          "id": "srd51:2014:monster:crab",
+          "nameEn": "Crab",
+          "page": 370
+        },
+        {
+          "id": "srd51:2014:monster:crocodile",
+          "nameEn": "Crocodile",
+          "page": 370
+        },
+        {
+          "id": "srd51:2014:monster:deer",
+          "nameEn": "Deer",
+          "page": 370
+        },
+        {
+          "id": "srd51:2014:monster:dire-wolf",
+          "nameEn": "Dire Wolf",
+          "page": 371
+        },
+        {
+          "id": "srd51:2014:monster:draft-horse",
+          "nameEn": "Draft Horse",
+          "page": 371
+        },
+        {
+          "id": "srd51:2014:monster:eagle",
+          "nameEn": "Eagle",
+          "page": 371
+        },
+        {
+          "id": "srd51:2014:monster:elephant",
+          "nameEn": "Elephant",
+          "page": 371
+        },
+        {
+          "id": "srd51:2014:monster:elk",
+          "nameEn": "Elk",
+          "page": 372
+        },
+        {
+          "id": "srd51:2014:monster:flying-snake",
+          "nameEn": "Flying Snake",
+          "page": 372
+        },
+        {
+          "id": "srd51:2014:monster:frog",
+          "nameEn": "Frog",
+          "page": 372
+        },
+        {
+          "id": "srd51:2014:monster:giant-ape",
+          "nameEn": "Giant Ape",
+          "page": 373
+        },
+        {
+          "id": "srd51:2014:monster:giant-badger",
+          "nameEn": "Giant Badger",
+          "page": 373
+        },
+        {
+          "id": "srd51:2014:monster:giant-bat",
+          "nameEn": "Giant Bat",
+          "page": 373
+        },
+        {
+          "id": "srd51:2014:monster:giant-boar",
+          "nameEn": "Giant Boar",
+          "page": 373
+        },
+        {
+          "id": "srd51:2014:monster:giant-centipede",
+          "nameEn": "Giant Centipede",
+          "page": 374
+        },
+        {
+          "id": "srd51:2014:monster:giant-constrictor-snake",
+          "nameEn": "Giant Constrictor Snake",
+          "page": 374
+        },
+        {
+          "id": "srd51:2014:monster:giant-crab",
+          "nameEn": "Giant Crab",
+          "page": 374
+        },
+        {
+          "id": "srd51:2014:monster:giant-crocodile",
+          "nameEn": "Giant Crocodile",
+          "page": 374
+        },
+        {
+          "id": "srd51:2014:monster:giant-eagle",
+          "nameEn": "Giant Eagle",
+          "page": 375
+        },
+        {
+          "id": "srd51:2014:monster:giant-elk",
+          "nameEn": "Giant Elk",
+          "page": 375
+        },
+        {
+          "id": "srd51:2014:monster:giant-fire-beetle",
+          "nameEn": "Giant Fire Beetle",
+          "page": 375
+        },
+        {
+          "id": "srd51:2014:monster:giant-frog",
+          "nameEn": "Giant Frog",
+          "page": 376
+        },
+        {
+          "id": "srd51:2014:monster:giant-goat",
+          "nameEn": "Giant Goat",
+          "page": 376
+        },
+        {
+          "id": "srd51:2014:monster:giant-hyena",
+          "nameEn": "Giant Hyena",
+          "page": 376
+        },
+        {
+          "id": "srd51:2014:monster:giant-lizard",
+          "nameEn": "Giant Lizard",
+          "page": 377
+        },
+        {
+          "id": "srd51:2014:monster:giant-octopus",
+          "nameEn": "Giant Octopus",
+          "page": 377
+        },
+        {
+          "id": "srd51:2014:monster:giant-owl",
+          "nameEn": "Giant Owl",
+          "page": 377
+        },
+        {
+          "id": "srd51:2014:monster:giant-poisonous-snake",
+          "nameEn": "Giant Poisonous Snake",
+          "page": 378
+        },
+        {
+          "id": "srd51:2014:monster:giant-rat",
+          "nameEn": "Giant Rat",
+          "page": 378
+        },
+        {
+          "id": "srd51:2014:monster:giant-scorpion",
+          "nameEn": "Giant Scorpion",
+          "page": 378
+        },
+        {
+          "id": "srd51:2014:monster:giant-sea-horse",
+          "nameEn": "Giant Sea Horse",
+          "page": 378
+        },
+        {
+          "id": "srd51:2014:monster:giant-shark",
+          "nameEn": "Giant Shark",
+          "page": 379
+        },
+        {
+          "id": "srd51:2014:monster:giant-spider",
+          "nameEn": "Giant Spider",
+          "page": 379
+        },
+        {
+          "id": "srd51:2014:monster:giant-toad",
+          "nameEn": "Giant Toad",
+          "page": 380
+        },
+        {
+          "id": "srd51:2014:monster:giant-vulture",
+          "nameEn": "Giant Vulture",
+          "page": 380
+        },
+        {
+          "id": "srd51:2014:monster:giant-wasp",
+          "nameEn": "Giant Wasp",
+          "page": 380
+        },
+        {
+          "id": "srd51:2014:monster:giant-weasel",
+          "nameEn": "Giant Weasel",
+          "page": 381
+        },
+        {
+          "id": "srd51:2014:monster:giant-wolf-spider",
+          "nameEn": "Giant Wolf Spider",
+          "page": 381
+        },
+        {
+          "id": "srd51:2014:monster:goat",
+          "nameEn": "Goat",
+          "page": 381
+        },
+        {
+          "id": "srd51:2014:monster:hawk",
+          "nameEn": "Hawk",
+          "page": 382
+        },
+        {
+          "id": "srd51:2014:monster:hunter-shark",
+          "nameEn": "Hunter Shark",
+          "page": 382
+        },
+        {
+          "id": "srd51:2014:monster:hyena",
+          "nameEn": "Hyena",
+          "page": 382
+        },
+        {
+          "id": "srd51:2014:monster:jackal",
+          "nameEn": "Jackal",
+          "page": 382
+        },
+        {
+          "id": "srd51:2014:monster:killer-whale",
+          "nameEn": "Killer Whale",
+          "page": 383
+        },
+        {
+          "id": "srd51:2014:monster:lion",
+          "nameEn": "Lion",
+          "page": 383
+        },
+        {
+          "id": "srd51:2014:monster:lizard",
+          "nameEn": "Lizard",
+          "page": 383
+        },
+        {
+          "id": "srd51:2014:monster:mammoth",
+          "nameEn": "Mammoth",
+          "page": 384
+        },
+        {
+          "id": "srd51:2014:monster:mastiff",
+          "nameEn": "Mastiff",
+          "page": 384
+        },
+        {
+          "id": "srd51:2014:monster:mule",
+          "nameEn": "Mule",
+          "page": 384
+        },
+        {
+          "id": "srd51:2014:monster:octopus",
+          "nameEn": "Octopus",
+          "page": 384
+        },
+        {
+          "id": "srd51:2014:monster:owl",
+          "nameEn": "Owl",
+          "page": 385
+        },
+        {
+          "id": "srd51:2014:monster:panther",
+          "nameEn": "Panther",
+          "page": 385
+        },
+        {
+          "id": "srd51:2014:monster:poisonous-snake",
+          "nameEn": "Poisonous Snake",
+          "page": 386
+        },
+        {
+          "id": "srd51:2014:monster:polar-bear",
+          "nameEn": "Polar Bear",
+          "page": 386
+        },
+        {
+          "id": "srd51:2014:monster:pony",
+          "nameEn": "Pony",
+          "page": 386
+        },
+        {
+          "id": "srd51:2014:monster:quipper",
+          "nameEn": "Quipper",
+          "page": 387
+        },
+        {
+          "id": "srd51:2014:monster:rat",
+          "nameEn": "Rat",
+          "page": 387
+        },
+        {
+          "id": "srd51:2014:monster:raven",
+          "nameEn": "Raven",
+          "page": 387
+        },
+        {
+          "id": "srd51:2014:monster:reef-shark",
+          "nameEn": "Reef Shark",
+          "page": 387
+        },
+        {
+          "id": "srd51:2014:monster:rhinoceros",
+          "nameEn": "Rhinoceros",
+          "page": 388
+        },
+        {
+          "id": "srd51:2014:monster:riding-horse",
+          "nameEn": "Riding Horse",
+          "page": 388
+        },
+        {
+          "id": "srd51:2014:monster:saber-toothed-tiger",
+          "nameEn": "Saber-Toothed Tiger",
+          "page": 388
+        },
+        {
+          "id": "srd51:2014:monster:scorpion",
+          "nameEn": "Scorpion",
+          "page": 388
+        },
+        {
+          "id": "srd51:2014:monster:sea-horse",
+          "nameEn": "Sea Horse",
+          "page": 389
+        },
+        {
+          "id": "srd51:2014:monster:spider",
+          "nameEn": "Spider",
+          "page": 389
+        },
+        {
+          "id": "srd51:2014:monster:swarm-of-bats",
+          "nameEn": "Swarm of Bats",
+          "page": 389
+        },
+        {
+          "id": "srd51:2014:monster:swarm-of-insects",
+          "nameEn": "Swarm of Insects",
+          "page": 389
+        },
+        {
+          "id": "srd51:2014:monster:swarm-of-poisonous-snakes",
+          "nameEn": "Swarm of Poisonous Snakes",
+          "page": 390
+        },
+        {
+          "id": "srd51:2014:monster:swarm-of-quippers",
+          "nameEn": "Swarm of Quippers",
+          "page": 390
+        },
+        {
+          "id": "srd51:2014:monster:swarm-of-rats",
+          "nameEn": "Swarm of Rats",
+          "page": 390
+        },
+        {
+          "id": "srd51:2014:monster:swarm-of-ravens",
+          "nameEn": "Swarm of Ravens",
+          "page": 391
+        },
+        {
+          "id": "srd51:2014:monster:tiger",
+          "nameEn": "Tiger",
+          "page": 391
+        },
+        {
+          "id": "srd51:2014:monster:vulture",
+          "nameEn": "Vulture",
+          "page": 392
+        },
+        {
+          "id": "srd51:2014:monster:warhorse",
+          "nameEn": "Warhorse",
+          "page": 392
+        },
+        {
+          "id": "srd51:2014:monster:weasel",
+          "nameEn": "Weasel",
+          "page": 392
+        },
+        {
+          "id": "srd51:2014:monster:wolf",
+          "nameEn": "Wolf",
+          "page": 393
+        }
+      ]
+    }
+  ]
+}
