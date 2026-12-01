@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 727,
+  "total": 731,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 271,
-      "accepted": 271
+      "total": 275,
+      "accepted": 275
     }
   },
   "statuses": {
@@ -270,6 +270,7 @@
       "srd51:2014:monster:giant-fire-beetle",
       "srd51:2014:monster:giant-frog",
       "srd51:2014:monster:giant-goat",
+      "srd51:2014:monster:giant-hyena",
       "srd51:2014:monster:giant-lizard",
       "srd51:2014:monster:giant-octopus",
       "srd51:2014:monster:giant-owl",
@@ -304,6 +305,7 @@
       "srd51:2014:monster:homunculus",
       "srd51:2014:monster:horned-devil",
       "srd51:2014:monster:hunter-shark",
+      "srd51:2014:monster:hyena",
       "srd51:2014:monster:ice-devil",
       "srd51:2014:monster:ice-mephit",
       "srd51:2014:monster:imp",
@@ -315,6 +317,7 @@
       "srd51:2014:monster:kobold",
       "srd51:2014:monster:lemure",
       "srd51:2014:monster:lich",
+      "srd51:2014:monster:lion",
       "srd51:2014:monster:lizard",
       "srd51:2014:monster:lizardfolk",
       "srd51:2014:monster:mage",
@@ -340,6 +343,7 @@
       "srd51:2014:monster:orc",
       "srd51:2014:monster:otyugh",
       "srd51:2014:monster:owl",
+      "srd51:2014:monster:panther",
       "srd51:2014:monster:pegasus",
       "srd51:2014:monster:phase-spider",
       "srd51:2014:monster:pit-fiend",

@@ -31989,6 +31989,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-hyena",
+      "contentSha256": "6db2584ef4b355aa7f3c4f821281333f2ef4baf2ceff0d875ab3e24f6b0d4b79",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v157/giant-hyena.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "714903bcd1b3781d09e494973b83651c7783b7adc7488d303e809bb4c7158014",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-hyena-original-adce69ee903cce23.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 252815,
+          "sha256": "adce69ee903cce2354d9f72964ac1efdfe3ef97c3d0ab813e3de633b6b0bf3aa",
+          "derivedFrom": "714903bcd1b3781d09e494973b83651c7783b7adc7488d303e809bb4c7158014",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-hyena-thumbnail-aa2f3e5c683de09d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17746,
+          "sha256": "aa2f3e5c683de09df087ec06d43959298e78548c5c6163924e666371e9da0100",
+          "derivedFrom": "714903bcd1b3781d09e494973b83651c7783b7adc7488d303e809bb4c7158014",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hyena",
+      "contentSha256": "039a09adf0f7781c4d6ac80af25cd5e1f955837a836db2d759fd7c52fe37e9e9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v157/hyena.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "66cee4b1b6a572e9dfa50aa568ecbcb5454851d489f35b7fcc4471c6b7483879",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/hyena-original-145953116de3e73b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 211096,
+          "sha256": "145953116de3e73b6853d959b90fb54b5f147af52c0d9608c4b66d821fa0cb1d",
+          "derivedFrom": "66cee4b1b6a572e9dfa50aa568ecbcb5454851d489f35b7fcc4471c6b7483879",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/hyena-thumbnail-f049823783cb6be6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16610,
+          "sha256": "f049823783cb6be6a9457f38f4831ca0fad9b2452eadf27742b3f6c1888003c3",
+          "derivedFrom": "66cee4b1b6a572e9dfa50aa568ecbcb5454851d489f35b7fcc4471c6b7483879",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:lion",
+      "contentSha256": "d0e480e9f3c1a26861996e7ee3bd05c2f036cf026164c9067da3817ba1dc0017",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v157/lion.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d98e359bff9e04f8c0e56ec4bbd90d5822271797f96c67ce725f8752f07b1663",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/lion-original-0ad5e62f4a41f7f3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 233315,
+          "sha256": "0ad5e62f4a41f7f30645bb72629c4b312afa9f478f40d39b271340bfb0dc0f22",
+          "derivedFrom": "d98e359bff9e04f8c0e56ec4bbd90d5822271797f96c67ce725f8752f07b1663",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/lion-thumbnail-e14b0debc2afc468.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16698,
+          "sha256": "e14b0debc2afc468490d47298d3896c285054aa2d792f567f8c177596004e86f",
+          "derivedFrom": "d98e359bff9e04f8c0e56ec4bbd90d5822271797f96c67ce725f8752f07b1663",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:panther",
+      "contentSha256": "5e02d9a5591a6aacd7c8a2eba8ee8a4325de27a0ff23f6e8072bdf084fe85cd1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v157/panther.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9f003cff393b6cf99bcf6dbd780971cead685d733e19c93d5894179c056f265a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/panther-original-ad8f2f58ad1a4254.png",
+          "width": 384,
+          "height": 379,
+          "bytes": 149252,
+          "sha256": "ad8f2f58ad1a4254df09e662301bbb4d7facac4e1849fafbec111532ccd74df1",
+          "derivedFrom": "9f003cff393b6cf99bcf6dbd780971cead685d733e19c93d5894179c056f265a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/panther-thumbnail-a53a6531a9224ca7.png",
+          "width": 96,
+          "height": 95,
+          "bytes": 11430,
+          "sha256": "a53a6531a9224ca7d5bfdf26c4faa012d132baefd350a46045806b1eb92a10cb",
+          "derivedFrom": "9f003cff393b6cf99bcf6dbd780971cead685d733e19c93d5894179c056f265a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

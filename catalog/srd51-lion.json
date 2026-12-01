@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:lion",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Лев",
+        "en": "Lion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=383",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz predators v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 383.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Хиты 26 (4к10 + 4). Внимательность +3, Скрытность +6, пассивная Внимательность 13. Не владеет языками.\n\nОстрый нюх. Зверь получает преимущество на проверки Мудрости (Внимательность), полагающиеся на обоняние.\n\nТактика стаи. Зверь получает преимущество на бросок атаки по существу, если в пределах 5 футов от цели есть хотя бы один союзник льва и этот союзник дееспособен.\n\nНаскок. Если зверь переместился минимум на 20 футов по прямой к существу и в тот же ход попал по нему когтями, цель совершает спасбросок Силы СЛ 13. При провале она сбита с ног. Если цель ничком, зверь может один раз укусить её бонусным действием.\n\nПрыжок с разбега. С разбега в 10 футов лев прыгает в длину до 25 футов.\n\nУкус. Рукопашная атака оружием: +5 к попаданию, досягаемость 5 футов, одна цель. При попадании 7 (1к8 + 3) колющего урона.\n\nКогти. Рукопашная атака оружием: +5 к попаданию, досягаемость 5 футов, одна цель. При попадании 6 (1к6 + 3) рубящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-animals",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "beast",
+        "armorClass": 12,
+        "hitPoints": 26,
+        "speed": {
+          "walk": 50
+        },
+        "abilities": {
+          "str": 17,
+          "dex": 15,
+          "con": 13,
+          "int": 3,
+          "wis": 12,
+          "cha": 8
+        },
+        "challenge": "1",
+        "xp": 200
+      }
+    }
+  ]
+}

@@ -1156,6 +1156,38 @@
       "challenge": "0",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17006-scorpion"
+    },
+    {
+      "url": "https://dnd.su/bestiary/335-giant-hyena/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-hyena",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16886-giant-hyena"
+    },
+    {
+      "url": "https://dnd.su/bestiary/361-hyena/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:hyena",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16930-hyena"
+    },
+    {
+      "url": "https://dnd.su/bestiary/375-lion/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:lion",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16944-lion"
+    },
+    {
+      "url": "https://dnd.su/bestiary/391-panther/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:panther",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16976-panther"
     }
   ],
   "publisherOnly": [
