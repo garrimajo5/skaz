@@ -418,6 +418,25 @@
     "contentSha256": "3504ceb17c248ec7025685a79fe84063e71832dd43a2e140d35598bddb7d7964"
   },
   {
+    "id": "srd51:2014:item:decanter-of-endless-water",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Графин бесконечной воды",
+      "en": "Decanter of Endless Water"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz decanter of endless water v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 216.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "c0b30d83e13b7cd45cd4405c8272860e745925c805f1941cdd3c9b378ec2b947"
+  },
+  {
     "id": "srd51:2014:item:dust-of-disappearance",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2202,6 +2221,44 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "70d46d87b9fcc5e5f19236f57166969349ad0f5fe82a111553c419ba097e94dd"
+  },
+  {
+    "id": "srd51:2014:item:well-of-many-worlds",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Колодец многих миров",
+      "en": "Well of Many Worlds"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz well of many worlds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 250.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "9728e95d73d70c6ced2221d56e4febcb96d0652df7d7b1c1945978865dec5fac"
+  },
+  {
+    "id": "srd51:2014:item:wings-of-flying",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Крылья полёта",
+      "en": "Wings of Flying"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=251",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz wings of flying v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 251.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "359e2ab512ba578be3fe1ae92df82729fd064d9b61b10b6fc31384d1d4e9dc0b"
   },
   {
     "id": "srd51:2014:monster:aboleth",

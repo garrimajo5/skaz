@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:decanter-of-endless-water",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Графин бесконечной воды",
+        "en": "Decanter of Endless Water"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz decanter of endless water v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 216.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНеобычный чудесный предмет. В закупоренном графине слышен плеск, если его встряхнуть. Он весит 2 фунта.\n\nДействием вынь пробку и произнеси одно из трёх командных слов. Выбери пресную или солёную воду. Поток прекращается в начале твоего следующего хода.\n\n«Струя» даёт 1 галлон воды.\n«Фонтан» даёт 5 галлонов воды.\n«Гейзер» даёт 30 галлонов воды потоком длиной 30 футов и шириной 1 фут.\n\nДержа графин, бонусным действием направь гейзер в видимое существо в пределах 30 футов. При провале спасброска Силы СЛ 13 оно получает 1к4 дробящего урона и падает ничком.\n\nВместо существа можно направить гейзер в предмет весом не более 200 фунтов, который никто не носит и не несёт. Предмет опрокидывается или отодвигается от тебя на расстояние до 15 футов.\n\nВоду, урон и перемещение отмечай вручную."
+    }
+  ]
+}
