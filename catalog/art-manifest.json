@@ -27413,6 +27413,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:iron-flask",
+      "contentSha256": "f3bd8c3cf5d5549bdd2812a18b8d5640fb90aea094bf4687bfe1e0dd088e85e9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v127/iron-flask.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ef62ebe7a5b3df2c042d90a4047928c53af177d2de2d21f58b66e3a421c9addd",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/iron-flask-and-ointment-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/iron-flask-original-e0a64aa9c5e851c8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 143255,
+          "sha256": "e0a64aa9c5e851c8626f0f734011012f4a6d5eb0b88531ed01466903503867cc",
+          "derivedFrom": "ef62ebe7a5b3df2c042d90a4047928c53af177d2de2d21f58b66e3a421c9addd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/iron-flask-thumbnail-6968030dfe3bc33b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10407,
+          "sha256": "6968030dfe3bc33b266f353bdf623922caab5d8427b21ce5c5083ab00f794881",
+          "derivedFrom": "ef62ebe7a5b3df2c042d90a4047928c53af177d2de2d21f58b66e3a421c9addd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:restorative-ointment",
+      "contentSha256": "624980fd29d67beb75f351aa9839ad6cee0cc52bec546247d0f15e7b9477ff99",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v127/restorative-ointment.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "760f19daf18da995a87539d35c496e2e6d973b4d5523b0018d80a32a6bb8b142",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/iron-flask-and-ointment-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/restorative-ointment-original-3304fc10ce7875a9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 198008,
+          "sha256": "3304fc10ce7875a912407f674bb0c19a297438e3477f7185df9b17ef2cceb620",
+          "derivedFrom": "760f19daf18da995a87539d35c496e2e6d973b4d5523b0018d80a32a6bb8b142",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/restorative-ointment-thumbnail-01a07cc5f24ff3c6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14081,
+          "sha256": "01a07cc5f24ff3c6abad441e1ee3e088d4fa726bb986f7ee2d01bc9bbfd280c2",
+          "derivedFrom": "760f19daf18da995a87539d35c496e2e6d973b4d5523b0018d80a32a6bb8b142",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

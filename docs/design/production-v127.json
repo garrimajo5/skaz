@@ -1,0 +1,53 @@
+{
+  "batch": "production-v127",
+  "entries": [
+    {
+      "id": "srd51:2014:item:iron-flask",
+      "sourcePath": "data/art-production-v127/iron-flask.png",
+      "sourceSha256": "ef62ebe7a5b3df2c042d90a4047928c53af177d2de2d21f58b66e3a421c9addd",
+      "brief": "Single original game inventory art asset for SKAZ, an isolated magic iron flask, transparent PNG alpha. Hand-painted realistic dark fantasy tabletop item in the established compact inventory illustration style, strong legible silhouette at 40 pixels. A short solid dark iron bottle, broad pear-shaped lower body, flattened bottom, narrow neck, and a conspicuous faceted warm brass stopper sitting tightly in the neck. Hammered charcoal iron with silver steel edge highlights, subtle brass joinery near neck, one restrained warm reflected light. Its weight and forged metal should read immediately, not glass or leather. Three-quarter view showing stopper and body, slightly elevated camera, upright, centered, fully visible, dominant in square with generous transparent padding. No characters, hands, labels, letters, tassels, pedestals, background, floor, graphic frame, detached objects or surrounding magic haze. Original design.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          268,
+          50,
+          974,
+          1217
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/iron-flask-and-ointment-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:restorative-ointment",
+      "sourcePath": "data/art-production-v127/restorative-ointment.png",
+      "sourceSha256": "760f19daf18da995a87539d35c496e2e6d973b4d5523b0018d80a32a6bb8b142",
+      "brief": "Single original game inventory art asset for SKAZ, isolated small jar of restorative ointment, transparent PNG alpha. Hand-painted realistic dark fantasy tabletop item, compact strong legible silhouette at 40 pixels. One squat, broad-mouthed thick glass apothecary jar with a warm bronze lid tilted ajar on the lip, pale sage green thick aloe ointment visibly gathered in a smooth opaque swirl inside. Three-quarter view from just above, dark and light rim definition and restrained warm highlights, glass reads through reflections on its side. Upper cap and wide low jar make it immediately distinguishable from a potion bottle. Upright, centered, fully visible, prominent in square with generous transparent padding. No words, labels, runes, hands, leaves outside the jar, separate props, plinth, background, floor, frame or glitter effects. Original design.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          172,
+          145,
+          1065,
+          1099
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/iron-flask-and-ointment-77.md"
+      }
+    }
+  ]
+}
