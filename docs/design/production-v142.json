@@ -1,0 +1,77 @@
+{
+  "batch": "production-v142",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:plesiosaurus",
+      "sourcePath": "data/art-production-v142/plesiosaurus.png",
+      "sourceSha256": "0cf07a2c7c8b449d0eb1ac72862c3c3fd2f8d27b612b70b87d63f8c3169aa789",
+      "brief": "A realistic plesiosaur viewed slightly above in three-quarter side profile. Sleek wide elongated torso, genuinely long curved neck with one small tapering reptile head, exactly four large broad paddle-shaped flippers attached under the body, short smoothly tapering tail without a dolphin fluke. Deep teal blue-gray scales with silver edges and subtle umber freckling. Curved weighted silhouette in a swimming pose, four flippers separated and visible, no water splash or long nose. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1261,
+        "height": 1247,
+        "alphaBounds": [
+          34,
+          137,
+          1227,
+          1153
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-dinosaurs-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:triceratops",
+      "sourcePath": "data/art-production-v142/triceratops.png",
+      "sourceSha256": "4b308cad46a9ff3e65bb502b7b858fa55d810896f2c848e50bd4e6cfe80c1b94",
+      "brief": "A fully visible realistic Triceratops in an energetic three-quarter profile on four sturdy legs. Bone-colored large frill edged with restrained brown-red tones, exactly two long brow horns and one shorter nose horn, clearly discernible face, soft olive-brown pebbled skin and a tapering tail. Natural four-footed scale and heavy muscular forequarters. Its horned head is the main readable feature at 40 px. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          15,
+          178,
+          1219,
+          1037
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-dinosaurs-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:tyrannosaurus-rex",
+      "sourcePath": "data/art-production-v142/tyrannosaurus-rex.png",
+      "sourceSha256": "62ff2bd18d75807050bd2831e54048cf911fbd9ef545cf9935feb630d069113a",
+      "brief": "A full Tyrannosaurus rex in three-quarter side profile with both long powerful hind legs visible, massive distinctive deep-headed crocodilian jaw, two extremely short forearms close to thorax with two small fingers each, natural horizontal posture and muscular tapering counterbalancing tail sweeping behind but contained within frame. Weathered russet scales, smoky ochre belly and clear warm highlights. Mouth slightly open, teeth clean, no gore. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          12,
+          201,
+          1237,
+          1060
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-dinosaurs-77.md"
+      }
+    }
+  ]
+}
