@@ -31241,6 +31241,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:giant-centipede",
+      "contentSha256": "6f31b730916c565a43c72cebf3bf34099312e99a42665078adf1b8108b55cdd8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v153/giant-centipede.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9d0c2075b00f9c36b858fb51f631eda2fd2145b4f7178768ebc49a7de494bdf2",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-centipede-original-25d80920458c2edb.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 231347,
+          "sha256": "25d80920458c2edb11fdee4aaf3098a2b6d25c2aa090f546528e253c16c593c4",
+          "derivedFrom": "9d0c2075b00f9c36b858fb51f631eda2fd2145b4f7178768ebc49a7de494bdf2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-centipede-thumbnail-e41ea08287f27a52.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17335,
+          "sha256": "e41ea08287f27a523e7f365377e86d0b8d64751cfe274860933e541672e726a4",
+          "derivedFrom": "9d0c2075b00f9c36b858fb51f631eda2fd2145b4f7178768ebc49a7de494bdf2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-fire-beetle",
+      "contentSha256": "53c49e923b6cba6f5c233e1b1286823ed3b55cd07d38bcd3952c26ef3b5ce57b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v153/giant-fire-beetle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "761c3bcc5cb094d499cbf87808f7902391c243034320b2704648a7ab09199238",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-fire-beetle-original-fd9a882c3cb636ee.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 175795,
+          "sha256": "fd9a882c3cb636eeb8a7c5c184ef072ab234c7da5b77e709c61a8f9f3968b666",
+          "derivedFrom": "761c3bcc5cb094d499cbf87808f7902391c243034320b2704648a7ab09199238",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-fire-beetle-thumbnail-d3fadefcf360c4f7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12915,
+          "sha256": "d3fadefcf360c4f77c34e69a0cfb64a38b1e856f091e4a6b9ac86194aa690a11",
+          "derivedFrom": "761c3bcc5cb094d499cbf87808f7902391c243034320b2704648a7ab09199238",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-wasp",
+      "contentSha256": "4e5aaee386b38606650d181041abe31b37f6999990cc6e86821eba9b454e4deb",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v153/giant-wasp.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2761dd6ce216f772146c1713d5bc435552c35e494de5b4b68684189c65b6ca9c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-wasp-original-ed6bae150cd4fd49.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 171090,
+          "sha256": "ed6bae150cd4fd49e282c59fdd21cf46a51c390672055a615ce4ed94d3a94249",
+          "derivedFrom": "2761dd6ce216f772146c1713d5bc435552c35e494de5b4b68684189c65b6ca9c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-wasp-thumbnail-29eb3369508a1884.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13559,
+          "sha256": "29eb3369508a1884c1318d5cc8b922eccf46ccf57956697f144ea11e0c452a79",
+          "derivedFrom": "2761dd6ce216f772146c1713d5bc435552c35e494de5b4b68684189c65b6ca9c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-wolf-spider",
+      "contentSha256": "5c947948622ff36c4bf6a29ef0e2b3ee57954f1e7e2693148abedc8e23bf2ca0",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v153/giant-wolf-spider.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bd9be7289c1cc8a1539b37599c56d800f92f7db221651fc5e0ef3ab356889898",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-arthropods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-wolf-spider-original-0c2df3c1157bce82.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 179578,
+          "sha256": "0c2df3c1157bce82074fe0332a1d2534aefd27142a37b058027d8cda4b17421c",
+          "derivedFrom": "bd9be7289c1cc8a1539b37599c56d800f92f7db221651fc5e0ef3ab356889898",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-wolf-spider-thumbnail-976a68fa6939a887.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12970,
+          "sha256": "976a68fa6939a8870852ae013c091ba03b2fee2e08f60f5d5176991ff7e09978",
+          "derivedFrom": "bd9be7289c1cc8a1539b37599c56d800f92f7db221651fc5e0ef3ab356889898",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

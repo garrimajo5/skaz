@@ -1020,6 +1020,38 @@
       "challenge": "1/2",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/301414-swarm-of-insects-spiders"
+    },
+    {
+      "url": "https://dnd.su/bestiary/341-giant-centipede/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-centipede",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16877-giant-centipede"
+    },
+    {
+      "url": "https://dnd.su/bestiary/355-giant-fire-beetle/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-fire-beetle",
+      "challenge": "0",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16883-giant-fire-beetle"
+    },
+    {
+      "url": "https://dnd.su/bestiary/342-giant-wasp/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-wasp",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16898-giant-wasp"
+    },
+    {
+      "url": "https://dnd.su/bestiary/358-giant-wolf-spider/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-wolf-spider",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16900-giant-wolf-spider"
     }
   ],
   "publisherOnly": [
