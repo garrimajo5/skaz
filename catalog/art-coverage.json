@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 681,
+  "total": 685,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 225,
-      "accepted": 225
+      "total": 229,
+      "accepted": 229
     }
   },
   "statuses": {
@@ -201,6 +201,7 @@
       "srd51:2014:monster:bat",
       "srd51:2014:monster:bearded-devil",
       "srd51:2014:monster:berserker",
+      "srd51:2014:monster:black-bear",
       "srd51:2014:monster:black-dragon-wyrmling",
       "srd51:2014:monster:black-pudding",
       "srd51:2014:monster:blink-dog",
@@ -251,11 +252,13 @@
       "srd51:2014:monster:ghast",
       "srd51:2014:monster:ghost",
       "srd51:2014:monster:ghoul",
+      "srd51:2014:monster:giant-badger",
       "srd51:2014:monster:giant-eagle",
       "srd51:2014:monster:giant-owl",
       "srd51:2014:monster:giant-scorpion",
       "srd51:2014:monster:giant-spider",
       "srd51:2014:monster:giant-vulture",
+      "srd51:2014:monster:giant-weasel",
       "srd51:2014:monster:gibbering-mouther",
       "srd51:2014:monster:glabrezu",
       "srd51:2014:monster:gladiator",
@@ -313,6 +316,7 @@
       "srd51:2014:monster:planetar",
       "srd51:2014:monster:plesiosaurus",
       "srd51:2014:monster:poisonous-snake",
+      "srd51:2014:monster:polar-bear",
       "srd51:2014:monster:pony",
       "srd51:2014:monster:priest",
       "srd51:2014:monster:pseudodragon",

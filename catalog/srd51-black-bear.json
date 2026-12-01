@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:black-bear",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Чёрный медведь",
+        "en": "Black Bear"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=367",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz beasts v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 367, 368.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 19 (3к8 + 6). Внимательность +3, пассивная Внимательность 13. Не владеет языками.\n\nОстрый нюх. Преимущество на проверки Мудрости (Внимательность), если они зависят от обоняния.\n\nМультиатака. По одной атаке укусом и когтями.\n\nУкус. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 5 (1к6 + 2) колющего урона.\n\nКогти. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 7 (2к4 + 2) рубящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:spell:conjure-animals"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "beast",
+        "armorClass": 11,
+        "hitPoints": 19,
+        "speed": {
+          "walk": 40,
+          "climb": 30
+        },
+        "abilities": {
+          "str": 15,
+          "dex": 10,
+          "con": 14,
+          "int": 2,
+          "wis": 12,
+          "cha": 7
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    }
+  ]
+}
