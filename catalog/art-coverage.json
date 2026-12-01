@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 665,
+  "total": 669,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 209,
-      "accepted": 209
+      "total": 213,
+      "accepted": 213
     }
   },
   "statuses": {
@@ -229,6 +229,7 @@
       "srd51:2014:monster:dretch",
       "srd51:2014:monster:druid",
       "srd51:2014:monster:dryad",
+      "srd51:2014:monster:dust-mephit",
       "srd51:2014:monster:earth-elemental",
       "srd51:2014:monster:efreeti",
       "srd51:2014:monster:elephant",
@@ -268,6 +269,7 @@
       "srd51:2014:monster:homunculus",
       "srd51:2014:monster:horned-devil",
       "srd51:2014:monster:ice-devil",
+      "srd51:2014:monster:ice-mephit",
       "srd51:2014:monster:imp",
       "srd51:2014:monster:invisible-stalker",
       "srd51:2014:monster:iron-golem",
@@ -278,6 +280,7 @@
       "srd51:2014:monster:lizard",
       "srd51:2014:monster:lizardfolk",
       "srd51:2014:monster:mage",
+      "srd51:2014:monster:magma-mephit",
       "srd51:2014:monster:magmin",
       "srd51:2014:monster:marilith",
       "srd51:2014:monster:mastiff",
@@ -333,6 +336,7 @@
       "srd51:2014:monster:spider",
       "srd51:2014:monster:sprite",
       "srd51:2014:monster:spy",
+      "srd51:2014:monster:steam-mephit",
       "srd51:2014:monster:stone-giant",
       "srd51:2014:monster:stone-golem",
       "srd51:2014:monster:storm-giant",

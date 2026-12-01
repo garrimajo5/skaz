@@ -1,0 +1,101 @@
+{
+  "batch": "production-v140",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:dust-mephit",
+      "sourcePath": "data/art-production-v140/dust-mephit.png",
+      "sourceSha256": "2fe1808d71b0e46f12f39aef52517d52e787a2a7452b02f0a3821811a7b4d5aa",
+      "brief": "A small crouching winged elemental imp shaped out of cracked dry clay and gritty ochre dust, squat tense posture, broad angular wings of pressed silt and a thin swirl of tan particles gathered along the lower edge. Cold dark stone eyes. Its anatomy and clean contour are dominant. Sandy gold and umber tones, no boulders or mini desert landscape. Original SKAZ dark fantasy bestiary illustration. Realistic painterly 3D materials, medium-high contrast, exact coherent limbs with one pair of wings. One isolated full creature centered in a square frame with all corners clear and margins of 11 percent, designed to read at 40px on midnight blue, charcoal and parchment ivory. Genuine transparent alpha surrounding creature; no scenery, floor, frame, text, letters or watermark. No resemblance to official book artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          62,
+          148,
+          1196,
+          1136
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:ice-mephit",
+      "sourcePath": "data/art-production-v140/ice-mephit.png",
+      "sourceSha256": "aac416a5c5d61a8b59f06d9168fbeb15a1f93b110e229cff1461800fad5cd2ab",
+      "brief": "A small sharp-limbed winged elemental imp of translucent blue ice shards. Irregular crystalline plate wings, pale aquamarine highlights and much deeper cobalt structure with frosty edges. It springs forward with claws extended and a clear crystal face, no scaffolding or enormous icicles. Original SKAZ dark fantasy bestiary illustration. Realistic painterly 3D materials, medium-high contrast, exact coherent limbs with one pair of wings. One isolated full creature centered in a square frame with all corners clear and margins of 11 percent, designed to read at 40px on midnight blue, charcoal and parchment ivory. Genuine transparent alpha surrounding creature; no scenery, floor, frame, text, letters or watermark. No resemblance to official book artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          37,
+          77,
+          1219,
+          1194
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:magma-mephit",
+      "sourcePath": "data/art-production-v140/magma-mephit-v2.png",
+      "sourceSha256": "6184a9bdc2dd9de28328cde50b1acccabaadbae9ffc9d602256c10e9e8358a65",
+      "brief": "Original SKAZ transparent fantasy bestiary cutout, a single small Magma Mephit, squat winged imp with amber-copper basalt plates, expressive clear face and hands, bright natural molten gold rims on both clearly separated outspread wings, broad outline. Obsidian is localized inside the stony wings instead of dominating the silhouette. Use moderately light copper/orange for outer silhouettes and two strong edge highlights on each wing so the creature still reads in grayscale at 40 pixels on charcoal, midnight blue and parchment. Warm opaque core and sparse ember points, no fireball or floating debris. Three-quarter view showing both legs clearly and a compact curled tail. Realistic painterly high-end RPG icon materials, one isolated full creature centered in a square with clear generous margins. True transparent alpha. No floor, sky, background, letters, frames or logos. Original composition with no reference to official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          17,
+          96,
+          1232,
+          1167
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:steam-mephit",
+      "sourcePath": "data/art-production-v140/steam-mephit.png",
+      "sourceSha256": "c7c55a0a1ec9d0e77041d7761f99f7d19683a1111c78c7fa58b785bb54713977",
+      "brief": "A small hovering winged elemental imp with pale warm-gray hands and face formed from thick condensed steam. Rounded wing shapes of tightly bounded opaque white steam foam and distinct dark contours define its silhouette, a very small wisp curls close to its body. The gray concentrated body is readable on light and dark surfaces. No large cloud hiding its limbs. Original SKAZ dark fantasy bestiary illustration. Realistic painterly 3D materials, medium-high contrast, exact coherent limbs with one pair of wings. One isolated full creature centered in a square frame with all corners clear and margins of 11 percent, designed to read at 40px on midnight blue, charcoal and parchment ivory. Genuine transparent alpha surrounding creature; no scenery, floor, frame, text, letters or watermark. No resemblance to official book artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          65,
+          127,
+          1184,
+          1096
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      }
+    }
+  ]
+}
