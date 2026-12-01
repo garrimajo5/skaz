@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 661,
+  "total": 663,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 205,
-      "accepted": 205
+      "total": 207,
+      "accepted": 207
     }
   },
   "statuses": {
@@ -224,11 +224,13 @@
       "srd51:2014:monster:cultist",
       "srd51:2014:monster:deva",
       "srd51:2014:monster:dire-wolf",
+      "srd51:2014:monster:djinni",
       "srd51:2014:monster:dragon-turtle",
       "srd51:2014:monster:dretch",
       "srd51:2014:monster:druid",
       "srd51:2014:monster:dryad",
       "srd51:2014:monster:earth-elemental",
+      "srd51:2014:monster:efreeti",
       "srd51:2014:monster:elephant",
       "srd51:2014:monster:elk",
       "srd51:2014:monster:erinyes",

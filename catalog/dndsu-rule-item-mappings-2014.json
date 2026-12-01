@@ -652,6 +652,22 @@
       "challenge": "11",
       "checkedOn": "2026-11-30",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-r#Roc"
+    },
+    {
+      "url": "https://dnd.su/bestiary/161-djinni/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:djinni",
+      "challenge": "11",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16842-djinni"
+    },
+    {
+      "url": "https://dnd.su/bestiary/162-efreeti/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:efreeti",
+      "challenge": "11",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16854-efreeti"
     }
   ]
 }
