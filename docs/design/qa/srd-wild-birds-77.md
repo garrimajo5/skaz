@@ -1,6 +1,6 @@
 # Топороклюв, Кровавый ястреб, Орёл и Гриф · #77 / D07
 
-- Топороклюв. Нелетающий зверь со скоростью 50 футов. Клюв наносит рубящий урон, досягаемость 5 футов. [CC SRD, с. 366](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=366) · [Basic Rules 2014](https://www.dndbeyond.com/monsters/16793-axe-beak).
+- Топороклюв. Нелетающий зверь со скоростью 50 футов. Клюв наносит рубящий урон, досягаемость 5 футов. [CC SRD, с. 366–367](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=366) · [Basic Rules 2014](https://www.dndbeyond.com/monsters/16793-axe-beak).
 - Кровавый ястреб. Сверены острое зрение, «Тактика стаи», расстояние от цели до союзника, условие недееспособности и колющий урон клюва. [CC SRD, с. 368](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=368) · [Basic Rules 2014](https://www.dndbeyond.com/monsters/16810-blood-hawk).
 - Орёл. Острое зрение и одна атака когтями. [CC SRD, с. 371](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=371) · [Basic Rules 2014](https://www.dndbeyond.com/monsters/16852-eagle).
 - Гриф. Острые зрение и нюх, «Тактика стаи» и одна атака клювом. [CC SRD, с. 392](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=392) · [Basic Rules 2014](https://www.dndbeyond.com/monsters/17048-vulture).

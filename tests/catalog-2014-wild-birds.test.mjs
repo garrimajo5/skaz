@@ -6,15 +6,15 @@ import {openStore} from '../server/store.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url), 'utf8'));
 const records = [
-  ['axe-beak',366,'large',11,19,{walk:50},[14,12,12,2,10,5],'1/4',50],
-  ['blood-hawk',368,'small',12,7,{walk:10,fly:60},[6,14,10,3,14,5],'1/8',25],
-  ['eagle',371,'small',12,3,{walk:10,fly:60},[6,15,10,2,14,7],'0',10],
-  ['vulture',392,'medium',10,5,{walk:10,fly:50},[7,10,13,2,12,4],'0',10]
-].map(([slug,page,size,armorClass,hitPoints,speed,scores,challenge,xp]) => {
+  ['axe-beak',[366,367],'large',11,19,{walk:50},[14,12,12,2,10,5],'1/4',50],
+  ['blood-hawk',[368],'small',12,7,{walk:10,fly:60},[6,14,10,3,14,5],'1/8',25],
+  ['eagle',[371],'small',12,3,{walk:10,fly:60},[6,15,10,2,14,7],'0',10],
+  ['vulture',[392],'medium',10,5,{walk:10,fly:50},[7,10,13,2,12,4],'0',10]
+].map(([slug,pages,size,armorClass,hitPoints,speed,scores,challenge,xp]) => {
   const bundle = read('srd51-' + slug);
   assert.equal(bundle.entries.length, 1);
   const abilities = Object.fromEntries(['str','dex','con','int','wis','cha'].map((key,i) => [key,scores[i]]));
-  return {slug,page,bundle,entry:bundle.entries[0],stats:{size,type:'beast',
+  return {slug,pages,bundle,entry:bundle.entries[0],stats:{size,type:'beast',
     armorClass,hitPoints,speed,abilities,challenge,xp}};
 });
 const [axe,hawk,eagle,vulture] = records.map(record => record.entry);
@@ -59,10 +59,10 @@ test('each 2014 bird installs separately with its own source and leaves the game
     assert.equal(preview.added, 4);
     assert.equal(preview.updated, 0);
 
-    for (const {slug,page,bundle:single,entry,stats} of records) {
+    for (const {slug,pages,bundle:single,entry,stats} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
-      assert.deepEqual(coverage.entries, [{id:entry.id,nameEn:entry.name.en,pages:[page]}]);
-      assert.equal(entry.source.url, coverage.sourceUrl + '#page=' + page);
+      assert.deepEqual(coverage.entries, [{id:entry.id,nameEn:entry.name.en,pages}]);
+      assert.equal(entry.source.url, coverage.sourceUrl + '#page=' + pages[0]);
       assert.equal(entry.source.usage, 'cc-by-4.0');
       assert.deepEqual(entry.monster, stats);
       assert.equal(store.catalog.importEntries(single).added, 1);
