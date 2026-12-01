@@ -29965,6 +29965,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:black-bear",
+      "contentSha256": "eac287da09ced9fa809071ac668b62fb468db9e39ff1ef8c28e9ae54f3749263",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v145/black-bear.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "41498b0a8d3a02973f57e69b6362362b615dacbe50567fc3bd675ce4f26fb050",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/black-bear-original-8855282c8a3ff4de.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 166703,
+          "sha256": "8855282c8a3ff4de4169bfb7abb90b928fb5261bc54b5ca64c90215d07238363",
+          "derivedFrom": "41498b0a8d3a02973f57e69b6362362b615dacbe50567fc3bd675ce4f26fb050",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/black-bear-thumbnail-e79c17eb3fd6783a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12375,
+          "sha256": "e79c17eb3fd6783ae43e5767a94a120cb5627caa6f62ada1799c950c8f1bcbf0",
+          "derivedFrom": "41498b0a8d3a02973f57e69b6362362b615dacbe50567fc3bd675ce4f26fb050",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:polar-bear",
+      "contentSha256": "9ea14c07115456fd803e29b7c558a3bc7a00eb68cf94fe2a936202588d9bb055",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v145/polar-bear.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "61b515a4cbf574129dc8af05c646db1ff17391d908538b54698e0842725a0230",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/polar-bear-original-13952c389b31b6f2.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 256062,
+          "sha256": "13952c389b31b6f221e4b4a9f397e2f411613010c6096366af430e4f19100db8",
+          "derivedFrom": "61b515a4cbf574129dc8af05c646db1ff17391d908538b54698e0842725a0230",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/polar-bear-thumbnail-475228bbcccd319a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 19203,
+          "sha256": "475228bbcccd319add2060aa68d4eb1f5317812397119edd701624daffef6512",
+          "derivedFrom": "61b515a4cbf574129dc8af05c646db1ff17391d908538b54698e0842725a0230",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-badger",
+      "contentSha256": "3e35241139e588ddf5317bf5ca55d3a1b813259fc9a7ce60bb5505ae1aecd384",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v145/giant-badger.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "56db1ba8141d6885f68ead78d42a6710329d0668b7381f566010ce4bfbee1b9b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-badger-original-841152cf5c5fd69f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 224512,
+          "sha256": "841152cf5c5fd69f2eab69dbaa83adfe28edc432717502b3e09ce7e86714a39d",
+          "derivedFrom": "56db1ba8141d6885f68ead78d42a6710329d0668b7381f566010ce4bfbee1b9b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-badger-thumbnail-2ad284d08ae98c9a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16348,
+          "sha256": "2ad284d08ae98c9aa4cf7af6aa039538ff4e7469992d33f67fecc7e4d40e64fe",
+          "derivedFrom": "56db1ba8141d6885f68ead78d42a6710329d0668b7381f566010ce4bfbee1b9b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-weasel",
+      "contentSha256": "bf3d44fd75e2a1fd521589646806e1d24ef5853c8fba0155c4354f4c58b5833c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v145/giant-weasel.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0565092fe5d76512503a5c91c61a20d9658d271e654241241e5bfa3e6fd97b69",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/giant-weasel-original-438ad9e730a92242.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 140770,
+          "sha256": "438ad9e730a92242b2440cc63f7bcc6eac88eb36797b4ce57e6df0807c8d5245",
+          "derivedFrom": "0565092fe5d76512503a5c91c61a20d9658d271e654241241e5bfa3e6fd97b69",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/giant-weasel-thumbnail-db04355256e45c73.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10623,
+          "sha256": "db04355256e45c7381839a3c0abfe840d06e07eb81b704b3fbd5b35f0127040b",
+          "derivedFrom": "0565092fe5d76512503a5c91c61a20d9658d271e654241241e5bfa3e6fd97b69",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

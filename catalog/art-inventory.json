@@ -3401,6 +3401,25 @@
     "contentSha256": "7fa6580d274df9e52e54fb8281dc7c0ccfb3a7708bc639b181929fdfded91b83"
   },
   {
+    "id": "srd51:2014:monster:black-bear",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Чёрный медведь",
+      "en": "Black Bear"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=367",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 367, 368.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике. Бонус +4 у укуса и когтей указан по официальной эррате Monster Manual (2014), с. 318."
+    },
+    "contentSha256": "eac287da09ced9fa809071ac668b62fb468db9e39ff1ef8c28e9ae54f3749263"
+  },
+  {
     "id": "srd51:2014:monster:black-dragon-wyrmling",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4351,6 +4370,25 @@
     "contentSha256": "1cb1735518578ba14e6f1b8e471f5b65d78c639ed108bea561cc6cf6d8e8294b"
   },
   {
+    "id": "srd51:2014:monster:giant-badger",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский барсук",
+      "en": "Giant Badger"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=373",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 373.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "3e35241139e588ddf5317bf5ca55d3a1b813259fc9a7ce60bb5505ae1aecd384"
+  },
+  {
     "id": "srd51:2014:monster:giant-eagle",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4444,6 +4482,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f3628feef0872b6c49f7e2abdcf425cbde76892afe5278e7a1f9f43d1a3267a7"
+  },
+  {
+    "id": "srd51:2014:monster:giant-weasel",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская куница",
+      "en": "Giant Weasel"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=381",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 381.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "bf3d44fd75e2a1fd521589646806e1d24ef5853c8fba0155c4354f4c58b5833c"
   },
   {
     "id": "srd51:2014:monster:gibbering-mouther",
@@ -5527,6 +5584,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "3115289b02b84217b9bf6f3d019ec2a211b685365e78d30a9f0f72bf74c8b359"
+  },
+  {
+    "id": "srd51:2014:monster:polar-bear",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Белый медведь",
+      "en": "Polar Bear"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=386",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz beasts v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 386.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9ea14c07115456fd803e29b7c558a3bc7a00eb68cf94fe2a936202588d9bb055"
   },
   {
     "id": "srd51:2014:monster:pony",

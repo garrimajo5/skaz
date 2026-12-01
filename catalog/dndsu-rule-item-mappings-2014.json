@@ -812,6 +812,38 @@
       "challenge": "0",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17048-vulture"
+    },
+    {
+      "url": "https://dnd.su/bestiary/414-black-bear/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:black-bear",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16806-black-bear"
+    },
+    {
+      "url": "https://dnd.su/bestiary/328-polar-bear/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:polar-bear",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16983-polar-bear"
+    },
+    {
+      "url": "https://dnd.su/bestiary/347-giant-badger/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-badger",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16874-giant-badger"
+    },
+    {
+      "url": "https://dnd.su/bestiary/338-giant-weasel/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-weasel",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16899-giant-weasel"
     }
   ]
 }

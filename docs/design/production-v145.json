@@ -1,0 +1,101 @@
+{
+  "batch": "production-v145",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:black-bear",
+      "sourcePath": "data/art-production-v145/black-bear.png",
+      "sourceSha256": "41498b0a8d3a02973f57e69b6362362b615dacbe50567fc3bd675ce4f26fb050",
+      "brief": "A powerful realistic North American black bear walking in a three-quarter side profile. Distinct black satin fur with fine charcoal-blue and warm amber rim highlights, smaller rounded ears, slightly cinnamon muzzle, broad paws. Complete full-bodied silhouette with clear outline and all four legs separable, deep charcoal chest, no white emblem or neck ring. Bright enough for a dark interface. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          57,
+          218,
+          1188,
+          1038
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:polar-bear",
+      "sourcePath": "data/art-production-v145/polar-bear.png",
+      "sourceSha256": "61b515a4cbf574129dc8af05c646db1ff17391d908538b54698e0842725a0230",
+      "brief": "A huge realistic white polar bear in a sturdy quadrupedal three-quarter pose, soft snow-cream fur, slate-gray shadows along the limbs, dark nose and distinct tiny ears on a long dense head. Broad shoulders and strong paws fully visible, directed diagonally toward the viewer. Keep shaded white coat readable against parchment and clear on navy. No ice, snow mounds or scenery. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          34,
+          68,
+          1214,
+          1198
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-badger",
+      "sourcePath": "data/art-production-v145/giant-badger.png",
+      "sourceSha256": "56db1ba8141d6885f68ead78d42a6710329d0668b7381f566010ce4bfbee1b9b",
+      "brief": "A massive realistic giant European badger with squat long haunches, muscular shoulders and extremely clear cream-and-black face stripes, powerful natural digging claws on both front paws. Three-quarter crouch with robust blunt wide jaw, thick slate-brown fur with ivory highlights, no earth or rock props. Emphasize stockiness and frontal mask. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          36,
+          152,
+          1241,
+          1142
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:giant-weasel",
+      "sourcePath": "data/art-production-v145/giant-weasel.png",
+      "sourceSha256": "0565092fe5d76512503a5c91c61a20d9658d271e654241241e5bfa3e6fd97b69",
+      "brief": "A giant long-bodied weasel, natural mustelid proportions, long lithe auburn body and creamy chin, alert narrow head with short round ears and bright black eyes, elongated tail, four small short paws. Dramatic coiled running pose showing the whole long body and tail. A warm chestnut palette and ivory belly distinguish it from stocky black-and-white badger. No prey or ground. Original SKAZ dark-fantasy D&D bestiary illustration. Painterly realistic sculptural material and bold clean silhouette at 40px on midnight blue, charcoal and parchment ivory. The full animal is centered in a square with clear empty margins on all sides and genuine transparent alpha. No scenery, floor, frame, text, letters or watermark. Design the composition independently of official artwork.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          14,
+          218,
+          1207,
+          1048
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bears-mustelids-77.md"
+      }
+    }
+  ]
+}
