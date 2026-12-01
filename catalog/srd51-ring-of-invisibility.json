@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-invisibility",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо невидимости",
+        "en": "Ring of Invisibility"
+      },
+      "item": {
+        "type": "ring",
+        "rarity": "legendary",
+        "attunement": true
+      },
+      "links": [
+        "srd51:2014:mechanic:invisible"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz ring of invisibility v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЛегендарное кольцо, требующее настройки. Пока носишь кольцо, можешь действием стать невидимым вместе со всем, что носишь и несёшь.\n\nНевидимость заканчивается, если снять кольцо, атаковать, сотворить заклинание или бонусным действием вновь стать видимым."
+    }
+  ]
+}

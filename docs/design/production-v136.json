@@ -1,0 +1,197 @@
+{
+  "batch": "production-v136",
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-evasion",
+      "sourcePath": "data/art-production-v136/ring-of-evasion.png",
+      "sourceSha256": "13501e40532aac4160c9694952f569b0c2390899f4da9b8d4694581ba4805da4",
+      "brief": "Silver finger ring with a deliberately asymmetrical split shank which curves around a luminous narrow green marquise gemstone without touching it. A doubled swept shoulder on its left evokes dodging, with one continuous smooth outer ring, reflective edge, restrained dark emerald interior. No extra object or loose motion trails. Original standalone fantasy inventory illustration for SKAZ, realistic hand-painted materials, simple contour readable in a 40 px thumbnail, no numerals, letters, labels, supporting hands, floor, or shadow outside object. Exactly one complete finger ring in consistent three-quarter perspective, square canvas with genuine transparent alpha around and through the ring and 12 percent empty margins. Clean edges and strong values on dark navy, charcoal, and light cream.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          124,
+          121,
+          1128,
+          1104
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-feather-falling",
+      "sourcePath": "data/art-production-v136/ring-of-feather-falling.png",
+      "sourceSha256": "52ba37ac2c741839404f1b5ee35eece709d2d8db1ba1d0187d684da286a1bf64",
+      "brief": "Fine pale sterling silver finger ring with a single shallow sculpted white feather acting as the light, elongated central setting along the arc. Delicate visible feather grooves, darker steel shadows define it against a light theme, one thin closed band and generous interior hole, pale turquoise glint on the tips. Feather is fixed jewelry, no detached feather, no bird. Original standalone fantasy inventory illustration for SKAZ, realistic hand-painted materials, simple contour readable in a 40 px thumbnail, no numerals, letters, labels, supporting hands, floor, or shadow outside object. Exactly one complete finger ring in consistent three-quarter perspective, square canvas with genuine transparent alpha around and through the ring and 12 percent empty margins. Clean edges and strong values on dark navy, charcoal, and light cream.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          186,
+          191,
+          1068,
+          1052
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 0,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-free-action",
+      "sourcePath": "data/art-production-v136/ring-of-free-action.png",
+      "sourceSha256": "c66ed4f520cb051480c5a02e02795ad7f1d01b412ce7b558c332028098a36266",
+      "brief": "Warm brass finger ring with two robust broken-shackle links forming the central motif at the shoulders, visible gap between small open links over a single continuous circular brass band and small ivory accent. The gap belongs only to ornament, recognizably one wearable closed finger ring, weathered fine clothlike patina, readable break motif. No additional chains. Original standalone fantasy inventory illustration for SKAZ, realistic hand-painted materials, simple contour readable in a 40 px thumbnail, no numerals, letters, labels, supporting hands, floor, or shadow outside object. Exactly one complete finger ring in consistent three-quarter perspective, square canvas with genuine transparent alpha around and through the ring and 12 percent empty margins. Clean edges and strong values on dark navy, charcoal, and light cream.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          117,
+          137,
+          1133,
+          1125
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-mind-shielding",
+      "sourcePath": "data/art-production-v136/ring-of-mind-shielding.png",
+      "sourceSha256": "ea976fd9dda936d6c92b30a8ea7aa92b769eb70d3ca3e2eafff778696b5421ac",
+      "brief": "Sturdy antique platinum finger seal ring, low round bezel holding a smooth opaque dark indigo stone. A simple small concentric broken circle engraved around a silver central closed eyelid motif, rim bright and silver, flat engraved symbol attached to the face, no visible pupil. Dark inside rim with subtle purple reflections. Simple quiet nearly monochromatic aesthetic. Original standalone fantasy inventory illustration for SKAZ, realistic hand-painted materials, simple contour readable in a 40 px thumbnail, no numerals, letters, labels, supporting hands, floor, or shadow outside object. Exactly one complete finger ring in consistent three-quarter perspective, square canvas with genuine transparent alpha around and through the ring and 12 percent empty margins. Clean edges and strong values on dark navy, charcoal, and light cream.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          147,
+          127,
+          1108,
+          1156
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-regeneration",
+      "sourcePath": "data/art-production-v136/ring-of-regeneration.png",
+      "sourceSha256": "f0c6517cb160d68703803e5f601a105a080a30a6eafaefbc21a3c1fcab884fa0",
+      "brief": "A broad dark copper finger ring whose band resembles an intertwined young vine, one small fresh green leaf emerging from a repaired copper seam, the organic winding contours are part of the continuous wearable ring. Main visual is a natural leaf, not gemstone, tiny dew inside leaf veins, bright warm organic patina, contrast dark and light. Original standalone SKAZ fantasy inventory illustration, realistic painterly hand-worked metal and stones. One complete ring only, optically consistent three-quarter perspective, compact clear silhouette at 40 pixels, genuine transparent alpha around and inside the band, square image with 12 percent empty margins. No external glows, text, letters, labels, supporting hands, background, stage, floor or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          139,
+          49,
+          1103,
+          1174
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-resistance",
+      "sourcePath": "data/art-production-v136/ring-of-resistance.png",
+      "sourceSha256": "0f273ff41b0cf6583fc500ed765e06ab22b3a6d2b1650a827103b77de886be5f",
+      "brief": "An angular dark bronze finger ring, sturdy raised shoulders form a little shield-shaped frame around one deep ruby-red GARNET, flat shield-cut cabochon with readable fiery inner reflections. This is the garnet example of a ring of resistance to fire. Exactly one central gemstone, distinguishable small tower-shield outline, no other stones and no literal fire outside the gem. Original standalone SKAZ fantasy inventory illustration, realistic painterly hand-worked metal and stones. One complete ring only, optically consistent three-quarter perspective, compact clear silhouette at 40 pixels, genuine transparent alpha around and inside the band, square image with 12 percent empty margins. No external glows, text, letters, labels, supporting hands, background, stage, floor or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          128,
+          106,
+          1115,
+          1137
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-spell-turning",
+      "sourcePath": "data/art-production-v136/ring-of-spell-turning.png",
+      "sourceSha256": "5eb2e56a62e489cc48e5e6b98d2f3adf7280511ed613250ee172b9605d09fc4b",
+      "brief": "Antique brushed silver ring with a broad, faceted polished MIRROR face set into the band at an angle. One engraved elegant curved double-back arrow wraps on the face, seen as a reflected golden crescent moving back on itself, not as a textual diagram. Obvious square signet shape with clipped corners, bright reflective silver rather than opaque gem or jewel, dark patina on edge. Original standalone SKAZ fantasy inventory illustration, realistic painterly hand-worked metal and stones. One complete ring only, optically consistent three-quarter perspective, compact clear silhouette at 40 pixels, genuine transparent alpha around and inside the band, square image with 12 percent empty margins. No external glows, text, letters, labels, supporting hands, background, stage, floor or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          159,
+          120,
+          1097,
+          1129
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-of-telekinesis",
+      "sourcePath": "data/art-production-v136/ring-of-telekinesis.png",
+      "sourceSha256": "6cfe666cf65fe4864a793cbcfd1ba46959bc86de92b616cd67f610311be24934",
+      "brief": "An original open-shouldered cast rose-gold finger ring, continuous oval band, two thick upward claws framing one small cubical violet mineral that is levitating just above its low horizontal socket. Soft lilac glint confined between socket and cube, compact vertical architectural silhouette. Only the single mineral is suspended, all metal belongs to the single enclosed ring. No other effects. Original standalone SKAZ fantasy inventory illustration, realistic painterly hand-worked metal and stones. One complete ring only, optically consistent three-quarter perspective, compact clear silhouette at 40 pixels, genuine transparent alpha around and inside the band, square image with 12 percent empty margins. No external glows, text, letters, labels, supporting hands, background, stage, floor or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          242,
+          184,
+          977,
+          1097
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-rings-77.md"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-mind-shielding",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо защиты разума",
+        "en": "Ring of Mind Shielding"
+      },
+      "item": {
+        "type": "ring",
+        "rarity": "uncommon",
+        "attunement": true
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz ring of mind shielding v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНеобычное кольцо, требующее настройки. Пока носишь кольцо, на тебя не действует магия, которая позволяет другим существам читать твои мысли, распознавать твою ложь, узнавать твоё мировоззрение или тип существа. Существа могут телепатически общаться с тобой только с твоего согласия.\n\nДействием можешь сделать само кольцо невидимым. Оно снова становится видимым, когда ты тратишь на это действие, снимаешь кольцо или умираешь.\n\nЕсли ты умираешь с надетым кольцом и в нём ещё нет души, твоя душа входит в кольцо. Она может остаться в кольце или отправиться в посмертие. Душа в кольце может телепатически общаться с любым его носителем. Носитель не может помешать именно этому общению."
+    }
+  ]
+}

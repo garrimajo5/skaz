@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ring-of-regeneration",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо регенерации",
+        "en": "Ring of Regeneration"
+      },
+      "item": {
+        "type": "ring",
+        "rarity": "very-rare",
+        "attunement": true
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz ring of regeneration v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОчень редкое кольцо, требующее настройки. Пока носишь кольцо, каждые 10 минут ты восстанавливаешь 1к6 хитов, если у тебя есть хотя бы 1 хит.\n\nЕсли ты теряешь часть тела, она отрастает и полностью восстанавливает функции через 1к6 + 1 дней, если всё это время у тебя есть хотя бы 1 хит.\n\nВосстановление хитов и время отмечай вручную."
+    }
+  ]
+}

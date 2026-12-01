@@ -1577,6 +1577,44 @@
     "contentSha256": "624980fd29d67beb75f351aa9839ad6cee0cc52bec546247d0f15e7b9477ff99"
   },
   {
+    "id": "srd51:2014:item:ring-of-animal-influence",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо влияния на животных",
+      "en": "Ring of Animal Influence"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of animal influence v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 235.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "7ed0076f7fd8d64cee5b08040f6ed3fa0ca3f9079dd04143843be93ab7f5bb53"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-djinni-summoning",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо призыва джинна",
+      "en": "Ring of Djinni Summoning"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of djinni summoning v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 235.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "bb8d0731a42366ca54883de2c33a897ec6421f7ae719e15e01a652183036be0a"
+  },
+  {
     "id": "srd51:2014:item:ring-of-elemental-command",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1594,6 +1632,120 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "c04c4703428a73948e2308668b4556cbe512d2a2b78aefd09c642184e3cd71ec"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-evasion",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо уклонения",
+      "en": "Ring of Evasion"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of evasion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "f0b86db6881a3a0a6898d0ce1ed148fe7196448d948c0d8b7d062907e190bf58"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-feather-falling",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо падения пёрышком",
+      "en": "Ring of Feather Falling"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of feather falling v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "9b7d31d40e37f8214216d4c6edac9ea62c147fb00ab4f125ff5ef9995ef34725"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-free-action",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо свободных действий",
+      "en": "Ring of Free Action"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of free action v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "56107d7cff8dea438116c557a062edde778c86eed6cd415b869778f5b056b9af"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-invisibility",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо невидимости",
+      "en": "Ring of Invisibility"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of invisibility v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "fc35e19529dbcbd7e22d0b4f45225230f2d9f01f299366e1e9447946d27ca6ff"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-jumping",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо прыжков",
+      "en": "Ring of Jumping"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of jumping v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "85a152915c6ba2e938e01e867ca447b9f1302b0a39f5cab8531e6ed5acce7963"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-mind-shielding",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо защиты разума",
+      "en": "Ring of Mind Shielding"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=236",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of mind shielding v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 236.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "e23616b067e0c61e063bea877981236288d8c63d41e2941a8ee431e4c3b09147"
   },
   {
     "id": "srd51:2014:item:ring-of-protection",
@@ -1615,6 +1767,63 @@
     "contentSha256": "28a90446076cf189c7070e4d38b470d0695abd81a4a5f30e4685367a06c09dfc"
   },
   {
+    "id": "srd51:2014:item:ring-of-regeneration",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо регенерации",
+      "en": "Ring of Regeneration"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of regeneration v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "0e5983df3d1a5b87bc898a00dbe1915c5c98fb9340ee1f0e98547c25b11ab8cc"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-resistance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо сопротивления",
+      "en": "Ring of Resistance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of resistance v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "a0fa62bbe5635eed541ad19a4ae3e32e903f980e768ce50b0da8e8cf7b6395a1"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-shooting-stars",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо падающих звёзд",
+      "en": "Ring of Shooting Stars"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of shooting stars v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "7e74723ec7aab8af13fa41ee1cfa02ea910cfeafc78af77ee01f730a7ba294f9"
+  },
+  {
     "id": "srd51:2014:item:ring-of-spell-storing",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1634,6 +1843,25 @@
     "contentSha256": "4712b6c3ad0098c63b1921393257f57aaa203bce4002607870575a548e55dd12"
   },
   {
+    "id": "srd51:2014:item:ring-of-spell-turning",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо отражения заклинаний",
+      "en": "Ring of Spell Turning"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=237",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of spell turning v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 237.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "8c6f81ec48a8ef609dced0f749fa999bf29e48ccc56896a9dbc8d761a5e4e333"
+  },
+  {
     "id": "srd51:2014:item:ring-of-swimming",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1651,6 +1879,63 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "45a9b68c5414de2a8cd591d508d466de86353fd358b9766f03602641c6a29c40"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-telekinesis",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо телекинеза",
+      "en": "Ring of Telekinesis"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of telekinesis v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 238.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "736b7fbf0d5a57b23b87e6b7ee34a91c94f64ec00976da6d721a1d8bb54782c4"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-the-ram",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо тарана",
+      "en": "Ring of the Ram"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of the ram v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 238.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "aeafd059c0c77229172a962aac64de3da827bdfc52a61b82791f3c74a130905a"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-three-wishes",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо трёх желаний",
+      "en": "Ring of Three Wishes"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of three wishes v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 238.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "f36e2e2e49a4fe52c44ccbf50f33b3d29775f272220140593f614a607580178a"
   },
   {
     "id": "srd51:2014:item:ring-of-warmth",
@@ -1689,6 +1974,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "b0fb0278cb44d54235c1762792ad21636214926c37170ff71a819083b366673e"
+  },
+  {
+    "id": "srd51:2014:item:ring-of-x-ray-vision",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кольцо проникающего зрения",
+      "en": "Ring of X-ray Vision"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz ring of x ray vision v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 238.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "ad58f192d9a565b4360cfcd65ba6bee5429ef6704b17a9d8b5090bfbdf3119fa"
   },
   {
     "id": "srd51:2014:item:robe-of-eyes",
