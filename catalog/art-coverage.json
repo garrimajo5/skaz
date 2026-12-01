@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 628,
+  "total": 631,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 103,
-      "accepted": 103
+      "total": 106,
+      "accepted": 106
     },
     "artifact": {
       "total": 1,
@@ -110,6 +110,9 @@
       "srd51:2014:item:staff-of-fire",
       "srd51:2014:item:stone-of-controlling-earth-elementals",
       "srd51:2014:item:stone-of-good-luck",
+      "srd51:2014:item:tome-of-clear-thought",
+      "srd51:2014:item:tome-of-leadership-and-influence",
+      "srd51:2014:item:tome-of-understanding",
       "srd51:2014:item:universal-solvent",
       "srd51:2014:item:wand-of-binding",
       "srd51:2014:item:wand-of-enemy-detection",

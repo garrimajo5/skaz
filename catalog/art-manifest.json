@@ -27633,6 +27633,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:tome-of-clear-thought",
+      "contentSha256": "8aaaa00ca8e342c5b87ebe99f2379d0c4baa9b362b2458cb62d69a104aaa880d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v129/tome-of-clear-thought.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9f2fc3e334ca9aba3177eb1ce2fb06b834e9d96f42fccb518f3b43980cb7e1f1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/three-ability-tomes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/tome-of-clear-thought-original-5edac31d9892c712.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 148972,
+          "sha256": "5edac31d9892c712bf9f8e727a6f6ffa1a83b5ed1dbd5382256c1aa3d6d5fce7",
+          "derivedFrom": "9f2fc3e334ca9aba3177eb1ce2fb06b834e9d96f42fccb518f3b43980cb7e1f1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/tome-of-clear-thought-thumbnail-27703a6447370ba6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10386,
+          "sha256": "27703a6447370ba64a955c0742a8010eb84bb8639980b9f813834cb8b04775f1",
+          "derivedFrom": "9f2fc3e334ca9aba3177eb1ce2fb06b834e9d96f42fccb518f3b43980cb7e1f1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:tome-of-leadership-and-influence",
+      "contentSha256": "2897b385dfe56a647b9bde1a801f76386a6d56128e6cfabbea9b1a643b1fb28c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v129/tome-of-leadership-and-influence.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "efbdb132ce539921b50ea5fbebc38e41c99289659bef5dacc7ca79a64190d8dd",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/three-ability-tomes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/tome-of-leadership-and-influence-original-9bc220f5e089ac1e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 199371,
+          "sha256": "9bc220f5e089ac1e1c364cab853dc653d6b8869e783f0a9b98517843a30157a2",
+          "derivedFrom": "efbdb132ce539921b50ea5fbebc38e41c99289659bef5dacc7ca79a64190d8dd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/tome-of-leadership-and-influence-thumbnail-058116c12e826889.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13623,
+          "sha256": "058116c12e826889c91669bec68a013983403cbb6222543e1bb1800e49513ef1",
+          "derivedFrom": "efbdb132ce539921b50ea5fbebc38e41c99289659bef5dacc7ca79a64190d8dd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:tome-of-understanding",
+      "contentSha256": "655ca74eb762be2e12a2b60453f7f4b83f1ffe751eed82a59ec544a94477d663",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v129/tome-of-understanding.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "73adacd02b4de34f7a070ceef8ef24bf0c481a55467155d5b721705fc7af042b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/three-ability-tomes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/tome-of-understanding-original-f43596022e247a8d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 159450,
+          "sha256": "f43596022e247a8d7a37b4fcc8345ce486d4152cbc9e8bffbbe123f891a951c1",
+          "derivedFrom": "73adacd02b4de34f7a070ceef8ef24bf0c481a55467155d5b721705fc7af042b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/tome-of-understanding-thumbnail-e67e22e92f786e23.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11342,
+          "sha256": "e67e22e92f786e239927b486139e2bef6bcef7c93d3da6649d4537c62546e424",
+          "derivedFrom": "73adacd02b4de34f7a070ceef8ef24bf0c481a55467155d5b721705fc7af042b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

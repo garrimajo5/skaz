@@ -1672,6 +1672,63 @@
     "contentSha256": "d6cdd4d93a0cec4276c488752497e48d3d18c89a4eaa5055378cfbd324c66f21"
   },
   {
+    "id": "srd51:2014:item:tome-of-clear-thought",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Фолиант чистых мыслей",
+      "en": "Tome of Clear Thought"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz tome of clear thought v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "8aaaa00ca8e342c5b87ebe99f2379d0c4baa9b362b2458cb62d69a104aaa880d"
+  },
+  {
+    "id": "srd51:2014:item:tome-of-leadership-and-influence",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Фолиант лидерства и влияния",
+      "en": "Tome of Leadership and Influence"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz tome of leadership and influence v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "2897b385dfe56a647b9bde1a801f76386a6d56128e6cfabbea9b1a643b1fb28c"
+  },
+  {
+    "id": "srd51:2014:item:tome-of-understanding",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Фолиант понимания",
+      "en": "Tome of Understanding"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz tome of understanding v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "655ca74eb762be2e12a2b60453f7f4b83f1ffe751eed82a59ec544a94477d663"
+  },
+  {
     "id": "srd51:2014:item:universal-solvent",
     "kind": "item",
     "ruleset": "5e-2014",

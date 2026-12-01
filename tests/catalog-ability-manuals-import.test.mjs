@@ -9,7 +9,10 @@ const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.js
 const records = [
   ['manual-of-bodily-health', 229, 'Телосложения'],
   ['manual-of-gainful-exercise', 229, 'Силы'],
-  ['manual-of-quickness-of-action', 230, 'Ловкости']
+  ['manual-of-quickness-of-action', 230, 'Ловкости'],
+  ['tome-of-clear-thought', 247, 'Интеллекта'],
+  ['tome-of-leadership-and-influence', 247, 'Харизмы'],
+  ['tome-of-understanding', 247, 'Мудрости']
 ].map(([slug, page, ability]) => {
   const bundle = read('srd51-' + slug);
   return {slug, page, ability, bundle, entry: bundle.entries[0]};
@@ -18,7 +21,7 @@ const command = (store, fields) => ({
   mutationId: randomUUID(), expectedRevision: store.read().revision, ...fields
 });
 
-test('2014 manuals share the study window but improve different abilities and their respective maxima', () => {
+test('2014 ability books share the study window but improve different abilities and their respective maxima', () => {
   for (const {slug, page, ability, entry, bundle} of records) {
     const coverage = read('srd51-' + slug + '.coverage');
     assert.equal(bundle.entries.length, 1);
@@ -39,7 +42,7 @@ test('2014 manuals share the study window but improve different abilities and th
   }
 });
 
-test('installing and saving three manuals does not spend them or apply any bonus to the hero', () => {
+test('installing and saving six ability books does not spend them or apply any bonus to the hero', () => {
   const store = openStore(':memory:');
   const restored = openStore(':memory:');
   try {
@@ -48,7 +51,7 @@ test('installing and saving three manuals does not spend them or apply any bonus
     store.catalog.importEntries({...bundle, entries: bundle.entries.filter(entry => !ids.has(entry.id))}, {apply: true});
     const before = store.read();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 3);
+    assert.equal(preview.added, records.length);
 
     for (const {bundle: single, entry} of records) {
       assert.equal(store.catalog.importEntries(single).added, 1);

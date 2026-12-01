@@ -4,10 +4,10 @@
   "accepted": false,
   "complete": false,
   "approvedDenominator": null,
-  "bundleEntriesSha256": "10078495c434272e8f14afe552a069ea6e8e72fc5ea9486be45e75f249a5f656",
+  "bundleEntriesSha256": "c8e40f984b49bed46aa1cf36e6339d25edb3174daad6091fb19459c0ec5ce298",
   "summary": {
-    "bundledEntries": 681,
-    "declaredSrd51": 680,
+    "bundledEntries": 684,
+    "declaredSrd51": 683,
     "referenceOnly": 1,
     "metadataFindings": 0,
     "publicationRecords": 78,
@@ -41,8 +41,8 @@
       "approvedDenominator": null
     },
     "item": {
-      "entries": 103,
-      "declaredSrd51": 103,
+      "entries": 106,
+      "declaredSrd51": 106,
       "referenceOnly": 0,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,
