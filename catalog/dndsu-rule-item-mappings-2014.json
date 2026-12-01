@@ -684,6 +684,38 @@
       "challenge": "6",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/16934-invisible-stalker"
+    },
+    {
+      "url": "https://dnd.su/bestiary/228-dust-mephit/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:dust-mephit",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16851-dust-mephit"
+    },
+    {
+      "url": "https://dnd.su/bestiary/229-ice-mephit/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:ice-mephit",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16932-ice-mephit"
+    },
+    {
+      "url": "https://dnd.su/bestiary/230-magma-mephit/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:magma-mephit",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16948-magma-mephit"
+    },
+    {
+      "url": "https://dnd.su/bestiary/233-steam-mephit/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:steam-mephit",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17022-steam-mephit"
     }
   ]
 }

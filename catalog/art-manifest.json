@@ -29261,6 +29261,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:dust-mephit",
+      "contentSha256": "6811031e5f0ff4a6265e130f47a9674fa36ac74f0fbaece25e447ec9cec4ef86",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v140/dust-mephit.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2fe1808d71b0e46f12f39aef52517d52e787a2a7452b02f0a3821811a7b4d5aa",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/dust-mephit-original-29d5d9c778a3da59.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 261718,
+          "sha256": "29d5d9c778a3da59a2e9be9a563c6871231096aecf944e181e063177179dbe13",
+          "derivedFrom": "2fe1808d71b0e46f12f39aef52517d52e787a2a7452b02f0a3821811a7b4d5aa",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/dust-mephit-thumbnail-64265f044c76a37d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 19405,
+          "sha256": "64265f044c76a37db78cbdda4d5e385829dbba8906d55539950a628db884d335",
+          "derivedFrom": "2fe1808d71b0e46f12f39aef52517d52e787a2a7452b02f0a3821811a7b4d5aa",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:ice-mephit",
+      "contentSha256": "943347dcfa9a11d69adba72346f4fa8d7ce50877c769458551990a12d384e679",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v140/ice-mephit.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "aac416a5c5d61a8b59f06d9168fbeb15a1f93b110e229cff1461800fad5cd2ab",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/ice-mephit-original-78bb264e576a2115.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 199912,
+          "sha256": "78bb264e576a2115f8a4645dd11893cf570bc35ac3455f9a711e20fd2352649d",
+          "derivedFrom": "aac416a5c5d61a8b59f06d9168fbeb15a1f93b110e229cff1461800fad5cd2ab",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/ice-mephit-thumbnail-4ddb8a418082392b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15318,
+          "sha256": "4ddb8a418082392bdd2091a0307ce977c4ea3b1f792e54d0724cba42d5cdefec",
+          "derivedFrom": "aac416a5c5d61a8b59f06d9168fbeb15a1f93b110e229cff1461800fad5cd2ab",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:magma-mephit",
+      "contentSha256": "4afd19c992fccd0dcdd4a35dd8935ddaea228f77367dfe7f2808b62df2368ea9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v140/magma-mephit-v2.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6184a9bdc2dd9de28328cde50b1acccabaadbae9ffc9d602256c10e9e8358a65",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/magma-mephit-original-c06dd7d00da1b6d8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 224672,
+          "sha256": "c06dd7d00da1b6d80e816958eca722c9d8e7b5a131995429e9f6678a8f7b24a7",
+          "derivedFrom": "6184a9bdc2dd9de28328cde50b1acccabaadbae9ffc9d602256c10e9e8358a65",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/magma-mephit-thumbnail-3e3ff61401f34c5f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16371,
+          "sha256": "3e3ff61401f34c5f8629574de8f629590cfeec39b733e0a0c0871832c0801a7b",
+          "derivedFrom": "6184a9bdc2dd9de28328cde50b1acccabaadbae9ffc9d602256c10e9e8358a65",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:steam-mephit",
+      "contentSha256": "63a6f59a7af5e916190a39e5117c7392d198597f4454188f71e09d1de898dae8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v140/steam-mephit.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c7c55a0a1ec9d0e77041d7761f99f7d19683a1111c78c7fa58b785bb54713977",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mephits-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/steam-mephit-original-9be6b9566d2c2701.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 166227,
+          "sha256": "9be6b9566d2c27014df7b6870261f217bf581a891aa111ecdc07c015c9e08bde",
+          "derivedFrom": "c7c55a0a1ec9d0e77041d7761f99f7d19683a1111c78c7fa58b785bb54713977",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/steam-mephit-thumbnail-f6a8b73f18853746.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12629,
+          "sha256": "f6a8b73f188537466fd0bf7dd24c77c9cc5e01284a58ffb8cd0fd81ae8028221",
+          "derivedFrom": "c7c55a0a1ec9d0e77041d7761f99f7d19683a1111c78c7fa58b785bb54713977",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

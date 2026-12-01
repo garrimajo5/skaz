@@ -3933,6 +3933,25 @@
     "contentSha256": "c6c22fcd337dabc211ee2bcf17949c55c16a92f2c47690c4d7bb8729f568fe17"
   },
   {
+    "id": "srd51:2014:monster:dust-mephit",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пылевой мефит",
+      "en": "Dust Mephit"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=330",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mephits v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 330, 331.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6811031e5f0ff4a6265e130f47a9674fa36ac74f0fbaece25e447ec9cec4ef86"
+  },
+  {
     "id": "srd51:2014:monster:earth-elemental",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4674,6 +4693,25 @@
     "contentSha256": "6f55012a99ae862212a1071986c0c71788b46fadd215841077d8acbc94ede69b"
   },
   {
+    "id": "srd51:2014:monster:ice-mephit",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ледяной мефит",
+      "en": "Ice Mephit"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=331",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mephits v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 331.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "943347dcfa9a11d69adba72346f4fa8d7ce50877c769458551990a12d384e679"
+  },
+  {
     "id": "srd51:2014:monster:imp",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4862,6 +4900,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "9331960608c3e9a166ad40caa39706b525c865eb57ef91936269d78fbf5abc58"
+  },
+  {
+    "id": "srd51:2014:monster:magma-mephit",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Магмовый мефит",
+      "en": "Magma Mephit"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=331",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mephits v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 331.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4afd19c992fccd0dcdd4a35dd8935ddaea228f77367dfe7f2808b62df2368ea9"
   },
   {
     "id": "srd51:2014:monster:magmin",
@@ -5907,6 +5964,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "a47cc493588bab170196da2eeab817743305c2ba2aac5318adaf196749798813"
+  },
+  {
+    "id": "srd51:2014:monster:steam-mephit",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Паровой мефит",
+      "en": "Steam Mephit"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=331",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz mephits v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 331, 332.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "63a6f59a7af5e916190a39e5117c7392d198597f4454188f71e09d1de898dae8"
   },
   {
     "id": "srd51:2014:monster:stone-giant",
