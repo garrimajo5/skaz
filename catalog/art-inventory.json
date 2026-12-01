@@ -4294,6 +4294,44 @@
     "contentSha256": "1cb1735518578ba14e6f1b8e471f5b65d78c639ed108bea561cc6cf6d8e8294b"
   },
   {
+    "id": "srd51:2014:monster:giant-eagle",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский орёл",
+      "en": "Giant Eagle"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=375",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 375.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6379dcac81869320e2ed09a60f2dfe6595492b549099a47a8834029f419c55b1"
+  },
+  {
+    "id": "srd51:2014:monster:giant-owl",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантская сова",
+      "en": "Giant Owl"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=377",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 377.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e8c55c3e75206611c866a01b69bf5f66a77f4a500e024c72bfa311cb4700e3a7"
+  },
+  {
     "id": "srd51:2014:monster:giant-scorpion",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4330,6 +4368,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "54af8a7a5fc79f997c43aa725204e3c3548d91fe4ff116e87b1f40d00bd04d22"
+  },
+  {
+    "id": "srd51:2014:monster:giant-vulture",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гигантский гриф",
+      "en": "Giant Vulture"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=380",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz giant birds v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 380.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f3628feef0872b6c49f7e2abdcf425cbde76892afe5278e7a1f9f43d1a3267a7"
   },
   {
     "id": "srd51:2014:monster:gibbering-mouther",

@@ -756,6 +756,30 @@
       "challenge": "8",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17041-tyrannosaurus-rex"
+    },
+    {
+      "url": "https://dnd.su/bestiary/356-giant-eagle/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-eagle",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16881-giant-eagle"
+    },
+    {
+      "url": "https://dnd.su/bestiary/343-giant-owl/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-owl",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16889-giant-owl"
+    },
+    {
+      "url": "https://dnd.su/bestiary/348-giant-vulture/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:giant-vulture",
+      "challenge": "1",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16897-giant-vulture"
     }
   ]
 }
