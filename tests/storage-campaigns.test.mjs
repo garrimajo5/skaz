@@ -318,8 +318,8 @@ test('hidden or pending tabs do not check; a failed check preserves usability an
  let mode='ok',calls=0;
  const h=harness(memory(),memory(),async()=>{calls++;if(mode==='fail')throw new Error('offline');return response(payload(0));});await h.api.boot();
  h.visible('hidden');await tick();assert.equal(calls,1);
- mode='fail';await h.click('sync-check');assert.equal(h.api.editable(),true);h.api.paint();assert.match(h.get('session-menu-content').innerHTML,/Не удалось проверить/);
- mode='ok';await h.click('sync-check');h.api.paint();assert.doesNotMatch(h.get('session-menu-content').innerHTML,/Не удалось проверить/);
+ mode='fail';await h.click('sync-check');assert.equal(h.api.editable(),true);h.api.paint();assert.match(h.get('session-menu-content').innerHTML,/Не удалось проверить/);assert.equal(h.get('sync-status').dataset.state,'problem');
+ mode='ok';await h.click('sync-check');h.api.paint();assert.doesNotMatch(h.get('session-menu-content').innerHTML,/Не удалось проверить/);assert.equal(h.get('sync-status').dataset.state,'ready');
  mode='fail';await assert.rejects(h.api.commit(seed,'offline write'));const count=calls;
  h.visible('visible');await h.click('sync-check');await tick();assert.equal(calls,count);assert.equal(h.api.editable(),false);
 });

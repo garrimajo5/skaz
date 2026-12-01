@@ -205,6 +205,7 @@ const SkazStorage = (() => {
   }
   function pendingResourceIndices(resource){if(!resourceContextMatches())return [];return [...new Set((resourceQueue?.data?.commands||[]).filter(c=>JSON.stringify(c.resource)===JSON.stringify(resource)).map(c=>c.delta<0?c.before-1:c.before+c.delta-1).filter(i=>i>=0))];}
   const pendingCount=()=> (resourceQueue?.length||0)+Number(Boolean(pending));
+  const remoteCheckWarning='Не удалось проверить обновления. При сохранении сервер снова проверит версию.';
   let badgeSavingSince=null;
   let lastMenuMarkup;
   function compactStatus(){
@@ -214,6 +215,7 @@ const SkazStorage = (() => {
     badgeSavingSince=null;
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
     if(['error','pending','resource-pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
+    if(status==='ready'&&message===remoteCheckWarning)return {text:'Не удалось проверить связь',kind:'pending',icon:'offline'};
     if(status==='stale')return {text:'Есть обновления',kind:'pending',icon:'refresh'};
     return {text:status==='demo'?'Демо':status==='loading'?'Подключение…':'Сохранено',kind:status==='ready'?'saved':'pending',icon:status==='ready'?'saved':'pending'};
   }
@@ -241,6 +243,10 @@ const SkazStorage = (() => {
     box.dataset.status = status;
     labels['resource-pending']=(resourceSending?'Отправляем · ':'Ждёт отправки · ')+(resourceQueue?.length||0)+' изменений';labels['resource-conflict']='Очередь требует сверки';
     const chip=compactStatus();
+    box.dataset.state = status==='loading'||chip.kind==='saving' ? 'busy' :
+      chip.kind==='saved' ? 'ready' : ['offline','warning'].includes(chip.icon) ? 'problem' : 'neutral';
+    const menuTrigger = document.getElementById('session-menu-trigger');
+    if(menuTrigger) menuTrigger.title = 'Меню СКАЗ. ' + chip.text;
     const historyButton = document.getElementById('sync-history-chip');
     const caption = document.getElementById('sync-status-caption');
     const icon = document.getElementById('sync-history-icon');
@@ -279,9 +285,9 @@ const SkazStorage = (() => {
       if(remote.schemaVersion!==1||!Number.isSafeInteger(remote.revision)||remote.revision<0||!remote.context)throw new Error('Неверная версия');
       if(remote.revision!==revision||JSON.stringify(remote.context)!==JSON.stringify(activeContext)||JSON.stringify(remote.permissions??null)!==JSON.stringify(permissions)){
         status='stale';message='Экран и открытая форма остались без изменений. Скопируй нужный текст из формы, закрой её и обнови игру.';paint();
-      }else if(message==='Не удалось проверить обновления. При сохранении сервер снова проверит версию.'){message='';paint();}
+      }else if(message===remoteCheckWarning){message='';paint();}
     }catch{
-      if(token===remoteCheckSerial&&status==='ready'&&key===snapshotKey()){message='Не удалось проверить обновления. При сохранении сервер снова проверит версию.';paint();}
+      if(token===remoteCheckSerial&&status==='ready'&&key===snapshotKey()){message=remoteCheckWarning;paint();}
     }finally{if(token===remoteCheckSerial)checkingRemote=false;}
   }
   function isSectionFormWrite(command) {
