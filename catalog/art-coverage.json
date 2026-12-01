@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 736,
+  "total": 743,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 280,
-      "accepted": 280
+      "total": 287,
+      "accepted": 287
     }
   },
   "statuses": {
@@ -220,6 +220,7 @@
       "srd51:2014:monster:clay-golem",
       "srd51:2014:monster:cloaker",
       "srd51:2014:monster:cloud-giant",
+      "srd51:2014:monster:cockatrice",
       "srd51:2014:monster:commoner",
       "srd51:2014:monster:constrictor-snake",
       "srd51:2014:monster:copper-dragon-wyrmling",
@@ -228,9 +229,12 @@
       "srd51:2014:monster:crocodile",
       "srd51:2014:monster:cult-fanatic",
       "srd51:2014:monster:cultist",
+      "srd51:2014:monster:darkmantle",
+      "srd51:2014:monster:death-dog",
       "srd51:2014:monster:deer",
       "srd51:2014:monster:deva",
       "srd51:2014:monster:dire-wolf",
+      "srd51:2014:monster:diseased-giant-rat",
       "srd51:2014:monster:djinni",
       "srd51:2014:monster:draft-horse",
       "srd51:2014:monster:dragon-turtle",
@@ -296,6 +300,7 @@
       "srd51:2014:monster:gray-ooze",
       "srd51:2014:monster:green-dragon-wyrmling",
       "srd51:2014:monster:green-hag",
+      "srd51:2014:monster:grick",
       "srd51:2014:monster:guard",
       "srd51:2014:monster:harpy",
       "srd51:2014:monster:hawk",
@@ -424,7 +429,9 @@
       "srd51:2014:monster:white-dragon-wyrmling",
       "srd51:2014:monster:wight",
       "srd51:2014:monster:will-o-wisp",
+      "srd51:2014:monster:winter-wolf",
       "srd51:2014:monster:wolf",
+      "srd51:2014:monster:worg",
       "srd51:2014:monster:wraith",
       "srd51:2014:monster:wyvern",
       "srd51:2014:monster:xorn",

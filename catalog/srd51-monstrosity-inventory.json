@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Monstrosity base stat block headings in pinned CC SRD 5.1 pages 254–394",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    254,
+    394
+  ],
+  "sections": [
+    {
+      "monsterType": "monstrosity",
+      "expectedCount": 39,
+      "entries": [
+        {
+          "id": "srd51:2014:monster:ankheg",
+          "nameEn": "Ankheg",
+          "page": 264
+        },
+        {
+          "id": "srd51:2014:monster:basilisk",
+          "nameEn": "Basilisk",
+          "page": 265
+        },
+        {
+          "id": "srd51:2014:monster:behir",
+          "nameEn": "Behir",
+          "page": 265
+        },
+        {
+          "id": "srd51:2014:monster:bulette",
+          "nameEn": "Bulette",
+          "page": 266
+        },
+        {
+          "id": "srd51:2014:monster:centaur",
+          "nameEn": "Centaur",
+          "page": 267
+        },
+        {
+          "id": "srd51:2014:monster:chimera",
+          "nameEn": "Chimera",
+          "page": 267
+        },
+        {
+          "id": "srd51:2014:monster:cockatrice",
+          "nameEn": "Cockatrice",
+          "page": 268
+        },
+        {
+          "id": "srd51:2014:monster:darkmantle",
+          "nameEn": "Darkmantle",
+          "page": 269
+        },
+        {
+          "id": "srd51:2014:monster:doppelganger",
+          "nameEn": "Doppelganger",
+          "page": 279
+        },
+        {
+          "id": "srd51:2014:monster:drider",
+          "nameEn": "Drider",
+          "page": 304
+        },
+        {
+          "id": "srd51:2014:monster:ettercap",
+          "nameEn": "Ettercap",
+          "page": 308
+        },
+        {
+          "id": "srd51:2014:monster:gorgon",
+          "nameEn": "Gorgon",
+          "page": 317
+        },
+        {
+          "id": "srd51:2014:monster:grick",
+          "nameEn": "Grick",
+          "page": 318
+        },
+        {
+          "id": "srd51:2014:monster:griffon",
+          "nameEn": "Griffon",
+          "page": 318
+        },
+        {
+          "id": "srd51:2014:monster:harpy",
+          "nameEn": "Harpy",
+          "page": 321
+        },
+        {
+          "id": "srd51:2014:monster:hippogriff",
+          "nameEn": "Hippogriff",
+          "page": 322
+        },
+        {
+          "id": "srd51:2014:monster:hydra",
+          "nameEn": "Hydra",
+          "page": 323
+        },
+        {
+          "id": "srd51:2014:monster:kraken",
+          "nameEn": "Kraken",
+          "page": 324
+        },
+        {
+          "id": "srd51:2014:monster:lamia",
+          "nameEn": "Lamia",
+          "page": 325
+        },
+        {
+          "id": "srd51:2014:monster:manticore",
+          "nameEn": "Manticore",
+          "page": 329
+        },
+        {
+          "id": "srd51:2014:monster:medusa",
+          "nameEn": "Medusa",
+          "page": 330
+        },
+        {
+          "id": "srd51:2014:monster:merrow",
+          "nameEn": "Merrow",
+          "page": 332
+        },
+        {
+          "id": "srd51:2014:monster:mimic",
+          "nameEn": "Mimic",
+          "page": 332
+        },
+        {
+          "id": "srd51:2014:monster:minotaur",
+          "nameEn": "Minotaur",
+          "page": 333
+        },
+        {
+          "id": "srd51:2014:monster:guardian-naga",
+          "nameEn": "Guardian Naga",
+          "page": 335
+        },
+        {
+          "id": "srd51:2014:monster:spirit-naga",
+          "nameEn": "Spirit Naga",
+          "page": 335
+        },
+        {
+          "id": "srd51:2014:monster:owlbear",
+          "nameEn": "Owlbear",
+          "page": 339
+        },
+        {
+          "id": "srd51:2014:monster:purple-worm",
+          "nameEn": "Purple Worm",
+          "page": 340
+        },
+        {
+          "id": "srd51:2014:monster:remorhaz",
+          "nameEn": "Remorhaz",
+          "page": 341
+        },
+        {
+          "id": "srd51:2014:monster:roc",
+          "nameEn": "Roc",
+          "page": 342
+        },
+        {
+          "id": "srd51:2014:monster:roper",
+          "nameEn": "Roper",
+          "page": 342
+        },
+        {
+          "id": "srd51:2014:monster:rust-monster",
+          "nameEn": "Rust Monster",
+          "page": 343
+        },
+        {
+          "id": "srd51:2014:monster:androsphinx",
+          "nameEn": "Androsphinx",
+          "page": 347
+        },
+        {
+          "id": "srd51:2014:monster:gynosphinx",
+          "nameEn": "Gynosphinx",
+          "page": 348
+        },
+        {
+          "id": "srd51:2014:monster:tarrasque",
+          "nameEn": "Tarrasque",
+          "page": 350
+        },
+        {
+          "id": "srd51:2014:monster:death-dog",
+          "nameEn": "Death Dog",
+          "page": 370
+        },
+        {
+          "id": "srd51:2014:monster:phase-spider",
+          "nameEn": "Phase Spider",
+          "page": 385
+        },
+        {
+          "id": "srd51:2014:monster:winter-wolf",
+          "nameEn": "Winter Wolf",
+          "page": 392
+        },
+        {
+          "id": "srd51:2014:monster:worg",
+          "nameEn": "Worg",
+          "page": 393
+        }
+      ]
+    }
+  ]
+}

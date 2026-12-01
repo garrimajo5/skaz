@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:winter-wolf",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Полярный волк",
+        "en": "Winter Wolf"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=392",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz monstrous hounds v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 392.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНейтрально-злой. Природный доспех. Хиты 75 (10к10 + 20). Внимательность +5, Скрытность +3. Иммунитет к урону холодом. Пассивная Внимательность 15. Общий, Великаний и язык полярных волков.\n\nОстрый слух и нюх. Волк получает преимущество на проверки Мудрости (Внимательность), полагающиеся на слух или обоняние.\n\nТактика стаи. Волк получает преимущество на бросок атаки по существу, если в пределах 5 футов от цели есть хотя бы один дееспособный союзник волка.\n\nСнежный камуфляж. Волк получает преимущество на проверки Ловкости (Скрытность), когда прячется на заснеженной местности.\n\nУкус. Рукопашная атака оружием: +6 к попаданию, досягаемость 5 футов, одна цель. При попадании 11 (2к6 + 4) колющего урона. Если цель — существо, она совершает спасбросок Силы СЛ 14. При провале она сбита с ног.\n\nЛедяное дыхание (перезарядка 5–6). Волк выдыхает морозный ветер 15-футовым конусом. Каждое существо в конусе совершает спасбросок Ловкости СЛ 12. При провале оно получает 18 (4к8) урона холодом, при успехе — половину.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:incapacitated"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 13,
+        "hitPoints": 75,
+        "speed": {
+          "walk": 50
+        },
+        "abilities": {
+          "str": 18,
+          "dex": 13,
+          "con": 14,
+          "int": 7,
+          "wis": 12,
+          "cha": 8
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    }
+  ]
+}

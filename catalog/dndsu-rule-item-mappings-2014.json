@@ -1228,6 +1228,62 @@
       "challenge": "1/8",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17023-stirge"
+    },
+    {
+      "url": "https://dnd.su/bestiary/5642-diseased-giant-rat/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:diseased-giant-rat",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/288142-diseased-giant-rat"
+    },
+    {
+      "url": "https://dnd.su/bestiary/56-cockatrice/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:cockatrice",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16828-cockatrice"
+    },
+    {
+      "url": "https://dnd.su/bestiary/60-darkmantle/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:darkmantle",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16837-darkmantle"
+    },
+    {
+      "url": "https://dnd.su/bestiary/5-grick/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:grick",
+      "challenge": "2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16912-grick"
+    },
+    {
+      "url": "https://dnd.su/bestiary/393-death-dog/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:death-dog",
+      "challenge": "1",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16838-death-dog"
+    },
+    {
+      "url": "https://dnd.su/bestiary/394-winter-wolf/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:winter-wolf",
+      "challenge": "3",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17061-winter-wolf"
+    },
+    {
+      "url": "https://dnd.su/bestiary/332-worg/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:worg",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17063-worg"
     }
   ],
   "publisherOnly": [
