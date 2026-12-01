@@ -60,6 +60,7 @@ test('all four 2014 mephits import separately with their own spell and source wi
       assert.equal(entry.source.url, coverage.sourceUrl + '#page=' + pages[0]);
       assert.equal(entry.source.usage, 'cc-by-4.0');
       assert.deepEqual(entry.monster, stats);
+      assert.match(entry.text,/Когда мефит погибает, каждое существо в пределах 5 футов от него совершает спасбросок/u);
       assert.match(entry.text,/Харизма, без материальных компонентов\. Один раз в день/u);
       assert.equal(store.catalog.importEntries(single).added, 1);
       assert.equal(store.catalog.importEntries(single, {apply:true}).added, 1);

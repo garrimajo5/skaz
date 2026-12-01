@@ -29264,7 +29264,7 @@
     },
     {
       "id": "srd51:2014:monster:dust-mephit",
-      "contentSha256": "6811031e5f0ff4a6265e130f47a9674fa36ac74f0fbaece25e447ec9cec4ef86",
+      "contentSha256": "be73a40642e0ecf2e6363e3fbac50b345cf3adad85a18c79b70d94dc02f874ba",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -29308,7 +29308,7 @@
     },
     {
       "id": "srd51:2014:monster:ice-mephit",
-      "contentSha256": "943347dcfa9a11d69adba72346f4fa8d7ce50877c769458551990a12d384e679",
+      "contentSha256": "580db31c8305aa0a3456dc74b71f34976192956472739fdb9fe823f070c8266b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -29352,7 +29352,7 @@
     },
     {
       "id": "srd51:2014:monster:magma-mephit",
-      "contentSha256": "4afd19c992fccd0dcdd4a35dd8935ddaea228f77367dfe7f2808b62df2368ea9",
+      "contentSha256": "825a29d4046a368dfb613549a57cf71a7fefd578410a9aad778a65d891c8ea7e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -29396,7 +29396,7 @@
     },
     {
       "id": "srd51:2014:monster:steam-mephit",
-      "contentSha256": "63a6f59a7af5e916190a39e5117c7392d198597f4454188f71e09d1de898dae8",
+      "contentSha256": "0721955b16f4152f83f74aed27787434a31482f631d7cd53e1d017afb24ce48f",
       "status": "accepted",
       "version": 1,
       "crop": {
