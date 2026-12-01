@@ -31816,7 +31816,7 @@
     },
     {
       "id": "srd51:2014:monster:flying-snake",
-      "contentSha256": "aca8a76347c3cd19fa215fa3be3434f91bda69f0b4fa0e1db1323e1c4d5a5299",
+      "contentSha256": "71e4c6f8795d83f814db0dc5a45ef2ee7626c57c5345f95833af866700728ccc",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -31860,7 +31860,7 @@
     },
     {
       "id": "srd51:2014:monster:giant-rat",
-      "contentSha256": "38ae97d19a994dc3ef822a092944e904d0aaa77cb833a9508709efd1e2e6138b",
+      "contentSha256": "0464e9bbecab2a11579befb8971f9176392a6dc1db7cad7589a211affdc82b9d",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -31904,7 +31904,7 @@
     },
     {
       "id": "srd51:2014:monster:jackal",
-      "contentSha256": "7e79f54c021c55b0d7cca6580447ee561e5a85f5d9a97170c70ad4317296c862",
+      "contentSha256": "32f4e2549623916b5afeec464536eb01d649fcf18da23a0b81227f594c68b79b",
       "status": "accepted",
       "version": 1,
       "crop": {

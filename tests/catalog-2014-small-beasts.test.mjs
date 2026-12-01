@@ -20,9 +20,9 @@ const records = [
 });
 test('the 2014 small beasts preserve their specific source clauses', () => {
   assert.match(records.find(record => record.slug === "constrictor-snake").entry.text, /Сжатие.*\+4.*6 \(1к8 \+ 2\).*СЛ высвобождения 14.*опутана.*не может сжать другую цель/u);
-  assert.match(records.find(record => record.slug === "flying-snake").entry.text, /вылетает из досягаемости врага.*\+6.*1 колющего урона и 7 \(3к4\) урона ядом/su);
-  assert.match(records.find(record => record.slug === "giant-rat").entry.text, /Острый нюх.*в пределах 5 футов от цели.*союзник не недееспособен.*4 \(1к4 \+ 2\)/su);
-  assert.match(records.find(record => record.slug === "jackal").entry.text, /Острый слух и нюх.*в пределах 5 футов от цели.*союзник не недееспособен.*1 \(1к4 − 1\)/su);
+  assert.match(records.find(record => record.slug === "flying-snake").entry.text, /не вызывает провоцированных атак, когда вылетает из досягаемости врага.*\+6.*1 колющего урона и 7 \(3к4\) урона ядом/su);
+  assert.match(records.find(record => record.slug === "giant-rat").entry.text, /Острый нюх.*в пределах 5 футов от цели.*союзник крысы.*союзник дееспособен.*4 \(1к4 \+ 2\)/su);
+  assert.match(records.find(record => record.slug === "jackal").entry.text, /Острый слух и нюх.*в пределах 5 футов от цели.*союзник шакала.*союзник дееспособен.*1 \(1к4 − 1\)/su);
   assert.match(records.find(record => record.slug === "scorpion").entry.text, /Жало.*\+2.*одно существо.*1 колющего урона.*Телосложения СЛ 9.*4 \(1к8\).*при успехе половину/u);
 });
 test('each 2014 small beasts card installs separately with its own source and leaves the game untouched', () => {
