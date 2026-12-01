@@ -21,8 +21,9 @@ test('audit is deterministic and preserves the historical baseline separately fr
   if(report.catalogSha256===historical.catalogSha256)assert.deepEqual(report,historical);
 });
 test('all existing indexed cards have exactly one candidate row, including grouped aliases and artifact',()=>{
-  const rows=run().rows.filter(r=>r.checks);
-  assert.equal(new Set(rows.map(r=>r.id)).size,706);
+  const report=run();
+  const rows=report.rows.filter(r=>r.checks||r.status==='publisher-only');
+  assert.equal(new Set(rows.map(r=>r.id)).size,710);
   assert.deepEqual(new Set(rows.map(r=>r.id)),new Set(entries.filter(e=>['spell','monster','item','artifact'].includes(e.kind)).map(e=>e.id)));
   assert.equal(rows.find(r=>r.id.endsWith(':orb-of-dragonkind')).checks[0].status,'match');
   assert.equal(new Set(manifest.sources.map(s=>s.url)).size,13);
@@ -75,6 +76,22 @@ test('missing expected fields, duplicate pages and unmapped catalog additions fa
   assert.throws(()=>audit(copy,entries),/snapshot row/);
   assert.throws(()=>run([...entries,{...entries.find(e=>e.kind==='spell'),id:'srd51:2014:spell:new-card'}]),/Unmapped catalog/);
 });
+test('publisher-only variants stay visible without DnD.su field credit',()=>{
+  const report=run();
+  const variants=report.rows.filter(row=>row.status==='publisher-only');
+  assert.deepEqual(variants.map(row=>row.id),reviewed.publisherOnly.map(row=>row.catalogId));
+  assert.equal(variants.length,3);
+  assert.ok(variants.every(row=>!row.checks&&row.fullRules==='unverified'));
+  assert.equal(report.summary.candidateCards,report.rows.filter(row=>row.checks).length);
+  assert.equal(report.summary.noNameCandidate,report.rows.filter(row=>row.status==='no-name-candidate').length);
+  const spider=report.rows.find(row=>row.id?.endsWith(':swarm-of-insects-spiders'));
+  assert.equal(spider.checks[0].status,'match');
+  const [record]=snapshot.publisherOnly;
+  assert.throws(()=>audit({...snapshot,publisherOnly:[record,record]},entries),/Invalid publisher-only/);
+  assert.throws(()=>audit({...snapshot,publisherOnly:[{...record,baseCatalogId:'srd51:2014:monster:swarm-of-rats'}]},entries),/Invalid publisher-only/);
+  assert.throws(()=>audit({...snapshot,publisherOnly:[]},entries),/Unmapped catalog/);
+});
+
 test('name matches never imply full rules and all six historical gaps remain explicit',()=>{
   const rows=json('catalog/dndsu-rule-audit-2026-11-15.json').rows;
   assert.ok(rows.filter(r=>r.checks).every(r=>r.fullRules==='unverified'));

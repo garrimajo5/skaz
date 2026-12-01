@@ -1012,6 +1012,37 @@
       "challenge": "1/4",
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/monsters/17033-swarm-of-ravens"
+    },
+    {
+      "url": "https://dnd.su/bestiary/7214-swarm-of-spiders/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:swarm-of-insects-spiders",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/monsters/301414-swarm-of-insects-spiders"
+    }
+  ],
+  "publisherOnly": [
+    {
+      "catalogId": "srd51:2014:monster:swarm-of-insects-beetles",
+      "baseCatalogId": "srd51:2014:monster:swarm-of-insects",
+      "publisherRule": "https://www.dndbeyond.com/monsters/301407-swarm-of-insects-beetles",
+      "checkedOn": "2026-12-01",
+      "reason": "Variant in CC SRD 5.1 p. 391 and publisher legacy. No separate row in the pinned DnD.su bestiary index."
+    },
+    {
+      "catalogId": "srd51:2014:monster:swarm-of-insects-centipedes",
+      "baseCatalogId": "srd51:2014:monster:swarm-of-insects",
+      "publisherRule": "https://www.dndbeyond.com/monsters/301411-swarm-of-insects-centipedes",
+      "checkedOn": "2026-12-01",
+      "reason": "Variant in CC SRD 5.1 p. 391 and publisher legacy. No separate row in the pinned DnD.su bestiary index."
+    },
+    {
+      "catalogId": "srd51:2014:monster:swarm-of-insects-wasps",
+      "baseCatalogId": "srd51:2014:monster:swarm-of-insects",
+      "publisherRule": "https://www.dndbeyond.com/monsters/301415-swarm-of-insects-wasps",
+      "checkedOn": "2026-12-01",
+      "reason": "Variant in CC SRD 5.1 p. 391 and publisher legacy. No separate row in the pinned DnD.su bestiary index."
     }
   ]
 }

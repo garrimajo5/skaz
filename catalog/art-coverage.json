@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 706,
+  "total": 710,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 250,
-      "accepted": 250
+      "total": 254,
+      "accepted": 254
     }
   },
   "statuses": {
@@ -370,6 +370,10 @@
       "srd51:2014:monster:succubus-incubus",
       "srd51:2014:monster:swarm-of-bats",
       "srd51:2014:monster:swarm-of-insects",
+      "srd51:2014:monster:swarm-of-insects-beetles",
+      "srd51:2014:monster:swarm-of-insects-centipedes",
+      "srd51:2014:monster:swarm-of-insects-spiders",
+      "srd51:2014:monster:swarm-of-insects-wasps",
       "srd51:2014:monster:swarm-of-poisonous-snakes",
       "srd51:2014:monster:swarm-of-quippers",
       "srd51:2014:monster:swarm-of-rats",

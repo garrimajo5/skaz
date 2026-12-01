@@ -1,0 +1,101 @@
+{
+  "batch": "production-v152",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-beetles",
+      "sourcePath": "data/art-production-v152/swarm-of-insects-beetles.png",
+      "sourceSha256": "2bdff303cf048e93fdf5f746b4426910d60bdf6581dff31099410652fd3d32fa",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration of a tight swarm of Tiny creatures. Wholly transparent alpha, fantasy collectible inventory art, tactile warm realism, distinct outlines and limited silhouettes at 40px on navy charcoal ivory, no scene, shadow plane, separate base, text or mark. Whole group inside square with padding. Several distinct individuals, no single outsized central creature. A compact diagonal wave of seven small bronze-black beetles of realistic scarab and ground beetle forms, stiff hard wing cases with copper ridges and six visible legs on main shapes, predominantly skittering with wings tucked. Focus on shiny smooth shells and leg silhouettes. Distinct from winged wasps and long centipedes.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          42,
+          93,
+          1218,
+          1164
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-centipedes",
+      "sourcePath": "data/art-production-v152/swarm-of-insects-centipedes.png",
+      "sourceSha256": "9016b4a7b79c7acfd1aa02e7293cfb85ee9ce3e64b797e0c05c0b1859389bb5f",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration of a tight swarm of Tiny creatures. Wholly transparent alpha, fantasy collectible inventory art, tactile warm realism, distinct outlines and limited silhouettes at 40px on navy charcoal ivory, no scene, shadow plane, separate base, text or mark. Whole group inside square with padding. Several distinct individuals, no single outsized central creature. Five amber orange and red-brown centipedes winding in compact separate S curves, correct many paired articulated legs, long repeating segmented bodies and tiny antennae. Clean deliberate silhouette and gaps, natural small arthropod anatomy. Distinct from snakes: many visibly articulated pale legs make serrated shapes.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          42,
+          47,
+          1210,
+          1218
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-spiders",
+      "sourcePath": "data/art-production-v152/swarm-of-insects-spiders.png",
+      "sourceSha256": "d024c6d90b90f807e7149f5ca06f65dfceee2dc222bcb8967f7e9f3c964bc243",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration of a tight swarm of Tiny creatures. Wholly transparent alpha, fantasy collectible inventory art, tactile warm realism, distinct outlines and limited silhouettes at 40px on navy charcoal ivory, no scene, shadow plane, separate base, text or mark. Whole group inside square with padding. Several distinct individuals, no single outsized central creature. Seven small brown and charcoal spiders with round furry abdomens and distinct eight-leg silhouette, clustering along the diagonal. Subtle few fine white web threads may connect them without forming a big ground or backdrop. Warm highlights and readable legs. No insect wings and no large central spider.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          68,
+          48,
+          1213,
+          1215
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects-wasps",
+      "sourcePath": "data/art-production-v152/swarm-of-insects-wasps.png",
+      "sourceSha256": "28466e7dadfcea4ac586276247a088878747137f9cfb984e33a1a02a66a7ee54",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration of a tight swarm of Tiny creatures. Wholly transparent alpha, fantasy collectible inventory art, tactile warm realism, distinct outlines and limited silhouettes at 40px on navy charcoal ivory, no scene, shadow plane, separate base, text or mark. Whole group inside square with padding. Several distinct individuals, no single outsized central creature. A tight stream of seven small golden black paper wasps in flight, narrow pinched waist, small tapered abdomens, clearly transparent amber wings in varied angles and legs tucked naturally. Show distinct flying silhouettes. No nest, flower, honey or external effects.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          78,
+          113,
+          1173,
+          1045
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-insect-swarm-variants-77.md"
+      }
+    }
+  ]
+}
