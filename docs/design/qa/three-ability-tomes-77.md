@@ -30,3 +30,7 @@
 [Чистые мысли, Edge](tome-of-clear-thought-77-browser.png) ·
 [лидерство и влияние, Edge](tome-of-leadership-and-influence-77-browser.png) ·
 [понимание, Edge](tome-of-understanding-77-browser.png).
+
+На 746236b независимое ревью сверило правила, импорт, отсутствие автоматической правки героя, прежние записи и SHA. Прошли 43 адресных теста.
+Выпуск b2ea112. Linux 2396/2396. Защищённая проверка шести PNG трёх карточек прошла.
+[Выпуск и откат](../../deployment.md) · [Pixel_8, десять карточек](ability-books-and-relics-pixel-77.md).
