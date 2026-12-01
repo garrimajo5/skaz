@@ -32693,6 +32693,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:griffon",
+      "contentSha256": "4ade13db37616df8b6a06989e61e8941d9edfe03ad8e4ce85f88a0ebebe4f9be",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v162/griffon.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "402f16257f98ed16b6cf6a582841fd1c7bc68e2622706dbc87a5efc30da20d7e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-hybrid-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/griffon-original-8aa4eda065f820a4.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 267081,
+          "sha256": "8aa4eda065f820a418cd45174a41616e3fc31737d1b26c50a3fd801e123298b4",
+          "derivedFrom": "402f16257f98ed16b6cf6a582841fd1c7bc68e2622706dbc87a5efc30da20d7e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/griffon-thumbnail-79221deb503607b7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 20056,
+          "sha256": "79221deb503607b77ba975f8e7c2c5617ad05980e311ba73f5d504562edccf17",
+          "derivedFrom": "402f16257f98ed16b6cf6a582841fd1c7bc68e2622706dbc87a5efc30da20d7e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hippogriff",
+      "contentSha256": "7e245fb3d4100e9439da7fec01cb943fe4861f05c58d68cc25d9c07ea1c9b8d1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v162/hippogriff.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bbafeaeea0ec04d64e52b287801d092d32387d4fed442a17a715435a2c4a9cec",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-hybrid-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/hippogriff-original-7662007b2d54e4ae.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 254212,
+          "sha256": "7662007b2d54e4ae439ff056b3bb7a0a38cec1569e2e68c822064c1054083757",
+          "derivedFrom": "bbafeaeea0ec04d64e52b287801d092d32387d4fed442a17a715435a2c4a9cec",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/hippogriff-thumbnail-2cb0cace6a13d717.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18556,
+          "sha256": "2cb0cace6a13d717b79ce6a14db6a191270b71b5c7f34b210f73e655384d4c6f",
+          "derivedFrom": "bbafeaeea0ec04d64e52b287801d092d32387d4fed442a17a715435a2c4a9cec",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:owlbear",
+      "contentSha256": "c2c1cbf7f32d27ddf2bc8fc9d03cf2f67ae115198c0a857d80858433939f571f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v162/owlbear.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "531411fa67c43da7b224a2e1d32768967ac5e79a92d3ea7bc161445761480d7f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-hybrid-predators-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/owlbear-original-08ea65872b5e682d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 263662,
+          "sha256": "08ea65872b5e682d677e43860f85d36640cbc0f75551798b17976e31ac425f23",
+          "derivedFrom": "531411fa67c43da7b224a2e1d32768967ac5e79a92d3ea7bc161445761480d7f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/owlbear-thumbnail-4e36f84b24bbcef8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18740,
+          "sha256": "4e36f84b24bbcef8f79c9096369bc16a06cae669da7bd81973e42af639f886c1",
+          "derivedFrom": "531411fa67c43da7b224a2e1d32768967ac5e79a92d3ea7bc161445761480d7f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

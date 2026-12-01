@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:owlbear",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Совомед",
+        "en": "Owlbear"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=339",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz hybrid predators v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 339–340.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 59 (7к10 + 21). Внимательность +3. Тёмное зрение 60 футов, пассивная Внимательность 13. Не владеет языками.\n\nОстрое зрение и нюх. Совомед получает преимущество на проверки Мудрости (Внимательность), полагающиеся на зрение или обоняние.\n\nМультиатака. Совомед делает одну атаку клювом и одну атаку когтями.\n\nКлюв. Рукопашная атака оружием: +7 к попаданию, досягаемость 5 футов, одно существо. При попадании 10 (1к10 + 5) колющего урона.\n\nКогти. Рукопашная атака оружием: +7 к попаданию, досягаемость 5 футов, одна цель. При попадании 14 (2к8 + 5) рубящего урона.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 13,
+        "hitPoints": 59,
+        "speed": {
+          "walk": 40
+        },
+        "abilities": {
+          "str": 20,
+          "dex": 12,
+          "con": 17,
+          "int": 3,
+          "wis": 12,
+          "cha": 7
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    }
+  ]
+}

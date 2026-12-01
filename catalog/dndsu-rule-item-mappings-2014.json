@@ -1284,6 +1284,30 @@
       "challenge": "1/2",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/17063-worg"
+    },
+    {
+      "url": "https://dnd.su/bestiary/190-griffon/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:griffon",
+      "challenge": "2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16913-griffon"
+    },
+    {
+      "url": "https://dnd.su/bestiary/199-hippogriff/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:hippogriff",
+      "challenge": "1",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16924-hippogriff"
+    },
+    {
+      "url": "https://dnd.su/bestiary/25-owlbear/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:owlbear",
+      "challenge": "3",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16975-owlbear"
     }
   ],
   "publisherOnly": [

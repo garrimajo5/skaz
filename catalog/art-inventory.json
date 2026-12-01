@@ -5301,6 +5301,25 @@
     "contentSha256": "ac9b1d64165e88c6d672715c1f2f980d8b07b239a4eadc2f8df08996fa48dc84"
   },
   {
+    "id": "srd51:2014:monster:griffon",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Грифон",
+      "en": "Griffon"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=318",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz hybrid predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 318.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4ade13db37616df8b6a06989e61e8941d9edfe03ad8e4ce85f88a0ebebe4f9be"
+  },
+  {
     "id": "srd51:2014:monster:guard",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5413,6 +5432,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "df454aea8875aafcba5287b026ea4e96feea5d488a570a08035b566c862de558"
+  },
+  {
+    "id": "srd51:2014:monster:hippogriff",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гиппогриф",
+      "en": "Hippogriff"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=322",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz hybrid predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 322.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "7e245fb3d4100e9439da7fec01cb943fe4861f05c58d68cc25d9c07ea1c9b8d1"
   },
   {
     "id": "srd51:2014:monster:hobgoblin",
@@ -6230,6 +6268,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f8355cc93542878a4f4f9f2c29f632826edd549fc06052776bf6732094ccb186"
+  },
+  {
+    "id": "srd51:2014:monster:owlbear",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Совомед",
+      "en": "Owlbear"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=339",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz hybrid predators v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 339–340.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c2c1cbf7f32d27ddf2bc8fc9d03cf2f67ae115198c0a857d80858433939f571f"
   },
   {
     "id": "srd51:2014:monster:panther",
