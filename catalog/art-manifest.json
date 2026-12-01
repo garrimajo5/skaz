@@ -30801,6 +30801,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-bats",
+      "contentSha256": "49321dbe1d7c265ff17dc368ae29a39d5ab86ee83992da0dee80d804e3a67c39",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v150/swarm-of-bats.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a73d3c8530a95a193fdbae7d8e55d429c2fac5a4eea61e6795e2bee3a6839046",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-swarms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-bats-original-87bacf3a398692dd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 129748,
+          "sha256": "87bacf3a398692ddcf64fa1e2ea8ac941201c3dd5b33cfc052805a53fe88eee4",
+          "derivedFrom": "a73d3c8530a95a193fdbae7d8e55d429c2fac5a4eea61e6795e2bee3a6839046",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-bats-thumbnail-8d771863049a7efd.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10127,
+          "sha256": "8d771863049a7efde44a019be24533be0f7137104745266e0ca45bbdcccefd89",
+          "derivedFrom": "a73d3c8530a95a193fdbae7d8e55d429c2fac5a4eea61e6795e2bee3a6839046",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-quippers",
+      "contentSha256": "f144e2b7c28226d7888fd2739be2487f9c26c5f52fa082f01a84e20c135bf996",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v150/swarm-of-quippers.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4492be981dda34b2f5e8d253fb5b5cea5507a914ede4cb1cd9399eece2735ed1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-swarms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-quippers-original-2b98ef94dd6b495d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 219007,
+          "sha256": "2b98ef94dd6b495d314e552bd041f2f470312d33f463b5aa54889c7c7fc06a98",
+          "derivedFrom": "4492be981dda34b2f5e8d253fb5b5cea5507a914ede4cb1cd9399eece2735ed1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-quippers-thumbnail-a23c76dc6f636a7f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16306,
+          "sha256": "a23c76dc6f636a7fcd31b732afbebe8d32302672db49698b12b94f8c61b6a032",
+          "derivedFrom": "4492be981dda34b2f5e8d253fb5b5cea5507a914ede4cb1cd9399eece2735ed1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

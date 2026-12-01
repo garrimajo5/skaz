@@ -6574,6 +6574,44 @@
     "contentSha256": "e8fb234a210a9127e625c08be2ccee4bd3386d1b51838b423f34fe5678afe230"
   },
   {
+    "id": "srd51:2014:monster:swarm-of-bats",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой летучих мышей",
+      "en": "Swarm of Bats"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=389",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz swarms v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 389.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "49321dbe1d7c265ff17dc368ae29a39d5ab86ee83992da0dee80d804e3a67c39"
+  },
+  {
+    "id": "srd51:2014:monster:swarm-of-quippers",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Рой квипперов",
+      "en": "Swarm of Quippers"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=390",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz swarms v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 390.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f144e2b7c28226d7888fd2739be2487f9c26c5f52fa082f01a84e20c135bf996"
+  },
+  {
     "id": "srd51:2014:monster:thug",
     "kind": "monster",
     "ruleset": "5e-2014",
