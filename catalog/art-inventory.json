@@ -418,6 +418,44 @@
     "contentSha256": "3504ceb17c248ec7025685a79fe84063e71832dd43a2e140d35598bddb7d7964"
   },
   {
+    "id": "srd51:2014:item:cube-of-force",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Куб силового поля",
+      "en": "Cube of Force"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz cube of force v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "fc0b96d3eaabca33add23827f4e064664bea270d41fc64cdf2997c9250401cba"
+  },
+  {
+    "id": "srd51:2014:item:cubic-gate",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Куб врат",
+      "en": "Cubic Gate"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-01; skaz cubic gate v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+    },
+    "contentSha256": "78457a6b4d417ef580899f6416b8756f0c05d22481f43732eb328f6b9510b0bc"
+  },
+  {
     "id": "srd51:2014:item:decanter-of-endless-water",
     "kind": "item",
     "ruleset": "5e-2014",

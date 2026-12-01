@@ -28293,6 +28293,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:cube-of-force",
+      "contentSha256": "fc0b96d3eaabca33add23827f4e064664bea270d41fc64cdf2997c9250401cba",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v135/cube-of-force.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "fb0a485991bd4a8f5b6abb6d90460df7d13eef8a9061b6e22b05f3b03c08b8cd",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-cubes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/cube-of-force-original-8835cb2116214903.png",
+          "width": 384,
+          "height": 321,
+          "bytes": 156057,
+          "sha256": "8835cb21162149031695d15266b1bc4a5864d51cad8247b921d6dbd7cc357455",
+          "derivedFrom": "fb0a485991bd4a8f5b6abb6d90460df7d13eef8a9061b6e22b05f3b03c08b8cd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/cube-of-force-thumbnail-854a8b9cb534446d.png",
+          "width": 96,
+          "height": 80,
+          "bytes": 10673,
+          "sha256": "854a8b9cb534446dab878cca5608443e093a4b2b682ae08ea655030ab4f9704b",
+          "derivedFrom": "fb0a485991bd4a8f5b6abb6d90460df7d13eef8a9061b6e22b05f3b03c08b8cd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cubic-gate",
+      "contentSha256": "78457a6b4d417ef580899f6416b8756f0c05d22481f43732eb328f6b9510b0bc",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v135/cubic-gate.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7ee250ceeb552c4412d446d2abe744efc2b66e6d79d439ba82d40db09f701dea",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/two-cubes-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/cubic-gate-original-38fa2cb102c6e8a4.png",
+          "width": 384,
+          "height": 351,
+          "bytes": 174596,
+          "sha256": "38fa2cb102c6e8a4649b67841677730e75aaf92b1f48dfa83271a9ff13342d12",
+          "derivedFrom": "7ee250ceeb552c4412d446d2abe744efc2b66e6d79d439ba82d40db09f701dea",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/cubic-gate-thumbnail-c90a4b552bdea833.png",
+          "width": 96,
+          "height": 88,
+          "bytes": 11936,
+          "sha256": "c90a4b552bdea833fa66c2b82fa9b90ba59919c7196911ded4de178e505795f6",
+          "derivedFrom": "7ee250ceeb552c4412d446d2abe744efc2b66e6d79d439ba82d40db09f701dea",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

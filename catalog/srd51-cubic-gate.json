@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:cubic-gate",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Куб врат",
+        "en": "Cubic Gate"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "legendary",
+        "attunement": false,
+        "charges": {
+          "max": 3,
+          "recharge": "1к3 израсходованных зарядов ежедневно на рассвете."
+        }
+      },
+      "links": [
+        "srd51:2014:spell:gate",
+        "srd51:2014:spell:plane-shift"
+      ],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz cubic gate v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 215.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЛегендарный чудесный предмет. Ребро куба 3 дюйма. От куба ощутимо исходит магия. Каждая из шести граней связана со своим планом. Одна ведёт на Материальный план, остальные пять определяет мастер.\n\nДействием один раз нажми выбранную грань, чтобы сотворить «Врата» в связанный с ней план. Либо одним действием нажми эту грань дважды, чтобы сотворить «Уход в иной мир» (СЛ спасброска 17) и перенести цели на связанный с ней план.\n\nУ куба 3 заряда. Каждое использование расходует 1 заряд, независимо от числа нажатий. Каждый день на рассвете куб восстанавливает 1к3 израсходованных зарядов.\n\nНазначения граней, остаток зарядов и результаты применения отмечай вручную."
+    }
+  ]
+}

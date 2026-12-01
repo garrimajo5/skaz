@@ -498,6 +498,22 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#DecanterofEndlessWater"
+    },
+    {
+      "url": "https://dnd.su/items/120-cube-of-force/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:cube-of-force",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#CubeofForce"
+    },
+    {
+      "url": "https://dnd.su/items/119-cubic-gate/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:cubic-gate",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#CubicGate"
     }
   ],
   "bestiary": [
