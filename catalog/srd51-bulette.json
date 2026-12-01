@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:bulette",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Панцирница",
+        "en": "Bulette"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=266",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz field monstrosities v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 266–267.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБез мировоззрения. Природный доспех. Хиты 94 (9к10 + 45). Внимательность +6. Тёмное зрение 60 футов, чувство вибрации 60 футов, пассивная Внимательность 16. Не владеет языками.\n\nПрыжок с места. Панцирница прыгает в длину до 30 футов и в высоту до 15 футов, с разбега или с места.\n\nУкус. Рукопашная атака оружием: +7 к попаданию, досягаемость 5 футов, одна цель. При попадании 30 (4к12 + 4) колющего урона.\n\nСмертоносный прыжок. Прыгнув хотя бы на 15 футов как часть перемещения, панцирница может действием приземлиться на ноги в пространстве одного или нескольких других существ. Каждое из них совершает спасбросок Силы или Ловкости СЛ 16 по выбору цели. При провале оно сбито с ног и получает 14 (3к6 + 4) дробящего и 14 (3к6 + 4) рубящего урона. При успехе получает половину урона, остаётся на ногах и выталкивается на 5 футов в свободное пространство по своему выбору. Если свободного пространства в пределах 5 футов нет, цель вместо этого падает ничком в пространстве панцирницы.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 17,
+        "hitPoints": 94,
+        "speed": {
+          "walk": 40,
+          "burrow": 40
+        },
+        "abilities": {
+          "str": 19,
+          "dex": 11,
+          "con": 21,
+          "int": 2,
+          "wis": 10,
+          "cha": 5
+        },
+        "challenge": "5",
+        "xp": 1800
+      }
+    }
+  ]
+}

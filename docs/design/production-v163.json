@@ -1,0 +1,77 @@
+{
+  "batch": "production-v163",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:bulette",
+      "sourcePath": "data/art-production-v163/bulette.png",
+      "sourceSha256": "bc4a061bb837631cde69397b0572236d9380620ff71a1a7f6069c0cd1c280e53",
+      "brief": "One fantasy bulette land shark, a heavy low four-legged tunneling monster. Wide wedge-shaped armored head with a broad shark-like jaw and rows of small tapered teeth, small eye recessed behind bony plates, dark slate-blue armored back with an arched central finlike dorsal plate, ochre-gray fissured scutes, four heavy limbs with broad digging foreclaws. Show it as formidable four-legged burrower in three-quarter side view facing left, squat body, raised armored shoulders. No dirt, no open ground, no boulders or splashing. Keep silhouette of body, plates and both front claws clear at thumbnail size. One original isolated fantasy bestiary token, realistic painterly hand-rendered detail, tactile materials, warm motivated side lighting, readable on both slate and cream at 96 px. Center the complete creature in a square with clear generous empty transparent margins around all paws, wing tips, pike and tail. Transparent alpha background. No text, logo, frame, props except the centaur's pike, floor, landscape, gore, glow, or environmental backdrop. Soft edge render only on fur.\n\nEdit to remove the backdrop:\nKeep the armored four-legged land shark bulette in the reference with the same slate plated armor, shovel nose, heavy digging claws and strong readable silhouette. Replace the entire blurry brown and black backdrop with actual transparent alpha. Export as an isolated centered full-body creature token on a square 1:1 transparent canvas with 8% completely empty margin around every part, including tail, snout and feet. No lighting halo, colored gradient, environmental backdrop, cast ground shadow, surface, text, frame, particles or dust. Preserve original tactile fantasy painterly teeth and armor, use slightly brighter rim lighting only on the creature.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          39,
+          217,
+          1219,
+          1042
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-field-monstrosities-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:centaur",
+      "sourcePath": "data/art-production-v163/centaur.png",
+      "sourceSha256": "bf33a98cdb0810004b0177aaf29d52944b651f6b33d9bd7d12121cd55c5d5531",
+      "brief": "One original neutral-good adult centaur ranger, horse body with four equine legs and regular hooves, elegant chestnut and warm walnut coat, long dark horsehair tail. At the horse's shoulders grows one adult human torso with natural human shoulders and exactly two human arms, fully clothed in restrained woodland leather armor and simple linen; calm face, wavy dark hair. Holds a simple long wooden pike almost upright but slightly diagonal within square margins, its metal point tiny, no attack or gestures of violence. Complete four-legged side three-quarter profile facing right, silhouette immediately readable. One original isolated fantasy bestiary token, realistic painterly hand-rendered detail, tactile materials, warm motivated side lighting, readable on both slate and cream at 96 px. Center the complete creature in a square with clear generous empty transparent margins around all paws, wing tips, pike and tail. Transparent alpha background. No text, logo, frame, props except the centaur's pike, floor, landscape, gore, glow, or environmental backdrop. Soft edge render only on fur.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          123,
+          19,
+          1107,
+          1205
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-field-monstrosities-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:chimera",
+      "sourcePath": "data/art-production-v163/chimera.png",
+      "sourceSha256": "b290ca9fbefea6fa1b20d124eed3f27d055cca1596c56ccdc09b61e1c828b307",
+      "brief": "One original mythic chimera with exactly three distinct faces and three necks sharing one torso: tawny lion head with mane in the middle, only one separate dark horned goat head facing left, and only one ochre-red scaly dragon head facing right. The heads are clearly spaced with small negative gaps at neck level. Two broad leathery dragon wings rising in a compact arc, lion forequarters with two paws, two goat hind legs with split hooves, one short tawny tail. One quadrupedal body, four legs total, correct joining anatomy, compact three-quarter view. No fire, no smoke, no multiple creatures or bonus heads. One original isolated fantasy bestiary token, realistic painterly hand-rendered detail, tactile materials, warm motivated side lighting, readable on both slate and cream at 96 px. Center the complete creature in a square with clear generous empty transparent margins around all paws, wing tips, pike and tail. Transparent alpha background. No text, logo, frame, props except the centaur's pike, floor, landscape, gore, glow, or environmental backdrop. Soft edge render only on fur.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          16,
+          64,
+          1236,
+          1177
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-field-monstrosities-77.md"
+      }
+    }
+  ]
+}

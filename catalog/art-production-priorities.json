@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "ruleset": "5e-2014",
   "basis": "Порядок производства по кругу заклинания и опасности существа; не телеметрия частоты. Только проверенные accepted считаются покрытием.",
-  "total": 746,
-  "accepted": 746,
+  "total": 749,
+  "accepted": 749,
   "queues": [
     {
       "id": "spell-0-3",
@@ -29,15 +29,15 @@
     {
       "id": "monster-0-5",
       "label": "Существа: опасность 0–5",
-      "total": 216,
-      "accepted": 216,
+      "total": 218,
+      "accepted": 218,
       "remaining": []
     },
     {
       "id": "monster-6-10",
       "label": "Существа: опасность выше 5 до 10",
-      "total": 34,
-      "accepted": 34,
+      "total": 35,
+      "accepted": 35,
       "remaining": []
     },
     {

@@ -32825,6 +32825,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:bulette",
+      "contentSha256": "f52a58edb77677d2be5867873809ffcf6b0374a568f0acb2e5b9e5144b8a1c42",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v163/bulette.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bc4a061bb837631cde69397b0572236d9380620ff71a1a7f6069c0cd1c280e53",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-field-monstrosities-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/bulette-original-04823ced3d352bbf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 168119,
+          "sha256": "04823ced3d352bbff67c19d9be0f437d1650baab03fd1ea10efbfa500e2e7c0a",
+          "derivedFrom": "bc4a061bb837631cde69397b0572236d9380620ff71a1a7f6069c0cd1c280e53",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/bulette-thumbnail-a549d0978e1c7d2b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11794,
+          "sha256": "a549d0978e1c7d2bef3b1a941045fc4962d680d485d318b2a6e968af5099dad5",
+          "derivedFrom": "bc4a061bb837631cde69397b0572236d9380620ff71a1a7f6069c0cd1c280e53",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:centaur",
+      "contentSha256": "13b0d56564f031585b91281e7869a3a05f44d42c52b77db2fc69d66e41d0949a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v163/centaur.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bf33a98cdb0810004b0177aaf29d52944b651f6b33d9bd7d12121cd55c5d5531",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-field-monstrosities-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/centaur-original-228afa480093fbf9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 152425,
+          "sha256": "228afa480093fbf921dbdae3bcc58c94c3d5b0052169c945fb4f42588f7818fd",
+          "derivedFrom": "bf33a98cdb0810004b0177aaf29d52944b651f6b33d9bd7d12121cd55c5d5531",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/centaur-thumbnail-0f2776d8f3f9291b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11678,
+          "sha256": "0f2776d8f3f9291b7352ebd08e5d90bc062db7c580af9a77e7fa93dae7300cbe",
+          "derivedFrom": "bf33a98cdb0810004b0177aaf29d52944b651f6b33d9bd7d12121cd55c5d5531",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:chimera",
+      "contentSha256": "9a27badc03db70ef09e9a46c830a38bbb23a9acaa0fd3cd4796d9206e8720b2c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v163/chimera.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b290ca9fbefea6fa1b20d124eed3f27d055cca1596c56ccdc09b61e1c828b307",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-field-monstrosities-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/chimera-original-d59bec2a3b8a2d68.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 255258,
+          "sha256": "d59bec2a3b8a2d68d98ecf1c43d0ac02132672f794af4fc94c94e8f676c5a013",
+          "derivedFrom": "b290ca9fbefea6fa1b20d124eed3f27d055cca1596c56ccdc09b61e1c828b307",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/chimera-thumbnail-a1a4380037c514e6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18544,
+          "sha256": "a1a4380037c514e6a16a454be231acce64475e2ffe225eee9611e9c7d149be0b",
+          "derivedFrom": "b290ca9fbefea6fa1b20d124eed3f27d055cca1596c56ccdc09b61e1c828b307",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
