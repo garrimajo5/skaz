@@ -378,6 +378,30 @@
       "attunement": false,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ManualofQuicknessofAction"
+    },
+    {
+      "url": "https://dnd.su/items/236-tome-of-clear-thought/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:tome-of-clear-thought",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#TomeofClearThought"
+    },
+    {
+      "url": "https://dnd.su/items/233-tome-of-leadership-and-influence/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:tome-of-leadership-and-influence",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#TomeofLeadershipandInfluence"
+    },
+    {
+      "url": "https://dnd.su/items/235-tome-of-understanding/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:tome-of-understanding",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#TomeofUnderstanding"
     }
   ],
   "bestiary": [

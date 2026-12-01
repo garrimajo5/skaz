@@ -1,0 +1,77 @@
+{
+  "batch": "production-v129",
+  "entries": [
+    {
+      "id": "srd51:2014:item:tome-of-clear-thought",
+      "sourcePath": "data/art-production-v129/tome-of-clear-thought.png",
+      "sourceSha256": "9f2fc3e334ca9aba3177eb1ce2fb06b834e9d96f42fccb518f3b43980cb7e1f1",
+      "brief": "One original SKAZ fantasy inventory illustration, true transparent PNG alpha around a compact scholarly tome. Single closed book in angled three-quarter view from above, entire tome comfortably centered within 70 percent of a square canvas, all four edges empty alpha. Crisp slate gray cover with strong silver metal corners and a simplified pale azure geometric lattice of a few concentric squares impressed into the cover. Charcoal page edges reinforced by two steel bands at the spine, readable bluish gray, silver and pale blue at 40 pixels. Painterly realistic materials in a grounded tabletop fantasy style. Different from a feather-themed blue book: predominantly desaturated gray, orthogonal motif. No text, letters, detached objects or effects, second book, hands, backdrop, shadow, glowing haze, pedestal, floor or frame.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          114,
+          172,
+          1105,
+          1109
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/three-ability-tomes-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:tome-of-leadership-and-influence",
+      "sourcePath": "data/art-production-v129/tome-of-leadership-and-influence.png",
+      "sourceSha256": "efbdb132ce539921b50ea5fbebc38e41c99289659bef5dacc7ca79a64190d8dd",
+      "brief": "One original SKAZ fantasy inventory illustration, isolated square true-alpha PNG. A handsome broad thick burgundy-red leather diplomatic tome with a raised brass clasp and one simple gilded laurel wreath embossed into the front cover. Recognizable deep wine leather, bronze edges and thick parchment block. Closed, angled slightly right in three-quarter view, strong solitary silhouette and large simple motif readable at 40 pixels. Entire tome occupies only middle 68 percent of the square and never touches edges. Grounded hand-painted tabletop fantasy equipment. No text or lettering, disembodied foliage, crown, second object, ground, frame, background, shadow or floating decor.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          172,
+          147,
+          1068,
+          1122
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/three-ability-tomes-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:tome-of-understanding",
+      "sourcePath": "data/art-production-v129/tome-of-understanding.png",
+      "sourceSha256": "73adacd02b4de34f7a070ceef8ef24bf0c481a55467155d5b721705fc7af042b",
+      "brief": "One original square fantasy tabletop interface inventory icon, true transparent PNG alpha. A single slender off-white vellum-covered tome with a gently rounded spine, soft oat paper block, translucent cream vellum cover and a single purple oval inlay with three simple amber ripple rings engraved around the inlay. Restrained violet metallic binding corners. Closed, turned slightly left and away in overhead three-quarter view, entire book within center 68 percent of square and surrounded by clear true transparent alpha margin. Readable cream-violet silhouette with darker outer contour on light themes at 40 pixels. Grounded painterly realism, material texture. No landscape, floor, drop shadow, fog, text, letters, hands, people, border, second object, bookmark extending beyond the book or floating sparkles.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          161,
+          173,
+          1061,
+          1107
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/three-ability-tomes-77.md"
+      }
+    }
+  ]
+}

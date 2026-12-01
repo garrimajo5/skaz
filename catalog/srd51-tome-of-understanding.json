@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:tome-of-understanding",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Фолиант понимания",
+        "en": "Tome of Understanding"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": false
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz tome of understanding v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница 247.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОчень редкий чудесный предмет. Магическая книга посвящена упражнениям на интуицию и проницательность.\n\nПосвяти 48 часов за 6 дней или меньше чтению и практике по книге. После этого значение Мудрости и его максимум увеличиваются на 2.\n\nПосле применения книга теряет магию. Она возвращается через 100 лет.\n\nОтметь завершение изучения и вручную внеси согласованные изменения в лист персонажа."
+    }
+  ]
+}
