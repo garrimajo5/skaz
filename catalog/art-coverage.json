@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 702,
+  "total": 706,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 246,
-      "accepted": 246
+      "total": 250,
+      "accepted": 250
     }
   },
   "statuses": {
@@ -369,7 +369,11 @@
       "srd51:2014:monster:storm-giant",
       "srd51:2014:monster:succubus-incubus",
       "srd51:2014:monster:swarm-of-bats",
+      "srd51:2014:monster:swarm-of-insects",
+      "srd51:2014:monster:swarm-of-poisonous-snakes",
       "srd51:2014:monster:swarm-of-quippers",
+      "srd51:2014:monster:swarm-of-rats",
+      "srd51:2014:monster:swarm-of-ravens",
       "srd51:2014:monster:thug",
       "srd51:2014:monster:treant",
       "srd51:2014:monster:tribal-warrior",

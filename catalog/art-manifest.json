@@ -30889,6 +30889,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-rats",
+      "contentSha256": "abaa9132eee230d9ceae5a968a18b468e0a9961a67c4a72bae9ad69d28f3fde7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v151/swarm-of-rats.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "40f0a6b1087cbff95e46fcc27077ad728361ce18d09190771a04fcc8a7cb2216",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-rats-original-6baccf57090c8f9c.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 295351,
+          "sha256": "6baccf57090c8f9c418a72882ec2eb69e089281a35366c20cac688cdf6d45076",
+          "derivedFrom": "40f0a6b1087cbff95e46fcc27077ad728361ce18d09190771a04fcc8a7cb2216",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-rats-thumbnail-157402b51e9f314b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 20708,
+          "sha256": "157402b51e9f314b0d5504bc7c65baffa1534e3696cf04b5076fda2459e3bbf9",
+          "derivedFrom": "40f0a6b1087cbff95e46fcc27077ad728361ce18d09190771a04fcc8a7cb2216",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-poisonous-snakes",
+      "contentSha256": "54b4cd2ed5ad0d60ad735fd961e4bff6c285d6b40f1b832126bcf98f2990ae76",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v151/swarm-of-poisonous-snakes.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4d89e2e4a166faebdc4fbe3655447825db7046a50351d8900f96acd0e128dc2a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-poisonous-snakes-original-c00ca9707eb4e942.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 299833,
+          "sha256": "c00ca9707eb4e942fba1d5e734d8172577ab00929b7a6c76ba81512e676b2d9f",
+          "derivedFrom": "4d89e2e4a166faebdc4fbe3655447825db7046a50351d8900f96acd0e128dc2a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-poisonous-snakes-thumbnail-088e5bf534c3ce6d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 20132,
+          "sha256": "088e5bf534c3ce6d26c0a3a2fda083e56b4580b880bd1fec785a1b9f7e61d7af",
+          "derivedFrom": "4d89e2e4a166faebdc4fbe3655447825db7046a50351d8900f96acd0e128dc2a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects",
+      "contentSha256": "c74951e004f119abc8c4600b2335881b3ede2ead972c9481981bb166877227e4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v151/swarm-of-insects.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "faf6b0e41f79c7137d22b16c6f73da8a8d4efcf8031b508faf971afa8a8a2963",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-insects-original-c90085cdb0133e7d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 278711,
+          "sha256": "c90085cdb0133e7db8d8de1ff8d09f1621a0ae11527628c183b653946b8ff9c6",
+          "derivedFrom": "faf6b0e41f79c7137d22b16c6f73da8a8d4efcf8031b508faf971afa8a8a2963",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-insects-thumbnail-68f59dc3c5fd0221.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 21778,
+          "sha256": "68f59dc3c5fd0221bc568a454bf05634a9265a36548cacdc292caca3e66b0a88",
+          "derivedFrom": "faf6b0e41f79c7137d22b16c6f73da8a8d4efcf8031b508faf971afa8a8a2963",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-ravens",
+      "contentSha256": "41fabe8036955ba8b4516ccbcc5a143fdccd51665b0066a76c602fb344547e46",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v151/swarm-of-ravens.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "68d4118e72e39d39f673bca42ffe51002877d29ec5c17d316f27342feae732bc",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/swarm-of-ravens-original-53ba5074c5d240da.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 167524,
+          "sha256": "53ba5074c5d240dacdc4ea16d6ca8c18646ac8abd00ca77fabcd6b995ef89a6a",
+          "derivedFrom": "68d4118e72e39d39f673bca42ffe51002877d29ec5c17d316f27342feae732bc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/swarm-of-ravens-thumbnail-f6dea7162d1fe353.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12707,
+          "sha256": "f6dea7162d1fe3538fb0a9fb52e940b60ddba5baa7e2ebf8c16e60805d382bcb",
+          "derivedFrom": "68d4118e72e39d39f673bca42ffe51002877d29ec5c17d316f27342feae732bc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

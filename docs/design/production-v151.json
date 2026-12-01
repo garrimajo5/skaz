@@ -1,0 +1,101 @@
+{
+  "batch": "production-v151",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:swarm-of-rats",
+      "sourcePath": "data/art-production-v151/swarm-of-rats.png",
+      "sourceSha256": "40f0a6b1087cbff95e46fcc27077ad728361ce18d09190771a04fcc8a7cb2216",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration, one compact swarm composed of individually recognizable Tiny animals with coherent scale, collectible painterly realism, warm tactile contours readable at 40px on navy, charcoal, ivory. Transparent alpha background throughout the gaps between animals. Fit every body including tips inside square canvas. No text, ground, frames, decorative particles, visible wounds or existing game art. A compact group of seven brown and gray rats scrambling in a loosely intertwined wave towards the foreground, natural little rounded ears, whiskers and long curved tails. Three medium prominent faces and smaller animals toward the back, no single giant central rat. Rust brown ochre echoes and clean defined whiskers and main edges.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          13,
+          16,
+          1240,
+          1243
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-poisonous-snakes",
+      "sourcePath": "data/art-production-v151/swarm-of-poisonous-snakes.png",
+      "sourceSha256": "4d89e2e4a166faebdc4fbe3655447825db7046a50351d8900f96acd0e128dc2a",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration, one compact swarm composed of individually recognizable Tiny animals with coherent scale, collectible painterly realism, warm tactile contours readable at 40px on navy, charcoal, ivory. Transparent alpha background throughout the gaps between animals. Fit every body including tips inside square canvas. No text, ground, frames, decorative particles, visible wounds or existing game art. Several distinct small venomous vipers entangled in a tight knot of fluid coils. Four or five clearly separate triangular heads angled in different directions, subtle gold, olive and dark brown scale pattern. Bodies resolve naturally, some heads raised, mouths closed, no hood, no venom liquid.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          61,
+          15,
+          1197,
+          1239
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-insects",
+      "sourcePath": "data/art-production-v151/swarm-of-insects.png",
+      "sourceSha256": "faf6b0e41f79c7137d22b16c6f73da8a8d4efcf8031b508faf971afa8a8a2963",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration, one compact swarm composed of individually recognizable Tiny animals with coherent scale, collectible painterly realism, warm tactile contours readable at 40px on navy, charcoal, ivory. Transparent alpha background throughout the gaps between animals. Fit every body including tips inside square canvas. No text, ground, frames, decorative particles, visible wounds or existing game art. A dense oval spiral of very recognizable small flying insects, twelve silhouettes of brown beetles and amber-winged flies, distinct wings and legs in a few prominent close insects with smaller specimens behind, clean grouping and coherent amber and near-black tone. No wasp-dominated pattern, no spider, no vertebrates.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          38,
+          37,
+          1227,
+          1162
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:swarm-of-ravens",
+      "sourcePath": "data/art-production-v151/swarm-of-ravens.png",
+      "sourceSha256": "68d4118e72e39d39f673bca42ffe51002877d29ec5c17d316f27342feae732bc",
+      "brief": "Original SKAZ D&D 2014 bestiary illustration: seven tiny recognizable charcoal black ravens of realistic corvid anatomy in compact crescent flight, heavy beaks and wing feathers, wedge tails. Critical readable contrast on dark charcoal (#262c28) and navy (#20334b): strong warm natural golden rim light along every edge, broad silvery slate midtone reflected light across top wing planes and bird heads, blacks only in feather folds; preserve natural black raven colors without silhouetting everything. No crow foreground giant. Lit from above left. Transparent alpha between birds, no scene/base/particles/text. Leave padding in square and keep all beaks, wings and tails inside. Tactile painted natural collectible inventory illustration, separable bird shapes at 40 px.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          47,
+          8,
+          1162,
+          1212
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 2,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-mixed-swarms-77.md"
+      }
+    }
+  ]
+}

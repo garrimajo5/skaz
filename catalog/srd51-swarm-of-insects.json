@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:swarm-of-insects",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Рой насекомых",
+        "en": "Swarm of Insects"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=389",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz mixed swarms v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 389, 390.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nСредний рой Крошечных зверей, без мировоззрения. Природный доспех. Хиты 22 (5к8). Слепое зрение 10 футов, пассивная Внимательность 8. Не владеет языками.\n\nСопротивление дробящему, колющему и рубящему урону. Иммунитет к состояниям «Очарование», «Испуг», «Захват», «Паралич», «Окаменение», «Ничком», «Опутывание» и «Ошеломление».\n\nРой. Рой может занимать пространство другого существа, и наоборот. Рой проходит через любое отверстие, достаточное для Крошечного насекомого. Он не восстанавливает хиты и не получает временные хиты.\n\nУкусы. Рукопашная атака оружием: +3 к попаданию, досягаемость 0 футов, одна цель в пространстве роя. При попадании 10 (4к4) колющего урона или 5 (2к4), если у роя осталось не больше половины максимума хитов.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:grappled",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:petrified",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:stunned"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "beast",
+        "armorClass": 12,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 20,
+          "climb": 20
+        },
+        "abilities": {
+          "str": 3,
+          "dex": 13,
+          "con": 10,
+          "int": 1,
+          "wis": 7,
+          "cha": 1
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    }
+  ]
+}
