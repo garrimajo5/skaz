@@ -59,7 +59,7 @@ test('bestiary type and size intersect with challenge, exclude unknown metadata 
  const s=openStore(':memory:');try{const p=s.catalog.previewBundled();s.catalog.installBundled({version:p.version});const before=s.read();
  const raw=structuredClone(read('srd51-monsters').entries[0]);raw.id='test:unknown:monster';delete raw.monster;s.catalog.importEntries({schemaVersion:1,entries:[raw]},{apply:true});
  const search=q=>s.catalog.search(new URLSearchParams(q));
- assert.deepEqual(search('kind=monster&monsterType=beast&size=medium&challenge=1%2F8').entries.map(e=>e.name.en).sort(),['Giant Crab','Giant Weasel','Mastiff','Pony']);
+ assert.deepEqual(search('kind=monster&monsterType=beast&size=medium&challenge=1%2F8').entries.map(e=>e.name.en).sort(),['Giant Crab','Giant Weasel','Mastiff','Mule','Pony']);
  assert.deepEqual(search('kind=monster&monsterType=undead&q=Skeleton').entries.map(e=>e.name.en).sort(),['Minotaur Skeleton','Skeleton','Warhorse Skeleton']);
  assert.equal(search('kind=monster&monsterType=beast&size=gargantuan').total,0);
  assert.ok(search('kind=monster&size=small').entries.every(e=>e.monster?.size==='small'));

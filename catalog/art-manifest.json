@@ -31593,6 +31593,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:deer",
+      "contentSha256": "121d21e12425161ef8e78f16a8b4c6e4645485c0f12cc8638b1b69257c71088a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v155/deer.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b471a4b7f2c81109695200ea7f5cece5c07c06ae427f981f5eb0d74cef274ce2",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/deer-original-6337291698f4eff6.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 109744,
+          "sha256": "6337291698f4eff654d7384d971d7e8a6a0688a75c4adc8c3485e6dbf93d1112",
+          "derivedFrom": "b471a4b7f2c81109695200ea7f5cece5c07c06ae427f981f5eb0d74cef274ce2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/deer-thumbnail-808609bbc6410a28.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8574,
+          "sha256": "808609bbc6410a284669372ddd4b9283b2e1ac113dfa4712c25556dbbdb74678",
+          "derivedFrom": "b471a4b7f2c81109695200ea7f5cece5c07c06ae427f981f5eb0d74cef274ce2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:draft-horse",
+      "contentSha256": "160c90b2a733dcb25f7da1ed7d80e548d44e5b39f4b9c63e04b0eea6a99bd7db",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v155/draft-horse.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ceeca4b742c5c9faaaf2d21404768e7258e11ba75fb0e2adb74d531995a77eea",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/draft-horse-original-cd5d6ab4528b9a96.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 239485,
+          "sha256": "cd5d6ab4528b9a9607888768ca5531cac80a2d748e572b78143accbf41fc3ead",
+          "derivedFrom": "ceeca4b742c5c9faaaf2d21404768e7258e11ba75fb0e2adb74d531995a77eea",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/draft-horse-thumbnail-05ef8949046b869e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17949,
+          "sha256": "05ef8949046b869e77b40c3eac96b0432d06a54dcf548fdcdcde997df9817f3c",
+          "derivedFrom": "ceeca4b742c5c9faaaf2d21404768e7258e11ba75fb0e2adb74d531995a77eea",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:goat",
+      "contentSha256": "0e1e14845f56b912745de6dced675f62606d1598ea8b8eb120f29ae88e745bf5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v155/goat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "537b3bd75cb912514ebf4f09022404f0176a9d1a173d50067a2d6ee7dfdfb0dd",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/goat-original-734c2a32cccf5ca9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 162526,
+          "sha256": "734c2a32cccf5ca9d07929b1feaf3ab3f4bb09e234e9e3c4e578de36db2777cb",
+          "derivedFrom": "537b3bd75cb912514ebf4f09022404f0176a9d1a173d50067a2d6ee7dfdfb0dd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/goat-thumbnail-7632c43e878b5b78.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12389,
+          "sha256": "7632c43e878b5b78073bcd2f111a5973219548f9efe24c78f2377a082b515bf7",
+          "derivedFrom": "537b3bd75cb912514ebf4f09022404f0176a9d1a173d50067a2d6ee7dfdfb0dd",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:mule",
+      "contentSha256": "583053a1a14909ae1f9fda3273ff2ad959be80661470755d2324bcf33cf50570",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v155/mule.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2575aac36db608460dba36c93a8d620222d218b1449fca0ab447b3d73fc92ceb",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-draft-animals-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/mule-original-4347860d8cb64b26.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 146595,
+          "sha256": "4347860d8cb64b26589617d075e68bd4411776c14d8d4ec4087050088eae5ea6",
+          "derivedFrom": "2575aac36db608460dba36c93a8d620222d218b1449fca0ab447b3d73fc92ceb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/mule-thumbnail-ff711d5ab0e5414a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11074,
+          "sha256": "ff711d5ab0e5414a301bc0178cf9ad71a05d0d2e6b0c3410d0d92e717aece18e",
+          "derivedFrom": "2575aac36db608460dba36c93a8d620222d218b1449fca0ab447b3d73fc92ceb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
