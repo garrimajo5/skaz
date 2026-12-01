@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:well-of-many-worlds",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Колодец многих миров",
+        "en": "Well of Many Worlds"
+      },
+      "item": {
+        "type": "wondrous",
+        "rarity": "legendary",
+        "attunement": false
+      },
+      "links": [],
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-01; skaz well of many worlds v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 250.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЛегендарный чудесный предмет. Мягкая чёрная ткань складывается до размера платка. В развёрнутом виде это круг диаметром 6 футов.\n\nДействием разверни ткань и положи её на твёрдую поверхность. Откроется двусторонний портал в другой мир или на другой план существования. При каждом открытии мастер определяет, куда ведёт портал.\n\nЧтобы закрыть портал, действием возьми ткань за края и сложи. После открытия новый портал нельзя открыть 1к8 часов.\n\nМесто назначения и время до следующего открытия отмечай вручную."
+    }
+  ]
+}

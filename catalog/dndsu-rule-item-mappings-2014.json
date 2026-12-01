@@ -474,6 +474,30 @@
       "attunement": true,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofSpellStoring"
+    },
+    {
+      "url": "https://dnd.su/items/90-well-of-many-worlds/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:well-of-many-worlds",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#WellofManyWorlds"
+    },
+    {
+      "url": "https://dnd.su/items/118-wings-of-flying/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:wings-of-flying",
+      "attunement": true,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#WingsofFlying"
+    },
+    {
+      "url": "https://dnd.su/items/30-decanter-of-endless-water/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:decanter-of-endless-water",
+      "attunement": false,
+      "checkedOn": "2026-12-01",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#DecanterofEndlessWater"
     }
   ],
   "bestiary": [

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 640,
+  "total": 643,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 115,
-      "accepted": 115
+      "total": 118,
+      "accepted": 118
     },
     "artifact": {
       "total": 1,
@@ -44,6 +44,7 @@
       "srd51:2014:item:cloak-of-protection",
       "srd51:2014:item:cloak-of-the-bat",
       "srd51:2014:item:cloak-of-the-manta-ray",
+      "srd51:2014:item:decanter-of-endless-water",
       "srd51:2014:item:dust-of-disappearance",
       "srd51:2014:item:dust-of-dryness",
       "srd51:2014:item:eversmoking-bottle",
@@ -138,6 +139,8 @@
       "srd51:2014:item:wand-of-the-war-mage-3",
       "srd51:2014:item:wand-of-web",
       "srd51:2014:item:wand-of-wonder",
+      "srd51:2014:item:well-of-many-worlds",
+      "srd51:2014:item:wings-of-flying",
       "srd51:2014:monster:aboleth",
       "srd51:2014:monster:acolyte",
       "srd51:2014:monster:adult-black-dragon",

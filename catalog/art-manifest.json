@@ -28161,6 +28161,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:well-of-many-worlds",
+      "contentSha256": "9728e95d73d70c6ced2221d56e4febcb96d0652df7d7b1c1945978865dec5fac",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v134/well-of-many-worlds.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8253fe565223e31392652fd58f76873f2077c738c1498f65d8e6581e1713224b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/well-wings-decanter-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/well-of-many-worlds-original-16137ba0d88dff84.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 247084,
+          "sha256": "16137ba0d88dff84e85adb1ac5816f5dde84b12ae5ff1f147ca952c770cdab43",
+          "derivedFrom": "8253fe565223e31392652fd58f76873f2077c738c1498f65d8e6581e1713224b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/well-of-many-worlds-thumbnail-3792b9f7473ed657.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17736,
+          "sha256": "3792b9f7473ed65782fd430f91c08c688892f56c01cffe49a027af86ffdd0e1c",
+          "derivedFrom": "8253fe565223e31392652fd58f76873f2077c738c1498f65d8e6581e1713224b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:wings-of-flying",
+      "contentSha256": "359e2ab512ba578be3fe1ae92df82729fd064d9b61b10b6fc31384d1d4e9dc0b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v134/wings-of-flying.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "397a215d8a08ce7b0ee6f1df01a01f0cc95fbdc0206ed1cccdf4e838899230fc",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/well-wings-decanter-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/wings-of-flying-original-53d3d03a514824ac.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 162755,
+          "sha256": "53d3d03a514824ac4819200fcc4a9083e06b754e6a7ba01231a05245b1fb4349",
+          "derivedFrom": "397a215d8a08ce7b0ee6f1df01a01f0cc95fbdc0206ed1cccdf4e838899230fc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/wings-of-flying-thumbnail-88607f2b3bb603e5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11831,
+          "sha256": "88607f2b3bb603e5b2512d0f8c5e22013aeabe830a736c1b0ce45e8c5b4de4df",
+          "derivedFrom": "397a215d8a08ce7b0ee6f1df01a01f0cc95fbdc0206ed1cccdf4e838899230fc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:decanter-of-endless-water",
+      "contentSha256": "c0b30d83e13b7cd45cd4405c8272860e745925c805f1941cdd3c9b378ec2b947",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v134/decanter-of-endless-water.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d111046495632f10c39cabbe14b700c03408243fddb9fb17887eaf6f15411fe6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/well-wings-decanter-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/decanter-of-endless-water-original-bac8d5f05031c7df.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 231590,
+          "sha256": "bac8d5f05031c7df70a2229bf8e6a0d6901bbb844415761e465da73f71301537",
+          "derivedFrom": "d111046495632f10c39cabbe14b700c03408243fddb9fb17887eaf6f15411fe6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/decanter-of-endless-water-thumbnail-b6dc36cb54a10fe5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15836,
+          "sha256": "b6dc36cb54a10fe576eb8a5c2e0f9ac09e292562b9e0ee2d7ef7b7f7a2ee635b",
+          "derivedFrom": "d111046495632f10c39cabbe14b700c03408243fddb9fb17887eaf6f15411fe6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,77 @@
+{
+  "batch": "production-v134",
+  "entries": [
+    {
+      "id": "srd51:2014:item:well-of-many-worlds",
+      "sourcePath": "data/art-production-v134/well-of-many-worlds.png",
+      "sourceSha256": "8253fe565223e31392652fd58f76873f2077c738c1498f65d8e6581e1713224b",
+      "brief": "Original realistic painterly fantasy RPG item illustration, isolated cutout on genuine transparency. Show one flattened circular sheet of soft black silk viewed from above in three-quarter perspective, about the shape of an oval, held open by its own magically taut fabric, the silk outer rim dark and weathered with several very fine violet traceries. The thin circular portal on the cloth presents one flat impossible panorama: distant floating pale rock islands beneath a violet twilight sky with a pale gold horizon. An actual place seen through the sheet, no interior cylinder, distinguishable from a black hole. Subtle visible stitching and a single folded corner in the outer textile, no detached objects. Crisp compact silhouette, recognizable 40px, balanced composition, padded fully within square frame, natural contrast on blue or cream. Nothing behind or outside the cloth, no shadow beyond the subject, no stones holding it, no supporting floor, lettering, person or external glow.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          14,
+          173,
+          1238,
+          1079
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/well-wings-decanter-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:wings-of-flying",
+      "sourcePath": "data/art-production-v134/wings-of-flying.png",
+      "sourceSha256": "397a215d8a08ce7b0ee6f1df01a01f0cc95fbdc0206ed1cccdf4e838899230fc",
+      "brief": "Original isolated inventory art of one pair of great dark grey hawk wings magically emerging where a short navy cloth cloak folds into two wings. Natural biologically inspired overlapping feather ranks, each wing cleanly visible, gentle symmetric upward raised shape opening towards observer, unfurled balanced with visible compact cloak fold at the connection, softly weathered brass clasp below the roots, no person wearing it, no animal body or head. Gentle painterly realism, warm silver feather rim on darker blue charcoal, enough toner contrast on dark backgrounds. Strong readable silhouette as a cloak magic item at 40 pixels; no sparks, text, feet, pedestal or background. Transparent alpha cutout, center with ample 15 percent margins on a square canvas, all wing tips inside.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          19,
+          179,
+          1236,
+          1060
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/well-wings-decanter-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:decanter-of-endless-water",
+      "sourcePath": "data/art-production-v134/decanter-of-endless-water.png",
+      "sourceSha256": "d111046495632f10c39cabbe14b700c03408243fddb9fb17887eaf6f15411fe6",
+      "brief": "Original standalone magical item art for a fantasy roleplaying inventory, painterly realistic studio cutout. Exactly one distinct squat blue-green translucent Venetian glass carafe with pouring neck, seated cork and a weathered braided cord around the neck. Its base and hand-blown curves are clearly visible, thick rim gleams, pale foamy turquoise currents circle impossibly within the seated corked vessel; a few bubbles INSIDE glass. A dull tarnished brass collar as single accent. Nothing spills outside the vessel; no stream, no surrounding drops, no background. Strong elegant silhouette easily recognized at 40 pixels, clear outline over three dark/light themes; object entirely within square crop with 15 percent true transparent margin; no table, hands, person, pedestal, text, labels or watermark.",
+      "method": "built-in image_gen",
+      "date": "2026-12-01",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          156,
+          57,
+          1096,
+          1209
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/well-wings-decanter-77.md"
+      }
+    }
+  ]
+}
