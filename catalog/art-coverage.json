@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 763,
+  "total": 766,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 307,
-      "accepted": 307
+      "total": 310,
+      "accepted": 310
     }
   },
   "statuses": {
@@ -182,6 +182,7 @@
       "srd51:2014:monster:ancient-red-dragon",
       "srd51:2014:monster:ancient-silver-dragon",
       "srd51:2014:monster:ancient-white-dragon",
+      "srd51:2014:monster:androsphinx",
       "srd51:2014:monster:animated-armor",
       "srd51:2014:monster:ankheg",
       "srd51:2014:monster:ape",
@@ -311,6 +312,7 @@
       "srd51:2014:monster:griffon",
       "srd51:2014:monster:guard",
       "srd51:2014:monster:guardian-naga",
+      "srd51:2014:monster:gynosphinx",
       "srd51:2014:monster:harpy",
       "srd51:2014:monster:hawk",
       "srd51:2014:monster:hell-hound",
@@ -428,6 +430,7 @@
       "srd51:2014:monster:swarm-of-quippers",
       "srd51:2014:monster:swarm-of-rats",
       "srd51:2014:monster:swarm-of-ravens",
+      "srd51:2014:monster:tarrasque",
       "srd51:2014:monster:thug",
       "srd51:2014:monster:tiger",
       "srd51:2014:monster:treant",

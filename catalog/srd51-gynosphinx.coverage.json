@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Gynosphinx, SRD 5.1 2014, pp. 348",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-01",
+  "expectedSubsetCount": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:gynosphinx",
+      "nameEn": "Gynosphinx",
+      "pages": [
+        348
+      ]
+    }
+  ],
+  "completeGameCatalog": false,
+  "limitations": [
+    "Authored Russian summaries, not official translation.",
+    "Basic creature statistics are structured. Special traits and attacks are descriptive."
+  ],
+  "spellcastingChecks": [
+    {
+      "monsterId": "srd51:2014:monster:gynosphinx",
+      "nameEn": "Gynosphinx",
+      "levels": [
+        {
+          "level": 0,
+          "slots": null,
+          "spellIds": [
+            "srd51:2014:spell:mage-hand",
+            "srd51:2014:spell:minor-illusion",
+            "srd51:2014:spell:prestidigitation"
+          ]
+        },
+        {
+          "level": 1,
+          "slots": 4,
+          "spellIds": [
+            "srd51:2014:spell:detect-magic",
+            "srd51:2014:spell:identify",
+            "srd51:2014:spell:shield"
+          ]
+        },
+        {
+          "level": 2,
+          "slots": 3,
+          "spellIds": [
+            "srd51:2014:spell:darkness",
+            "srd51:2014:spell:locate-object",
+            "srd51:2014:spell:suggestion"
+          ]
+        },
+        {
+          "level": 3,
+          "slots": 3,
+          "spellIds": [
+            "srd51:2014:spell:dispel-magic",
+            "srd51:2014:spell:remove-curse",
+            "srd51:2014:spell:tongues"
+          ]
+        },
+        {
+          "level": 4,
+          "slots": 3,
+          "spellIds": [
+            "srd51:2014:spell:banishment",
+            "srd51:2014:spell:greater-invisibility"
+          ]
+        },
+        {
+          "level": 5,
+          "slots": 1,
+          "spellIds": [
+            "srd51:2014:spell:legend-lore"
+          ]
+        }
+      ]
+    }
+  ]
+}

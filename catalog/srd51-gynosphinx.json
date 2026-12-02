@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:gynosphinx",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Гиносфинкс",
+        "en": "Gynosphinx"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=348",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz sphinxes and tarrasque v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 348.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЗаконно-нейтральная. Природный доспех. Хиты 136 (16к10 + 48). Магия +12, История +12, Внимательность +8, Религия +8. Сопротивление дробящему, колющему и рубящему урону немагических атак. Иммунитет к урону психической энергией, очарованию и испугу. Истинное зрение 120 футов, пассивная Внимательность 18. Знает Общий и язык сфинксов.\n\nНепостижимость. Сфинкс невосприимчив к эффектам, которые распознают эмоции или читают мысли, и может отвергнуть заклинание прорицания. Проверки Мудрости (Проницательность) для выяснения его намерений или искренности совершаются с помехой.\n\nМагическое оружие. Атаки оружием сфинкса считаются магическими.\n\nИспользование заклинаний. Заклинатель 9-го уровня, базовая характеристика — Интеллект, СЛ спасброска 16, +8 к попаданию атаками заклинаниями. Подготовленные заклинания волшебника не требуют материальных компонентов.\n\nЗаговоры (неограниченно): mage hand, minor illusion, prestidigitation.\n\n1 круг (4 ячейки): detect magic, identify, shield.\n\n2 круг (3 ячейки): darkness, locate object, suggestion.\n\n3 круг (3 ячейки): dispel magic, remove curse, tongues.\n\n4 круг (3 ячейки): banishment, greater invisibility.\n\n5 круг (1 ячейка): legend lore.\n\nМультиатака. Сфинкс дважды атакует когтями.\n\nКоготь. Рукопашная атака оружием: +8 к попаданию, досягаемость 5 футов, одна цель. При попадании 13 (2к8 + 4) рубящего урона.\n\nЛегендарные действия. Запас — три действия. За раз используется один вариант, только в конце хода другого существа. Потраченные действия восстанавливаются в начале хода сфинкса.\n\nКоготь (1 действие). Сфинкс один раз атакует когтем.\n\nТелепортация (2 действия). Сфинкс переносится вместе с надетым и несомым снаряжением в видимое свободное пространство на расстоянии до 120 футов.\n\nЗаклинание (3 действия). Сфинкс накладывает подготовленное заклинание и тратит ячейку как обычно.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:spell:mage-hand",
+        "srd51:2014:spell:minor-illusion",
+        "srd51:2014:spell:prestidigitation",
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:identify",
+        "srd51:2014:spell:shield",
+        "srd51:2014:spell:darkness",
+        "srd51:2014:spell:locate-object",
+        "srd51:2014:spell:suggestion",
+        "srd51:2014:spell:dispel-magic",
+        "srd51:2014:spell:remove-curse",
+        "srd51:2014:spell:tongues",
+        "srd51:2014:spell:banishment",
+        "srd51:2014:spell:greater-invisibility",
+        "srd51:2014:spell:legend-lore"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 17,
+        "hitPoints": 136,
+        "speed": {
+          "walk": 40,
+          "fly": 60
+        },
+        "abilities": {
+          "str": 18,
+          "dex": 15,
+          "con": 16,
+          "int": 18,
+          "wis": 18,
+          "cha": 18
+        },
+        "challenge": "11",
+        "xp": 7200
+      }
+    }
+  ]
+}

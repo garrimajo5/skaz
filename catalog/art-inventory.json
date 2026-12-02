@@ -3040,6 +3040,25 @@
     "contentSha256": "6dbf2c508c0a71b22e47b9ce32d608205e824f72aaf72aeb1364e1a4a5e064d7"
   },
   {
+    "id": "srd51:2014:monster:androsphinx",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Андросфинкс",
+      "en": "Androsphinx"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=347",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz sphinxes and tarrasque v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 347–348.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4ac70763b8ea61f89631913d6afe50295d77fe18ff155ae15f7e5f3e94114097"
+  },
+  {
     "id": "srd51:2014:monster:animated-armor",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5491,6 +5510,25 @@
     "contentSha256": "b4d4c9f6ed6b4a61b130b6a6aefb360a95e1d2afab70b6ebb9673b354eb0f06c"
   },
   {
+    "id": "srd51:2014:monster:gynosphinx",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гиносфинкс",
+      "en": "Gynosphinx"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=348",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz sphinxes and tarrasque v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 348.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e111ebac972544cc044c255eeb5723aaa18c79f827de9f40a8352b0c14b5f446"
+  },
+  {
     "id": "srd51:2014:monster:harpy",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -7712,6 +7750,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "41fabe8036955ba8b4516ccbcc5a143fdccd51665b0066a76c602fb344547e46"
+  },
+  {
+    "id": "srd51:2014:monster:tarrasque",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Тараск",
+      "en": "Tarrasque"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=350",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz sphinxes and tarrasque v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 350–351.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "3eae6c25eff421461c8b48f7cd0d3b5ee0c2bf9deab413b56c2c0e62a7318886"
   },
   {
     "id": "srd51:2014:monster:thug",
