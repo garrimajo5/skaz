@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "112",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c",
+    "catalog/xge-eepc-spell-locators-2014.json": "5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=38",
+    "sha256": "723d777295d8af6e302f8af3efa96f3e26353e3758f1d5f2c6c37ea9846d7aef",
+    "rowCount": 2
+  },
+  "spell": {
+    "name": "Encode Thoughts",
+    "cardUrl": "https://www.dndbeyond.com/spells/83532-encode-thoughts",
+    "observationId": "dndsu:spells:741",
+    "indexFields": {
+      "level": 0,
+      "school": "enchantment",
+      "components": [
+        "S"
+      ],
+      "concentration": false,
+      "ritual": false
+    },
+    "indexTiming": {
+      "castingTime": "1 Action",
+      "duration": "8 Hours",
+      "range": "Self"
+    },
+    "access": {
+      "requestedUrl": "https://www.dndbeyond.com/spells/83532-encode-thoughts",
+      "status": 303,
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/guildmasters-guide-to-ravnica",
+      "bodyRead": false
+    }
+  },
+  "crossIndexedChaosBolt": {
+    "observationId": "dndsu:spells:464",
+    "originalSourceIds": [
+      "109"
+    ],
+    "digitalName": "Chaos Bolt",
+    "cardUrl": "https://www.dndbeyond.com/spells/14761-chaos-bolt",
+    "xgeIndexPage": 1,
+    "eepcIndexPage": null,
+    "access": {
+      "requestedUrl": "https://www.dndbeyond.com/spells/14761-chaos-bolt",
+      "status": 303,
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/xanathars-guide-to-everything",
+      "bodyRead": false
+    }
+  },
+  "wizardFilters": [
+    {
+      "url": "https://www.dndbeyond.com/spells?filter-source=38&filter-class=8",
+      "sha256": "ff26f4c21ef9c400e966322966a780a5f6fe9458dd0e1596de166f7b34379a2a",
+      "classId": "8",
+      "editionGroup": "5e Core Rules",
+      "visibleCard": "https://www.dndbeyond.com/spells/83532-encode-thoughts"
+    },
+    {
+      "url": "https://www.dndbeyond.com/spells?filter-source=38&filter-class=2190886",
+      "sha256": "0488946310758e761d92cfa7de2b6264559a01ddbb91f073cbe515ef8289358f",
+      "classId": "2190886",
+      "editionGroup": "5.5e Core Rules",
+      "visibleCard": "https://www.dndbeyond.com/spells/83532-encode-thoughts"
+    }
+  ],
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/ggtr",
+    "sha256": "9ac487b3a4fbd32a717db6656ebd8c06f784b58c397788c221ab5b7dd883508f",
+    "locators": {
+      "Background: Dimir Operative": "https://www.dndbeyond.com/compendium/rules/ggtr/house-dimir#BackgroundDimirOperative",
+      "Dimir Guild Spells": "https://www.dndbeyond.com/compendium/rules/ggtr/house-dimir#DimirGuildSpells"
+    },
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/house-dimir",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/ggtr/house-dimir",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/ggtr/house-dimir",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/ggtr/house-dimir",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/ggtr/house-dimir",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/guildmasters-guide-to-ravnica",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/guildmasters-guide-to-ravnica",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/guildmasters-guide-to-ravnica",
+        "bodyRead": false
+      }
+    ]
+  },
+  "historicStaffNote": {
+    "url": "https://www.dndbeyond.com/forums/d-d-beyond-general/bugs-support/63598-dimir-operative-spells#c9",
+    "sha256": "106621dd281162397d0e752f5a957a9b7fb4bb4fd0d2ebd4d704dc7c8c1e7cd4",
+    "date": "09 16 2021 12:41:40 UTC",
+    "staffAuthor": "Halfwing",
+    "reportedBackground": "Dimir Operative",
+    "reportedSeparateLearningChoice": true,
+    "currentCharacterBuilderChecked": false
+  },
+  "printedVersionEstablished": false,
+  "fullSpellOrBackgroundTextReviewed": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
