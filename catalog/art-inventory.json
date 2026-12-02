@@ -2147,6 +2147,272 @@
     "contentSha256": "24e1fb12fe4a87686217239278502d43eba82174c3ab4aaac1c2e85fe7ad6871"
   },
   {
+    "id": "srd51:2014:item:ioun-stone-absorption",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун поглощения",
+      "en": "Ioun Stone, Absorption"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "63c6008bca3d891df6024d5207f345f39bdc104d6e472b913cd440dc4e196871"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-agility",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун проворства",
+      "en": "Ioun Stone, Agility"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "de575abb7d036ff6a1c2b93c6f9960385da78a6eb89cd794d94ca64058886b8d"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-awareness",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун восприятия",
+      "en": "Ioun Stone, Awareness"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "268f14cf5520acc15edf5b4bc27e51d97db4975241e18d01693f2f3245a77ff0"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-fortitude",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун стойкости",
+      "en": "Ioun Stone, Fortitude"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "87650a8eafeae1ba7de6a1d190bb1ee837d0424dacaaaddf8ae3abe8e03ba63a"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-greater-absorption",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун большого поглощения",
+      "en": "Ioun Stone, Greater Absorption"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d0af84815d745a3f9b4809b8ceecda3c8ea410d089720d55cd4f17cc961b99d4"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-insight",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун проницательности",
+      "en": "Ioun Stone, Insight"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ecfff6d360b8b60bdbeac375e55e59b43b56f7c979ae49c7a49087210942d3a3"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-intellect",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун рассудка",
+      "en": "Ioun Stone, Intellect"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d21d3a699506486e8be407ced347e6552840a44466701adc448667b90665f801"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-leadership",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун лидерства",
+      "en": "Ioun Stone, Leadership"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "5e8aafbd3f1e3518b1d76403daa744dae1dcaaa8095979d69e41aa7bbc9ddc3c"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-mastery",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун мастерства",
+      "en": "Ioun Stone, Mastery"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1480852d769a8de8e4cf7f39723c7c67de110e6b7bd6235c1101b9323c18e455"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-protection",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун защиты",
+      "en": "Ioun Stone, Protection"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e0d9b5c31c43e21a89e13221769a5a7c64ef761d6d68ce3273a1d88f8d2bece6"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-regeneration",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун регенерации",
+      "en": "Ioun Stone, Regeneration"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "22aea5a05e1d861f4a5ebf5fdb0593b2bd361201218da3d04b9773aaf119b0ba"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-reserve",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун резерва",
+      "en": "Ioun Stone, Reserve"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "cf6a55f51c4a0613051f10bca470f08e987ec181e90a6d445e9d2efe0a26a1b2"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун силы",
+      "en": "Ioun Stone, Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "10b133f15c533bfbcb4dd959cbcd09e20998fca3d7a5455f27561d9edbd7cd50"
+  },
+  {
+    "id": "srd51:2014:item:ioun-stone-sustenance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Камень Йоун питания",
+      "en": "Ioun Stone, Sustenance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "05fafc17b9ce8513246cd0724fd1d15d724596145f86691c66b5738cf0e11d62"
+  },
+  {
     "id": "srd51:2014:item:iron-bands-of-binding",
     "kind": "item",
     "ruleset": "5e-2014",

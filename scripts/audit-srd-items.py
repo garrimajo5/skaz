@@ -307,12 +307,25 @@ def crystal_ball_telepathy_capacity(text):
     return 1
 
 
+def ioun_absorption_limits(text, name):
+    headings = {
+        'Ioun Stone, Absorption': ('Absorption (Very Rare).', 'Agility (Very Rare).'),
+        'Ioun Stone, Greater Absorption': ('Greater Absorption (Legendary).', 'Insight (Very Rare).'),
+    }
+    heading, following = headings[name]
+    _, start, rest = normalize(text).partition(heading)
+    body, end, _ = rest.partition(following)
+    maxima = re.findall(r'\bOnce the stone has canceled (\d+) levels of spells\b', body)
+    ceilings = re.findall(r'\ba spell of (\d+)(?:st|nd|rd|th) level or lower\b', body)
+    if not start or not end or len(maxima) != 1 or len(ceilings) != 1:
+        raise ValueError('Missing or duplicated Ioun Stone absorption rules: ' + name)
+    return {'chargeMaximum': int(maxima[0]), 'spellLevelCeiling': int(ceilings[0])}
+
+
 def table_wondrous_headers(source_pages):
     variants = {}
     for group in wondrous_groups(source_pages.__getitem__):
         family, pages = group['heading'], group['pages']
-        if family not in ('Bag of Tricks', 'Belt of Giant Strength', 'Crystal Ball', 'Elemental Gem'):
-            continue
         if family == 'Crystal Ball':
             heading = 'Crystal Ball Wondrous item, very rare or legendary (requires attunement)'
             if heading not in normalize(source_pages[pages[0]]):
@@ -331,6 +344,8 @@ def table_wondrous_headers(source_pages):
                 expected['strengthScore'] = variant['strength']
             if name == 'Crystal Ball of Telepathy':
                 expected['chargeMaximum'] = crystal_ball_telepathy_capacity(' '.join(source_pages[p] for p in pages))
+            if name in ('Ioun Stone, Absorption', 'Ioun Stone, Greater Absorption'):
+                expected.update(ioun_absorption_limits(' '.join(source_pages[p] for p in pages), name))
             variants[name] = (variant['id'], pages[0], expected)
     return variants
 
@@ -432,7 +447,7 @@ def check_rod_staff_inventory(source_pages, manifest, cards):
 
 def differences(card, expected):
     item = card['item']
-    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment', 'spellScrollRows', 'strengthScore')
+    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment', 'spellScrollRows', 'strengthScore', 'spellLevelCeiling')
     errors = [key for key, value in expected.items() if key not in metadata and item.get(key) != value]
     requirement = expected.get('requirementEn')
     if requirement and requirement not in ATTUNEMENT_REQUIREMENTS:
@@ -459,6 +474,10 @@ def differences(card, expected):
         scores = re.findall(r'\bСилы становится (\d+)\b', card.get('text', ''))
         if scores != [str(expected['strengthScore'])]:
             errors.append('strengthScore')
+    if 'spellLevelCeiling' in expected:
+        ceilings = re.findall(r'\bотменить заклинание (\d+) круга или ниже\b', card.get('text', ''))
+        if ceilings != [str(expected['spellLevelCeiling'])]:
+            errors.append('spellLevelCeiling')
     return errors
 
 
@@ -544,7 +563,7 @@ def main():
                       'armorCoverage': armor_coverage, 'weaponCoverage': weapon_coverage, 'potionCoverage': potion_coverage,
                       'scrollCoverage': scroll_coverage,
                       'failures': failures,
-                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities, Wonder table ranges, Spell Scroll levels and Giant Strength belt scores only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
+                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities, Wonder table ranges, Spell Scroll levels, Giant Strength belt scores and Ioun absorption spell ceilings only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)
 

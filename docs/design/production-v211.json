@@ -1,0 +1,411 @@
+{
+  "batch": "production-v211",
+  "entries": [
+    {
+      "id": "srd51:2014:item:ioun-stone-absorption",
+      "sourcePath": "data/art-production-v211/ioun-stone-absorption.png",
+      "sourceSha256": "9a841c38e2dbe1d1a4389850eb3d59cec7bf7d323183034cc31579509e7f708a",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: pale lavender ellipsoid, softly rounded oblong oval mineral, light violet translucent body and pale luminous band just inside the edge. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 17
+          },
+          {
+            "size": 384,
+            "margin": 66
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-agility",
+      "sourcePath": "data/art-production-v211/ioun-stone-agility.png",
+      "sourceSha256": "5473c4daccbcf2ed2d8328ff8ffd5bc387d5ce31f8b1f78b3cdf733a33b9efeb",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: deep red sphere, perfectly round robust garnet-like mineral, dark cherry and crimson refracting interior, rich but not glowing outside. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 16
+          },
+          {
+            "size": 384,
+            "margin": 63
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-awareness",
+      "sourcePath": "data/art-production-v211/ioun-stone-awareness.png",
+      "sourceSha256": "b9db1cca9bd59532ad57e95875245449142ff605d8b4eb07a6d366af597452d5",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: dark blue rhomboid, asymmetrical flat slanted four-sided quadrilateral mineral, navy body with bright sapphire facet edges. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 5
+          },
+          {
+            "size": 96,
+            "margin": 11
+          },
+          {
+            "size": 384,
+            "margin": 45
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-fortitude",
+      "sourcePath": "data/art-production-v211/ioun-stone-fortitude.png",
+      "sourceSha256": "aac69390434387c3cf172863f4c0351a0776b4d250952ea3d3ffbdbf6623d754",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: pink rhomboid, thick tilted quadrilateral pink stone with four characteristic corners, warm rose facets and a peach-white reflection. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 8
+          },
+          {
+            "size": 96,
+            "margin": 18
+          },
+          {
+            "size": 384,
+            "margin": 74
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-greater-absorption",
+      "sourcePath": "data/art-production-v211/ioun-stone-greater-absorption.png",
+      "sourceSha256": "b052c9242f1f93d8827681748af92ec8e4702dac387e43bde85ef6a2f84cd663",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: elongated ellipsoid of marbled lavender and green mineral, attractive intertwined violet and muted emerald veins visible inside an oblong oval silhouette. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 16
+          },
+          {
+            "size": 384,
+            "margin": 62
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-insight",
+      "sourcePath": "data/art-production-v211/ioun-stone-insight.png",
+      "sourceSha256": "6cc154c743b57aa615153c32fc91e880c44df89560a683fc7dfb085635a3d335",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: incandescent blue sphere, a single brilliant cobalt sphere with a small internal ice-blue core, all illumination confined within the stone edge. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 8
+          },
+          {
+            "size": 96,
+            "margin": 19
+          },
+          {
+            "size": 384,
+            "margin": 77
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-intellect",
+      "sourcePath": "data/art-production-v211/ioun-stone-intellect.png",
+      "sourceSha256": "d1b6aa500148c6e987c9aebe72b3440a26623ced0feb172034a2392b1bc6fb05",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: round sphere with marbled scarlet and sapphire-blue veins, rich sharp contrasting crimson and cobalt swirls, both colors visible at thumbnail scale. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 17
+          },
+          {
+            "size": 384,
+            "margin": 67
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-leadership",
+      "sourcePath": "data/art-production-v211/ioun-stone-leadership.png",
+      "sourceSha256": "fddd6cfbf60a68e069ac7216f34bae66ea193573a0a114ab294071db4bd154cf",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: round sphere with marbled pink and green veins, soft distinct rose-pink and jade-green swirls, both colors visible at thumbnail scale. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 8
+          },
+          {
+            "size": 96,
+            "margin": 18
+          },
+          {
+            "size": 384,
+            "margin": 73
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-mastery",
+      "sourcePath": "data/art-production-v211/ioun-stone-mastery.png",
+      "sourceSha256": "fec849ea1360ec25739b7bb0a285062fcfdacb6c93c97dd6d6b1181603cc291b",
+      "referenceDrafts": [],
+      "brief": "A single pale green Ioun Stone of mastery for a new original SKAZ tabletop catalog illustration, an angular short geometric prismatic mineral, pale jade and mint facets, slightly tilted with thin white facet highlights. A razor-clean silhouette with the entire standalone crystal visible. Background is completely removed and has zero alpha, including all four corners and the entire empty border. No colored rectangle, matte, vignette, shadow, surface, glow outside the physical edges, lettering or other objects. Transparent PNG cutout with generous padding. Square composition. Crisp realistic painterly faceted gemstone, recognizable at 40 pixels.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 10
+          },
+          {
+            "size": 384,
+            "margin": 40
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-protection",
+      "sourcePath": "data/art-production-v211/ioun-stone-protection.png",
+      "sourceSha256": "d2ebd4f6039e4e4de133f91be9f3db35573b7d4ac9d7e8878ae244b2d46cc4d8",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: dusty rose prism, angular geometric prismatic mineral, pale dusty mauve rose facets and dark rose undersides. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 5
+          },
+          {
+            "size": 96,
+            "margin": 12
+          },
+          {
+            "size": 384,
+            "margin": 46
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-regeneration",
+      "sourcePath": "data/art-production-v211/ioun-stone-regeneration.png",
+      "sourceSha256": "8535480f18e97d6ff02d3844b24290dff623b3b190209444f429d4364ea4d710",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: pearly white spindle, elongated translucent white mother-of-pearl mineral that tapers to pointed ends lengthwise, ivory-white iridescence. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 6
+          },
+          {
+            "size": 96,
+            "margin": 15
+          },
+          {
+            "size": 384,
+            "margin": 59
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-reserve",
+      "sourcePath": "data/art-production-v211/ioun-stone-reserve.png",
+      "sourceSha256": "2b60799f8733f520a3aad7fe79e1efc415a3bdfb4bb87ad372ee320925bde18e",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: vibrant purple prism, three-dimensional angular short prismatic violet mineral with saturated amethyst planes and a silver highlight. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 6
+          },
+          {
+            "size": 96,
+            "margin": 15
+          },
+          {
+            "size": 384,
+            "margin": 59
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-strength",
+      "sourcePath": "data/art-production-v211/ioun-stone-strength.png",
+      "sourceSha256": "d8a6e547fb0d8852632a95e352a230b42b9fd32606c391fbb6e5943bd350d955",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: pale blue rhomboid, tilted four-sided quadrilateral mineral, opaque icy blue interior and crisp light-blue planes. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 6
+          },
+          {
+            "size": 96,
+            "margin": 14
+          },
+          {
+            "size": 384,
+            "margin": 56
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-sustenance",
+      "sourcePath": "data/art-production-v211/ioun-stone-sustenance.png",
+      "sourceSha256": "047f614bbc6fbb681c17c7de45faf9b48c07596215261822a7bede10e5e0f248",
+      "referenceDrafts": [],
+      "brief": "One original small magical orbiting mineral for SKAZ tabletop inventory: colorless clear spindle, elongated transparent crystal body tapered to pointed ends, neutral silver reflections, edges distinct even on a dark background. The entire stone is visible in isolation at a slight three-quarter angle. Exactly one single object. True transparent alpha background, centered square layout, at least 12% empty padding at all edges. Refined realistic painterly gemstone rendering, rich contrast and a shape legible at 40 pixels. No floor, hands, person, base, text, logo, border, outer glow, star particles, separate stones, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 15
+          },
+          {
+            "size": 384,
+            "margin": 62
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      }
+    }
+  ]
+}
