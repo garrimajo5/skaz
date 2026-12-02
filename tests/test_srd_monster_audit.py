@@ -10,6 +10,26 @@ BASE = ('Beast Large beast, unaligned Armor Class 12 (natural armor) '
 
 
 class MonsterAuditTests(unittest.TestCase):
+    def test_lycanthrope_form_speeds_do_not_replace_human_speed(self):
+        forms = (
+            ('Werebear', '40 ft., climb 30 ft. in bear or hybrid form'),
+            ('Wereboar', '40 ft. in boar form'),
+            ('Weretiger', '40 ft. in tiger form'),
+            ('Werewolf', '40 ft. in wolf form'),
+        )
+        for name, alternate in forms:
+            source = BASE.replace('Beast Large beast', name + ' Medium humanoid').replace(
+                '30 ft., swim 30 ft.', '30 ft. (' + alternate + ')'
+            )
+            with self.subTest(name=name):
+                self.assertEqual(parse(source, name)['speed'], {'walk': 30})
+                with self.assertRaisesRegex(ValueError, 'Missing or changed form speed'):
+                    parse(source.replace('40 ft.', '50 ft.'), name)
+                with self.assertRaisesRegex(ValueError, 'Missing or changed form speed'):
+                    parse(source.replace(' (' + alternate + ')', ''), name)
+                with self.assertRaisesRegex(ValueError, 'Unsupported speed notation'):
+                    parse(source.replace(name, 'Watcher'), 'Watcher')
+
     def test_source_field_types_reject_bool_integer_float_and_nested_null_substitution(self):
         equal=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))['source_fields_equal']
         self.assertTrue(equal({'a':[1,False,None],'b':{'c':2}},{'b':{'c':2},'a':[1,False,None]}))

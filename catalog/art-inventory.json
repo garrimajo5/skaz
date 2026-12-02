@@ -5605,6 +5605,25 @@
     "contentSha256": "e111ebac972544cc044c255eeb5723aaa18c79f827de9f40a8352b0c14b5f446"
   },
   {
+    "id": "srd51:2014:monster:half-red-dragon-veteran",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Красный полудракон-ветеран",
+      "en": "Half-Red Dragon Veteran"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=321",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 321.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "dd48376748a29f9633738466023757fe49452c0877a4f038b0918a38af0b6e7c"
+  },
+  {
     "id": "srd51:2014:monster:harpy",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -8225,6 +8244,101 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "d5607391a73d9fff73d3a44f7800708e3fb1c94cd060cda0c49adc54b9dc3e30"
+  },
+  {
+    "id": "srd51:2014:monster:werebear",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Вермедведь",
+      "en": "Werebear"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=326",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 326–327.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f6d7be3ebb00539af64c9e159c800adf8c6a0a3ae9a15469e07ab58365896fce"
+  },
+  {
+    "id": "srd51:2014:monster:wereboar",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Вервепрь",
+      "en": "Wereboar"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=327",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 327.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "52cb2ff95d7b7c570a451e655efe011f96b0aa0cd4ee58697ad065f1c6369166"
+  },
+  {
+    "id": "srd51:2014:monster:wererat",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Веркрыса",
+      "en": "Wererat"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=327",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 327–328.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "74de0ff05f09f494e2f8201d4234ef0dcdeb1e32171cb4c466989568b8f4100f"
+  },
+  {
+    "id": "srd51:2014:monster:weretiger",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Вертигр",
+      "en": "Weretiger"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=328",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 328.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a1944cbe7993e14a4eab4a947ed49d9a5c6a9c5a8e02f28e90eca7adc9dfff2e"
+  },
+  {
+    "id": "srd51:2014:monster:werewolf",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Вервольф",
+      "en": "Werewolf"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=328",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; WotC Monster Manual 2014 errata v2.0",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 328–329.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике. Мультиатака уточнена по стр. 2 официальной эрраты Monster Manual 2014, v2.0: https://media.wizards.com/2018/dnd/downloads/MM-Errata.pdf#page=2."
+    },
+    "contentSha256": "07e29049431f5da43b177b2f4e7b7f1fba7af6364f37b9c0a7adf5ae89d1b82f"
   },
   {
     "id": "srd51:2014:monster:white-dragon-wyrmling",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 772,
+  "total": 778,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 316,
-      "accepted": 316
+      "total": 322,
+      "accepted": 322
     }
   },
   "statuses": {
@@ -317,6 +317,7 @@
       "srd51:2014:monster:guard",
       "srd51:2014:monster:guardian-naga",
       "srd51:2014:monster:gynosphinx",
+      "srd51:2014:monster:half-red-dragon-veteran",
       "srd51:2014:monster:harpy",
       "srd51:2014:monster:hawk",
       "srd51:2014:monster:hell-hound",
@@ -455,6 +456,11 @@
       "srd51:2014:monster:warhorse-skeleton",
       "srd51:2014:monster:water-elemental",
       "srd51:2014:monster:weasel",
+      "srd51:2014:monster:werebear",
+      "srd51:2014:monster:wereboar",
+      "srd51:2014:monster:wererat",
+      "srd51:2014:monster:weretiger",
+      "srd51:2014:monster:werewolf",
       "srd51:2014:monster:white-dragon-wyrmling",
       "srd51:2014:monster:wight",
       "srd51:2014:monster:will-o-wisp",

@@ -22,6 +22,12 @@ HUMANOID_HEADINGS = {
     'Gnome, Deep (Svirfneblin)': ('deep-gnome', 'Deep Gnome (Svirfneblin)'),
 }
 HUMANOID_SOURCE_NAMES = {name: heading for heading, (_, name) in HUMANOID_HEADINGS.items()}
+LYCANTHROPE_FORM_SPEEDS = {
+    'Werebear': ' (40 ft., climb 30 ft. in bear or hybrid form)',
+    'Wereboar': ' (40 ft. in boar form)',
+    'Weretiger': ' (40 ft. in tiger form)',
+    'Werewolf': ' (40 ft. in wolf form)',
+}
 
 
 def source_fields_equal(expected,declared):
@@ -55,6 +61,12 @@ def statistics(text, name):
     ac = int(field(r'Armor Class (\d+)', 'AC')[1])
     hp = int(field(r'Hit Points (\d+)', 'HP')[1])
     speed_text = field(r'Speed (.*?) STR DEX CON INT WIS CHA', 'speed')[1]
+    # The card stores the human form's speed. Conditional speeds remain in its rules text.
+    form_speed = LYCANTHROPE_FORM_SPEEDS.get(name)
+    if form_speed:
+        if not speed_text.endswith(form_speed):
+            raise ValueError('Missing or changed form speed for ' + name)
+        speed_text = speed_text[:-len(form_speed)]
     # Hover is retained in the authored trait text; the numeric schema stores speed only.
     speed_text = re.sub(r'\bfly (\d+) ft\. \(hover\)', r'fly \1 ft.', speed_text)
     speeds = {}
@@ -907,7 +919,7 @@ def main():
     monstrosity_inventory=json.loads((ROOT/'catalog/srd51-monstrosity-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,monstrosity_inventory,cards,('monstrosity',)))
     humanoid_inventory=json.loads((ROOT/'catalog/srd51-humanoid-inventory.json').read_text(encoding='utf-8-sig'))
-    type_counts.update(check_type_inventory(monster_pages,humanoid_inventory,cards,('humanoid',),allow_missing=True))
+    type_counts.update(check_type_inventory(monster_pages,humanoid_inventory,cards,('humanoid',)))
     variants = beast_variant_inventory(monster_pages)
     check_beast_variant_cards(variants, cards)
     animated_manifest = json.loads((ROOT / 'catalog/srd51-animated-objects.coverage.json').read_text(encoding='utf-8-sig'))

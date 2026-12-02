@@ -1516,6 +1516,54 @@
       "challenge": "1/2",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/17003-sahuagin"
+    },
+    {
+      "url": "https://dnd.su/bestiary/195-half-dragon-template/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:half-red-dragon-veteran",
+      "challenge": "5",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16918-half-red-dragon-veteran"
+    },
+    {
+      "url": "https://dnd.su/bestiary/220-werebear/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:werebear",
+      "challenge": "5",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17053-werebear"
+    },
+    {
+      "url": "https://dnd.su/bestiary/221-wereboar/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:wereboar",
+      "challenge": "4",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17054-wereboar"
+    },
+    {
+      "url": "https://dnd.su/bestiary/222-wererat/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:wererat",
+      "challenge": "2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17055-wererat"
+    },
+    {
+      "url": "https://dnd.su/bestiary/223-weretiger/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:weretiger",
+      "challenge": "4",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17056-weretiger"
+    },
+    {
+      "url": "https://dnd.su/bestiary/224-werewolf/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:werewolf",
+      "challenge": "3",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17057-werewolf"
     }
   ],
   "publisherOnly": [
