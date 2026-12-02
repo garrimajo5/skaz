@@ -26,7 +26,7 @@ test('2014 grimlock and aquatic humanoids preserve attack, sense and breathing c
   assert.deepEqual(grimlock.links,['srd51:2014:mechanic:blinded','srd51:2014:mechanic:deafened']);
   assert.match(merfolk.text,/Амфибия.*на суше, и в воде/u);
   assert.match(merfolk.text,/Копьё.*\+2.*20\/60 футов.*3 \(1к6\).*Рукопашная атака двумя руками наносит 4 \(1к8\)/u);
-  assert.match(sahuagin.text,/с преимуществом рукопашные атаки.*меньше максимума хитов/u);
+  assert.match(sahuagin.text,/с преимуществом рукопашные атаки по существам.*меньше максимума хитов/u);
   assert.match(sahuagin.text,/погружаться в воду минимум один раз каждые 4 часа/u);
   assert.match(sahuagin.text,/командовать акулами в радиусе 120 футов/u);
   assert.match(sahuagin.text,/две рукопашные атаки: одну укусом и одну когтями или копьём/u);
