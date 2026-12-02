@@ -185,6 +185,34 @@ Equipment и поддержку экипировки при запуске. Ак
 и 10841 и обе цифровые ссылки. [Объявление издателя](https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/201008-quests-from-the-infinite-staircase-issues-and#c1) ·
 [Сверка и SHA](../catalog/d07-powered-armor-source-boundary-2014.json)
 
+### Пять пар предметов Phandelver
+
+Фильтр Lost Mine of Phandelver даёт пять строк. Фильтр Phandelver and Below
+даёт 21 на двух страницах. Dragonguard, Hew, Lightbringer, Spider Staff и
+Staff of Defense имеют по два цифровых ID. Старые адреса ведут ко входу
+в книгу Lost Mine of Phandelver, новые — к товару Phandelver and Below.
+В стартовом объявлении издатель отдельно перечисляет пять старых
+карточек как Legacy. Руководство Adventurers League на с. 43 связывает
+переработку с приключением, опубликованным в Starter Set в 2014 году.
+[Старый фильтр](https://www.dndbeyond.com/magic-items?filter-source=8) ·
+[Поздний фильтр](https://www.dndbeyond.com/magic-items?filter-source=113) ·
+[Объявление издателя](https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/179868-phandelver-and-below-the-shattered-obelisk-issues#c1) ·
+[Руководство AL](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=43)
+
+Оба посоха помечены как требующие настройки в обоих указателях.
+У поздних карточек в метках перечислены бард, чародей, колдун и волшебник.
+В старых строках такой метки нет. Это различие в указателе. Точные
+требования к настройке и расходу зарядов требуют сверки самих правил.
+[Staff of Defense](https://www.dndbeyond.com/magic-items/7247089-staff-of-defense) ·
+[Spider Staff](https://www.dndbeyond.com/magic-items/7247088-spider-staff)
+
+В позднем фильтре 12 строк с наблюдениями источника 202 и четыре материала
+Dungeon Master's Guide. Dragonguard, Hew и Lightbringer совпадают по имени
+с наблюдениями старого источника 110, сохраняя новые издательские адреса.
+У Netherese Ring of Protection и Statuette of Augury нет точного
+совпадения в исходном реестре. Полные тексты, печатные версии и права
+на публикацию остаются открытыми. [Запись сверки](../catalog/d07-phandelver-item-version-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас
