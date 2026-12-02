@@ -323,6 +323,25 @@
     "contentSha256": "017ff36d735efc23c18cbf3fa4cd246817c5742a6f3a09263744eaa40f784297"
   },
   {
+    "id": "srd51:2014:item:berserker-axe",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Топор берсерка",
+      "en": "Berserker Axe"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211–212.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "21d069c6ba3be3c43b56d58274663655c9c2b6e78f55bed6ca12fa784d6329a3"
+  },
+  {
     "id": "srd51:2014:item:boots-of-elvenkind",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -684,6 +703,44 @@
     "contentSha256": "78457a6b4d417ef580899f6416b8756f0c05d22481f43732eb328f6b9510b0bc"
   },
   {
+    "id": "srd51:2014:item:dagger-of-venom",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кинжал яда",
+      "en": "Dagger of Venom"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "71c7602edde0d7959d70fa9cee8796c8fba4633917b405bc4c28f3cb3a2be724"
+  },
+  {
+    "id": "srd51:2014:item:dancing-sword",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Танцующий меч",
+      "en": "Dancing Sword"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 215–216.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9ef9de479fea64b2ebe3ee2343c44b5d90a81e855213081197840af8876c923f"
+  },
+  {
     "id": "srd51:2014:item:decanter-of-endless-water",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -701,6 +758,25 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "c0b30d83e13b7cd45cd4405c8272860e745925c805f1941cdd3c9b378ec2b947"
+  },
+  {
+    "id": "srd51:2014:item:defender",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Защитник",
+      "en": "Defender"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=218",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 218.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2770714b2db0676319a6c6e588d8a6bf0d61100d9cd8204ef643908a44d01121"
   },
   {
     "id": "srd51:2014:item:demon-armor",
@@ -739,6 +815,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "45f6727eb38da7cc3d83738aebce1cd237ef188678536eb1c6fb0eef8b818d8e"
+  },
+  {
+    "id": "srd51:2014:item:dragon-slayer",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Убийца драконов",
+      "en": "Dragon Slayer"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 219.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9466959b6a8b864ee625c4ae9eeafa81efb1b73bcb2e50e748826abb058dfc81"
   },
   {
     "id": "srd51:2014:item:dust-of-disappearance",
@@ -796,6 +891,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "8a6899d0ba43b5a87dbdb91b5448bbcd19620222626083c878410dc662cd3ae3"
+  },
+  {
+    "id": "srd51:2014:item:dwarven-thrower",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Дварфский метатель",
+      "en": "Dwarven Thrower"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 220.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "5688d6d136a5d63e85e3e365e27d9c51d5a4d3b24446c66116d998ff299600c3"
   },
   {
     "id": "srd51:2014:item:elven-chain",
@@ -1119,6 +1233,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "942eac42a336b793d1f69d5b1cba4853121ab03d7c2bfccd44c40c72715c993b"
+  },
+  {
+    "id": "srd51:2014:item:hammer-of-thunderbolts",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Молот громовых ударов",
+      "en": "Hammer of Thunderbolts"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=224",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 224.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2f07ca765d0218e6c4d74d53cefc2a4d69dd7d7a499b40438fe475a2849bab79"
   },
   {
     "id": "srd51:2014:item:handy-haversack",
@@ -2527,6 +2660,25 @@
     "contentSha256": "bda861b185618db4e6aa6e2049c438c4ae6af687fd70d1d058d4e26cfd617a0d"
   },
   {
+    "id": "srd51:2014:item:scimitar-of-speed",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Скимитар скорости",
+      "en": "Scimitar of Speed"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=241",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 241.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d509a22a4e680fc2d04f32c1e058e6249fa894db92a36ee933003655ebf03146"
+  },
+  {
     "id": "srd51:2014:item:shield-of-missile-attraction",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2926,6 +3078,25 @@
     "contentSha256": "d6cdd4d93a0cec4276c488752497e48d3d18c89a4eaa5055378cfbd324c66f21"
   },
   {
+    "id": "srd51:2014:item:sun-blade",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Солнечный клинок",
+      "en": "Sun Blade"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "62576e5066e7880516c52bf622dc6967155376559c86244c4edb5dc209c9b97d"
+  },
+  {
     "id": "srd51:2014:item:tome-of-clear-thought",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -3285,6 +3456,63 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "70d46d87b9fcc5e5f19236f57166969349ad0f5fe82a111553c419ba097e94dd"
+  },
+  {
+    "id": "srd51:2014:item:weapon-plus-1",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Оружие +1",
+      "en": "Weapon, +1"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 250.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f43fdc933b4e5afc2db40c7d785346074c8e3c5f9c60424f4d6832791b1c4eb2"
+  },
+  {
+    "id": "srd51:2014:item:weapon-plus-2",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Оружие +2",
+      "en": "Weapon, +2"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 250.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2ceb560dfd2f0bce09a914eaf48df8e6cba31ac99b0a9f4e674821a9c778d1db"
+  },
+  {
+    "id": "srd51:2014:item:weapon-plus-3",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Оружие +3",
+      "en": "Weapon, +3"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 250.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a2b3e112279e14e9fc868b30945519bca3693ed9a19bb2aecf917f7deaf9b29a"
   },
   {
     "id": "srd51:2014:item:well-of-many-worlds",

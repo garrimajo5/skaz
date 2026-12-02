@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:hammer-of-thunderbolts",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Молот громовых ударов",
+        "en": "Hammer of Thunderbolts"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=224",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz weapon v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 224.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nКувалда даёт +1 к броскам атаки и урона.\n\nДля настройки нужно надеть пояс силы великанов любого вида и рукавицы силы огра. Снятие любого из этих предметов прекращает настройку. Пока настроен и держишь молот, Сила увеличивается на 4 и может превышать 20, максимум 30. При натуральной 20 на атаке по великану тот должен преуспеть в спасброске Телосложения СЛ 17 или погибает.\n\nПока настроен, можешь потратить 1 из 5 зарядов на дальнюю атаку кувалдой. Обычная дистанция 20 футов, дальняя 60. При попадании раздаётся гром, слышимый в пределах 300 футов. Цель и каждое существо в пределах 30 футов от неё совершают спасбросок Телосложения СЛ 17. При провале существо оглушено до конца твоего следующего хода.\n\nНа рассвете восстанавливаются 1к4 + 1 потраченных зарядов.\n\nВ СКАЗ эффекты этого оружия учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:stunned",
+        "srd51:2014:item:gauntlets-of-ogre-power"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "legendary",
+        "attunement": false,
+        "charges": {
+          "max": 5,
+          "recharge": "1к4 + 1 потраченных зарядов на рассвете"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:sun-blade",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Солнечный клинок",
+        "en": "Sun Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz weapon v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПредмет выглядит как рукоять длинного меча. Держа рукоять, бонусным действием создай или погаси сияющий клинок. Пока клинок активен, оружие имеет свойство «Фехтовальное». Владение длинными или короткими мечами даёт владение этим оружием.\n\nКлинок даёт +2 к броскам атаки и урона. Он наносит урон излучением вместо рубящего. При попадании по нежити наносит ещё 1к8 урона излучением.\n\nАктивный клинок излучает яркий свет на 15 футов и тусклый ещё на 15 футов. Это солнечный свет. Действием можешь изменить оба радиуса на 5 футов в одну сторону, сохраняя каждый радиус между 10 и 30 футами.\n\nВ СКАЗ эффекты этого оружия учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "rare",
+        "attunement": true
+      }
+    }
+  ]
+}

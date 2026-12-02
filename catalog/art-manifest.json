@@ -35905,6 +35905,534 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:weapon-plus-1",
+      "contentSha256": "f43fdc933b4e5afc2db40c7d785346074c8e3c5f9c60424f4d6832791b1c4eb2",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/weapon-plus-1.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "aee729eb806fddb57d7f4dca20c335cf65c9e1a1dc84c9fefd0fc85ac620dccf",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/weapon-plus-1-original-f986ef34aab4d32a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 56904,
+          "sha256": "f986ef34aab4d32aa0d9598e885e4ad728d6d26874301e9aebbdc3f7d5066b43",
+          "derivedFrom": "aee729eb806fddb57d7f4dca20c335cf65c9e1a1dc84c9fefd0fc85ac620dccf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/weapon-plus-1-thumbnail-a90a90d4db6a6004.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4641,
+          "sha256": "a90a90d4db6a6004e48d2ae7841134e848b038d0708f57d941f3d968c313dbd1",
+          "derivedFrom": "aee729eb806fddb57d7f4dca20c335cf65c9e1a1dc84c9fefd0fc85ac620dccf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:weapon-plus-2",
+      "contentSha256": "2ceb560dfd2f0bce09a914eaf48df8e6cba31ac99b0a9f4e674821a9c778d1db",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/weapon-plus-2.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "96a05ed050baf88bb8fa8d566734e5c17330159efa588b01060c9ba5f0ba070e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/weapon-plus-2-original-2534aedf6d147c8f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 34851,
+          "sha256": "2534aedf6d147c8fe650e8076e2a98fc2f36fa47465a213503ff1c3edd4e4297",
+          "derivedFrom": "96a05ed050baf88bb8fa8d566734e5c17330159efa588b01060c9ba5f0ba070e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/weapon-plus-2-thumbnail-74770914af99aa5e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3236,
+          "sha256": "74770914af99aa5ee3633889e242782092af01d6fd746a764c98c5120f63548a",
+          "derivedFrom": "96a05ed050baf88bb8fa8d566734e5c17330159efa588b01060c9ba5f0ba070e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:weapon-plus-3",
+      "contentSha256": "a2b3e112279e14e9fc868b30945519bca3693ed9a19bb2aecf917f7deaf9b29a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/weapon-plus-3.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "13e292c20a3fff55c3cd3963152cd5c8da3eeb3ea93385e0dea136f2f55151f6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/weapon-plus-3-original-804dce083ebfefe0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 59021,
+          "sha256": "804dce083ebfefe0ebd097255712ecdf90738194368e75831422a1e8da9fdd0a",
+          "derivedFrom": "13e292c20a3fff55c3cd3963152cd5c8da3eeb3ea93385e0dea136f2f55151f6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/weapon-plus-3-thumbnail-e985b43be12ea8b8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4828,
+          "sha256": "e985b43be12ea8b82e009f2114309e14f0fef9ab294c2f309dbe79911c76db11",
+          "derivedFrom": "13e292c20a3fff55c3cd3963152cd5c8da3eeb3ea93385e0dea136f2f55151f6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:berserker-axe",
+      "contentSha256": "21d069c6ba3be3c43b56d58274663655c9c2b6e78f55bed6ca12fa784d6329a3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/berserker-axe.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "198dbda2524ad8b8e4746e04676284d9d3b6a2a93cce2b8311d990c4848239b8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/berserker-axe-original-5a6691d6f1cac8cf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 107837,
+          "sha256": "5a6691d6f1cac8cfab86e8ac74c5767c795ac9afac86df8cd8f09d784bf5f51b",
+          "derivedFrom": "198dbda2524ad8b8e4746e04676284d9d3b6a2a93cce2b8311d990c4848239b8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/berserker-axe-thumbnail-4a7f549baeae5651.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8016,
+          "sha256": "4a7f549baeae565155de98d6f8163003934c2dfcbe43c9ff07e5aca178f1e3ca",
+          "derivedFrom": "198dbda2524ad8b8e4746e04676284d9d3b6a2a93cce2b8311d990c4848239b8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dagger-of-venom",
+      "contentSha256": "71c7602edde0d7959d70fa9cee8796c8fba4633917b405bc4c28f3cb3a2be724",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/dagger-of-venom.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "87a0e7add4ffc76c8ac861cd547b0e63cf842a3f358856cf87a3c158fb2228e5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dagger-of-venom-original-b90ab4b43b079e65.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 73759,
+          "sha256": "b90ab4b43b079e6537db40448dfb5ec2b9d75f90c3bd33619a07b63133bc263b",
+          "derivedFrom": "87a0e7add4ffc76c8ac861cd547b0e63cf842a3f358856cf87a3c158fb2228e5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dagger-of-venom-thumbnail-429f418ae06c622a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5523,
+          "sha256": "429f418ae06c622a82a7a3c25b9e16edd7c43f3e03515d945189eacb6e7dd820",
+          "derivedFrom": "87a0e7add4ffc76c8ac861cd547b0e63cf842a3f358856cf87a3c158fb2228e5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dancing-sword",
+      "contentSha256": "9ef9de479fea64b2ebe3ee2343c44b5d90a81e855213081197840af8876c923f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/dancing-sword.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "963235fd35395030789804e0843fe83778b8db8910c576697a266734754be462",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dancing-sword-original-7a8d04e8a958ac07.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 52053,
+          "sha256": "7a8d04e8a958ac07aae26285694c289732c823660902517ebae5aaa08ee8a939",
+          "derivedFrom": "963235fd35395030789804e0843fe83778b8db8910c576697a266734754be462",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dancing-sword-thumbnail-70620d7d4712cb89.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4544,
+          "sha256": "70620d7d4712cb8942f09630751d47810a2ca567a2ace5a6e2c0733c9a98bca9",
+          "derivedFrom": "963235fd35395030789804e0843fe83778b8db8910c576697a266734754be462",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:defender",
+      "contentSha256": "2770714b2db0676319a6c6e588d8a6bf0d61100d9cd8204ef643908a44d01121",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/defender.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9de9c0f5a0a35a33e40e3c18002bf83a3ff161c71764699f9a2548f187edacad",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/defender-original-5fffa854748bb073.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 57055,
+          "sha256": "5fffa854748bb07303d987af0be8237146bedc826811a2c0465d9b808a3006ee",
+          "derivedFrom": "9de9c0f5a0a35a33e40e3c18002bf83a3ff161c71764699f9a2548f187edacad",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/defender-thumbnail-c8f77e05653e302c.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4628,
+          "sha256": "c8f77e05653e302cf6a1c343a38c43040d9b0dd990b556781ac4aca51ddedaef",
+          "derivedFrom": "9de9c0f5a0a35a33e40e3c18002bf83a3ff161c71764699f9a2548f187edacad",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dragon-slayer",
+      "contentSha256": "9466959b6a8b864ee625c4ae9eeafa81efb1b73bcb2e50e748826abb058dfc81",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/dragon-slayer.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1ef03723dd64ee658cfdb51bfbda8f70982a84bfd6f94e350e67c5c6b9f478e9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dragon-slayer-original-c51389e7987d2e13.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 65775,
+          "sha256": "c51389e7987d2e131ba3c5e3be7f6faa6bc63ceeb2b656320fd95b94be4be6ec",
+          "derivedFrom": "1ef03723dd64ee658cfdb51bfbda8f70982a84bfd6f94e350e67c5c6b9f478e9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dragon-slayer-thumbnail-aa55b59b6c5c4dca.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5178,
+          "sha256": "aa55b59b6c5c4dca57ba1040f521666490f7b5faed7fcaf663ae71d486c02dd7",
+          "derivedFrom": "1ef03723dd64ee658cfdb51bfbda8f70982a84bfd6f94e350e67c5c6b9f478e9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dwarven-thrower",
+      "contentSha256": "5688d6d136a5d63e85e3e365e27d9c51d5a4d3b24446c66116d998ff299600c3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/dwarven-thrower.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "fc7f84cf14af38a634829ae4726dfe4f9037ce4658a15479d77a7523c52cc7a9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dwarven-thrower-original-ebf45c0973b34d0e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 133089,
+          "sha256": "ebf45c0973b34d0ededb7c3cc9626c76ad32ffb4ec7753d81265479012e5dae4",
+          "derivedFrom": "fc7f84cf14af38a634829ae4726dfe4f9037ce4658a15479d77a7523c52cc7a9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dwarven-thrower-thumbnail-89ff3fabb5ef2930.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9278,
+          "sha256": "89ff3fabb5ef2930d8cbfaa17b5d012186804bc7ed622d9f271f60b22d265874",
+          "derivedFrom": "fc7f84cf14af38a634829ae4726dfe4f9037ce4658a15479d77a7523c52cc7a9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hammer-of-thunderbolts",
+      "contentSha256": "2f07ca765d0218e6c4d74d53cefc2a4d69dd7d7a499b40438fe475a2849bab79",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/hammer-of-thunderbolts.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b58b684b35a7c53069eff51403e86968e8b11f2df8c1786ee8b13e451b4d7967",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/hammer-of-thunderbolts-original-0b41c3c7bbc1ce20.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 115214,
+          "sha256": "0b41c3c7bbc1ce20e04331aa3a65fa50faec87fab43507d33ca7f67e5d599f1e",
+          "derivedFrom": "b58b684b35a7c53069eff51403e86968e8b11f2df8c1786ee8b13e451b4d7967",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/hammer-of-thunderbolts-thumbnail-df044e9dbbaeedfb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8333,
+          "sha256": "df044e9dbbaeedfb52085e0f35c305bb1b2418d05c7e13d3cd99afd6ffadfb66",
+          "derivedFrom": "b58b684b35a7c53069eff51403e86968e8b11f2df8c1786ee8b13e451b4d7967",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:scimitar-of-speed",
+      "contentSha256": "d509a22a4e680fc2d04f32c1e058e6249fa894db92a36ee933003655ebf03146",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/scimitar-of-speed.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "514f5575cc31da380705290f3f34ecd8bc7767f168b143f11d7e736c95b1b408",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/scimitar-of-speed-original-ab905076347695cd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 47342,
+          "sha256": "ab905076347695cd1ead5573e082a2909ea554483e4da19cd77ac4e3fbe58405",
+          "derivedFrom": "514f5575cc31da380705290f3f34ecd8bc7767f168b143f11d7e736c95b1b408",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/scimitar-of-speed-thumbnail-ce4e404e547eb271.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4056,
+          "sha256": "ce4e404e547eb27104041efe1cceac6cd386467c11d2367efff6c23ece716ba4",
+          "derivedFrom": "514f5575cc31da380705290f3f34ecd8bc7767f168b143f11d7e736c95b1b408",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sun-blade",
+      "contentSha256": "62576e5066e7880516c52bf622dc6967155376559c86244c4edb5dc209c9b97d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v194/sun-blade.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d2855e215051f4689a542cb9ae8734194927696eac8806979e0f9a6ef5c271f0",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/sun-blade-original-77f7b13cef2c2b47.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 71555,
+          "sha256": "77f7b13cef2c2b471d7b330121772bf8e00b13fc94bba6e08929a863f8b9dd5a",
+          "derivedFrom": "d2855e215051f4689a542cb9ae8734194927696eac8806979e0f9a6ef5c271f0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/sun-blade-thumbnail-996aa6b408bb7e56.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5656,
+          "sha256": "996aa6b408bb7e56adc07a45628c300bcbb74e2701fac7ebd7d7ecb2c562d905",
+          "derivedFrom": "d2855e215051f4689a542cb9ae8734194927696eac8806979e0f9a6ef5c271f0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

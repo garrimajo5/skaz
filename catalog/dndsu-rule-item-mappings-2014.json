@@ -910,6 +910,90 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209"
+    },
+    {
+      "url": "https://dnd.su/items/160-weapon-1-2-3/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:weapon-plus-1",
+        "srd51:2014:item:weapon-plus-2",
+        "srd51:2014:item:weapon-plus-3"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250"
+    },
+    {
+      "url": "https://dnd.su/items/237-berserker-axe/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:berserker-axe",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211"
+    },
+    {
+      "url": "https://dnd.su/items/85-dagger-of-venom/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dagger-of-venom",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215"
+    },
+    {
+      "url": "https://dnd.su/items/232-dancing-sword/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dancing-sword",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=215"
+    },
+    {
+      "url": "https://dnd.su/items/54-defender/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:defender",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=218"
+    },
+    {
+      "url": "https://dnd.su/items/241-dragon-slayer/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dragon-slayer",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219"
+    },
+    {
+      "url": "https://dnd.su/items/31-dwarven-thrower/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dwarven-thrower",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
+    },
+    {
+      "url": "https://dnd.su/items/149-hammer-of-thunderbolts/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:hammer-of-thunderbolts",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=224"
+    },
+    {
+      "url": "https://dnd.su/items/215-scimitar-of-speed/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:scimitar-of-speed",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=241"
+    },
+    {
+      "url": "https://dnd.su/items/217-sun-blade/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:sun-blade",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246"
     }
   ],
   "bestiary": [

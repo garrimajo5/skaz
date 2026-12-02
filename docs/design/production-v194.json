@@ -1,0 +1,353 @@
+{
+  "batch": "production-v194",
+  "entries": [
+    {
+      "id": "srd51:2014:item:weapon-plus-1",
+      "sourcePath": "data/art-production-v194/weapon-plus-1.png",
+      "sourceSha256": "aee729eb806fddb57d7f4dca20c335cf65c9e1a1dc84c9fefd0fc85ac620dccf",
+      "referenceDrafts": [],
+      "brief": "A fantasy enchanted short sword, chestnut leather grip and brushed bronze cross guard with one clearly visible amber diamond inlay. Matte steel blade, modest craftsman's style. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 8
+          },
+          {
+            "size": 384,
+            "margin": 29
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:weapon-plus-2",
+      "sourcePath": "data/art-production-v194/weapon-plus-2.png",
+      "sourceSha256": "96a05ed050baf88bb8fa8d566734e5c17330159efa588b01060c9ba5f0ba070e",
+      "referenceDrafts": [],
+      "brief": "A fantasy enchanted long rapier with a compact silvery swept guard, two blue sapphire accents in the guard, and a cobalt grip. Cool metal, slender elegant silhouette. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:weapon-plus-3",
+      "sourcePath": "data/art-production-v194/weapon-plus-3.png",
+      "sourceSha256": "13e292c20a3fff55c3cd3963152cd5c8da3eeb3ea93385e0dea136f2f55151f6",
+      "referenceDrafts": [],
+      "brief": "A fantasy enchanted single edged curved saber, warm gold filigree hilt, pale ivory grip, three separated green emerald inlays. Elegant curved bright blade and bold warm-gold silhouette. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 20
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:berserker-axe",
+      "sourcePath": "data/art-production-v194/berserker-axe.png",
+      "sourceSha256": "198dbda2524ad8b8e4746e04676284d9d3b6a2a93cce2b8311d990c4848239b8",
+      "referenceDrafts": [],
+      "brief": "A rough dark iron fantasy double-bit battleaxe, asymmetrical etched broad head with deep red enamel and dark leather binding. Thick angular silhouette and iron fasteners. No red fluid. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 6
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dagger-of-venom",
+      "sourcePath": "data/art-production-v194/dagger-of-venom.png",
+      "sourceSha256": "87a0e7add4ffc76c8ac861cd547b0e63cf842a3f358856cf87a3c158fb2228e5",
+      "referenceDrafts": [],
+      "brief": "A restrained dark-green fantasy dagger with a rich mottled jasper inlay and dark bronze handle, short sinuous leaf-shaped blade and emerald green inset. The green coloration is a decorative material, no liquid or drips. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dancing-sword",
+      "sourcePath": "data/art-production-v194/dancing-sword.png",
+      "sourceSha256": "963235fd35395030789804e0843fe83778b8db8910c576697a266734754be462",
+      "referenceDrafts": [],
+      "brief": "A graceful arcing silver fantasy longsword with a narrow aqua hilt and violet stone, stylized sweeping curls built into its turquoise crossguard suggesting the motion of a dancer. Whole sword alone, no magical trails. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:defender",
+      "sourcePath": "data/art-production-v194/defender.png",
+      "sourceSha256": "9de9c0f5a0a35a33e40e3c18002bf83a3ff161c71764699f9a2548f187edacad",
+      "referenceDrafts": [],
+      "brief": "A heavy straight medieval fantasy longsword with a distinctive reinforced wide blue-grey crossguard shaped like two small shield wings turning inward and a dark steel blade. Simple silhouette, polished oval pale stone in pommel. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 20
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dragon-slayer",
+      "sourcePath": "data/art-production-v194/dragon-slayer.png",
+      "sourceSha256": "1ef03723dd64ee658cfdb51bfbda8f70982a84bfd6f94e350e67c5c6b9f478e9",
+      "referenceDrafts": [],
+      "brief": "An elegant reinforced fantasy broadsword with compact gold dragon head guard and a clean engraved scale-like motif in a central metal panel. Oxidized teal wrapped handle, neutral silver blade. No actual animal or people. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dwarven-thrower",
+      "sourcePath": "data/art-production-v194/dwarven-thrower.png",
+      "sourceSha256": "fc7f84cf14af38a634829ae4726dfe4f9037ce4658a15479d77a7523c52cc7a9",
+      "referenceDrafts": [],
+      "brief": "An iconic blocky dwarven-style fantasy warhammer, short sturdy dark oak handle and forged bronze rectangular head with silver squared edges, large angular inlaid teal geometry. Ornate game item, no functional engineering diagram. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 13
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:hammer-of-thunderbolts",
+      "sourcePath": "data/art-production-v194/hammer-of-thunderbolts.png",
+      "sourceSha256": "b58b684b35a7c53069eff51403e86968e8b11f2df8c1786ee8b13e451b4d7967",
+      "referenceDrafts": [],
+      "brief": "A very large-looking double faced fantasy maul, chunky blackened steel head wrapped in angular brass lightning-shaped bands and two blue glass inlays, dark red short grip. Broad powerful game silhouette, no external sparks. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:scimitar-of-speed",
+      "sourcePath": "data/art-production-v194/scimitar-of-speed.png",
+      "sourceSha256": "514f5575cc31da380705290f3f34ecd8bc7767f168b143f11d7e736c95b1b408",
+      "referenceDrafts": [],
+      "brief": "One fantasy scimitar with an elegant sweeping slender red-orange blade and brushed gold open ring guard. Dynamic silhouette without motion blur, deep navy hilt and warm amber ornament. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 18
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:sun-blade",
+      "sourcePath": "data/art-production-v194/sun-blade.png",
+      "sourceSha256": "d2855e215051f4689a542cb9ae8734194927696eac8806979e0f9a6ef5c271f0",
+      "referenceDrafts": [],
+      "brief": "One fantasy Sun Blade with a broad unmistakable warm gold radiant energy blade, sculpted golden crossguard inspired by sun rays and stout white grip. The light is entirely contained inside the blade silhouette, isolated with crisp alpha, no external bloom. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single complete fantasy tabletop item diagonally from lower left to upper right in a square. Keep every tip inside at least 12% empty padding. Painterly realistic studio rendering, believable materials, soft directional highlights, clear iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 7
+          },
+          {
+            "size": 384,
+            "margin": 28
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-weapons-77.md"
+      }
+    }
+  ]
+}
