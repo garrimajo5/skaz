@@ -10,6 +10,19 @@ BASE = ('Beast Large beast, unaligned Armor Class 12 (natural armor) '
 
 
 class MonsterAuditTests(unittest.TestCase):
+    def test_full_source_membership_checks_id_sets_and_rejects_duplicate_sources_and_cards(self):
+        audit = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        check = audit['check_catalog_membership']
+        base, appendix, variants = ['base'], ['npc'], ['variant']
+        cards = [{'id': key} for key in ['variant', 'npc', 'base']]
+        self.assertEqual(check(base, appendix, variants, cards), {'base': 1, 'appendix': 1, 'variants': 1})
+        with self.assertRaisesRegex(ValueError, 'missing=base; extra=replacement'):
+            check(base, appendix, variants, [card if card['id'] != 'base' else {'id': 'replacement'} for card in cards])
+        with self.assertRaisesRegex(ValueError, 'duplicated=variant'):
+            check(base, appendix, variants, [*cards, {'id': 'variant'}])
+        with self.assertRaisesRegex(ValueError, 'Duplicate SRD source IDs: base'):
+            check(base, ['base'], variants, cards)
+
     def test_lycanthrope_form_speeds_do_not_replace_human_speed(self):
         forms = (
             ('Werebear', '40 ft., climb 30 ft. in bear or hybrid form'),
