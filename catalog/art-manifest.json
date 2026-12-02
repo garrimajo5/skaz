@@ -36873,6 +36873,270 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-animal-friendship",
+      "contentSha256": "ecf66e3f99f57c224894dea8978b77dc30ee8ab626a03c983bcc1934a2dec63f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v196/potion-of-animal-friendship.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "622024c69a2b82aa6c1ef676357b5cf118a175890ba3af9d27ed323280b4035f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-animal-friendship-original-607c10fa6e95c130.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 190122,
+          "sha256": "607c10fa6e95c130dad54449f43255cdd888d5c7fa59351282b54b4b9e449db9",
+          "derivedFrom": "622024c69a2b82aa6c1ef676357b5cf118a175890ba3af9d27ed323280b4035f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-animal-friendship-thumbnail-43a42484a9ff7964.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12996,
+          "sha256": "43a42484a9ff79647e8135ab3d6383fe961775bb42f868794d926f4da6db3729",
+          "derivedFrom": "622024c69a2b82aa6c1ef676357b5cf118a175890ba3af9d27ed323280b4035f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-clairvoyance",
+      "contentSha256": "2f2d2aae2fc7bf258cdfadd76f0bd065fae5c641f8ce54752ebbcddd7dc2339c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v196/potion-of-clairvoyance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "90a45b26dbbe6fd2ee5dea5584edda6eddcf36983f35c38c64d35b8f7cc80b97",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-clairvoyance-original-d31ff16ed698092c.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 105527,
+          "sha256": "d31ff16ed698092ccab33523b23db842792a42297e7cf993224754bb2b109335",
+          "derivedFrom": "90a45b26dbbe6fd2ee5dea5584edda6eddcf36983f35c38c64d35b8f7cc80b97",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-clairvoyance-thumbnail-76aa1c0b7ec771f8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7498,
+          "sha256": "76aa1c0b7ec771f8986ab49e3d48f48680cddc2b4b825425275ef75e7a99bdd4",
+          "derivedFrom": "90a45b26dbbe6fd2ee5dea5584edda6eddcf36983f35c38c64d35b8f7cc80b97",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-climbing",
+      "contentSha256": "1a600e3537fc20a60513069c42cbe35cc7c76452796bd09fd07c9f16bb337ab7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v196/potion-of-climbing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6c5b80d291be2433708a5e78081ab16adefa9b8b363509f4da03161576aa2608",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-climbing-original-b096f835efa02f68.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 168745,
+          "sha256": "b096f835efa02f68be2d9394b868e87b33a8fc824928d7aafb2e78ffd1c8ccca",
+          "derivedFrom": "6c5b80d291be2433708a5e78081ab16adefa9b8b363509f4da03161576aa2608",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-climbing-thumbnail-b33f7cd829cc5be5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12117,
+          "sha256": "b33f7cd829cc5be5a7cff2ce18155119a3d7857360e5445892e74d29a3ec280b",
+          "derivedFrom": "6c5b80d291be2433708a5e78081ab16adefa9b8b363509f4da03161576aa2608",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-diminution",
+      "contentSha256": "c4042d4849262489253b9cbb2a5df5546b9dee37c764a23342b716dc62d25c62",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v196/potion-of-diminution.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "44897a44d87a1b7bfc2ea0a77f6385db1873f6c6d74e2aef64d4088d2bf03d78",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-diminution-original-dd3c8326ac76ddb9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 144477,
+          "sha256": "dd3c8326ac76ddb945410d944734af8bd1448df64e91d61a1add81cc0606d62f",
+          "derivedFrom": "44897a44d87a1b7bfc2ea0a77f6385db1873f6c6d74e2aef64d4088d2bf03d78",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-diminution-thumbnail-3a6049d3c0005f76.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10279,
+          "sha256": "3a6049d3c0005f768f08fae09526af04a18849f7d755245a0b1ce44572d25f69",
+          "derivedFrom": "44897a44d87a1b7bfc2ea0a77f6385db1873f6c6d74e2aef64d4088d2bf03d78",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-flying",
+      "contentSha256": "daea6696ddda09ba5711a38fe03d4e8e5899cd4044fab6ba5b382d4dd8f5bc96",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v196/potion-of-flying.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c94ddced8d7fef71ae934760ead6e3b0deb81b2b531a4e9c5866154f21999b3a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-flying-original-993e658419b02d5a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 117117,
+          "sha256": "993e658419b02d5a6b9dcd1c939def1bba81e5a0a342d0eef025bb6aa90f39c6",
+          "derivedFrom": "c94ddced8d7fef71ae934760ead6e3b0deb81b2b531a4e9c5866154f21999b3a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-flying-thumbnail-083e9a50fe877871.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8887,
+          "sha256": "083e9a50fe8778714f335bf520032c2d746142d1c9f2036a6e4e2784deb779af",
+          "derivedFrom": "c94ddced8d7fef71ae934760ead6e3b0deb81b2b531a4e9c5866154f21999b3a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-gaseous-form",
+      "contentSha256": "b1da6b9478f10fa6e29f2493e11ac74d7a734d197166aec9a7d186ec6065b000",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v196/potion-of-gaseous-form.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "686397c1af00e7f7619a0bdb815142c25002ca4c6af59fa2df10a6deaf2fa622",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-gaseous-form-original-c57e0787b5941a0d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 159034,
+          "sha256": "c57e0787b5941a0d044fb688a38d842434088e69d6c3d3fb2c93bb2190eafb02",
+          "derivedFrom": "686397c1af00e7f7619a0bdb815142c25002ca4c6af59fa2df10a6deaf2fa622",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-gaseous-form-thumbnail-408860389a6cd1b8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11913,
+          "sha256": "408860389a6cd1b85568faeb838ab0c6cc4832126e827d59c6e2375de9912215",
+          "derivedFrom": "686397c1af00e7f7619a0bdb815142c25002ca4c6af59fa2df10a6deaf2fa622",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

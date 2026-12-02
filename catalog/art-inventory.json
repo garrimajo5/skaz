@@ -2014,6 +2014,120 @@
     "contentSha256": "a69ce8b26e67f0a378d8dd402dbde380f4b6d631243009a85d5aab0644a9a148"
   },
   {
+    "id": "srd51:2014:item:potion-of-animal-friendship",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье дружбы с животными",
+      "en": "Potion of Animal Friendship"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz potion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ecf66e3f99f57c224894dea8978b77dc30ee8ab626a03c983bcc1934a2dec63f"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-clairvoyance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье ясновидения",
+      "en": "Potion of Clairvoyance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz potion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2f2d2aae2fc7bf258cdfadd76f0bd065fae5c641f8ce54752ebbcddd7dc2339c"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-climbing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье лазания",
+      "en": "Potion of Climbing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz potion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1a600e3537fc20a60513069c42cbe35cc7c76452796bd09fd07c9f16bb337ab7"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-diminution",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье уменьшения",
+      "en": "Potion of Diminution"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz potion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c4042d4849262489253b9cbb2a5df5546b9dee37c764a23342b716dc62d25c62"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-flying",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье полёта",
+      "en": "Potion of Flying"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz potion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "daea6696ddda09ba5711a38fe03d4e8e5899cd4044fab6ba5b382d4dd8f5bc96"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-gaseous-form",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье газообразной формы",
+      "en": "Potion of Gaseous Form"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz potion v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b1da6b9478f10fa6e29f2493e11ac74d7a734d197166aec9a7d186ec6065b000"
+  },
+  {
     "id": "srd51:2014:item:potion-of-greater-healing",
     "kind": "item",
     "ruleset": "5e-2014",
