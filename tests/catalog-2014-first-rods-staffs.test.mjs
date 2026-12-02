@@ -23,7 +23,7 @@ test('2014 striking, withering and rulership preserve their separate activations
   assert.doesNotMatch(withering.text,/немагическим|уничтож/u);
   assert.match(rulership.text,/выбранных существ, которых видишь в пределах 120 футов/u);
   assert.match(rulership.text,/Мудрости СЛ 15.*на 8 часов.*доверенным лидером/u);
-  assert.match(rulership.text,/ты или твои спутники.*вред.*против её природы.*со следующего рассвета/u);
+  assert.match(rulership.text,/ты или твои спутники.*вред.*ей приказывают.*против её природы.*со следующего рассвета/u);
 });
 
 test('three new 2014 items import separately and inventory starts with unknown charge counts', () => {
@@ -41,6 +41,8 @@ test('three new 2014 items import separately and inventory starts with unknown c
       const card = bundles[index], entry = card.entries[0];
       assert.equal(entry.id,'srd51:2014:item:'+slug);
       assert.match(entry.source.url,new RegExp('#page='+page+'$'));
+      const pages=read(slug+'.coverage').entries[0].pages;
+      assert.deepEqual(pages,slug==='rod-of-rulership'?[240,241]:[page]);
       assert.equal(entry.source.usage,'cc-by-4.0');
       assert.deepEqual([entry.item.type,entry.item.rarity,entry.item.attunement,entry.item.charges?.max,entry.item.attunementRequirement],
         [type,rarity,true,max,requirement]);
