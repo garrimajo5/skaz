@@ -402,6 +402,21 @@ Backgrounds и Speed. Отдельных заголовков двух закл�
 остаются открытыми. [Эррата](https://www.dndbeyond.com/sources/dnd/sae/spelljammer-adventures-in-space) ·
 [Отчёт и SHA](../catalog/d07-spelljammer-spell-source-2014.json)
 
+### Два заклинания Sigil and the Outlands
+
+У Gate Seal и Warp Sense отдельные ID карточек и именные ссылки из
+оглавления первой главы. Указатель показывает Gate Seal 4-го круга:
+дальность 60 футов и значок куба 30 футов. Warp Sense указан на 2-м круге
+с концентрацией. Обе карточки и глава ведут к товару Planescape.
+[Фильтр издателя](https://www.dndbeyond.com/spells?filter-source=114) ·
+[Оглавление Sigil and the Outlands](https://www.dndbeyond.com/sources/dnd/paitm/sato)
+
+Точные два названия в закреплённом SRD 5.1 не найдены. Контрольный заголовок
+отдельного заклинания Gate найден на PDF-странице 148. Полные правила,
+печатная редакция и права публикации остаются открытыми.
+[SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf) ·
+[Отчёт и SHA](../catalog/d07-planescape-spell-source-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас

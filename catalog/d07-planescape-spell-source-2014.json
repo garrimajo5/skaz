@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "205",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=114",
+    "sha256": "c3664c4e0e451667627f660e4d5651770d74e607cc40786feca6aa677c9caf9f",
+    "rowCount": 2
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/paitm/sato",
+    "sha256": "cd33bba327cc02a68880d6de3c0e1aaf0eee4a095b00668b1918ef5f2840f16b",
+    "locator": "https://www.dndbeyond.com/sources/paitm/sato/character-options#Spells",
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/paitm/sato/character-options",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/paitm/sato/character-options",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/paitm/sato/character-options",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/planescape-adventures-in-the-multiverse-digital",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/planescape-adventures-in-the-multiverse-digital",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/planescape-adventures-in-the-multiverse-digital",
+        "bodyRead": false
+      }
+    ]
+  },
+  "routeReceiptsSha256": "38065a1c8093b02a6e6018848c06436ad002a24f7ff4256b4f661c33aeacb712",
+  "spells": [
+    {
+      "name": "Gate Seal",
+      "observationId": "dndsu:spells:6578",
+      "cardUrl": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+      "indexFields": {
+        "level": 4,
+        "school": "abjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Minute",
+        "duration": "24 Hours",
+        "range": "60 ft. (30 ft. )"
+      },
+      "indexArea": {
+        "shape": "cube",
+        "feet": 30
+      },
+      "tocLocator": "https://www.dndbeyond.com/sources/paitm/sato/character-options#GateSeal",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/planescape-adventures-in-the-multiverse",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Warp Sense",
+      "observationId": "dndsu:spells:6579",
+      "cardUrl": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+      "indexFields": {
+        "level": 2,
+        "school": "divination",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "Self"
+      },
+      "indexArea": null,
+      "tocLocator": "https://www.dndbeyond.com/sources/paitm/sato/character-options#WarpSense",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/planescape-adventures-in-the-multiverse",
+        "bodyRead": false
+      }
+    }
+  ],
+  "srd": {
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+    "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+    "pages": 403,
+    "gateHeadingPage": 148,
+    "exactNamePages": {
+      "Gate Seal": [],
+      "Warp Sense": []
+    }
+  },
+  "printedVersionEstablished": false,
+  "fullSpellTextReviewed": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
