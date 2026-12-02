@@ -39,9 +39,56 @@ class ItemAuditTests(unittest.TestCase):
                 header(text, 'Ring of Warmth')
 
     def test_requirements_are_not_silently_dropped(self):
-        expected = header('Example Ring, rare (requires attunement by a paladin) Body.', 'Example')
-        self.assertIn('unsupported attunement requirement: by a paladin', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True}}, expected))
+        expected = header('Example Ring, rare (requires attunement by a noble) Body.', 'Example')
+        self.assertIn('unsupported attunement requirement: by a noble', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True}}, expected))
         self.assertIn('attunementRequirement', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True, 'attunementRequirement': 'wrong'}}, {'type': 'ring', 'rarity': 'rare', 'attunement': True}))
+
+    def test_pinned_split_attunement_tokens_are_recognized(self):
+        for clause in ['requires a ttunement', 'requires attun ement', ' requires attunement']:
+            with self.subTest(clause=clause):
+                value = header(f'Example Ring, rare ({clause}) Body.', 'Example')
+                self.assertEqual(value, {'type': 'ring', 'rarity': 'rare', 'attunement': True})
+
+    def test_horn_metal_variants_require_all_four_metals(self):
+        text = ('Horn of Valhalla Wondrous item, rare (silver or brass), very rare (bronze), '
+                'or legendary (iron) You can use an action to blow this horn.')
+        self.assertEqual(header(text, 'Horn of Valhalla'),
+                         {'type': 'wondrous', 'rarity': 'varies', 'attunement': False})
+        for altered in [text.replace('silver or brass', 'silver'), text.replace('very rare', 'uncommon')]:
+            with self.assertRaisesRegex(ValueError, 'bounded Horn of Valhalla rarities'):
+                header(altered, 'Horn of Valhalla')
+
+    def test_archmagi_class_and_alignment_requirements_are_both_checked(self):
+        text = ("Robe of the Archmagi Wondrous item, legendary (requires attunement by a sorcerer, warlock, or wizard) "
+                "This elegant garment is a robe. The robe's color corresponds to the alignment for which it was created. "
+                "You can't attune to a robe of the archmagi that doesn't correspond to your alignment.")
+        expected = header(text, 'Robe of the Archmagi')
+        item = {'type': 'wondrous', 'rarity': 'legendary', 'attunement': True,
+                'attunementRequirement': 'Чародей, колдун или волшебник. Цвет мантии соответствует мировоззрению.'}
+        self.assertEqual(differences({'item': item}, expected), [])
+        item['attunementRequirement'] = 'Чародей, колдун или волшебник.'
+        self.assertEqual(differences({'item': item}, expected), ['attunementRequirement'])
+        with self.assertRaisesRegex(ValueError, 'alignment requirement'):
+            header(text.split(" You can't attune",1)[0], 'Robe of the Archmagi')
+
+    def test_class_requirement_allows_only_a_terminal_period(self):
+        expected = header('Example Weapon, legendary (requires attunement by a paladin) Body.', 'Example')
+        item = {'type': 'weapon', 'rarity': 'legendary', 'attunement': True, 'attunementRequirement': 'Паладин.'}
+        self.assertEqual(differences({'item': item}, expected), [])
+        item['attunementRequirement'] = 'Паладин или воин.'
+        self.assertEqual(differences({'item': item}, expected), ['attunementRequirement'])
+
+    def test_two_ring_capacities_do_not_borrow_the_next_items(self):
+        following = ' Ring of Another Ring, rare This ring has 12 charges, and it regains them.'
+        ram = 'Ring of the Ram Ring, rare (requires attun ement) This ring has 3 charges, and it regains them.'
+        stars = ('Ring of Shooting Stars Ring, very rare (requires attunement outdoors at night) '
+                 'While wearing this ring in dim light or darkness, you can cast dancing lights and light '
+                 'from the ring at will. Casting either spell from the ring requires an action. The ring has 6 charges.')
+        for name, count, text in [('Ring of the Ram', 3, ram), ('Ring of Shooting Stars', 6, stars)]:
+            with self.subTest(name=name):
+                self.assertEqual(header(text + following, name)['chargeMaximum'], count)
+                with self.assertRaisesRegex(ValueError, 'Missing ring capacity'):
+                    header(text.replace(str(count) + ' charges', 'powers') + following, name)
 
     def test_staff_charges_are_bounded_by_next_item(self):
         own = 'Staff of Striking Staff, very rare (requires attunement) Body. The staff has 10 charges.'
