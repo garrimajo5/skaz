@@ -5890,6 +5890,25 @@
     "contentSha256": "cb4659bc664ad873789e90fcf000d1f8829f14cdc9f7b901516c1fd3b6f72425"
   },
   {
+    "id": "srd51:2014:monster:lamia",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ламия",
+      "en": "Lamia"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=325",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz lamia manticore and medusa v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 325.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "5c2b4e5101e88c8a568343d383c95808fb9895df86a6e81ad33da3bf29080c77"
+  },
+  {
     "id": "srd51:2014:monster:lemure",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6061,6 +6080,25 @@
     "contentSha256": "51bfd3dd6ba9bea84f078f5fc5e43200b9d3e4f7a145ab87721c21f57bfc0929"
   },
   {
+    "id": "srd51:2014:monster:manticore",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мантикора",
+      "en": "Manticore"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=329",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz lamia manticore and medusa v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 329–330.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6c3091b58bf321a477dcb21aa01d388239493fa59e9557a70f2daf909a8c8191"
+  },
+  {
     "id": "srd51:2014:monster:marilith",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6097,6 +6135,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "b645ca2952758dfc5b6a2274fb7868a29df315af6f06d9449221c7ef5c8d8c3e"
+  },
+  {
+    "id": "srd51:2014:monster:medusa",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Медуза",
+      "en": "Medusa"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=330",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz lamia manticore and medusa v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 330.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "5f786db827f185d86d7937bb0b18da1aa296e8b1f1529384e0dce8116e7051e5"
   },
   {
     "id": "srd51:2014:monster:mimic",

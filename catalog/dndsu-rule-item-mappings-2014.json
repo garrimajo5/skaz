@@ -1380,6 +1380,30 @@
       "challenge": "23",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/16940-kraken"
+    },
+    {
+      "url": "https://dnd.su/bestiary/215-lamia/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:lamia",
+      "challenge": "4",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16941-lamia"
+    },
+    {
+      "url": "https://dnd.su/bestiary/226-manticore/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:manticore",
+      "challenge": "3",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16951-manticore"
+    },
+    {
+      "url": "https://dnd.su/bestiary/227-medusa/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:medusa",
+      "challenge": "6",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16954-medusa"
     }
   ],
   "publisherOnly": [

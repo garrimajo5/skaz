@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 755,
+  "total": 758,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 299,
-      "accepted": 299
+      "total": 302,
+      "accepted": 302
     }
   },
   "statuses": {
@@ -332,6 +332,7 @@
       "srd51:2014:monster:knight",
       "srd51:2014:monster:kobold",
       "srd51:2014:monster:kraken",
+      "srd51:2014:monster:lamia",
       "srd51:2014:monster:lemure",
       "srd51:2014:monster:lich",
       "srd51:2014:monster:lion",
@@ -341,8 +342,10 @@
       "srd51:2014:monster:magma-mephit",
       "srd51:2014:monster:magmin",
       "srd51:2014:monster:mammoth",
+      "srd51:2014:monster:manticore",
       "srd51:2014:monster:marilith",
       "srd51:2014:monster:mastiff",
+      "srd51:2014:monster:medusa",
       "srd51:2014:monster:mimic",
       "srd51:2014:monster:minotaur",
       "srd51:2014:monster:minotaur-skeleton",

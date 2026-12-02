@@ -191,6 +191,19 @@ def check_spellcasting_inventory(pages,manifest,cards,spells):
     return result
 
 
+def innate_spell_ref(title, restrictions):
+    for suffix,target in restrictions.items():
+        if title.endswith(suffix):
+            return {'id':innate_spell_id(title.removesuffix(suffix)), 'target':target}
+    return {'id':innate_spell_id(title), 'target':None}
+
+
+def innate_spell_id(title):
+    if not re.fullmatch(r'[a-z]+(?: [a-z]+)*',title):
+        raise ValueError('Unsupported innate spell name')
+    return 'srd51:2014:spell:'+title.replace(' ','-')
+
+
 def innate_spellcasting(text,name):
     text=normalize(text).replace("Charism a", "Charisma")
     start=re.search(re.escape(name)+r'\s+(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',text)
@@ -198,20 +211,19 @@ def innate_spellcasting(text,name):
     body=text[start.end():]
     next_block=re.search(r'\b(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',body)
     if next_block:body=body[:next_block.start()]
-    caster=re.search(r"spellcasting ability is (Charisma|Intelligence|Wisdom)(?: \(spell save DC (\d+)(?:, \+\d+ to hit with spell attacks)?\))?\..*?following spells, requiring (only verbal|no material) components: (.*?)(?: Magic Resistance\.| Magic Weapons\.| Regeneration\.| Spider Climb\.| Actions)",body)
+    caster=re.search(r"spellcasting ability is (Charisma|Intelligence|Wisdom)(?: \(spell save DC (\d+)(?:, \+\d+ to hit with spell attacks)?\))?\..*?following spells, requiring (only verbal|no material) components[:.] (.*?)(?: Magic Resistance\.| Magic Weapons\.| Regeneration\.| Spider Climb\.| Actions)",body)
     if not caster:raise ValueError('Unsupported innate spellcasting block for '+name)
-    marks=list(re.finditer(r'At will:|([1-9])/day each:',caster[4]))
+    marks=list(re.finditer(r'At will:|([1-9])/day( each)?:',caster[4]))
     if not marks or marks[0].start()!=0:raise ValueError('Unsupported innate frequency')
     groups=[]
     for i,mark in enumerate(marks):
         names=caster[4][mark.end():marks[i+1].start() if i+1<len(marks) else len(caster[4])].strip().split(',')
-        names=[value.strip() for value in names]
-        spells=[]
-        for name_text in names:
-            target='self' if name_text.endswith(' (self only)') else None
-            name_text=name_text.removesuffix(' (self only)')
-            if not re.fullmatch(r'[a-z]+(?: [a-z]+)*',name_text):raise ValueError('Unsupported innate spell name')
-            spells.append({'id':'srd51:2014:spell:'+name_text.replace(' ','-'),'target':target})
+        if mark[1] and not mark[2] and len(names)!=1:
+            raise ValueError('Single innate frequency lists more than one spell')
+        spells=[innate_spell_ref(value.strip(), {
+            ' (self only)':'self',
+            ' (any humanoid form)':'any-humanoid-form',
+        }) for value in names]
         groups.append({'usesPerDay':int(mark[1]) if mark[1] else None,'spells':spells})
     if len({g['usesPerDay'] for g in groups})!=len(groups):raise ValueError('Duplicate innate frequency')
     return {'ability':{'Charisma':'cha','Intelligence':'int','Wisdom':'wis'}[caster[1]],'saveDC':int(caster[2]) if caster[2] else None,'components':'verbal-only' if caster[3]=='only verbal' else 'no-material','groups':groups}
@@ -236,16 +248,16 @@ def authored_innate_spellcasting(text):
     if not header or not listing:raise ValueError('Missing authored innate casting list')
     components='verbal-only' if 'только вербальные компоненты' in text.lower() else 'no-material' if 'без материальных компонентов' in text.lower() else None
     listing='Без ограничений — '+listing[1]
-    marks=list(re.finditer(r'Без ограничений —|([1-9]) раз(?:а|ов)? в день каждое —',listing))
+    marks=list(re.finditer(r'Без ограничений —|([1-9]) раз(?:а|ов)? в день( каждое)? —',listing))
     groups=[]
     for i,mark in enumerate(marks):
         names=listing[mark.end():marks[i+1].start() if i+1<len(marks) else len(listing)].strip(' ;').split(', ')
-        spells=[]
-        for title in names:
-            target='self' if title.endswith(' только на себя') else None
-            title=title.removesuffix(' только на себя')
-            if not re.fullmatch(r'[a-z]+(?: [a-z]+)*',title):raise ValueError('Unsupported authored innate spell name')
-            spells.append({'id':'srd51:2014:spell:'+title.replace(' ','-'),'target':target})
+        if mark[1] and not mark[2] and len(names)!=1:
+            raise ValueError('Single authored innate frequency lists more than one spell')
+        spells=[innate_spell_ref(title, {
+            ' только на себя':'self',
+            ' (любой облик гуманоида)':'any-humanoid-form',
+        }) for title in names]
         groups.append({'usesPerDay':int(mark[1]) if mark[1] else None,'spells':spells})
     return {'ability':{'Харизма':'cha','Интеллект':'int','Мудрость':'wis'}[header[1]],'saveDC':int(header[2]) if header[2] else None,'components':components,'groups':groups}
 
@@ -912,7 +924,7 @@ def main():
     night_manifest=json.loads((ROOT/'catalog/srd51-night-fiends.coverage.json').read_text(encoding='utf-8-sig'))
     night_pages={n:reader.pages[n-1].extract_text() for row in night_manifest['entries'] for n in row['pages']}
     innate_counts.update(check_innate_spellcasting_inventory(night_pages,night_manifest,cards,spells))
-    for package in ['srd51-demon-casters','srd51-pit-fiend','srd51-fiend-intrigues','srd51-drider']:
+    for package in ['srd51-demon-casters','srd51-pit-fiend','srd51-fiend-intrigues','srd51-drider','srd51-lamia']:
         manifest=json.loads((ROOT/('catalog/'+package+'.coverage.json')).read_text(encoding='utf-8-sig'))
         source_pages={n:monster_pages[n] for row in manifest['entries'] for n in row['pages']}
         innate_counts.update(check_innate_spellcasting_inventory(source_pages,manifest,cards,spells))
