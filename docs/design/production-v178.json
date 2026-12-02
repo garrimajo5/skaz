@@ -1,0 +1,92 @@
+{
+  "batch": "production-v178",
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-swarming-insects",
+      "sourcePath": "data/art-production-v178/staff-of-swarming-insects.png",
+      "sourceSha256": "c1b4ff3177b0a79391fc90b43ab9d2232b385a11c39a51f7ff775777b5c4ea7d",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG item library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Diagonal lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A dark thick brown hardwood quarterstaff with a compact oval honey-amber head. At the top, several sturdy bronze claw-shaped holds enclose the amber stone, in whose interior is a small dark flying beetle silhouette. The shaft has two restrained bands with repeating insect-wing motifs and tarnished gold fittings. No loose insects or glow outside the topper. Chunky shape and warm dark bronze palette.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 12
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-woodlands-absorption-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-the-woodlands",
+      "sourcePath": "data/art-production-v178/staff-of-the-woodlands.png",
+      "sourceSha256": "0ed0b1247383c0c0d2f69f8394fe01e8ddbf912f644182e75c4bb8edf1d1c010",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG item library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Diagonal lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A graceful but robust woodland druid's staff carved from a living oak branch with dark reddish bark, smooth forest-green grip wrap and capped foot. The head unmistakably resembles a tiny silhouetted oak branch fork with three clean sage-green oak leaves curving inward and one acorn. No loose leaves, scattered particles or fragile twigs close to frame. Distinct from a green crystal and from a medical healing staff.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 12
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-woodlands-absorption-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-absorption",
+      "sourcePath": "data/art-production-v178/rod-of-absorption.png",
+      "sourceSha256": "7b23bb1f21b572c73b55f869b2df898b947c2a0131d4535b3e657300a8e8260f",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG item library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Diagonal lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. Short heavy magical silver rod with a polished silver-violet prismatic core held in a charcoal metal ring, very simple bolt-ring shape, distinct from a regal gold scepter. Midnight-blue enamel handle, stylized stepped lines along the shaft converge toward the gem head. Inside it, subtle violet swirls suggesting energy being drawn inward, no outward streamers. Compact solid focus and generous alpha margins.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 10
+          },
+          {
+            "size": 384,
+            "margin": 40
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-woodlands-absorption-77.md"
+      }
+    }
+  ]
+}
