@@ -36040,7 +36040,7 @@
     },
     {
       "id": "srd51:2014:item:berserker-axe",
-      "contentSha256": "21d069c6ba3be3c43b56d58274663655c9c2b6e78f55bed6ca12fa784d6329a3",
+      "contentSha256": "d0fe682d42c649eeba6535ff8cafdc2e043d169a7880c19539db8d81db301c68",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -36172,7 +36172,7 @@
     },
     {
       "id": "srd51:2014:item:defender",
-      "contentSha256": "2770714b2db0676319a6c6e588d8a6bf0d61100d9cd8204ef643908a44d01121",
+      "contentSha256": "94b4d15b0558ff203b57f96dba16203168efe6364efc315ae06fe8cc82b0ff14",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -36260,7 +36260,7 @@
     },
     {
       "id": "srd51:2014:item:dwarven-thrower",
-      "contentSha256": "5688d6d136a5d63e85e3e365e27d9c51d5a4d3b24446c66116d998ff299600c3",
+      "contentSha256": "a71701b9c1d162c57567cf58df28156da2fd0c3377af42a51434d893b0294009",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -36304,7 +36304,7 @@
     },
     {
       "id": "srd51:2014:item:hammer-of-thunderbolts",
-      "contentSha256": "2f07ca765d0218e6c4d74d53cefc2a4d69dd7d7a499b40438fe475a2849bab79",
+      "contentSha256": "9f499dfd9aa84a5793f6b2825a837fd8abd87c5c904a2a00050cba8b9a3e80f1",
       "status": "accepted",
       "version": 1,
       "crop": {
