@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import {openStore} from '../server/store.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url), 'utf8'));
@@ -32,11 +33,7 @@ test('each 2014 swimmer installs separately with its own source and leaves the g
   const store = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const ids = new Set(records.map(({entry}) => entry.id));
-    const dependents = bundle.entries.filter(entry => !ids.has(entry.id) &&
-      entry.links.some(link => ids.has(link)));
-    const omitted = new Set([...ids, ...dependents.map(entry => entry.id)]);
-    const baseline = {...bundle,entries:bundle.entries.filter(entry => !omitted.has(entry.id))};
+    const {baseline,dependents} = withoutCatalogRecords(bundle,records.map(({entry}) => entry));
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();

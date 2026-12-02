@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../catalog/'+name+'.json',import.meta.url),'utf8'));
 const slugs=['flame-tongue','frost-brand'];
@@ -39,12 +40,11 @@ test('each sword imports once and goes into inventory without changing hero rule
   const restored=openStore(':memory:');
   try{
     const {bundle}=bundledCatalog();
-    const ids=new Set(swords.map(entry=>entry.id));
-    const previous={...bundle,entries:bundle.entries.filter(entry=>!ids.has(entry.id))};
-    store.catalog.importEntries(previous,{apply:true});
+    const {baseline,dependents}=withoutCatalogRecords(bundle,swords);
+    store.catalog.importEntries(baseline,{apply:true});
     const before=store.read();
     const update=store.catalog.previewBundled();
-    assert.equal(update.added,2);
+    assert.equal(update.added,swords.length+dependents.length);
     for(const [index,pack] of packs.entries()){
       const entry=swords[index];
       assert.equal(store.catalog.importEntries(pack).added,1);
@@ -59,7 +59,9 @@ test('each sword imports once and goes into inventory without changing hero rule
       store.addInventory(request);
       assert.equal(store.addInventory(request).replayed,true);
     }
-    assert.equal(store.catalog.installBundled({version:update.version}).added,0);
+    assert.equal(store.catalog.installBundled({version:update.version}).added,dependents.length);
+    const rod=store.catalog.lookup(new URLSearchParams({id:'srd51:2014:item:rod-of-lordly-might'}));
+    assert.ok(rod.related.some(entry=>entry.id===flame.id));
     assert.deepEqual(store.read().state,before.state);
     assert.ok(store.inventory().entries.every(row=>row.chargeCounts===undefined));
     restored.importActive({mutationId:randomUUID(),expectedRevision:restored.read().revision,
