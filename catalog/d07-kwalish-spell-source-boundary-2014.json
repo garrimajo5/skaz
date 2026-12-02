@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "153",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=40",
+    "sha256": "02cbe048b9e135e9355c1a4bccdb96c3045aa970bb7fac9b62407367c78277e3",
+    "rowCount": 3
+  },
+  "spells": [
+    {
+      "name": "Flock of Familiars",
+      "observationId": "dndsu:spells:3847",
+      "cardUrl": "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+      "indexFields": {
+        "level": 2,
+        "school": "conjuration",
+        "components": [
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Minute",
+        "duration": "1 Hour",
+        "range": "Touch"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "bodyRead": false
+      },
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Galder's Speedy Courier",
+      "observationId": "dndsu:spells:3848",
+      "cardUrl": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+      "indexFields": {
+        "level": 4,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "10 Minutes",
+        "range": "10 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "bodyRead": false
+      },
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Galder's Tower",
+      "observationId": "dndsu:spells:3849",
+      "cardUrl": "https://www.dndbeyond.com/spells/92693-galders-tower",
+      "indexFields": {
+        "level": 3,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "10 Minutes",
+        "duration": "24 Hours",
+        "range": "30 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/92693-galders-tower",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "bodyRead": false
+      },
+      "srdExactNamePages": []
+    }
+  ],
+  "classFilters": [
+    {
+      "classId": "7",
+      "className": "Warlock",
+      "editionGroup": "5e Core Rules",
+      "url": "https://www.dndbeyond.com/spells?filter-source=40&filter-class=7",
+      "sha256": "f53ec4958a892013dea254b8c22ba8614fc128f5ae9a5b1d047ccaecf991ffd5",
+      "visibleCards": [
+        "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "https://www.dndbeyond.com/spells/92692-galders-speedy-courier"
+      ]
+    },
+    {
+      "classId": "8",
+      "className": "Wizard",
+      "editionGroup": "5e Core Rules",
+      "url": "https://www.dndbeyond.com/spells?filter-source=40&filter-class=8",
+      "sha256": "54ef4605c3c6656bf7702c10e00ca10a4e9dfcee35023339387f9c949bb4985b",
+      "visibleCards": [
+        "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+        "https://www.dndbeyond.com/spells/92693-galders-tower"
+      ]
+    },
+    {
+      "classId": "2190885",
+      "className": "Warlock",
+      "editionGroup": "5.5e Core Rules",
+      "url": "https://www.dndbeyond.com/spells?filter-source=40&filter-class=2190885",
+      "sha256": "6423259bb5edb78c4179010bc08881caa93e11710f3f3c0669b467d969e7fb83",
+      "visibleCards": [
+        "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "https://www.dndbeyond.com/spells/92692-galders-speedy-courier"
+      ]
+    },
+    {
+      "classId": "2190886",
+      "className": "Wizard",
+      "editionGroup": "5.5e Core Rules",
+      "url": "https://www.dndbeyond.com/spells?filter-source=40&filter-class=2190886",
+      "sha256": "7daa8eeb5502abf8b549e06e621b411f9e8f3a75b1f9322c58dd112ca8e1b9c9",
+      "visibleCards": [
+        "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+        "https://www.dndbeyond.com/spells/92693-galders-tower"
+      ]
+    }
+  ],
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/llok",
+    "sha256": "4a0f19e742c64a8f242f7e16d96b2dbc750df0498006d05c491ca96427ba4957",
+    "appendixRedirects": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/compendium/adventures/llok/new-spells",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/llok/new-spells",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/llok/new-spells",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/llok/new-spells",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/llok/new-spells",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/adventures/lost-laboratory-of-kwalish",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/adventures/lost-laboratory-of-kwalish",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/adventures/lost-laboratory-of-kwalish",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://marketplace.dndbeyond.com/adventures/lost-laboratory-of-kwalish",
+        "status": 302,
+        "redirectUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00040",
+        "bodyRead": false
+      }
+    ]
+  },
+  "srd": {
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+    "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+    "pages": 403,
+    "findFamiliarHeadingPage": 143
+  },
+  "fullSpellTextReviewed": false,
+  "characterBuilderChecked": false,
+  "rulesetRevisionEstablished": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
