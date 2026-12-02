@@ -275,7 +275,11 @@ class MonsterAuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):m['check_innate_spellcasting_inventory']({271:text},manifest,[{**card,'text':changed}],spells)
         wrong=copy.deepcopy(manifest);wrong['innateSpellcastingChecks'][0]['ability']='cha'
         with self.assertRaises(ValueError):m['check_innate_spellcasting_inventory']({271:text},wrong,[card],spells)
-        with self.assertRaises(ValueError):m['innate_spellcasting'](text.replace('Intelligence','Wisdom'),'Beast')
+        wisdom_source=text.replace('Intelligence','Wisdom').replace('Magic Resistance.', 'Spider Climb.')
+        wisdom=m['innate_spellcasting'](wisdom_source,'Beast')
+        self.assertEqual(wisdom,{**value,'ability':'wis'})
+        self.assertEqual(m['authored_innate_spellcasting'](card['text'].replace('Интеллект','Мудрость')),wisdom)
+        with self.assertRaises(ValueError):m['innate_spellcasting'](text.replace('Intelligence','Dexterity'),'Beast')
 
     def test_selected_pack_source_identity_pages_counts_duplicates_and_statistics_are_independent(self):
         import copy
