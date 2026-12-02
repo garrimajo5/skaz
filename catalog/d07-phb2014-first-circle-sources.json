@@ -1,0 +1,866 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "levels": [
+    1
+  ],
+  "inputSha256": {
+    "catalog/d07-phb2014-srd-spell-gap.json": "3bc93bb7f3da18836abdf24d1a3e83f2c22bcd6f508cb8fc75a8b2d2732121b5",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7"
+  },
+  "routeReceiptsSha256": "60460f845c3e60e636def330892d6cc441c4ca136835bb08ffeaccb2e29d704e",
+  "spells": [
+    {
+      "name": "Armor of Agathys",
+      "observationId": "dndsu:spells:59",
+      "level": 1,
+      "phb2014": {
+        "name": "Armor of Agathys",
+        "cardUrl": "https://www.dndbeyond.com/spells/2310-armor-of-agathys",
+        "indexPage": 1,
+        "sha256": "94e361efd2a62105d887007fb303ce881fb273b856e0ad3265a768e2de7d1962",
+        "fields": {
+          "level": 1,
+          "school": "abjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2310-armor-of-agathys",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Armor%20of%20Agathys",
+        "sha256": "62f6b79e65c1bd66064d5e5e80a2a92029a7da40e0ba5f86a3e33023aae0a857",
+        "query": "Armor of Agathys",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Armor%20of%20Agathys",
+        "sha256": "133ebd928615ac8cb56b6613cbf898e99c4515c517f44ce979ff3721e96b0dc9",
+        "query": "Armor of Agathys",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618870-armor-of-agathys",
+          "fields": {
+            "level": 1,
+            "school": "abjuration",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action",
+            "duration": "1 Hour",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Arms of Hadar",
+      "observationId": "dndsu:spells:305",
+      "level": 1,
+      "phb2014": {
+        "name": "Arms of Hadar",
+        "cardUrl": "https://www.dndbeyond.com/spells/2311-arms-of-hadar",
+        "indexPage": 1,
+        "sha256": "94e361efd2a62105d887007fb303ce881fb273b856e0ad3265a768e2de7d1962",
+        "fields": {
+          "level": 1,
+          "school": "conjuration",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "Self (10 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2311-arms-of-hadar",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Arms%20of%20Hadar",
+        "sha256": "09fa22fedf6f8c6351bfe1ca57c28a4b928ebcdd29af37f97755147fe4471afd",
+        "query": "Arms of Hadar",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Arms%20of%20Hadar",
+        "sha256": "f2e9891e095822c1dc08020957da6575959a82f405654cd122f0d7b9479726c9",
+        "query": "Arms of Hadar",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618871-arms-of-hadar",
+          "fields": {
+            "level": 1,
+            "school": "conjuration",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "Self (10 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Chromatic Orb",
+      "observationId": "dndsu:spells:86",
+      "level": 1,
+      "phb2014": {
+        "name": "Chromatic Orb",
+        "cardUrl": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+        "indexPage": 3,
+        "sha256": "a522f455c966b7f7d7474e1c0eea8a2e843445edebf63143dfc68a03b56049ae",
+        "fields": {
+          "level": 1,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "90 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Chromatic%20Orb",
+        "sha256": "826b150d9d6a44818be98adcea437b30c2e8759da2930656e27692d05443b4df",
+        "query": "Chromatic Orb",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Chromatic%20Orb",
+        "sha256": "630258afcf65de16372dc8c81b980ee78c19b3fe8f302924b07908f73078ffc6",
+        "query": "Chromatic Orb",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618966-chromatic-orb",
+          "fields": {
+            "level": 1,
+            "school": "evocation",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "90 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Compelled Duel",
+      "observationId": "dndsu:spells:37",
+      "level": 1,
+      "phb2014": {
+        "name": "Compelled Duel",
+        "cardUrl": "https://www.dndbeyond.com/spells/2313-compelled-duel",
+        "indexPage": 4,
+        "sha256": "5e047b5f98745a60971397d126d22502007d860a5700600d90df19de651069b1",
+        "fields": {
+          "level": 1,
+          "school": "enchantment",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2313-compelled-duel",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Compelled%20duel",
+        "sha256": "823ef4e892f78e11a946a17ab895e54d3279ed44c7c34900f3f085d1faba9b2a",
+        "query": "Compelled duel",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Compelled%20duel",
+        "sha256": "c21f14cbeac3a44500da6d0e18b35ad1070dffd095443980d1bee26dae316aad",
+        "query": "Compelled duel",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618990-compelled-duel",
+          "fields": {
+            "level": 1,
+            "school": "enchantment",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action",
+            "duration": "1 Minute",
+            "range": "30 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Dissonant Whispers",
+      "observationId": "dndsu:spells:56",
+      "level": 1,
+      "phb2014": {
+        "name": "Dissonant Whispers",
+        "cardUrl": "https://www.dndbeyond.com/spells/2314-dissonant-whispers",
+        "indexPage": 6,
+        "sha256": "ebe207bdbfffef2bc08d1a3549ca29c27552068e8f14ebab2b4ee90b83026dcd",
+        "fields": {
+          "level": 1,
+          "school": "enchantment",
+          "components": [
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "60 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2314-dissonant-whispers",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Dissonant%20whispers",
+        "sha256": "545a672fcb12aa240b8b84537a35f05101173ec626f8e011471bc4193cb12710",
+        "query": "Dissonant whispers",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Dissonant%20whispers",
+        "sha256": "c20a446af54485946c9f055c40a7f5633ae07cfe0b950fb7f029a61a59b21e0a",
+        "query": "Dissonant whispers",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619104-dissonant-whispers",
+          "fields": {
+            "level": 1,
+            "school": "enchantment",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "60 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Ensnaring Strike",
+      "observationId": "dndsu:spells:212",
+      "level": 1,
+      "phb2014": {
+        "name": "Ensnaring Strike",
+        "cardUrl": "https://www.dndbeyond.com/spells/2315-ensnaring-strike",
+        "indexPage": 7,
+        "sha256": "8833e1f833e52632d9253e8facb04a91b4f059d7f3f7c56591139b1fade528dc",
+        "fields": {
+          "level": 1,
+          "school": "conjuration",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2315-ensnaring-strike",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Ensnaring%20strike",
+        "sha256": "61828f05c278c7d686acceefc0db887a4c5573cc71292ba50426c9fc8a553df0",
+        "query": "Ensnaring strike",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Ensnaring%20strike",
+        "sha256": "c09c73c8eeebe6e00fb061c9889d142111900a2278a225c882c11406a882f79e",
+        "query": "Ensnaring strike",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619172-ensnaring-strike",
+          "fields": {
+            "level": 1,
+            "school": "conjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "1 Minute",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Hail of Thorns",
+      "observationId": "dndsu:spells:50",
+      "level": 1,
+      "phb2014": {
+        "name": "Hail of Thorns",
+        "cardUrl": "https://www.dndbeyond.com/spells/2316-hail-of-thorns",
+        "indexPage": 9,
+        "sha256": "f860b69f0d66204da13a963ae2ae065a7fa3a4fcc7fa5a498731e42dd3e6ee34",
+        "fields": {
+          "level": 1,
+          "school": "conjuration",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2316-hail-of-thorns",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Hail%20of%20thorns",
+        "sha256": "4716fd8c3c575f8dd46b172556843a7dd74785d00b0b439e311961e633d24313",
+        "query": "Hail of thorns",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Hail%20of%20thorns",
+        "sha256": "405611ff803134795dfb62416a252df7d816066da318f47e5e5063d921f78eeb",
+        "query": "Hail of thorns",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618975-hail-of-thorns",
+          "fields": {
+            "level": 1,
+            "school": "conjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "Instantaneous",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Hex",
+      "observationId": "dndsu:spells:312",
+      "level": 1,
+      "phb2014": {
+        "name": "Hex",
+        "cardUrl": "https://www.dndbeyond.com/spells/2317-hex",
+        "indexPage": 10,
+        "sha256": "ba08e5dd974480a40958dbc831481263dd0d45f7243bd74616489f927520b83e",
+        "fields": {
+          "level": 1,
+          "school": "enchantment",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Hour",
+          "range": "90 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2317-hex",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Hex",
+        "sha256": "1e69662797319480462ce48615b08c614079e6b0cbc154b1d13252467b36c9ad",
+        "query": "Hex",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Hex",
+        "sha256": "2672e6da7394b1cba0a68128d928f5ba889fba83a7d73d3ca16d3b94c228b40e",
+        "query": "Hex",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618988-hex",
+          "fields": {
+            "level": 1,
+            "school": "enchantment",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action",
+            "duration": "1 Hour",
+            "range": "90 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Ray of Sickness",
+      "observationId": "dndsu:spells:147",
+      "level": 1,
+      "phb2014": {
+        "name": "Ray of Sickness",
+        "cardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+        "indexPage": 15,
+        "sha256": "09edb173a72813369aedcb4476e63b192a49e6a61fbdffab39062af1841c9b46",
+        "fields": {
+          "level": 1,
+          "school": "necromancy",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "60 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Ray%20of%20sickness",
+        "sha256": "a7aea3397f85ab065035d22003e0e06ad48bd05e77858e7c1b121f57c339abd8",
+        "query": "Ray of sickness",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Ray%20of%20sickness",
+        "sha256": "e1601a60e041d93a1170a6c4111c79a491f7c7bdcc8a1019404fcfec1600cbae",
+        "query": "Ray of sickness",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618935-ray-of-sickness",
+          "fields": {
+            "level": 1,
+            "school": "necromancy",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "60 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Searing Smite",
+      "observationId": "dndsu:spells:224",
+      "level": 1,
+      "phb2014": {
+        "name": "Searing Smite",
+        "cardUrl": "https://www.dndbeyond.com/spells/2319-searing-smite",
+        "indexPage": 15,
+        "sha256": "09edb173a72813369aedcb4476e63b192a49e6a61fbdffab39062af1841c9b46",
+        "fields": {
+          "level": 1,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2319-searing-smite",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Searing%20smite",
+        "sha256": "ea90d1e779dbfeab629b8f2db7e565ef4cf08e999f2293c1cb94a357071f5122",
+        "query": "Searing smite",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Searing%20smite",
+        "sha256": "63e2f3610e8dd1cc74a3c83a765056cc66f1ff436eca87eb6bb405e13733eb70",
+        "query": "Searing smite",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619009-searing-smite",
+          "fields": {
+            "level": 1,
+            "school": "evocation",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "1 Minute",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Thunderous Smite",
+      "observationId": "dndsu:spells:52",
+      "level": 1,
+      "phb2014": {
+        "name": "Thunderous Smite",
+        "cardUrl": "https://www.dndbeyond.com/spells/2322-thunderous-smite",
+        "indexPage": 18,
+        "sha256": "8b671d7d8ff7c7529b32dc38a7a667234698886a89002bbc77304ca475ed64a3",
+        "fields": {
+          "level": 1,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2322-thunderous-smite",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Thunderous%20smite",
+        "sha256": "f8ffef52150a5e75cadb5645daa660c19c3aaceac7c214d458fdf37f3a397223",
+        "query": "Thunderous smite",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Thunderous%20smite",
+        "sha256": "40bd84cfd81c5bf38e8edbef8b33ed526bf2c5f5590ceb0661860f87a7f3db3f",
+        "query": "Thunderous smite",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619182-thunderous-smite",
+          "fields": {
+            "level": 1,
+            "school": "evocation",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "Instantaneous",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Witch Bolt",
+      "observationId": "dndsu:spells:15",
+      "level": 1,
+      "phb2014": {
+        "name": "Witch Bolt",
+        "cardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+        "indexPage": 19,
+        "sha256": "f5d2917344bb8e6e24cc6f2c3550ee786efaeaca31cb76cad5515cf668f55f44",
+        "fields": {
+          "level": 1,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Witch%20bolt",
+        "sha256": "df97e9f53e6f025344d5f7306470203d0d1713610aa0d5f593a45f76f497bd94",
+        "query": "Witch bolt",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Witch%20bolt",
+        "sha256": "b7587a9ff78ec11aabd7a70c752ddb3d652b45df0a7c3293c828e427050a43c0",
+        "query": "Witch bolt",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619215-witch-bolt",
+          "fields": {
+            "level": 1,
+            "school": "evocation",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "60 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Wrathful Smite",
+      "observationId": "dndsu:spells:46",
+      "level": 1,
+      "phb2014": {
+        "name": "Wrathful Smite",
+        "cardUrl": "https://www.dndbeyond.com/spells/2324-wrathful-smite",
+        "indexPage": 19,
+        "sha256": "f5d2917344bb8e6e24cc6f2c3550ee786efaeaca31cb76cad5515cf668f55f44",
+        "fields": {
+          "level": 1,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2324-wrathful-smite",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Wrathful%20smite",
+        "sha256": "b8564acf144046d2c818194f42bfc45f413325d27aaf040974070f02e47a9dff",
+        "query": "Wrathful smite",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Wrathful%20smite",
+        "sha256": "4d481b8fa74b51f6202b49ba51c63c449d3b01e6272249db916a2fb7c2eef951",
+        "query": "Wrathful smite",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619220-wrathful-smite",
+          "fields": {
+            "level": 1,
+            "school": "necromancy",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "1 Minute",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    }
+  ],
+  "errata": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014",
+    "sha256": "47e1998c9120ef6c4523823ade75b4e91806d74bd77c0979b417a1645146dbe9",
+    "controls": [
+      "Twinned Spell (p. 102)",
+      "Wizard Spells (p. 211)",
+      "Moonbeam (p. 261)"
+    ],
+    "directSpellHeadings": {},
+    "mentionsInOtherHeadings": {
+      "Chromatic Orb": [
+        "Twinned Spell (p. 102)"
+      ],
+      "Ray of Sickness": [
+        "Quick Build (p. 106)"
+      ],
+      "Witch Bolt": [
+        "Spell Slots (p. 107)"
+      ]
+    }
+  },
+  "fullCardTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermissionForPhb2014Text": "not-established",
+  "approvedDenominator": null
+}
