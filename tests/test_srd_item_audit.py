@@ -6,6 +6,41 @@ audit = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/audit-
 header, differences = audit['header'], audit['differences']
 
 
+class PotionInventoryTests(unittest.TestCase):
+    giant_heading = 'Potion of Giant Strength Potion, rarity varies'
+    giant_table = (
+        ' Type of Giant Strength Rarity Hill giant 21 Uncommon Frost/stone giant 23 Rare'
+        ' Fire giant 25 Rare Cloud giant 27 Very rare Storm giant 29 Legendary'
+    )
+    growth = ' Potion of Growth Potion, uncommon Body.'
+
+    def test_pinned_giant_strength_table_preserves_distinct_frost_and_stone_variants(self):
+        text = self.giant_heading + ' Body.' + self.giant_table + self.growth
+        section, = audit['potion_inventory']({234: text})
+        entries = section['entries']
+        self.assertEqual(len(entries), 7)
+        self.assertEqual([entries[i]['nameEn'] for i in [1, 2]],
+                         ['Potion of Frost Giant Strength', 'Potion of Stone Giant Strength'])
+        for name in ['Frost', 'Stone']:
+            self.assertEqual(header(text, f'Potion of {name} Giant Strength')['rarity'], 'rare')
+        for change, replacement in [('Frost/stone giant 23 Rare', 'Missing'), ('Potion of Growth', 'Potion of Heroism')]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'bounded Giant Strength table'):
+                audit['potion_inventory']({234: text.replace(change, replacement)})
+
+    def test_healing_heading_expands_all_four_verified_rows(self):
+        text = (
+            'Potion of Healing Potion, rarity varies Body. Potions of Healing Potion of … Rarity HP Regained '
+            'Healing Common 2d4 + 2 Greater healing Uncommon 4d4 + 4 Superior healing Rare 8d4 + 8 '
+            'Supreme healing Very rare 10d4 + 20 Potion of Heroism Potion, rare Body.'
+        )
+        section, = audit['potion_inventory']({234: text})
+        self.assertEqual([entry['nameEn'] for entry in section['entries']],
+                         ['Potion of Healing', 'Potion of Greater Healing', 'Potion of Superior Healing',
+                          'Potion of Supreme Healing', 'Potion of Heroism'])
+        with self.assertRaisesRegex(ValueError, 'Missing healing row'):
+            audit['potion_inventory']({234: text.replace('Superior healing Rare 8d4 + 8', '')})
+
+
 class ItemAuditTests(unittest.TestCase):
     def test_war_mage_variants_do_not_borrow_web_charges(self):
         text = 'Wand of the War Mage, +1, +2, or +3 Wand, uncommon (+1), rare (+2), or very rare (+3) (requires attunement by a spellcaster) While holding this wand, bonus. Wand of Web Wand, uncommon This wand has 7 charges.'

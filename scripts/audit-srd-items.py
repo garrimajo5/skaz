@@ -115,6 +115,25 @@ TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
          'Potion': 'potion', 'Scroll': 'scroll'}
 
 
+POTION_TITLE = r'(?:(?:Potion|Oil) of [A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)*|Philter of Love)'
+POTION_HEADER = rf'\b(?P<name>{POTION_TITLE}) (?P<kind>Potion), (?P<rarity>{RARITY})\b'
+HEALING_POTIONS = ('Healing', 'Greater Healing', 'Superior Healing', 'Supreme Healing')
+GIANT_STRENGTH_POTIONS = ('Hill', 'Frost', 'Stone', 'Fire', 'Cloud', 'Storm')
+
+
+def giant_strength_potion_rarities(text):
+    table = re.search(
+        r'\bPotion of Giant Strength Potion, rarity varies .*? Type of Giant Strength Rarity '
+        r'Hill giant 21 (Uncommon) Frost/stone giant 23 (Rare) Fire giant 25 (Rare) '
+        r'Cloud giant 27 (Very rare) Storm giant 29 (Legendary) Potion of Growth Potion, uncommon\b',
+        text,
+    )
+    if not table:
+        raise ValueError('Missing bounded Giant Strength table')
+    hill, frost_stone, fire, cloud, storm = (rarity.lower().replace(' ', '-') for rarity in table.groups())
+    return dict(zip(GIANT_STRENGTH_POTIONS, (hill, frost_stone, frost_stone, fire, cloud, storm)))
+
+
 def item_capacity(name, tail):
     boundary, clause = ITEM_CAPACITY_CLAUSES[name]
     if boundary:
@@ -167,6 +186,10 @@ def header(text, name):
             raise ValueError(f'Missing bounded {kind} variant header: {name}')
         return {'type': kind, 'rarity': rarities[int(tier[2]) - 1].replace(' ', '-'),
                 'attunement': False}
+    giant_strength = re.fullmatch(r'Potion of (Hill|Frost|Stone|Fire|Cloud|Storm) Giant Strength', name)
+    if giant_strength:
+        rarity = giant_strength_potion_rarities(text)[giant_strength[1]]
+        return {'type': 'potion', 'rarity': rarity, 'attunement': False}
     # Four cards share one named heading and a table, not four separate headings.
     healing = re.fullmatch(r'Potion of (Healing|Greater Healing|Superior Healing|Supreme Healing)', name)
     if healing:
@@ -264,6 +287,26 @@ def weapon_inventory(pages):
     return item_heading_inventory(pages, WEAPON_HEADER, ('weapon',), WEAPON_TYPE)
 
 
+def potion_inventory(pages):
+    section, = item_heading_inventory(pages, POTION_HEADER, ('potion',))
+    entries = []
+    for row in section['entries']:
+        name, page = row['nameEn'], row['page']
+        if name == 'Potion of Healing':
+            names = ['Potion of ' + variant for variant in HEALING_POTIONS]
+            for label in names:
+                header(pages[page], label)
+        elif name == 'Potion of Giant Strength':
+            kinds = giant_strength_potion_rarities(normalize(pages[page]))
+            names = [f'Potion of {kind} Giant Strength' for kind in kinds]
+        else:
+            entries.append(row)
+            continue
+        entries.extend({'id': 'srd51:2014:item:' + label.lower().replace(' ', '-'),
+                        'nameEn': label, 'page': page} for label in names)
+    return [{'itemType': 'potion', 'entries': entries}]
+
+
 def check_item_inventory(source_pages, manifest, cards, extract):
     if (manifest['sourceSha256'] != SHA256 or manifest['ruleset'] != '5e-2014' or
             manifest['sourcePageRange'] != list(ROD_STAFF_PAGES) or
@@ -358,6 +401,8 @@ def main():
                                 'missing': missing_shields}
     weapons = json.loads((ROOT / 'catalog/srd51-weapon-inventory.json').read_text(encoding='utf-8'))
     weapon_coverage = check_item_inventory(source_pages, weapons, cards, weapon_inventory)
+    potions = json.loads((ROOT / 'catalog/srd51-potion-inventory.json').read_text(encoding='utf-8'))
+    potion_coverage = check_item_inventory(source_pages, potions, cards, potion_inventory)
     coverage = check_rod_staff_inventory(source_pages, rod_staff, cards)
     ring_wand_coverage = check_item_inventory(source_pages, ring_wand, cards, ring_wand_inventory)
     if args.item_type:
@@ -384,7 +429,7 @@ def main():
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
     print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'ringWandCoverage': ring_wand_coverage,
-                      'armorCoverage': armor_coverage, 'weaponCoverage': weapon_coverage,
+                      'armorCoverage': armor_coverage, 'weaponCoverage': weapon_coverage, 'potionCoverage': potion_coverage,
                       'failures': failures,
                       'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
