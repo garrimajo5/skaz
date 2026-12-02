@@ -502,6 +502,26 @@ Resilient Sphere в 2014 указана школа «Воплощение», в 
 именных карточек и права публикации требуют отдельной проверки.
 [Очередь и данные для повторной сверки](../catalog/d07-phb2014-srd-spell-gap.json)
 
+### Три открытых заговора PHB 2014
+
+Blade Ward, Friends и Thorn Whip имеют отдельные адреса 2307–2309
+в указателе PHB 2014. Прямые карточки ведут к товару Player’s
+Handbook. В трёх проверенных запросах Basic Rules 2014 точных
+названий нет. Запрос Friends возвращал Animal Friendship. В
+разделе Spells открытой эрраты PHB 2014 прямых заголовков этих
+трёх заговоров также нет.
+[Указатель PHB 2014](https://www.dndbeyond.com/spells?filter-source=2) ·
+[Запрос Friends в Basic Rules 2014](https://www.dndbeyond.com/spells?filter-source=1&filter-search=Friends) ·
+[Эррата](https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014)
+
+Одноимённые карточки PHB 2024 имеют свои адреса. Blade Ward в
+указателе 2014 действует один раунд без концентрации, в 2024
+указана минута с концентрацией. Для Friends указаны Self и 10 футов
+соответственно. Видимые параметры Thorn Whip совпали. Полное
+содержание, печатная версия и право публикации текста PHB 2014
+остаются открытыми.
+[Отчёт и SHA](../catalog/d07-phb2014-cantrip-source-boundary.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас

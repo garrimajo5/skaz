@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "inputSha256": {
+    "catalog/d07-phb2014-srd-spell-gap.json": "3bc93bb7f3da18836abdf24d1a3e83f2c22bcd6f508cb8fc75a8b2d2732121b5",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7"
+  },
+  "cantrips": [
+    {
+      "name": "Blade Ward",
+      "observationId": "dndsu:spells:101",
+      "phb2014": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 0,
+          "school": "abjuration",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Round",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Blade%20Ward",
+        "sha256": "53112980f8e37d0d2de1f4e7356fece7197f62ec37f51fc89f4e0d6b7ec72075",
+        "query": "Blade Ward",
+        "visibleRowCount": 0,
+        "exactTitleFound": false,
+        "otherTitles": []
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Blade%20Ward",
+        "sha256": "c20cac967cc20741f69aeb60f098115e7e3c7bed66d6124c5847507ef6840909",
+        "query": "Blade Ward",
+        "visibleRowCount": 1,
+        "cardUrl": "https://www.dndbeyond.com/spells/2618931-blade-ward",
+        "fields": {
+          "level": 0,
+          "school": "abjuration",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Friends",
+      "observationId": "dndsu:spells:71",
+      "phb2014": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+        "indexPage": 8,
+        "sha256": "4049cec80cfb6e28edc7d8db66a6c897606d0ffede436b8dcd976d6e40b33343",
+        "fields": {
+          "level": 0,
+          "school": "enchantment",
+          "components": [
+            "M",
+            "S"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2308-friends",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Friends",
+        "sha256": "54b0517877483b9657429b7b759901c2844e4807d75501322a144680833d7510",
+        "query": "Friends",
+        "visibleRowCount": 1,
+        "exactTitleFound": false,
+        "otherTitles": [
+          "Animal Friendship"
+        ]
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Friends",
+        "sha256": "d80fc2742ab093d21b767fb3396b3aaf1875feaab526ec6899da7a69033e89a4",
+        "query": "Friends",
+        "visibleRowCount": 2,
+        "cardUrl": "https://www.dndbeyond.com/spells/2618924-friends",
+        "fields": {
+          "level": 0,
+          "school": "enchantment",
+          "components": [
+            "M",
+            "S"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "10 ft."
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Thorn Whip",
+      "observationId": "dndsu:spells:348",
+      "phb2014": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+        "indexPage": 18,
+        "sha256": "8b671d7d8ff7c7529b32dc38a7a667234698886a89002bbc77304ca475ed64a3",
+        "fields": {
+          "level": 0,
+          "school": "transmutation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Thorn%20Whip",
+        "sha256": "125708634757295d05277453904638da2ac247a1cbc986348d9610a35cd8f05c",
+        "query": "Thorn Whip",
+        "visibleRowCount": 0,
+        "exactTitleFound": false,
+        "otherTitles": []
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Thorn%20Whip",
+        "sha256": "1d77aba27b96cfd0274546b7a9fd8cdd94fc15b1a1853f376e9614adbe6b2581",
+        "query": "Thorn Whip",
+        "visibleRowCount": 1,
+        "cardUrl": "https://www.dndbeyond.com/spells/2619176-thorn-whip",
+        "fields": {
+          "level": 0,
+          "school": "transmutation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "30 ft."
+        },
+        "inApprovedScope": false
+      }
+    }
+  ],
+  "errata": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014",
+    "sha256": "47e1998c9120ef6c4523823ade75b4e91806d74bd77c0979b417a1645146dbe9",
+    "scopedHeadingCount": 30,
+    "controls": [
+      "Wizard Spells (p. 211)",
+      "Moonbeam (p. 261)"
+    ],
+    "directCantripHeadings": []
+  },
+  "fullCardTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermissionForPhb2014Text": "not-established",
+  "approvedDenominator": null
+}
