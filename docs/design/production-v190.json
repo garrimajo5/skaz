@@ -1,0 +1,324 @@
+{
+  "batch": "production-v190",
+  "entries": [
+    {
+      "id": "srd51:2014:item:armor-plus-1",
+      "sourcePath": "data/art-production-v190/armor-plus-1.png",
+      "sourceSha256": "7fcf0102ba461c7a149cc16824bb8d8cd452d191239b16e24718673f89574372",
+      "referenceDrafts": [],
+      "brief": "A solid rounded chestnut leather cuirass with brushed bronze edging, neat tan stitching, two simple bronze shoulder accents and one large amber diamond inlay on the central chest, quiet reliable craftsmanship. The image is of the empty armor on its own. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-plus-2",
+      "sourcePath": "data/art-production-v190/armor-plus-2.png",
+      "sourceSha256": "dd5b93999f1679e60c604dd4a8b6898499bf5d2f443a1d4e029404a6ec0413a8",
+      "referenceDrafts": [],
+      "brief": "A deep cobalt and silver half-plate cuirass with visible layered ribbed steel plates and two separated sapphire-shaped blue enameled studs aligned across the breast. Polished silver edges, powerful shoulder silhouette. The image is of the empty armor on its own. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 21
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-plus-3",
+      "sourcePath": "data/art-production-v190/armor-plus-3.png",
+      "sourceSha256": "a8edc771dcc9a43df8b16cf7e0b79400be85ba8550d3708dea6f3eccdc388380",
+      "referenceDrafts": [],
+      "brief": "A stately pale ivory and warm antique gold full plate breastplate with matched sculpted shoulder plates and three separated emerald inlays forming an unmistakable triangle on the chest. Strong upright silhouette, ornate curved gold accents. The image is of the empty armor on its own. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-of-invulnerability",
+      "sourcePath": "data/art-production-v190/armor-of-invulnerability.png",
+      "sourceSha256": "eb5ca5fa342c49b1d766273fbf6586a313dc2cceef5af0954ccbb7a95edeaef1",
+      "referenceDrafts": [],
+      "brief": "Exceptionally thick layered full plate cuirass of soot-dark forged steel with a massive dull gold outer frame like a closed fortress gate and wide protective shoulder plates. The central breastplate is a completely unbroken convex dark iron panel with a single plain brass rim. Visual emphasis on an impenetrable protective surface. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-of-resistance",
+      "sourcePath": "data/art-production-v190/armor-of-resistance.png",
+      "sourceSha256": "79175b021dd1b21dad2c4f914a1c292a61058b74d88c89fe1f0a57bb68d029ca",
+      "referenceDrafts": [],
+      "brief": "A flexible medium fantasy breastplate faced in copper and patterned with several interleaving restrained teal, green and red enamel tiles. A large divided central boss of patinated copper suggests becoming resistant to an element with no implied particular element. Rich warm paneling with a dark flexible base. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-of-vulnerability",
+      "sourcePath": "data/art-production-v190/armor-of-vulnerability.png",
+      "sourceSha256": "b17454f29c70a8fb6875eedf653d33c0135ac00b43812d1da39ee76c06a94aa5",
+      "referenceDrafts": [],
+      "brief": "A sinister worn crimson-black plate cuirass with a split band of dark crackled enamel at the center, two heavy angular pauldrons and a narrow bright seam of exposed silver underneath. It is structurally intact, the fissure is surface decoration conveying a cursed weak point. No wounds, creatures or weapons. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 21
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:demon-armor",
+      "sourcePath": "data/art-production-v190/demon-armor.png",
+      "sourceSha256": "11c3eb6853975298366578ae41f3c1a2b9b5fed7a39663d3454bda18223ed6a7",
+      "referenceDrafts": [],
+      "brief": "An empty cursed blackened plate cuirass with angular charcoal shoulders, deep red cast-metal details and a matched pair of sharp hooked metal gauntlets hanging under its two shoulders, parts of the very same armor set. Menacing forge craftsmanship, no gore, no wearer, no floating particles. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dragon-scale-mail",
+      "sourcePath": "data/art-production-v190/dragon-scale-mail.png",
+      "sourceSha256": "1f0e2608bf458b0563b1dff041613e49474e8431d6573f09e74a92f8c21b897b",
+      "referenceDrafts": [],
+      "brief": "A standalone sleeveless fantasy scale-mail cuirass with a clearly visible uniform pattern of deep emerald and turquoise overlapping dragon scales, small dark leather shoulder straps and a restrained bronze hem. A few broad large scales across the chest make the dragon origin legible. No dragon body, wings or head. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 12
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dwarven-plate",
+      "sourcePath": "data/art-production-v190/dwarven-plate.png",
+      "sourceSha256": "37840154c50c2c7db9c287942eec0c3069c43845017de1ec088dfe579e8d14ea",
+      "referenceDrafts": [],
+      "brief": "An empty squat dwarven plate cuirass, unusually broad and solid anchored shape, brushed golden bronze plates over dark iron with square rivets, angular dwarven geometric bands and sturdy broad shoulders. Ornament with no readable symbols. Compact rectangular silhouette and weighty feeling. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:elven-chain",
+      "sourcePath": "data/art-production-v190/elven-chain.png",
+      "sourceSha256": "722ceb74e0b166677985856fda9279a3d3bedcffb6883ba0e06a3298389410e1",
+      "referenceDrafts": [],
+      "brief": "A standalone empty silver chain shirt with short flowing sleeves, very fine interwoven true metal rings reflecting blue daylight, two slender green leather edge bands and an airy leaflike hem shape. Light and graceful distinct from solid plate. Show the hollow silver collar. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 14
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:plate-armor-of-etherealness",
+      "sourcePath": "data/art-production-v190/plate-armor-of-etherealness.png",
+      "sourceSha256": "8c6840c1e00988086147f48fef74d3335fa5a75ae23201871f206e4cba07d91c",
+      "referenceDrafts": [],
+      "brief": "An empty icy silver and lilac plate cuirass with layered crescent shoulder plates and a restrained pearly iridescence on the dark lavender steel, suggesting a transition to the Ethereal Plane. Armor solid and visibly complete with clean opaque silhouette, no ghost trails or aura spilling outside. Original standalone game item illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Show a single empty suit's torso and shoulders, no head, no mannequin, no holder, no face or body. Center in a square with true transparent alpha background and at least 12% transparent breathing room around all edges. Slight three-quarter front angle of 10 degrees to show depth. Painterly realistic studio rendering, believable metal and leather, directional soft upper left light, high contrast legible at 40px, no haze, halos, shadow, scene, text, frame or watermark.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      }
+    }
+  ]
+}

@@ -95,6 +95,120 @@
     "contentSha256": "a2087be7ec66f08062d17ca94c81b28b78cc6356b0033f45b3fc84ef0fa81455"
   },
   {
+    "id": "srd51:2014:item:armor-of-invulnerability",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех неуязвимости",
+      "en": "Armor of Invulnerability"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "fc4a8d837a3c84a927d4908ec7ace2d80ffa946618430df7795e900291a03e54"
+  },
+  {
+    "id": "srd51:2014:item:armor-of-resistance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех сопротивления",
+      "en": "Armor of Resistance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208–209.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a036841281b4a34eb1e8401ebbd0b73d1f40cf7c0dcde07fc87104e554aed2c4"
+  },
+  {
+    "id": "srd51:2014:item:armor-of-vulnerability",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех уязвимости",
+      "en": "Armor of Vulnerability"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 209.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ccdf55f4134d5e41cfc37c2ca00580a6d51337301ef2e80f7e498cb5ef291aab"
+  },
+  {
+    "id": "srd51:2014:item:armor-plus-1",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех +1",
+      "en": "Armor, +1"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a8a9d096380d5f97a61d413e1fa725c10df6237d0f33bcc08cd1c1d6e0dc5ae0"
+  },
+  {
+    "id": "srd51:2014:item:armor-plus-2",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех +2",
+      "en": "Armor, +2"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "aadd80ee9bea2c38ff861dca5e97f2a383afb5e1db4a9ab74b343307b1d80c5e"
+  },
+  {
+    "id": "srd51:2014:item:armor-plus-3",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех +3",
+      "en": "Armor, +3"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "0c46bb7795e989c7b187681b1b415e323bb740961dca6dcd2413e54ce84be55d"
+  },
+  {
     "id": "srd51:2014:item:arrow-catching-shield",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -513,6 +627,44 @@
     "contentSha256": "c0b30d83e13b7cd45cd4405c8272860e745925c805f1941cdd3c9b378ec2b947"
   },
   {
+    "id": "srd51:2014:item:demon-armor",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Демонический доспех",
+      "en": "Demon Armor"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=218",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 218.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1f004e7016f840611bb077718fcd7bfc985633b1c0686b0784e35d8d7a276ba7"
+  },
+  {
+    "id": "srd51:2014:item:dragon-scale-mail",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доспех из драконьей чешуи",
+      "en": "Dragon Scale Mail"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 219.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "45f6727eb38da7cc3d83738aebce1cd237ef188678536eb1c6fb0eef8b818d8e"
+  },
+  {
     "id": "srd51:2014:item:dust-of-disappearance",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -549,6 +701,44 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "e17e69e5ff8de83005e1f43e459a6304242b5fb8a65faecab04a2aa410cb2b5e"
+  },
+  {
+    "id": "srd51:2014:item:dwarven-plate",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Латы дварфов",
+      "en": "Dwarven Plate"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 220.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8a6899d0ba43b5a87dbdb91b5448bbcd19620222626083c878410dc662cd3ae3"
+  },
+  {
+    "id": "srd51:2014:item:elven-chain",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Эльфийская кольчуга",
+      "en": "Elven Chain"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 220.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9e5f7982d82e8f0ad95214691106ea24d882642cf2c238178bde0778e8253113"
   },
   {
     "id": "srd51:2014:item:eversmoking-bottle",
@@ -1499,6 +1689,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "41991fd1d56a19cfa3cb5b8175001751f94b2ec947701c850cbc4b0f116f6040"
+  },
+  {
+    "id": "srd51:2014:item:plate-armor-of-etherealness",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Латный доспех эфирности",
+      "en": "Plate Armor of Etherealness"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz armor v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b7d941b2856c9ef8e96a083ea9b00f33ede62545668250eb35bdbdddb896fc41"
   },
   {
     "id": "srd51:2014:item:portable-hole",

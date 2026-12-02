@@ -35245,6 +35245,490 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:armor-plus-1",
+      "contentSha256": "a8a9d096380d5f97a61d413e1fa725c10df6237d0f33bcc08cd1c1d6e0dc5ae0",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/armor-plus-1.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7fcf0102ba461c7a149cc16824bb8d8cd452d191239b16e24718673f89574372",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/armor-plus-1-original-ae599dbddfe4563b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 193164,
+          "sha256": "ae599dbddfe4563b67a0e84cdb778c0af16ff627daab52699121fe22d3163179",
+          "derivedFrom": "7fcf0102ba461c7a149cc16824bb8d8cd452d191239b16e24718673f89574372",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/armor-plus-1-thumbnail-611fe08cbbe1cc6b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14008,
+          "sha256": "611fe08cbbe1cc6b5cbc98b29773ba5c97ddd49bf955af455fafabf8657037bf",
+          "derivedFrom": "7fcf0102ba461c7a149cc16824bb8d8cd452d191239b16e24718673f89574372",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-plus-2",
+      "contentSha256": "aadd80ee9bea2c38ff861dca5e97f2a383afb5e1db4a9ab74b343307b1d80c5e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/armor-plus-2.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "dd5b93999f1679e60c604dd4a8b6898499bf5d2f443a1d4e029404a6ec0413a8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/armor-plus-2-original-47e504d03dc796bb.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 221886,
+          "sha256": "47e504d03dc796bb5d73db89d812cf52c43657227d8b9b0946a1b78180c7ffd8",
+          "derivedFrom": "dd5b93999f1679e60c604dd4a8b6898499bf5d2f443a1d4e029404a6ec0413a8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/armor-plus-2-thumbnail-2361b029be4b9356.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15284,
+          "sha256": "2361b029be4b9356714c52c5935bd53d666375fc3055354931a7c089238c4eee",
+          "derivedFrom": "dd5b93999f1679e60c604dd4a8b6898499bf5d2f443a1d4e029404a6ec0413a8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-plus-3",
+      "contentSha256": "0c46bb7795e989c7b187681b1b415e323bb740961dca6dcd2413e54ce84be55d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/armor-plus-3.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a8edc771dcc9a43df8b16cf7e0b79400be85ba8550d3708dea6f3eccdc388380",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/armor-plus-3-original-a0922d9a8ce88923.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 208782,
+          "sha256": "a0922d9a8ce88923a219cfc40b052b0acb954d4fd09149e6b0dc741c3bf04d4c",
+          "derivedFrom": "a8edc771dcc9a43df8b16cf7e0b79400be85ba8550d3708dea6f3eccdc388380",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/armor-plus-3-thumbnail-e9e09df7edb9d546.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14542,
+          "sha256": "e9e09df7edb9d546be05789730b39f03f92bff04001190ca7015c4d988bb6429",
+          "derivedFrom": "a8edc771dcc9a43df8b16cf7e0b79400be85ba8550d3708dea6f3eccdc388380",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-of-invulnerability",
+      "contentSha256": "fc4a8d837a3c84a927d4908ec7ace2d80ffa946618430df7795e900291a03e54",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/armor-of-invulnerability.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "eb5ca5fa342c49b1d766273fbf6586a313dc2cceef5af0954ccbb7a95edeaef1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/armor-of-invulnerability-original-d844952b6cb0b1fc.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 238504,
+          "sha256": "d844952b6cb0b1fc3c5b5428a8ee6a5696c4a36c484f756fbd57b02a06f56462",
+          "derivedFrom": "eb5ca5fa342c49b1d766273fbf6586a313dc2cceef5af0954ccbb7a95edeaef1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/armor-of-invulnerability-thumbnail-e3380b8d0c54384e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16970,
+          "sha256": "e3380b8d0c54384e31af7bf38f2dac72a096e12e4ddbce5502586a5d525a9114",
+          "derivedFrom": "eb5ca5fa342c49b1d766273fbf6586a313dc2cceef5af0954ccbb7a95edeaef1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-of-resistance",
+      "contentSha256": "a036841281b4a34eb1e8401ebbd0b73d1f40cf7c0dcde07fc87104e554aed2c4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/armor-of-resistance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "79175b021dd1b21dad2c4f914a1c292a61058b74d88c89fe1f0a57bb68d029ca",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/armor-of-resistance-original-871ec5220a1dbadc.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 224426,
+          "sha256": "871ec5220a1dbadc34c67885bf35be04b054421d121d3a012dc737e3834cd934",
+          "derivedFrom": "79175b021dd1b21dad2c4f914a1c292a61058b74d88c89fe1f0a57bb68d029ca",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/armor-of-resistance-thumbnail-2c7374fa723efb00.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15399,
+          "sha256": "2c7374fa723efb0099623461d4c9b683a186628a80feb5ddd297b19fc06b8ea0",
+          "derivedFrom": "79175b021dd1b21dad2c4f914a1c292a61058b74d88c89fe1f0a57bb68d029ca",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:armor-of-vulnerability",
+      "contentSha256": "ccdf55f4134d5e41cfc37c2ca00580a6d51337301ef2e80f7e498cb5ef291aab",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/armor-of-vulnerability.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b17454f29c70a8fb6875eedf653d33c0135ac00b43812d1da39ee76c06a94aa5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/armor-of-vulnerability-original-f743ebe5cfa7df27.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 207413,
+          "sha256": "f743ebe5cfa7df27c7e788b8e23ddc0839c4689ffb3fbcb0fc43983e01e3e7bd",
+          "derivedFrom": "b17454f29c70a8fb6875eedf653d33c0135ac00b43812d1da39ee76c06a94aa5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/armor-of-vulnerability-thumbnail-83d1a8b4008412d7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14438,
+          "sha256": "83d1a8b4008412d7c4d282520e649e220aeb95021d0ee1b1572fc62280243e20",
+          "derivedFrom": "b17454f29c70a8fb6875eedf653d33c0135ac00b43812d1da39ee76c06a94aa5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:demon-armor",
+      "contentSha256": "1f004e7016f840611bb077718fcd7bfc985633b1c0686b0784e35d8d7a276ba7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/demon-armor.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "11c3eb6853975298366578ae41f3c1a2b9b5fed7a39663d3454bda18223ed6a7",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/demon-armor-original-75ba18f43ca48203.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 220284,
+          "sha256": "75ba18f43ca4820394ac31ae06fed046b8f6bfe29989eea99c939ac5b0f82d58",
+          "derivedFrom": "11c3eb6853975298366578ae41f3c1a2b9b5fed7a39663d3454bda18223ed6a7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/demon-armor-thumbnail-c2a9d14862e2e904.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15938,
+          "sha256": "c2a9d14862e2e90473f20722cff5d82bd7519be0a811626518d6c0aacedfcae0",
+          "derivedFrom": "11c3eb6853975298366578ae41f3c1a2b9b5fed7a39663d3454bda18223ed6a7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dragon-scale-mail",
+      "contentSha256": "45f6727eb38da7cc3d83738aebce1cd237ef188678536eb1c6fb0eef8b818d8e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/dragon-scale-mail.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1f0e2608bf458b0563b1dff041613e49474e8431d6573f09e74a92f8c21b897b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dragon-scale-mail-original-74dace01072a713b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 205718,
+          "sha256": "74dace01072a713b3378df657bd0dd8eb381668fe35b2968ea844a570d008610",
+          "derivedFrom": "1f0e2608bf458b0563b1dff041613e49474e8431d6573f09e74a92f8c21b897b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dragon-scale-mail-thumbnail-1c6774361e8f269f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13821,
+          "sha256": "1c6774361e8f269f0a787800d79625a461f1293cdc03a65f65438b9f470a90db",
+          "derivedFrom": "1f0e2608bf458b0563b1dff041613e49474e8431d6573f09e74a92f8c21b897b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dwarven-plate",
+      "contentSha256": "8a6899d0ba43b5a87dbdb91b5448bbcd19620222626083c878410dc662cd3ae3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/dwarven-plate.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "37840154c50c2c7db9c287942eec0c3069c43845017de1ec088dfe579e8d14ea",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dwarven-plate-original-e942954d2abdcd44.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 253407,
+          "sha256": "e942954d2abdcd44a15d1a59e075ae625f873345ca1acab6b0d04c43fd7c8f2c",
+          "derivedFrom": "37840154c50c2c7db9c287942eec0c3069c43845017de1ec088dfe579e8d14ea",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dwarven-plate-thumbnail-d03190f603af0b06.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17281,
+          "sha256": "d03190f603af0b0654bd4a372187cea754438e591f67bd820822c899ed218e25",
+          "derivedFrom": "37840154c50c2c7db9c287942eec0c3069c43845017de1ec088dfe579e8d14ea",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:elven-chain",
+      "contentSha256": "9e5f7982d82e8f0ad95214691106ea24d882642cf2c238178bde0778e8253113",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/elven-chain.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "722ceb74e0b166677985856fda9279a3d3bedcffb6883ba0e06a3298389410e1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/elven-chain-original-34fece1bd030bfcc.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 227093,
+          "sha256": "34fece1bd030bfccf0977decbd7eb73e56f017cdd28065047d14b7c46c9ae858",
+          "derivedFrom": "722ceb74e0b166677985856fda9279a3d3bedcffb6883ba0e06a3298389410e1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/elven-chain-thumbnail-6abfc3f2f1eaaad3.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15026,
+          "sha256": "6abfc3f2f1eaaad3e881591fdac927bee7c355e6d91ed6dc2fb2fc0efbac2796",
+          "derivedFrom": "722ceb74e0b166677985856fda9279a3d3bedcffb6883ba0e06a3298389410e1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:plate-armor-of-etherealness",
+      "contentSha256": "b7d941b2856c9ef8e96a083ea9b00f33ede62545668250eb35bdbdddb896fc41",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v190/plate-armor-of-etherealness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8c6840c1e00988086147f48fef74d3335fa5a75ae23201871f206e4cba07d91c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-complete-armor-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/plate-armor-of-etherealness-original-f1f586092b2b207a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 209076,
+          "sha256": "f1f586092b2b207aec7a719877fb7e452ce528cdfc5583f234ce8acd5717f21f",
+          "derivedFrom": "8c6840c1e00988086147f48fef74d3335fa5a75ae23201871f206e4cba07d91c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/plate-armor-of-etherealness-thumbnail-c521fa645f930da8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14344,
+          "sha256": "c521fa645f930da87d0b6b091b1c3fc3044b8d6587205268c8e544a74583704b",
+          "derivedFrom": "8c6840c1e00988086147f48fef74d3335fa5a75ae23201871f206e4cba07d91c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

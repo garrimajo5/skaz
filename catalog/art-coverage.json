@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 801,
+  "total": 812,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 159,
-      "accepted": 159
+      "total": 170,
+      "accepted": 170
     },
     "artifact": {
       "total": 1,
@@ -27,6 +27,12 @@
       "srd51:2014:item:amulet-of-health",
       "srd51:2014:item:amulet-of-proof-against-detection-and-location",
       "srd51:2014:item:animated-shield",
+      "srd51:2014:item:armor-of-invulnerability",
+      "srd51:2014:item:armor-of-resistance",
+      "srd51:2014:item:armor-of-vulnerability",
+      "srd51:2014:item:armor-plus-1",
+      "srd51:2014:item:armor-plus-2",
+      "srd51:2014:item:armor-plus-3",
       "srd51:2014:item:arrow-catching-shield",
       "srd51:2014:item:bag-of-holding",
       "srd51:2014:item:boots-of-elvenkind",
@@ -49,8 +55,12 @@
       "srd51:2014:item:cube-of-force",
       "srd51:2014:item:cubic-gate",
       "srd51:2014:item:decanter-of-endless-water",
+      "srd51:2014:item:demon-armor",
+      "srd51:2014:item:dragon-scale-mail",
       "srd51:2014:item:dust-of-disappearance",
       "srd51:2014:item:dust-of-dryness",
+      "srd51:2014:item:dwarven-plate",
+      "srd51:2014:item:elven-chain",
       "srd51:2014:item:eversmoking-bottle",
       "srd51:2014:item:eyes-of-charming",
       "srd51:2014:item:eyes-of-minute-seeing",
@@ -101,6 +111,7 @@
       "srd51:2014:item:oil-of-slipperiness",
       "srd51:2014:item:pearl-of-power",
       "srd51:2014:item:periapt-of-wound-closure",
+      "srd51:2014:item:plate-armor-of-etherealness",
       "srd51:2014:item:portable-hole",
       "srd51:2014:item:potion-of-greater-healing",
       "srd51:2014:item:potion-of-healing",
