@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:rod-of-rulership",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Жезл правления",
+        "en": "Rod of Rulership"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=240",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 240.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТребуется настройка. Действием предъяви жезл и потребуй повиновения от выбранных существ, которых видишь в пределах 120 футов.\n\nКаждая цель совершает спасбросок Мудрости СЛ 15. При провале существо очаровано тобой на 8 часов и считает тебя доверенным лидером.\n\nОчарование для цели прекращается, если ты или твои спутники причиняют ей вред либо если её принуждают к действию против её природы. Использовать жезл снова можно со следующего рассвета.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:charmed"
+      ],
+      "item": {
+        "type": "rod",
+        "rarity": "rare",
+        "attunement": true
+      }
+    }
+  ]
+}

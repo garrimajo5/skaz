@@ -2052,6 +2052,25 @@
     "contentSha256": "f9dbc7b0d04521933826e3f9a532c591b0f72de1154371cd987f90a725c46aca"
   },
   {
+    "id": "srd51:2014:item:rod-of-rulership",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жезл правления",
+      "en": "Rod of Rulership"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=240",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 240.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c8aef6194dc2dbd07d32df5ecb349feedff622df3fb14e9ce5a2fe4e9ae7a428"
+  },
+  {
     "id": "srd51:2014:item:rope-of-climbing",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2164,6 +2183,44 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "e0e8b0d3650984a79c14eff97fe5e91610f461d494edd3720ed6a8ae503faa65"
+  },
+  {
+    "id": "srd51:2014:item:staff-of-striking",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох ударов",
+      "en": "Staff of Striking"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=244",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 244.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "5b27160309424ff2ae215a734cea99b03b0792e4d5b6129ebcdd67f21aa18e01"
+  },
+  {
+    "id": "srd51:2014:item:staff-of-withering",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох иссушения",
+      "en": "Staff of Withering"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "7c22630a55637215fe39105b2c3131f0c0d8fad6ae30ee510429220431beb20c"
   },
   {
     "id": "srd51:2014:item:stone-of-controlling-earth-elementals",

@@ -43,6 +43,42 @@ class ItemAuditTests(unittest.TestCase):
         self.assertIn('unsupported attunement requirement: by a paladin', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True}}, expected))
         self.assertIn('attunementRequirement', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True, 'attunementRequirement': 'wrong'}}, {'type': 'ring', 'rarity': 'rare', 'attunement': True}))
 
+    def test_staff_charges_are_bounded_by_next_item(self):
+        own = 'Staff of Striking Staff, very rare (requires attunement) Body. The staff has 10 charges.'
+        following = ' Staff of Swarming Insects Staff, rare (requires attunement) The staff has 12 charges.'
+        self.assertEqual(header(own + following, 'Staff of Striking')['chargeMaximum'], 10)
+        with self.assertRaisesRegex(ValueError, 'Missing or duplicated staff capacity'):
+            header(own.replace(' The staff has 10 charges.', '') + following, 'Staff of Striking')
+        with self.assertRaisesRegex(ValueError, 'Missing or duplicated staff capacity'):
+            header(own + ' The staff has 3 charges.' + following, 'Staff of Striking')
+
+    def test_rod_staff_inventory_preserves_distinct_ids_and_pages(self):
+        pages = {226: 'Immovable Rod Rod, uncommon Body.',
+                 244: 'Staff of Striking Staff, very rare (requires attunement) Body.',
+                 245: 'Staff of Thunder and Lightning Staff, very rare Body.'}
+        manifest = {'ruleset': '5e-2014', 'sourceSha256': audit['SHA256'],
+                    'sourcePageRange': list(audit['ROD_STAFF_PAGES']), 'sections': audit['rod_staff_inventory'](pages)}
+        check = audit['check_rod_staff_inventory']
+        card = {'id': 'srd51:2014:item:staff-of-striking', 'item': {'type': 'staff'},
+                'name': {'en': 'Staff of Striking'}, 'source': {'url': 'https://example.test/srd#page=244'}}
+        result = check(pages, manifest, [card])
+        self.assertEqual(result['rod'], {'expected': 1, 'prepared': 0, 'missing': ['srd51:2014:item:immovable-rod']})
+        self.assertEqual(result['staff'], {'expected': 2, 'prepared': 1, 'missing': ['srd51:2014:item:staff-of-thunder-and-lightning']})
+        with self.assertRaisesRegex(ValueError, 'Duplicate rod or staff card'):
+            check(pages, manifest, [card, card])
+        with self.assertRaisesRegex(ValueError, 'Unexpected or mismatched'):
+            check(pages, manifest, [{**card, 'source': {'url': 'https://example.test/srd#page=245'}}])
+        with self.assertRaisesRegex(ValueError, 'Unrecognized rod or staff heading'):
+            audit['rod_staff_inventory']({240: 'Unknown Rod Rod, very rare Body.'})
+
+    def test_staff_attunement_preserves_the_full_class_list(self):
+        expected = header('Staff of Withering Staff, rare (requires attunement by a cleric, druid, or warlock) This staff has 3 charges and regains some each day.', 'Staff of Withering')
+        card = {'item': {'type': 'staff', 'rarity': 'rare', 'attunement': True,
+                         'attunementRequirement': 'Жрец, друид или колдун', 'charges': {'max': 3}}}
+        self.assertEqual(differences(card, expected), [])
+        card['item']['attunementRequirement'] = 'Жрец или колдун'
+        self.assertEqual(differences(card, expected), ['attunementRequirement'])
+
     def table(self, rows):
         return 'Potion of Healing Potion, rarity varies Body. Potions of Healing Potion of … Rarity HP Regained ' + rows + ' Potion of Heroism Potion, rare Body.'
 
