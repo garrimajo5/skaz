@@ -1,0 +1,187 @@
+{
+  "batch": "production-v173",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:half-red-dragon-veteran",
+      "sourcePath": "data/art-production-v173/half-red-dragon-veteran-compact.png",
+      "sourceSha256": "1450fcfb9ed11fb222a4d28ad9cef777981f6d6d8512e7d4226988d92e132436",
+      "referenceDrafts": [
+        "data/art-production-v173/half-red-dragon-veteran.png"
+      ],
+      "brief": "Keep the original red scaled head, armored humanoid veteran and painterly lighting. Change the pose to kneeling on one knee facing three-quarter viewer, sword held diagonally inward beside the chest with tip safely within outline. The figure must be visibly deliberately SMALLER and centered in a square. 15% clear empty transparent space LEFT and RIGHT, and 15% empty transparent space ABOVE every horn and BELOW boots. No shadow or ground, no pedestal, genuine transparent background. Entire crisp silhouette included.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 18
+          },
+          {
+            "size": 384,
+            "margin": 69
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:werebear",
+      "sourcePath": "data/art-production-v173/werebear-reframed.png",
+      "sourceSha256": "cc8c07648e0207625cab2897e9640fd288c660daf988d1c8201cdd0cf30b992d",
+      "referenceDrafts": [
+        "data/art-production-v173/werebear.png",
+        "data/art-production-v173/werebear-compact.png"
+      ],
+      "brief": "Reframe the exact crouching grizzly-headed fantasy character with a horizontal axe, preserving his compact pose, full feet, ear silhouette, green sash, expressive bear face and painterly warmth. Zoom in about 1.65x from the reference so the final figure spans roughly 80 percent of the square height and has a modest clear margin. Keep it centered. Retain all fur and weapon edges. No background, floor, shadow, smoke, text, frame. Transparent alpha background.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:wereboar",
+      "sourcePath": "data/art-production-v173/wereboar.png",
+      "sourceSha256": "ea65c0f2f46173c7156af247c6f349256142958077ec9ca1cf7a66e75d95c097",
+      "referenceDrafts": [],
+      "brief": "Generate an original isolated D&D-style fantasy tabletop bestiary character asset on a genuine transparent background. No text, frame, background, stage, floating ground, watermark, or gore. Painterly realistic editorial game illustration, warm upper-left studio light, crisp silhouette and deliberate shapes legible at 40 pixels. Full-body three-quarter view with generous transparent padding on all four sides. Everything including all weapons and fur completely within central 76% of square. No copying published character art. The figure is visibly bipedal, powerful posture conveying a creature of legend. Distinct from a standard animal. A stocky wereboar hybrid with broad distinct boar snout and curving ivory tusks, spiky black-bronze coarse bristles forming a short mane along the back of the head, stubby legs and split hooves, rugged maroon leather braces. Carrying short blunt wooden maul close to body. Alert, aggressive face, short barrel shape. Clearly distinct from a rat, wolf or bear.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 9
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:wererat",
+      "sourcePath": "data/art-production-v173/wererat.png",
+      "sourceSha256": "9e2fa26a4c352390e772a581b7d3f050b223d97865a3cae62d364c7f046c3a06",
+      "referenceDrafts": [],
+      "brief": "Generate an original isolated D&D-style fantasy tabletop bestiary character asset on a genuine transparent background. No text, frame, background, stage, floating ground, watermark, or gore. Painterly realistic editorial game illustration, warm upper-left studio light, crisp silhouette and deliberate shapes legible at 40 pixels. Full-body three-quarter view with generous transparent padding on all four sides. Everything including all weapons and fur completely within central 76% of square. No copying published character art. The figure is visibly bipedal, powerful posture conveying a creature of legend. Distinct from a standard animal. A subtly hunched lithe trained sewer wererat hybrid visibly bi-pedal, brown-beige rat fur, short skinny bare pink rat tail looped close at its feet, small sharp narrow pink muzzle with whiskers, round large pale ears, small dark rat eyes, charcoal leather and a muted burgundy cloth scarf. Short steel sword held close across midsection, little compact hand crossbow slung at side. Cunning and agile look.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 7
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:weretiger",
+      "sourcePath": "data/art-production-v173/weretiger.png",
+      "sourceSha256": "9822c535b5417518e55ee3e7c385c1d4bfbcd38df87514485171d551a8291a66",
+      "referenceDrafts": [],
+      "brief": "Generate an original isolated D&D-style fantasy tabletop bestiary character asset on a genuine transparent background. No text, frame, background, stage, floating ground, watermark, or gore. Painterly realistic editorial game illustration, warm upper-left studio light, crisp silhouette and deliberate shapes legible at 40 pixels. Full-body three-quarter view with generous transparent padding on all four sides. Everything including all weapons and fur completely within central 76% of square. No copying published character art. The figure is visibly bipedal, powerful posture conveying a creature of legend. Distinct from a standard animal. A handsome athletic tall weretiger hybrid with highly visible orange-black stripes, white cheek tufts and unmistakable tiger head and folded feline ears, striped humanoid torso and limbs, curved tail kept inside the silhouette, long bow curved and held vertically close to its body, worn blue fabric archer sash. Strong upright posture, no oversized ornamental armor.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 10
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:werewolf",
+      "sourcePath": "data/art-production-v173/werewolf-reframed.png",
+      "sourceSha256": "30dad2a360d7a7e8a5e28559334aca70839bb2dafa940557834f0b43d904e3c3",
+      "referenceDrafts": [
+        "data/art-production-v173/werewolf.png",
+        "data/art-production-v173/werewolf-compact.png"
+      ],
+      "brief": "Reframe the exact crouching gray werewolf in the attached reference with all claws, ears and feet preserved, retaining the alert wolf face, silver-gray neck ruff and ochre waist cloth. Zoom in about 1.55x from the reference so the final figure spans roughly 80 percent of the square height, a modest clear margin left all around. Keep the compact crouching stance centered. No background, floor, shadow, smoke, text, frame. Transparent alpha background.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      }
+    }
+  ]
+}

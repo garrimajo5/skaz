@@ -33969,6 +33969,270 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:half-red-dragon-veteran",
+      "contentSha256": "dd48376748a29f9633738466023757fe49452c0877a4f038b0918a38af0b6e7c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v173/half-red-dragon-veteran-compact.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1450fcfb9ed11fb222a4d28ad9cef777981f6d6d8512e7d4226988d92e132436",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/half-red-dragon-veteran-original-6c18c2bb9dd15afe.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 93840,
+          "sha256": "6c18c2bb9dd15afee072a8de5fd12b4fc26e7471906f8a3e4c2597afc54b9fad",
+          "derivedFrom": "1450fcfb9ed11fb222a4d28ad9cef777981f6d6d8512e7d4226988d92e132436",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/half-red-dragon-veteran-thumbnail-0f43d8167002dd95.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6661,
+          "sha256": "0f43d8167002dd95198fa240f3346f9911f8df2cecac3e110d5dfc82d5115e37",
+          "derivedFrom": "1450fcfb9ed11fb222a4d28ad9cef777981f6d6d8512e7d4226988d92e132436",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:werebear",
+      "contentSha256": "f6d7be3ebb00539af64c9e159c800adf8c6a0a3ae9a15469e07ab58365896fce",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v173/werebear-reframed.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cc8c07648e0207625cab2897e9640fd288c660daf988d1c8201cdd0cf30b992d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/werebear-original-e0102bc6d7d5d079.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 219948,
+          "sha256": "e0102bc6d7d5d0799e12ffa2cf8d7055df9d2816b9cc4ce98138dad960743586",
+          "derivedFrom": "cc8c07648e0207625cab2897e9640fd288c660daf988d1c8201cdd0cf30b992d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/werebear-thumbnail-470e360f6e6ba5dc.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15154,
+          "sha256": "470e360f6e6ba5dc4308b95d877db7b8a48c73bd55f9ff9705a2bd6667f446c9",
+          "derivedFrom": "cc8c07648e0207625cab2897e9640fd288c660daf988d1c8201cdd0cf30b992d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:wereboar",
+      "contentSha256": "52cb2ff95d7b7c570a451e655efe011f96b0aa0cd4ee58697ad065f1c6369166",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v173/wereboar.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ea65c0f2f46173c7156af247c6f349256142958077ec9ca1cf7a66e75d95c097",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/wereboar-original-816276d74126cbaa.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 232211,
+          "sha256": "816276d74126cbaa445f90781474b81f509962f303a0e84356ce8da3c60de807",
+          "derivedFrom": "ea65c0f2f46173c7156af247c6f349256142958077ec9ca1cf7a66e75d95c097",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/wereboar-thumbnail-a4528fc71a769145.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16155,
+          "sha256": "a4528fc71a769145723037d1f29b86f1caa17cbed4b73c6733dc3d2840fe0959",
+          "derivedFrom": "ea65c0f2f46173c7156af247c6f349256142958077ec9ca1cf7a66e75d95c097",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:wererat",
+      "contentSha256": "74de0ff05f09f494e2f8201d4234ef0dcdeb1e32171cb4c466989568b8f4100f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v173/wererat.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9e2fa26a4c352390e772a581b7d3f050b223d97865a3cae62d364c7f046c3a06",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/wererat-original-b438cb03c348acc3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 159944,
+          "sha256": "b438cb03c348acc3f2cb8bddacd039245c7fc99783f74fd37fc0f47e1b85448a",
+          "derivedFrom": "9e2fa26a4c352390e772a581b7d3f050b223d97865a3cae62d364c7f046c3a06",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/wererat-thumbnail-8203a38dd8d7bd9a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11755,
+          "sha256": "8203a38dd8d7bd9aac317a9170e56f4584521d7f010bab54c3180fa082ad415c",
+          "derivedFrom": "9e2fa26a4c352390e772a581b7d3f050b223d97865a3cae62d364c7f046c3a06",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:weretiger",
+      "contentSha256": "a1944cbe7993e14a4eab4a947ed49d9a5c6a9c5a8e02f28e90eca7adc9dfff2e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v173/weretiger.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9822c535b5417518e55ee3e7c385c1d4bfbcd38df87514485171d551a8291a66",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/weretiger-original-a18b226be0158ae0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 139905,
+          "sha256": "a18b226be0158ae04e76e7c0d7553b72fa1b685d5eaa8f67281f9f4bccb6d33a",
+          "derivedFrom": "9822c535b5417518e55ee3e7c385c1d4bfbcd38df87514485171d551a8291a66",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/weretiger-thumbnail-2cb8d05093cbf827.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10388,
+          "sha256": "2cb8d05093cbf827e5d97d69e99c0e78e701d0a67510762797dc7d3c4d84be83",
+          "derivedFrom": "9822c535b5417518e55ee3e7c385c1d4bfbcd38df87514485171d551a8291a66",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:werewolf",
+      "contentSha256": "07e29049431f5da43b177b2f4e7b7f1fba7af6364f37b9c0a7adf5ae89d1b82f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v173/werewolf-reframed.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "30dad2a360d7a7e8a5e28559334aca70839bb2dafa940557834f0b43d904e3c3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lycanthropes-and-veteran-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/werewolf-original-7f944d352be0911e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 221341,
+          "sha256": "7f944d352be0911e635334168c521ebe3bbfdb00eb195bb57c877d983340af60",
+          "derivedFrom": "30dad2a360d7a7e8a5e28559334aca70839bb2dafa940557834f0b43d904e3c3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/werewolf-thumbnail-c9c1faf99edc84e7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15566,
+          "sha256": "c9c1faf99edc84e757cd8b4119891156c5b3f709c9c8578c0cf648153018d655",
+          "derivedFrom": "30dad2a360d7a7e8a5e28559334aca70839bb2dafa940557834f0b43d904e3c3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
