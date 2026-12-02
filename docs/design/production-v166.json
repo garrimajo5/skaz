@@ -1,0 +1,77 @@
+{
+  "batch": "production-v166",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:lamia",
+      "sourcePath": "data/art-production-v166/lamia.png",
+      "sourceSha256": "2d685674636c823257e2a1b6141d93ce5dd81845c379f989915367799da6df0e",
+      "brief": "Lamia from a 2014 fantasy bestiary, body of a tawny lioness with four paws and long feline tail, joining smoothly to the upright torso and head of a mature woman. Woman in modest woven teal and bronze desert regalia, linen wrap fully covering chest and shoulders, dark braided hair, natural dark ochre skin, one small downward bronze dagger fully inside the silhouette. Three-quarter forward view, all four lion paws distinguishable, differentiated from a sphinx by distinctly upright humanoid torso and absence of wings, no serpent parts. Original isolated fantasy bestiary illustration for SKAZ in a warm, textured painterly digital style, immediately recognizable at 40 pixels, restrained rim light and distinct value masses. One whole living creature, square 1:1, centered, a generous 14% fully transparent margin on every edge, with all extremities and hair included. True transparent alpha around the figure and through negative space. No pedestal, no external shadow or glow, no scenery, no floor, no text, no logo. Original design, no existing franchise assets or composition.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          161,
+          33,
+          1037,
+          1210
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lamia-manticore-medusa-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:manticore",
+      "sourcePath": "data/art-production-v166/manticore.png",
+      "sourceSha256": "2de14de3148eeb5d53400bf4e1a678577b56d60299198faad9489b6fb66f4ed8",
+      "brief": "Manticore with a stocky tawny lion body, a distinct vaguely human monstrous head under a shaggy russet mane, two broad leathery maroon dragon-like wings folded in a compact upward V, and a long raised lion tail ending in a heavy readable cluster of bone spines. All four leonine legs and their paws in view, predator at rest seen three-quarter. The tail tip and wings separate enough to read as shapes at very small size. Original isolated fantasy bestiary illustration for SKAZ in a warm, textured painterly digital style, immediately recognizable at 40 pixels, restrained rim light and distinct value masses. One whole living creature, square 1:1, centered, a generous 14% fully transparent margin on every edge, with all extremities and hair included. True transparent alpha around the figure and through negative space. No pedestal, no external shadow or glow, no scenery, no floor, no text, no logo. Original design, no existing franchise assets or composition.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          162,
+          129,
+          1108,
+          1131
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lamia-manticore-medusa-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:medusa",
+      "sourcePath": "data/art-production-v166/medusa.png",
+      "sourceSha256": "c879d255b7a51d1ffad55c3c511e65e4bc39ccf62869b2e6b0e09bfd5c8676fe",
+      "brief": "One unmistakable Medusa for an original fantasy bestiary icon, traditional dark painterly digital illustration. Show a three-quarter mid-torso portrait of an adult green-skinned woman in fully covering plum robes, cropped composition above waist so her giant crown of living serpent hair dominates the image. Crown is a halo of eight distinct small emerald snake heads on visibly curved necks radiating in different directions, pale jade belly scales lit against deep burgundy, no snakes in front of her face. Small portion of an unstrung bow curves inside the shoulder silhouette as an optional clue. Concerned severe gaze, body in one unified silhouette. True transparent square background and 12 percent fully transparent padding from all painted elements on each edge. The shoulders taper gently inside the frame like a closed cameo, do not reach the canvas boundary. Strong light-dark shape separation, clear at 40 pixels, alpha even in gaps between necks. No rectangular frame, floor, pedestal, second figure, haze, smoke, words, brands, or existing art style references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          47,
+          33,
+          1196,
+          1229
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-lamia-manticore-medusa-77.md"
+      }
+    }
+  ]
+}

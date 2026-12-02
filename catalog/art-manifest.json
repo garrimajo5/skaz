@@ -33221,6 +33221,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:lamia",
+      "contentSha256": "5c2b4e5101e88c8a568343d383c95808fb9895df86a6e81ad33da3bf29080c77",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v166/lamia.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2d685674636c823257e2a1b6141d93ce5dd81845c379f989915367799da6df0e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lamia-manticore-medusa-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/lamia-original-5168758052d6a5ff.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 162726,
+          "sha256": "5168758052d6a5ff8d0c25fdd01f51ba4af44c4fd5e7e230476c52f1615da62d",
+          "derivedFrom": "2d685674636c823257e2a1b6141d93ce5dd81845c379f989915367799da6df0e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/lamia-thumbnail-3b607a96b3b1db05.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11741,
+          "sha256": "3b607a96b3b1db0562de60fa206e00a83afb2140dea23ef0b76613910cb7c0c0",
+          "derivedFrom": "2d685674636c823257e2a1b6141d93ce5dd81845c379f989915367799da6df0e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:manticore",
+      "contentSha256": "6c3091b58bf321a477dcb21aa01d388239493fa59e9557a70f2daf909a8c8191",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v166/manticore.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2de14de3148eeb5d53400bf4e1a678577b56d60299198faad9489b6fb66f4ed8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lamia-manticore-medusa-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/manticore-original-8bd0099ba5e14105.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 198371,
+          "sha256": "8bd0099ba5e14105de092279cde1524dbc570459c679cec8fb9b61cc9161f012",
+          "derivedFrom": "2de14de3148eeb5d53400bf4e1a678577b56d60299198faad9489b6fb66f4ed8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/manticore-thumbnail-ae5e34bc0c96a895.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14343,
+          "sha256": "ae5e34bc0c96a895aac10e7420f7bddf68ccd2c57ad1c8b73c7bfea561cc41a2",
+          "derivedFrom": "2de14de3148eeb5d53400bf4e1a678577b56d60299198faad9489b6fb66f4ed8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:medusa",
+      "contentSha256": "5f786db827f185d86d7937bb0b18da1aa296e8b1f1529384e0dce8116e7051e5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v166/medusa.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c879d255b7a51d1ffad55c3c511e65e4bc39ccf62869b2e6b0e09bfd5c8676fe",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-lamia-manticore-medusa-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/medusa-original-e7586412add44d9e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 216847,
+          "sha256": "e7586412add44d9e77a8348023cecc5429fd0bfafd21917952e76d19388daefc",
+          "derivedFrom": "c879d255b7a51d1ffad55c3c511e65e4bc39ccf62869b2e6b0e09bfd5c8676fe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/medusa-thumbnail-9f0aa8d1c5ce363f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16230,
+          "sha256": "9f0aa8d1c5ce363f85d388acd5ddfc32343774e4903545871c089cb16a163fa5",
+          "derivedFrom": "c879d255b7a51d1ffad55c3c511e65e4bc39ccf62869b2e6b0e09bfd5c8676fe",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

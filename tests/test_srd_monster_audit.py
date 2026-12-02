@@ -348,6 +348,23 @@ class MonsterAuditTests(unittest.TestCase):
         self.assertNotEqual(v,m['authored_innate_spellcasting'](text.replace('3 раза','1 раз')))
         self.assertNotEqual(v,m['authored_innate_spellcasting'](text.replace('Харизма,','Харизма, Сл 15,')))
 
+    def test_innate_single_use_and_humanoid_disguise_are_preserved(self):
+        audit = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        english = (BASE + " Innate Spellcasting. Its spellcasting ability is Charisma (spell save DC 13). "
+                   "It can innately cast the following spells, requiring no material components. "
+                   "At will: disguise self (any humanoid form), major image 1/day: geas Actions")
+        russian = ("Врождённая магия: Харизма, Сл 13, без материальных компонентов. "
+                   "Без ограничений — disguise self (любой облик гуманоида), major image; 1 раз в день — geas.")
+        expected = audit['innate_spellcasting'](english,'Beast')
+        self.assertEqual(expected,audit['authored_innate_spellcasting'](russian))
+        self.assertEqual(expected['groups'][0]['spells'][0]['target'],'any-humanoid-form')
+        self.assertEqual(expected['groups'][1]['usesPerDay'],1)
+        self.assertNotEqual(expected,audit['authored_innate_spellcasting'](russian.replace(' (любой облик гуманоида)','')))
+        with self.assertRaises(ValueError):
+            audit['innate_spellcasting'](english.replace('geas Actions','geas, suggestion Actions'),'Beast')
+        with self.assertRaises(ValueError):
+            audit['authored_innate_spellcasting'](russian.replace('geas.','geas, suggestion.'))
+
     def test_aberration_inventory_keeps_canonical_names_and_excludes_monstrosities(self):
         import copy
         m=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
