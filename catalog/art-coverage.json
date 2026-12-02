@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 861,
+  "total": 867,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 219,
-      "accepted": 219
+      "total": 225,
+      "accepted": 225
     },
     "artifact": {
       "total": 1,
@@ -29,6 +29,7 @@
       "srd51:2014:item:ammunition-plus-3",
       "srd51:2014:item:amulet-of-health",
       "srd51:2014:item:amulet-of-proof-against-detection-and-location",
+      "srd51:2014:item:amulet-of-the-planes",
       "srd51:2014:item:animated-shield",
       "srd51:2014:item:armor-of-invulnerability",
       "srd51:2014:item:armor-of-resistance",
@@ -39,16 +40,21 @@
       "srd51:2014:item:arrow-catching-shield",
       "srd51:2014:item:arrow-of-slaying",
       "srd51:2014:item:bag-of-holding",
+      "srd51:2014:item:bead-of-force",
+      "srd51:2014:item:belt-of-dwarvenkind",
       "srd51:2014:item:berserker-axe",
       "srd51:2014:item:boots-of-elvenkind",
       "srd51:2014:item:boots-of-levitation",
       "srd51:2014:item:boots-of-speed",
       "srd51:2014:item:boots-of-striding-and-springing",
+      "srd51:2014:item:boots-of-the-winterlands",
       "srd51:2014:item:bowl-of-commanding-water-elementals",
       "srd51:2014:item:bracers-of-archery",
       "srd51:2014:item:bracers-of-defense",
       "srd51:2014:item:brazier-of-commanding-fire-elementals",
+      "srd51:2014:item:brooch-of-shielding",
       "srd51:2014:item:broom-of-flying",
+      "srd51:2014:item:cape-of-the-mountebank",
       "srd51:2014:item:censer-of-controlling-air-elementals",
       "srd51:2014:item:chime-of-opening",
       "srd51:2014:item:circlet-of-blasting",

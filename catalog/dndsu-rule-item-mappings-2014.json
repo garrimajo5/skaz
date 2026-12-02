@@ -1232,6 +1232,54 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242"
+    },
+    {
+      "url": "https://dnd.su/items/5-amulet-of-the-planes/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:amulet-of-the-planes",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207"
+    },
+    {
+      "url": "https://dnd.su/items/10-bead-of-force/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:bead-of-force",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211"
+    },
+    {
+      "url": "https://dnd.su/items/198-belt-of-dwarvenkind/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:belt-of-dwarvenkind",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211"
+    },
+    {
+      "url": "https://dnd.su/items/53-boots-of-the-winterlands/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:boots-of-the-winterlands",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212"
+    },
+    {
+      "url": "https://dnd.su/items/277-brooch-of-shielding/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:brooch-of-shielding",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212"
+    },
+    {
+      "url": "https://dnd.su/items/177-cape-of-the-mountebank/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:cape-of-the-mountebank",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213"
     }
   ],
   "bestiary": [

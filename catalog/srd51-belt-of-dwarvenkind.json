@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:belt-of-dwarvenkind",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Пояс дварфов",
+        "en": "Belt of Dwarvenkind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПока носишь пояс, Телосложение увеличивается на 2, максимум до 20. Проверки Харизмы (Убеждение) при общении с дварфами совершаешь с преимуществом.\n\nПока настроен на пояс, каждый день на рассвете с вероятностью 50% отрастает полная борода, если ты способен её отрастить, или уже имеющаяся борода становится заметно гуще.\n\nЕсли ты не дварф, то пока носишь пояс получаешь преимущество на спасброски против яда, сопротивление урону ядом, тёмное зрение на 60 футов и способность говорить, читать и писать по-дварфски.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": true
+      }
+    }
+  ]
+}

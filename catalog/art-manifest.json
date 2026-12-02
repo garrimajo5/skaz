@@ -37885,6 +37885,270 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:amulet-of-the-planes",
+      "contentSha256": "74d317f88a3f2d837d7a4a9bf40c8bcd841c6a99c181e35586166493c82c6da4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v203/amulet-of-the-planes.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5900c82999a6d41436a1afdacd8b12f342206a0853ba687266252cba95958698",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/amulet-of-the-planes-original-502297cb6a186a8d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 205849,
+          "sha256": "502297cb6a186a8d45fc4952e151e3f30860b52e57166337e6a08b710e236af7",
+          "derivedFrom": "5900c82999a6d41436a1afdacd8b12f342206a0853ba687266252cba95958698",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/amulet-of-the-planes-thumbnail-5cfd25868cd9d4c3.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13954,
+          "sha256": "5cfd25868cd9d4c318f549934e5b4f5e1e454e16985ad7c22f3966707f6ef6d8",
+          "derivedFrom": "5900c82999a6d41436a1afdacd8b12f342206a0853ba687266252cba95958698",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bead-of-force",
+      "contentSha256": "9c5ea96951ad1bc5316bae6e11a11604f3474c2ebf52f1783d57b4169a142b7a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v203/bead-of-force.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a88416ef170ec8e47243228628a5c428f230e52b4017044733c1e17e475ca170",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/bead-of-force-original-02dae7727e54f65f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 136619,
+          "sha256": "02dae7727e54f65fcc6fb6ce9ddb97faec58d7d1a5078eb1a004b53aaa8f3e5a",
+          "derivedFrom": "a88416ef170ec8e47243228628a5c428f230e52b4017044733c1e17e475ca170",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/bead-of-force-thumbnail-1b4a719497940d01.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10850,
+          "sha256": "1b4a719497940d01b640d68db8c7092880635bbdea470d959faf5d4b3629196c",
+          "derivedFrom": "a88416ef170ec8e47243228628a5c428f230e52b4017044733c1e17e475ca170",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-dwarvenkind",
+      "contentSha256": "d00fa40557d74a6a0717d4745c855b399e24b1abbbdb77c81edddad450edb6d8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v203/belt-of-dwarvenkind.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7d2dc836dd31c4ad297940328726da283a15ee7b65c9ffdbadc66ee680c879ad",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/belt-of-dwarvenkind-original-a26f636428f21a21.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 199064,
+          "sha256": "a26f636428f21a216ec6e615099e511f1b21b20bc0bbcac7885c6dad4266330d",
+          "derivedFrom": "7d2dc836dd31c4ad297940328726da283a15ee7b65c9ffdbadc66ee680c879ad",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-dwarvenkind-thumbnail-38af6a79d74b232f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13832,
+          "sha256": "38af6a79d74b232f1eae119f50d6f361e0a3345451d7bb692a564c3db08243dc",
+          "derivedFrom": "7d2dc836dd31c4ad297940328726da283a15ee7b65c9ffdbadc66ee680c879ad",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:boots-of-the-winterlands",
+      "contentSha256": "850fe01cba8d2f259ddabc9b3454b1f1ecdbc77cddf9077ced27485ea73c25cc",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v203/boots-of-the-winterlands.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "32716d6e51924b8227da4950455d19e91fbf851663820598503d26cb7edf65da",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/boots-of-the-winterlands-original-57110d2b4f25e69b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 252660,
+          "sha256": "57110d2b4f25e69bc1e654d1995b77a12a4bc4a95f460ed23588005ca8a89a8b",
+          "derivedFrom": "32716d6e51924b8227da4950455d19e91fbf851663820598503d26cb7edf65da",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/boots-of-the-winterlands-thumbnail-f04b113d64bacee2.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17833,
+          "sha256": "f04b113d64bacee20458130c178726c24a1068dc06783ed6910dc1023354491b",
+          "derivedFrom": "32716d6e51924b8227da4950455d19e91fbf851663820598503d26cb7edf65da",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:brooch-of-shielding",
+      "contentSha256": "c226483003272a9f9913e32d6d1e465344c0e51fbf457adb54afa93cf2f4a8e3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v203/brooch-of-shielding.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3d9d3fca1cba83f39a37acaf8f1dd525d89544c548d0d8a39abdd51b55e255f1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/brooch-of-shielding-original-5ca7be2a356a96d4.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 146759,
+          "sha256": "5ca7be2a356a96d48633211ae40da73b83396df7c628458b319e3558579bbb78",
+          "derivedFrom": "3d9d3fca1cba83f39a37acaf8f1dd525d89544c548d0d8a39abdd51b55e255f1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/brooch-of-shielding-thumbnail-7d7f5873bc8cfce4.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10052,
+          "sha256": "7d7f5873bc8cfce47c546f5521e7f959f47a2b3fd3ec8404827bd3de3bb63b2a",
+          "derivedFrom": "3d9d3fca1cba83f39a37acaf8f1dd525d89544c548d0d8a39abdd51b55e255f1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cape-of-the-mountebank",
+      "contentSha256": "b8b07c8f68f417b74ec0765ee05d58c7a313bfbb220dc932b85087bc9d603487",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v203/cape-of-the-mountebank.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a31372e4796c47ec406c84a65d7febf286ecb3a85abb6d92246232bdcf8c40e0",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/cape-of-the-mountebank-original-5e27b91d224624a7.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 184539,
+          "sha256": "5e27b91d224624a72c0c321190cd762faf9cd0e080a0c2727709e81520d8cdc6",
+          "derivedFrom": "a31372e4796c47ec406c84a65d7febf286ecb3a85abb6d92246232bdcf8c40e0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/cape-of-the-mountebank-thumbnail-7d3d8a0179765daa.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13299,
+          "sha256": "7d3d8a0179765daa0ebfe4d26f78929c70189f3735e9473f041c629caaa34022",
+          "derivedFrom": "a31372e4796c47ec406c84a65d7febf286ecb3a85abb6d92246232bdcf8c40e0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

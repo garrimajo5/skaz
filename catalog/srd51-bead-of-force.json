@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:bead-of-force",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бусина силы",
+        "en": "Bead of Force"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОбычно находят 1к4 + 4 бусины вместе. Действием брось одну на расстояние до 60 футов. При ударе она уничтожается, и каждое существо в радиусе 10 футов от точки падения совершает спасбросок Ловкости СЛ 15. При провале оно получает 5к4 урона силовым полем.\n\nНа 1 минуту область окружает прозрачная сфера силового поля. Существо, провалившее спасбросок и полностью оказавшееся внутри, остаётся там. Успевшие спастись или оказавшиеся внутри лишь частично выталкиваются от центра до выхода из сферы. Сквозь её стенку проходит только пригодный для дыхания воздух. Атаки и другие эффекты не проходят.\n\nЗапертое существо может действием толкнуть стенку и передвинуть сферу на расстояние до половины своей скорости ходьбы. Сферу можно поднять. Она весит 1 фунт независимо от веса существ внутри.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    }
+  ]
+}

@@ -133,6 +133,25 @@
     "contentSha256": "e5b82eca3e87c7f9efe5a70cbb72a41f5f6394fc8f5b2f7d677d76a732a9c2bb"
   },
   {
+    "id": "srd51:2014:item:amulet-of-the-planes",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Амулет планов",
+      "en": "Amulet of the Planes"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 207.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "74d317f88a3f2d837d7a4a9bf40c8bcd841c6a99c181e35586166493c82c6da4"
+  },
+  {
     "id": "srd51:2014:item:animated-shield",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -323,6 +342,44 @@
     "contentSha256": "017ff36d735efc23c18cbf3fa4cd246817c5742a6f3a09263744eaa40f784297"
   },
   {
+    "id": "srd51:2014:item:bead-of-force",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Бусина силы",
+      "en": "Bead of Force"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9c5ea96951ad1bc5316bae6e11a11604f3474c2ebf52f1783d57b4169a142b7a"
+  },
+  {
+    "id": "srd51:2014:item:belt-of-dwarvenkind",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс дварфов",
+      "en": "Belt of Dwarvenkind"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d00fa40557d74a6a0717d4745c855b399e24b1abbbdb77c81edddad450edb6d8"
+  },
+  {
     "id": "srd51:2014:item:berserker-axe",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -418,6 +475,25 @@
     "contentSha256": "0cb04dbfeefe219f46a9d6a5e342d4c197789e575c0307208be57b9ea7c8000d"
   },
   {
+    "id": "srd51:2014:item:boots-of-the-winterlands",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Сапоги зимних земель",
+      "en": "Boots of the Winterlands"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 212.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "850fe01cba8d2f259ddabc9b3454b1f1ecdbc77cddf9077ced27485ea73c25cc"
+  },
+  {
     "id": "srd51:2014:item:bowl-of-commanding-water-elementals",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -494,6 +570,25 @@
     "contentSha256": "fe66fb3443ad662c08ee29147f7e69869283757b56ed398e0f6adf24daa2fb06"
   },
   {
+    "id": "srd51:2014:item:brooch-of-shielding",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Брошь защиты",
+      "en": "Brooch of Shielding"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=212",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 212.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c226483003272a9f9913e32d6d1e465344c0e51fbf457adb54afa93cf2f4a8e3"
+  },
+  {
     "id": "srd51:2014:item:broom-of-flying",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -511,6 +606,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5f339a411a0e2298520f52cffb55400664de9ce12279497acab90276606fabf6"
+  },
+  {
+    "id": "srd51:2014:item:cape-of-the-mountebank",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Плащ шарлатана",
+      "en": "Cape of the Mountebank"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 213.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b8b07c8f68f417b74ec0765ee05d58c7a313bfbb220dc932b85087bc9d603487"
   },
   {
     "id": "srd51:2014:item:censer-of-controlling-air-elementals",
