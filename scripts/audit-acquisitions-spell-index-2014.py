@@ -6,8 +6,8 @@ import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 PARSERS = runpy.run_path(str(ROOT / 'scripts/audit-kwalish-spell-source-boundary-2014.py'))
-Tree, only, clean, digest, primary_metadata = (
-    PARSERS[name] for name in ('Tree', 'only', 'clean', 'digest', 'primary_metadata')
+Tree, only, clean, digest, primary_metadata, spell_row = (
+    PARSERS[name] for name in ('Tree', 'only', 'clean', 'digest', 'primary_metadata', 'spell_row')
 )
 PUBLISHER = PARSERS['PUBLISHER']
 METADATA, SCOPE = PARSERS['METADATA'], PARSERS['SCOPE']
@@ -47,10 +47,8 @@ def report(folder, date):
     tree.feed(source)
     spells = []
     for name, url in listings:
-        path = url.removeprefix(PUBLISHER)
         observed = scope[name_key(name)]
-        row = only(tree.root.find(lambda n: n.has('info') and n.attrs.get('data-type') == 'spells' and
-                        any(n.find(lambda a: a.tag == 'a' and a.attrs.get('href') == path))), name + ' display row')
+        row = spell_row(tree.root, name, url)
         facts, timing = primary_metadata(row)
         projection = earlier[observed['id']]
         if {**facts, 'components': [code for code in facts['components'] if code != 'R']} != projection:
