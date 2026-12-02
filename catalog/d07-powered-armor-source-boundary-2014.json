@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/item-publication-attribution-proposals-2014.json": "f3583b93aa7da12d40bc5d51c487edba68601fb3835803d2f4a3db4aa6f2d9e1",
+    "catalog/d07-adventure-item-index-boundary-2014.json": "26398db0a2dd7207ca1cea478814c042dae9508dc6217d2468855327136217ff"
+  },
+  "equipmentIndex": {
+    "url": "https://www.dndbeyond.com/equipment?filter-source=137",
+    "sha256": "b476d3112f3c47e3a0a51b279c7fa1d6e5f28ad10e1ece8b51d1ead5daefc867",
+    "rows": [
+      {
+        "name": "Antigravity Belt",
+        "itemId": "362",
+        "cardUrl": "https://www.dndbeyond.com/equipment/362-antigravity-belt",
+        "type": "Adventuring Gear",
+        "indexAttributes": "",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10774",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Concussion Grenade",
+        "itemId": "363",
+        "cardUrl": "https://www.dndbeyond.com/equipment/363-concussion-grenade",
+        "type": "Adventuring Gear",
+        "indexAttributes": "",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10779",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Needler Pistol",
+        "itemId": "366",
+        "cardUrl": "https://www.dndbeyond.com/equipment/366-needler-pistol",
+        "type": "Weapon",
+        "indexAttributes": "",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10775",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Paralysis Pistol",
+        "itemId": "367",
+        "cardUrl": "https://www.dndbeyond.com/equipment/367-paralysis-pistol",
+        "type": "Weapon",
+        "indexAttributes": "",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10777",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Powered Armor",
+        "itemId": "21",
+        "cardUrl": "https://www.dndbeyond.com/equipment/21-powered-armor",
+        "type": "Heavy Armor",
+        "indexAttributes": "AC 18",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10778",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Robot Controller",
+        "itemId": "365",
+        "cardUrl": "https://www.dndbeyond.com/equipment/365-robot-controller",
+        "type": "Adventuring Gear",
+        "indexAttributes": "",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10776",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Sleep Grenade",
+        "itemId": "364",
+        "cardUrl": "https://www.dndbeyond.com/equipment/364-sleep-grenade",
+        "type": "Adventuring Gear",
+        "indexAttributes": "",
+        "indexNotes": "technology",
+        "observation": {
+          "id": "dndsu:items:10780",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      }
+    ]
+  },
+  "magicIndex": {
+    "url": "https://www.dndbeyond.com/magic-items?filter-source=137",
+    "page": 1,
+    "nextPage": null,
+    "bytes": 838046,
+    "sha256": "98a11a120d255861862de4f271b69cb47e1a3effc017728595ab2d8602b21a5e",
+    "rowCount": 4,
+    "rows": [
+      {
+        "name": "Daoud's Wondrous Lanthorn",
+        "itemId": "8707551",
+        "cardUrl": "https://www.dndbeyond.com/magic-items/8707551-daouds-wondrous-lanthorn",
+        "rarity": "Artifact",
+        "type": "Wondrous Item",
+        "indexAttunement": "Required",
+        "observation": {
+          "id": "dndsu:items:10597",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Heretic",
+        "itemId": "8707552",
+        "cardUrl": "https://www.dndbeyond.com/magic-items/8707552-heretic",
+        "rarity": "Legendary",
+        "type": "Weapon Longsword",
+        "indexAttunement": "Required",
+        "observation": {
+          "id": "dndsu:items:10595",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      },
+      {
+        "name": "Keoghtom's Ointment",
+        "itemId": "5355",
+        "cardUrl": "https://www.dndbeyond.com/magic-items/5355-keoghtoms-ointment",
+        "rarity": "Uncommon",
+        "type": "Wondrous Item",
+        "indexAttunement": "——",
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/magic-items/5355-keoghtoms-ointment",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+          "bodyRead": false
+        },
+        "observation": {
+          "id": "dndsu:items:126",
+          "sourceIds": [
+            "101"
+          ]
+        }
+      },
+      {
+        "name": "Staff of Ruling",
+        "itemId": "8707553",
+        "cardUrl": "https://www.dndbeyond.com/magic-items/8707553-staff-of-ruling",
+        "rarity": "Rare",
+        "type": "Staff",
+        "indexAttunement": "Required",
+        "observation": {
+          "id": "dndsu:items:10596",
+          "sourceIds": [
+            "218"
+          ]
+        }
+      }
+    ]
+  },
+  "publishedObservationCount": 10,
+  "poweredArmor": {
+    "kwalish": {
+      "observation": {
+        "id": "dndsu:items:10841",
+        "sourceIds": [
+          "153"
+        ]
+      },
+      "itemId": "351921",
+      "category": "magic-items",
+      "rarity": "Legendary",
+      "type": "Armor Plate",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "bodyRead": false
+      }
+    },
+    "qftis": {
+      "observation": {
+        "id": "dndsu:items:10778",
+        "sourceIds": [
+          "218"
+        ]
+      },
+      "itemId": "21",
+      "category": "equipment",
+      "type": "Heavy Armor",
+      "indexAttributes": "AC 18",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/equipment/21-powered-armor",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/quests-from-the-infinite-staircase",
+        "bodyRead": false
+      },
+      "toc": {
+        "url": "https://www.dndbeyond.com/sources/dnd/qftis",
+        "sha256": "a4d1254bf7c5bd3b5eb2712ffda40cb65eeb78306d30ec60e805384324a28ff1",
+        "itemUrl": "https://www.dndbeyond.com/sources/qftis/magic-items-and-technology#PoweredArmor"
+      },
+      "equipmentCrossCheck": {
+        "url": "https://www.dndbeyond.com/equipment?page=28",
+        "sha256": "4ed766e426c0a061777a7c81db665899e86f4b90e3dd8d81506880cb87e69167"
+      },
+      "launchNote": {
+        "url": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/201008-quests-from-the-infinite-staircase-issues-and#c1",
+        "sha256": "27b4efeb78e0e8edc60b7b797eac8a63864ab89b0ee0e2984673b5d608dc71e6",
+        "publishedOn": "2024-07-09",
+        "category": "equipment",
+        "equipSupportedAtLaunch": true,
+        "activeAbilitiesSupportedAtLaunch": false
+      }
+    },
+    "printEquivalence": "unverified",
+    "fullRulesReviewed": false,
+    "reusePermission": "not-established",
+    "mergeObservations": false,
+    "canonicalId": null
+  },
+  "approvedDenominator": null
+}
