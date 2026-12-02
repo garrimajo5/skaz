@@ -8,21 +8,21 @@
   "summary": {
     "thumbnail": {
       "count": 752,
-      "totalBytes": 9997981,
+      "totalBytes": 9996643,
       "maxBytes": 24576,
       "p95Bytes": 20747,
       "limitBytes": 32768
     },
     "card": {
       "count": 752,
-      "totalBytes": 140710935,
+      "totalBytes": 140691219,
       "maxBytes": 359979,
       "p95Bytes": 297173,
       "limitBytes": 393216
     }
   },
   "uniqueFiles": 1504,
-  "uniqueBytes": 150708916,
+  "uniqueBytes": 150687862,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -3364,14 +3364,14 @@
       "id": "srd51:2014:monster:drider",
       "files": {
         "thumbnail": {
-          "bytes": 8739,
+          "bytes": 7401,
           "width": 96,
-          "height": 64
+          "height": 96
         },
         "card": {
-          "bytes": 116133,
+          "bytes": 96417,
           "width": 384,
-          "height": 256
+          "height": 384
         }
       }
     },

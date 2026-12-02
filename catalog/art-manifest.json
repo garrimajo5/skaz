@@ -33062,7 +33062,7 @@
         "usage": "Original generated SKAZ artwork; no third-party artwork used",
         "attribution": "SKAZ visual library",
         "reviewedBy": "Codex visual and technical review",
-        "originalSha256": "58d4ad4f397762b0d328b1f82d08e43f6beb0c5fbc059a677c79e3e2807df7e7",
+        "originalSha256": "fb30889df12225a1d64c452e8caf13aa4e34df1ff868e27f52649340977e8720",
         "derivation": "Premultiplied area resize from the unchanged generated alpha source."
       },
       "review": {
@@ -33071,21 +33071,21 @@
       },
       "files": {
         "original": {
-          "path": "assets/art/monsters/drider-original-3a6a47d9d7b5ff75.png",
+          "path": "assets/art/monsters/drider-original-510546e1e8f96b70.png",
           "width": 384,
-          "height": 256,
-          "bytes": 122108,
-          "sha256": "3a6a47d9d7b5ff75c425a734b0d6f97614e8525b55448026a0c0da25993eb76d",
-          "derivedFrom": "58d4ad4f397762b0d328b1f82d08e43f6beb0c5fbc059a677c79e3e2807df7e7",
+          "height": 384,
+          "bytes": 98146,
+          "sha256": "510546e1e8f96b70626f5ee02931581ed1e27d0b51d11dfe6f981b4a325997c8",
+          "derivedFrom": "fb30889df12225a1d64c452e8caf13aa4e34df1ff868e27f52649340977e8720",
           "recipe": "skaz-rgba-area-premultiplied-v1"
         },
         "thumbnail": {
-          "path": "assets/art/monsters/drider-thumbnail-c79dcc1dc3c2645c.png",
+          "path": "assets/art/monsters/drider-thumbnail-1f5b1aa232472db1.png",
           "width": 96,
-          "height": 64,
-          "bytes": 10135,
-          "sha256": "c79dcc1dc3c2645c585bf6a7ac3f2bbbb6d7ac1b315b6eafa45a818642000299",
-          "derivedFrom": "58d4ad4f397762b0d328b1f82d08e43f6beb0c5fbc059a677c79e3e2807df7e7",
+          "height": 96,
+          "bytes": 7854,
+          "sha256": "1f5b1aa232472db1ff32288be2884cd052e5276a1c4e974b6fa3c5ca67ec664d",
+          "derivedFrom": "fb30889df12225a1d64c452e8caf13aa4e34df1ff868e27f52649340977e8720",
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
