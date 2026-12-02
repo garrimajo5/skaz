@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-02",
+  "ruleset": "5e-2014",
+  "referenceObservation": "dndsu:items:79",
+  "observedSourceIds": [
+    "101",
+    "161",
+    "153"
+  ],
+  "listingCaptures": {
+    "27": {
+      "requestedUrl": "https://www.dndbeyond.com/magic-items?page=27",
+      "finalUrl": "https://www.dndbeyond.com/magic-items?page=27",
+      "status": 200,
+      "outcome": "complete",
+      "bytes": 866089,
+      "sha256": "6bf60f2a0bdda367dea52397417868940c9dabacc32ee74de618782812794900"
+    },
+    "28": {
+      "requestedUrl": "https://www.dndbeyond.com/magic-items?page=28",
+      "finalUrl": "https://www.dndbeyond.com/magic-items?page=28",
+      "status": 200,
+      "outcome": "complete",
+      "bytes": 867107,
+      "sha256": "325fa2904a4c66c6bd324da5a1c55046328ab8bc811024d1f8148db37f0a4d6f"
+    }
+  },
+  "parents": {
+    "2014": {
+      "itemId": "5415",
+      "sourceLabel": "Basic Rules (2014), pg. 176",
+      "capture": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/5415-ioun-stone",
+        "finalUrl": "https://www.dndbeyond.com/magic-items/5415-ioun-stone",
+        "status": 200,
+        "outcome": "complete",
+        "bytes": 366005,
+        "sha256": "674292e6d841ab3aeeffb3b7afc9389c87e87806179a800e25da89c875c9258f"
+      },
+      "namedSupplementInBody": "Lost Laboratory of Kwalish",
+      "supplementSourceUrl": "https://www.dndbeyond.com/sources/llok"
+    },
+    "2024": {
+      "itemId": "9228804",
+      "sourceLabel": "Dungeon Master’s Guide, pg. 273",
+      "capture": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/9228804-ioun-stone",
+        "finalUrl": "https://www.dndbeyond.com/magic-items/9228804-ioun-stone",
+        "status": 200,
+        "outcome": "complete",
+        "bytes": 281522,
+        "sha256": "da5cff778d0d42588878bed491ab27b53c4ab231ac15695a567b74830b4314ec"
+      }
+    }
+  },
+  "publications": {
+    "llok": {
+      "sourceId": "153",
+      "title": "Lost Laboratory of Kwalish",
+      "contents": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/llok",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/llok",
+        "status": 200,
+        "outcome": "complete",
+        "bytes": 237108,
+        "sha256": "4a0f19e742c64a8f242f7e16d96b2dbc750df0498006d05c491ca96427ba4957"
+      },
+      "appendixLabel": "Appendix D: Magic Items",
+      "appendixAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/compendium/adventures/llok/magic-items",
+        "finalUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "productCode": "SRC-00040",
+      "preview": {
+        "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/258047-sample.pdf",
+        "sha256": "94eb9732ef7f51df5f43b867d930b507bf23f7d43dfcf32cd6942f4435279e12",
+        "pages": 6,
+        "appendixReferencePage": 2,
+        "appendixBodyReviewed": false
+      }
+    },
+    "imr": {
+      "sourceId": "161",
+      "title": "Infernal Machine Rebuild",
+      "contents": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/imr",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/imr",
+        "status": 200,
+        "outcome": "complete",
+        "bytes": 236547,
+        "sha256": "9f71267c67decb0d1b3419b03925466a8a72707836e38cbdf02339f2d54b9cdf"
+      },
+      "appendixLabel": "Appendix C: New Magic and Special Items",
+      "appendixAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/imr/new-magic-and-special-items",
+        "finalUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00056",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "productCode": "SRC-00056",
+      "preview": {
+        "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/294711-sample.pdf",
+        "sha256": "113e56a3a36780a5f1ac2b4ede72df5c9c960cdf2575281b64535a54a36a46ac",
+        "pages": 5,
+        "appendixReferencePage": 2,
+        "appendixBodyReviewed": false
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "Ioun Stone of Historical Knowledge",
+      "sourceId": "153",
+      "listingPage": 27,
+      "itemId": "354050",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/354050-ioun-stone-of-historical-knowledge",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Rare",
+      "attunement": "Required",
+      "officialRulesWitness": "2014-parent-card",
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Ioun Stone of Language Knowledge",
+      "sourceId": "153",
+      "listingPage": 27,
+      "itemId": "354061",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/354061-ioun-stone-of-language-knowledge",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Rare",
+      "attunement": "Required",
+      "officialRulesWitness": "2014-parent-card",
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Ioun Stone of Natural Knowledge",
+      "sourceId": "153",
+      "listingPage": 27,
+      "itemId": "354054",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/354054-ioun-stone-of-natural-knowledge",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Rare",
+      "attunement": "Required",
+      "officialRulesWitness": "2014-parent-card",
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Ioun Stone of Religious Knowledge",
+      "sourceId": "153",
+      "listingPage": 28,
+      "itemId": "354058",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/354058-ioun-stone-of-religious-knowledge",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Rare",
+      "attunement": "Required",
+      "officialRulesWitness": "2014-parent-card",
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Ioun Stone of Self-Preservation",
+      "sourceId": "153",
+      "listingPage": 28,
+      "itemId": "354066",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/354066-ioun-stone-of-self-preservation",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Rare",
+      "attunement": "Required",
+      "officialRulesWitness": "2014-parent-card",
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Ioun Stone of Supreme Intellect",
+      "sourceId": "153",
+      "listingPage": 28,
+      "itemId": "354047",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/354047-ioun-stone-of-supreme-intellect",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Rare",
+      "attunement": "Required",
+      "officialRulesWitness": "2014-parent-card",
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    },
+    {
+      "name": "Ioun Stone of Vitality",
+      "sourceId": "161",
+      "listingPage": 28,
+      "itemId": "1145872",
+      "cardAccess": {
+        "requestedUrl": "https://www.dndbeyond.com/magic-items/1145872-ioun-stone-of-vitality",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+        "status": 200,
+        "outcome": "capture-error",
+        "bodyRead": false,
+        "errorType": "TimeoutError"
+      },
+      "rarity": "Very Rare",
+      "attunement": "Required",
+      "officialRulesWitness": null,
+      "originalAppendixReviewed": false,
+      "reusePermission": "not-established",
+      "catalogId": null,
+      "srdExactNamePages": []
+    }
+  ],
+  "srd": {
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+    "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+    "pages": 403,
+    "familyPages": [
+      227,
+      228
+    ],
+    "intellectHeadingPages": [
+      227
+    ],
+    "search": "Full digital titles and variant plus rarity, casefolded and whitespace-normalized."
+  },
+  "acceptedCanonicalVariants": 0,
+  "approvedDenominator": null
+}
