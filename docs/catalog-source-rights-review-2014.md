@@ -213,6 +213,27 @@ Dungeon Master's Guide. Dragonguard, Hew и Lightbringer совпадают по
 совпадения в исходном реестре. Полные тексты, печатные версии и права
 на публикацию остаются открытыми. [Запись сверки](../catalog/d07-phandelver-item-version-boundary-2014.json)
 
+### Pixie Dust и Faerie Dust в двух приключениях
+
+Эррата WotC v2.0 для Storm King's Thunder меняет название с pixie dust
+на faerie dust в двух местах первой главы, Treasure и Development,
+на с. 35 книги. Оба изменения указаны на с. 1 PDF и в соответствующих
+разделах цифровой эрраты. В полном фильтре предметов Storm King's
+Thunder из 20 строк собственной карточки под двумя этими названиями
+не найдено. Сохранено исходное наблюдение dndsu:items:2415 (132).
+[PDF эрраты](https://media.wizards.com/2021/dnd/downloads/SKT-Errata.pdf#page=1) ·
+[Цифровая эррата](https://www.dndbeyond.com/sources/dnd/sae/storm-kings-thunder#Treasure) ·
+[Фильтр](https://www.dndbeyond.com/magic-items?filter-source=12)
+
+В Witchlight сохранено имя Pixie Dust. Карточка 3895572 помечена как
+необычный чудесный предмет и ведёт к товару Witchlight. Эта строка
+находится среди 26 результатов фильтра на двух страницах и соответствует
+наблюдению dndsu:items:2839 (151). Правка Storm King's Thunder относится к
+двум указанным разделам. Сопоставление эффектов двух версий и права на
+публикацию остаются открытыми. [Фильтр Witchlight](https://www.dndbeyond.com/magic-items?filter-source=79) ·
+[Карточка](https://www.dndbeyond.com/magic-items/3895572-pixie-dust) ·
+[Сверка и SHA](../catalog/d07-pixie-dust-version-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас

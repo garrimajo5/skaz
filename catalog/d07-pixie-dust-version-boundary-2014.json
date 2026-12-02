@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "inputSha256": {
+    "catalog/item-publication-attribution-proposals-2014.json": "f3583b93aa7da12d40bc5d51c487edba68601fb3835803d2f4a3db4aa6f2d9e1",
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f"
+  },
+  "stormKingsThunder": {
+    "observation": {
+      "id": "dndsu:items:2415",
+      "sourceIds": [
+        "132"
+      ]
+    },
+    "index": {
+      "url": "https://www.dndbeyond.com/magic-items?filter-source=12",
+      "page": 1,
+      "nextPage": null,
+      "bytes": 860127,
+      "sha256": "d9b08b716b4aa9354d812800c71f5bc8866b883160e352a6e01f5c6df64b325f",
+      "rowCount": 20
+    },
+    "exactDustCardFoundInFilter": false,
+    "errata": {
+      "url": "https://media.wizards.com/2021/dnd/downloads/SKT-Errata.pdf",
+      "sha256": "7be9a8709571785f9db1bec87a921afcac11712e9f8a85009f3c1229c983c61d",
+      "version": "2.0",
+      "pdfPage": 1,
+      "digitalUrl": "https://www.dndbeyond.com/sources/dnd/sae/storm-kings-thunder",
+      "digitalSha256": "2ee13f0c6f9386155b1ecec949d292826fdfb3f52f68b48b6dcfa216c2d44cef",
+      "oldName": "pixie dust",
+      "replacementName": "faerie dust",
+      "scope": [
+        {
+          "section": "Treasure",
+          "chapter": 1,
+          "printedPage": 35,
+          "url": "https://www.dndbeyond.com/sources/dnd/sae/storm-kings-thunder#Treasure"
+        },
+        {
+          "section": "Development",
+          "chapter": 1,
+          "printedPage": 35,
+          "url": "https://www.dndbeyond.com/sources/dnd/sae/storm-kings-thunder#Development"
+        }
+      ]
+    }
+  },
+  "witchlight": {
+    "observation": {
+      "id": "dndsu:items:2839",
+      "sourceIds": [
+        "151"
+      ]
+    },
+    "indexPages": [
+      {
+        "url": "https://www.dndbeyond.com/magic-items?filter-source=79",
+        "page": 1,
+        "nextPage": 2,
+        "bytes": 864974,
+        "sha256": "91231196c5096e1a773b1048b08ee60ff124bc99b8bd1b2fae4820e69a50bdf9",
+        "rowCount": 20
+      },
+      {
+        "url": "https://www.dndbeyond.com/magic-items?filter-source=79&page=2",
+        "page": 2,
+        "nextPage": null,
+        "bytes": 840692,
+        "sha256": "74f88742b14be3201ace8210275af381539b76ca8b4a52192717806dcff8c2ea",
+        "rowCount": 6
+      }
+    ],
+    "card": {
+      "name": "Pixie Dust",
+      "itemId": "3895572",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/3895572-pixie-dust",
+      "rarity": "Uncommon",
+      "type": "Wondrous Item",
+      "indexAttunement": "——"
+    },
+    "access": {
+      "requestedUrl": "https://www.dndbeyond.com/magic-items/3895572-pixie-dust",
+      "status": 303,
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/wild-beyond-the-witchlight",
+      "bodyRead": false
+    }
+  },
+  "printedEffectsCompared": false,
+  "universalAliasAccepted": false,
+  "canonicalId": null,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
