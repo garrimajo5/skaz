@@ -972,7 +972,7 @@ body[data-page="play"] .play-layout { display: block; }
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
 .play-turn-counts strong { grid-column: 2; grid-row: 1; font-variant-numeric: tabular-nums; }
-.play-turn-caption { grid-column: 1 / -1; color: var(--muted); font-size: 10px; }
+.play-turn-caption { grid-column: 1 / -1; color: var(--muted); font-size: var(--ui-small); }
 .play-resources {
   position: static;
   flex: 1 1 29rem;
