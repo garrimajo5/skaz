@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "155",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=80",
+    "sha256": "ea693bdd0e09ed00b7faaa36ce0ef561f5b2fc4c5b603d33bf311a4e32834216",
+    "rowCount": 5
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sacoc",
+    "sha256": "a04c0400a5362a008fd8072feb1792ee608f2e43e0ded4987da49a214df9bbb3",
+    "locator": "https://www.dndbeyond.com/sources/sacoc/character-options#Spells",
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/sacoc/character-options",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/sacoc/character-options",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sacoc/character-options",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/strixhaven-a-curriculum-of-chaos",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      }
+    ]
+  },
+  "spells": [
+    {
+      "name": "Borrowed Knowledge",
+      "observationId": "dndsu:spells:3938",
+      "cardUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+      "indexFields": {
+        "level": 2,
+        "school": "divination",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "Self"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Kinetic Jaunt",
+      "observationId": "dndsu:spells:3939",
+      "cardUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+      "indexFields": {
+        "level": 2,
+        "school": "transmutation",
+        "components": [
+          "S"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "Self"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Silvery Barbs",
+      "observationId": "dndsu:spells:3946",
+      "cardUrl": "https://www.dndbeyond.com/spells/1239804-silvery-barbs",
+      "indexFields": {
+        "level": 1,
+        "school": "enchantment",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Reaction *",
+        "duration": "Instantaneous",
+        "range": "60 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1239804-silvery-barbs",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Vortex Warp",
+      "observationId": "dndsu:spells:3947",
+      "cardUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+      "indexFields": {
+        "level": 2,
+        "school": "conjuration",
+        "components": [
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "90 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Wither and Bloom",
+      "observationId": "dndsu:spells:3948",
+      "cardUrl": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+      "indexFields": {
+        "level": 2,
+        "school": "necromancy",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "60 ft. (10 ft. *)"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/strixhaven-a-curriculum-of-chaos",
+        "bodyRead": false
+      }
+    }
+  ],
+  "editorials": [
+    {
+      "observationId": "dndsu:spells:3946",
+      "url": "https://www.dndbeyond.com/posts/1371-silvery-barbs-snatch-a-victory-from-the-jaws-of",
+      "sha256": "07560d01cce9e8fe6767e8ec89a6377c830e1360886ad5c1f477776184d784cf",
+      "supportedDetails": [
+        "reaction-after-success",
+        "keep-lower-d20",
+        "different-recipient",
+        "advantage-window-one-minute"
+      ],
+      "evidenceKind": "publisher-editorial-summary"
+    },
+    {
+      "observationId": "dndsu:spells:3948",
+      "url": "https://www.dndbeyond.com/posts/1339-wither-and-bloom-heal-allies-kill-enemies-with-one",
+      "sha256": "a8cec6fa7f57c786b95d945256c7d3b90cb774f09b898e7772ad994d4c8f17f3",
+      "supportedDetails": [
+        "ten-foot-area",
+        "constitution-save",
+        "base-2d6-necrotic",
+        "healing-spends-hit-die",
+        "damage-and-hit-dice-scale-above-second-level"
+      ],
+      "evidenceKind": "publisher-editorial-summary"
+    }
+  ],
+  "fullSpellTextReviewed": false,
+  "rulesetRevisionEstablished": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
