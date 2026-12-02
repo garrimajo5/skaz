@@ -87,8 +87,38 @@ class ItemAuditTests(unittest.TestCase):
         for name, count, text in [('Ring of the Ram', 3, ram), ('Ring of Shooting Stars', 6, stars)]:
             with self.subTest(name=name):
                 self.assertEqual(header(text + following, name)['chargeMaximum'], count)
-                with self.assertRaisesRegex(ValueError, 'Missing ring capacity'):
+                with self.assertRaisesRegex(ValueError, 'Missing or duplicated item capacity'):
                     header(text.replace(str(count) + ' charges', 'powers') + following, name)
+
+    def test_random_start_uses_source_upper_bound(self):
+        cases = [
+            ('Luck Blade', ' Luck. Reroll once. Wish. The sword has 1d4 – 1 charges. Mace of Disruption Weapon', 3),
+            ('Dust of Dryness', ' This small packet contains 1d6 + 4 pinches of dust.', 10),
+            ('Restorative Ointment', ' This glass jar, 3 inches in diameter, contains 1d4 + 1 doses of a mixture.', 5),
+        ]
+        for name, body, maximum in cases:
+            with self.subTest(name=name):
+                self.assertEqual(audit['item_capacity'](name, body), maximum)
+        self.assertEqual(audit['item_capacity']('Dust of Dryness', ' This small packet contains 1d4 + 1 pinches of dust.'), 5)
+
+    def test_late_capacity_cannot_be_borrowed_or_counted_twice(self):
+        own = ' It has a mark. The cube starts with 36 charges, and it regains some each day.'
+        next_item = ' Cubic Gate Wondrous item, legendary The cube starts with 3 charges, and it regains some each day.'
+        read = audit['item_capacity']
+        self.assertEqual(read('Cube of Force', own + next_item), 36)
+        with self.assertRaisesRegex(ValueError, 'Missing or duplicated item capacity'):
+            read('Cube of Force', ' It has a mark.' + next_item)
+        with self.assertRaisesRegex(ValueError, 'Missing or duplicated item capacity'):
+            read('Cube of Force', own + own + next_item)
+        with self.assertRaisesRegex(ValueError, 'Missing capacity boundary'):
+            read('Cube of Force', own)
+
+    def test_number_of_uses_and_split_charge_token(self):
+        read = audit['item_capacity']
+        self.assertEqual(read('Chime of Opening', ' The chime can be used ten times. Circlet of Blasting Wondrous item'), 10)
+        self.assertEqual(read('Ring of Animal Influence', ' This ring has 3 charg es, and it regains 1d3 charges.'), 3)
+        with self.assertRaisesRegex(ValueError, 'Missing or duplicated item capacity'):
+            read('Chime of Opening', ' The chime can be used once. Circlet of Blasting Wondrous item')
 
     def test_staff_charges_are_bounded_by_next_item(self):
         own = 'Staff of Striking Staff, very rare (requires attunement) Body. The staff has 10 charges.'

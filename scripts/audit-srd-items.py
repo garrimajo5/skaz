@@ -39,19 +39,58 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of Power': r'\bThe staff has (\d+) charges\b',
     'Staff of the Magi': r'\bThe staff has (\d+) charges\b',
 }
-RING_CHARGE_CLAUSES = {
-    'Ring of the Ram': r'^ This ring has (\d+) charges, and it regains\b',
+ITEM_CAPACITY_CLAUSES = {
+    # A boundary is required when the capacity follows other paragraphs.
+    'Ring of Elemental Command': ('Ring of Air Elemental Command.', r'\bThe ring has (\d+) charges\.'),
+    'Luck Blade': ('Mace of Disruption Weapon', r'\bWish\. The sword has (1d\d+ [–−-] \d+) charges\.'),
+    'Dust of Dryness': ('', r'^ This small packet contains (1d\d+ \+ \d+) pinches of dust\.'),
+    'Chime of Opening': ('Circlet of Blasting Wondrous item', r'\bThe chime can be used (ten) times\.'),
+    'Eyes of Charming': ('', r'^ These crystal lenses fit over the eyes\. They have (\d+) charges\.'),
+    'Gem of Brightness': ('', r'^ This prism has (\d+) charges\.'),
+    'Gem of Seeing': ('', r'^ This gem has (\d+) charges\.'),
+    'Helm of Teleportation': ('', r'^ This helm has (\d+) charges\.'),
+    'Restorative Ointment': ('', r'^ This glass jar, 3 inches in diameter, contains (1d\d+ \+ \d+) doses\b'),
+    'Medallion of Thoughts': ('', r'^ The medallion has (\d+) charges\.'),
+    'Cube of Force': ('Cubic Gate Wondrous item', r'\bThe cube starts with (\d+) charges, and it regains\b'),
+    'Cubic Gate': ('Dagger of Venom Weapon', r'\bThe cube has (\d+) charges\. Each use of the cube expends 1 charge\.'),
+    'Ring of Evasion': ('', r'^ This ring has (\d+) charges, and it regains\b'),
+    'Ring of Animal Influence': ('', r'^ This ring has (\d+) charg ?es, and it regains\b'),
+    'Ring of the Ram': ('', r'^ This ring has (\d+) charges, and it regains\b'),
     'Ring of Shooting Stars': (
+        '',
         r'^ While wearing this ring in dim light or darkness, you can cast dancing lights and light '
         r'from the ring at will\. Casting either spell from the ring requires an action\. '
         r'The ring has (\d+) charges\b'
     ),
+    'Ring of Three Wishes': ('', r'^ While wearing this ring, you can use an action to expend 1 of its (\d+) charges\b'),
 }
+CAPACITY_CONTINUATION = {'Staff of Power': 1, 'Chime of Opening': 1}
 ROD_STAFF_TITLE = r'Immovable Rod|Rod of [A-Z][a-z]+(?: [A-Z][a-z]+)?|Staff of (?:the )?[A-Z][a-z]+(?: (?:and|[A-Z][a-z]+)){0,2}'
 ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rarity>{RARITY})\b'
 TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
          'Ring': 'ring', 'Rod': 'rod', 'Staff': 'staff', 'Wand': 'wand',
          'Potion': 'potion', 'Scroll': 'scroll'}
+
+
+def item_capacity(name, tail):
+    boundary, clause = ITEM_CAPACITY_CLAUSES[name]
+    if boundary:
+        body, marker, _ = tail.partition(' ' + boundary)
+        if not marker:
+            raise ValueError('Missing capacity boundary: ' + name)
+    else:
+        body = tail
+    amounts = re.findall(clause, body)
+    if len(amounts) != 1:
+        raise ValueError('Missing or duplicated item capacity: ' + name)
+    amount = amounts[0]
+    if amount == 'ten':
+        return 10
+    if amount.isdecimal():
+        return int(amount)
+    # The catalog field is a maximum, even when the initial amount is rolled.
+    sides, operator, modifier = re.fullmatch(r'1d(\d+) ([+–−-]) (\d+)', amount).groups()
+    return int(sides) + int(modifier) if operator == '+' else int(sides) - int(modifier)
 
 
 def header(text, name):
@@ -104,11 +143,8 @@ def header(text, name):
         if not re.match(r'^ This elegant garment[^.]*\. ' + color, tail, re.I):
             raise ValueError('Missing Robe of the Archmagi alignment requirement')
         result['matchingAlignment'] = True
-    if name in RING_CHARGE_CLAUSES:
-        charges = re.match(RING_CHARGE_CLAUSES[name], tail)
-        if not charges:
-            raise ValueError('Missing ring capacity: ' + name)
-        result['chargeMaximum'] = int(charges[1])
+    if name in ITEM_CAPACITY_CLAUSES:
+        result['chargeMaximum'] = item_capacity(name, tail)
     if name == 'Scarab of Protection':
         section = tail.split('Scimitar of Speed', 1)[0]
         charges = re.search(r'\bThe scarab has (\d+) charges\.', section)
@@ -238,14 +274,14 @@ def main():
     for card in cards:
         page = int(card['source']['url'].rsplit('#page=', 1)[1])
         name = card['name']['en']
-        # The Staff of Power heading ends page 243. Its capacity is on 244,
-        # before the next named staff, which still bounds the search in header().
-        last = page + 1 if name == 'Staff of Power' else page
-        for number in range(page, last + 1):
+        # These headings start on the preceding page. The next item still
+        # bounds the relevant clauses in header().
+        last_page = page + CAPACITY_CONTINUATION.get(name, 0)
+        for number in range(page, last_page + 1):
             if number not in pages:
                 pages[number] = reader.pages[number-1].extract_text()
         try:
-            expected = header(' '.join(pages[number] for number in range(page, last + 1)), name)
+            expected = header(' '.join(pages[number] for number in range(page, last_page + 1)), name)
             errors = differences(card, expected)
             if card['name']['en'] == 'Wand of Wonder':
                 source_table = reader.pages[249].extract_text().split('d100', 1)[1].split('Weapon, +1', 1)[0]
