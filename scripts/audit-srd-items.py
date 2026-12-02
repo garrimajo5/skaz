@@ -18,6 +18,9 @@ ROD_STAFF_PAGES = (205, 252)
 ATTUNEMENT_REQUIREMENTS = {
     'by a spellcaster': 'Заклинатель',
     'by a druid': 'Друид',
+    'by a paladin': 'Паладин',
+    'by a cleric, druid, or paladin': 'Жрец, друид или паладин',
+    'outdoors at night': 'На открытом воздухе ночью',
     'by a sorcerer, warlock, or wizard': 'Чародей, колдун или волшебник',
     'by a druid, sorcerer, warlock, or wizard': 'Друид, чародей, колдун или волшебник',
     'by a cleric, druid, or warlock': 'Жрец, друид или колдун',
@@ -36,6 +39,14 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of Power': r'\bThe staff has (\d+) charges\b',
     'Staff of the Magi': r'\bThe staff has (\d+) charges\b',
 }
+RING_CHARGE_CLAUSES = {
+    'Ring of the Ram': r'^ This ring has (\d+) charges, and it regains\b',
+    'Ring of Shooting Stars': (
+        r'^ While wearing this ring in dim light or darkness, you can cast dancing lights and light '
+        r'from the ring at will\. Casting either spell from the ring requires an action\. '
+        r'The ring has (\d+) charges\b'
+    ),
+}
 ROD_STAFF_TITLE = r'Immovable Rod|Rod of [A-Z][a-z]+(?: [A-Z][a-z]+)?|Staff of (?:the )?[A-Z][a-z]+(?: (?:and|[A-Z][a-z]+)){0,2}'
 ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rarity>{RARITY})\b'
 TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
@@ -45,7 +56,16 @@ TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
 
 def header(text, name):
     text, name = normalize(text), normalize(name)
-    text = re.sub(r"\br ?eq ?uires attunement\b", "requires attunement", text)
+    # Normalize the attunement token only inside a parenthesized item heading.
+    text = re.sub(r'\( *(?:requires|req uires|r equires) (?:attunement|a ttunement|attun ement)\b',
+                  '(requires attunement', text)
+    if name == 'Horn of Valhalla':
+        variants = re.search(
+            r'\bHorn of Valhalla Wondrous item, rare \(silver or brass\), very rare \(bronze\), '
+            r'or legendary \(iron\) You can use an action\b', text)
+        if not variants:
+            raise ValueError('Missing bounded Horn of Valhalla rarities')
+        return {'type': 'wondrous', 'rarity': 'varies', 'attunement': False}
     war_mage = re.fullmatch(r'Wand of the War Mage, \+([123])', name)
     if war_mage:
         heading = re.search(r'Wand of the War Mage, \+1, \+2, or \+3 Wand, (.*?) \(requires attunement by a spellcaster\) While holding this wand,', text)
@@ -79,6 +99,16 @@ def header(text, name):
               'attunement': match[3] is not None}
     if match[3]:
         result['requirementEn'] = match[3].strip()
+    if name == 'Robe of the Archmagi':
+        color = r"The robe's color corresponds to the alignment .*? You can't attune to a robe of the archmagi that doesn't correspond to your alignment\."
+        if not re.match(r'^ This elegant garment[^.]*\. ' + color, tail, re.I):
+            raise ValueError('Missing Robe of the Archmagi alignment requirement')
+        result['matchingAlignment'] = True
+    if name in RING_CHARGE_CLAUSES:
+        charges = re.match(RING_CHARGE_CLAUSES[name], tail)
+        if not charges:
+            raise ValueError('Missing ring capacity: ' + name)
+        result['chargeMaximum'] = int(charges[1])
     if name == 'Scarab of Protection':
         section = tail.split('Scimitar of Speed', 1)[0]
         charges = re.search(r'\bThe scarab has (\d+) charges\.', section)
@@ -143,13 +173,20 @@ def check_rod_staff_inventory(source_pages, manifest, cards):
 
 def differences(card, expected):
     item = card['item']
-    errors = [key for key, value in expected.items() if key not in ['requirementEn', 'chargeMaximum'] and item.get(key) != value]
-    requirements = ATTUNEMENT_REQUIREMENTS
+    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment')
+    errors = [key for key, value in expected.items() if key not in metadata and item.get(key) != value]
     requirement = expected.get('requirementEn')
-    if requirement and requirement not in requirements:
+    if requirement and requirement not in ATTUNEMENT_REQUIREMENTS:
         errors.append('unsupported attunement requirement: ' + requirement)
-    elif item.get('attunementRequirement') != (requirements[requirement] if requirement else None):
-        errors.append('attunementRequirement')
+    else:
+        translated = ATTUNEMENT_REQUIREMENTS.get(requirement)
+        if translated and expected.get('matchingAlignment'):
+            translated += '. Цвет мантии соответствует мировоззрению'
+        actual = item.get('attunementRequirement')
+        if isinstance(actual, str):
+            actual = actual.removesuffix('.')
+        if actual != translated:
+            errors.append('attunementRequirement')
     if 'healing' in item and 'healing' not in expected:
         errors.append('unexpected healing')
     if 'chargeMaximum' in expected:
@@ -219,7 +256,7 @@ def main():
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
     print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'failures': failures,
-                      'scope': 'Type, rarity, attunement, healing formulas, wand, Scarab and selected staff charge maximum and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
+                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)
 
