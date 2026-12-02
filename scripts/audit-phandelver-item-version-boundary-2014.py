@@ -114,11 +114,18 @@ def report(folder, date):
     for prior, access_key in ((haversack, 'access'), (ointment, 'access')):
         row = only((entry for entry in new if entry['cardUrl'] == prior['cardUrl']), 'previously checked DMG card')
         row['cardAccess'] = prior[access_key]
+    for item_id in ('5346', '5353', '5355'):
+        row = only((entry for entry in new if entry['itemId'] == item_id), 'expected DMG row')
+        access = row['cardAccess']
+        if access['status'] != 303 or access['redirectUrl'] != MARKET + 'dungeon-masters-guide' or access['bodyRead'] is not False:
+            raise ValueError(f'The other-book route changed: {row["name"]}')
     potion = only((row for row in new if row['itemId'] == '5358'), 'potion of invulnerability')
     potion_html, potion_sha = html_root(folder / 'invulnerability-card.html')
+    canonical = only(potion_html.find(lambda n: n.tag == 'link' and n.attrs.get('rel') == 'canonical'), 'potion canonical link')
+    title = only(potion_html.find(lambda n: n.tag == 'h1' and n.has('page-title')), 'potion card heading')
     source = clean(only(potion_html.find(lambda n: n.has('item-source')), 'potion source label'))
-    if "Dungeon Master’s Guide, pg. 188" != source:
-        raise ValueError('The other-book potion source label changed')
+    if canonical.attrs['href'] != potion['cardUrl'] or clean(title) != potion['name'] or source != "Dungeon Master’s Guide, pg. 188":
+        raise ValueError('The other-book potion card or source label changed')
     potion['otherSourceWitness'] = {'url': potion['cardUrl'], 'sha256': potion_sha, 'sourceLabel': source}
 
     supplements = [row for row in new if not row['exactNameObservations']]
