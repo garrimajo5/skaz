@@ -25,6 +25,7 @@ test('the 2014 crab apparatus keeps cabin rules and the up/down effects of all t
   assert.match(apparatus.text, /действием перемещает до двух рычагов.*возвращается в нейтральное положение/u);
   assert.match(leverRows[4][2], /\+8 к попаданию.*одна цель.*7 \(2к6\) дробящего/u);
   assert.match(leverRows[4][3], /схвачена, СЛ освобождения 15/u);
+  assert.match(leverRows[8][2], /на расстояние до 20 футов/u);
   assert.match(leverRows[9][3], /закрыть и герметизировать/u);
 });
 
@@ -45,8 +46,8 @@ test('the 2014 deck retains both sizes, 22 outcomes and the attached avatar stat
   assert.equal(effects.split('\n').length, 22);
   assert.match(mapping, /Джокер с товарным знаком — Дурак\*\. Джокер без товарного знака — Шут/u);
   assert.match(deck.text, /75% колод содержат 13 карт, остальные — 22/u);
-  assert.match(deck.text, /не больше часа.*недостающие карты вылетят и сработают одновременно.*кроме Шута и Дурака/u);
-  assert.match(effects, /Комета\. В одиночку одолей следующего/u);
+  assert.match(deck.text, /не больше часа.*не вытянуть объявленное число.*недостающие карты вылетят и сработают одновременно.*кроме Шута и Дурака/u);
+  assert.match(effects, /Комета\. В одиночку одолей следующего враждебного монстра или следующую группу враждебных монстров/u);
   assert.match(effects, /Дурак\. Потеряй 10 000 опыта, сохраняя как минимум порог текущего уровня.*считаются одним/u);
   assert.match(effects, /Шут\. Получи 10 000 опыта или возможность вытянуть две карты/u);
   assert.match(effects, /Пустота\..*раскрывает место предмета, но не возвращает душу/u);
