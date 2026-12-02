@@ -1,6 +1,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
@@ -40,18 +41,18 @@ test('each 2014 card imports once and only the chosen package of powder is remov
   try{
     const ids=new Set([dust.id,bottle.id]);
     const {bundle}=bundledCatalog();
-    const older={...bundle,entries:bundle.entries.filter(entry=>!ids.has(entry.id))};
-    store.catalog.importEntries(older,{apply:true});
+    const {baseline, dependents} = withoutCatalogRecords(bundle, [dust, bottle]);
+    store.catalog.importEntries(baseline,{apply:true});
     const before=store.read();
     const candidate=store.catalog.previewBundled();
-    assert.equal(candidate.added,2);
-    assert.equal(candidate.unchanged,older.entries.length);
+    assert.equal(candidate.added, ids.size + dependents.length);
+    assert.equal(candidate.unchanged, baseline.entries.length);
     for(const pack of packs){
       assert.equal(store.catalog.importEntries(pack).added,1);
       assert.equal(store.catalog.importEntries(pack,{apply:true}).added,1);
       assert.equal(store.catalog.importEntries(pack,{apply:true}).unchanged,1);
     }
-    assert.equal(store.catalog.installBundled({version:candidate.version}).added,0);
+    assert.equal(store.catalog.installBundled({version:candidate.version}).added, dependents.length);
     assert.deepEqual(store.read(),before);
     const command=(entry,quantity)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,
       characterId:before.context.characterId,catalogId:entry.id,quantity});

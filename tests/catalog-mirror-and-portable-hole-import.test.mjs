@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
@@ -38,11 +39,11 @@ test('the two sourced items can be imported individually and carried without app
   const restored = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const ids = new Set(records.map(({entry}) => entry.id));
-    store.catalog.importEntries({...bundle, entries: bundle.entries.filter(entry => !ids.has(entry.id))}, {apply: true});
+    const {baseline, dependents} = withoutCatalogRecords(bundle, records.map(({entry}) => entry));
+    store.catalog.importEntries(baseline, {apply: true});
     const before = store.read();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 2);
+    assert.equal(preview.added, records.length + dependents.length);
 
     for (const {slug, bundle: single, entry, pages, rarity} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
@@ -64,7 +65,7 @@ test('the two sourced items can be imported individually and carried without app
       store.addInventory(add);
       assert.equal(store.addInventory(add).replayed, true);
     }
-    assert.equal(store.catalog.installBundled({version: preview.version}).added, 0);
+    assert.equal(store.catalog.installBundled({version: preview.version}).added, dependents.length);
     assert.deepEqual(store.read().state, before.state);
     assert.ok(store.inventory().entries.every(row => row.chargeCounts === undefined && row.quantity === 1));
 

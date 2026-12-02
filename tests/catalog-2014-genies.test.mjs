@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
@@ -43,11 +44,11 @@ test('the genie entries install separately, resolve distinct links and stay out 
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle, entries:bundle.entries.filter(entry=>!ids.has(entry.id))};
+    const {baseline, dependents} = withoutCatalogRecords(bundle, records.map(({entry}) => entry));
     store.catalog.importEntries(baseline,{apply:true});
     const before = store.read(), history = store.history();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added,2);
+    assert.equal(preview.added, ids.size + dependents.length);
     assert.equal(preview.updated,0);
     for(const {slug, bundle:single, entry, stats} of records){
       const coverage=read('srd51-'+slug+'.coverage');
@@ -63,7 +64,7 @@ test('the genie entries install separately, resolve distinct links and stay out 
       assert.throws(()=>store.addInventory({mutationId:randomUUID(),expectedRevision:store.read().revision,
         characterId:before.context.characterId,catalogId:entry.id,quantity:1}),{status:422});
     }
-    assert.equal(store.catalog.installBundled({version:preview.version}).added,0);
+    assert.equal(store.catalog.installBundled({version:preview.version}).added, dependents.length);
     const query=new URLSearchParams({kind:'monster',monsterType:'elemental',challenge:'11'});
     assert.deepEqual(store.catalog.search(query).entries.map(row=>row.id).sort(),[...ids].sort());
     assert.deepEqual(store.read(),before);
