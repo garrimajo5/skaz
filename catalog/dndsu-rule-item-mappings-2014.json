@@ -1468,6 +1468,30 @@
       "challenge": "30",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/17034-tarrasque"
+    },
+    {
+      "url": "https://dnd.su/bestiary/140-duergar/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:duergar",
+      "challenge": "1",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16850-duergar"
+    },
+    {
+      "url": "https://dnd.su/bestiary/145-drow/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:drow",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17133-drow"
+    },
+    {
+      "url": "https://dnd.su/bestiary/181-gnome-deep-svirfneblin/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:deep-gnome",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17211-deep-gnome"
     }
   ],
   "publisherOnly": [

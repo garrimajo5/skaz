@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:drow",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Дроу",
+        "en": "Drow"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=307",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz underdark humanoids v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 307–308.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНейтрально-злой эльф. Кольчужная рубаха. Хиты 13 (3к8). Внимательность +2, Скрытность +4. Тёмное зрение 120 футов, пассивная Внимательность 12. Знает Эльфийский и Подземный.\n\nНаследие фей. Спасброски против очарования совершаются с преимуществом. Магия не может усыпить дроу.\n\nВрождённая магия: Харизма, Сл 11, без материальных компонентов. Без ограничений — dancing lights; 1 раз в день каждое — darkness, faerie fire.\n\nЧувствительность к солнечному свету. На солнечном свету дроу совершает броски атаки и проверки Мудрости (Внимательность), полагающиеся на зрение, с помехой.\n\nКороткий меч. Рукопашная атака оружием: +4 к попаданию, досягаемость 5 футов, одна цель. При попадании 5 (1к6 + 2) колющего урона.\n\nРучной арбалет. Дальнобойная атака оружием: +4 к попаданию, дистанция 30/120 футов, одна цель. При попадании 5 (1к6 + 2) колющего урона и спасбросок Телосложения СЛ 13. При провале цель отравлена на 1 час. При провале на 5 и более она ещё и без сознания, пока отравлена таким способом. Цель приходит в себя, если получает урон или другое существо действием расталкивает её.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:unconscious",
+        "srd51:2014:spell:dancing-lights",
+        "srd51:2014:spell:darkness",
+        "srd51:2014:spell:faerie-fire"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 15,
+        "hitPoints": 13,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 10,
+          "int": 11,
+          "wis": 11,
+          "cha": 12
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    }
+  ]
+}

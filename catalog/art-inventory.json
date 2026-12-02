@@ -4066,6 +4066,25 @@
     "contentSha256": "71b2bc5d4c74cbd6512419dbc57c333c14c5f69f8172e4aacafa6ca7de894d17"
   },
   {
+    "id": "srd51:2014:monster:deep-gnome",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Глубинный гном (свирфнеблин)",
+      "en": "Deep Gnome (Svirfneblin)"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=315",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz underdark humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 315.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4c38f88d8091f3a7a44905c77630fcb6adf17af8eaa1f5460f8c16605587e948"
+  },
+  {
     "id": "srd51:2014:monster:deer",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4256,6 +4275,25 @@
     "contentSha256": "c75cb76eefee31cfffd21a3dfb61935d4922e9b041ac5af199dc2ca6581414d8"
   },
   {
+    "id": "srd51:2014:monster:drow",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Дроу",
+      "en": "Drow"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=307",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz underdark humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 307–308.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6d031c9abbd6574575342a105af285bde2e3f3ad0691e5215312879516177917"
+  },
+  {
     "id": "srd51:2014:monster:druid",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4292,6 +4330,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "c6c22fcd337dabc211ee2bcf17949c55c16a92f2c47690c4d7bb8729f568fe17"
+  },
+  {
+    "id": "srd51:2014:monster:duergar",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Дуэргар",
+      "en": "Duergar"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=305",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz underdark humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 305.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "14a3e6495f8cd47ce99a7d0fcd9e12c1d8f0753df6d07fd57b92682c05e80dcb"
   },
   {
     "id": "srd51:2014:monster:dust-mephit",

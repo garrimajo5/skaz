@@ -17,6 +17,13 @@ SIZES = 'Tiny|Small|Medium|Large|Huge|Gargantuan'
 TYPES = 'aberration|beast|celestial|construct|dragon|elemental|fey|fiend|giant|humanoid|monstrosity|ooze|plant|undead'
 
 
+HUMANOID_HEADINGS = {
+    'Elf, Drow': ('drow', 'Drow'),
+    'Gnome, Deep (Svirfneblin)': ('deep-gnome', 'Deep Gnome (Svirfneblin)'),
+}
+HUMANOID_SOURCE_NAMES = {name: heading for heading, (_, name) in HUMANOID_HEADINGS.items()}
+
+
 def source_fields_equal(expected,declared):
     """JSON audit declarations preserve integer/boolean/null types recursively."""
     if type(expected) is not type(declared):return False
@@ -32,7 +39,7 @@ def statistics(text, name):
     clean = lambda value: re.sub(r'[-\u00ad\u2010\u2011]+', '-', normalize(value).replace('ft .','ft.'))
     text = clean(text)
     creature_type = TYPES + '|swarm of Tiny beasts'
-    heading = re.search(re.escape(clean(name)) + r'\s+(' + SIZES + r')\s+(' + creature_type + r')\b', text)
+    heading = re.search(re.escape(clean(HUMANOID_SOURCE_NAMES.get(name,name))) + r'\s+(' + SIZES + r')\s+(' + creature_type + r')\b', text)
     if not heading:
         raise ValueError('Missing creature heading: ' + name)
     body = text[heading.end():]
@@ -201,19 +208,19 @@ def innate_spell_ref(title, restrictions):
 
 
 def innate_spell_id(title):
-    if not re.fullmatch(r'[a-z]+(?: [a-z]+)*',title):
+    if not re.fullmatch(r'[a-z]+(?:[ /][a-z]+)*',title):
         raise ValueError('Unsupported innate spell name')
-    return 'srd51:2014:spell:'+title.replace(' ','-')
+    return 'srd51:2014:spell:'+title.replace('/','-').replace(' ','-')
 
 
 def innate_spellcasting(text,name):
     text=normalize(text).replace("Charism a", "Charisma")
-    start=re.search(re.escape(name)+r'\s+(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',text)
+    start=re.search(re.escape(HUMANOID_SOURCE_NAMES.get(name,name))+r'\s+(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',text)
     if not start:raise ValueError('Missing innate caster heading')
     body=text[start.end():]
     next_block=re.search(r'\b(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',body)
     if next_block:body=body[:next_block.start()]
-    caster=re.search(r"spellcasting ability is (Charisma|Intelligence|Wisdom)(?: \(spell save DC (\d+)(?:, \+\d+ to hit with spell attacks)?\))?\..*?following spells, requiring (only verbal|no material) components[:.] (.*?)(?: Magic Resistance\.| Magic Weapons\.| Regeneration\.| Spider Climb\.| Actions)",body)
+    caster=re.search(r"spellcasting ability is (Charisma|Intelligence|Wisdom)(?: \(spell save DC (\d+)(?:, \+\d+ to hit with spell attacks)?\))?\..*?following spells, requiring (only verbal|no material) components[:.] (.*?)(?: Magic Resistance\.| Magic Weapons\.| Regeneration\.| Spider Climb\.| Sunlight Sensitivity\.| Actions)",body)
     if not caster:raise ValueError('Unsupported innate spellcasting block for '+name)
     marks=list(re.finditer(r'At will:|([1-9])/day( each)?:',caster[4]))
     if not marks or marks[0].start()!=0:raise ValueError('Unsupported innate frequency')
@@ -233,7 +240,7 @@ def innate_spellcasting(text,name):
 
 def innate_spell_attack_bonus(text,name):
     text=normalize(text).replace("Charism a", "Charisma")
-    heading=re.search(re.escape(name)+r'\s+(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',text)
+    heading=re.search(re.escape(HUMANOID_SOURCE_NAMES.get(name,name))+r'\s+(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',text)
     if not heading:raise ValueError('Missing innate attack caster')
     body=text[heading.end():]
     next_block=re.search(r'\b(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',body)
@@ -403,15 +410,19 @@ def line_type_headings(pages, kind):
         for name,heading in zip(lines,lines[1:]):
             if not heading_pattern.match(heading):
                 continue
-            if not re.fullmatch(r"[A-Z][A-Za-z'-]*(?: (?:of |the )?[A-Z][A-Za-z'-]*)*",name):
-                raise ValueError(f'Unsupported {kind} heading on page {page}')
-            rows.append({'id':'srd51:2014:monster:'+name.lower().replace("'",'').replace(' ','-'),
-                         'nameEn':name,'page':page})
+            alias = HUMANOID_HEADINGS.get(name) if kind=='humanoid' else None
+            if alias is None:
+                if not re.fullmatch(r"[A-Z][A-Za-z'-]*(?: (?:of |the )?[A-Z][A-Za-z'-]*)*",name):
+                    raise ValueError(f'Unsupported {kind} heading on page {page}')
+                slug = name.lower().replace("'",'').replace(' ','-')
+            else:
+                slug, name = alias
+            rows.append({'id':'srd51:2014:monster:'+slug,'nameEn':name,'page':page})
     return rows
 
 
 def type_headings(pages, kind):
-    if kind in ('beast', 'monstrosity'):return line_type_headings(pages, kind)
+    if kind in ('beast', 'monstrosity', 'humanoid'):return line_type_headings(pages, kind)
     if kind == 'dragon':return dragon_headings(pages)
     if kind == 'fiend':return fiend_headings(pages)
     if kind == 'construct':
@@ -895,6 +906,8 @@ def main():
     type_counts.update(check_type_inventory(monster_pages,dragon_inventory,cards,('dragon',),allow_missing=True))
     monstrosity_inventory=json.loads((ROOT/'catalog/srd51-monstrosity-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,monstrosity_inventory,cards,('monstrosity',)))
+    humanoid_inventory=json.loads((ROOT/'catalog/srd51-humanoid-inventory.json').read_text(encoding='utf-8-sig'))
+    type_counts.update(check_type_inventory(monster_pages,humanoid_inventory,cards,('humanoid',),allow_missing=True))
     variants = beast_variant_inventory(monster_pages)
     check_beast_variant_cards(variants, cards)
     animated_manifest = json.loads((ROOT / 'catalog/srd51-animated-objects.coverage.json').read_text(encoding='utf-8-sig'))
@@ -926,7 +939,7 @@ def main():
     night_manifest=json.loads((ROOT/'catalog/srd51-night-fiends.coverage.json').read_text(encoding='utf-8-sig'))
     night_pages={n:reader.pages[n-1].extract_text() for row in night_manifest['entries'] for n in row['pages']}
     innate_counts.update(check_innate_spellcasting_inventory(night_pages,night_manifest,cards,spells))
-    for package in ['srd51-demon-casters','srd51-pit-fiend','srd51-fiend-intrigues','srd51-drider','srd51-lamia']:
+    for package in ['srd51-demon-casters','srd51-pit-fiend','srd51-fiend-intrigues','srd51-drider','srd51-lamia','srd51-drow','srd51-deep-gnome']:
         manifest=json.loads((ROOT/('catalog/'+package+'.coverage.json')).read_text(encoding='utf-8-sig'))
         source_pages={n:monster_pages[n] for row in manifest['entries'] for n in row['pages']}
         innate_counts.update(check_innate_spellcasting_inventory(source_pages,manifest,cards,spells))
