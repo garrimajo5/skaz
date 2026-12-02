@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Potion headings in pinned SRD 5.1; the healing and giant strength tables expand independently",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    205,
+    252
+  ],
+  "sections": [
+    {
+      "itemType": "potion",
+      "entries": [
+        {
+          "id": "srd51:2014:item:oil-of-etherealness",
+          "nameEn": "Oil of Etherealness",
+          "page": 231
+        },
+        {
+          "id": "srd51:2014:item:oil-of-sharpness",
+          "nameEn": "Oil of Sharpness",
+          "page": 232
+        },
+        {
+          "id": "srd51:2014:item:oil-of-slipperiness",
+          "nameEn": "Oil of Slipperiness",
+          "page": 232
+        },
+        {
+          "id": "srd51:2014:item:philter-of-love",
+          "nameEn": "Philter of Love",
+          "page": 232
+        },
+        {
+          "id": "srd51:2014:item:potion-of-animal-friendship",
+          "nameEn": "Potion of Animal Friendship",
+          "page": 233
+        },
+        {
+          "id": "srd51:2014:item:potion-of-clairvoyance",
+          "nameEn": "Potion of Clairvoyance",
+          "page": 233
+        },
+        {
+          "id": "srd51:2014:item:potion-of-climbing",
+          "nameEn": "Potion of Climbing",
+          "page": 233
+        },
+        {
+          "id": "srd51:2014:item:potion-of-diminution",
+          "nameEn": "Potion of Diminution",
+          "page": 233
+        },
+        {
+          "id": "srd51:2014:item:potion-of-flying",
+          "nameEn": "Potion of Flying",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-gaseous-form",
+          "nameEn": "Potion of Gaseous Form",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-hill-giant-strength",
+          "nameEn": "Potion of Hill Giant Strength",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-frost-giant-strength",
+          "nameEn": "Potion of Frost Giant Strength",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-stone-giant-strength",
+          "nameEn": "Potion of Stone Giant Strength",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-fire-giant-strength",
+          "nameEn": "Potion of Fire Giant Strength",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-cloud-giant-strength",
+          "nameEn": "Potion of Cloud Giant Strength",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-storm-giant-strength",
+          "nameEn": "Potion of Storm Giant Strength",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-growth",
+          "nameEn": "Potion of Growth",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-healing",
+          "nameEn": "Potion of Healing",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-greater-healing",
+          "nameEn": "Potion of Greater Healing",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-superior-healing",
+          "nameEn": "Potion of Superior Healing",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-supreme-healing",
+          "nameEn": "Potion of Supreme Healing",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-heroism",
+          "nameEn": "Potion of Heroism",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-invisibility",
+          "nameEn": "Potion of Invisibility",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-mind-reading",
+          "nameEn": "Potion of Mind Reading",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-poison",
+          "nameEn": "Potion of Poison",
+          "page": 234
+        },
+        {
+          "id": "srd51:2014:item:potion-of-resistance",
+          "nameEn": "Potion of Resistance",
+          "page": 235
+        },
+        {
+          "id": "srd51:2014:item:potion-of-speed",
+          "nameEn": "Potion of Speed",
+          "page": 235
+        },
+        {
+          "id": "srd51:2014:item:potion-of-water-breathing",
+          "nameEn": "Potion of Water Breathing",
+          "page": 235
+        }
+      ]
+    }
+  ]
+}
