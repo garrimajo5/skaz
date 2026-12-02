@@ -627,6 +627,25 @@
     "contentSha256": "b8b07c8f68f417b74ec0765ee05d58c7a313bfbb220dc932b85087bc9d603487"
   },
   {
+    "id": "srd51:2014:item:carpet-of-flying",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ковёр-самолёт",
+      "en": "Carpet of Flying"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 213.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "174aa204a8fb520a9267f2d07d8818e916f3038e89d9f25ed51dcd85c27facf6"
+  },
+  {
     "id": "srd51:2014:item:censer-of-controlling-air-elementals",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -682,6 +701,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "bcac2a7776fea7a9ab7eb9c59b6c5cb374791dccf219cf6610944f9647295ba4"
+  },
+  {
+    "id": "srd51:2014:item:cloak-of-arachnida",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Плащ паука",
+      "en": "Cloak of Arachnida"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 214.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c92877192db16aaa024406e59324b3abc16b185dc6a0857e2806bfe68e3d27b0"
   },
   {
     "id": "srd51:2014:item:cloak-of-displacement",
@@ -912,6 +950,25 @@
     "contentSha256": "1f004e7016f840611bb077718fcd7bfc985633b1c0686b0784e35d8d7a276ba7"
   },
   {
+    "id": "srd51:2014:item:dimensional-shackles",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пространственные кандалы",
+      "en": "Dimensional Shackles"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 219.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1f2c1678ba24c67eb978d1d17348ea09cf26dc6e781184776db567047cc3127b"
+  },
+  {
     "id": "srd51:2014:item:dragon-scale-mail",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -988,6 +1045,25 @@
     "contentSha256": "e17e69e5ff8de83005e1f43e459a6304242b5fb8a65faecab04a2aa410cb2b5e"
   },
   {
+    "id": "srd51:2014:item:dust-of-sneezing-and-choking",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Порошок чихания и удушья",
+      "en": "Dust of Sneezing and Choking"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 219.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8999840356334e0b044734d0b09d9eda44c1ac365f9f17ef64c4d8f77d6f7851"
+  },
+  {
     "id": "srd51:2014:item:dwarven-plate",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1024,6 +1100,44 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "a71701b9c1d162c57567cf58df28156da2fd0c3377af42a51434d893b0294009"
+  },
+  {
+    "id": "srd51:2014:item:efficient-quiver",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Вместительный колчан",
+      "en": "Efficient Quiver"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 220.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ef5acfc14f8b6bedba4488f4332cc0e4517afcbb2debfd46e4dc56c08715e1d7"
+  },
+  {
+    "id": "srd51:2014:item:efreeti-bottle",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Бутыль ифрита",
+      "en": "Efreeti Bottle"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 220.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "fa9743b4f8f7a30814324c6017361d28077917482989e5e1860b221bc313ef7f"
   },
   {
     "id": "srd51:2014:item:elven-chain",
@@ -1976,6 +2090,25 @@
     "contentSha256": "e6c1b98c9013b02321620cfe7a6b6f25f99041fe94069dd72679ade32a7851fe"
   },
   {
+    "id": "srd51:2014:item:necklace-of-fireballs",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ожерелье огненных шаров",
+      "en": "Necklace of Fireballs"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 231.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "df97de1c153495ce8af4093c73956547c7bf5e885da19c5122d59817d4576f7d"
+  },
+  {
     "id": "srd51:2014:item:necklace-of-prayer-beads",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2088,6 +2221,44 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "15540b4456925f59fc4ee111980586d117e24487a4b3e8dcb87c4afcab750528"
+  },
+  {
+    "id": "srd51:2014:item:periapt-of-health",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Подвеска здоровья",
+      "en": "Periapt of Health"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2a87ded76d304d8bbfbe712930f53ab56931d463001aeb55ed1e7f6308a1b415"
+  },
+  {
+    "id": "srd51:2014:item:periapt-of-proof-against-poison",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Подвеска защиты от яда",
+      "en": "Periapt of Proof against Poison"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9c950ff7c7c6cbfa71c62eeacf6f9d5ae6b9aab5a7bc715d75576735e76e8a32"
   },
   {
     "id": "srd51:2014:item:periapt-of-wound-closure",
@@ -3076,6 +3247,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "9f6a0862774682496e16a6de99c452fd5588764675a84d3744cfc4a656b53dea"
+  },
+  {
+    "id": "srd51:2014:item:robe-of-scintillating-colors",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мантия мерцающих цветов",
+      "en": "Robe of Scintillating Colors"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 238.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "736ec851b367ba5e40d023f5cf681871798a9c2af539b9606b1176230da3d39a"
   },
   {
     "id": "srd51:2014:item:robe-of-the-archmagi",
@@ -4273,6 +4463,44 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "9728e95d73d70c6ced2221d56e4febcb96d0652df7d7b1c1945978865dec5fac"
+  },
+  {
+    "id": "srd51:2014:item:wind-fan",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Веер ветра",
+      "en": "Wind Fan"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 250–251.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "bdcf9e05f6cef07e0efbdc0cf3c783e1933165561580ad33b7f74e32e6c3f67f"
+  },
+  {
+    "id": "srd51:2014:item:winged-boots",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Крылатые сапоги",
+      "en": "Winged Boots"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=251",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 251.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "7a02081058386c5776abe8b0e758efb0dc60e93bfe235ff5c80ba197ae1ea6e3"
   },
   {
     "id": "srd51:2014:item:wings-of-flying",

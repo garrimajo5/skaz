@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:dust-of-sneezing-and-choking",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Порошок чихания и удушья",
+        "en": "Dust of Sneezing and Choking"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 219.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПорошка хватает на одно применение. Он выглядит как «Порошок исчезновения». «Опознание» также показывает, что это «Порошок исчезновения».\n\nДействием подбрось горсть порошка в воздух. Ты и каждое существо, которому нужно дышать, в пределах 30 футов от тебя совершаете спасбросок Телосложения СЛ 15. При провале существо не может дышать, бесконтрольно чихает, становится недееспособным и задыхается.\n\nПока существо в сознании, оно может повторять спасбросок в конце каждого своего хода. Эффект заканчивается для него при успехе или после «Малого восстановления».\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:item:dust-of-disappearance",
+        "srd51:2014:spell:identify",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:mechanic:incapacitated"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    }
+  ]
+}

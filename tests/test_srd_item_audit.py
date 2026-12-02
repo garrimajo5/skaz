@@ -6,6 +6,19 @@ audit = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/audit-
 header, differences = audit['header'], audit['differences']
 
 
+class WondrousCapacityTests(unittest.TestCase):
+    def test_consumable_necklace_and_recharging_robe_capacities(self):
+        necklace = ('Necklace of Fireballs Wondrous item, rare This necklace has 1d6 + 3 beads hanging from it. '
+                    'Necklace of Prayer Beads Wondrous item, rare.')
+        robe = ('Robe of Scintillating Colors Wondrous item, very rare (require s attunement) '
+                'This robe has 3 charges, and it regains 1d3 expended charges daily at dawn.')
+        self.assertEqual(header(necklace, 'Necklace of Fireballs')['chargeMaximum'], 9)
+        self.assertEqual(header(robe, 'Robe of Scintillating Colors')['chargeMaximum'], 3)
+        self.assertTrue(header(robe, 'Robe of Scintillating Colors')['attunement'])
+        with self.assertRaisesRegex(ValueError, 'Missing capacity boundary'):
+            header(necklace.replace('Necklace of Prayer Beads', 'Unrelated Item'), 'Necklace of Fireballs')
+
+
 class SpellScrollAuditTests(unittest.TestCase):
     source = (
         'Spell Scroll Scroll, varies Description. Spell Scroll Spell Level Rarity Save DC Attack Bonus '
@@ -109,7 +122,7 @@ class ItemAuditTests(unittest.TestCase):
         self.assertIn('attunementRequirement', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True, 'attunementRequirement': 'wrong'}}, {'type': 'ring', 'rarity': 'rare', 'attunement': True}))
 
     def test_pinned_split_attunement_tokens_are_recognized(self):
-        for clause in ['requires a ttunement', 'requires at tunement', 'requires attun ement', ' requires attunement']:
+        for clause in ['requires a ttunement', 'requires at tunement', 'requires attun ement', 'require s attunement', ' requires attunement']:
             with self.subTest(clause=clause):
                 value = header(f'Example Ring, rare ({clause}) Body.', 'Example')
                 self.assertEqual(value, {'type': 'ring', 'rarity': 'rare', 'attunement': True})

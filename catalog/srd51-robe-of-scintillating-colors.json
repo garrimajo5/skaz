@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:robe-of-scintillating-colors",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мантия мерцающих цветов",
+        "en": "Robe of Scintillating Colors"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 238.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nУ мантии 3 заряда. На рассвете восстанавливаются 1к3 потраченных зарядов. Пока носишь мантию, можешь действием потратить 1 заряд. Она показывает меняющиеся яркие узоры до конца твоего следующего хода.\n\nВ это время яркий свет простирается на 30 футов и тусклый ещё на 30. Существа, которые тебя видят, совершают броски атаки против тебя с помехой.\n\nКаждое существо в ярком свете, которое видит тебя в момент активации, совершает спасбросок Мудрости СЛ 15. При провале оно ошеломлено до окончания эффекта.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:stunned"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": true,
+        "charges": {
+          "max": 3,
+          "recharge": "1к3 потраченных зарядов на рассвете"
+        }
+      }
+    }
+  ]
+}

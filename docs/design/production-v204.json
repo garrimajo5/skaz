@@ -1,0 +1,353 @@
+{
+  "batch": "production-v204",
+  "entries": [
+    {
+      "id": "srd51:2014:item:carpet-of-flying",
+      "sourcePath": "data/art-production-v204/carpet-of-flying.png",
+      "sourceSha256": "9c10d09a5e400cbf8770582d7155c5e0b5d46c59852687bce7a90ded9bc444c2",
+      "referenceDrafts": [],
+      "brief": "A single original fantasy carpet displayed at a modest upturned angle, clearly rectangular with navy and crimson rhombus woven motifs and golden fringe, one gracefully curling edge, dark-cyan details and warm ochre border. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:cloak-of-arachnida",
+      "sourcePath": "data/art-production-v204/cloak-of-arachnida.png",
+      "sourceSha256": "6d81e07d13b340415797eb9b39b9639f1bd00a445b4102aa9fc270be6a3520c9",
+      "referenceDrafts": [],
+      "brief": "A single empty charcoal fantasy cloak, draped with no body. A silver embroidered geometric web pattern on the fabric, dark red clasp, textured midnight-blue inner lining, full outline. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 10
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dimensional-shackles",
+      "sourcePath": "data/art-production-v204/dimensional-shackles.png",
+      "sourceSha256": "7f91c2d3a21ffdd8a32ef1f1784aa8e7582828cb6f0a323eec6842ddacfb2cb4",
+      "referenceDrafts": [],
+      "brief": "One ornate fantasy museum still-life showing a pair of solid silver bracelet-like enchanted cuffs joined by three ornamental oval links. Twilight blue gemstones and stylized concentric circle engravings. Reliable simple outline, no depiction of use or detailed hardware. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:dust-of-sneezing-and-choking",
+      "sourcePath": "data/art-production-v204/dust-of-sneezing-and-choking.png",
+      "sourceSha256": "c3dede6f9dec058508597deb7947cbb3108a5ebd00b18e076df0c651415197d6",
+      "referenceDrafts": [],
+      "brief": "A single small closed copper fantasy apothecary flask with bulbous embossed cap and an abstract feather medallion. Warm golden metallic sheen and purple cloth grip, charming decorative still life. No spilled material or airborne effects. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 12
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:efficient-quiver",
+      "sourcePath": "data/art-production-v204/efficient-quiver.png",
+      "sourceSha256": "afee9e77b6aca0131b234b3c839d609d3863bc2b6c50c0ee8303c3ac3ccb9d5a",
+      "referenceDrafts": [],
+      "brief": "A single beautiful empty fantasy ranger quiver, dark forest-green leather with three different-sized nested compartments, antique brass rims and diagonal leather shoulder strap tucked close. Entire object included, no arrows or other equipment. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 12
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:efreeti-bottle",
+      "sourcePath": "data/art-production-v204/efreeti-bottle.png",
+      "sourceSha256": "e75873491f0ea191c0a9e127b449b02b243c0d57a6db38c0cbca5ac58dfffbca",
+      "referenceDrafts": [],
+      "brief": "A single squat antique dark-brass fantasy vessel with flame-shaped repoussé decoration incised in the metal on the side, deep red gemstone on firmly closed stopper, ornate hammered copper and dark leather loop. Nothing emanates from the bottle. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:necklace-of-fireballs",
+      "sourcePath": "data/art-production-v204/necklace-of-fireballs.png",
+      "sourceSha256": "41fdd67021fdaa912becb1a1429d8bca6a9d1df272fce733b9b3076700e5c804",
+      "referenceDrafts": [],
+      "brief": "A single original fantasy necklace laid out as a U shape, with a series of luminous orange amber spheres strung on a thick gold-and-red cord. Light stays entirely inside the spheres. Strong silhouette and clasp kept clean. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 10
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:periapt-of-health",
+      "sourcePath": "data/art-production-v204/periapt-of-health.png",
+      "sourceSha256": "26f3ac66b6a73a41d947f06aa5062043c9d0178480733c27852cd9a5743e43e9",
+      "referenceDrafts": [],
+      "brief": "A single original small green aventurine oval fantasy pendant on a dark bronze necklace. A pale silver stylized healthy leaf inlaid in green stone, loop chain in a tidy arc, recognizable jewelry silhouette. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 6
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:periapt-of-proof-against-poison",
+      "sourcePath": "data/art-production-v204/periapt-of-proof-against-poison.png",
+      "sourceSha256": "2d2a1d2aec58a0342f8ce66033a6004303180891f24d9b1bcd972d115c6490cf",
+      "referenceDrafts": [],
+      "brief": "A single original fantasy pendant with a dark red carnelian center enclosed by an emerald-green and gold lattice, conspicuous round broad medallion, antique dark-metal link chain short and tidy. Decorative still life. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 6
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:wind-fan",
+      "sourcePath": "data/art-production-v204/wind-fan.png",
+      "sourceSha256": "927f632939970866fc4d16554e8fc9b110c3ed88b1212f862184e38d3ec07458",
+      "referenceDrafts": [],
+      "brief": "A single open folding fantasy fan, walnut ribs and jade green silk with a subtle stitched swirling cloud motif, small silver pivot pin and blue-green tassel. Full broad fan silhouette, upright, no motion effect. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 13
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:winged-boots",
+      "sourcePath": "data/art-production-v204/winged-boots.png",
+      "sourceSha256": "83d0306f466909cba24204bcc551bb00c3e3c744d6cee226649892caa3b10d20",
+      "referenceDrafts": [],
+      "brief": "A single matching pair of lightweight fantasy boots, navy-brown leather, narrow brass straps, small stylized silver wing-shaped clasps attached at the ankles, neat profile and both boots wholly visible. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 26
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:robe-of-scintillating-colors",
+      "sourcePath": "data/art-production-v204/robe-of-scintillating-colors.png",
+      "sourceSha256": "c0768a2db88dd01e09d576c3a7ea85c46e61a165546682e26eae65c15d44a492",
+      "referenceDrafts": [],
+      "brief": "One complete original fantasy robe hanging or laid out as an empty garment, collar and long sleeves with no person or form inside. Deep plum and teal woven silk, stylized luminous geometric folds in a restrained rainbow color gradient directly woven into the fabric, bronze clasp and ornately embroidered edges. Distinct from a travelling cape by full sleeves and a long robe silhouette. Original realistic painterly fantasy tabletop inventory icon for SKAZ. Clear silhouette at 40 pixels, modest three-quarter view, whole item centered with twelve percent padding in a square. Genuine transparent alpha cutout, no model, background, stage, cast shadow, text, watermarks, smoke or effects outside fabric.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 0
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 3
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      }
+    }
+  ]
+}
