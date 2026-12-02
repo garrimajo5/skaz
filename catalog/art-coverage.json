@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 758,
+  "total": 761,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 302,
-      "accepted": 302
+      "total": 305,
+      "accepted": 305
     }
   },
   "statuses": {
@@ -310,6 +310,7 @@
       "srd51:2014:monster:grick",
       "srd51:2014:monster:griffon",
       "srd51:2014:monster:guard",
+      "srd51:2014:monster:guardian-naga",
       "srd51:2014:monster:harpy",
       "srd51:2014:monster:hawk",
       "srd51:2014:monster:hell-hound",
@@ -346,6 +347,7 @@
       "srd51:2014:monster:marilith",
       "srd51:2014:monster:mastiff",
       "srd51:2014:monster:medusa",
+      "srd51:2014:monster:merrow",
       "srd51:2014:monster:mimic",
       "srd51:2014:monster:minotaur",
       "srd51:2014:monster:minotaur-skeleton",
@@ -405,6 +407,7 @@
       "srd51:2014:monster:solar",
       "srd51:2014:monster:specter",
       "srd51:2014:monster:spider",
+      "srd51:2014:monster:spirit-naga",
       "srd51:2014:monster:sprite",
       "srd51:2014:monster:spy",
       "srd51:2014:monster:steam-mephit",

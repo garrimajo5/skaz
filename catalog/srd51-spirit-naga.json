@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:spirit-naga",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Духовная нага",
+        "en": "Spirit Naga"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=335",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz merrow and nagas v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 335–336.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nХаотично-злая. Природный доспех. Хиты 75 (10к10 + 20). Спасброски: Ловкость +6, Телосложение +5, Мудрость +5, Харизма +6. Иммунитет к урону ядом, к состояниям «Очарование» и «Отравление». Тёмное зрение 60 футов, пассивная Внимательность 12. Знает наречие Бездны и Общий.\n\nВозрождение. Если нага умирает, она возвращается к жизни через 1к6 дней с полными хитами. Остановить возрождение может только «Желание».\n\nИспользование заклинаний. Заклинатель 10-го уровня, базовая характеристика — Интеллект, СЛ спасброска 14, +6 к попаданию атаками заклинаниями. Для подготовленных заклинаний волшебника нужны только вербальные компоненты.\n\nЗаговоры (неограниченно): mage hand, minor illusion, ray of frost.\n\n1 круг (4 ячейки): charm person, detect magic, sleep.\n\n2 круг (3 ячейки): detect thoughts, hold person.\n\n3 круг (3 ячейки): lightning bolt, water breathing.\n\n4 круг (3 ячейки): blight, dimension door.\n\n5 круг (2 ячейки): dominate person.\n\nУкус. Рукопашная атака оружием: +7 к попаданию, досягаемость 10 футов, одно существо. При попадании 7 (1к6 + 4) колющего урона, и цель совершает спасбросок Телосложения СЛ 13. При провале она получает 31 (7к8) урона ядом, при успехе — половину.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:spell:wish",
+        "srd51:2014:spell:mage-hand",
+        "srd51:2014:spell:minor-illusion",
+        "srd51:2014:spell:ray-of-frost",
+        "srd51:2014:spell:charm-person",
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:sleep",
+        "srd51:2014:spell:detect-thoughts",
+        "srd51:2014:spell:hold-person",
+        "srd51:2014:spell:lightning-bolt",
+        "srd51:2014:spell:water-breathing",
+        "srd51:2014:spell:blight",
+        "srd51:2014:spell:dimension-door",
+        "srd51:2014:spell:dominate-person"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 15,
+        "hitPoints": 75,
+        "speed": {
+          "walk": 40
+        },
+        "abilities": {
+          "str": 18,
+          "dex": 17,
+          "con": 14,
+          "int": 16,
+          "wis": 15,
+          "cha": 16
+        },
+        "challenge": "8",
+        "xp": 3900
+      }
+    }
+  ]
+}

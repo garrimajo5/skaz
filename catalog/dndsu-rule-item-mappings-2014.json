@@ -1404,6 +1404,30 @@
       "challenge": "6",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/16954-medusa"
+    },
+    {
+      "url": "https://dnd.su/bestiary/235-merrow/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:merrow",
+      "challenge": "2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16956-merrow"
+    },
+    {
+      "url": "https://dnd.su/bestiary/251-guardian-naga/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:guardian-naga",
+      "challenge": "10",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16916-guardian-naga"
+    },
+    {
+      "url": "https://dnd.su/bestiary/250-spirit-naga/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:spirit-naga",
+      "challenge": "8",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17019-spirit-naga"
     }
   ],
   "publisherOnly": [
