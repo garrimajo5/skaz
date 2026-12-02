@@ -17,6 +17,7 @@ RARITY = r'very rare|uncommon|common|rare|legendary|rarity varies'
 ROD_STAFF_PAGES = (205, 252)
 ATTUNEMENT_REQUIREMENTS = {
     'by a spellcaster': 'Заклинатель',
+    'by a druid': 'Друид',
     'by a druid, sorcerer, warlock, or wizard': 'Друид, чародей, колдун или волшебник',
     'by a cleric, druid, or warlock': 'Жрец, друид или колдун',
     'by a bard, cleric, or druid': 'Бард, жрец или друид',
@@ -29,6 +30,8 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of Charming': r'\bexpend 1 of its (\d+) charges\b',
     'Staff of Frost': r'\bThe staff has (\d+) charges\.',
     'Staff of Healing': r'\bThis staff has (\d+) charges\.',
+    'Staff of Swarming Insects': r'\bThis staff has (\d+) charges and regains\b',
+    'Staff of the Woodlands': r'\bThe staff has (\d+) charges\b',
 }
 ROD_STAFF_TITLE = r'Immovable Rod|Rod of [A-Z][a-z]+(?: [A-Z][a-z]+)?|Staff of (?:the )?[A-Z][a-z]+(?: (?:and|[A-Z][a-z]+)){0,2}'
 ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rarity>{RARITY})\b'

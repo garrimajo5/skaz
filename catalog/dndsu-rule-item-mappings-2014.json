@@ -714,6 +714,30 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RodofSecurity"
+    },
+    {
+      "url": "https://dnd.su/items/195-staff-of-swarming-insects/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-swarming-insects",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4766-staff-of-swarming-insects"
+    },
+    {
+      "url": "https://dnd.su/items/188-staff-of-the-woodlands/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-the-woodlands",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4769-staff-of-the-woodlands"
+    },
+    {
+      "url": "https://dnd.su/items/44-rod-of-absorption/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:rod-of-absorption",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4744-rod-of-absorption"
     }
   ],
   "bestiary": [

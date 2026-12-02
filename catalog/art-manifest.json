@@ -34629,6 +34629,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-swarming-insects",
+      "contentSha256": "67634246281914198a820a3def64a289fe6628814041c389cd0a985b401c9a2e",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v178/staff-of-swarming-insects.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c1b4ff3177b0a79391fc90b43ab9d2232b385a11c39a51f7ff775777b5c4ea7d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-woodlands-absorption-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-swarming-insects-original-e010247b1f4bc0fb.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 60229,
+          "sha256": "e010247b1f4bc0fba24107219cfde4cd93c503c720c0539ca9d28dfc3eb8993a",
+          "derivedFrom": "c1b4ff3177b0a79391fc90b43ab9d2232b385a11c39a51f7ff775777b5c4ea7d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-swarming-insects-thumbnail-617785b45f4a8596.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4588,
+          "sha256": "617785b45f4a8596c6cc62d1b17b32aa0fed53068b55cee3f118ef8d0d689cf8",
+          "derivedFrom": "c1b4ff3177b0a79391fc90b43ab9d2232b385a11c39a51f7ff775777b5c4ea7d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-the-woodlands",
+      "contentSha256": "361e11a85b18ce17e3fa3f96efa321de6971d284f6c7307e71f2d56da6d14ffc",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v178/staff-of-the-woodlands.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0ed0b1247383c0c0d2f69f8394fe01e8ddbf912f644182e75c4bb8edf1d1c010",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-woodlands-absorption-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-the-woodlands-original-3a5b72919152bd04.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 66172,
+          "sha256": "3a5b72919152bd0421da8ab8f24568b7bd62848a23a221c9e9de086441494f6c",
+          "derivedFrom": "0ed0b1247383c0c0d2f69f8394fe01e8ddbf912f644182e75c4bb8edf1d1c010",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-the-woodlands-thumbnail-4cc745364774eca8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5174,
+          "sha256": "4cc745364774eca8a6801c6c629adbca63fcc9c115391eb10567aca9528390bb",
+          "derivedFrom": "0ed0b1247383c0c0d2f69f8394fe01e8ddbf912f644182e75c4bb8edf1d1c010",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-absorption",
+      "contentSha256": "c8e09799c0dabaaf7ce8e96db3893038cd4b971c46c2a2429b4c8cca88dad4b7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v178/rod-of-absorption.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7b23bb1f21b572c73b55f869b2df898b947c2a0131d4535b3e657300a8e8260f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-woodlands-absorption-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/rod-of-absorption-original-e38023c0ad7314e1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 90265,
+          "sha256": "e38023c0ad7314e18934a041f8aa1f31d977b4b9274574ff5b809199bb8cacbd",
+          "derivedFrom": "7b23bb1f21b572c73b55f869b2df898b947c2a0131d4535b3e657300a8e8260f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/rod-of-absorption-thumbnail-1cdc7b3376d81ac8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6490,
+          "sha256": "1cdc7b3376d81ac86daac7cdc063de348284269ae763aef2c19ab963f2a6975f",
+          "derivedFrom": "7b23bb1f21b572c73b55f869b2df898b947c2a0131d4535b3e657300a8e8260f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
