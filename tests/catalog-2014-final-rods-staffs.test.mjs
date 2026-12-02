@@ -43,14 +43,16 @@ test('SRD 2014 final staffs distinguish the charges, spell versions and independ
   assert.equal(thunder.item.charges,undefined);
 });
 
-test('the SRD 2014 rod and staff index is complete and all four records stay separately importable', () => {
+test('the SRD 2014 item indexes match the bundle and the four records stay separately importable', () => {
   const store = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const registry = read('rod-staff-inventory');
-    const actual = bundle.entries.filter(entry => ['rod','staff'].includes(entry.item?.type));
-    assert.deepEqual(actual.map(entry=>entry.id).sort(),registry.sections.flatMap(section=>section.entries.map(row=>row.id)).sort());
-    assert.equal(actual.length,18);
+    for(const name of ['rod-staff-inventory','ring-wand-inventory']){
+      for(const {itemType,entries} of read(name).sections){
+        const actual = bundle.entries.filter(entry => entry.item?.type===itemType);
+        assert.deepEqual(actual.map(entry=>entry.id).sort(),entries.map(row=>row.id).sort(),itemType);
+      }
+    }
     const ids = new Set(packs.map(pack => pack.entries[0].id));
     store.catalog.importEntries({...bundle,entries:bundle.entries.filter(entry=>!ids.has(entry.id))},{apply:true});
     const before = store.read();
