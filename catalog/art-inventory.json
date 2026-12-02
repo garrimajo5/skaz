@@ -1919,6 +1919,25 @@
     "contentSha256": "f60f3d0225c076844c893c3f6cfd7d4460594ac11b647ecbab5f75d09cfc3bda"
   },
   {
+    "id": "srd51:2014:item:oil-of-sharpness",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Масло остроты",
+      "en": "Oil of Sharpness"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6aa25edc98c33247a8097bae3db4bedb42f6435ecf1482d831da16f814b59f89"
+  },
+  {
     "id": "srd51:2014:item:oil-of-slipperiness",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1974,6 +1993,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "41991fd1d56a19cfa3cb5b8175001751f94b2ec947701c850cbc4b0f116f6040"
+  },
+  {
+    "id": "srd51:2014:item:philter-of-love",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Приворотное зелье",
+      "en": "Philter of Love"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c595c74035007db705844d5ca1078705f978462cecd5d711708b00a9cc35927d"
   },
   {
     "id": "srd51:2014:item:plate-armor-of-etherealness",
@@ -2147,6 +2185,25 @@
     "contentSha256": "fafd1f7e507122e13b08605b35091da9d7cdf851907faf45beb27b17e6a0d7fb"
   },
   {
+    "id": "srd51:2014:item:potion-of-growth",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье роста",
+      "en": "Potion of Growth"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "92f9ecfadb299e5003efc24bf55bbe2e6b362d51e31a9eeaefbdec4d81eb7d5c"
+  },
+  {
     "id": "srd51:2014:item:potion-of-healing",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2164,6 +2221,120 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "bfb99147fc682b20b0d99d298135a069034176580a5e00892b8755e853fee40e"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-heroism",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье героизма",
+      "en": "Potion of Heroism"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1abcbeb6b06dbb7ac92610c3b652b0c2523cba1d774802f32fa8425d97ef2aff"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-invisibility",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье невидимости",
+      "en": "Potion of Invisibility"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "062966911ef426b0e2d502a26f4eb515317daa8967456c5d9e8df513182dff88"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-mind-reading",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье чтения мыслей",
+      "en": "Potion of Mind Reading"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f4cd144a677f1e3e01666616e52e0755acc9b3a402c61c82aec7de92f199d5af"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-poison",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье яда",
+      "en": "Potion of Poison"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "179c02910a3a95861d71ab93692948c735a511efbd6cb84442c58c2b8d36f973"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-resistance",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье сопротивления",
+      "en": "Potion of Resistance"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 235.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "64aa9e0aa48ae98adc0cf60956430d8f55363de3d0a8d071ab1db698284fa61d"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-speed",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье скорости",
+      "en": "Potion of Speed"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 235.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "0683d4db3bd7b0077df2ff116c9fe99d90c8cf5f5ebb922abdb9b6db42cccd43"
   },
   {
     "id": "srd51:2014:item:potion-of-superior-healing",
@@ -2202,6 +2373,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "a4561d1dacd58c9caac122cd1c94ec70e6348509cb306e09b79c977ac46c60c6"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-water-breathing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье подводного дыхания",
+      "en": "Potion of Water Breathing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz extended potions v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 235.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e6ef0f53de094a8010c5102a2d5a27bbe717d42a93ed016e0511e787e1fe9fad"
   },
   {
     "id": "srd51:2014:item:restorative-ointment",

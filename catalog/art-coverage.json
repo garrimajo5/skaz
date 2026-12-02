@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 844,
+  "total": 854,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 202,
-      "accepted": 202
+      "total": 212,
+      "accepted": 212
     },
     "artifact": {
       "total": 1,
@@ -123,9 +123,11 @@
       "srd51:2014:item:necklace-of-prayer-beads",
       "srd51:2014:item:nine-lives-stealer",
       "srd51:2014:item:oil-of-etherealness",
+      "srd51:2014:item:oil-of-sharpness",
       "srd51:2014:item:oil-of-slipperiness",
       "srd51:2014:item:pearl-of-power",
       "srd51:2014:item:periapt-of-wound-closure",
+      "srd51:2014:item:philter-of-love",
       "srd51:2014:item:plate-armor-of-etherealness",
       "srd51:2014:item:portable-hole",
       "srd51:2014:item:potion-of-animal-friendship",
@@ -135,9 +137,17 @@
       "srd51:2014:item:potion-of-flying",
       "srd51:2014:item:potion-of-gaseous-form",
       "srd51:2014:item:potion-of-greater-healing",
+      "srd51:2014:item:potion-of-growth",
       "srd51:2014:item:potion-of-healing",
+      "srd51:2014:item:potion-of-heroism",
+      "srd51:2014:item:potion-of-invisibility",
+      "srd51:2014:item:potion-of-mind-reading",
+      "srd51:2014:item:potion-of-poison",
+      "srd51:2014:item:potion-of-resistance",
+      "srd51:2014:item:potion-of-speed",
       "srd51:2014:item:potion-of-superior-healing",
       "srd51:2014:item:potion-of-supreme-healing",
+      "srd51:2014:item:potion-of-water-breathing",
       "srd51:2014:item:restorative-ointment",
       "srd51:2014:item:ring-of-animal-influence",
       "srd51:2014:item:ring-of-djinni-summoning",

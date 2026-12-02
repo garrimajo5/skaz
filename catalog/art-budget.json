@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 844,
-  "selectedCount": 844,
+  "acceptedCount": 854,
+  "selectedCount": 854,
   "summary": {
     "thumbnail": {
-      "count": 844,
-      "totalBytes": 10856477,
+      "count": 854,
+      "totalBytes": 10968088,
       "maxBytes": 24576,
       "p95Bytes": 20593,
       "limitBytes": 32768
     },
     "card": {
-      "count": 844,
-      "totalBytes": 152858896,
+      "count": 854,
+      "totalBytes": 154475430,
       "maxBytes": 359979,
       "p95Bytes": 295163,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1688,
-  "uniqueBytes": 163715373,
+  "uniqueFiles": 1708,
+  "uniqueBytes": 165443518,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -1546,6 +1546,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:oil-of-sharpness",
+      "files": {
+        "thumbnail": {
+          "bytes": 5827,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 81020,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:oil-of-slipperiness",
       "files": {
         "thumbnail": {
@@ -1585,6 +1600,21 @@
         },
         "card": {
           "bytes": 123695,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:philter-of-love",
+      "files": {
+        "thumbnail": {
+          "bytes": 12340,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 184118,
           "width": 384,
           "height": 384
         }
@@ -1726,6 +1756,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:potion-of-growth",
+      "files": {
+        "thumbnail": {
+          "bytes": 8784,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 127511,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:potion-of-healing",
       "files": {
         "thumbnail": {
@@ -1735,6 +1780,96 @@
         },
         "card": {
           "bytes": 103612,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-heroism",
+      "files": {
+        "thumbnail": {
+          "bytes": 14052,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 206020,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-invisibility",
+      "files": {
+        "thumbnail": {
+          "bytes": 11574,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 163465,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-mind-reading",
+      "files": {
+        "thumbnail": {
+          "bytes": 14859,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 213359,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-poison",
+      "files": {
+        "thumbnail": {
+          "bytes": 9810,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 138030,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-resistance",
+      "files": {
+        "thumbnail": {
+          "bytes": 13696,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 197907,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-speed",
+      "files": {
+        "thumbnail": {
+          "bytes": 6788,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 96168,
           "width": 384,
           "height": 384
         }
@@ -1765,6 +1900,21 @@
         },
         "card": {
           "bytes": 248676,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-water-breathing",
+      "files": {
+        "thumbnail": {
+          "bytes": 13881,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 208936,
           "width": 384,
           "height": 384
         }
