@@ -72,7 +72,11 @@ WAR_MAGE_GROUP = 'Wand of the War Mage, +1, +2, or +3'
 RING_WAND_HEADER = rf'\b(?P<name>{RING_WAND_TITLE}(?:, \+1, \+2, or \+3)?) (?P<kind>Ring|Wand), (?P<rarity>{RARITY})\b'
 ARMOR_GROUP = 'Armor, +1, +2, or +3'
 SHIELD_GROUP = 'Shield, +1, +2, or +3'
+AMMUNITION_GROUP = 'Ammunition, +1, +2, or +3'
+WEAPON_GROUP = 'Weapon, +1, +2, or +3'
 TIERED_HEADINGS = {
+    AMMUNITION_GROUP: ('Ammunition', 'ammunition-plus'),
+    WEAPON_GROUP: ('Weapon', 'weapon-plus'),
     WAR_MAGE_GROUP: ('Wand of the War Mage', 'wand-of-the-war-mage'),
     ARMOR_GROUP: ('Armor', 'armor-plus'),
     SHIELD_GROUP: ('Shield', 'shield-plus'),
@@ -85,6 +89,16 @@ ARMOR_NAMES = ('Adamantine Armor', 'Animated Shield', ARMOR_GROUP, 'Armor of Inv
 ARMOR_TITLE = '|'.join(re.escape(name) for name in ARMOR_NAMES)
 ARMOR_TYPE = r'Armor(?: \([^)]*\))?'
 ARMOR_HEADER = rf'\b(?P<name>{ARMOR_TITLE}) (?P<kind>Armor) \((?P<base>[^)]*)\), (?P<rarity>{RARITY})\b'
+WEAPON_NAMES = (AMMUNITION_GROUP, 'Arrow of Slaying', 'Berserker Axe', 'Dagger of Venom', 'Dancing Sword',
+                'Defender', 'Dragon Slayer', 'Dwarven Thrower', 'Flame Tongue', 'Frost Brand',
+                'Giant Slayer', 'Hammer of Thunderbolts', 'Holy Avenger', 'Javelin of Lightning',
+                'Luck Blade', 'Mace of Disruption', 'Mace of Smiting', 'Mace of Terror',
+                'Nine Lives Stealer', 'Oathbow', 'Scimitar of Speed', 'Sun Blade', 'Sword of Life Stealing',
+                'Sword of Sharpness', 'Sword of Wounding', 'Trident of Fish Command', 'Vicious Weapon',
+                'Vorpal Sword', WEAPON_GROUP)
+WEAPON_TITLE = '|'.join(re.escape(name) for name in WEAPON_NAMES)
+WEAPON_TYPE = r'Weapon(?: \([^)]*\))?'
+WEAPON_HEADER = rf'\b(?P<name>{WEAPON_TITLE}) (?P<kind>Weapon) \([^)]*\), (?P<rarity>{RARITY})\b'
 ARMOR_TIERS = {
     'Armor': (ARMOR_GROUP, 'light, medium, or heavy', ('rare', 'very rare', 'legendary'), 'You have a bonus to AC'),
     'Shield': (SHIELD_GROUP, 'shield', ('uncommon', 'rare', 'very rare'), 'While holding this shield'),
@@ -239,6 +253,10 @@ def armor_inventory(pages):
     return item_heading_inventory(pages, ARMOR_HEADER, ('armor',), ARMOR_TYPE)
 
 
+def weapon_inventory(pages):
+    return item_heading_inventory(pages, WEAPON_HEADER, ('weapon',), WEAPON_TYPE)
+
+
 def check_item_inventory(source_pages, manifest, cards, extract):
     if (manifest['sourceSha256'] != SHA256 or manifest['ruleset'] != '5e-2014' or
             manifest['sourcePageRange'] != list(ROD_STAFF_PAGES) or
@@ -331,6 +349,8 @@ def main():
     missing_shields = sorted(all_shields.intersection(armor_coverage['armor']['missing']))
     armor_coverage['shield'] = {'expected': len(all_shields), 'prepared': len(all_shields) - len(missing_shields),
                                 'missing': missing_shields}
+    weapons = json.loads((ROOT / 'catalog/srd51-weapon-inventory.json').read_text(encoding='utf-8'))
+    weapon_coverage = check_item_inventory(source_pages, weapons, cards, weapon_inventory)
     coverage = check_rod_staff_inventory(source_pages, rod_staff, cards)
     ring_wand_coverage = check_item_inventory(source_pages, ring_wand, cards, ring_wand_inventory)
     if args.item_type:
@@ -357,7 +377,7 @@ def main():
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
     print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'ringWandCoverage': ring_wand_coverage,
-                      'armorCoverage': armor_coverage,
+                      'armorCoverage': armor_coverage, 'weaponCoverage': weapon_coverage,
                       'failures': failures,
                       'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:

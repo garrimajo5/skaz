@@ -181,6 +181,22 @@ class ItemAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unrecognized armor heading'):
             audit['armor_inventory']({242: shield.replace('+1, +2, or +3', '+1 or +3')})
 
+    def test_weapon_and_ammunition_groups_are_independent(self):
+        ammo = ('Ammunition, +1, +2, or +3 Weapon (any ammunition), uncommon (+1), rare (+2), or very rare (+3).')
+        weapon = ('Weapon, +1, +2, or +3 Weapon (any), uncommon (+1), rare (+2), or very rare (+3).')
+        pages = {207: ammo, 250: weapon}
+        extract = audit['weapon_inventory']
+        sections = extract(pages)
+        self.assertEqual(len(sections), 1)
+        self.assertEqual([row['id'] for row in sections[0]['entries']],
+                         [f'srd51:2014:item:{family}-plus-{rank}'
+                          for family in ['ammunition','weapon'] for rank in [1,2,3]])
+        self.assertEqual([row['page'] for row in sections[0]['entries']], [207] * 3 + [250] * 3)
+        with self.assertRaisesRegex(ValueError, 'Unrecognized weapon heading'):
+            extract({207: ammo.replace('+1, +2, or +3', '+2 or +3')})
+        with self.assertRaisesRegex(ValueError, 'Unrecognized weapon heading'):
+            extract({207: ammo + ' Unknown Weapon (sword), rare.'})
+
     def test_staff_attunement_preserves_the_full_class_list(self):
         expected = header('Staff of Withering Staff, rare (requires attunement by a cleric, druid, or warlock) This staff has 3 charges and regains some each day.', 'Staff of Withering')
         card = {'item': {'type': 'staff', 'rarity': 'rare', 'attunement': True,
