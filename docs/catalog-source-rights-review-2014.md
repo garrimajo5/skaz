@@ -417,6 +417,27 @@ Backgrounds и Speed. Отдельных заголовков двух закл�
 [SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf) ·
 [Отчёт и SHA](../catalog/d07-planescape-spell-source-2014.json)
 
+### Три заклинания The Book of Many Things
+
+Указатель возвращает шесть строк. В трёх новых карточках закреплены
+Antagonize, Spirit of Death и Spray of Cards. Остальные три адреса
+также найдены по точным запросам к фильтру PHB 2014: Mansion (2362),
+Resilient Sphere (2349) и Hideous Laughter (2320). Прямые карточки
+ведут к соответствующим товарам. Оглавление нового источника
+помещает Spells в главу Sage.
+[Фильтр издателя](https://www.dndbeyond.com/spells?filter-source=109) ·
+[Оглавление](https://www.dndbeyond.com/sources/dnd/tbomt)
+
+В помеченном плейтесте Wonders of the Multiverse есть три одноимённых
+заклинания. Сопоставление показывает различия, а тождество редакций
+остаётся открытым. У Spirit of Death плейтест указывает концентрацию
+до одной минуты, опубликованный указатель — один час с концентрацией.
+House of Cards и Summon Warrior Spirit присутствуют в черновике
+и отсутствуют в проверенной выдаче книги. Плейтест исключён из
+общего каталога. Печатные версии и права на публикацию остаются
+открытыми. [Плейтест, с. 10–11](https://media.wizards.com/2022/dnd/downloads/UA2022-WondersoftheMultiverse.pdf#page=10) ·
+[Отчёт и SHA](../catalog/d07-many-things-spell-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас

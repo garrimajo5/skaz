@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "207",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=109",
+    "sha256": "925db22b2f5ba67e31f7dd6f622f82a10827f6b636c83d13c5197ed257b534d1",
+    "rowCount": 6
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/tbomt",
+    "sha256": "2bf34c47aa6bb0fda6e41b97e02cffa44ffec981d2bdd16797aeba5e37fb52d6",
+    "locator": "https://www.dndbeyond.com/sources/tbomt/sage#Spells",
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/tbomt/sage",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/tbomt/sage",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/tbomt/sage",
+        "status": 307,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00109",
+        "bodyRead": false
+      }
+    ]
+  },
+  "spells": [
+    {
+      "name": "Antagonize",
+      "cardUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+      "indexFields": {
+        "level": 3,
+        "school": "enchantment",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "30 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00109",
+        "bodyRead": false
+      },
+      "observationId": "dndsu:spells:4660",
+      "playtestCandidate": {
+        "name": "Antagonize",
+        "printedPage": 10,
+        "level": 3,
+        "school": "enchantment",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "castingTime": "1 action",
+        "range": "30 feet",
+        "duration": "Instantaneous",
+        "concentration": false
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Spirit of Death",
+      "cardUrl": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+      "indexFields": {
+        "level": 4,
+        "school": "necromancy",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "60 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00109",
+        "bodyRead": false
+      },
+      "observationId": "dndsu:spells:4663",
+      "playtestCandidate": {
+        "name": "Spirit of Death",
+        "printedPage": 10,
+        "level": 4,
+        "school": "necromancy",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "castingTime": "1 action",
+        "range": "60 feet",
+        "duration": "Concentration, up to 1 minute",
+        "concentration": true
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Spray of Cards",
+      "cardUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+      "indexFields": {
+        "level": 2,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Self (15 ft. )"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00109",
+        "bodyRead": false
+      },
+      "observationId": "dndsu:spells:4664",
+      "playtestCandidate": {
+        "name": "Spray of Cards",
+        "printedPage": 11,
+        "level": 2,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "castingTime": "1 action",
+        "range": "15-foot cone",
+        "duration": "Instantaneous",
+        "concentration": false
+      },
+      "identityEstablished": false
+    }
+  ],
+  "sharedPhbSpells": [
+    {
+      "name": "Mordenkainen's Magnificent Mansion",
+      "cardUrl": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+      "indexFields": {
+        "level": 7,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Minute",
+        "duration": "24 Hours",
+        "range": "300 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+        "bodyRead": false
+      },
+      "phb2014Index": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&filter-search=Mordenkainen%27s%20Magnificent%20Mansion",
+        "sha256": "65208ad006e442189bf20c706dbac999c5a64cee6242993f20e3a8fef19bac02",
+        "observationId": "dndsu:spells:16"
+      }
+    },
+    {
+      "name": "Otiluke's Resilient Sphere",
+      "cardUrl": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+      "indexFields": {
+        "level": 4,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "30 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+        "bodyRead": false
+      },
+      "phb2014Index": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&filter-search=Otiluke%27s%20Resilient%20Sphere",
+        "sha256": "c7861313bd701402d3886fbe0b1de8474075d5a13d4fb538b81ba37ca534e8ba",
+        "observationId": "dndsu:spells:216"
+      }
+    },
+    {
+      "name": "Tasha's Hideous Laughter",
+      "cardUrl": "https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter",
+      "indexFields": {
+        "level": 1,
+        "school": "enchantment",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "30 ft."
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+        "bodyRead": false
+      },
+      "phb2014Index": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&filter-search=Tasha%27s%20Hideous%20Laughter",
+        "sha256": "f82b4f9877b510b49c3286eb4c8dc7afac479424e34db0dcdd02f97639a09931",
+        "observationId": "dndsu:spells:79"
+      }
+    }
+  ],
+  "playtest": {
+    "url": "https://media.wizards.com/2022/dnd/downloads/UA2022-WondersoftheMultiverse.pdf",
+    "sha256": "da30c31b883c5ef616c9989a7cbac870010a6e3b88a6e388c71cff59558e7817",
+    "pages": 12,
+    "inApprovedScope": false,
+    "absentFromObservedPublishedFilter": [
+      {
+        "name": "House of Cards",
+        "printedPage": 10,
+        "level": 3,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "castingTime": "1 minute",
+        "range": "Touch",
+        "duration": "24 hours",
+        "concentration": false
+      },
+      {
+        "name": "Summon Warrior Spirit",
+        "printedPage": 11,
+        "level": 3,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "castingTime": "1 action",
+        "range": "90 feet",
+        "duration": "Concentration, up to 1 hour",
+        "concentration": true
+      }
+    ]
+  },
+  "printedVersionEstablished": false,
+  "fullSpellTextReviewed": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
