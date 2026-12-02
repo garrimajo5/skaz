@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:pipes-of-haunting",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Свирели ужаса",
+        "en": "Pipes of Haunting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nДля использования требуется владение духовыми инструментами. Действием сыграй и потрать 1 из 3 зарядов. Существа в пределах 30 футов, которые слышат мелодию, совершают спасбросок Мудрости СЛ 15. При провале они испуганы тобой на 1 минуту. По твоему выбору все невраждебные существа в области автоматически преуспевают.\n\nПровалившее существо может повторять спасбросок в конце каждого своего хода, завершая эффект при успехе. Успех даёт иммунитет к этим свирелям на 24 часа. На рассвете восстанавливаются 1к3 потраченных зарядов.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:frightened"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false,
+        "charges": {
+          "max": 3,
+          "recharge": "1к3 потраченных зарядов на рассвете"
+        }
+      }
+    }
+  ]
+}

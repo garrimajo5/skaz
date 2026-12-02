@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 879,
+  "total": 889,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 237,
-      "accepted": 237
+      "total": 247,
+      "accepted": 247
     },
     "artifact": {
       "total": 1,
@@ -39,6 +39,7 @@
       "srd51:2014:item:armor-plus-3",
       "srd51:2014:item:arrow-catching-shield",
       "srd51:2014:item:arrow-of-slaying",
+      "srd51:2014:item:bag-of-devouring",
       "srd51:2014:item:bag-of-holding",
       "srd51:2014:item:bead-of-force",
       "srd51:2014:item:belt-of-dwarvenkind",
@@ -54,6 +55,7 @@
       "srd51:2014:item:brazier-of-commanding-fire-elementals",
       "srd51:2014:item:brooch-of-shielding",
       "srd51:2014:item:broom-of-flying",
+      "srd51:2014:item:candle-of-invocation",
       "srd51:2014:item:cape-of-the-mountebank",
       "srd51:2014:item:carpet-of-flying",
       "srd51:2014:item:censer-of-controlling-air-elementals",
@@ -70,6 +72,7 @@
       "srd51:2014:item:dagger-of-venom",
       "srd51:2014:item:dancing-sword",
       "srd51:2014:item:decanter-of-endless-water",
+      "srd51:2014:item:deck-of-illusions",
       "srd51:2014:item:defender",
       "srd51:2014:item:demon-armor",
       "srd51:2014:item:dimensional-shackles",
@@ -143,6 +146,8 @@
       "srd51:2014:item:periapt-of-proof-against-poison",
       "srd51:2014:item:periapt-of-wound-closure",
       "srd51:2014:item:philter-of-love",
+      "srd51:2014:item:pipes-of-haunting",
+      "srd51:2014:item:pipes-of-the-sewers",
       "srd51:2014:item:plate-armor-of-etherealness",
       "srd51:2014:item:portable-hole",
       "srd51:2014:item:potion-of-animal-friendship",
@@ -194,6 +199,7 @@
       "srd51:2014:item:ring-of-x-ray-vision",
       "srd51:2014:item:robe-of-eyes",
       "srd51:2014:item:robe-of-scintillating-colors",
+      "srd51:2014:item:robe-of-stars",
       "srd51:2014:item:robe-of-the-archmagi",
       "srd51:2014:item:robe-of-useful-items",
       "srd51:2014:item:rod-of-absorption",
@@ -213,6 +219,7 @@
       "srd51:2014:item:sovereign-glue",
       "srd51:2014:item:spell-scroll",
       "srd51:2014:item:spellguard-shield",
+      "srd51:2014:item:sphere-of-annihilation",
       "srd51:2014:item:staff-of-charming",
       "srd51:2014:item:staff-of-fire",
       "srd51:2014:item:staff-of-frost",
@@ -231,6 +238,9 @@
       "srd51:2014:item:sword-of-life-stealing",
       "srd51:2014:item:sword-of-sharpness",
       "srd51:2014:item:sword-of-wounding",
+      "srd51:2014:item:talisman-of-pure-good",
+      "srd51:2014:item:talisman-of-the-sphere",
+      "srd51:2014:item:talisman-of-ultimate-evil",
       "srd51:2014:item:tome-of-clear-thought",
       "srd51:2014:item:tome-of-leadership-and-influence",
       "srd51:2014:item:tome-of-understanding",

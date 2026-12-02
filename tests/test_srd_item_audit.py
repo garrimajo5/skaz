@@ -6,6 +6,32 @@ audit = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/audit-
 header, differences = audit['header'], audit['differences']
 
 
+class SharedWondrousChargeTests(unittest.TestCase):
+    def test_alignment_and_capacity_keep_independent_talisman_limits(self):
+        cases = [
+            ('Pure Good', 'good alignment', 'Talisman of the Sphere', 7, 'Доброе мировоззрение'),
+            ('Ultimate Evil', 'evil al ignment', 'Tome of Clear Thought', 6, 'Злое мировоззрение'),
+        ]
+        for title, alignment, boundary, charges, translated in cases:
+            name = 'Talisman of ' + title
+            source = (f'{name} Wondrous item, legendary (requires attunement by a creature of {alignment}) '
+                      f'The talisman has {charges} charges. {boundary} Wondrous item, legendary.')
+            expected = header(source, name)
+            card = {'item': {'type': 'wondrous', 'rarity': 'legendary', 'attunement': True,
+                             'attunementRequirement': translated, 'charges': {'max': charges}}}
+            self.assertEqual(differences(card, expected), [])
+            card['item']['attunementRequirement'] = 'Нейтральное мировоззрение'
+            self.assertEqual(differences(card, expected), ['attunementRequirement'])
+
+    def test_robe_capacity_does_not_read_adjacent_articles(self):
+        own = ("Robe of Stars Wondrous item, very rare (requires attunement) "
+               "Six stars, located on the robe's upper front portion, are particularly large.")
+        nearby = " Robe of the Archmagi Wondrous item, legendary Six stars, located on the robe's upper front portion, are particularly large."
+        self.assertEqual(header(own + nearby, 'Robe of Stars')['chargeMaximum'], 6)
+        with self.assertRaisesRegex(ValueError, 'Missing or duplicated item capacity'):
+            header(own.split('Six stars')[0] + nearby, 'Robe of Stars')
+
+
 class WondrousCapacityTests(unittest.TestCase):
     def test_consumable_necklace_and_recharging_robe_capacities(self):
         necklace = ('Necklace of Fireballs Wondrous item, rare This necklace has 1d6 + 3 beads hanging from it. '

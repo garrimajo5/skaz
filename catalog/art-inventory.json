@@ -323,6 +323,25 @@
     "contentSha256": "ec06f8a02aa999dd3229ab363cd72db20c98c74ca86c0c6a9343fba6e4ff4dbe"
   },
   {
+    "id": "srd51:2014:item:bag-of-devouring",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Сумка пожирания",
+      "en": "Bag of Devouring"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=210",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 210.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f56ae0bcb048a4368098f5a63621191c3ef8013c503991224d6bdf03efce1aea"
+  },
+  {
     "id": "srd51:2014:item:bag-of-holding",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -606,6 +625,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5f339a411a0e2298520f52cffb55400664de9ce12279497acab90276606fabf6"
+  },
+  {
+    "id": "srd51:2014:item:candle-of-invocation",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Свеча воззвания",
+      "en": "Candle of Invocation"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 213.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c4e5482de2f5dcfb0b49b8cdb4e484443575ea24e3b6cdf928382886bbb43e33"
   },
   {
     "id": "srd51:2014:item:cape-of-the-mountebank",
@@ -910,6 +948,25 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "c0b30d83e13b7cd45cd4405c8272860e745925c805f1941cdd3c9b378ec2b947"
+  },
+  {
+    "id": "srd51:2014:item:deck-of-illusions",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Колода иллюзий",
+      "en": "Deck of Illusions"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 216.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f9e47ee4ce265c1762c5f921d2ec6a6f0a63d0518201a49c39031b1b444b37a5"
   },
   {
     "id": "srd51:2014:item:defender",
@@ -2299,6 +2356,44 @@
     "contentSha256": "c595c74035007db705844d5ca1078705f978462cecd5d711708b00a9cc35927d"
   },
   {
+    "id": "srd51:2014:item:pipes-of-haunting",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Свирели ужаса",
+      "en": "Pipes of Haunting"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "63c2c5e1770b16dc6520944d381325ad12a3f38d1866355c5643139c87009b81"
+  },
+  {
+    "id": "srd51:2014:item:pipes-of-the-sewers",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Крысиные свирели",
+      "en": "Pipes of the Sewers"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232–233.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "fe9bb52bae16de9f226787ff601e931c72e684a3e66d8d702ad1581f59b6df06"
+  },
+  {
     "id": "srd51:2014:item:plate-armor-of-etherealness",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -3268,6 +3363,25 @@
     "contentSha256": "736ec851b367ba5e40d023f5cf681871798a9c2af539b9606b1176230da3d39a"
   },
   {
+    "id": "srd51:2014:item:robe-of-stars",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мантия звёзд",
+      "en": "Robe of Stars"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=239",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 239.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "55dbea40fdc2c86d0d2f5f03831c442009a50b02971e094c8af6c1d62edf44c9"
+  },
+  {
     "id": "srd51:2014:item:robe-of-the-archmagi",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -3629,6 +3743,25 @@
     "contentSha256": "7cb084d209e524739f1254bcf5eb61bb4641e929469c3e5774e5b9991795cf30"
   },
   {
+    "id": "srd51:2014:item:sphere-of-annihilation",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Сфера аннигиляции",
+      "en": "Sphere of Annihilation"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242–243.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2a581af1cfc01f3570205c9309588f9d100b6f3c8809f232ca429f8c7a427690"
+  },
+  {
     "id": "srd51:2014:item:staff-of-charming",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -3969,6 +4102,63 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "e996c2721a09d19e9ebac6acb86426747c50d692860f4fac891418e1a802d31f"
+  },
+  {
+    "id": "srd51:2014:item:talisman-of-pure-good",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Талисман чистого добра",
+      "en": "Talisman of Pure Good"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d176397bbc0f62181f375ddaab603370063cb3240e94218e5ad182c4df0b82ff"
+  },
+  {
+    "id": "srd51:2014:item:talisman-of-the-sphere",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Талисман сферы",
+      "en": "Talisman of the Sphere"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "60b02acca7726a80d22ffaff7bfa1afdb30d2bee2305af2146f439a3f3f12eb6"
+  },
+  {
+    "id": "srd51:2014:item:talisman-of-ultimate-evil",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Талисман абсолютного зла",
+      "en": "Talisman of Ultimate Evil"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f0ff3dc758c5228a908ca7a5c47f42615a9554922d31ffff524996462c18a359"
   },
   {
     "id": "srd51:2014:item:tome-of-clear-thought",

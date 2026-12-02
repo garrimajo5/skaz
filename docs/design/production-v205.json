@@ -1,0 +1,295 @@
+{
+  "batch": "production-v205",
+  "entries": [
+    {
+      "id": "srd51:2014:item:bag-of-devouring",
+      "sourcePath": "data/art-production-v205/bag-of-devouring.png",
+      "sourceSha256": "c9f6a345c3e947c1035e2819e424d4a3bae337397fd94ea662af20d21c9fd9de",
+      "referenceDrafts": [],
+      "brief": "A single imaginative original closed fantasy treasure pouch, russet leather, dark purple stitched oval medallion and brass toggle, looks almost an ordinary bag of holding with faintly odd curving trim. No eyes or living features. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 14
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:candle-of-invocation",
+      "sourcePath": "data/art-production-v205/candle-of-invocation.png",
+      "sourceSha256": "5a3c21db16f5d20a29c6e61245f54206569299a3e50d31901d1a11cb3000174f",
+      "referenceDrafts": [],
+      "brief": "A single thick and narrow original warm ivory fantasy candle with a rich gold collar, tiny pearl and indigo waves embossed in the colored wax, one small warm wick flame inside silhouette. Restful still-life, no candlestick base. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:deck-of-illusions",
+      "sourcePath": "data/art-production-v205/deck-of-illusions.png",
+      "sourceSha256": "c62720056ea9c14ac70a408f46855762687968e1059bbc7d270770ad75d94266",
+      "referenceDrafts": [],
+      "brief": "A single unified original fantasy deck of rectangular parchment cards held in a bronze-edged wrapping, two cards splayed slightly in front. Stylized jewel-toned geometric shapes on the cards, no text, numbers, playing-card suits, copyrighted game designs or legible symbols. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 10
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:pipes-of-haunting",
+      "sourcePath": "data/art-production-v205/pipes-of-haunting.png",
+      "sourceSha256": "746f5d97b57cad575462a44377862a7eaf08982429eb213bbc9706f8a6afd8c8",
+      "referenceDrafts": [],
+      "brief": "One curved medieval-fantasy rack of seven dark plum wood musical pan-pipes, graduated tubes with violet enamel and old bronze ties, simple silhouette. Decorative object, silent and isolated. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 22
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:pipes-of-the-sewers",
+      "sourcePath": "data/art-production-v205/pipes-of-the-sewers.png",
+      "sourceSha256": "16601bd9bb00fa048b195c1b50d1562622f6dec4ee267ea64b8778c45aaa4de4",
+      "referenceDrafts": [],
+      "brief": "One ornate fantasy wooden end-blown pipe assembly with a small wooden whistle and three long dark-green curved flute tubes, braided hemp band and copper tips. Clearly a musical instrument, distinct from a broad pan-pipe rack. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 21
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:robe-of-stars",
+      "sourcePath": "data/art-production-v205/robe-of-stars.png",
+      "sourceSha256": "ecf3965e3d6f6f131cdb15dee323a99b878d26b41f3a588d60f05ff806b47b5c",
+      "referenceDrafts": [],
+      "brief": "One complete elegant original dark-blue fantasy robe laid out as an empty garment, long sleeves and ivory-silver collar, simple small silver star embroidery across the front. Quiet night-sky design, no person or form inside. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 6
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:sphere-of-annihilation",
+      "sourcePath": "data/art-production-v205/sphere-of-annihilation.png",
+      "sourceSha256": "88a442cc8c90d1b0a8317f765eb91ece1f390d87affa433942fdbeaa1f64375e",
+      "referenceDrafts": [],
+      "brief": "One perfect solid pitch-black fantasy orb subtly outlined with a deep blue-turquoise rim and a thin abstract starless horizon reflected through the surface. Simple iconic silhouette, no real-world mechanism, void concept only. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 11
+          },
+          {
+            "size": 384,
+            "margin": 43
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:talisman-of-pure-good",
+      "sourcePath": "data/art-production-v205/talisman-of-pure-good.png",
+      "sourceSha256": "12f5ba105bc1161d0994397409eb127f04006995388b3b500b72dd038b9b90df",
+      "referenceDrafts": [],
+      "brief": "One singular fantasy gold sunburst talisman with a clear milky quartz heart, bright royal ivory enamel and a short bronze necklace loop. Positive luminous materials kept inside the object outline. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 0
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 3
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:talisman-of-the-sphere",
+      "sourcePath": "data/art-production-v205/talisman-of-the-sphere.png",
+      "sourceSha256": "0912cd86b4e5f5dcff97016d0d3fff0e6270369596911dba4828421e7843c654",
+      "referenceDrafts": [],
+      "brief": "One enchanting original black obsidian medallion with dark cyan silver rim and thin delicate circular grooves around the completely smooth dark center. Three small teal gems in the surrounding silver ring, short woven leather loop. Clearly a medallion, not a free sphere. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:talisman-of-ultimate-evil",
+      "sourcePath": "data/art-production-v205/talisman-of-ultimate-evil.png",
+      "sourceSha256": "3d9721af2859cd42e87095fda8a7285e4dd494ecc439bbc9e3fa77f08ab550f7",
+      "referenceDrafts": [],
+      "brief": "One unusual dark iron and deep crimson fantasy pendant with a broad angular silhouette, matte ruby inset and antique bronze pointed border. Solemn mysterious magical object, no iconography tied to real religions or organizations. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 14
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      }
+    }
+  ]
+}

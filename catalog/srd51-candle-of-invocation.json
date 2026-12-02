@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:candle-of-invocation",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Свеча воззвания",
+        "en": "Candle of Invocation"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 213.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nСвеча посвящена божеству и разделяет его мировоззрение. «Обнаружение добра и зла» позволяет его узнать. Мастер выбирает божество и мировоззрение или определяет мировоззрение броском к20.\n\n1–2 хаотично-злое · 3–4 хаотично-нейтральное · 5–7 хаотично-доброе · 8–9 нейтрально-злое · 10–11 нейтральное · 12–13 нейтрально-доброе · 14–15 законопослушно-злое · 16–17 законопослушно-нейтральное · 18–20 законопослушно-доброе.\n\nЗажги свечу действием. Она уничтожается после суммарных 4 часов горения. Её можно погасить и использовать снова, списывая время отрезками по 1 минуте. Горящая свеча даёт тусклый свет на 30 футов.\n\nСущества в этом свете с совпадающим мировоззрением получают преимущество на броски атак, спасброски и проверки характеристик. Жрец или друид там же с совпадающим мировоззрением может применять подготовленные заклинания 1 круга без затрат ячеек с эффектом ячейки 1 круга.\n\nВместо этого при первом зажигании можно наложить «Врата». Свеча при этом уничтожается.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:spell:detect-evil-and-good",
+        "srd51:2014:spell:gate"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": true
+      }
+    }
+  ]
+}
