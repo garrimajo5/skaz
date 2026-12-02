@@ -1,0 +1,77 @@
+{
+  "batch": "production-v165",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:gorgon",
+      "sourcePath": "data/art-production-v165/gorgon.png",
+      "sourceSha256": "3b3d9201bc5df808079872c798ee540e724a6f6e66375f53f19558e5f6e950c3",
+      "brief": "Four-legged big monstrous bull called a gorgon, a thick rhinoceros-like body with a lean bovine tail, broad powerful bull neck, exactly two hooked horns, and four strong cloven hooves on distinct legs. An animal naturally armored in rugged overlapping blackened iron scales, oxidized bronze edges with warm highlights, dark charcoal underside. Three-quarter forward view, with torso, horns, and all hooves fully in frame. Mouth closed, amber eyes, no magical effects. Not a snake-haired humanoid, machine, or statue. Original SKAZ fantasy bestiary illustration. Single whole creature in an isolated transparent PNG, warm professional digital painting, painterly material, clear large silhouette readable at 40 px, contrasting cool shadow and restrained warm rim light. Center on a square format with 12 percent fully transparent safety padding on every edge, no edges touched; true alpha around every shape and through all negative space. No pedestal, no floor, no shadow outside the silhouette, no smoke/glow/background, no text, no logo. Use an original pose and colors; no reference artwork or game assets.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          42,
+          139,
+          1224,
+          1133
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-petrifiers-and-titan-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hydra",
+      "sourcePath": "data/art-production-v165/hydra.png",
+      "sourceSha256": "0f2c91889b46c058217076902f75f7a9959448792df7db2d2eb069d9152aa807",
+      "brief": "One stocky scaly dark green swamp hydra with exactly five separate long serpentine necks, each carrying exactly one clearly separate reptilian head, all five heads visible and counted, rising like an asymmetrical fan from the one chest. The five heads are spaced at different heights, no overlap between heads, with muted jade scales and olive undersides. One crocodilian torso, four stout legs, one tail curled toward the body. No wings, no second creature, no blood. Dominant five-head silhouette, subject high and centered with transparent padding above the topmost crown. Original SKAZ fantasy bestiary illustration. Single whole creature in an isolated transparent PNG, warm professional digital painting, painterly material, clear large silhouette readable at 40 px, contrasting cool shadow and restrained warm rim light. Center on a square format with 12 percent fully transparent safety padding on every edge, no edges touched; true alpha around every shape and through all negative space. No pedestal, no floor, no shadow outside the silhouette, no smoke/glow/background, no text, no logo. Use an original pose and colors; no reference artwork or game assets.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          64,
+          72,
+          1206,
+          1153
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-petrifiers-and-titan-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:kraken",
+      "sourcePath": "data/art-production-v165/kraken.png",
+      "sourceSha256": "7b7506f13caaad2ea7f12ad3826c7eccd83078a5dab8990c40432a386be238b3",
+      "brief": "Single colossal mythical deep-sea kraken, an ominous elongated sapphire sea cephalopod mantle and arm crown with eight curling arms and two conspicuously longer, muscular sucker-bearing tentacles with paddle-like tips. Deep muted blue-black on the back, muted turquoise near the eyes and bronze highlights on inner suckers. Keep the compact circular silhouette as arms curl back toward itself within the padded frame. Eyes small and luminous inside the body, fins clipped to the silhouette. No underwater scene, no ship, no spray, no loose sparks or electric arcs. Original SKAZ fantasy bestiary illustration. Single whole creature in an isolated transparent PNG, warm professional digital painting, painterly material, clear large silhouette readable at 40 px, contrasting cool shadow and restrained warm rim light. Center on a square format with 12 percent fully transparent safety padding on every edge, no edges touched; true alpha around every shape and through all negative space. No pedestal, no floor, no shadow outside the silhouette, no smoke/glow/background, no text, no logo. Use an original pose and colors; no reference artwork or game assets.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          81,
+          96,
+          1163,
+          1164
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-petrifiers-and-titan-77.md"
+      }
+    }
+  ]
+}

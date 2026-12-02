@@ -1356,6 +1356,30 @@
       "challenge": "6",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/16847-drider"
+    },
+    {
+      "url": "https://dnd.su/bestiary/187-gorgon/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:gorgon",
+      "challenge": "5",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16908-gorgon"
+    },
+    {
+      "url": "https://dnd.su/bestiary/204-hydra/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:hydra",
+      "challenge": "8",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16929-hydra"
+    },
+    {
+      "url": "https://dnd.su/bestiary/211-kraken/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:kraken",
+      "challenge": "23",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16940-kraken"
     }
   ],
   "publisherOnly": [
