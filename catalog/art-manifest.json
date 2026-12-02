@@ -33573,6 +33573,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:androsphinx",
+      "contentSha256": "3ffc2915431d0b1b8257019ecbe979daa9d813076076757e71188a3f7c2db0ef",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v169/androsphinx.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7d79c1cd908a255ba22830c5b5070d38d3928c2fcb628ce28dd234f55102b464",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-sphinxes-and-tarrasque-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/androsphinx-original-15d0d11c43226b65.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 187460,
+          "sha256": "15d0d11c43226b65a7a3516b589ed7c65555b063b07a8ac644d10ac9de949577",
+          "derivedFrom": "7d79c1cd908a255ba22830c5b5070d38d3928c2fcb628ce28dd234f55102b464",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/androsphinx-thumbnail-04d6b780dff21526.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13198,
+          "sha256": "04d6b780dff21526159dcc076bb51e117b52c4b94b119390cca014b0ee1b0d10",
+          "derivedFrom": "7d79c1cd908a255ba22830c5b5070d38d3928c2fcb628ce28dd234f55102b464",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:gynosphinx",
+      "contentSha256": "e111ebac972544cc044c255eeb5723aaa18c79f827de9f40a8352b0c14b5f446",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v169/gynosphinx.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b8e9737c311f57c11ec0c719fb7519b1d186f8cd40a3d903eccb50a8fe985236",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-sphinxes-and-tarrasque-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/gynosphinx-original-99afb7d1c790bf63.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 254725,
+          "sha256": "99afb7d1c790bf631c5d7cc508224389ef8a7a47c5e96e76fd17bc3dfb39fb65",
+          "derivedFrom": "b8e9737c311f57c11ec0c719fb7519b1d186f8cd40a3d903eccb50a8fe985236",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/gynosphinx-thumbnail-103ef11a1424e32d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 18297,
+          "sha256": "103ef11a1424e32d5ef424125dfe27ccd5e0b07b36f958c69e16ea9ea0b90e57",
+          "derivedFrom": "b8e9737c311f57c11ec0c719fb7519b1d186f8cd40a3d903eccb50a8fe985236",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:tarrasque",
+      "contentSha256": "3eae6c25eff421461c8b48f7cd0d3b5ee0c2bf9deab413b56c2c0e62a7318886",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v169/tarrasque.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "104605b6a957f621823578df260362f15b677e68bbddb54ac9ae7a3ebb77968b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-sphinxes-and-tarrasque-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/tarrasque-original-0a765ae805d83bdc.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 127221,
+          "sha256": "0a765ae805d83bdc330d84dc20b535af7c44fb9b76691fec783297a873dc8e05",
+          "derivedFrom": "104605b6a957f621823578df260362f15b677e68bbddb54ac9ae7a3ebb77968b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/tarrasque-thumbnail-31bda7cdd7959088.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8883,
+          "sha256": "31bda7cdd7959088cbba282b634239609620c8adc1d091de66aa60b994555b7d",
+          "derivedFrom": "104605b6a957f621823578df260362f15b677e68bbddb54ac9ae7a3ebb77968b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,77 @@
+{
+  "batch": "production-v169",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:androsphinx",
+      "sourcePath": "data/art-production-v169/androsphinx.png",
+      "sourceSha256": "7d79c1cd908a255ba22830c5b5070d38d3928c2fcb628ce28dd234f55102b464",
+      "brief": "One unmistakable original androsphinx for the SKAZ fantasy bestiary. An Egyptian-style human MAN'S face and neck clearly visible, ordinary short broad human nose, human lips, cheeks and full human jaw, brown skin, short beaded beard; his head is in full proportion attached directly to the broad chest of a golden large feline body. No lion head, no feline muzzle, no whiskers, and no lion's mane around the face. He wears a bronze blue fabric headdress around the human head, to clearly signal human rather than lion. A tawny lion body with four solid paws and two rust plum wings folded behind the shoulders. Seated in calm three-quarter view with his body compact, head facing the viewer and room around the entire body. Painterly digital fantasy cutout, strong clear head silhouette readable at 40px, square true transparent background, entire structure inside central 73 percent, no neck fur masking the human face, no statue or plinth, no background, floor, haze, shadow, logos, text, or existing art references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          223,
+          104,
+          1080,
+          1173
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-sphinxes-and-tarrasque-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:gynosphinx",
+      "sourcePath": "data/art-production-v169/gynosphinx.png",
+      "sourceSha256": "b8e9737c311f57c11ec0c719fb7519b1d186f8cd40a3d903eccb50a8fe985236",
+      "brief": "A large female-faced gynosphinx, powerful feline lioness body with a mature human woman's face naturally emerging from the lioness neck, soft dark hair, two wide folded ash-blue white-tipped eagle wings, four paws and a curling feline tail. Turquoise throat cloth with modest ancient gold detailing, patient inscrutable expression, compact three-quarter pose seen from the opposite direction. No tawny mane, no humanoid torso or hands. Original painterly fantasy bestiary art for SKAZ. One character in a compact complete silhouette, wide transparent margin on all edges, square transparent PNG with no floor, pedestal, haze, backdrop, detached shadow, text, logo, or existing art references. Warm rim light over deep cool shadows, immediately readable at 40px, no toes, tails or wings clipped.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          28,
+          29,
+          1220,
+          1189
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-sphinxes-and-tarrasque-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:tarrasque",
+      "sourcePath": "data/art-production-v169/tarrasque.png",
+      "sourceSha256": "104605b6a957f621823578df260362f15b677e68bbddb54ac9ae7a3ebb77968b",
+      "brief": "One original Tarrasque illustration for the SKAZ tabletop compendium. A very compact crouching quadruped, massive plated primeval land beast resembling an armored low horned reptile with 4 sturdy legs. Large flattened face with two blunt sweeping bone horns, dark rugged layered rock-like carapace with ivory-brown spines and amber edge light, muscular tail coiled along the side and lying close to the back so it cannot make the sprite wide. Warm painterly rendering, warm ochre and moss brown plates contrasting with cool shadows. Character is visible at a distance in 3/4 view and deliberately drawn SMALLER than a typical sticker, centered inside 70 percent of square canvas, with genuinely transparent empty space of at least 15 percent all around; entire snout, all visible paws and tail inside the safe area. Include no terrain, flame, blood, plinth, background, exterior shadow, text, watermarks or references to existing artwork. Recognizable silhouette at 40 pixels.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          152,
+          327,
+          1102,
+          941
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-sphinxes-and-tarrasque-77.md"
+      }
+    }
+  ]
+}

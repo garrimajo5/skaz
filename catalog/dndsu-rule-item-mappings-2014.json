@@ -1444,6 +1444,30 @@
       "challenge": "11",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/16995-remorhaz"
+    },
+    {
+      "url": "https://dnd.su/bestiary/295-androsphinx/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:androsphinx",
+      "challenge": "17",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16785-androsphinx"
+    },
+    {
+      "url": "https://dnd.su/bestiary/296-gynosphinx/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:gynosphinx",
+      "challenge": "11",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16917-gynosphinx"
+    },
+    {
+      "url": "https://dnd.su/bestiary/300-tarrasque/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:tarrasque",
+      "challenge": "30",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17034-tarrasque"
     }
   ],
   "publisherOnly": [

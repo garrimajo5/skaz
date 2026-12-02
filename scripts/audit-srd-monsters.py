@@ -164,7 +164,9 @@ def spellcasting_levels(text,name):
         names=listing[1][mark.end():marks[i+1].start() if i+1<len(marks) else len(listing[1])].strip().split(',')
         names=[value.strip() for value in names]
         if not names or any(not value or not re.fullmatch(r"[a-z][a-z '’-]+",value) for value in names):raise ValueError('Unsupported spell name for '+name)
-        rows.append({'level':level,'slots':int(mark[2]) if mark[2] else None,'spellIds':['srd51:2014:spell:'+value.replace(' ','-') for value in names]})
+        spell_ids = ['srd51:2014:spell:' + value.replace("'", '').replace('’', '').replace(' ', '-')
+            for value in names]
+        rows.append({'level':level,'slots':int(mark[2]) if mark[2] else None,'spellIds':spell_ids})
     if len({row['level'] for row in rows})!=len(rows):raise ValueError('Duplicate spell level for '+name)
     return rows
 
@@ -892,7 +894,7 @@ def main():
     dragon_inventory=json.loads((ROOT/'catalog/srd51-dragon-inventory.json').read_text(encoding='utf-8-sig'))
     type_counts.update(check_type_inventory(monster_pages,dragon_inventory,cards,('dragon',),allow_missing=True))
     monstrosity_inventory=json.loads((ROOT/'catalog/srd51-monstrosity-inventory.json').read_text(encoding='utf-8-sig'))
-    type_counts.update(check_type_inventory(monster_pages,monstrosity_inventory,cards,('monstrosity',),allow_missing=True))
+    type_counts.update(check_type_inventory(monster_pages,monstrosity_inventory,cards,('monstrosity',)))
     variants = beast_variant_inventory(monster_pages)
     check_beast_variant_cards(variants, cards)
     animated_manifest = json.loads((ROOT / 'catalog/srd51-animated-objects.coverage.json').read_text(encoding='utf-8-sig'))
@@ -908,7 +910,7 @@ def main():
     spell_code="import{bundledCatalog}from'./server/bundled-catalog.mjs';process.stdout.write(JSON.stringify(bundledCatalog().bundle.entries.filter(e=>e.kind==='spell')))"
     spells=json.loads(subprocess.check_output(['node','--input-type=module','-e',spell_code],cwd=ROOT,encoding='utf-8'))
     caster_counts={}
-    for package in ['srd51-undead-elites','srd51-undead-rulers','srd51-guardian-naga','srd51-spirit-naga']:
+    for package in ['srd51-undead-elites','srd51-undead-rulers','srd51-guardian-naga','srd51-spirit-naga','srd51-androsphinx','srd51-gynosphinx']:
         caster_manifest=json.loads((ROOT/('catalog/'+package+'.coverage.json')).read_text(encoding='utf-8-sig'))
         source_pages={n:reader.pages[n-1].extract_text() for row in caster_manifest['entries'] for n in row['pages']}
         caster_counts.update(check_spellcasting_inventory(source_pages,caster_manifest,cards,spells))

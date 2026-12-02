@@ -431,6 +431,10 @@ class MonsterAuditTests(unittest.TestCase):
         self.assertEqual([r['level'] for r in rows],[0,1,6])
         self.assertEqual([r['slots'] for r in rows],[None,4,1])
         self.assertEqual(rows[0]['spellIds'],['srd51:2014:spell:mage-hand','srd51:2014:spell:ray-of-frost'])
+        for title in ("heroes' feast", "heroes’ feast"):
+            with self.subTest(title=title):
+                festive=m['spellcasting_levels'](text.replace('harm',title),'Beast')
+                self.assertEqual(festive[-1]['spellIds'],['srd51:2014:spell:heroes-feast'])
         with self.assertRaises(ValueError):m['spellcasting_levels'](text.replace('6th level','1st level'),'Beast')
         with self.assertRaises(ValueError):m['spellcasting_levels'](BASE+' Other Medium undead '+text,'Beast')
 
