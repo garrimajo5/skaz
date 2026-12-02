@@ -1,0 +1,34 @@
+{
+  "batch": "production-v200",
+  "entries": [
+    {
+      "id": "srd51:2014:item:spell-scroll",
+      "sourcePath": "data/art-production-v200/spell-scroll.png",
+      "sourceSha256": "5e0afcb2c15447502c945afdcf494b166904f533c95328acc186032d998b3f5f",
+      "referenceDrafts": [],
+      "brief": "A single exquisite original fantasy spell scroll for the SKAZ tabletop inventory, visually recognisable as a parchment spell scroll at a glance. Old warm ivory parchment gently unrolled between two short dark walnut rollers, small deep-violet ribbon and an intact round copper wax seal on a side fold. A few faint violet abstract geometric magical motifs on parchment, no legible letters and no words, no real-world symbols. One isolated item shown modestly from a three-quarter angle, broad diagonal silhouette, tactile studio lighting and believable materials, painterly realism. Whole item fully inside the frame with 12 percent transparent margin, genuine alpha, no people, no backdrop, no cast shadow, no aura outside the item, no labels, watermark or UI. Wholly original design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 5
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-spell-scroll-77.md"
+      }
+    }
+  ]
+}
