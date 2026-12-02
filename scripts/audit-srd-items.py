@@ -11,10 +11,11 @@ import runpy
 import subprocess
 from pathlib import Path
 
-shared = runpy.run_path(str(Path(__file__).with_name('audit-srd-spell-cards.py')))
+shared = runpy.run_path(str(Path(__file__).with_name('srd51-item-audit-source.py')))
 normalize, ROOT, SHA256 = shared['normalize'], shared['ROOT'], shared['SHA256']
-RARITY = r'very rare|uncommon|common|rare|legendary|rarity varies'
-ROD_STAFF_PAGES = (205, 252)
+wondrous_groups = runpy.run_path(str(Path(__file__).with_name('audit-srd-wondrous-headings.py')))['variant_groups']
+RARITY = shared['RARITY']
+ROD_STAFF_PAGES = shared['MAGIC_ITEM_PAGES']
 ATTUNEMENT_REQUIREMENTS = {
     'by a creature of good alignment': 'Доброе мировоззрение',
     'by a creature of evil alignment': 'Злое мировоззрение',
@@ -287,6 +288,33 @@ def header(text, name):
     return result
 
 
+def bag_of_tricks_capacity(text):
+    _, heading, tail = normalize(text).partition('Bag of Tricks Wondrous item, uncommon ')
+    rules, table, _ = tail.partition('Gray Bag of Tricks d8 Creature')
+    limits = re.findall(r'\bOnce three fuzzy objects have been pulled from the bag, '
+                        r'the bag can.t be used again until the next dawn\.', rules)
+    if not heading or not table or len(limits) != 1:
+        raise ValueError('Missing or duplicated Bag of Tricks capacity')
+    return 3
+
+
+def table_wondrous_headers(source_pages):
+    variants = {}
+    for group in wondrous_groups(source_pages.__getitem__):
+        family, pages = group['heading'], group['pages']
+        if family not in ('Bag of Tricks', 'Elemental Gem'):
+            continue
+        fields = header(source_pages[pages[0]], family)
+        if family == 'Bag of Tricks':
+            fields['chargeMaximum'] = bag_of_tricks_capacity(' '.join(source_pages[p] for p in pages))
+        for variant in group['variants']:
+            name = variant['nameEn']
+            if fields['rarity'] != variant['rarity'] or name in variants:
+                raise ValueError('Unexpected Wondrous table metadata: ' + name)
+            variants[name] = (variant['id'], pages[0], fields)
+    return variants
+
+
 def item_heading_inventory(pages, pattern, types, type_clause=None, rarity=RARITY):
     sections = {kind: [] for kind in types}
     labels = '|'.join(kind.title() for kind in types)
@@ -442,6 +470,7 @@ def main():
     cards = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', code], cwd=ROOT, encoding='utf-8'))
     first, last = ROD_STAFF_PAGES
     source_pages = {page: reader.pages[page-1].extract_text() for page in range(first, last+1)}
+    table_variants = table_wondrous_headers(source_pages)
     rod_staff = json.loads((ROOT / 'catalog/srd51-rod-staff-inventory.json').read_text(encoding='utf-8'))
     ring_wand = json.loads((ROOT / 'catalog/srd51-ring-wand-inventory.json').read_text(encoding='utf-8'))
     armor = json.loads((ROOT / 'catalog/srd51-armor-inventory.json').read_text(encoding='utf-8'))
@@ -471,7 +500,13 @@ def main():
             if number not in pages:
                 pages[number] = reader.pages[number-1].extract_text()
         try:
-            expected = header(' '.join(pages[number] for number in range(page, last_page + 1)), name)
+            variant = table_variants.get(name)
+            if variant is None:
+                expected = header(' '.join(pages[number] for number in range(page, last_page + 1)), name)
+            else:
+                expected_id, expected_page, expected = variant
+                if (card['id'], page) != (expected_id, expected_page):
+                    raise ValueError('Wrong ID or page for Wondrous table variant: ' + name)
             errors = differences(card, expected)
             if card['name']['en'] == 'Wand of Wonder':
                 source_table = reader.pages[249].extract_text().split('d100', 1)[1].split('Weapon, +1', 1)[0]

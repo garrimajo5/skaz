@@ -1480,6 +1480,31 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216"
+    },
+    {
+      "url": "https://dnd.su/items/226-bag-of-tricks/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:gray-bag-of-tricks",
+        "srd51:2014:item:rust-bag-of-tricks",
+        "srd51:2014:item:tan-bag-of-tricks"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=210"
+    },
+    {
+      "url": "https://dnd.su/items/83-elemental-gem/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:elemental-gem-blue-sapphire",
+        "srd51:2014:item:elemental-gem-yellow-diamond",
+        "srd51:2014:item:elemental-gem-red-corundum",
+        "srd51:2014:item:elemental-gem-emerald"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
     }
   ],
   "bestiary": [

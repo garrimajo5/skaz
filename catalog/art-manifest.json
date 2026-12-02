@@ -39249,6 +39249,314 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:gray-bag-of-tricks",
+      "contentSha256": "40c428b8a0376b7d4e52e936c7028592337caca615bcbdd53c9c0a5a53915d39",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/gray-bag-of-tricks.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ecd4992051432750c599a00b536a44d24c174131359a61dda3f4c2e0fc2ebaa8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/gray-bag-of-tricks-thumbnail-dfeb14eb00cb31e1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10203,
+          "sha256": "dfeb14eb00cb31e19bcebe95078b5bf3429cadce74c2b2a454814eb81adc4fe5",
+          "derivedFrom": "ecd4992051432750c599a00b536a44d24c174131359a61dda3f4c2e0fc2ebaa8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/gray-bag-of-tricks-original-d4756ac60a5437cf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 135731,
+          "sha256": "d4756ac60a5437cf885a41e7d908faa247d65cf20a1627380a6d5cdd02aed94e",
+          "derivedFrom": "ecd4992051432750c599a00b536a44d24c174131359a61dda3f4c2e0fc2ebaa8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rust-bag-of-tricks",
+      "contentSha256": "36d80a4064d2e06f6ddac14341e2f9f550a540329b79d6a48bf4053b8d398da4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/rust-bag-of-tricks.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "79add45e1bd53f65091912cd66a2ea46ddf9890514fc033ff403a1cfb5849bd4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/rust-bag-of-tricks-thumbnail-a1b29790cc2546b9.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10963,
+          "sha256": "a1b29790cc2546b977d8eb8b35f1a7d0df71c12db37a57a7309b38296c0bb011",
+          "derivedFrom": "79add45e1bd53f65091912cd66a2ea46ddf9890514fc033ff403a1cfb5849bd4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/rust-bag-of-tricks-original-74ccfe7713088115.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 154792,
+          "sha256": "74ccfe7713088115ba2720e9fed12a0036928d418c4510c3d01a50331db2d955",
+          "derivedFrom": "79add45e1bd53f65091912cd66a2ea46ddf9890514fc033ff403a1cfb5849bd4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:tan-bag-of-tricks",
+      "contentSha256": "89a3f6df00e3878873ba059e5e09e1b48ee155e67e04ce7cb5a0ae0d634dedc6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/tan-bag-of-tricks.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8b8be934ce897699d3b8361eec8b315671a229b7b8e953e05ecac607d56ab646",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/tan-bag-of-tricks-thumbnail-9ca05204d342c148.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12954,
+          "sha256": "9ca05204d342c14887216297fef143c5d651e93ba0f46d8738f80b6a5717af66",
+          "derivedFrom": "8b8be934ce897699d3b8361eec8b315671a229b7b8e953e05ecac607d56ab646",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/tan-bag-of-tricks-original-d6e477927ce03c1b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 179309,
+          "sha256": "d6e477927ce03c1b7623ff512872fb4ac9880634094041dbe8479fe3cbc88eb1",
+          "derivedFrom": "8b8be934ce897699d3b8361eec8b315671a229b7b8e953e05ecac607d56ab646",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-blue-sapphire",
+      "contentSha256": "f43a44207ce8fd0b063b29b09af37dfa73622bc914ea31658fe2c32928285aba",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/elemental-gem-blue-sapphire.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c47cad04b98bbe01537ee7b9fe51b3f14b7342bf50f9ddb873197733f63810f5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/elemental-gem-blue-sapphire-thumbnail-a92d3dbb3c62e069.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6715,
+          "sha256": "a92d3dbb3c62e0690a2bffbf58a9819c7042477e1f0c4a5833dd55ab98ffab26",
+          "derivedFrom": "c47cad04b98bbe01537ee7b9fe51b3f14b7342bf50f9ddb873197733f63810f5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/elemental-gem-blue-sapphire-original-fbf296dc92c5eea9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 91137,
+          "sha256": "fbf296dc92c5eea926fbf137315f441c3030938ab4919861e168062be2548453",
+          "derivedFrom": "c47cad04b98bbe01537ee7b9fe51b3f14b7342bf50f9ddb873197733f63810f5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-yellow-diamond",
+      "contentSha256": "22bed353bc2d34228fdff5b52886943efffc98d36f414d5cb03f067b2ceea372",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/elemental-gem-yellow-diamond.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "49a69ed1d9720ff2e7503945446461e80a0b0d1d25deda000efc81bd3cf58886",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/elemental-gem-yellow-diamond-thumbnail-d324e4d391a1c52b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11019,
+          "sha256": "d324e4d391a1c52b85612b5da0131cb33924f268efb910d66fd9fdd054bdbcd1",
+          "derivedFrom": "49a69ed1d9720ff2e7503945446461e80a0b0d1d25deda000efc81bd3cf58886",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/elemental-gem-yellow-diamond-original-6492235d4814f0a8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 156742,
+          "sha256": "6492235d4814f0a849c7226ff04a3d72588e26dd45425f79498bbf4a59680cb3",
+          "derivedFrom": "49a69ed1d9720ff2e7503945446461e80a0b0d1d25deda000efc81bd3cf58886",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-red-corundum",
+      "contentSha256": "d938cbc2e9c052784d2b4347a378959411ffe724d8ef07c92401aa8197694ead",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/elemental-gem-red-corundum.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "971e92536d341b65f8aac9cb622605e9e1a19d4d366f35cd84e109535b6f0d35",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/elemental-gem-red-corundum-thumbnail-41ac4e2187af91de.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9225,
+          "sha256": "41ac4e2187af91de30dce1ef5e35253d91194ca1de201033e4b8daa386bf3f38",
+          "derivedFrom": "971e92536d341b65f8aac9cb622605e9e1a19d4d366f35cd84e109535b6f0d35",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/elemental-gem-red-corundum-original-d1c1da60dd49f815.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 123076,
+          "sha256": "d1c1da60dd49f81555bac3100dafc6b5492399e5f28afb1e93a55cd4519f6d3d",
+          "derivedFrom": "971e92536d341b65f8aac9cb622605e9e1a19d4d366f35cd84e109535b6f0d35",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-emerald",
+      "contentSha256": "fabdc8c6979a638b15e42166a466b367a89beaea92bded36521347494468cccb",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v208/elemental-gem-emerald.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b75108f2c25c92dfd457c00f627b541cc08b3ac4830cd49858128aed88c8c5e6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/elemental-gem-emerald-thumbnail-569f24c8a4996100.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10415,
+          "sha256": "569f24c8a4996100428f1b4092033fd0fd323773dd167f1794fd07c7214053f8",
+          "derivedFrom": "b75108f2c25c92dfd457c00f627b541cc08b3ac4830cd49858128aed88c8c5e6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/elemental-gem-emerald-original-1c327e06e994000d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 142807,
+          "sha256": "1c327e06e994000d5b9fa1e4db6408fd10ac479083ebf171ce46d0c824703b53",
+          "derivedFrom": "b75108f2c25c92dfd457c00f627b541cc08b3ac4830cd49858128aed88c8c5e6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

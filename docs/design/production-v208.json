@@ -1,0 +1,208 @@
+{
+  "batch": "production-v208",
+  "entries": [
+    {
+      "id": "srd51:2014:item:gray-bag-of-tricks",
+      "sourcePath": "data/art-production-v208/gray-bag-of-tricks.png",
+      "sourceSha256": "ecd4992051432750c599a00b536a44d24c174131359a61dda3f4c2e0fc2ebaa8",
+      "referenceDrafts": [],
+      "brief": "A single small grey felt drawstring pouch with a short braided smoke-silver drawcord, bold low round silhouette, soft light grey fabric at the center and graphite seams. Mouth slightly open, a single charcoal-grey fuzzy ball just visible in it, attached visually to the object. Original fantasy tabletop inventory art for SKAZ. One centered complete object, transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained details, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 6
+          },
+          {
+            "size": 96,
+            "margin": 13
+          },
+          {
+            "size": 384,
+            "margin": 52
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:rust-bag-of-tricks",
+      "sourcePath": "data/art-production-v208/rust-bag-of-tricks.png",
+      "sourceSha256": "79add45e1bd53f65091912cd66a2ea46ddf9890514fc033ff403a1cfb5849bd4",
+      "referenceDrafts": [],
+      "brief": "A single small drawstring pouch made from clearly visible woven rust-red cloth with tiny herringbone texture, ochre-brown threads at the edge, a rusty red cotton cord and a bold pear-shaped soft fold. Mouth slightly open, a single soft copper-brown tufty ball peeks from it. Original fantasy tabletop inventory art for SKAZ. One centered complete object, true transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained detail, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 10
+          },
+          {
+            "size": 384,
+            "margin": 38
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:tan-bag-of-tricks",
+      "sourcePath": "data/art-production-v208/tan-bag-of-tricks.png",
+      "sourceSha256": "8b8be934ce897699d3b8361eec8b315671a229b7b8e953e05ecac607d56ab646",
+      "referenceDrafts": [],
+      "brief": "A single tan buff canvas drawstring pouch, squat rounded shape, pale camel fabric with cream rope, reddish-brown reinforcement stitches, a single caramel fuzzy ball peeking from its slightly open mouth. Original fantasy tabletop inventory art for SKAZ. One centered complete object, transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained details, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 5
+          },
+          {
+            "size": 96,
+            "margin": 12
+          },
+          {
+            "size": 384,
+            "margin": 47
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-blue-sapphire",
+      "sourcePath": "data/art-production-v208/elemental-gem-blue-sapphire.png",
+      "sourceSha256": "c47cad04b98bbe01537ee7b9fe51b3f14b7342bf50f9ddb873197733f63810f5",
+      "referenceDrafts": [],
+      "brief": "A single deep royal-blue sapphire with a slightly elongated kite-cut silhouette and sharp facets. Within its translucent blue facets there is a pale curved wisp like a small spiral breeze, confined entirely inside the gem. Cobalt and ice-blue highlights. Original fantasy tabletop inventory art for SKAZ. One centered complete object, true transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained detail, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 10
+          },
+          {
+            "size": 384,
+            "margin": 38
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-yellow-diamond",
+      "sourcePath": "data/art-production-v208/elemental-gem-yellow-diamond.png",
+      "sourceSha256": "49a69ed1d9720ff2e7503945446461e80a0b0d1d25deda000efc81bd3cf58886",
+      "referenceDrafts": [],
+      "brief": "A single round faceted yellow diamond with golden facets and crisp corners, with an internal pale ochre inclusion shaped like tiny crystalline strata. Earthy golden, deep amber and clear warm yellow colors. The inclusion stays inside the gem. Original fantasy tabletop inventory art for SKAZ. One centered complete object, true transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained detail, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 7
+          },
+          {
+            "size": 96,
+            "margin": 16
+          },
+          {
+            "size": 384,
+            "margin": 63
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-red-corundum",
+      "sourcePath": "data/art-production-v208/elemental-gem-red-corundum.png",
+      "sourceSha256": "971e92536d341b65f8aac9cb622605e9e1a19d4d366f35cd84e109535b6f0d35",
+      "referenceDrafts": [],
+      "brief": "A single elongated cushion-cut red corundum with scarlet and dark ruby facets. A small emberlike filament is suspended inside, entirely contained within the stone. No glow or flames beyond the edge. Original fantasy tabletop inventory art for SKAZ. One centered complete object, true transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained detail, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 8
+          },
+          {
+            "size": 96,
+            "margin": 20
+          },
+          {
+            "size": 384,
+            "margin": 79
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:elemental-gem-emerald",
+      "sourcePath": "data/art-production-v208/elemental-gem-emerald.png",
+      "sourceSha256": "b75108f2c25c92dfd457c00f627b541cc08b3ac4830cd49858128aed88c8c5e6",
+      "referenceDrafts": [],
+      "brief": "A single richly green emerald with a beveled stepped rectangular outline and glassy facets, holding an internal gently curling wave-shaped inclusion. Colors deep emerald and pale green, with a white facet highlight, all features confined within the gem. Original fantasy tabletop inventory art for SKAZ. One centered complete object, true transparent alpha background, modest three-quarter view like a product photo, tactile painterly material, clear separation of highlights and shadows to read at 40 pixels, restrained detail, full silhouette with at least 12% padding on all sides. Square artwork. No floor, border, letters, labels, floating objects, characters, shadows cast on the background, smoke, sparks, or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 6
+          },
+          {
+            "size": 96,
+            "margin": 14
+          },
+          {
+            "size": 384,
+            "margin": 56
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-bag-of-tricks-and-gems-77.md"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:tan-bag-of-tricks",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рыжевато-бежевая сумка фокусов",
+        "en": "Tan Bag of Tricks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=210",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 210–211.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЭта тканевая сумка весит ½ фунта и на вид пуста. На ощупь внутри находится маленький пушистый предмет.\n\nДействием достань один пушистый предмет и брось его на расстояние до 20 футов. Когда он упадёт, брось к8 по таблице этой сумки. Возникшее существо исчезает на следующем рассвете или при 0 хитов.\n\nСущество дружелюбно к тебе и твоим спутникам и действует в твой ход. Своим бонусным действием можно указать, как оно переместится и какое действие совершит в свой следующий ход, или отдать общий приказ. Без приказа оно действует согласно своей природе.\n\nПосле того как из сумки достали три пушистых предмета, её нельзя использовать до следующего рассвета.\n\nРезультаты к8\n1. Шакал\n2. Человекообразная обезьяна\n3. Павиан\n4. Топороклюв\n5. Чёрный медведь\n6. Гигантская куница\n7. Гигантская гиена\n8. Тигр\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:monster:jackal",
+        "srd51:2014:monster:ape",
+        "srd51:2014:monster:baboon",
+        "srd51:2014:monster:axe-beak",
+        "srd51:2014:monster:black-bear",
+        "srd51:2014:monster:giant-weasel",
+        "srd51:2014:monster:giant-hyena",
+        "srd51:2014:monster:tiger"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false,
+        "charges": {
+          "max": 3,
+          "recharge": "После трёх применений сумка снова доступна на следующем рассвете."
+        }
+      }
+    }
+  ]
+}
