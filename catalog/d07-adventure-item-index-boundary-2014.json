@@ -1,0 +1,729 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-02",
+  "rulesetCandidate": "5e-2014",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/d07-ioun-source-boundary-2014.json": "fd92bc2403911ab1ad7cb205debe012b36f0e2ec248410589c53e791b9750847"
+  },
+  "sources": {
+    "153": {
+      "filterId": "40",
+      "title": "Lost Laboratory of Kwalish",
+      "pages": [
+        {
+          "url": "https://www.dndbeyond.com/magic-items?filter-source=40",
+          "page": 1,
+          "nextPage": null,
+          "bytes": 849366,
+          "sha256": "bcd0511f1ebdf0b66c3bff62d99573c08436aa79f7815cee7ea2b7c36b0bca2f",
+          "rowCount": 14
+        }
+      ],
+      "countsByRelationship": {
+        "exact-name-same-source-observation": 8,
+        "ioun-stone-family": 6
+      },
+      "rows": [
+        {
+          "name": "Blade of the Medusa",
+          "itemId": "351877",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351877-blade-of-the-medusa",
+          "rarity": "Very Rare",
+          "type": "Weapon",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10837",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Deck of Several Things",
+          "itemId": "351886",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351886-deck-of-several-things",
+          "rarity": "Legendary",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10840",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Galder's Bubble Pipe",
+          "itemId": "351892",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351892-galders-bubble-pipe",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10835",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gambler's Blade",
+          "itemId": "351897",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351897-gamblers-blade",
+          "rarity": "Rare",
+          "type": "Weapon",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10833",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Heward's Hireling Armor",
+          "itemId": "351902",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351902-hewards-hireling-armor",
+          "rarity": "Very Rare",
+          "type": "Armor Leather",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10836",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ioun Stone of Historical Knowledge",
+          "itemId": "354050",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/354050-ioun-stone-of-historical-knowledge",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Ioun Stone of Language Knowledge",
+          "itemId": "354061",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/354061-ioun-stone-of-language-knowledge",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Ioun Stone of Natural Knowledge",
+          "itemId": "354054",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/354054-ioun-stone-of-natural-knowledge",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Ioun Stone of Religious Knowledge",
+          "itemId": "354058",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/354058-ioun-stone-of-religious-knowledge",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Ioun Stone of Self-Preservation",
+          "itemId": "354066",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/354066-ioun-stone-of-self-preservation",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Ioun Stone of Supreme Intellect",
+          "itemId": "354047",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/354047-ioun-stone-of-supreme-intellect",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Leather Golem Armor",
+          "itemId": "351912",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351912-leather-golem-armor",
+          "rarity": "Rare",
+          "type": "Armor Leather",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10834",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Polymorph Blade",
+          "itemId": "351917",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351917-polymorph-blade",
+          "rarity": "Very Rare",
+          "type": "Weapon",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10838",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Powered Armor",
+          "itemId": "351921",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/351921-powered-armor",
+          "rarity": "Legendary",
+          "type": "Armor Plate",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:10778",
+              "sourceIds": [
+                "218"
+              ]
+            },
+            {
+              "id": "dndsu:items:10841",
+              "sourceIds": [
+                "153"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00040",
+            "bodyRead": false
+          }
+        }
+      ]
+    },
+    "161": {
+      "filterId": "56",
+      "title": "Infernal Machine Rebuild",
+      "pages": [
+        {
+          "url": "https://www.dndbeyond.com/magic-items?filter-source=56",
+          "page": 1,
+          "nextPage": 2,
+          "bytes": 860641,
+          "sha256": "fb60152562705311829cc5ae9c7ab09d31ff75c28020f2c79cbcbf9ab07d0afb",
+          "rowCount": 20
+        },
+        {
+          "url": "https://www.dndbeyond.com/magic-items?filter-source=56&page=2",
+          "page": 2,
+          "nextPage": null,
+          "bytes": 838569,
+          "sha256": "cab077fbeba812800d41fbb8c8d400cb71ce6cae52fc2a011c95ad0bb862d1ca",
+          "rowCount": 5
+        }
+      ],
+      "countsByRelationship": {
+        "exact-name-other-source-observation": 6,
+        "exact-name-same-source-observation": 6,
+        "name-absent-from-reference": 1,
+        "ioun-stone-family": 1,
+        "spell-gem-family": 11
+      },
+      "rows": [
+        {
+          "name": "Apparatus of Kwalish",
+          "itemId": "5344",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5344-apparatus-of-kwalish",
+          "rarity": "Legendary",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "exact-name-other-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6",
+              "sourceIds": [
+                "101"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Blood of the Lycanthrope Antidote",
+          "itemId": "1144990",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1144990-blood-of-the-lycanthrope-antidote",
+          "rarity": "Uncommon",
+          "type": "Potion",
+          "indexAttunement": "——",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:3788",
+              "sourceIds": [
+                "161"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Bridle of Capturing",
+          "itemId": "1145000",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1145000-bridle-of-capturing",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:3789",
+              "sourceIds": [
+                "161"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Claws of the Umber Hulk",
+          "itemId": "5580",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5580-claws-of-the-umber-hulk",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-other-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:2381",
+              "sourceIds": [
+                "107"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00010",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Crown of the Forest",
+          "itemId": "1146257",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1146257-crown-of-the-forest",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "name-absent-from-reference",
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Helm of Underwater Action",
+          "itemId": "602376",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/602376-helm-of-underwater-action",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-other-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:2369",
+              "sourceIds": [
+                "128"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Ioun Stone of Vitality",
+          "itemId": "1145872",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1145872-ioun-stone-of-vitality",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:79",
+          "relationship": "ioun-stone-family",
+          "cardAccess": {
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false,
+            "detail": "see Ioun Stone access evidence"
+          }
+        },
+        {
+          "name": "Mummy Rot Antidote",
+          "itemId": "1144419",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1144419-mummy-rot-antidote",
+          "rarity": "Uncommon",
+          "type": "Potion",
+          "indexAttunement": "——",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:3793",
+              "sourceIds": [
+                "161"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Nolzur's Marvelous Pigments",
+          "itemId": "5356",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5356-nolzurs-marvelous-pigments",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "exact-name-other-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:247",
+              "sourceIds": [
+                "101"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Paper Bird",
+          "itemId": "254337",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/254337-paper-bird",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "exact-name-other-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:2435",
+              "sourceIds": [
+                "134"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/waterdeep-dragon-heist",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Pot of Awakening",
+          "itemId": "27113",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/27113-pot-of-awakening",
+          "rarity": "Common",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "relationship": "exact-name-other-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:395",
+              "sourceIds": [
+                "109"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/3710000",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Ruinblade",
+          "itemId": "1143978",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1143978-ruinblade",
+          "rarity": "Legendary",
+          "type": "Weapon Greatsword",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:3794",
+              "sourceIds": [
+                "161"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Spell Gem",
+          "itemId": "5536",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5536-spell-gem",
+          "rarity": "Varies",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:2373",
+              "sourceIds": [
+                "129"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Spell Gem (Amber)",
+          "itemId": "5542",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5542-spell-gem-amber",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family",
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Spell Gem (Bloodstone)",
+          "itemId": "5541",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5541-spell-gem-bloodstone",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Diamond)",
+          "itemId": "5547",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5547-spell-gem-diamond",
+          "rarity": "Legendary",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Jade)",
+          "itemId": "5543",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5543-spell-gem-jade",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Lapis Lazuli)",
+          "itemId": "5539",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5539-spell-gem-lapis-lazuli",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Obsidian)",
+          "itemId": "5538",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5538-spell-gem-obsidian",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Quartz)",
+          "itemId": "5540",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5540-spell-gem-quartz",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Ruby)",
+          "itemId": "5546",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5546-spell-gem-ruby",
+          "rarity": "Legendary",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Star Ruby)",
+          "itemId": "5545",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5545-spell-gem-star-ruby",
+          "rarity": "Legendary",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family"
+        },
+        {
+          "name": "Spell Gem (Topaz)",
+          "itemId": "5544",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5544-spell-gem-topaz",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "familyObservation": "dndsu:items:2373",
+          "relationship": "spell-gem-family",
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "The Infernal Machine of Lum the Mad",
+          "itemId": "1147023",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1147023-the-infernal-machine-of-lum-the-mad",
+          "rarity": "Artifact",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:3961",
+              "sourceIds": [
+                "161"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Thessaltoxin Antidote",
+          "itemId": "1146940",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/1146940-thessaltoxin-antidote",
+          "rarity": "Uncommon",
+          "type": "Potion",
+          "indexAttunement": "——",
+          "relationship": "exact-name-same-source-observation",
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:3795",
+              "sourceIds": [
+                "161"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00056",
+            "bodyRead": false
+          }
+        }
+      ]
+    }
+  },
+  "acceptedCanonicalUnits": 0,
+  "approvedDenominator": null,
+  "fullAppendicesReviewed": false,
+  "reusePermission": "not-established-for-these-source-claims"
+}

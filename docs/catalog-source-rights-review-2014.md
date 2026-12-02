@@ -84,6 +84,47 @@ python scripts/audit-ioun-source-boundary-2014.py CAPTURES SRD_CC_v5.1.pdf --che
 node --test tests/d07-ioun-source-boundary.test.mjs
 ```
 
+## Фильтры предметов Kwalish и Infernal Machine Rebuild
+
+Воспроизведены результаты двух фильтров D&D Beyond. Для Lost Laboratory of
+Kwalish видны 14 строк на одной странице. Восемь названий совпадают с
+наблюдениями источника 153, ещё шесть — отдельные строки камней Йоун из одного
+смешанного наблюдения. Powered Armor у Kwalish имеет отдельный цифровой адрес
+и ведёт к товару Kwalish. В реестре сохранены оба наблюдения, 153 и 218.
+Совпадение печатных правил пока не установлено. [Фильтр Kwalish](https://www.dndbeyond.com/magic-items?filter-source=40) ·
+[Powered Armor](https://www.dndbeyond.com/magic-items/351921-powered-armor) ·
+[Оглавление Quests from the Infinite Staircase](https://www.dndbeyond.com/sources/dnd/qftis)
+
+У Infernal Machine Rebuild видны 25 строк, 20 на первой странице и пять на
+второй. Восемь прямых ссылок ведут к товару IMR. Это совпадает с заявленным
+в магазине числом новых предметов. Шесть строк сопоставлены по названию с
+наблюдениями источника 161. «Живучесть» сопоставлена с группой Йоун.
+[Crown of the Forest](https://www.dndbeyond.com/magic-items/1146257-crown-of-the-forest)
+имеет собственный адрес и ведёт к IMR. Точного английского имени в наблюдениях
+справочника нет. Это кандидат на сверку приложения C, без нового ID СКАЗ.
+[Страница 1](https://www.dndbeyond.com/magic-items?filter-source=56) ·
+[Страница 2](https://www.dndbeyond.com/magic-items?filter-source=56&page=2) ·
+[Страница издателя](https://marketplace.dndbeyond.com/adventures/SRC-00056)
+
+Из оставшихся 17 строк шесть ведут к товарам других изданий. Их наблюдения
+сохраняют прежние источники. Ещё 11 строк относятся к Spell Gem. В фильтре
+есть родитель и десять вариантов. Прямые ссылки родителя, янтаря и топаза
+ведут к Out of the Abyss. Остальные восемь зафиксированы по фильтру,
+отдельные страницы для них не читались. [Spell Gem](https://www.dndbeyond.com/magic-items/5536-spell-gem) ·
+[Out of the Abyss](https://marketplace.dndbeyond.com/category/SRC-00009)
+
+39 строк — число цифровых результатов. Полные приложения, печатные версии
+и права на размещение материалов ещё требуют сверки. Границы и доступы
+записаны [в отчёте с SHA страниц](../catalog/d07-adventure-item-index-boundary-2014.json).
+Сохранены три страницы индексов, результаты прямых запросов и отдельное
+свидетельство для Йоун. Воспроизведение использует сохранённые файлы вне
+репозитория.
+
+```sh
+python scripts/audit-adventure-item-indexes-2014.py CAPTURES --checked-on 2026-12-02 --output REPORT.json
+node --test tests/d07-adventure-item-index-boundary.test.mjs
+```
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас
