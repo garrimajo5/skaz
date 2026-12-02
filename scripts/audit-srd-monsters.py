@@ -908,7 +908,7 @@ def main():
     spell_code="import{bundledCatalog}from'./server/bundled-catalog.mjs';process.stdout.write(JSON.stringify(bundledCatalog().bundle.entries.filter(e=>e.kind==='spell')))"
     spells=json.loads(subprocess.check_output(['node','--input-type=module','-e',spell_code],cwd=ROOT,encoding='utf-8'))
     caster_counts={}
-    for package in ['srd51-undead-elites','srd51-undead-rulers']:
+    for package in ['srd51-undead-elites','srd51-undead-rulers','srd51-guardian-naga','srd51-spirit-naga']:
         caster_manifest=json.loads((ROOT/('catalog/'+package+'.coverage.json')).read_text(encoding='utf-8-sig'))
         source_pages={n:reader.pages[n-1].extract_text() for row in caster_manifest['entries'] for n in row['pages']}
         caster_counts.update(check_spellcasting_inventory(source_pages,caster_manifest,cards,spells))

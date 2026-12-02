@@ -1,0 +1,77 @@
+{
+  "batch": "production-v167",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:merrow",
+      "sourcePath": "data/art-production-v167/merrow.png",
+      "sourceSha256": "2dc40ea0ff7cb86bb4d2d3e7b7673db464b534711f9cf97f6929bc5b43defad9",
+      "brief": "Merrow for a 2014 fantasy bestiary: one huge grotesque merfolk brute with broad aquatic humanoid torso, powerful two arms with webbed claws, scaly sea-green skin, wide fishlike mouth and amber eyes, short fins at cheeks and forearms. Below waist a heavy long dark teal fish tail with a single broad forked fluke curled upward compactly. One bone-tipped long old harpoon held diagonally close to the creature within silhouette; use tarnished coral rust and aqua accents. Original three-quarter pose, no legs. Single cutout on actual transparent PNG, square 1:1, plenty of clear alpha padding on all four sides (around 15 percent); all head and tail extremities well inside the center. Original SKAZ dark-fantasy painterly miniatures, substantial atmospheric texture and high shape contrast, restrained warm highlights over cool shadows; immediately recognizable at 40 px. No environment, floor, pedestal, outer shadow/aura, text, logo, or existing art references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          116,
+          127,
+          1096,
+          1156
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-merrow-and-nagas-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:guardian-naga",
+      "sourcePath": "data/art-production-v167/guardian-naga.png",
+      "sourceSha256": "324a7166ce45bbf146ca41e9af45cfc62540ce61a55b893d461d841a88d9c74e",
+      "brief": "Guardian Naga, one stately benevolent sentient giant serpent with a single intelligent humanoid face and a long heavy limbless body gracefully coiled underneath it. White-limestone, luminous gold and deep cobalt natural scales, broadened cobra hood with a dignified geometric pattern, sculptural calm expression, ivory-gold eyes. Compact coiled oval silhouette with head held high, full tail and hood visible. No arms, no wings. Differentiate by pale ivory and royal blue with warm edge highlights. Single cutout on actual transparent PNG, square 1:1, plenty of clear alpha padding on all four sides (around 15 percent); all head and tail extremities well inside the center. Original SKAZ dark-fantasy painterly miniatures, substantial atmospheric texture and high shape contrast, restrained warm highlights over cool shadows; immediately recognizable at 40 px. No environment, floor, pedestal, outer shadow/aura, text, logo, or existing art references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          124,
+          59,
+          1133,
+          1181
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-merrow-and-nagas-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:spirit-naga",
+      "sourcePath": "data/art-production-v167/spirit-naga.png",
+      "sourceSha256": "b99bccb3ca9186c51f597d3cc9f239d91397d43b643a0fc3b4cb10e4b439b58c",
+      "brief": "Spirit Naga, one sinister sentient giant snake with a single dark violet human-like head naturally emerging from a coiled red-purple serpentine neck and body, leaner and jagged silhouette, fine striped copper scales, angular crown of small rigid natural spines tucked close to head, very high curved S neck. Bright orange-gold eyes. Compact defensive triangular pose. No humanoid torso or arms, no wings, no second head, no props and no ghostly effects. Single cutout on actual transparent PNG, square 1:1, plenty of clear alpha padding on all four sides (around 15 percent); all head and tail extremities well inside the center. Original SKAZ dark-fantasy painterly miniatures, substantial atmospheric texture and high shape contrast, restrained warm highlights over cool shadows; immediately recognizable at 40 px. No environment, floor, pedestal, outer shadow/aura, text, logo, or existing art references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          250,
+          101,
+          994,
+          1185
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-merrow-and-nagas-77.md"
+      }
+    }
+  ]
+}

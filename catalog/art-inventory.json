@@ -5472,6 +5472,25 @@
     "contentSha256": "e31f7c49b48ed33b1599459a3a560b64599cd1de0c921e9f2519adf011074a80"
   },
   {
+    "id": "srd51:2014:monster:guardian-naga",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Охранная нага",
+      "en": "Guardian Naga"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=335",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz merrow and nagas v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 335.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b4d4c9f6ed6b4a61b130b6a6aefb360a95e1d2afab70b6ebb9673b354eb0f06c"
+  },
+  {
     "id": "srd51:2014:monster:harpy",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6154,6 +6173,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5f786db827f185d86d7937bb0b18da1aa296e8b1f1529384e0dce8116e7051e5"
+  },
+  {
+    "id": "srd51:2014:monster:merrow",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мерроу",
+      "en": "Merrow"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=332",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz merrow and nagas v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 332.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "174c29919d2cf7f65367f4a20a65a1eef297359391e3d8ab3116b94c5d5749f1"
   },
   {
     "id": "srd51:2014:monster:mimic",
@@ -7275,6 +7313,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "7ac1a4cefb1549945eb3ec9d925fad045f2b4eeb699ff48192200358e7a24b06"
+  },
+  {
+    "id": "srd51:2014:monster:spirit-naga",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Духовная нага",
+      "en": "Spirit Naga"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=335",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz merrow and nagas v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 335–336.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "bca66ebea69c42772c0101217b9ac09f6aebe299b83e9c833b2fb332fc1e77b4"
   },
   {
     "id": "srd51:2014:monster:sprite",

@@ -33353,6 +33353,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:merrow",
+      "contentSha256": "174c29919d2cf7f65367f4a20a65a1eef297359391e3d8ab3116b94c5d5749f1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v167/merrow.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2dc40ea0ff7cb86bb4d2d3e7b7673db464b534711f9cf97f6929bc5b43defad9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-merrow-and-nagas-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/merrow-original-50c7125cb8ea09e0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 182237,
+          "sha256": "50c7125cb8ea09e00ed2d07683fb8ae7b3bfcc15fe9282f08faab89cf0c07b44",
+          "derivedFrom": "2dc40ea0ff7cb86bb4d2d3e7b7673db464b534711f9cf97f6929bc5b43defad9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/merrow-thumbnail-ee5a6d63e6f16572.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12893,
+          "sha256": "ee5a6d63e6f16572ac8344c9db2eef8e3e16ceb268cd0a3d9785690396326abf",
+          "derivedFrom": "2dc40ea0ff7cb86bb4d2d3e7b7673db464b534711f9cf97f6929bc5b43defad9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:guardian-naga",
+      "contentSha256": "b4d4c9f6ed6b4a61b130b6a6aefb360a95e1d2afab70b6ebb9673b354eb0f06c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v167/guardian-naga.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "324a7166ce45bbf146ca41e9af45cfc62540ce61a55b893d461d841a88d9c74e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-merrow-and-nagas-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/guardian-naga-original-4f9bbac288c14138.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 224645,
+          "sha256": "4f9bbac288c1413823319d930ebf4272785ada7a04debc282fd8454fe1ab9db3",
+          "derivedFrom": "324a7166ce45bbf146ca41e9af45cfc62540ce61a55b893d461d841a88d9c74e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/guardian-naga-thumbnail-3d2dd7a9c45affcd.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15147,
+          "sha256": "3d2dd7a9c45affcdc2ba3bf64e92cc566f323614c0a6bdf333de569c6c736944",
+          "derivedFrom": "324a7166ce45bbf146ca41e9af45cfc62540ce61a55b893d461d841a88d9c74e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:spirit-naga",
+      "contentSha256": "bca66ebea69c42772c0101217b9ac09f6aebe299b83e9c833b2fb332fc1e77b4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v167/spirit-naga.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b99bccb3ca9186c51f597d3cc9f239d91397d43b643a0fc3b4cb10e4b439b58c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-merrow-and-nagas-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/spirit-naga-original-2cd32468663744b0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 122806,
+          "sha256": "2cd32468663744b0b752caefa31539f3a8b46016f99419feadb597429bf42458",
+          "derivedFrom": "b99bccb3ca9186c51f597d3cc9f239d91397d43b643a0fc3b4cb10e4b439b58c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/spirit-naga-thumbnail-3d3d3cbf6ba4af7c.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8738,
+          "sha256": "3d3d3cbf6ba4af7c5e144bfa684af564ae334d29ae7e0c3c55b83e06a059f35a",
+          "derivedFrom": "b99bccb3ca9186c51f597d3cc9f239d91397d43b643a0fc3b4cb10e4b439b58c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
