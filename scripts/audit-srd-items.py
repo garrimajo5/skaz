@@ -302,16 +302,19 @@ def table_wondrous_headers(source_pages):
     variants = {}
     for group in wondrous_groups(source_pages.__getitem__):
         family, pages = group['heading'], group['pages']
-        if family not in ('Bag of Tricks', 'Elemental Gem'):
+        if family not in ('Bag of Tricks', 'Belt of Giant Strength', 'Elemental Gem'):
             continue
         fields = header(source_pages[pages[0]], family)
         if family == 'Bag of Tricks':
             fields['chargeMaximum'] = bag_of_tricks_capacity(' '.join(source_pages[p] for p in pages))
         for variant in group['variants']:
             name = variant['nameEn']
-            if fields['rarity'] != variant['rarity'] or name in variants:
+            if fields['rarity'] not in (variant['rarity'], 'varies') or name in variants:
                 raise ValueError('Unexpected Wondrous table metadata: ' + name)
-            variants[name] = (variant['id'], pages[0], fields)
+            expected = {**fields, 'rarity': variant['rarity']}
+            if 'strength' in variant:
+                expected['strengthScore'] = variant['strength']
+            variants[name] = (variant['id'], pages[0], expected)
     return variants
 
 
@@ -412,7 +415,7 @@ def check_rod_staff_inventory(source_pages, manifest, cards):
 
 def differences(card, expected):
     item = card['item']
-    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment', 'spellScrollRows')
+    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment', 'spellScrollRows', 'strengthScore')
     errors = [key for key, value in expected.items() if key not in metadata and item.get(key) != value]
     requirement = expected.get('requirementEn')
     if requirement and requirement not in ATTUNEMENT_REQUIREMENTS:
@@ -435,6 +438,10 @@ def differences(card, expected):
         errors.append('unsupported charges')
     if 'spellScrollRows' in expected and spell_scroll_card_rows(card['text']) != expected['spellScrollRows']:
         errors.append('spellScrollRows')
+    if 'strengthScore' in expected:
+        scores = re.findall(r'\bСилы становится (\d+)\b', card.get('text', ''))
+        if scores != [str(expected['strengthScore'])]:
+            errors.append('strengthScore')
     return errors
 
 
@@ -520,7 +527,7 @@ def main():
                       'armorCoverage': armor_coverage, 'weaponCoverage': weapon_coverage, 'potionCoverage': potion_coverage,
                       'scrollCoverage': scroll_coverage,
                       'failures': failures,
-                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities, Wonder table ranges and Spell Scroll levels only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
+                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities, Wonder table ranges, Spell Scroll levels and Giant Strength belt scores only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)
 

@@ -1,0 +1,179 @@
+{
+  "batch": "production-v209",
+  "entries": [
+    {
+      "id": "srd51:2014:item:belt-of-hill-giant-strength",
+      "sourcePath": "data/art-production-v209/belt-of-hill-giant-strength.png",
+      "sourceSha256": "f002c886d5e991e12bfe674c67cc473f2e87d72d747d101c72d7c5602cafb6bc",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration of a gigantic enchanted belt for SKAZ, coiled once so its clasp dominates the silhouette: heavy tawny leather, simple large brushed bronze buckle and rough earth-brown pebble inlay. Show one full belt, no body or wearer. True transparent background, square composition, generous 12% padding, realistic painterly materials, strong simple shape legible at 40 pixels. No floor, background, outer glow, letters, insignia, cast shadow or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-stone-giant-strength",
+      "sourcePath": "data/art-production-v209/belt-of-stone-giant-strength.png",
+      "sourceSha256": "1a891b8a7b25f75e1c49e980565afdc90dfeeb07a3e298f4163be398b1f1f552",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration of a gigantic enchanted belt for SKAZ, coiled once so its clasp dominates the silhouette: dark charcoal woven leather, slate-grey angular clasp with a single pale basalt inset, compact silhouette. Show one full belt, no body or wearer. True transparent background, square composition, generous 12% padding, realistic painterly materials, strong simple shape legible at 40 pixels. No floor, background, outer glow, letters, insignia, cast shadow or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 18
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-frost-giant-strength",
+      "sourcePath": "data/art-production-v209/belt-of-frost-giant-strength.png",
+      "sourceSha256": "741f3e913b42c575ace977a760b1e090daa1c91c4376415c5e6e53081ac0a0ee",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration of a gigantic enchanted belt for SKAZ, coiled once so its clasp dominates the silhouette: pale ice-blue hide, a frost-silver broad circular buckle with a pale blue glass inset and stitch lines. Show one full belt, no body or wearer. True transparent background, square composition, generous 12% padding, realistic painterly materials, strong simple shape legible at 40 pixels. No floor, background, outer glow, letters, insignia, cast shadow or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-fire-giant-strength",
+      "sourcePath": "data/art-production-v209/belt-of-fire-giant-strength.png",
+      "sourceSha256": "c923119391297bf863a6fa72c208888977c694d8f6958a0c560838d53316bc1f",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration of a gigantic enchanted belt for SKAZ, coiled once so its clasp dominates the silhouette: dark red-brown leather, thick blackened metal clasp and one deep ember-orange stone inside the buckle. Show one full belt, no body or wearer. True transparent background, square composition, generous 12% padding, realistic painterly materials, strong simple shape legible at 40 pixels. No floor, background, outer glow, letters, insignia, cast shadow or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 7
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-cloud-giant-strength",
+      "sourcePath": "data/art-production-v209/belt-of-cloud-giant-strength.png",
+      "sourceSha256": "cd14f1ffea7a0cfe6ca13b7f5371ea8e6101f80e14fbc432ae28c9d90b30824a",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration of a gigantic enchanted belt for SKAZ, coiled once so its clasp dominates the silhouette: soft muted ivory and indigo materials, airy brushed silver clasp shaped like two overlapping curved plates. Show one full belt, no body or wearer. True transparent background, square composition, generous 12% padding, realistic painterly materials, strong simple shape legible at 40 pixels. No floor, background, outer glow, letters, insignia, cast shadow or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-storm-giant-strength",
+      "sourcePath": "data/art-production-v209/belt-of-storm-giant-strength.png",
+      "sourceSha256": "cd52ada34ace76a1ea12f78cac9593d23872a8f4e00ce3d7c0f479ea37b594a4",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration of a gigantic enchanted belt for SKAZ, coiled once so its clasp dominates the silhouette: dark navy leather with violet seams, heavy silver-blue diagonal clasp and a deep violet-blue polished inset. Show one full belt, no body or wearer. True transparent background, square composition, generous 12% padding, realistic painterly materials, strong simple shape legible at 40 pixels. No floor, background, outer glow, letters, insignia, cast shadow or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 9
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      }
+    }
+  ]
+}

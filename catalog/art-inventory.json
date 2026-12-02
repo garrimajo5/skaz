@@ -418,6 +418,25 @@
     "contentSha256": "9c5ea96951ad1bc5316bae6e11a11604f3474c2ebf52f1783d57b4169a142b7a"
   },
   {
+    "id": "srd51:2014:item:belt-of-cloud-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс силы облачного великана",
+      "en": "Belt of Cloud Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f7b27f83c8e4b8baeae571ce6d1285a46e8f82a7544c574d7dab8cecf9915e1d"
+  },
+  {
     "id": "srd51:2014:item:belt-of-dwarvenkind",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -435,6 +454,101 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "d00fa40557d74a6a0717d4745c855b399e24b1abbbdb77c81edddad450edb6d8"
+  },
+  {
+    "id": "srd51:2014:item:belt-of-fire-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс силы огненного великана",
+      "en": "Belt of Fire Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4265c63714ae585504736a98c67f16f16ca3bc4f92384adb899cb17613886623"
+  },
+  {
+    "id": "srd51:2014:item:belt-of-frost-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс силы ледяного великана",
+      "en": "Belt of Frost Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e2dac0b996512f63de51c7e3b68273052fe4d08c6803f4f76cb04928044f0cde"
+  },
+  {
+    "id": "srd51:2014:item:belt-of-hill-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс силы холмового великана",
+      "en": "Belt of Hill Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "78aa32e19098acf77d20d5f7861b8a37cc8116252ab4976c30914d6c848f2c58"
+  },
+  {
+    "id": "srd51:2014:item:belt-of-stone-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс силы каменного великана",
+      "en": "Belt of Stone Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "682ab728f0f35fe276d4370fc180f9d5d97f37383f422635eb96ee4cf963b123"
+  },
+  {
+    "id": "srd51:2014:item:belt-of-storm-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Пояс силы штормового великана",
+      "en": "Belt of Storm Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 211.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8616f1103ca8a9888a2f2f5edafd5be32eed22d02753011c9f5facfdb9415227"
   },
   {
     "id": "srd51:2014:item:berserker-axe",
