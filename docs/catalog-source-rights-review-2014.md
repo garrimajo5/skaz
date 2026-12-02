@@ -298,6 +298,29 @@ Wither and Bloom использует область 10 футов и спасб
 [Статья о Wither and Bloom](https://www.dndbeyond.com/posts/1339-wither-and-bloom-heal-allies-kill-enemies-with-one) ·
 [Сверка и SHA](../catalog/d07-strixhaven-spell-index-2014.json)
 
+### Семь заклинаний Fizban и граница плейтеста
+
+Семь цифровых карточек сопоставлены с наблюдениями источника 152.
+Пять пар имеют одинаковые английские названия. Flame Stride и Icingdeath’s
+Frost отмечены как возможные предшественники Ashardalon’s Stride и Rime’s
+Binding Ice. PDF Draconic Options явно помечен как плейтест, который
+владелец исключил из общего каталога. Тождество редакций не установлено.
+[Фильтр издателя](https://www.dndbeyond.com/spells?filter-source=81) ·
+[Оглавление главы](https://www.dndbeyond.com/sources/dnd/ftod) ·
+[Плейтест, с. 5–7](https://media.wizards.com/2021/dnd/downloads/UA2021-DraconicOptions.pdf#page=5)
+
+| Наблюдение | Плейтест | Опубликованный указатель |
+| --- | --- | --- |
+| Fizban’s Platinum Shield | Одно действие | Одно бонусное действие |
+| Draconic Transformation | В эффекте конус 30 футов | Конус 60 футов |
+| Icingdeath’s Frost и Rime’s Binding Ice | В заголовке 15 футов, в эффекте 30 | Конус 30 футов |
+| Nathair’s Mischief | Компоненты S и M | S и M. В сохранённой проекции V и M |
+
+Доступные метаданные подтверждают расхождения и не определяют полный
+текст, версию карточки или права на публикацию. Карточки и глава
+перенаправляют к товару книги. Рабочий каталог и расчёты сохраняют
+прежний состав. [Сверка и SHA](../catalog/d07-fizban-spell-playtest-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас

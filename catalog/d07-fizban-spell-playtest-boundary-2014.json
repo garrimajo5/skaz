@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "152",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=81",
+    "sha256": "a77ab6161ef23daea9e192635c9af22eb5f7e03beb43277ef94c98818d7c14ad",
+    "rowCount": 7
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/ftod",
+    "sha256": "733bca9d24f0d3def5eb0801335023165cc445dde37a8222199f6bc91acd4a4b",
+    "locator": "https://www.dndbeyond.com/sources/ftod/dragon-magic#Spells",
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/ftod/dragon-magic",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/ftod/dragon-magic",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/ftod/dragon-magic",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/fizbans-treasury-of-dragons",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      }
+    ]
+  },
+  "playtest": {
+    "url": "https://media.wizards.com/2021/dnd/downloads/UA2021-DraconicOptions.pdf",
+    "sha256": "6d44c0f75224e987aa505321577a4744ac5888354c8dec83f2c797283b589951",
+    "pages": 7,
+    "inApprovedScope": false
+  },
+  "spells": [
+    {
+      "name": "Ashardalon's Stride",
+      "observationId": "dndsu:spells:3813",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+      "indexFields": {
+        "level": 3,
+        "school": "transmutation",
+        "components": [
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "Self"
+      },
+      "indexArea": null,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "S",
+        "V"
+      ],
+      "playtestCandidate": {
+        "title": "Flame Stride",
+        "printedPage": 6,
+        "fields": {
+          "level": 3,
+          "school": "transmutation",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "castingTime": "1 bonus action",
+        "rangeHeading": "Self",
+        "headingConeFeet": null,
+        "effectConeFeet": null
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Draconic Transformation",
+      "observationId": "dndsu:spells:3814",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+      "indexFields": {
+        "level": 7,
+        "school": "transmutation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "Self (60 ft. )"
+      },
+      "indexArea": {
+        "shape": "cone",
+        "feet": 60
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "M",
+        "S",
+        "V"
+      ],
+      "playtestCandidate": {
+        "title": "Draconic Transformation",
+        "printedPage": 5,
+        "fields": {
+          "level": 7,
+          "school": "transmutation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "castingTime": "1 bonus action",
+        "rangeHeading": "Self",
+        "headingConeFeet": null,
+        "effectConeFeet": 30
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Fizban's Platinum Shield",
+      "observationId": "dndsu:spells:3815",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield",
+      "indexFields": {
+        "level": 6,
+        "school": "abjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "60 ft."
+      },
+      "indexArea": null,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "M",
+        "S",
+        "V"
+      ],
+      "playtestCandidate": {
+        "title": "Fizban's Platinum Shield",
+        "printedPage": 5,
+        "fields": {
+          "level": 6,
+          "school": "abjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "castingTime": "1 action",
+        "rangeHeading": "60 feet",
+        "headingConeFeet": null,
+        "effectConeFeet": null
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Nathair's Mischief",
+      "observationId": "dndsu:spells:3816",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+      "indexFields": {
+        "level": 2,
+        "school": "illusion",
+        "components": [
+          "M",
+          "S"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "60 ft. (20 ft. )"
+      },
+      "indexArea": {
+        "shape": "cube",
+        "feet": 20
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "M",
+        "V"
+      ],
+      "playtestCandidate": {
+        "title": "Nathair's Mischief",
+        "printedPage": 6,
+        "fields": {
+          "level": 2,
+          "school": "illusion",
+          "components": [
+            "M",
+            "S"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "castingTime": "1 action",
+        "rangeHeading": "60 feet",
+        "headingConeFeet": null,
+        "effectConeFeet": null
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Raulothim's Psychic Lance",
+      "observationId": "dndsu:spells:3817",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+      "indexFields": {
+        "level": 4,
+        "school": "enchantment",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "120 ft."
+      },
+      "indexArea": null,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "V"
+      ],
+      "playtestCandidate": {
+        "title": "Raulothim's Psychic Lance",
+        "printedPage": 6,
+        "fields": {
+          "level": 4,
+          "school": "enchantment",
+          "components": [
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "castingTime": "1 action",
+        "rangeHeading": "120 feet",
+        "headingConeFeet": null,
+        "effectConeFeet": null
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Rime's Binding Ice",
+      "observationId": "dndsu:spells:3818",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice",
+      "indexFields": {
+        "level": 2,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Self (30 ft. )"
+      },
+      "indexArea": {
+        "shape": "cone",
+        "feet": 30
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "M",
+        "S"
+      ],
+      "playtestCandidate": {
+        "title": "Icingdeath's Frost",
+        "printedPage": 6,
+        "fields": {
+          "level": 2,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "castingTime": "1 action",
+        "rangeHeading": "Self (15-foot cone)",
+        "headingConeFeet": 15,
+        "effectConeFeet": 30
+      },
+      "identityEstablished": false
+    },
+    {
+      "name": "Summon Draconic Spirit",
+      "observationId": "dndsu:spells:3819",
+      "cardUrl": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+      "indexFields": {
+        "level": 5,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "60 ft."
+      },
+      "indexArea": null,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/fizbans-treasury-of-dragons",
+        "bodyRead": false
+      },
+      "savedProjectionComponents": [
+        "M",
+        "S",
+        "V"
+      ],
+      "playtestCandidate": {
+        "title": "Summon Draconic Spirit",
+        "printedPage": 7,
+        "fields": {
+          "level": 5,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "castingTime": "1 action",
+        "rangeHeading": "60 feet",
+        "headingConeFeet": null,
+        "effectConeFeet": null
+      },
+      "identityEstablished": false
+    }
+  ],
+  "fullPublishedTextReviewed": false,
+  "rulesetRevisionEstablished": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}

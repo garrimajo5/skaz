@@ -36,6 +36,13 @@ def capture(path):
     return tree.root, listings, digest(raw)
 
 
+
+def spell_row(root, name, url):
+    path = url.removeprefix(PUBLISHER)
+    return only(root.find(lambda n: n.has('info') and n.attrs.get('data-type') == 'spells' and
+                          any(n.find(lambda a: a.tag == 'a' and a.attrs.get('href') == path))), name + ' display row')
+
+
 def primary_metadata(row):
     name = only(row.find(lambda n: n.has('spell-name')), 'spell heading cell')
     line = only((n for n in name.children if getattr(n, 'tag', '') == 'span' and not n.has('name')),
@@ -70,9 +77,7 @@ def report(folder, srd, date):
         raise ValueError('The spell access receipts do not cover the same cards')
     result = []
     for name, url in listings:
-        path = url.removeprefix(PUBLISHER)
-        row = only(root.find(lambda n: n.has('info') and n.attrs.get('data-type') == 'spells' and
-                        any(n.find(lambda a: a.tag == 'a' and a.attrs.get('href') == path))), name + ' display row')
+        row = spell_row(root, name, url)
         facts, timing = primary_metadata(row)
         if facts != earlier[scope[name]['id']]:
             raise ValueError(f'The spell metadata disagrees with the reference: {name}')
