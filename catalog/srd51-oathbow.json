@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:oathbow",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лук клятвы",
+        "en": "Oathbow"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 231.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nОчень редкий длинный лук, требует настройки. Когда ты кладёшь стрелу на тетиву, лук шепчет на эльфийском о скором поражении врагов.\n\nСовершая дальнобойную атаку этим луком, можешь произнести его командную фразу с пожеланием скорой смерти обидчику. Цель становится твоим заклятым врагом до своей смерти или до рассвета через семь дней. Одновременно у тебя может быть один заклятый враг. Если он погибает, нового можно выбрать после следующего рассвета.\n\nСовершая дальнобойную атаку этим луком против заклятого врага, ты получаешь преимущество. Цели помогает только полное укрытие. Большая дистанция не даёт помеху этой атаке. При попадании цель получает дополнительно 3к6 колющего урона.\n\nПока твой заклятый враг жив, броски атаки любым другим оружием совершаются с помехой.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:cover"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "very-rare",
+        "attunement": true
+      }
+    }
+  ]
+}
