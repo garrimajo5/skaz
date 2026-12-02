@@ -21,7 +21,9 @@
  */
 
 /**
- * @typedef {{round:number,summonCount:number,summon:{id:string,name:string,hp:number,maxHp:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
+ * @typedef {'attack'|'action'|'bonus'|'reaction'} TurnKind
+ * @typedef {Partial<Record<TurnKind,number>>} TurnCounts
+ * @typedef {{round:number,turnCounts?:TurnCounts,summonCount:number,summon:{id:string,name:string,hp:number,maxHp:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
  * @typedef {WorkspaceActor & {initiative:number, speed:number, checks:string, magicStats:string, content:string, battle?:PlayBattleView}} QuickAccessScreen
  */
 
@@ -208,16 +210,8 @@ const SkazPlayPresentation = (() => {
     return `<button id="${id}"><span data-ui-icon="undo" aria-hidden="true"></span> История и отмена</button>`;
   }
 
-  /**
-   * @param {boolean} historyAvailable
-   */
-  function resources(historyAvailable) {
-    return `<aside class="play-resources" aria-labelledby="play-resources-title">
-          <p class="play-section-caption" aria-hidden="true">Остаток</p>
-          <h2 id="play-resources-title">Ресурсы</h2>
-          <div id="play-quick-slot"></div>
-          ${historyAvailable ? historyButton() : ''}
-        </aside>`;
+  function resources() {
+    return '<aside class="play-resources" aria-label="Ресурсы героя"><div id="play-quick-slot"></div></aside>';
   }
 
   /** @param {WorkspaceActor} actor */
@@ -242,41 +236,74 @@ const SkazPlayPresentation = (() => {
   }
 
 
-  /** @param {number} round */
-  const roundText = round => 'Раунд '+round;
+  const turnLabels = {
+    attack:{caption:'Атаки',editor:'Атаки действия «Атака»',icon:'combat-attack'},
+    action:{caption:'Действия',editor:'Действия',icon:'combat-action'},
+    bonus:{caption:'Бонусные',editor:'Бонусные действия',icon:'combat-bonus'},
+    reaction:{caption:'Реакции',editor:'Реакции',icon:'combat-reaction'},
+  };
+  /** @type {TurnKind[]} */
+  const turnKinds=['attack','action','bonus','reaction'];
+
   /** @param {number} round */
   const nextRoundLabel = round => 'Следующий раунд. Текущий раунд '+round;
 
-  /** @param {number} round */
-  function refreshBattleControls(round) {
-    const toggle=document.getElementById('play-battle-toggle');
+  /** @param {number} round @param {TurnCounts} counts */
+  function turnCounters(round,counts) {
+    return `<div class="play-turn-counts" role="group" aria-label="Остаток действий хода">${turnKinds.map(kind=>{
+      const {caption,editor,icon}=turnLabels[kind];
+      const count=counts[kind]??1;
+      return `<button type="button" id="play-turn-${kind}" data-play-turn-counter="${kind}" aria-haspopup="dialog"
+        aria-label="${editor}${round?': осталось '+count:''}" ${round?'':'disabled'}>
+        <span data-ui-icon="${icon}" aria-hidden="true"></span><span class="play-turn-caption">${caption}</span>
+        <strong data-turn-remaining>${round?count:'—'}</strong></button>`;
+    }).join('')}</div>`;
+  }
+
+  /** @param {number} round @param {TurnCounts} [counts] */
+  function refreshBattleControls(round,counts={}) {
+    const start=document.getElementById('play-battle-toggle');
+    const end=document.getElementById('play-battle-end');
     const next=document.getElementById('play-next-round');
     const label=document.getElementById('play-round-label');
-    if(!toggle||!next||!label)return;
-    toggle.setAttribute('aria-pressed',String(round>0));
+    if(!start||!end||!next||!label)return;
+    start.hidden=round>0;
+    end.hidden=round===0;
     next.hidden=round===0;
-    label.textContent=roundText(round);
+    label.textContent=String(round);
     next.setAttribute('aria-label',nextRoundLabel(round));
+    for(const kind of turnKinds){
+      const button=/** @type {HTMLButtonElement|null} */ (document.getElementById('play-turn-'+kind));
+      const remaining=button?.querySelector('[data-turn-remaining]');
+      if(!button||!remaining)continue;
+      button.disabled=round===0;
+      const count=counts[kind]??1;
+      button.setAttribute('aria-label',turnLabels[kind].editor+(round?': осталось '+count:''));
+      remaining.textContent=round?String(count):'—';
+    }
   }
 
   /** @param {QuickAccessScreen} view */
   function screen(view) {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
-    const {round=0,summonCount=0,summon=null}=view.battle||{};
+    const {round=0,turnCounts={},summonCount=0,summon=null}=view.battle||{};
     const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
       armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
     const statBlock=summon?.hasStatBlock?'<button id="play-summon-stat-block" aria-haspopup="dialog">Статблок призыва</button>':'';
-    const battleButton=`<button id="play-battle-toggle" aria-pressed="${round>0}"><span class="play-battle-caption"><span class="play-battle-start">Начать бой</span><span class="play-battle-stop">Завершить бой</span></span></button>`;
-    const roundButton=`<button id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-caption"><span id="play-round-label">${roundText(round)}</span><span class="play-round-reserve" aria-hidden="true">${roundText(9999)}</span></span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true"></span></button>`;
+    const battleButtons=`<div class="play-battle-controls" role="group" aria-label="Бой">
+      <button type="button" id="play-battle-end" ${round?'':'hidden'} aria-label="Завершить бой" title="Завершить бой"><span data-ui-icon="close" aria-hidden="true"></span></button>
+      <button type="button" id="play-battle-toggle" ${round?'hidden':''}>Начать бой</button>
+      <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span data-ui-icon="add" aria-hidden="true"></span>Раунд <small id="play-round-label">${round}</small></button>
+    </div>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
       <button id="play-summons">${summonCount?'Призывы · '+summonCount:'Призывы'}</button>
       ${summonCount?'<button id="play-actor-next" aria-label="Следующий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
-      ${roundButton}
     </div>`;
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
-      ${heading('Быстрый доступ',view.session,battleButton)}
+      ${heading('Быстрый доступ',view.session,battleButtons)}
       ${actorStrip(actor)}
+      <div class="play-combat-bar">${turnCounters(round,turnCounts)}${summon?'':resources()}</div>
       <div class="play-layout">
         <div class="play-actions">
           ${switcher}
@@ -288,7 +315,7 @@ const SkazPlayPresentation = (() => {
             <div class="play-stats"><span>Инициатива ${escape(initiative)}</span><span>Скорость ${escape(view.speed)} фт</span><div class="play-spell-stats">${view.magicStats}</div>${view.checks}</div>
           </details>
         </div>
-        ${summon?'':resources(view.historyAvailable)}
+
       </div>
     </section>`;
   }
@@ -305,5 +332,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, note};
+  return {castCost, commandCopy, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
 })();

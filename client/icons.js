@@ -30,6 +30,10 @@ const SkazIcons=(()=>{
  "school-unknown": "<path d=\"m12 2 10 10-10 10L2 12zM9 9a3 3 0 0 1 6 0c0 2-3 2-3 4M12 17h.01\"/>"
 };
  shapes["workspace-crest"]='<path opacity=".55" d="M12 .6 23.4 12 12 23.4 .6 12Z"/><path opacity=".32" d="m6.7 11.9 5.3-5.3 5.3 5.3-5.3 5.3z"/>';
+ shapes['combat-attack']='<path d="m6 18 2-2m-4 0 4 4m-1-4 8-11 5-2-2 5-10 9"/>';
+ shapes['combat-action']='<path d="m12 3 8 4v10l-8 4-8-4V7zM8 12h8"/>';
+ shapes['combat-bonus']='<path d="m12 4 5 5-5 5-5-5 5-5Zm0 10v6m-3-3h6"/>';
+ shapes['combat-reaction']='<path d="M5 10a7 7 0 0 1 13-2l2 3m-1-6 1 6-6-1m5 4a7 7 0 0 1-13 2l-2-3m1 6-1-6 6 1"/>';
  shapes.refresh='<path d="M20 7a9 9 0 1 0 1 8M20 2v6h-6"/>';
  shapes.close='<path d="m6 6 12 12M18 6 6 18"/>';
  shapes.more='<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>';

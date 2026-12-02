@@ -13,9 +13,14 @@ const SkazPlay = (()=>{
 
  // Combat notes track this tab's current game. Hero data stays in the shared store.
  let battleKey='', battle={round:0,summons:[],selected:null};
+ const initialTurn={attack:1,action:1,bonus:1,reaction:1};
+ const validTurnCount=value=>Number.isSafeInteger(value)&&value>=0&&value<=9999;
+ function turnCounts(value){
+  return Object.fromEntries(Object.entries(initialTurn).map(([kind,fallback])=>[kind,validTurnCount(value?.[kind])?value[kind]:fallback]));
+ }
  let heroResourceScroll=null;
  const heroResourcePanels=()=>[
-  document.getElementById('quick-state'),
+  document.querySelector?.('#quick-state .quick-resources')||document.getElementById('quick-state'),
   document.querySelector?.('.play-screen .play-resources'),
  ];
  /** @param {unknown} value */
@@ -46,6 +51,12 @@ const SkazPlay = (()=>{
     Number.isInteger(summon.hp)&&summon.hp>=0&&summon.hp<=9999&&Number.isInteger(summon.maxHp)&&summon.maxHp>=1&&summon.maxHp<=9999);
    for(const summon of summons)if(!validSummonEntry(summon.entry))delete summon.entry;
    battle={round:saved.round,summons,selected:summons.some(s=>s.id===saved.selected)?saved.selected:null};
+   if(Array.isArray(saved.turns)){
+    const turns=saved.turns.filter(turn=>turn&&(turn.id===null||summons.some(s=>s.id===turn.id)));
+    if(turns.length)battle.turns=turns.slice(0,summons.length+1).map(turn=>({
+     id:turn.id,remaining:turnCounts(turn.remaining),maximum:turnCounts(turn.maximum),
+    }));
+   }
   }catch{}
   return battle;
  }
@@ -242,17 +253,58 @@ const SkazPlay = (()=>{
   document.getElementById('play-confirm-remove-summon').onclick=()=>{
    if(!valid())return;
    battle.summons=battle.summons.filter(s=>s!==summon);
+   if(battle.turns)battle.turns=battle.turns.filter(turn=>turn.id!==summon.id);
    selectSummon(null);
   };
  }
- function battleClick(button){
-  if(button.id==='play-battle-toggle'||button.id==='play-next-round'){
-   const current=battleState();
-   if(button.id==='play-battle-toggle')current.round=current.round?0:1;
-   else if(current.round>0&&current.round<9999)current.round++;
-   else return true;
+ function selectedTurn(current){
+  return current.turns?.find(turn=>turn.id===current.selected)||
+   {id:current.selected,remaining:{...initialTurn},maximum:{...initialTurn}};
+ }
+ function editTurnCounter(kind,trigger){
+  const current=battleState(),round=current.round,selected=current.selected;
+  if(!round||!Object.hasOwn(initialTurn,kind))return;
+  const labels=SkazPlayPresentation.turnLabels[kind];
+  const turn=selectedTurn(current);
+  modal('<form id="play-turn-form"><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
+   '<label>Осталось<input name="remaining" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
+   '<label>На новый раунд<input name="maximum" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
+   '<div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div></form>');
+  const form=document.getElementById('play-turn-form');
+  form.onsubmit=event=>{
+   event.preventDefault();
+   const same=battleState()===current&&active()&&current.round===round&&current.selected===selected&&
+    document.getElementById('dialog').open&&document.getElementById('play-turn-form')===form;
+   const {remaining,maximum}=event.target.elements;
+   if(!same||remaining.value===''||maximum.value===''||!validTurnCount(Number(remaining.value))||!validTurnCount(Number(maximum.value)))return;
+   turn.remaining[kind]=Number(remaining.value);
+   turn.maximum[kind]=Number(maximum.value);
+   current.turns??=[];
+   if(!current.turns.includes(turn))current.turns.push(turn);
    saveBattle();
-   SkazPlayPresentation.refreshBattleControls(current.round);
+   closeModal();
+   SkazPlayPresentation.refreshBattleControls(round,turn.remaining);
+   if(trigger.isConnected)trigger.focus({preventScroll:true});
+  };
+ }
+ function battleClick(button){
+  if(button.dataset.playTurnCounter){
+   editTurnCounter(button.dataset.playTurnCounter,button);
+   return true;
+  }
+  if(['play-battle-toggle','play-next-round','play-battle-end'].includes(button.id)){
+   const current=battleState();
+   const previous=current.round;
+   if(button.id==='play-battle-toggle'&&!previous)current.round=1;
+   else if(button.id==='play-next-round'&&previous>0&&previous<9999)current.round++;
+   else if(button.id==='play-battle-end'&&previous>0)current.round=0;
+   else return true;
+   for(const turn of current.turns||[])turn.remaining={...turn.maximum};
+   saveBattle();
+   SkazPlayPresentation.refreshBattleControls(current.round,selectedTurn(current).remaining);
+   if(Boolean(previous)!==Boolean(current.round)){
+    document.getElementById(current.round?'play-next-round':'play-battle-toggle')?.focus({preventScroll:true});
+   }
    return true;
   }
   if(button.id==='play-summons'){manageSummons();return true;}
@@ -327,7 +379,7 @@ const SkazPlay = (()=>{
    checks:SkazCharacterSheet.abilityRow(stats,sheet),
    magicStats:SkazCharacterSheet.spellTiles(stats,sheet),
    content:summon?'':content(actor.level),
-   battle:{round:currentBattle.round,summonCount:currentBattle.summons.length,summon:summon&&{
+   battle:{round:currentBattle.round,turnCounts:selectedTurn(currentBattle).remaining,summonCount:currentBattle.summons.length,summon:summon&&{
     id:summon.id,name:summon.name,hp:summon.hp,maxHp:summon.maxHp,
     hasStatBlock:Boolean(summon.entry),armorClass:summon.entry?.monster.armorClass
    }},
