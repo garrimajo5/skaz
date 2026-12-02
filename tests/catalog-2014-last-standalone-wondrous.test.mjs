@@ -12,7 +12,10 @@ const packs=slugs.map(slug=>read('srd51-'+slug));
 
 test('SRD Wondrous tables, restoration times and conditional targeting preserve the source',()=>{
   const entry=slug=>packs.find(pack=>pack.entries[0].id.endsWith(':'+slug)).entries[0];
+  assert.match(entry('pipes-of-haunting').text,/в конце каждого своего хода/u);
+  assert.match(entry('bag-of-devouring').text,/действием просунуть руку в сумку/u);
   const deck=entry('deck-of-illusions');
+  assert.match(deck.text,/действием осмотреть образ.*СЛ 15/u);
   assert.match(deck.text,/34 карты.*1к20 − 1/u);
   for(const suit of ['Червы','Бубны','Пики','Трефы']){
     const row=deck.text.split('\n').find(line=>line.startsWith(suit+' · '));

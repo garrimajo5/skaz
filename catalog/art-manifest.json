@@ -38680,7 +38680,7 @@
     },
     {
       "id": "srd51:2014:item:bag-of-devouring",
-      "contentSha256": "3d50abfd4eaa390a43972c2860c9da9ec44cdc924ef07247a1d2bb9139fc1527",
+      "contentSha256": "f56ae0bcb048a4368098f5a63621191c3ef8013c503991224d6bdf03efce1aea",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -38768,7 +38768,7 @@
     },
     {
       "id": "srd51:2014:item:deck-of-illusions",
-      "contentSha256": "2afccba18f9158932b47bfc19aa2be7a09634e9dbf94905a12d4323dd09bf182",
+      "contentSha256": "f9e47ee4ce265c1762c5f921d2ec6a6f0a63d0518201a49c39031b1b444b37a5",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -38812,7 +38812,7 @@
     },
     {
       "id": "srd51:2014:item:pipes-of-haunting",
-      "contentSha256": "549ae194f31fc838550e45ca3f10310bc8ec3160484f369fb28c12cd9d399c80",
+      "contentSha256": "63c2c5e1770b16dc6520944d381325ad12a3f38d1866355c5643139c87009b81",
       "status": "accepted",
       "version": 1,
       "crop": {
