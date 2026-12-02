@@ -1428,6 +1428,22 @@
       "challenge": "8",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/17019-spirit-naga"
+    },
+    {
+      "url": "https://dnd.su/bestiary/267-purple-worm/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:purple-worm",
+      "challenge": "15",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16987-purple-worm"
+    },
+    {
+      "url": "https://dnd.su/bestiary/271-remorhaz/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:remorhaz",
+      "challenge": "11",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16995-remorhaz"
     }
   ],
   "publisherOnly": [

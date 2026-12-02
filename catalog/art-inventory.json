@@ -6764,6 +6764,25 @@
     "contentSha256": "db9b5c98167daa0bfdeba6867d1b9e5be9c73d9feb2ad4d5ec470437dfe7f3bb"
   },
   {
+    "id": "srd51:2014:monster:purple-worm",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Лиловый червь",
+      "en": "Purple Worm"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=340",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz purple worm and remorhaz v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 340–341.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e5bd0e9da8f4ba4fbc6b0753c92516661b03e69d36176420bcba13da881f6358"
+  },
+  {
     "id": "srd51:2014:monster:quasit",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6895,6 +6914,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "baf421f5b6ec59f016540ff707386f1ff4ad3cd9378b143e483c385b081f98b9"
+  },
+  {
+    "id": "srd51:2014:monster:remorhaz",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ремораз",
+      "en": "Remorhaz"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=341",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz purple worm and remorhaz v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 341–342.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "834cfa82d837aa2befb21570bea63c35ce010f9d8330cf5e5bca17cac0bf23c4"
   },
   {
     "id": "srd51:2014:monster:rhinoceros",

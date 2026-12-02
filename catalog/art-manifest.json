@@ -33485,6 +33485,94 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:purple-worm",
+      "contentSha256": "e5bd0e9da8f4ba4fbc6b0753c92516661b03e69d36176420bcba13da881f6358",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v168/purple-worm.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a0a5b93e453e834d4e41b078519db0ebc06c72293013f6daacad244fdbbb5a4e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-purple-worm-and-remorhaz-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/purple-worm-original-dde147599dd16025.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 232805,
+          "sha256": "dde147599dd160259706fdc92961de9e6ac776019c0e561be6795c611f738ea9",
+          "derivedFrom": "a0a5b93e453e834d4e41b078519db0ebc06c72293013f6daacad244fdbbb5a4e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/purple-worm-thumbnail-6e431a6639406ca1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15934,
+          "sha256": "6e431a6639406ca1da066eb8ffc49fda333a2e4176f187008c0e563c48fece5e",
+          "derivedFrom": "a0a5b93e453e834d4e41b078519db0ebc06c72293013f6daacad244fdbbb5a4e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:remorhaz",
+      "contentSha256": "834cfa82d837aa2befb21570bea63c35ce010f9d8330cf5e5bca17cac0bf23c4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v168/remorhaz.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cdb9fc0fba3dccfbfc144f4512c40074fdb699a57aa87e817783f7e6bbe4caf4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-purple-worm-and-remorhaz-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/remorhaz-original-6ba4e470c2f1c9a8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 238889,
+          "sha256": "6ba4e470c2f1c9a82cab4c7c1321a906a9246bcfde81c7bc8c464bfae8bde50d",
+          "derivedFrom": "cdb9fc0fba3dccfbfc144f4512c40074fdb699a57aa87e817783f7e6bbe4caf4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/remorhaz-thumbnail-6733f4ed0d2b57be.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16697,
+          "sha256": "6733f4ed0d2b57be66224d96cb544a3350b6ef444e23a320166b1b6584518d44",
+          "derivedFrom": "cdb9fc0fba3dccfbfc144f4512c40074fdb699a57aa87e817783f7e6bbe4caf4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

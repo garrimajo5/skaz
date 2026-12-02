@@ -1,0 +1,53 @@
+{
+  "batch": "production-v168",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:purple-worm",
+      "sourcePath": "data/art-production-v168/purple-worm.png",
+      "sourceSha256": "a0a5b93e453e834d4e41b078519db0ebc06c72293013f6daacad244fdbbb5a4e",
+      "brief": "A gargantuan living purple worm, a thick legless violet annelid with concentric armored ring segments, one open round lamprey-like maw with ivory rows of teeth and no eyes, and a single tapered stinging tail with clearly distinct small amber stinger hooked toward the upper right. Short coiled C-shaped three-quarter silhouette, head rising from its curved body so mouth and stinger are separated and fully shown. Strong muted plum coloring and warm graphite under the segments. No legs or wings, no prey, no blood.  Warm original SKAZ fantasy bestiary digital painting, compelling compact silhouette at 40px, cool dark shadow and clear highlights. Isolated only one creature, square true transparent PNG, all shapes occupy middle 72 percent of the canvas with clear transparent padding on every edge. No terrain, backdrop, floor, pedestal, detached particles, outer glow, text, logo, or existing art references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          79,
+          112,
+          1164,
+          1170
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-purple-worm-and-remorhaz-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:remorhaz",
+      "sourcePath": "data/art-production-v168/remorhaz.png",
+      "sourceSha256": "cdb9fc0fba3dccfbfc144f4512c40074fdb699a57aa87e817783f7e6bbe4caf4",
+      "brief": "A giant arctic remorhaz with a very broad cool blue segmented centipede body, a row of short angular legs on each side suggested clearly and compactly, two small ridged head plates and raised paired mandibles. The inside of the side armor seams softly glows copper-orange as body heat, fully contained inside silhouette, while armored back stays ice-blue. Tight S-curve resting stance, armored insect head clear, tail curls back well inside frame and has no stinger. No detached flames, ice, snow or ground.  Warm original SKAZ fantasy bestiary digital painting, compelling compact silhouette at 40px, cool dark shadow and clear highlights. Isolated only one creature, square true transparent PNG, all shapes occupy middle 72 percent of the canvas with clear transparent padding on every edge. No terrain, backdrop, floor, pedestal, detached particles, outer glow, text, logo, or existing art references.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          106,
+          128,
+          1136,
+          1197
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-purple-worm-and-remorhaz-77.md"
+      }
+    }
+  ]
+}
