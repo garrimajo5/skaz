@@ -124,7 +124,7 @@ def main():
         parser.error('Output must stay separate from the captured files')
     result = report(args.capture_directory, args.checked_on)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print(f"{len(result['rows'])} shared digital IDs; all item routes lead to Out of the Abyss")
+    print(f"{len(result['rows'])} shared Spell Gem IDs; all these card routes lead to Out of the Abyss")
 
 
 if __name__ == '__main__':
