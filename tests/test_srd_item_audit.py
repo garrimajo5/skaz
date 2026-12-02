@@ -141,12 +141,26 @@ class ItemAuditTests(unittest.TestCase):
         result = check(pages, manifest, [card])
         self.assertEqual(result['rod'], {'expected': 1, 'prepared': 0, 'missing': ['srd51:2014:item:immovable-rod']})
         self.assertEqual(result['staff'], {'expected': 2, 'prepared': 1, 'missing': ['srd51:2014:item:staff-of-thunder-and-lightning']})
-        with self.assertRaisesRegex(ValueError, 'Duplicate rod or staff card'):
+        with self.assertRaisesRegex(ValueError, 'Duplicate item card: staff'):
             check(pages, manifest, [card, card])
         with self.assertRaisesRegex(ValueError, 'Unexpected or mismatched'):
             check(pages, manifest, [{**card, 'source': {'url': 'https://example.test/srd#page=245'}}])
         with self.assertRaisesRegex(ValueError, 'Unrecognized rod or staff heading'):
             audit['rod_staff_inventory']({240: 'Unknown Rod Rod, very rare Body.'})
+
+    def test_ring_wand_inventory_keeps_the_three_war_mage_variants_on_one_page(self):
+        pages = {238: 'Ring of X-ray Vision Ring, uncommon Body.',
+                 249: 'Wand of the War Mage, +1, +2, or +3 Wand, uncommon Body. Wand of Web Wand, uncommon Body.'}
+        extract = audit['ring_wand_inventory']
+        sections = extract(pages)
+        self.assertEqual([len(row['entries']) for row in sections], [1, 4])
+        self.assertEqual([row['id'] for row in sections[1]['entries'][:3]],
+                         [f'srd51:2014:item:wand-of-the-war-mage-{i}' for i in range(1, 4)])
+        self.assertEqual([row['page'] for row in sections[1]['entries']], [249] * 4)
+        with self.assertRaisesRegex(ValueError, 'Unrecognized ring or wand heading'):
+            extract({249: pages[249].replace('+1, +2, or +3', '+1 or +3')})
+        with self.assertRaisesRegex(ValueError, 'Duplicate item heading'):
+            extract({238: pages[238], 239: pages[238]})
 
     def test_staff_attunement_preserves_the_full_class_list(self):
         expected = header('Staff of Withering Staff, rare (requires attunement by a cleric, druid, or warlock) This staff has 3 charges and regains some each day.', 'Staff of Withering')

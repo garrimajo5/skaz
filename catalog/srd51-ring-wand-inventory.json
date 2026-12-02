@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Ring and wand headings in the pinned SRD 5.1 magic item chapter; War Mage expands to three catalog variants",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    205,
+    252
+  ],
+  "sections": [
+    {
+      "itemType": "ring",
+      "entries": [
+        {
+          "id": "srd51:2014:item:ring-of-animal-influence",
+          "nameEn": "Ring of Animal Influence",
+          "page": 235
+        },
+        {
+          "id": "srd51:2014:item:ring-of-djinni-summoning",
+          "nameEn": "Ring of Djinni Summoning",
+          "page": 235
+        },
+        {
+          "id": "srd51:2014:item:ring-of-elemental-command",
+          "nameEn": "Ring of Elemental Command",
+          "page": 235
+        },
+        {
+          "id": "srd51:2014:item:ring-of-evasion",
+          "nameEn": "Ring of Evasion",
+          "page": 236
+        },
+        {
+          "id": "srd51:2014:item:ring-of-feather-falling",
+          "nameEn": "Ring of Feather Falling",
+          "page": 236
+        },
+        {
+          "id": "srd51:2014:item:ring-of-free-action",
+          "nameEn": "Ring of Free Action",
+          "page": 236
+        },
+        {
+          "id": "srd51:2014:item:ring-of-invisibility",
+          "nameEn": "Ring of Invisibility",
+          "page": 236
+        },
+        {
+          "id": "srd51:2014:item:ring-of-jumping",
+          "nameEn": "Ring of Jumping",
+          "page": 236
+        },
+        {
+          "id": "srd51:2014:item:ring-of-mind-shielding",
+          "nameEn": "Ring of Mind Shielding",
+          "page": 236
+        },
+        {
+          "id": "srd51:2014:item:ring-of-protection",
+          "nameEn": "Ring of Protection",
+          "page": 237
+        },
+        {
+          "id": "srd51:2014:item:ring-of-regeneration",
+          "nameEn": "Ring of Regeneration",
+          "page": 237
+        },
+        {
+          "id": "srd51:2014:item:ring-of-resistance",
+          "nameEn": "Ring of Resistance",
+          "page": 237
+        },
+        {
+          "id": "srd51:2014:item:ring-of-shooting-stars",
+          "nameEn": "Ring of Shooting Stars",
+          "page": 237
+        },
+        {
+          "id": "srd51:2014:item:ring-of-spell-storing",
+          "nameEn": "Ring of Spell Storing",
+          "page": 237
+        },
+        {
+          "id": "srd51:2014:item:ring-of-spell-turning",
+          "nameEn": "Ring of Spell Turning",
+          "page": 237
+        },
+        {
+          "id": "srd51:2014:item:ring-of-swimming",
+          "nameEn": "Ring of Swimming",
+          "page": 238
+        },
+        {
+          "id": "srd51:2014:item:ring-of-telekinesis",
+          "nameEn": "Ring of Telekinesis",
+          "page": 238
+        },
+        {
+          "id": "srd51:2014:item:ring-of-the-ram",
+          "nameEn": "Ring of the Ram",
+          "page": 238
+        },
+        {
+          "id": "srd51:2014:item:ring-of-three-wishes",
+          "nameEn": "Ring of Three Wishes",
+          "page": 238
+        },
+        {
+          "id": "srd51:2014:item:ring-of-warmth",
+          "nameEn": "Ring of Warmth",
+          "page": 238
+        },
+        {
+          "id": "srd51:2014:item:ring-of-water-walking",
+          "nameEn": "Ring of Water Walking",
+          "page": 238
+        },
+        {
+          "id": "srd51:2014:item:ring-of-x-ray-vision",
+          "nameEn": "Ring of X-ray Vision",
+          "page": 238
+        }
+      ]
+    },
+    {
+      "itemType": "wand",
+      "entries": [
+        {
+          "id": "srd51:2014:item:wand-of-binding",
+          "nameEn": "Wand of Binding",
+          "page": 248
+        },
+        {
+          "id": "srd51:2014:item:wand-of-enemy-detection",
+          "nameEn": "Wand of Enemy Detection",
+          "page": 248
+        },
+        {
+          "id": "srd51:2014:item:wand-of-fear",
+          "nameEn": "Wand of Fear",
+          "page": 248
+        },
+        {
+          "id": "srd51:2014:item:wand-of-fireballs",
+          "nameEn": "Wand of Fireballs",
+          "page": 248
+        },
+        {
+          "id": "srd51:2014:item:wand-of-lightning-bolts",
+          "nameEn": "Wand of Lightning Bolts",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-magic-detection",
+          "nameEn": "Wand of Magic Detection",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-magic-missiles",
+          "nameEn": "Wand of Magic Missiles",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-paralysis",
+          "nameEn": "Wand of Paralysis",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-polymorph",
+          "nameEn": "Wand of Polymorph",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-secrets",
+          "nameEn": "Wand of Secrets",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-the-war-mage-1",
+          "nameEn": "Wand of the War Mage, +1",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-the-war-mage-2",
+          "nameEn": "Wand of the War Mage, +2",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-the-war-mage-3",
+          "nameEn": "Wand of the War Mage, +3",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-web",
+          "nameEn": "Wand of Web",
+          "page": 249
+        },
+        {
+          "id": "srd51:2014:item:wand-of-wonder",
+          "nameEn": "Wand of Wonder",
+          "page": 249
+        }
+      ]
+    }
+  ]
+}

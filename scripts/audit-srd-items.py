@@ -67,6 +67,9 @@ ITEM_CAPACITY_CLAUSES = {
 CAPACITY_CONTINUATION = {'Staff of Power': 1, 'Chime of Opening': 1}
 ROD_STAFF_TITLE = r'Immovable Rod|Rod of [A-Z][a-z]+(?: [A-Z][a-z]+)?|Staff of (?:the )?[A-Z][a-z]+(?: (?:and|[A-Z][a-z]+)){0,2}'
 ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rarity>{RARITY})\b'
+RING_WAND_TITLE = r'(?:Ring|Wand) of (?:the )?[A-Z][A-Za-z-]+(?: (?:of|the|[A-Z][A-Za-z-]+))*'
+WAR_MAGE_GROUP = 'Wand of the War Mage, +1, +2, or +3'
+RING_WAND_HEADER = rf'\b(?P<name>{RING_WAND_TITLE}(?:, \+1, \+2, or \+3)?) (?P<kind>Ring|Wand), (?P<rarity>{RARITY})\b'
 TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
          'Ring': 'ring', 'Rod': 'rod', 'Staff': 'staff', 'Wand': 'wand',
          'Potion': 'potion', 'Scroll': 'scroll'}
@@ -167,44 +170,62 @@ def header(text, name):
     return result
 
 
-def rod_staff_inventory(pages):
-    sections = {kind: [] for kind in ('rod', 'staff')}
+def item_heading_inventory(pages, pattern, types):
+    sections = {kind: [] for kind in types}
+    labels = '|'.join(kind.title() for kind in types)
     seen = set()
     for page, source in sorted(pages.items()):
         text = normalize(source)
-        matches = list(re.finditer(ROD_STAFF_HEADER, text))
-        if len(matches) != len(re.findall(rf'\b(?:Staff|Rod), (?:{RARITY})\b', text)):
-            raise ValueError('Unrecognized rod or staff heading on page ' + str(page))
+        matches = list(re.finditer(pattern, text))
+        if len(matches) != len(re.findall(rf'\b(?:{labels}), (?:{RARITY})\b', text)):
+            raise ValueError(f'Unrecognized {labels.lower().replace("|", " or ")} heading on page {page}')
         for match in matches:
             name, kind = match['name'], match['kind'].lower()
             if name in seen:
-                raise ValueError('Duplicate rod or staff heading: ' + name)
+                raise ValueError('Duplicate item heading: ' + name)
             seen.add(name)
-            identifier = 'srd51:2014:item:' + name.lower().replace(' ', '-')
-            sections[kind].append({'id': identifier, 'nameEn': name, 'page': page})
+            if name == WAR_MAGE_GROUP:
+                for bonus in range(1, 4):
+                    sections[kind].append({'id': f'srd51:2014:item:wand-of-the-war-mage-{bonus}',
+                                           'nameEn': f'Wand of the War Mage, +{bonus}', 'page': page})
+            else:
+                identifier = 'srd51:2014:item:' + name.lower().replace(' ', '-')
+                sections[kind].append({'id': identifier, 'nameEn': name, 'page': page})
     return [{'itemType': kind, 'entries': entries} for kind, entries in sections.items()]
 
 
-def check_rod_staff_inventory(source_pages, manifest, cards):
+def rod_staff_inventory(pages):
+    return item_heading_inventory(pages, ROD_STAFF_HEADER, ('rod', 'staff'))
+
+
+def ring_wand_inventory(pages):
+    return item_heading_inventory(pages, RING_WAND_HEADER, ('ring', 'wand'))
+
+
+def check_item_inventory(source_pages, manifest, cards, extract):
     if (manifest['sourceSha256'] != SHA256 or manifest['ruleset'] != '5e-2014' or
             manifest['sourcePageRange'] != list(ROD_STAFF_PAGES) or
-            manifest['sections'] != rod_staff_inventory(source_pages)):
-        raise ValueError('Rod and staff inventory differs from the pinned source')
+            manifest['sections'] != extract(source_pages)):
+        raise ValueError('Item inventory differs from the pinned source')
     result = {}
     for section in manifest['sections']:
         kind, entries = section['itemType'], section['entries']
         expected = {entry['id']: entry for entry in entries}
         matching = [card for card in cards if card['item']['type'] == kind or card['id'] in expected]
         if len({card['id'] for card in matching}) != len(matching):
-            raise ValueError('Duplicate rod or staff card: ' + kind)
+            raise ValueError('Duplicate item card: ' + kind)
         for card in matching:
             row = expected.get(card['id'])
             if (not row or card['item']['type'] != kind or card['name']['en'] != row['nameEn'] or
                     not card['source']['url'].endswith('#page=' + str(row['page']))):
-                raise ValueError('Unexpected or mismatched rod or staff card: ' + card['id'])
+                raise ValueError('Unexpected or mismatched item card: ' + card['id'])
         result[kind] = {'expected': len(entries), 'prepared': len(matching),
                         'missing': sorted(expected.keys() - {card['id'] for card in matching})}
     return result
+
+
+def check_rod_staff_inventory(source_pages, manifest, cards):
+    return check_item_inventory(source_pages, manifest, cards, rod_staff_inventory)
 
 
 def differences(card, expected):
@@ -263,11 +284,12 @@ def main():
     reader = PdfReader(args.pdf)
     code = "import{bundledCatalog}from'./server/bundled-catalog.mjs';process.stdout.write(JSON.stringify(bundledCatalog().bundle.entries.filter(e=>e.kind==='item')))"
     cards = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', code], cwd=ROOT, encoding='utf-8'))
-    inventory_path = ROOT / 'catalog/srd51-rod-staff-inventory.json'
-    inventory = json.loads(inventory_path.read_text(encoding='utf-8-sig'))
     first, last = ROD_STAFF_PAGES
     source_pages = {page: reader.pages[page-1].extract_text() for page in range(first, last+1)}
-    coverage = check_rod_staff_inventory(source_pages, inventory, cards)
+    rod_staff = json.loads((ROOT / 'catalog/srd51-rod-staff-inventory.json').read_text(encoding='utf-8'))
+    ring_wand = json.loads((ROOT / 'catalog/srd51-ring-wand-inventory.json').read_text(encoding='utf-8'))
+    coverage = check_rod_staff_inventory(source_pages, rod_staff, cards)
+    ring_wand_coverage = check_item_inventory(source_pages, ring_wand, cards, ring_wand_inventory)
     if args.item_type:
         cards = [card for card in cards if card['item']['type'] in args.item_type]
     pages, failures = {}, []
@@ -291,7 +313,8 @@ def main():
                 failures.append({'id': card['id'], 'fields': errors, 'source': expected})
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
-    print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'failures': failures,
+    print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'ringWandCoverage': ring_wand_coverage,
+                      'failures': failures,
                       'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)
