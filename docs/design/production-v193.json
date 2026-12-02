@@ -1,0 +1,121 @@
+{
+  "batch": "production-v193",
+  "entries": [
+    {
+      "id": "srd51:2014:item:ammunition-plus-1",
+      "sourcePath": "data/art-production-v193/ammunition-plus-1.png",
+      "sourceSha256": "36f58c52d6f1e0793545c8244ca2e4670530280f1ea9cccfaf99adc6b0c45f47",
+      "referenceDrafts": [],
+      "brief": "One fantasy enchanted arrow, warm brown polished shaft, single amber gemstone inset near the broad brass-colored ornamental head, sienna feather fletching and copper bands. A simple bold arrow silhouette with a recognizable amber accent. This depicts an example of a magic ammunition variant. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single arrow only, diagonal from lower left to upper right in a square. All tips and feathers inside an ample 12% empty margin. Believable painterly studio lighting, crisp true transparent alpha cutout, soft warm highlights, no smoke, glow, swoosh, background, target, quiver, hand, text, frame or watermark. Design legible at 40px.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 13
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ammunition-plus-2",
+      "sourcePath": "data/art-production-v193/ammunition-plus-2.png",
+      "sourceSha256": "9a055a633ecfa66cfb9e6ee09387de9d604e55c87c9747c9ddd89b19ffeeadd6",
+      "referenceDrafts": [],
+      "brief": "One fantasy enchanted arrow with a deep cobalt lacquered shaft, blued silver ornamental tip, two small bright sapphire accents grouped at its base and dark blue feather fletching. Bold cobalt-silver palette and legible silhouette. This depicts an example of a magic ammunition variant. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single arrow only, diagonal from lower left to upper right in a square. All tips and feathers inside an ample 12% empty margin. Believable painterly studio lighting, crisp true transparent alpha cutout, soft warm highlights, no smoke, glow, swoosh, background, target, quiver, hand, text, frame or watermark. Design legible at 40px.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:ammunition-plus-3",
+      "sourcePath": "data/art-production-v193/ammunition-plus-3.png",
+      "sourceSha256": "6478b0d42e9c4f45850225805c2c50041261cc09ae7b35b552ae18f528bef265",
+      "referenceDrafts": [],
+      "brief": "One fantasy enchanted arrow with warm antique gold fittings, a pale ivory shaft, three vivid emerald accents in a simple row near its ornamental gold tip and green fletching. High contrast and unmistakable gold and green silhouette. This depicts an example of a magic ammunition variant. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single arrow only, diagonal from lower left to upper right in a square. All tips and feathers inside an ample 12% empty margin. Believable painterly studio lighting, crisp true transparent alpha cutout, soft warm highlights, no smoke, glow, swoosh, background, target, quiver, hand, text, frame or watermark. Design legible at 40px.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:arrow-of-slaying",
+      "sourcePath": "data/art-production-v193/arrow-of-slaying.png",
+      "sourceSha256": "a831858219a9c68ca55a0c1925ce34082bd05a6f1abe47edeacfb8623ce3c533",
+      "referenceDrafts": [],
+      "brief": "One ancient fantasy Arrow of Slaying with a silver darkly tarnished ornamental leaf-shaped head, wine-red shaft with thin pale spiral pattern, and black and burgundy plumage. Small deep red faceted stone set flush in the silver. Distinct from the gold and bright cobalt shield-themed variants. No wounds or people. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single arrow only, diagonal from lower left to upper right in a square. All tips and feathers inside an ample 12% empty margin. Believable painterly studio lighting, crisp true transparent alpha cutout, soft warm highlights, no smoke, glow, swoosh, background, target, quiver, hand, text, frame or watermark. Design legible at 40px.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      }
+    }
+  ]
+}
