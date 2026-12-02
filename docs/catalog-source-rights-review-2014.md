@@ -109,8 +109,8 @@ Kwalish видны 14 строк на одной странице. Восемь 
 Из оставшихся 17 строк шесть ведут к товарам других изданий. Их наблюдения
 сохраняют прежние источники. Ещё 11 строк относятся к Spell Gem. В фильтре
 есть родитель и десять вариантов. Прямые ссылки родителя, янтаря и топаза
-ведут к Out of the Abyss. Остальные восемь зафиксированы по фильтру,
-отдельные страницы для них не читались. [Spell Gem](https://www.dndbeyond.com/magic-items/5536-spell-gem) ·
+ведут к Out of the Abyss. Остальные восемь маршрутов и сравнение индексов
+проверены [ниже](#spell-gem-в-out-of-the-abyss). [Spell Gem](https://www.dndbeyond.com/magic-items/5536-spell-gem) ·
 [Out of the Abyss](https://marketplace.dndbeyond.com/category/SRC-00009)
 
 39 строк — число цифровых результатов. Полные приложения, печатные версии
@@ -123,6 +123,41 @@ Kwalish видны 14 строк на одной странице. Восемь 
 ```sh
 python scripts/audit-adventure-item-indexes-2014.py CAPTURES --checked-on 2026-12-02 --output REPORT.json
 node --test tests/d07-adventure-item-index-boundary.test.mjs
+```
+
+### Spell Gem в Out of the Abyss
+
+Фильтр Out of the Abyss содержит 19 строк. Среди них те же 11 цифровых ID
+семейства Spell Gem, которые видны в IMR. Совпали ID, названия, редкость,
+тип и отметка настройки. На обеих страницах интерфейс показывает, что
+настройка требуется. Это наблюдение о цифровом индексе. Состояние
+формулировки в печатном приложении остаётся открытым. [Фильтр Out of the Abyss](https://www.dndbeyond.com/magic-items?filter-source=9)
+
+Все 11 прямых адресов, включая родительский, перенаправляют к товару Out
+of the Abyss. Три результата взяты из прежней сверки, ещё восемь проверены
+напрямую. Ссылка приложения B из оглавления проходит цепочку изменений URL
+и тоже приводит к этому товару. Текст приложения не получен.
+[Оглавление](https://www.dndbeyond.com/sources/dnd/oota) ·
+[Товар](https://marketplace.dndbeyond.com/adventures/SRC-00009)
+
+На единственной странице публичной эрраты v1.1 нет упоминания Spell Gem
+или приложения B. Это относится к данному PDF. Печатные условия, значения
+таблицы, соответствие цифрового текста и основание для публикации в СКАЗ
+ещё требуют сверки. Группа относится к наблюдению dndsu:items:2373
+(источник 129). Совпавшие адреса в фильтре IMR не создают новую версию.
+[Эррата WotC](https://media.wizards.com/2017/dnd/downloads/OotA-Errata.pdf#page=1) ·
+[Данные сверки и SHA](../catalog/d07-spell-gem-source-boundary-2014.json)
+Остальные восемь строк этого фильтра сверены по прямым адресам. Пять ведут
+к Out of the Abyss: Dawnbringer, оба Piwafwi, Stonespeaker Crystal и Wand of
+Viscid Globs. Рюкзак Хеварда, Scroll of Protection и Tentacle Rod ведут к
+товару Dungeon Master's Guide. В наблюдениях им соответствует источник
+101. Gravenhollow Compass Ring сохраняет наблюдение dndsu:items:2374.
+В фильтре совпадения нет, локатор ищется отдельно. [Карточка Dawnbringer](https://www.dndbeyond.com/magic-items/5533-dawnbringer) ·
+[Фильтр Out of the Abyss](https://www.dndbeyond.com/magic-items?filter-source=9)
+
+```sh
+python scripts/audit-spell-gem-source-boundary-2014.py CAPTURES --checked-on 2026-12-02 --output REPORT.json
+node --test tests/d07-spell-gem-source-boundary.test.mjs
 ```
 
 ## Мантия архимага: версия и основание
