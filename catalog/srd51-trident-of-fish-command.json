@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:trident-of-fish-command",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Трезубец подчинения рыб",
+        "en": "Trident of Fish Command"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz weapon v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 247–248.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТрезубец имеет 3 заряда. Пока он у тебя, можешь действием потратить 1 заряд и наложить «Подчинение зверя» со СЛ 15 на зверя с врождённой скоростью плавания.\n\nНа рассвете восстанавливаются 1к3 потраченных зарядов.\n\nВ СКАЗ эффекты этого оружия учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:spell:dominate-beast"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "uncommon",
+        "attunement": true,
+        "charges": {
+          "max": 3,
+          "recharge": "1к3 потраченных зарядов на рассвете"
+        }
+      }
+    }
+  ]
+}

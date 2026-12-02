@@ -1615,6 +1615,63 @@
     "contentSha256": "7bfb2f7025768cb0e674d75650531dc9cafda3e0d81786006661dfb62579fa1d"
   },
   {
+    "id": "srd51:2014:item:mace-of-disruption",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Булава разрушения",
+      "en": "Mace of Disruption"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "b89d0b58413b6af114413a6f11965d5a4c40d1415a6838a2cc2fb01ccbe27eef"
+  },
+  {
+    "id": "srd51:2014:item:mace-of-smiting",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Булава поражения",
+      "en": "Mace of Smiting"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8cf0402ca4e8e6fe8d01c98185f6e87e997376802f68937e291a89438c9eb9b9"
+  },
+  {
+    "id": "srd51:2014:item:mace-of-terror",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Булава ужаса",
+      "en": "Mace of Terror"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 229.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9e9341b1f60f08cb04b427e4230f0bf6a27a3eceaf15e5bb9c5c669ea3ee8ba4"
+  },
+  {
     "id": "srd51:2014:item:mantle-of-spell-resistance",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -1822,6 +1879,25 @@
       "changes": "Русское краткое изложение подготовлено для СКАЗ. Полные правила доступны в источнике."
     },
     "contentSha256": "d0151026a329071665f49f5a33de9134d2c1b41190f99fc622e06c58bb6c1b50"
+  },
+  {
+    "id": "srd51:2014:item:nine-lives-stealer",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Похититель девяти жизней",
+      "en": "Nine Lives Stealer"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 231.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "84caa09815c99229f5cbd8194a43563544d3e38973e94022ec88dad736441983"
   },
   {
     "id": "srd51:2014:item:oil-of-etherealness",
@@ -3097,6 +3173,63 @@
     "contentSha256": "62576e5066e7880516c52bf622dc6967155376559c86244c4edb5dc209c9b97d"
   },
   {
+    "id": "srd51:2014:item:sword-of-life-stealing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Меч похищения жизни",
+      "en": "Sword of Life Stealing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6e89e59010b539d45097c76263559bef1b68183df35364c489657f29f78ce24c"
+  },
+  {
+    "id": "srd51:2014:item:sword-of-sharpness",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Меч остроты",
+      "en": "Sword of Sharpness"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "62856e85ea0db2951354c6e2df80b6df04803caee58657525549016a43db6773"
+  },
+  {
+    "id": "srd51:2014:item:sword-of-wounding",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ранящий меч",
+      "en": "Sword of Wounding"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246–247.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e996c2721a09d19e9ebac6acb86426747c50d692860f4fac891418e1a802d31f"
+  },
+  {
     "id": "srd51:2014:item:tome-of-clear-thought",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -3154,6 +3287,25 @@
     "contentSha256": "655ca74eb762be2e12a2b60453f7f4b83f1ffe751eed82a59ec544a94477d663"
   },
   {
+    "id": "srd51:2014:item:trident-of-fish-command",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Трезубец подчинения рыб",
+      "en": "Trident of Fish Command"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 247–248.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ce9828ab9575c19863f9f9378bf9fb1b14ad5e46c716d94f3cf435034f2a3884"
+  },
+  {
     "id": "srd51:2014:item:universal-solvent",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -3171,6 +3323,44 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "66a2c26df32aad59aafd789ba3046a84815e895d38a96d54080bef6234d5a06b"
+  },
+  {
+    "id": "srd51:2014:item:vicious-weapon",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жестокое оружие",
+      "en": "Vicious Weapon"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=248",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 248.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4e19ae80be25892ea3c78c9bc3c17b2a02876ed7a6dcf1d74ee64ca18b1a4a64"
+  },
+  {
+    "id": "srd51:2014:item:vorpal-sword",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ворпальный меч",
+      "en": "Vorpal Sword"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=248",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz weapon v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 248.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c91ce9c413b865d65f3c636e4b8d72b753325c6fe5cc6082ae9fff2f675251bb"
   },
   {
     "id": "srd51:2014:item:wand-of-binding",

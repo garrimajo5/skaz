@@ -44,7 +44,7 @@ class ItemAuditTests(unittest.TestCase):
         self.assertIn('attunementRequirement', differences({'item': {'type': 'ring', 'rarity': 'rare', 'attunement': True, 'attunementRequirement': 'wrong'}}, {'type': 'ring', 'rarity': 'rare', 'attunement': True}))
 
     def test_pinned_split_attunement_tokens_are_recognized(self):
-        for clause in ['requires a ttunement', 'requires attun ement', ' requires attunement']:
+        for clause in ['requires a ttunement', 'requires at tunement', 'requires attun ement', ' requires attunement']:
             with self.subTest(clause=clause):
                 value = header(f'Example Ring, rare ({clause}) Body.', 'Example')
                 self.assertEqual(value, {'type': 'ring', 'rarity': 'rare', 'attunement': True})
