@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 923,
+  "total": 924,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 281,
-      "accepted": 281
+      "total": 282,
+      "accepted": 282
     },
     "artifact": {
       "total": 1,
@@ -170,6 +170,7 @@
       "srd51:2014:item:necklace-of-fireballs",
       "srd51:2014:item:necklace-of-prayer-beads",
       "srd51:2014:item:nine-lives-stealer",
+      "srd51:2014:item:oathbow",
       "srd51:2014:item:oil-of-etherealness",
       "srd51:2014:item:oil-of-sharpness",
       "srd51:2014:item:oil-of-slipperiness",

@@ -40613,6 +40613,50 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:oathbow",
+      "contentSha256": "ebffbb71fe88dbd88aa6521a59ddc1cd25c8e7d37bddf0d7b78adb7b17afc598",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v212/oathbow.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f2b72d7d874b561eb27827c6fade75e243390f143d0f619ae90b0c6a7761bd01",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-oathbow-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/oathbow-thumbnail-dbe3f18708788a70.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4499,
+          "sha256": "dbe3f18708788a70a20de19257e7438b8bc980c4baf6831fd1b07f7fff378842",
+          "derivedFrom": "f2b72d7d874b561eb27827c6fade75e243390f143d0f619ae90b0c6a7761bd01",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/oathbow-original-bd44740f4a9b2cc6.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 52227,
+          "sha256": "bd44740f4a9b2cc6a670cf3a7ea0d8b785165a786a5f65407abd5e194b78ac54",
+          "derivedFrom": "f2b72d7d874b561eb27827c6fade75e243390f143d0f619ae90b0c6a7761bd01",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

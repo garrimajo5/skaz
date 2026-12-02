@@ -1556,6 +1556,14 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227"
+    },
+    {
+      "url": "https://dnd.su/items/124-oathbow/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:oathbow",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231"
     }
   ],
   "bestiary": [

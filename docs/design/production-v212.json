@@ -1,0 +1,34 @@
+{
+  "batch": "production-v212",
+  "entries": [
+    {
+      "id": "srd51:2014:item:oathbow",
+      "sourcePath": "data/art-production-v212/oathbow.png",
+      "sourceSha256": "f2b72d7d874b561eb27827c6fade75e243390f143d0f619ae90b0c6a7761bd01",
+      "referenceDrafts": [],
+      "brief": "One original tabletop fantasy catalog icon for SKAZ: a decorative enchanted ashwood bow, a single self-contained museum-fantasy prop shown upright with a slight 20-degree lean. A clean open D-shaped silhouette, visibly curved broad warm-gold wooden limb, narrow but bright ivory silk string, and a centered wide carved grip with muted lavender and silver leaf decorations. Both ends fully inside the artwork. Bold simple contrast to recognize a bow at 40 pixels, refined painterly material, generous 15 percent safety margin on all four sides. Square image, fully transparent alpha background, no cast shadow or matte. No arrows, hand, character, battle, scene, text, logo or branded design.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-oathbow-77.md"
+      }
+    }
+  ]
+}
