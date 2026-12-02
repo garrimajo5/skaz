@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "115",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=44",
+    "sha256": "bbc98c0f64416493488e10d5bc5ee8815c96706d1d3a180d2384010a6d4fd41c",
+    "rowCount": 7
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/ai",
+    "sha256": "da59e81a3a206692cb7b1aeace8b289c70df63c4abddd6e60aaa75063e2174b9",
+    "newSpellsUrl": "https://www.dndbeyond.com/sources/ai/player-options#NewSpells"
+  },
+  "routeReceiptsSha256": "4248893bb1989e3f51c07803433c89decfb215961b4dc5dedeaf5f7627527070",
+  "spells": [
+    {
+      "name": "Distort Value",
+      "observationName": "Distort Value",
+      "observationId": "dndsu:spells:2018",
+      "cardUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+      "indexFields": {
+        "level": 1,
+        "school": "illusion",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Minute",
+        "duration": "8 Hours",
+        "range": "Touch (1 ft. )"
+      },
+      "projectionComponents": [
+        "V"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Fast Friends",
+      "observationName": "Fast friends",
+      "observationId": "dndsu:spells:1921",
+      "cardUrl": "https://www.dndbeyond.com/spells/188104-fast-friends",
+      "indexFields": {
+        "level": 3,
+        "school": "enchantment",
+        "components": [
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "30 ft."
+      },
+      "projectionComponents": [
+        "V"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188104-fast-friends",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Gift of Gab",
+      "observationName": "Gift of gab",
+      "observationId": "dndsu:spells:1922",
+      "cardUrl": "https://www.dndbeyond.com/spells/188118-gift-of-gab",
+      "indexFields": {
+        "level": 2,
+        "school": "enchantment",
+        "components": [
+          "M",
+          "R",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Reaction *",
+        "duration": "Instantaneous",
+        "range": "Self"
+      },
+      "projectionComponents": [
+        "M",
+        "S",
+        "V"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188118-gift-of-gab",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Incite Greed",
+      "observationName": "Incite Greed",
+      "observationId": "dndsu:spells:1923",
+      "cardUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+      "indexFields": {
+        "level": 3,
+        "school": "enchantment",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "30 ft."
+      },
+      "projectionComponents": [
+        "M",
+        "S",
+        "V"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Jim's Glowing Coin",
+      "observationName": "Jims Glowing Coin",
+      "observationId": "dndsu:spells:2340",
+      "cardUrl": "https://www.dndbeyond.com/spells/188126-jims-glowing-coin",
+      "indexFields": {
+        "level": 2,
+        "school": "enchantment",
+        "components": [
+          "M",
+          "R",
+          "S"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "60 ft."
+      },
+      "projectionComponents": [
+        "M",
+        "S"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188126-jims-glowing-coin",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Jim's Magic Missile",
+      "observationName": "Jims Magic Missile",
+      "observationId": "dndsu:spells:2341",
+      "cardUrl": "https://www.dndbeyond.com/spells/188129-jims-magic-missile",
+      "indexFields": {
+        "level": 1,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "120 ft."
+      },
+      "projectionComponents": [
+        "M",
+        "S",
+        "V"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188129-jims-magic-missile",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Motivational Speech",
+      "observationName": "Motivational Speech",
+      "observationId": "dndsu:spells:2344",
+      "cardUrl": "https://www.dndbeyond.com/spells/188142-motivational-speech",
+      "indexFields": {
+        "level": 3,
+        "school": "enchantment",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Minute",
+        "duration": "1 Hour",
+        "range": "60 ft."
+      },
+      "projectionComponents": [
+        "V"
+      ],
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/188142-motivational-speech",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/acquisitions-incorporated",
+        "bodyRead": false
+      }
+    }
+  ],
+  "fullSpellTextReviewed": false,
+  "rulesetRevisionEstablished": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
