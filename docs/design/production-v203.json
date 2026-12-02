@@ -1,0 +1,179 @@
+{
+  "batch": "production-v203",
+  "entries": [
+    {
+      "id": "srd51:2014:item:amulet-of-the-planes",
+      "sourcePath": "data/art-production-v203/amulet-of-the-planes.png",
+      "sourceSha256": "5900c82999a6d41436a1afdacd8b12f342206a0853ba687266252cba95958698",
+      "referenceDrafts": [],
+      "brief": "A small substantial round fantasy travel amulet with a dark lapis center and concentric orbit engraving, separate reversible bronze and turquoise inlays, a short loop of dark linked chain kept within frame. Entirely original fantasy SKAZ tabletop catalogue artwork. A single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:bead-of-force",
+      "sourcePath": "data/art-production-v203/bead-of-force.png",
+      "sourceSha256": "a88416ef170ec8e47243228628a5c428f230e52b4017044733c1e17e475ca170",
+      "referenceDrafts": [],
+      "brief": "A single tiny polished dark obsidian bead like a glossy black marble, broad solid silhouette, discreet luminous silver concentric dots reflected within the glass. Nothing emanates from the object, no container. Entirely original fantasy SKAZ tabletop catalogue artwork. A single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 5
+          },
+          {
+            "size": 96,
+            "margin": 12
+          },
+          {
+            "size": 384,
+            "margin": 48
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-dwarvenkind",
+      "sourcePath": "data/art-production-v203/belt-of-dwarvenkind.png",
+      "sourceSha256": "7d2dc836dd31c4ad297940328726da283a15ee7b65c9ffdbadc66ee680c879ad",
+      "referenceDrafts": [],
+      "brief": "A single fantasy dwarven leather belt coiled in a tidy oval, broad russet leather, angular stitched edges, carved geometric bronze buckle like an abstract bearded dwarf emblem, clearly shaped as a belt. Entirely original fantasy SKAZ tabletop catalogue artwork. A single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 8
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:boots-of-the-winterlands",
+      "sourcePath": "data/art-production-v203/boots-of-the-winterlands.png",
+      "sourceSha256": "32716d6e51924b8227da4950455d19e91fbf851663820598503d26cb7edf65da",
+      "referenceDrafts": [],
+      "brief": "An unmistakable matching pair of richly crafted winter boots, deep weathered tan leather, thick light fur collars, slate blue embroidered trim. Both boots wholly visible, gently angled as a pair, no snow or ground. Entirely original fantasy SKAZ tabletop catalogue artwork. A single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:brooch-of-shielding",
+      "sourcePath": "data/art-production-v203/brooch-of-shielding.png",
+      "sourceSha256": "3d9d3fca1cba83f39a37acaf8f1dd525d89544c548d0d8a39abdd51b55e255f1",
+      "referenceDrafts": [],
+      "brief": "A single compact original shield-shaped silver fantasy brooch, an oval dark amethyst inset, loop and engraved geometric edge. Small, simple readable outline, like finely forged jewelry. Entirely original fantasy SKAZ tabletop catalogue artwork. A single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 7
+          },
+          {
+            "size": 384,
+            "margin": 29
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:cape-of-the-mountebank",
+      "sourcePath": "data/art-production-v203/cape-of-the-mountebank.png",
+      "sourceSha256": "a31372e4796c47ec406c84a65d7febf286ecb3a85abb6d92246232bdcf8c40e0",
+      "referenceDrafts": [],
+      "brief": "A single original small red fantasy travelling cape laid out as an empty flowing garment with no body. Burgundy outer velvet, deep amber lining at one folded edge, gold diamond trims and a tiny brass clasp. Entirely original fantasy SKAZ tabletop catalogue artwork. A single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 5
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-wondrous-77.md"
+      }
+    }
+  ]
+}
