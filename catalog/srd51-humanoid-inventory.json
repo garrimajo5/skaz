@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Humanoid base stat block headings in pinned CC SRD 5.1 pages 254–394. Appendix B NPCs have their own inventory.",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    254,
+    394
+  ],
+  "sections": [
+    {
+      "monsterType": "humanoid",
+      "expectedCount": 19,
+      "entries": [
+        {
+          "id": "srd51:2014:monster:bugbear",
+          "nameEn": "Bugbear",
+          "page": 266
+        },
+        {
+          "id": "srd51:2014:monster:duergar",
+          "nameEn": "Duergar",
+          "page": 305
+        },
+        {
+          "id": "srd51:2014:monster:drow",
+          "nameEn": "Drow",
+          "page": 307
+        },
+        {
+          "id": "srd51:2014:monster:gnoll",
+          "nameEn": "Gnoll",
+          "page": 314
+        },
+        {
+          "id": "srd51:2014:monster:deep-gnome",
+          "nameEn": "Deep Gnome (Svirfneblin)",
+          "page": 315
+        },
+        {
+          "id": "srd51:2014:monster:goblin",
+          "nameEn": "Goblin",
+          "page": 315
+        },
+        {
+          "id": "srd51:2014:monster:grimlock",
+          "nameEn": "Grimlock",
+          "page": 318
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "nameEn": "Half-Red Dragon Veteran",
+          "page": 321
+        },
+        {
+          "id": "srd51:2014:monster:hobgoblin",
+          "nameEn": "Hobgoblin",
+          "page": 322
+        },
+        {
+          "id": "srd51:2014:monster:kobold",
+          "nameEn": "Kobold",
+          "page": 324
+        },
+        {
+          "id": "srd51:2014:monster:lizardfolk",
+          "nameEn": "Lizardfolk",
+          "page": 326
+        },
+        {
+          "id": "srd51:2014:monster:werebear",
+          "nameEn": "Werebear",
+          "page": 326
+        },
+        {
+          "id": "srd51:2014:monster:wereboar",
+          "nameEn": "Wereboar",
+          "page": 327
+        },
+        {
+          "id": "srd51:2014:monster:wererat",
+          "nameEn": "Wererat",
+          "page": 327
+        },
+        {
+          "id": "srd51:2014:monster:weretiger",
+          "nameEn": "Weretiger",
+          "page": 328
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "nameEn": "Werewolf",
+          "page": 328
+        },
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "nameEn": "Merfolk",
+          "page": 332
+        },
+        {
+          "id": "srd51:2014:monster:orc",
+          "nameEn": "Orc",
+          "page": 339
+        },
+        {
+          "id": "srd51:2014:monster:sahuagin",
+          "nameEn": "Sahuagin",
+          "page": 343
+        }
+      ]
+    }
+  ]
+}

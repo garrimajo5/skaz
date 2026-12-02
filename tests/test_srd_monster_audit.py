@@ -514,7 +514,7 @@ class MonsterAuditTests(unittest.TestCase):
         self.assertEqual([row['nameEn'] for row in plants], ['Shrieker','Violet Fungus'])
         self.assertEqual(plants[0]['id'], 'srd51:2014:monster:shrieker')
         self.assertEqual(module['type_headings'](pages, 'fiend')[0]['nameEn'], 'Night Hag')
-        with self.assertRaises(ValueError): module['type_headings'](pages, 'humanoid')
+        with self.assertRaises(ValueError): module['type_headings'](pages, 'npc')
 
     def test_elemental_headings_keep_genies_and_mephits_without_section_labels(self):
         module = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
@@ -699,6 +699,36 @@ class BeastInventory(unittest.TestCase):
             module['beast_variant_inventory'](dict(pages)|{378:pages[378].replace('normal bite attack','normal speed')})
         with self.assertRaisesRegex(ValueError,'Missing or duplicated pinned insect swarm variant'):
             module['beast_variant_inventory'](dict(pages)|{391:pages[391].replace('Swarm of Beetles.','Beetles.')})
+
+    def test_humanoid_headings_keep_source_aliases_and_exclude_other_types(self):
+        audit = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        pages = {
+            307: 'Elf, Drow\nMedium humanoid (elf), neutral evil',
+            315: 'Gnome, Deep (Svirfneblin)\nSmall humanoid (gnome), neutral good\nGnoll\nMedium humanoid (gnoll), chaotic evil\nSprite\nTiny fey',
+        }
+        rows = audit['type_headings'](pages,'humanoid')
+        self.assertEqual([(row['id'],row['nameEn'],row['page']) for row in rows],[
+            ('srd51:2014:monster:drow','Drow',307),
+            ('srd51:2014:monster:deep-gnome','Deep Gnome (Svirfneblin)',315),
+            ('srd51:2014:monster:gnoll','Gnoll',315),
+        ])
+        with self.assertRaises(ValueError):
+            audit['type_headings']({315:pages[315].replace('Svirfneblin','Unknown')},'humanoid')
+
+    def test_innate_spells_accept_slash_and_stop_before_sunlight_trait(self):
+        audit = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))
+        text = (BASE + " Innate Spellcasting. Its spellcasting ability is Intelligence (spell save DC 11). "
+                "It can innately cast the following spells, requiring no material components: "
+                "At will: nondetection (self only) 1/day each: blindness/deafness, blur "
+                "Sunlight Sensitivity. The creature shrinks under the sun. Actions")
+        authored = ("Врождённая магия: Интеллект, Сл 11, без материальных компонентов. "
+                    "Без ограничений — nondetection только на себя; 1 раз в день каждое — blindness/deafness, blur.")
+        actual = audit['innate_spellcasting'](text,'Beast')
+        self.assertEqual(actual,audit['authored_innate_spellcasting'](authored))
+        self.assertEqual(actual['groups'][1]['spells'][0]['id'],'srd51:2014:spell:blindness-deafness')
+        with self.assertRaises(ValueError):
+            audit['innate_spellcasting'](text.replace('blindness/deafness','blindness//deafness'),'Beast')
+
 
     def test_partial_monstrosity_inventory_counts_gaps_and_checks_page(self):
         module=runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/audit-srd-monsters.py'))

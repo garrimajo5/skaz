@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 766,
-  "selectedCount": 766,
+  "acceptedCount": 769,
+  "selectedCount": 769,
   "summary": {
     "thumbnail": {
-      "count": 766,
-      "totalBytes": 10189093,
+      "count": 769,
+      "totalBytes": 10216196,
       "maxBytes": 24576,
       "p95Bytes": 20745,
       "limitBytes": 32768
     },
     "card": {
-      "count": 766,
-      "totalBytes": 143448408,
+      "count": 769,
+      "totalBytes": 143836042,
       "maxBytes": 359979,
       "p95Bytes": 296665,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1532,
-  "uniqueBytes": 153637501,
+  "uniqueFiles": 1538,
+  "uniqueBytes": 154052238,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -3241,6 +3241,21 @@
       }
     },
     {
+      "id": "srd51:2014:monster:deep-gnome",
+      "files": {
+        "thumbnail": {
+          "bytes": 10199,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 145740,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:monster:deer",
       "files": {
         "thumbnail": {
@@ -3391,6 +3406,21 @@
       }
     },
     {
+      "id": "srd51:2014:monster:drow",
+      "files": {
+        "thumbnail": {
+          "bytes": 5983,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 84815,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:monster:druid",
       "files": {
         "thumbnail": {
@@ -3415,6 +3445,21 @@
         },
         "card": {
           "bytes": 266886,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:duergar",
+      "files": {
+        "thumbnail": {
+          "bytes": 10921,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 157079,
           "width": 384,
           "height": 384
         }

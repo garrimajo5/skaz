@@ -33705,6 +33705,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:duergar",
+      "contentSha256": "14a3e6495f8cd47ce99a7d0fcd9e12c1d8f0753df6d07fd57b92682c05e80dcb",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v170/duergar.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e123c23906fe1beec69496c44f0fbbedec037562ea6fd137e36d1f126a99e220",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-underdark-humanoids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/duergar-original-e89705820e3caa4d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 157710,
+          "sha256": "e89705820e3caa4da05b0efcc330e26947badf1d6b97e9232d0caf9b56bc8b52",
+          "derivedFrom": "e123c23906fe1beec69496c44f0fbbedec037562ea6fd137e36d1f126a99e220",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/duergar-thumbnail-d12025d2d7d9d90e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11134,
+          "sha256": "d12025d2d7d9d90eecf6dd74ab2409f6f2cc39572ffce9eda3ad7316c5887186",
+          "derivedFrom": "e123c23906fe1beec69496c44f0fbbedec037562ea6fd137e36d1f126a99e220",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:drow",
+      "contentSha256": "6d031c9abbd6574575342a105af285bde2e3f3ad0691e5215312879516177917",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v170/drow.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6cfbf970ee262b646d6c1da830adb7a1b311d3a305a1c00a14df1e49de207ff0",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-underdark-humanoids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/drow-original-d7d2fa77d5b66e6a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 85395,
+          "sha256": "d7d2fa77d5b66e6a1b031002893417fab8e9d7f2b5e983b50e823f20b5e28eca",
+          "derivedFrom": "6cfbf970ee262b646d6c1da830adb7a1b311d3a305a1c00a14df1e49de207ff0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/drow-thumbnail-1678e8066b05a91e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6175,
+          "sha256": "1678e8066b05a91e814d271918188debc6f641019c3defd952d156b0d4c702de",
+          "derivedFrom": "6cfbf970ee262b646d6c1da830adb7a1b311d3a305a1c00a14df1e49de207ff0",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:deep-gnome",
+      "contentSha256": "4c38f88d8091f3a7a44905c77630fcb6adf17af8eaa1f5460f8c16605587e948",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v170/deep-gnome.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c90a2e3982cd7c6e1593a13ddcd2b2e24095721c2718f53f51983de77cec8ab3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-underdark-humanoids-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/deep-gnome-original-6b4e3e4b20f0f296.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 146506,
+          "sha256": "6b4e3e4b20f0f2966b407db2078f5f3fdcab4a42af7549a6f9cce87364fec9eb",
+          "derivedFrom": "c90a2e3982cd7c6e1593a13ddcd2b2e24095721c2718f53f51983de77cec8ab3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/deep-gnome-thumbnail-9ab64ee58fe98c9d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10365,
+          "sha256": "9ab64ee58fe98c9d8d249238f6804e191875b2e792c983077e1a14876c958620",
+          "derivedFrom": "c90a2e3982cd7c6e1593a13ddcd2b2e24095721c2718f53f51983de77cec8ab3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

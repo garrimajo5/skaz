@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 766,
+  "total": 769,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 310,
-      "accepted": 310
+      "total": 313,
+      "accepted": 313
     }
   },
   "statuses": {
@@ -236,6 +236,7 @@
       "srd51:2014:monster:cultist",
       "srd51:2014:monster:darkmantle",
       "srd51:2014:monster:death-dog",
+      "srd51:2014:monster:deep-gnome",
       "srd51:2014:monster:deer",
       "srd51:2014:monster:deva",
       "srd51:2014:monster:dire-wolf",
@@ -246,8 +247,10 @@
       "srd51:2014:monster:dragon-turtle",
       "srd51:2014:monster:dretch",
       "srd51:2014:monster:drider",
+      "srd51:2014:monster:drow",
       "srd51:2014:monster:druid",
       "srd51:2014:monster:dryad",
+      "srd51:2014:monster:duergar",
       "srd51:2014:monster:dust-mephit",
       "srd51:2014:monster:eagle",
       "srd51:2014:monster:earth-elemental",

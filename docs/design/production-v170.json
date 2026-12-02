@@ -1,0 +1,77 @@
+{
+  "batch": "production-v170",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:duergar",
+      "sourcePath": "data/art-production-v170/duergar.png",
+      "sourceSha256": "e123c23906fe1beec69496c44f0fbbedec037562ea6fd137e36d1f126a99e220",
+      "brief": "One stocky underground dwarf artisan-soldier with ash-gray skin, bald head, thick trimmed gray beard and short broad sturdy body. Dented black iron scale mail over bronze fabric, stout iron buckler held near the body and short pointed miner's war pick lowered to the side. Three-quarter sturdy standing pose with feet apart. Warm copper light along steel edges and cool slate shapes. Make a grounded, resourceful character with pronounced silhouette and believable anatomy.  Original painterly fantasy tabletop bestiary illustration for SKAZ, one whole character, coherent design readable at a 40px preview. Compact stance, true transparent square canvas, all extremities and equipment inside the middle 75%, eg generous margin on every edge. No background, terrain, floor, glow, nearby props, text, brands, or existing assets.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          188,
+          119,
+          1007,
+          1162
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-underdark-humanoids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:drow",
+      "sourcePath": "data/art-production-v170/drow.png",
+      "sourceSha256": "6cfbf970ee262b646d6c1da830adb7a1b311d3a305a1c00a14df1e49de207ff0",
+      "brief": "One visual game token for an original tabletop fantasy bestiary. An adult violet-gray elven subterranean scout with tipped ears and lustrous silver-white hair, wearing blue chain mail and a plum scarf. The elf is crouching low in adventurer stance, one knee bent and nearly touching ground, compact short silhouette with elbow held close to body. A small folding one-handed fantasy crossbow held diagonally at waist inside silhouette, no battle or opponent. Rich painterly modular silhouette, light silver streaks framing face, bright highlights on indigo and gray tones. Composition deliberately zoomed out so the figure sits in the middle two thirds of a square; all feet, hair, cloth, and weapons visible with substantial completely transparent margin all around. This is a true alpha PNG cutout with a small single figure, not a cropped close-up. No platform, background, terrain, glow, frame, text, outer shadows or game artwork references. Readable shape and hair at 40px.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          322,
+          293,
+          852,
+          1015
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-underdark-humanoids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:deep-gnome",
+      "sourcePath": "data/art-production-v170/deep-gnome.png",
+      "sourceSha256": "c90a2e3982cd7c6e1593a13ddcd2b2e24095721c2718f53f51983de77cec8ab3",
+      "brief": "One small adult deep gnome or svirfneblin scout with rock-gray skin, sturdy compact build, broader humanlike nose and clear intelligent eyes. Short broad-based crouch, small sturdy chain shirt beneath mineral-blue wool, practical boots, pointed stonecutter's war pick with short handle stays close to body. Sparse pale hair and rounded ears. Soft amber edge highlights, restrained moss-green belt. Four-limb anatomical clarity and distinct compact silhouette.  Original painterly fantasy tabletop bestiary illustration for SKAZ, one whole character, coherent design readable at a 40px preview. Compact stance, true transparent square canvas, all extremities and equipment inside the middle 75%, eg generous margin on every edge. No background, terrain, floor, glow, nearby props, text, brands, or existing assets.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1254,
+        "height": 1254,
+        "alphaBounds": [
+          239,
+          189,
+          1000,
+          1093
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-underdark-humanoids-77.md"
+      }
+    }
+  ]
+}
