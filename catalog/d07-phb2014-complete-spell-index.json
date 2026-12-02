@@ -1,0 +1,1449 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "102",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "publisherIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=2",
+    "rowCount": 376,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2",
+        "sha256": "94e361efd2a62105d887007fb303ce881fb273b856e0ad3265a768e2de7d1962",
+        "rowCount": 20
+      },
+      {
+        "page": 2,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=2",
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "rowCount": 20
+      },
+      {
+        "page": 3,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=3",
+        "sha256": "a522f455c966b7f7d7474e1c0eea8a2e843445edebf63143dfc68a03b56049ae",
+        "rowCount": 20
+      },
+      {
+        "page": 4,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=4",
+        "sha256": "5e047b5f98745a60971397d126d22502007d860a5700600d90df19de651069b1",
+        "rowCount": 20
+      },
+      {
+        "page": 5,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=5",
+        "sha256": "4db60f7aee61a4cf0e327ff49547105eb1657485547c7798f828da3e694a3a83",
+        "rowCount": 20
+      },
+      {
+        "page": 6,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=6",
+        "sha256": "ebe207bdbfffef2bc08d1a3549ca29c27552068e8f14ebab2b4ee90b83026dcd",
+        "rowCount": 20
+      },
+      {
+        "page": 7,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=7",
+        "sha256": "8833e1f833e52632d9253e8facb04a91b4f059d7f3f7c56591139b1fade528dc",
+        "rowCount": 20
+      },
+      {
+        "page": 8,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=8",
+        "sha256": "4049cec80cfb6e28edc7d8db66a6c897606d0ffede436b8dcd976d6e40b33343",
+        "rowCount": 20
+      },
+      {
+        "page": 9,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=9",
+        "sha256": "f860b69f0d66204da13a963ae2ae065a7fa3a4fcc7fa5a498731e42dd3e6ee34",
+        "rowCount": 20
+      },
+      {
+        "page": 10,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=10",
+        "sha256": "ba08e5dd974480a40958dbc831481263dd0d45f7243bd74616489f927520b83e",
+        "rowCount": 20
+      },
+      {
+        "page": 11,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=11",
+        "sha256": "61bfcc646e5c002150c1e8f66f6181a1c6311ddf7b9c04c70199ecd1f3c2aa7a",
+        "rowCount": 20
+      },
+      {
+        "page": 12,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=12",
+        "sha256": "c06201be6aafe8ecbffe2f6aa3c3e44804dc59e6053c36d4d5a18ccaf086abd1",
+        "rowCount": 20
+      },
+      {
+        "page": 13,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=13",
+        "sha256": "da9211d8c04676ba3116ee20c9ff77e70352848ec2e43594d84c4064cf496074",
+        "rowCount": 20
+      },
+      {
+        "page": 14,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=14",
+        "sha256": "90fbf19a159e9db372af2bc64654689986106ff02b7d7a299cfac09d1ef2b7f4",
+        "rowCount": 20
+      },
+      {
+        "page": 15,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=15",
+        "sha256": "09edb173a72813369aedcb4476e63b192a49e6a61fbdffab39062af1841c9b46",
+        "rowCount": 20
+      },
+      {
+        "page": 16,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=16",
+        "sha256": "deaa1e822519dbfbaa867c665b2fd7e0b942a77d87ca84e7665982085a829395",
+        "rowCount": 20
+      },
+      {
+        "page": 17,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=17",
+        "sha256": "fef7204bb939525eb7821ac321e081e466619073a8240544aa771636f316c42b",
+        "rowCount": 20
+      },
+      {
+        "page": 18,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=18",
+        "sha256": "8b671d7d8ff7c7529b32dc38a7a667234698886a89002bbc77304ca475ed64a3",
+        "rowCount": 20
+      },
+      {
+        "page": 19,
+        "url": "https://www.dndbeyond.com/spells?filter-source=2&page=19",
+        "sha256": "f5d2917344bb8e6e24cc6f2c3550ee786efaeaca31cb76cad5515cf668f55f44",
+        "rowCount": 16
+      }
+    ]
+  },
+  "matchedObservationCards": {
+    "dndsu:spells:1": "https://www.dndbeyond.com/spells/2142-hellish-rebuke",
+    "dndsu:spells:10": "https://www.dndbeyond.com/spells/2074-divine-favor",
+    "dndsu:spells:100": "https://www.dndbeyond.com/spells/2138-haste",
+    "dndsu:spells:101": "https://www.dndbeyond.com/spells/2307-blade-ward",
+    "dndsu:spells:102": "https://www.dndbeyond.com/spells/2023-calm-emotions",
+    "dndsu:spells:103": "https://www.dndbeyond.com/spells/2083-enhance-ability",
+    "dndsu:spells:104": "https://www.dndbeyond.com/spells/2061-death-ward",
+    "dndsu:spells:105": "https://www.dndbeyond.com/spells/2132-guidance",
+    "dndsu:spells:106": "https://www.dndbeyond.com/spells/2220-protection-from-energy",
+    "dndsu:spells:107": "https://www.dndbeyond.com/spells/2114-forcecage",
+    "dndsu:spells:108": "https://www.dndbeyond.com/spells/2222-protection-from-poison",
+    "dndsu:spells:109": "https://www.dndbeyond.com/spells/2094-fear",
+    "dndsu:spells:11": "https://www.dndbeyond.com/spells/2263-spiritual-weapon",
+    "dndsu:spells:110": "https://www.dndbeyond.com/spells/2146-hold-monster",
+    "dndsu:spells:111": "https://www.dndbeyond.com/spells/2081-earthquake",
+    "dndsu:spells:112": "https://www.dndbeyond.com/spells/2290-vicious-mockery",
+    "dndsu:spells:113": "https://www.dndbeyond.com/spells/2265-stinking-cloud",
+    "dndsu:spells:114": "https://www.dndbeyond.com/spells/2272-symbol",
+    "dndsu:spells:115": "https://www.dndbeyond.com/spells/2163-legend-lore",
+    "dndsu:spells:116": "https://www.dndbeyond.com/spells/2010-banishment",
+    "dndsu:spells:117": "https://www.dndbeyond.com/spells/2351-banishing-smite",
+    "dndsu:spells:118": "https://www.dndbeyond.com/spells/2090-fabricate",
+    "dndsu:spells:119": "https://www.dndbeyond.com/spells/2196-modify-memory",
+    "dndsu:spells:12": "https://www.dndbeyond.com/spells/2075-divine-word",
+    "dndsu:spells:120": "https://www.dndbeyond.com/spells/2233-reverse-gravity",
+    "dndsu:spells:121": "https://www.dndbeyond.com/spells/2267-stone-shape",
+    "dndsu:spells:122": "https://www.dndbeyond.com/spells/2244-sequester",
+    "dndsu:spells:123": "https://www.dndbeyond.com/spells/2080-druidcraft",
+    "dndsu:spells:124": "https://www.dndbeyond.com/spells/2303-wish",
+    "dndsu:spells:125": "https://www.dndbeyond.com/spells/2285-true-resurrection",
+    "dndsu:spells:126": "https://www.dndbeyond.com/spells/2286-true-seeing",
+    "dndsu:spells:127": "https://www.dndbeyond.com/spells/2284-true-polymorph",
+    "dndsu:spells:128": "https://www.dndbeyond.com/spells/2348-mordenkainens-private-sanctum",
+    "dndsu:spells:129": "https://www.dndbeyond.com/spells/2266-stoneskin",
+    "dndsu:spells:13": "https://www.dndbeyond.com/spells/1989-acid-splash",
+    "dndsu:spells:130": "https://www.dndbeyond.com/spells/2294-wall-of-stone",
+    "dndsu:spells:131": "https://www.dndbeyond.com/spells/2326-branding-smite",
+    "dndsu:spells:132": "https://www.dndbeyond.com/spells/2051-counterspell",
+    "dndsu:spells:133": "https://www.dndbeyond.com/spells/2037-cone-of-cold",
+    "dndsu:spells:134": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+    "dndsu:spells:135": "https://www.dndbeyond.com/spells/2353-circle-of-power",
+    "dndsu:spells:136": "https://www.dndbeyond.com/spells/2027-circle-of-death",
+    "dndsu:spells:137": "https://www.dndbeyond.com/spells/2276-teleportation-circle",
+    "dndsu:spells:138": "https://www.dndbeyond.com/spells/2185-maze",
+    "dndsu:spells:139": "https://www.dndbeyond.com/spells/2165-levitate",
+    "dndsu:spells:14": "https://www.dndbeyond.com/spells/2357-swift-quiver",
+    "dndsu:spells:140": "https://www.dndbeyond.com/spells/2026-chill-touch",
+    "dndsu:spells:141": "https://www.dndbeyond.com/spells/2293-wall-of-ice",
+    "dndsu:spells:142": "https://www.dndbeyond.com/spells/2346-leomunds-secret-chest",
+    "dndsu:spells:143": "https://www.dndbeyond.com/spells/2340-leomunds-tiny-hut",
+    "dndsu:spells:144": "https://www.dndbeyond.com/spells/2140-healing-word",
+    "dndsu:spells:145": "https://www.dndbeyond.com/spells/2056-cure-wounds",
+    "dndsu:spells:146": "https://www.dndbeyond.com/spells/2197-moonbeam",
+    "dndsu:spells:147": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+    "dndsu:spells:148": "https://www.dndbeyond.com/spells/2225-ray-of-enfeeblement",
+    "dndsu:spells:149": "https://www.dndbeyond.com/spells/2226-ray-of-frost",
+    "dndsu:spells:15": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+    "dndsu:spells:150": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+    "dndsu:spells:151": "https://www.dndbeyond.com/spells/2001-arcane-eye",
+    "dndsu:spells:152": "https://www.dndbeyond.com/spells/2174-magic-circle",
+    "dndsu:spells:153": "https://www.dndbeyond.com/spells/2178-magic-weapon",
+    "dndsu:spells:154": "https://www.dndbeyond.com/spells/2191-minor-illusion",
+    "dndsu:spells:155": "https://www.dndbeyond.com/spells/2164-lesser-restoration",
+    "dndsu:spells:156": "https://www.dndbeyond.com/spells/2336-crusaders-mantle",
+    "dndsu:spells:157": "https://www.dndbeyond.com/spells/2069-disguise-self",
+    "dndsu:spells:158": "https://www.dndbeyond.com/spells/2012-beacon-of-hope",
+    "dndsu:spells:159": "https://www.dndbeyond.com/spells/2330-melfs-acid-arrow",
+    "dndsu:spells:16": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+    "dndsu:spells:160": "https://www.dndbeyond.com/spells/2356-rarys-telepathic-bond",
+    "dndsu:spells:161": "https://www.dndbeyond.com/spells/2019-blink",
+    "dndsu:spells:162": "https://www.dndbeyond.com/spells/2255-sleet-storm",
+    "dndsu:spells:163": "https://www.dndbeyond.com/spells/2189-meteor-swarm",
+    "dndsu:spells:164": "https://www.dndbeyond.com/spells/2149-hunters-mark",
+    "dndsu:spells:165": "https://www.dndbeyond.com/spells/2287-true-strike",
+    "dndsu:spells:166": "https://www.dndbeyond.com/spells/2004-mordenkainens-sword",
+    "dndsu:spells:167": "https://www.dndbeyond.com/spells/2136-hallucinatory-terrain",
+    "dndsu:spells:168": "https://www.dndbeyond.com/spells/2082-eldritch-blast",
+    "dndsu:spells:169": "https://www.dndbeyond.com/spells/2184-mass-suggestion",
+    "dndsu:spells:17": "https://www.dndbeyond.com/spells/2347-mordenkainens-faithful-hound",
+    "dndsu:spells:170": "https://www.dndbeyond.com/spells/2183-mass-healing-word",
+    "dndsu:spells:171": "https://www.dndbeyond.com/spells/2181-mass-cure-wounds",
+    "dndsu:spells:172": "https://www.dndbeyond.com/spells/2182-mass-heal",
+    "dndsu:spells:173": "https://www.dndbeyond.com/spells/2212-prayer-of-healing",
+    "dndsu:spells:174": "https://www.dndbeyond.com/spells/2341-lightning-arrow",
+    "dndsu:spells:175": "https://www.dndbeyond.com/spells/2167-lightning-bolt",
+    "dndsu:spells:176": "https://www.dndbeyond.com/spells/2239-scrying",
+    "dndsu:spells:177": "https://www.dndbeyond.com/spells/2156-inflict-wounds",
+    "dndsu:spells:178": "https://www.dndbeyond.com/spells/2133-guiding-bolt",
+    "dndsu:spells:179": "https://www.dndbeyond.com/spells/2123-glibness",
+    "dndsu:spells:18": "https://www.dndbeyond.com/spells/2048-continual-flame",
+    "dndsu:spells:180": "https://www.dndbeyond.com/spells/2157-insect-plague",
+    "dndsu:spells:181": "https://www.dndbeyond.com/spells/2107-flame-strike",
+    "dndsu:spells:182": "https://www.dndbeyond.com/spells/2153-illusory-script",
+    "dndsu:spells:183": "https://www.dndbeyond.com/spells/2159-invisibility",
+    "dndsu:spells:184": "https://www.dndbeyond.com/spells/2288-unseen-servant",
+    "dndsu:spells:185": "https://www.dndbeyond.com/spells/2199-nondetection",
+    "dndsu:spells:186": "https://www.dndbeyond.com/spells/2121-gentle-repose",
+    "dndsu:spells:187": "https://www.dndbeyond.com/spells/2160-ottos-irresistible-dance",
+    "dndsu:spells:188": "https://www.dndbeyond.com/spells/2331-nystuls-magic-aura",
+    "dndsu:spells:189": "https://www.dndbeyond.com/spells/2120-geas",
+    "dndsu:spells:19": "https://www.dndbeyond.com/spells/2079-dream",
+    "dndsu:spells:190": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+    "dndsu:spells:191": "https://www.dndbeyond.com/spells/2030-cloudkill",
+    "dndsu:spells:192": "https://www.dndbeyond.com/spells/2305-zone-of-truth",
+    "dndsu:spells:193": "https://www.dndbeyond.com/spells/2066-detect-poison-and-disease",
+    "dndsu:spells:194": "https://www.dndbeyond.com/spells/2064-detect-evil-and-good",
+    "dndsu:spells:195": "https://www.dndbeyond.com/spells/2065-detect-magic",
+    "dndsu:spells:196": "https://www.dndbeyond.com/spells/2067-detect-thoughts",
+    "dndsu:spells:197": "https://www.dndbeyond.com/spells/2180-major-image",
+    "dndsu:spells:198": "https://www.dndbeyond.com/spells/2033-commune",
+    "dndsu:spells:199": "https://www.dndbeyond.com/spells/2034-commune-with-nature",
+    "dndsu:spells:2": "https://www.dndbeyond.com/spells/2000-antipathy-sympathy",
+    "dndsu:spells:20": "https://www.dndbeyond.com/spells/2242-see-invisibility",
+    "dndsu:spells:200": "https://www.dndbeyond.com/spells/2350-staggering-smite",
+    "dndsu:spells:201": "https://www.dndbeyond.com/spells/2105-fire-storm",
+    "dndsu:spells:202": "https://www.dndbeyond.com/spells/2291-wall-of-fire",
+    "dndsu:spells:203": "https://www.dndbeyond.com/spells/2021-burning-hands",
+    "dndsu:spells:204": "https://www.dndbeyond.com/spells/2103-fire-bolt",
+    "dndsu:spells:205": "https://www.dndbeyond.com/spells/2102-fireball",
+    "dndsu:spells:206": "https://www.dndbeyond.com/spells/2104-fire-shield",
+    "dndsu:spells:207": "https://www.dndbeyond.com/spells/2091-faerie-fire",
+    "dndsu:spells:208": "https://www.dndbeyond.com/spells/2224-raise-dead",
+    "dndsu:spells:209": "https://www.dndbeyond.com/spells/2109-flesh-to-stone",
+    "dndsu:spells:21": "https://www.dndbeyond.com/spells/2049-control-water",
+    "dndsu:spells:210": "https://www.dndbeyond.com/spells/2152-identify",
+    "dndsu:spells:211": "https://www.dndbeyond.com/spells/2085-entangle",
+    "dndsu:spells:212": "https://www.dndbeyond.com/spells/2315-ensnaring-strike",
+    "dndsu:spells:213": "https://www.dndbeyond.com/spells/2334-blinding-smite",
+    "dndsu:spells:214": "https://www.dndbeyond.com/spells/2279-time-stop",
+    "dndsu:spells:215": "https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere",
+    "dndsu:spells:216": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+    "dndsu:spells:217": "https://www.dndbeyond.com/spells/2162-knock",
+    "dndsu:spells:218": "https://www.dndbeyond.com/spells/2193-mirror-image",
+    "dndsu:spells:219": "https://www.dndbeyond.com/spells/2125-glyph-of-warding",
+    "dndsu:spells:22": "https://www.dndbeyond.com/spells/2050-control-weather",
+    "dndsu:spells:220": "https://www.dndbeyond.com/spells/2296-warding-bond",
+    "dndsu:spells:221": "https://www.dndbeyond.com/spells/2025-charm-person",
+    "dndsu:spells:222": "https://www.dndbeyond.com/spells/2223-purify-food-and-drink",
+    "dndsu:spells:223": "https://www.dndbeyond.com/spells/2095-feather-fall",
+    "dndsu:spells:224": "https://www.dndbeyond.com/spells/2319-searing-smite",
+    "dndsu:spells:225": "https://www.dndbeyond.com/spells/2238-scorching-ray",
+    "dndsu:spells:226": "https://www.dndbeyond.com/spells/2261-spider-climb",
+    "dndsu:spells:227": "https://www.dndbeyond.com/spells/2299-web",
+    "dndsu:spells:228": "https://www.dndbeyond.com/spells/2068-dimension-door",
+    "dndsu:spells:229": "https://www.dndbeyond.com/spells/2101-finger-of-death",
+    "dndsu:spells:23": "https://www.dndbeyond.com/spells/2269-suggestion",
+    "dndsu:spells:230": "https://www.dndbeyond.com/spells/2143-heroes-feast",
+    "dndsu:spells:231": "https://www.dndbeyond.com/spells/2205-planar-binding",
+    "dndsu:spells:232": "https://www.dndbeyond.com/spells/2204-planar-ally",
+    "dndsu:spells:233": "https://www.dndbeyond.com/spells/2024-chain-lightning",
+    "dndsu:spells:234": "https://www.dndbeyond.com/spells/2057-dancing-lights",
+    "dndsu:spells:235": "https://www.dndbeyond.com/spells/2297-water-breathing",
+    "dndsu:spells:236": "https://www.dndbeyond.com/spells/1990-aid",
+    "dndsu:spells:237": "https://www.dndbeyond.com/spells/2253-simulacrum",
+    "dndsu:spells:238": "https://www.dndbeyond.com/spells/2028-clairvoyance",
+    "dndsu:spells:239": "https://www.dndbeyond.com/spells/2076-dominate-beast",
+    "dndsu:spells:24": "https://www.dndbeyond.com/spells/2234-revivify",
+    "dndsu:spells:240": "https://www.dndbeyond.com/spells/2078-dominate-person",
+    "dndsu:spells:241": "https://www.dndbeyond.com/spells/2077-dominate-monster",
+    "dndsu:spells:242": "https://www.dndbeyond.com/spells/2168-locate-animals-or-plants",
+    "dndsu:spells:243": "https://www.dndbeyond.com/spells/2100-find-traps",
+    "dndsu:spells:244": "https://www.dndbeyond.com/spells/2170-locate-object",
+    "dndsu:spells:245": "https://www.dndbeyond.com/spells/2099-find-the-path",
+    "dndsu:spells:246": "https://www.dndbeyond.com/spells/2098-find-steed",
+    "dndsu:spells:247": "https://www.dndbeyond.com/spells/2169-locate-creature",
+    "dndsu:spells:248": "https://www.dndbeyond.com/spells/2097-find-familiar",
+    "dndsu:spells:249": "https://www.dndbeyond.com/spells/2111-fly",
+    "dndsu:spells:25": "https://www.dndbeyond.com/spells/2278-thunderwave",
+    "dndsu:spells:250": "https://www.dndbeyond.com/spells/2139-heal",
+    "dndsu:spells:251": "https://www.dndbeyond.com/spells/2245-shapechange",
+    "dndsu:spells:252": "https://www.dndbeyond.com/spells/2035-comprehend-languages",
+    "dndsu:spells:253": "https://www.dndbeyond.com/spells/2137-harm",
+    "dndsu:spells:254": "https://www.dndbeyond.com/spells/2009-bane",
+    "dndsu:spells:255": "https://www.dndbeyond.com/spells/2134-gust-of-wind",
+    "dndsu:spells:256": "https://www.dndbeyond.com/spells/2243-sending",
+    "dndsu:spells:257": "https://www.dndbeyond.com/spells/2088-expeditious-retreat",
+    "dndsu:spells:258": "https://www.dndbeyond.com/spells/2187-mending",
+    "dndsu:spells:259": "https://www.dndbeyond.com/spells/1994-animal-messenger",
+    "dndsu:spells:26": "https://www.dndbeyond.com/spells/2173-mage-hand",
+    "dndsu:spells:260": "https://www.dndbeyond.com/spells/2209-polymorph",
+    "dndsu:spells:261": "https://www.dndbeyond.com/spells/1995-animal-shapes",
+    "dndsu:spells:262": "https://www.dndbeyond.com/spells/1998-antilife-shell",
+    "dndsu:spells:263": "https://www.dndbeyond.com/spells/1999-antimagic-field",
+    "dndsu:spells:264": "https://www.dndbeyond.com/spells/2115-foresight",
+    "dndsu:spells:265": "https://www.dndbeyond.com/spells/2047-contingency",
+    "dndsu:spells:266": "https://www.dndbeyond.com/spells/2073-divination",
+    "dndsu:spells:267": "https://www.dndbeyond.com/spells/2039-conjure-animals",
+    "dndsu:spells:268": "https://www.dndbeyond.com/spells/2335-conjure-barrage",
+    "dndsu:spells:269": "https://www.dndbeyond.com/spells/2354-conjure-volley",
+    "dndsu:spells:27": "https://www.dndbeyond.com/spells/2176-magic-missile",
+    "dndsu:spells:270": "https://www.dndbeyond.com/spells/2044-conjure-woodland-beings",
+    "dndsu:spells:271": "https://www.dndbeyond.com/spells/2043-conjure-minor-elementals",
+    "dndsu:spells:272": "https://www.dndbeyond.com/spells/2022-call-lightning",
+    "dndsu:spells:273": "https://www.dndbeyond.com/spells/2040-conjure-celestial",
+    "dndsu:spells:274": "https://www.dndbeyond.com/spells/2042-conjure-fey",
+    "dndsu:spells:275": "https://www.dndbeyond.com/spells/2041-conjure-elemental",
+    "dndsu:spells:276": "https://www.dndbeyond.com/spells/2032-command",
+    "dndsu:spells:277": "https://www.dndbeyond.com/spells/2289-vampiric-touch",
+    "dndsu:spells:278": "https://www.dndbeyond.com/spells/2036-compulsion",
+    "dndsu:spells:279": "https://www.dndbeyond.com/spells/2203-phantom-steed",
+    "dndsu:spells:28": "https://www.dndbeyond.com/spells/2177-magic-mouth",
+    "dndsu:spells:280": "https://www.dndbeyond.com/spells/2338-feign-death",
+    "dndsu:spells:281": "https://www.dndbeyond.com/spells/2241-seeming",
+    "dndsu:spells:282": "https://www.dndbeyond.com/spells/2008-awaken",
+    "dndsu:spells:283": "https://www.dndbeyond.com/spells/2219-project-image",
+    "dndsu:spells:284": "https://www.dndbeyond.com/spells/2006-astral-projection",
+    "dndsu:spells:285": "https://www.dndbeyond.com/spells/2013-bestow-curse",
+    "dndsu:spells:286": "https://www.dndbeyond.com/spells/2161-jump",
+    "dndsu:spells:287": "https://www.dndbeyond.com/spells/2093-false-life",
+    "dndsu:spells:288": "https://www.dndbeyond.com/spells/2282-transport-via-plants",
+    "dndsu:spells:289": "https://www.dndbeyond.com/spells/2108-flaming-sphere",
+    "dndsu:spells:29": "https://www.dndbeyond.com/spells/2003-arcane-lock",
+    "dndsu:spells:290": "https://www.dndbeyond.com/spells/2215-prismatic-wall",
+    "dndsu:spells:291": "https://www.dndbeyond.com/spells/2214-prismatic-spray",
+    "dndsu:spells:292": "https://www.dndbeyond.com/spells/2258-speak-with-animals",
+    "dndsu:spells:293": "https://www.dndbeyond.com/spells/2259-speak-with-dead",
+    "dndsu:spells:294": "https://www.dndbeyond.com/spells/2260-speak-with-plants",
+    "dndsu:spells:295": "https://www.dndbeyond.com/spells/2020-blur",
+    "dndsu:spells:296": "https://www.dndbeyond.com/spells/2355-destructive-wave",
+    "dndsu:spells:297": "https://www.dndbeyond.com/spells/2089-eyebite",
+    "dndsu:spells:298": "https://www.dndbeyond.com/spells/2141-heat-metal",
+    "dndsu:spells:299": "https://www.dndbeyond.com/spells/2070-disintegrate",
+    "dndsu:spells:3": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+    "dndsu:spells:30": "https://www.dndbeyond.com/spells/2175-magic-jar",
+    "dndsu:spells:300": "https://www.dndbeyond.com/spells/2071-dispel-evil-and-good",
+    "dndsu:spells:301": "https://www.dndbeyond.com/spells/2072-dispel-magic",
+    "dndsu:spells:302": "https://www.dndbeyond.com/spells/2227-regenerate",
+    "dndsu:spells:303": "https://www.dndbeyond.com/spells/2086-enthrall",
+    "dndsu:spells:304": "https://www.dndbeyond.com/spells/2207-plant-growth",
+    "dndsu:spells:305": "https://www.dndbeyond.com/spells/2311-arms-of-hadar",
+    "dndsu:spells:306": "https://www.dndbeyond.com/spells/2031-color-spray",
+    "dndsu:spells:307": "https://www.dndbeyond.com/spells/2166-light",
+    "dndsu:spells:308": "https://www.dndbeyond.com/spells/2116-freedom-of-movement",
+    "dndsu:spells:309": "https://www.dndbeyond.com/spells/2045-contact-other-plane",
+    "dndsu:spells:31": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+    "dndsu:spells:310": "https://www.dndbeyond.com/spells/2135-hallow",
+    "dndsu:spells:311": "https://www.dndbeyond.com/spells/2236-sacred-flame",
+    "dndsu:spells:312": "https://www.dndbeyond.com/spells/2317-hex",
+    "dndsu:spells:313": "https://www.dndbeyond.com/spells/1991-alarm",
+    "dndsu:spells:314": "https://www.dndbeyond.com/spells/2292-wall-of-force",
+    "dndsu:spells:315": "https://www.dndbeyond.com/spells/2127-grease",
+    "dndsu:spells:316": "https://www.dndbeyond.com/spells/2171-longstrider",
+    "dndsu:spells:317": "https://www.dndbeyond.com/spells/2096-feeblemind",
+    "dndsu:spells:318": "https://www.dndbeyond.com/spells/2186-meld-into-stone",
+    "dndsu:spells:319": "https://www.dndbeyond.com/spells/2304-word-of-recall",
+    "dndsu:spells:32": "https://www.dndbeyond.com/spells/2202-phantasmal-killer",
+    "dndsu:spells:320": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+    "dndsu:spells:321": "https://www.dndbeyond.com/spells/2211-power-word-stun",
+    "dndsu:spells:322": "https://www.dndbeyond.com/spells/2210-power-word-kill",
+    "dndsu:spells:323": "https://www.dndbeyond.com/spells/1992-alter-self",
+    "dndsu:spells:324": "https://www.dndbeyond.com/spells/2300-weird",
+    "dndsu:spells:325": "https://www.dndbeyond.com/spells/2038-confusion",
+    "dndsu:spells:326": "https://www.dndbeyond.com/spells/2229-remove-curse",
+    "dndsu:spells:327": "https://www.dndbeyond.com/spells/2200-passwall",
+    "dndsu:spells:328": "https://www.dndbeyond.com/spells/2190-mind-blank",
+    "dndsu:spells:329": "https://www.dndbeyond.com/spells/2270-sunbeam",
+    "dndsu:spells:33": "https://www.dndbeyond.com/spells/2232-resurrection",
+    "dndsu:spells:330": "https://www.dndbeyond.com/spells/2271-sunburst",
+    "dndsu:spells:331": "https://www.dndbeyond.com/spells/2188-message",
+    "dndsu:spells:332": "https://www.dndbeyond.com/spells/2231-resistance",
+    "dndsu:spells:333": "https://www.dndbeyond.com/spells/2053-create-or-destroy-water",
+    "dndsu:spells:334": "https://www.dndbeyond.com/spells/2054-create-undead",
+    "dndsu:spells:335": "https://www.dndbeyond.com/spells/2052-create-food-and-water",
+    "dndsu:spells:336": "https://www.dndbeyond.com/spells/2217-produce-flame",
+    "dndsu:spells:337": "https://www.dndbeyond.com/spells/2302-wind-wall",
+    "dndsu:spells:338": "https://www.dndbeyond.com/spells/2015-blade-barrier",
+    "dndsu:spells:339": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+    "dndsu:spells:34": "https://www.dndbeyond.com/spells/2155-incendiary-cloud",
+    "dndsu:spells:340": "https://www.dndbeyond.com/spells/2130-guardian-of-faith",
+    "dndsu:spells:341": "https://www.dndbeyond.com/spells/2131-guards-and-wards",
+    "dndsu:spells:342": "https://www.dndbeyond.com/spells/2124-globe-of-invulnerability",
+    "dndsu:spells:343": "https://www.dndbeyond.com/spells/2192-mirage-arcane",
+    "dndsu:spells:344": "https://www.dndbeyond.com/spells/2273-telekinesis",
+    "dndsu:spells:345": "https://www.dndbeyond.com/spells/2364-telepathy",
+    "dndsu:spells:346": "https://www.dndbeyond.com/spells/2321-tensers-floating-disk",
+    "dndsu:spells:347": "https://www.dndbeyond.com/spells/2295-wall-of-thorns",
+    "dndsu:spells:348": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+    "dndsu:spells:349": "https://www.dndbeyond.com/spells/2251-silence",
+    "dndsu:spells:35": "https://www.dndbeyond.com/spells/1996-animate-dead",
+    "dndsu:spells:350": "https://www.dndbeyond.com/spells/2235-rope-trick",
+    "dndsu:spells:351": "https://www.dndbeyond.com/spells/2112-fog-cloud",
+    "dndsu:spells:352": "https://www.dndbeyond.com/spells/2195-misty-step",
+    "dndsu:spells:353": "https://www.dndbeyond.com/spells/2058-darkness",
+    "dndsu:spells:354": "https://www.dndbeyond.com/spells/2237-sanctuary",
+    "dndsu:spells:355": "https://www.dndbeyond.com/spells/2084-enlarge-reduce",
+    "dndsu:spells:356": "https://www.dndbeyond.com/spells/2147-hold-person",
+    "dndsu:spells:36": "https://www.dndbeyond.com/spells/2119-gate",
+    "dndsu:spells:364": "https://www.dndbeyond.com/spells/1997-animate-objects",
+    "dndsu:spells:365": "https://www.dndbeyond.com/spells/2228-reincarnate",
+    "dndsu:spells:366": "https://www.dndbeyond.com/spells/2055-creation",
+    "dndsu:spells:367": "https://www.dndbeyond.com/spells/2275-teleport",
+    "dndsu:spells:368": "https://www.dndbeyond.com/spells/2059-darkvision",
+    "dndsu:spells:37": "https://www.dndbeyond.com/spells/2313-compelled-duel",
+    "dndsu:spells:38": "https://www.dndbeyond.com/spells/2128-greater-invisibility",
+    "dndsu:spells:39": "https://www.dndbeyond.com/spells/2129-greater-restoration",
+    "dndsu:spells:4": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+    "dndsu:spells:40": "https://www.dndbeyond.com/spells/2007-augury",
+    "dndsu:spells:41": "https://www.dndbeyond.com/spells/2118-gaseous-form",
+    "dndsu:spells:42": "https://www.dndbeyond.com/spells/2144-heroism",
+    "dndsu:spells:43": "https://www.dndbeyond.com/spells/2122-giant-insect",
+    "dndsu:spells:44": "https://www.dndbeyond.com/spells/2150-hypnotic-pattern",
+    "dndsu:spells:45": "https://www.dndbeyond.com/spells/2018-blindness-deafness",
+    "dndsu:spells:46": "https://www.dndbeyond.com/spells/2324-wrathful-smite",
+    "dndsu:spells:47": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+    "dndsu:spells:48": "https://www.dndbeyond.com/spells/2106-flame-blade",
+    "dndsu:spells:49": "https://www.dndbeyond.com/spells/2151-ice-storm",
+    "dndsu:spells:5": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+    "dndsu:spells:50": "https://www.dndbeyond.com/spells/2316-hail-of-thorns",
+    "dndsu:spells:51": "https://www.dndbeyond.com/spells/2268-storm-of-vengeance",
+    "dndsu:spells:52": "https://www.dndbeyond.com/spells/2322-thunderous-smite",
+    "dndsu:spells:53": "https://www.dndbeyond.com/spells/2198-move-earth",
+    "dndsu:spells:54": "https://www.dndbeyond.com/spells/2029-clone",
+    "dndsu:spells:55": "https://www.dndbeyond.com/spells/2063-demiplane",
+    "dndsu:spells:56": "https://www.dndbeyond.com/spells/2314-dissonant-whispers",
+    "dndsu:spells:57": "https://www.dndbeyond.com/spells/2352-bigbys-hand",
+    "dndsu:spells:58": "https://www.dndbeyond.com/spells/2060-daylight",
+    "dndsu:spells:59": "https://www.dndbeyond.com/spells/2310-armor-of-agathys",
+    "dndsu:spells:6": "https://www.dndbeyond.com/spells/2148-holy-aura",
+    "dndsu:spells:60": "https://www.dndbeyond.com/spells/2172-mage-armor",
+    "dndsu:spells:61": "https://www.dndbeyond.com/spells/2281-tongues",
+    "dndsu:spells:62": "https://www.dndbeyond.com/spells/2246-shatter",
+    "dndsu:spells:63": "https://www.dndbeyond.com/spells/2208-poison-spray",
+    "dndsu:spells:64": "https://www.dndbeyond.com/spells/2087-etherealness",
+    "dndsu:spells:65": "https://www.dndbeyond.com/spells/2283-tree-stride",
+    "dndsu:spells:66": "https://www.dndbeyond.com/spells/2250-shocking-grasp",
+    "dndsu:spells:67": "https://www.dndbeyond.com/spells/2344-evards-black-tentacles",
+    "dndsu:spells:68": "https://www.dndbeyond.com/spells/2359-drawmijs-instant-summons",
+    "dndsu:spells:69": "https://www.dndbeyond.com/spells/2248-shield-of-faith",
+    "dndsu:spells:7": "https://www.dndbeyond.com/spells/2252-silent-image",
+    "dndsu:spells:70": "https://www.dndbeyond.com/spells/2247-shield",
+    "dndsu:spells:71": "https://www.dndbeyond.com/spells/2308-friends",
+    "dndsu:spells:72": "https://www.dndbeyond.com/spells/1993-animal-friendship",
+    "dndsu:spells:73": "https://www.dndbeyond.com/spells/2249-shillelagh",
+    "dndsu:spells:74": "https://www.dndbeyond.com/spells/2011-barkskin",
+    "dndsu:spells:75": "https://www.dndbeyond.com/spells/2264-spirit-guardians",
+    "dndsu:spells:76": "https://www.dndbeyond.com/spells/2325-beast-sense",
+    "dndsu:spells:77": "https://www.dndbeyond.com/spells/2262-spike-growth",
+    "dndsu:spells:78": "https://www.dndbeyond.com/spells/2126-goodberry",
+    "dndsu:spells:79": "https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter",
+    "dndsu:spells:8": "https://www.dndbeyond.com/spells/2201-pass-without-trace",
+    "dndsu:spells:80": "https://www.dndbeyond.com/spells/2277-thaumaturgy",
+    "dndsu:spells:81": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows",
+    "dndsu:spells:82": "https://www.dndbeyond.com/spells/2218-programmed-illusion",
+    "dndsu:spells:83": "https://www.dndbeyond.com/spells/2256-slow",
+    "dndsu:spells:84": "https://www.dndbeyond.com/spells/2365-tsunami",
+    "dndsu:spells:85": "https://www.dndbeyond.com/spells/2345-grasping-vine",
+    "dndsu:spells:86": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+    "dndsu:spells:87": "https://www.dndbeyond.com/spells/2062-delayed-blast-fireball",
+    "dndsu:spells:88": "https://www.dndbeyond.com/spells/2298-water-walk",
+    "dndsu:spells:89": "https://www.dndbeyond.com/spells/2113-forbiddance",
+    "dndsu:spells:9": "https://www.dndbeyond.com/spells/2016-bless",
+    "dndsu:spells:90": "https://www.dndbeyond.com/spells/2301-wind-walk",
+    "dndsu:spells:91": "https://www.dndbeyond.com/spells/2213-prestidigitation",
+    "dndsu:spells:92": "https://www.dndbeyond.com/spells/2046-contagion",
+    "dndsu:spells:93": "https://www.dndbeyond.com/spells/2194-mislead",
+    "dndsu:spells:94": "https://www.dndbeyond.com/spells/2257-spare-the-dying",
+    "dndsu:spells:95": "https://www.dndbeyond.com/spells/2206-plane-shift",
+    "dndsu:spells:96": "https://www.dndbeyond.com/spells/2017-blight",
+    "dndsu:spells:97": "https://www.dndbeyond.com/spells/2154-imprisonment",
+    "dndsu:spells:98": "https://www.dndbeyond.com/spells/2254-sleep",
+    "dndsu:spells:99": "https://www.dndbeyond.com/spells/2221-protection-from-evil-and-good"
+  },
+  "additionalDigitalRows": [
+    {
+      "genericCard": {
+        "name": "Acid Arrow",
+        "cardUrl": "https://www.dndbeyond.com/spells/1988-acid-arrow",
+        "indexFields": {
+          "level": 2,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "90 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/1988-acid-arrow",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Melf's Acid Arrow",
+        "cardUrl": "https://www.dndbeyond.com/spells/2330-melfs-acid-arrow",
+        "indexFields": {
+          "level": 2,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "90 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2330-melfs-acid-arrow",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:159",
+      "srdGenericHeadingPage": 114,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Arcane Hand",
+        "cardUrl": "https://www.dndbeyond.com/spells/2002-arcane-hand",
+        "indexFields": {
+          "level": 5,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "120 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2002-arcane-hand",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Bigby's Hand",
+        "cardUrl": "https://www.dndbeyond.com/spells/2352-bigbys-hand",
+        "indexFields": {
+          "level": 5,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "120 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2352-bigbys-hand",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:57",
+      "srdGenericHeadingPage": 118,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Arcanist's Magic Aura",
+        "cardUrl": "https://www.dndbeyond.com/spells/2005-arcanists-magic-aura",
+        "indexFields": {
+          "level": 2,
+          "school": "illusion",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "24 Hours",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2005-arcanists-magic-aura",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Nystul's Magic Aura",
+        "cardUrl": "https://www.dndbeyond.com/spells/2331-nystuls-magic-aura",
+        "indexFields": {
+          "level": 2,
+          "school": "illusion",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "24 Hours",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2331-nystuls-magic-aura",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:188",
+      "srdGenericHeadingPage": 119,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Black Tentacles",
+        "cardUrl": "https://www.dndbeyond.com/spells/2014-black-tentacles",
+        "indexFields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "90 ft. (20 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2014-black-tentacles",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Evard's Black Tentacles",
+        "cardUrl": "https://www.dndbeyond.com/spells/2344-evards-black-tentacles",
+        "indexFields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "90 ft. (20 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2344-evards-black-tentacles",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:67",
+      "srdGenericHeadingPage": 121,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Faithful Hound",
+        "cardUrl": "https://www.dndbeyond.com/spells/2092-faithful-hound",
+        "indexFields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "8 Hours",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2092-faithful-hound",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Mordenkainen's Faithful Hound",
+        "cardUrl": "https://www.dndbeyond.com/spells/2347-mordenkainens-faithful-hound",
+        "indexFields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "8 Hours",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2347-mordenkainens-faithful-hound",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:17",
+      "srdGenericHeadingPage": 142,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Floating Disk",
+        "cardUrl": "https://www.dndbeyond.com/spells/2110-floating-disk",
+        "indexFields": {
+          "level": 1,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2110-floating-disk",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Tenser's Floating Disk",
+        "cardUrl": "https://www.dndbeyond.com/spells/2321-tensers-floating-disk",
+        "indexFields": {
+          "level": 1,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2321-tensers-floating-disk",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:346",
+      "srdGenericHeadingPage": 146,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Freezing Sphere",
+        "cardUrl": "https://www.dndbeyond.com/spells/2117-freezing-sphere",
+        "indexFields": {
+          "level": 6,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "300 ft. (60 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2117-freezing-sphere",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Otiluke's Freezing Sphere",
+        "cardUrl": "https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere",
+        "indexFields": {
+          "level": 6,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "300 ft. (60 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:215",
+      "srdGenericHeadingPage": 147,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Hideous Laughter",
+        "cardUrl": "https://www.dndbeyond.com/spells/2145-hideous-laughter",
+        "indexFields": {
+          "level": 1,
+          "school": "enchantment",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2145-hideous-laughter",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Tasha's Hideous Laughter",
+        "cardUrl": "https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter",
+        "indexFields": {
+          "level": 1,
+          "school": "enchantment",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:79",
+      "srdGenericHeadingPage": 154,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Instant Summons",
+        "cardUrl": "https://www.dndbeyond.com/spells/2158-instant-summons",
+        "indexFields": {
+          "level": 6,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Minute",
+          "duration": "Until Dispelled",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2158-instant-summons",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Drawmij's Instant Summons",
+        "cardUrl": "https://www.dndbeyond.com/spells/2359-drawmijs-instant-summons",
+        "indexFields": {
+          "level": 6,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Minute",
+          "duration": "Until Dispelled",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2359-drawmijs-instant-summons",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:68",
+      "srdGenericHeadingPage": 157,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Magnificent Mansion",
+        "cardUrl": "https://www.dndbeyond.com/spells/2179-magnificent-mansion",
+        "indexFields": {
+          "level": 7,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Minute",
+          "duration": "24 Hours",
+          "range": "300 ft. ( *)"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2179-magnificent-mansion",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Mordenkainen's Magnificent Mansion",
+        "cardUrl": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+        "indexFields": {
+          "level": 7,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Minute",
+          "duration": "24 Hours",
+          "range": "300 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:16",
+      "srdGenericHeadingPage": 162,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Private Sanctum",
+        "cardUrl": "https://www.dndbeyond.com/spells/2216-private-sanctum",
+        "indexFields": {
+          "level": 4,
+          "school": "abjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "10 Minutes",
+          "duration": "24 Hours",
+          "range": "120 ft. ( *)"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2216-private-sanctum",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Mordenkainen's Private Sanctum",
+        "cardUrl": "https://www.dndbeyond.com/spells/2348-mordenkainens-private-sanctum",
+        "indexFields": {
+          "level": 4,
+          "school": "abjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "10 Minutes",
+          "duration": "24 Hours",
+          "range": "120 ft. ( *)"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2348-mordenkainens-private-sanctum",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:128",
+      "srdGenericHeadingPage": 171,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Resilient Sphere",
+        "cardUrl": "https://www.dndbeyond.com/spells/2230-resilient-sphere",
+        "indexFields": {
+          "level": 4,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "30 ft. ( *)"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2230-resilient-sphere",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Otiluke's Resilient Sphere",
+        "cardUrl": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+        "indexFields": {
+          "level": 4,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:216",
+      "srdGenericHeadingPage": 175,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Secret Chest",
+        "cardUrl": "https://www.dndbeyond.com/spells/2240-secret-chest",
+        "indexFields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2240-secret-chest",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Leomund's Secret Chest",
+        "cardUrl": "https://www.dndbeyond.com/spells/2346-leomunds-secret-chest",
+        "indexFields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2346-leomunds-secret-chest",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:142",
+      "srdGenericHeadingPage": 177,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Telepathic Bond",
+        "cardUrl": "https://www.dndbeyond.com/spells/2274-telepathic-bond",
+        "indexFields": {
+          "level": 5,
+          "school": "divination",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2274-telepathic-bond",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Rary's Telepathic Bond",
+        "cardUrl": "https://www.dndbeyond.com/spells/2356-rarys-telepathic-bond",
+        "indexFields": {
+          "level": 5,
+          "school": "divination",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2356-rarys-telepathic-bond",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:160",
+      "srdGenericHeadingPage": 185,
+      "rulesIdentityEstablished": false
+    },
+    {
+      "genericCard": {
+        "name": "Tiny Hut",
+        "cardUrl": "https://www.dndbeyond.com/spells/2280-tiny-hut",
+        "indexFields": {
+          "level": 3,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Minute",
+          "duration": "8 Hours",
+          "range": "Self (10 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2280-tiny-hut",
+          "status": 200,
+          "redirectUrl": "",
+          "bodyRead": false
+        }
+      },
+      "namedCard": {
+        "name": "Leomund's Tiny Hut",
+        "cardUrl": "https://www.dndbeyond.com/spells/2340-leomunds-tiny-hut",
+        "indexFields": {
+          "level": 3,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "indexTiming": {
+          "castingTime": "1 Minute",
+          "duration": "8 Hours",
+          "range": "Self (10 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2340-leomunds-tiny-hut",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "namedObservationId": "dndsu:spells:143",
+      "srdGenericHeadingPage": 187,
+      "rulesIdentityEstablished": false
+    }
+  ],
+  "srd": {
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+    "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+    "pages": 403,
+    "genericHeadingPages": {
+      "Acid Arrow": 114,
+      "Arcane Hand": 118,
+      "Arcanist's Magic Aura": 119,
+      "Black Tentacles": 121,
+      "Faithful Hound": 142,
+      "Floating Disk": 146,
+      "Freezing Sphere": 147,
+      "Hideous Laughter": 154,
+      "Instant Summons": 157,
+      "Magnificent Mansion": 162,
+      "Private Sanctum": 171,
+      "Resilient Sphere": 175,
+      "Secret Chest": 177,
+      "Telepathic Bond": 185,
+      "Tiny Hut": 187
+    }
+  },
+  "routeReceiptsSha256": "a5c62a4ebf3efd2b9cd4c508fe11f2bcec1742d163ceae841e24bd05ac4717f8",
+  "comparison2024": [
+    {
+      "name": "Otiluke's Resilient Sphere",
+      "cardUrl2014": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+      "cardUrl2024": "https://www.dndbeyond.com/spells/2619128-otilukes-resilient-sphere",
+      "indexFields2014": {
+        "level": 4,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexFields2024": {
+        "level": 4,
+        "school": "abjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming2024": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "30 ft."
+      },
+      "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Otiluke%27s%20Resilient%20Sphere",
+      "sha256": "5bfeb2f4d6f3a700b617dcf7c582952766e11eeb18ac5c959658276947f1c78f",
+      "inApprovedScope": false
+    },
+    {
+      "name": "Mordenkainen's Magnificent Mansion",
+      "cardUrl2014": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+      "cardUrl2024": "https://www.dndbeyond.com/spells/2619112-mordenkainens-magnificent-mansion",
+      "indexFields2014": {
+        "level": 7,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexFields2024": {
+        "level": 7,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming2024": {
+        "castingTime": "1 Minute",
+        "duration": "24 Hours",
+        "range": "300 ft."
+      },
+      "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Mordenkainen%27s%20Magnificent%20Mansion",
+      "sha256": "a4992586ca69770d0b11b39d278f0d82819f40bc13aafca5a62ad2406c5d4134",
+      "inApprovedScope": false
+    }
+  ],
+  "fullCardTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermissionForNamedPublisherText": "not-established",
+  "approvedDenominator": null
+}
