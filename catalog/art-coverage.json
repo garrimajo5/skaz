@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 761,
+  "total": 763,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 305,
-      "accepted": 305
+      "total": 307,
+      "accepted": 307
     }
   },
   "statuses": {
@@ -378,6 +378,7 @@
       "srd51:2014:monster:pony",
       "srd51:2014:monster:priest",
       "srd51:2014:monster:pseudodragon",
+      "srd51:2014:monster:purple-worm",
       "srd51:2014:monster:quasit",
       "srd51:2014:monster:quipper",
       "srd51:2014:monster:rakshasa",
@@ -385,6 +386,7 @@
       "srd51:2014:monster:raven",
       "srd51:2014:monster:red-dragon-wyrmling",
       "srd51:2014:monster:reef-shark",
+      "srd51:2014:monster:remorhaz",
       "srd51:2014:monster:rhinoceros",
       "srd51:2014:monster:riding-horse",
       "srd51:2014:monster:roc",
