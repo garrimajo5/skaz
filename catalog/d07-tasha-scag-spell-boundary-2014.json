@@ -1,0 +1,769 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "117",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "tashaIndexPages": [
+    {
+      "url": "https://www.dndbeyond.com/spells?filter-source=67",
+      "sha256": "8f974f98a23ee7b8e2baa80aa1588687e59888ef6d1c10d859a09df356955d18",
+      "rowCount": 20
+    },
+    {
+      "url": "https://www.dndbeyond.com/spells?filter-source=67&page=2",
+      "sha256": "5abd7e461b5ea4ea19dbc4984427e10741167d7ac1b1e2560ba6b8c5aa9422d5",
+      "rowCount": 1
+    }
+  ],
+  "scagIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=13",
+    "sha256": "427109dab331df45e46cd0b5ed1a11d4e7b4f7b21491f78bc848fb19758ec3d2",
+    "rowCount": 4
+  },
+  "rimeIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=66",
+    "sha256": "7c0b799d048c50db375b5bcf05be81a95c214d706c7eb2a88fd0fc86ac2bea64",
+    "rowCount": 3
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/tcoe",
+    "sha256": "1913d3daef7887b89c01ed9d0db46f09cf21936ae29d99d3cecb0e7a7cbeff6c",
+    "locator": "https://www.dndbeyond.com/sources/tcoe/magical-miscellany#Spells",
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/tcoe/magical-miscellany",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/tcoe/magical-miscellany",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/tcoe/magical-miscellany",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/tashas-cauldron-of-everything",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/tashas-cauldron-of-everything",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    ]
+  },
+  "scagErrata": {
+    "url": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf",
+    "sha256": "b208ec526a8e95752786e16464127da646e2702bff80f6ea7051bf79f63bee55",
+    "page": 2,
+    "version": "2.2",
+    "personalUseNotice": true
+  },
+  "spells": [
+    {
+      "name": "Blade of Disaster",
+      "observationId": "dndsu:spells:3048",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/654072-blade-of-disaster",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 9,
+        "school": "conjuration",
+        "components": [
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "60 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": true,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/654072-blade-of-disaster",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Booming Blade",
+      "observationId": "dndsu:spells:458",
+      "observationSources": [
+        "108",
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/2410-booming-blade",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 0,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Round",
+        "range": "Self (5 ft. )"
+      },
+      "scagErrata": {
+        "printedPage": 142,
+        "correctedRadiusFeet": 5,
+        "weaponMinimumSp": 1
+      },
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2410-booming-blade",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00013",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Dream of the Blue Veil",
+      "observationId": "dndsu:spells:3054",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 7,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "10 Minutes",
+        "duration": "6 Hours",
+        "range": "20 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Green-Flame Blade",
+      "observationId": "dndsu:spells:459",
+      "observationSources": [
+        "108",
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/2411-green-flame-blade",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 0,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Self (5 ft. )"
+      },
+      "scagErrata": {
+        "printedPage": 142,
+        "correctedRadiusFeet": 5,
+        "weaponMinimumSp": 1
+      },
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2411-green-flame-blade",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00013",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Intellect Fortress",
+      "observationId": "dndsu:spells:3049",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 3,
+        "school": "abjuration",
+        "components": [
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "30 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Lightning Lure",
+      "observationId": "dndsu:spells:460",
+      "observationSources": [
+        "108",
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/2412-lightning-lure",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 0,
+        "school": "evocation",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Self 15 ft."
+      },
+      "scagErrata": {
+        "printedPage": 143,
+        "correctedRadiusFeet": 15,
+        "weaponMinimumSp": null
+      },
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2412-lightning-lure",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00013",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Mind Sliver",
+      "observationId": "dndsu:spells:3050",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 0,
+        "school": "enchantment",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "60 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spirit Shroud",
+      "observationId": "dndsu:spells:3051",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 3,
+        "school": "necromancy",
+        "components": [
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "Self"
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Aberration",
+      "observationId": "dndsu:spells:3062",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/718613-summon-aberration",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 4,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/718613-summon-aberration",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Beast",
+      "observationId": "dndsu:spells:3063",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/721187-summon-beast",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 2,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/721187-summon-beast",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Celestial",
+      "observationId": "dndsu:spells:3066",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/721194-summon-celestial",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 5,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/721194-summon-celestial",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Construct",
+      "observationId": "dndsu:spells:3065",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/721195-summon-construct",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 4,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/721195-summon-construct",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Elemental",
+      "observationId": "dndsu:spells:3068",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/721199-summon-elemental",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 4,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/721199-summon-elemental",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Fey",
+      "observationId": "dndsu:spells:3070",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 3,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Fiend",
+      "observationId": "dndsu:spells:3064",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/719934-summon-fiend",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 6,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/719934-summon-fiend",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Shadowspawn",
+      "observationId": "dndsu:spells:3069",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/719948-summon-shadowspawn",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 3,
+        "school": "conjuration",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/719948-summon-shadowspawn",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Summon Undead",
+      "observationId": "dndsu:spells:3067",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/719951-summon-undead",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 3,
+        "school": "necromancy",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Hour",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/719951-summon-undead",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Sword Burst",
+      "observationId": "dndsu:spells:461",
+      "observationSources": [
+        "108",
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/2413-sword-burst",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 0,
+        "school": "conjuration",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Self 5 ft."
+      },
+      "scagErrata": {
+        "printedPage": 143,
+        "correctedRadiusFeet": 5,
+        "weaponMinimumSp": null
+      },
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/2413-sword-burst",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00013",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Tasha's Caustic Brew",
+      "observationId": "dndsu:spells:3047",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 1,
+        "school": "evocation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Minute",
+        "range": "Self (30 ft. )"
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Tasha's Mind Whip",
+      "observationId": "dndsu:spells:3053",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/719959-tashas-mind-whip",
+      "indexPage": 1,
+      "indexFields": {
+        "level": 2,
+        "school": "enchantment",
+        "components": [
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "1 Round",
+        "range": "90 ft."
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/719959-tashas-mind-whip",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Tasha's Otherworldly Guise",
+      "observationId": "dndsu:spells:3052",
+      "observationSources": [
+        "117"
+      ],
+      "cardUrl": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise",
+      "indexPage": 2,
+      "indexFields": {
+        "level": 6,
+        "school": "transmutation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": true,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Bonus Action",
+        "duration": "1 Minute",
+        "range": "Self"
+      },
+      "scagErrata": null,
+      "alsoInRimeIndex": false,
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/tashas-cauldron-of-everything",
+        "bodyRead": false
+      }
+    }
+  ],
+  "fullPublishedTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}

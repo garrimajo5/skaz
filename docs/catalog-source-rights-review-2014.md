@@ -345,6 +345,27 @@ Sinkhole и Time Ravage. Десять прямых адресов и ссылк�
 выбора. Глава, полный текст, редактор персонажа и права публикации
 остаются открытыми. [Сверка и SHA](../catalog/d07-wildemount-dunamancy-locators-2014.json)
 
+### Двадцать одно заклинание Tasha и пересечения с другими книгами
+
+В двух страницах фильтра Tasha найдена 21 карточка. Четыре строки у
+Tasha и Sword Coast Adventurer’s Guide имеют одни и те же цифровые ID
+2410–2413. Их метаданные совпадают, а прямые адреса ведут к товару SCAG.
+Blade of Disaster с ID 654072 виден также у Icewind Dale. Прямой адрес
+ведёт к этой книге. Эти наблюдения сохраняют отдельные источники и не
+доказывают совпадение печатных редакций.
+[Указатель Tasha](https://www.dndbeyond.com/spells?filter-source=67) ·
+[SCAG](https://www.dndbeyond.com/spells?filter-source=13) ·
+[Icewind Dale](https://www.dndbeyond.com/spells?filter-source=66)
+
+Эррата SCAG 2.2 прямо уточняет радиус четырёх заговоров: 5 футов у
+Booming Blade, Green-Flame Blade и Sword Burst, 15 у Lightning Lure.
+У двух заговоров с оружием материальный компонент требует оружие
+ближнего боя стоимостью от 1 см. Страница PDF содержит разрешение
+на печать и копирование для личного использования. Основание для
+публикации текста и полная сверка редакций остаются открытыми.
+[Эррата, с. 2](https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2) ·
+[Отчёт и SHA](../catalog/d07-tasha-scag-spell-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас
