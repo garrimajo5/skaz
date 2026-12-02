@@ -1224,6 +1224,14 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/210-spell-scroll/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:spell-scroll",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242"
     }
   ],
   "bestiary": [

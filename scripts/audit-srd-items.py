@@ -134,6 +134,38 @@ def giant_strength_potion_rarities(text):
     return dict(zip(GIANT_STRENGTH_POTIONS, (hill, frost_stone, frost_stone, fire, cloud, storm)))
 
 
+SCROLL_RARITY = f'(?:{RARITY}|varies)'
+SCROLL_HEADER = rf'\b(?P<name>Spell Scroll) (?P<kind>Scroll), (?P<rarity>{SCROLL_RARITY})\b'
+SCROLL_LEVELS = ('Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th')
+SCROLL_RARITIES_RU = {
+    'обычный': 'common', 'необычный': 'uncommon', 'редкий': 'rare',
+    'очень редкий': 'very-rare', 'легендарный': 'legendary',
+}
+
+
+def spell_scroll_rows(text):
+    section = re.search(
+        r'\bSpell Scroll Scroll, varies .*? Spell Scroll Spell Level Rarity Save DC Attack Bonus '
+        r'(?P<table>.*?) A wizard spell .*? Spellguard Shield Armor\b', text,
+    )
+    if not section:
+        raise ValueError('Missing bounded Spell Scroll table')
+    table = section['table']
+    matches = list(re.finditer(rf'(\w+) ({RARITY}) (\d+) \+(\d+)\b', table, re.IGNORECASE))
+    if (tuple(row[1] for row in matches) != SCROLL_LEVELS or
+            ' '.join(row[0] for row in matches) != table):
+        raise ValueError('Incomplete or unexpected Spell Scroll rows')
+    return [(level, row[2].lower().replace(' ', '-'), int(row[3]), int(row[4]))
+            for level, row in enumerate(matches)]
+
+
+def spell_scroll_card_rows(text):
+    pattern = (r'^(Заговор|[1-9] круг) — '
+               rf"({'|'.join(SCROLL_RARITIES_RU)}) · СЛ (\d+) · атака \+(\d+)$")
+    return [(0 if label == 'Заговор' else int(label[0]), SCROLL_RARITIES_RU[rarity], int(dc), int(attack))
+            for label, rarity, dc, attack in re.findall(pattern, text, re.MULTILINE)]
+
+
 def item_capacity(name, tail):
     boundary, clause = ITEM_CAPACITY_CLAUSES[name]
     if boundary:
@@ -186,6 +218,9 @@ def header(text, name):
             raise ValueError(f'Missing bounded {kind} variant header: {name}')
         return {'type': kind, 'rarity': rarities[int(tier[2]) - 1].replace(' ', '-'),
                 'attunement': False}
+    if name == 'Spell Scroll':
+        return {'type': 'scroll', 'rarity': 'varies', 'attunement': False,
+                'spellScrollRows': spell_scroll_rows(text)}
     giant_strength = re.fullmatch(r'Potion of (Hill|Frost|Stone|Fire|Cloud|Storm) Giant Strength', name)
     if giant_strength:
         rarity = giant_strength_potion_rarities(text)[giant_strength[1]]
@@ -242,7 +277,7 @@ def header(text, name):
     return result
 
 
-def item_heading_inventory(pages, pattern, types, type_clause=None):
+def item_heading_inventory(pages, pattern, types, type_clause=None, rarity=RARITY):
     sections = {kind: [] for kind in types}
     labels = '|'.join(kind.title() for kind in types)
     type_clause = type_clause or labels
@@ -250,7 +285,7 @@ def item_heading_inventory(pages, pattern, types, type_clause=None):
     for page, source in sorted(pages.items()):
         text = normalize(source)
         matches = list(re.finditer(pattern, text))
-        if len(matches) != len(re.findall(rf'\b(?:{type_clause}), (?:{RARITY})\b', text)):
+        if len(matches) != len(re.findall(rf'\b(?:{type_clause}), (?:{rarity})\b', text)):
             raise ValueError(f'Unrecognized {labels.lower().replace("|", " or ")} heading on page {page}')
         for match in matches:
             name, kind = match['name'], match['kind'].lower()
@@ -307,6 +342,10 @@ def potion_inventory(pages):
     return [{'itemType': 'potion', 'entries': entries}]
 
 
+def scroll_inventory(pages):
+    return item_heading_inventory(pages, SCROLL_HEADER, ('scroll',), rarity=SCROLL_RARITY)
+
+
 def check_item_inventory(source_pages, manifest, cards, extract):
     if (manifest['sourceSha256'] != SHA256 or manifest['ruleset'] != '5e-2014' or
             manifest['sourcePageRange'] != list(ROD_STAFF_PAGES) or
@@ -335,7 +374,7 @@ def check_rod_staff_inventory(source_pages, manifest, cards):
 
 def differences(card, expected):
     item = card['item']
-    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment')
+    metadata = ('requirementEn', 'chargeMaximum', 'matchingAlignment', 'spellScrollRows')
     errors = [key for key, value in expected.items() if key not in metadata and item.get(key) != value]
     requirement = expected.get('requirementEn')
     if requirement and requirement not in ATTUNEMENT_REQUIREMENTS:
@@ -356,6 +395,8 @@ def differences(card, expected):
             errors.append('chargeMaximum')
     elif 'charges' in item:
         errors.append('unsupported charges')
+    if 'spellScrollRows' in expected and spell_scroll_card_rows(card['text']) != expected['spellScrollRows']:
+        errors.append('spellScrollRows')
     return errors
 
 
@@ -403,6 +444,8 @@ def main():
     weapon_coverage = check_item_inventory(source_pages, weapons, cards, weapon_inventory)
     potions = json.loads((ROOT / 'catalog/srd51-potion-inventory.json').read_text(encoding='utf-8'))
     potion_coverage = check_item_inventory(source_pages, potions, cards, potion_inventory)
+    scrolls = json.loads((ROOT / 'catalog/srd51-scroll-inventory.json').read_text(encoding='utf-8'))
+    scroll_coverage = check_item_inventory(source_pages, scrolls, cards, scroll_inventory)
     coverage = check_rod_staff_inventory(source_pages, rod_staff, cards)
     ring_wand_coverage = check_item_inventory(source_pages, ring_wand, cards, ring_wand_inventory)
     if args.item_type:
@@ -430,8 +473,9 @@ def main():
             failures.append({'id': card['id'], 'error': str(error)})
     print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'ringWandCoverage': ring_wand_coverage,
                       'armorCoverage': armor_coverage, 'weaponCoverage': weapon_coverage, 'potionCoverage': potion_coverage,
+                      'scrollCoverage': scroll_coverage,
                       'failures': failures,
-                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
+                      'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities, Wonder table ranges and Spell Scroll levels only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)
 

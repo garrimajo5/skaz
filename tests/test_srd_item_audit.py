@@ -6,6 +6,36 @@ audit = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/audit-
 header, differences = audit['header'], audit['differences']
 
 
+class SpellScrollAuditTests(unittest.TestCase):
+    source = (
+        'Spell Scroll Scroll, varies Description. Spell Scroll Spell Level Rarity Save DC Attack Bonus '
+        'Cantrip Common 13 +5 1st Common 13 +5 2nd Uncommon 13 +5 3rd Uncommon 15 +7 '
+        '4th Rare 15 +7 5th Rare 17 +9 6th Very rare 17 +9 7th Very rare 18 +10 '
+        '8th Very rare 18 +10 9th Legendary 19 +11 A wizard spell text. Spellguard Shield Armor (shield), very rare.'
+    )
+
+    def test_scroll_table_is_bounded_and_contains_every_level(self):
+        expected = header(self.source, 'Spell Scroll')
+        self.assertEqual(len(expected['spellScrollRows']), 10)
+        self.assertEqual(expected['spellScrollRows'][0], (0, 'common', 13, 5))
+        self.assertEqual(expected['spellScrollRows'][9], (9, 'legendary', 19, 11))
+        with self.assertRaisesRegex(ValueError, 'bounded Spell Scroll table'):
+            header(self.source.replace('Spellguard Shield Armor', 'Other Shield'), 'Spell Scroll')
+        with self.assertRaisesRegex(ValueError, 'Incomplete or unexpected Spell Scroll rows'):
+            header(self.source.replace('8th Very rare 18 +10 ', ''), 'Spell Scroll')
+
+    def test_wrong_scroll_attack_or_rarity_fails_field_comparison(self):
+        expected = header(self.source, 'Spell Scroll')
+        rarities = {value: key for key, value in audit['SCROLL_RARITIES_RU'].items()}
+        rows = [f"{'Заговор' if level == 0 else str(level) + ' круг'} — {rarities[rarity]} · СЛ {dc} · атака +{attack}"
+                for level, rarity, dc, attack in expected['spellScrollRows']]
+        card = {'item': {'type': 'scroll', 'rarity': 'varies', 'attunement': False}, 'text': '\n'.join(rows)}
+        self.assertEqual(differences(card, expected), [])
+        card['text'] = card['text'].replace('9 круг — легендарный · СЛ 19 · атака +11',
+                                            '9 круг — легендарный · СЛ 19 · атака +10')
+        self.assertEqual(differences(card, expected), ['spellScrollRows'])
+
+
 class PotionInventoryTests(unittest.TestCase):
     giant_heading = 'Potion of Giant Strength Potion, rarity varies'
     giant_table = (
