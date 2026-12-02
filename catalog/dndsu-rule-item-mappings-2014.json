@@ -1520,6 +1520,19 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211"
+    },
+    {
+      "url": "https://dnd.su/items/245-crystal-ball/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:crystal-ball",
+        "srd51:2014:item:crystal-ball-of-mind-reading",
+        "srd51:2014:item:crystal-ball-of-telepathy",
+        "srd51:2014:item:crystal-ball-of-true-seeing"
+      ],
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214"
     }
   ],
   "bestiary": [

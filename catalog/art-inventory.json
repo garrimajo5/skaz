@@ -1007,6 +1007,82 @@
     "contentSha256": "3504ceb17c248ec7025685a79fe84063e71832dd43a2e140d35598bddb7d7964"
   },
   {
+    "id": "srd51:2014:item:crystal-ball",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Хрустальный шар",
+      "en": "Crystal Ball"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 214–215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "793d91bdf4f3777693b152a5c6c09acd38dc6cb9516b98f3f943702b132aa64f"
+  },
+  {
+    "id": "srd51:2014:item:crystal-ball-of-mind-reading",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Хрустальный шар чтения мыслей",
+      "en": "Crystal Ball of Mind Reading"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 214–215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a2530f02508ad4683aac2489e38a414584acd25237557ae42fa3ec5f81145b7a"
+  },
+  {
+    "id": "srd51:2014:item:crystal-ball-of-telepathy",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Хрустальный шар телепатии",
+      "en": "Crystal Ball of Telepathy"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 214–215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ab3035cc2f53c8f0da68d39a7d19cd6721d4429280fdb9421595249cf559237d"
+  },
+  {
+    "id": "srd51:2014:item:crystal-ball-of-true-seeing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Хрустальный шар истинного зрения",
+      "en": "Crystal Ball of True Seeing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 214–215.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "8f45380d2b4eecd352f69d49151589112e692b325c092288a4f5ec23b1c05342"
+  },
+  {
     "id": "srd51:2014:item:cube-of-force",
     "kind": "item",
     "ruleset": "5e-2014",

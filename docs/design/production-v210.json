@@ -1,0 +1,121 @@
+{
+  "batch": "production-v210",
+  "entries": [
+    {
+      "id": "srd51:2014:item:crystal-ball",
+      "sourcePath": "data/art-production-v210/crystal-ball.png",
+      "sourceSha256": "b054079af103d93f99a4daeb16898a647a34425eb51c38d2b781e3960b9f4a34",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration for SKAZ: a single complete six-inch crystal scrying sphere, pale clear glass, silver-blue wispy light at its center, sturdy dark crown ring instead of a large base. True transparent alpha, centered square, 12% padding, tactile painterly rendering, strong simple silhouette legible at 40 pixels. No floor, border, letters, labels, human eye, hands, external effects or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 8
+          },
+          {
+            "size": 384,
+            "margin": 31
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball-of-mind-reading",
+      "sourcePath": "data/art-production-v210/crystal-ball-of-mind-reading.png",
+      "sourceSha256": "b386f829d82242644584ab5d1b988edacc5a6c1025370f1777cec6fc1937a6f5",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration for SKAZ: a single complete six-inch crystal scrying sphere, lilac-tinted glass with two small layered luminous ripples inside, narrow silver faceted cradle. True transparent alpha, centered square, 12% padding, tactile painterly rendering, strong simple silhouette legible at 40 pixels. No floor, border, letters, labels, human eye, hands, external effects or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 8
+          },
+          {
+            "size": 384,
+            "margin": 33
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball-of-telepathy",
+      "sourcePath": "data/art-production-v210/crystal-ball-of-telepathy.png",
+      "sourceSha256": "afb477a8e223e85a05a8453896f2bd7e3cec9d25b074ec99c9ea742fd5f97ccf",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration for SKAZ: a single complete six-inch crystal scrying sphere, sea-green transparent orb holding two small highlights connected by a delicate line within the glass, dark brass crown band. True transparent alpha, centered square, 12% padding, tactile painterly rendering, strong simple silhouette legible at 40 pixels. No floor, border, letters, labels, human eye, hands, external effects or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball-of-true-seeing",
+      "sourcePath": "data/art-production-v210/crystal-ball-of-true-seeing.png",
+      "sourceSha256": "778cb3ccb263b67b5935fba19e73d1795acda11037a45da9a4ac5d9756f175f1",
+      "referenceDrafts": [],
+      "brief": "One original fantasy tabletop inventory illustration for SKAZ: a single complete six-inch crystal scrying sphere, clear amber-tinted crystal with an optical ring centered inside, nicely faceted gold collar, restrained bright edge. True transparent alpha, centered square, 12% padding, tactile painterly rendering, strong simple silhouette legible at 40 pixels. No floor, border, letters, labels, human eye, hands, external effects or branded assets.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 8
+          },
+          {
+            "size": 384,
+            "margin": 32
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      }
+    }
+  ]
+}

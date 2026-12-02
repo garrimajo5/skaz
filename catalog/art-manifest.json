@@ -39821,6 +39821,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball",
+      "contentSha256": "793d91bdf4f3777693b152a5c6c09acd38dc6cb9516b98f3f943702b132aa64f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v210/crystal-ball.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b054079af103d93f99a4daeb16898a647a34425eb51c38d2b781e3960b9f4a34",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/crystal-ball-thumbnail-5f0f996d3084c179.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16586,
+          "sha256": "5f0f996d3084c179f653eb53a45c9a4bb4ee8ef01a665e6aa2756faff6a0a8c9",
+          "derivedFrom": "b054079af103d93f99a4daeb16898a647a34425eb51c38d2b781e3960b9f4a34",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/crystal-ball-original-6a72d176ae52892a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 220359,
+          "sha256": "6a72d176ae52892a161e96e02bdb6a3d0c961f7b1bb7d737ad6b315188ba865f",
+          "derivedFrom": "b054079af103d93f99a4daeb16898a647a34425eb51c38d2b781e3960b9f4a34",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball-of-mind-reading",
+      "contentSha256": "a2530f02508ad4683aac2489e38a414584acd25237557ae42fa3ec5f81145b7a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v210/crystal-ball-of-mind-reading.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b386f829d82242644584ab5d1b988edacc5a6c1025370f1777cec6fc1937a6f5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/crystal-ball-of-mind-reading-thumbnail-5de8a980d7627de6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15842,
+          "sha256": "5de8a980d7627de621283a256a18b922ad4178df3d80e073237cc37face16fdd",
+          "derivedFrom": "b386f829d82242644584ab5d1b988edacc5a6c1025370f1777cec6fc1937a6f5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/crystal-ball-of-mind-reading-original-874ad58ef4ebf163.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 209887,
+          "sha256": "874ad58ef4ebf1638494e877abdbeb566e4d594ed7d2407e2ac2e80704f756bd",
+          "derivedFrom": "b386f829d82242644584ab5d1b988edacc5a6c1025370f1777cec6fc1937a6f5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball-of-telepathy",
+      "contentSha256": "ab3035cc2f53c8f0da68d39a7d19cd6721d4429280fdb9421595249cf559237d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v210/crystal-ball-of-telepathy.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "afb477a8e223e85a05a8453896f2bd7e3cec9d25b074ec99c9ea742fd5f97ccf",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/crystal-ball-of-telepathy-thumbnail-30d1788d7ac60e49.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14395,
+          "sha256": "30d1788d7ac60e49cf3bd3dcd87edaa1eaf29ab297d0bdd3bedbc4d882b6dcc0",
+          "derivedFrom": "afb477a8e223e85a05a8453896f2bd7e3cec9d25b074ec99c9ea742fd5f97ccf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/crystal-ball-of-telepathy-original-104ce82c91afd2da.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 197289,
+          "sha256": "104ce82c91afd2da4a94f4a32063f59db2bd8b149e74ba8ca7e616bbb5f418cc",
+          "derivedFrom": "afb477a8e223e85a05a8453896f2bd7e3cec9d25b074ec99c9ea742fd5f97ccf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crystal-ball-of-true-seeing",
+      "contentSha256": "8f45380d2b4eecd352f69d49151589112e692b325c092288a4f5ec23b1c05342",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v210/crystal-ball-of-true-seeing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "778cb3ccb263b67b5935fba19e73d1795acda11037a45da9a4ac5d9756f175f1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-crystal-balls-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/crystal-ball-of-true-seeing-thumbnail-d2b0fa6a2130e30b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17000,
+          "sha256": "d2b0fa6a2130e30b2b0db21ac6636e54d2101b062b8c4d1077484c4a359beeec",
+          "derivedFrom": "778cb3ccb263b67b5935fba19e73d1795acda11037a45da9a4ac5d9756f175f1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/crystal-ball-of-true-seeing-original-52d8e6819ea83a8f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 237408,
+          "sha256": "52d8e6819ea83a8f36c58322a2a67e866e1f30a320bcfa0c47afad923c4206fb",
+          "derivedFrom": "778cb3ccb263b67b5935fba19e73d1795acda11037a45da9a4ac5d9756f175f1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
