@@ -2261,6 +2261,63 @@
     "contentSha256": "aa627cf807dc29707e428eb0769ca177a695338dd373fedd4dcbd570f1e24049"
   },
   {
+    "id": "srd51:2014:item:shield-plus-1",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Щит +1",
+      "en": "Shield, +1"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "51d59e2e2529738ea3f93480eadb44c895227b165ca27465025bc1775d311356"
+  },
+  {
+    "id": "srd51:2014:item:shield-plus-2",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Щит +2",
+      "en": "Shield, +2"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "f3081436d7c89900e01ef45e7d43fea52f09e9c9e56ee2b7a64efab661345b01"
+  },
+  {
+    "id": "srd51:2014:item:shield-plus-3",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Щит +3",
+      "en": "Shield, +3"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "68d6838e76ac35b4cb933a2d622e431cd0a1c2770343951a7e9667ff857a631f"
+  },
+  {
     "id": "srd51:2014:item:slippers-of-spider-climbing",
     "kind": "item",
     "ruleset": "5e-2014",

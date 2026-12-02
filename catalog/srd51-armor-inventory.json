@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Armor and shield headings in the pinned SRD 5.1; the armor and shield +1/+2/+3 groups expand to three variants each",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    205,
+    252
+  ],
+  "sections": [
+    {
+      "itemType": "armor",
+      "entries": [
+        {
+          "id": "srd51:2014:item:adamantine-armor",
+          "nameEn": "Adamantine Armor",
+          "page": 207,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:animated-shield",
+          "nameEn": "Animated Shield",
+          "page": 208,
+          "subtype": "shield"
+        },
+        {
+          "id": "srd51:2014:item:armor-plus-1",
+          "nameEn": "Armor, +1",
+          "page": 208,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:armor-plus-2",
+          "nameEn": "Armor, +2",
+          "page": 208,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:armor-plus-3",
+          "nameEn": "Armor, +3",
+          "page": 208,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:armor-of-invulnerability",
+          "nameEn": "Armor of Invulnerability",
+          "page": 208,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:armor-of-resistance",
+          "nameEn": "Armor of Resistance",
+          "page": 208,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:armor-of-vulnerability",
+          "nameEn": "Armor of Vulnerability",
+          "page": 209,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:arrow-catching-shield",
+          "nameEn": "Arrow-Catching Shield",
+          "page": 209,
+          "subtype": "shield"
+        },
+        {
+          "id": "srd51:2014:item:demon-armor",
+          "nameEn": "Demon Armor",
+          "page": 218,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:dragon-scale-mail",
+          "nameEn": "Dragon Scale Mail",
+          "page": 219,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:dwarven-plate",
+          "nameEn": "Dwarven Plate",
+          "page": 220,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:elven-chain",
+          "nameEn": "Elven Chain",
+          "page": 220,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:glamoured-studded-leather",
+          "nameEn": "Glamoured Studded Leather",
+          "page": 224,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:mithral-armor",
+          "nameEn": "Mithral Armor",
+          "page": 231,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:plate-armor-of-etherealness",
+          "nameEn": "Plate Armor of Etherealness",
+          "page": 233,
+          "subtype": "worn"
+        },
+        {
+          "id": "srd51:2014:item:shield-plus-1",
+          "nameEn": "Shield, +1",
+          "page": 242,
+          "subtype": "shield"
+        },
+        {
+          "id": "srd51:2014:item:shield-plus-2",
+          "nameEn": "Shield, +2",
+          "page": 242,
+          "subtype": "shield"
+        },
+        {
+          "id": "srd51:2014:item:shield-plus-3",
+          "nameEn": "Shield, +3",
+          "page": 242,
+          "subtype": "shield"
+        },
+        {
+          "id": "srd51:2014:item:shield-of-missile-attraction",
+          "nameEn": "Shield of Missile Attraction",
+          "page": 242,
+          "subtype": "shield"
+        },
+        {
+          "id": "srd51:2014:item:spellguard-shield",
+          "nameEn": "Spellguard Shield",
+          "page": 242,
+          "subtype": "shield"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "batch": "production-v189",
+  "entries": [
+    {
+      "id": "srd51:2014:item:shield-plus-1",
+      "sourcePath": "data/art-production-v189/shield-plus-1.png",
+      "sourceSha256": "d347662a6dad5cd57b9a0688937368404306d13abc4a2fe09c04261c67342af2",
+      "referenceDrafts": [],
+      "brief": "Shield +1, an enchanted round sturdy chestnut oak shield with a brushed bronze rim and one ornate amber diamond metal inlay immediately above the central boss, steel fasteners. The single amber inlay is large and readable, no other gems, no numerals. Reliable restrained artisan feel. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by about 10 percent empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-shield-tiers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield-plus-2",
+      "sourcePath": "data/art-production-v189/shield-plus-2.png",
+      "sourceSha256": "bf2ac93e50da7f93f0be7fa827a612c343e5d0167950a4a3a26ebf5373f169fb",
+      "referenceDrafts": [],
+      "brief": "Shield +2, an enchanted blue-painted heater shield, a classic triangular curved medieval shield with squared shoulders, silver rim and exactly two separated prominent elongated sapphire inlays side by side near the top. Deep cobalt enamel, believable steel texture, bold handsome silhouette. No other stones or numerals. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by about 10 percent empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-shield-tiers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield-plus-3",
+      "sourcePath": "data/art-production-v189/shield-plus-3.png",
+      "sourceSha256": "b7ef689f0ee66b70fb10adc92554758dc00bd855c43c6fae7b24af71fc2ad7a8",
+      "referenceDrafts": [],
+      "brief": "Shield +3, an enchanted broad pointed kite-shaped fantasy shield with burnished gold edging and pale ivory field, exactly three separated large emerald inlays arranged in a simple triangular pattern around the boss, no other gems. Antique warm gold and pale cloth texture, opulent and legible, no numerals. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by about 10 percent empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 6
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-shield-tiers-77.md"
+      }
+    }
+  ]
+}

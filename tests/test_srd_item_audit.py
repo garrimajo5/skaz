@@ -162,6 +162,25 @@ class ItemAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate item heading'):
             extract({238: pages[238], 239: pages[238]})
 
+    def test_armor_and_shield_tiers_keep_distinct_rarity_and_subtype(self):
+        armor = ('Armor, +1, +2, or +3 Armor (light, medium, or heavy), rare (+1), very rare (+2), '
+                 'or legendary (+3) You have a bonus to AC while wearing this armor.')
+        shield = ('Shield, +1, +2, or +3 Armor (shield), uncommon (+1), rare (+2), or very rare (+3) '
+                  'While holding this shield, you have a bonus to AC.')
+        sections = audit['armor_inventory']({208: armor, 242: shield})
+        self.assertEqual([row['subtype'] for row in sections[0]['entries']], ['worn'] * 3 + ['shield'] * 3)
+        for group, source, rarities in [
+            ('Armor', armor, ['rare','very-rare','legendary']),
+            ('Shield', shield, ['uncommon','rare','very-rare']),
+        ]:
+            for bonus, rarity in enumerate(rarities, start=1):
+                name = f'{group}, +{bonus}'
+                self.assertEqual(header(source, name), {'type':'armor', 'rarity':rarity, 'attunement':False})
+            with self.assertRaisesRegex(ValueError, 'bounded armor variant header'):
+                header(source.replace('very rare', 'rare'), f'{group}, +2')
+        with self.assertRaisesRegex(ValueError, 'Unrecognized armor heading'):
+            audit['armor_inventory']({242: shield.replace('+1, +2, or +3', '+1 or +3')})
+
     def test_staff_attunement_preserves_the_full_class_list(self):
         expected = header('Staff of Withering Staff, rare (requires attunement by a cleric, druid, or warlock) This staff has 3 charges and regains some each day.', 'Staff of Withering')
         card = {'item': {'type': 'staff', 'rarity': 'rare', 'attunement': True,
