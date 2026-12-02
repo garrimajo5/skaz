@@ -258,7 +258,18 @@ function quickPanel(){
   ?SkazPlayPresentation.historyButton('play-health-history'):'';
  const question=concentrationQuestion();
  const concentration=`<div class="quick-concentration-row ${question?'concentration-pending':''}">${state.concentration?`<span class="quick-concentration" title="Концентрация: ${esc(state.concentration)}"><span data-ui-icon="focus"></span> ${esc(state.concentration)}</span><button id="quick-end-concentration" data-concentration="${esc(state.concentration)}" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-label="Завершить концентрацию: ${esc(state.concentration)}" ${SkazStorage.editable()?'':'disabled'}>Снять</button>`:'<span class="quick-concentration">Без концентрации</span>'}${question}</div>`;
- return `${question?concentration:''}${history}<div class="quick-resources" tabindex="0" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div><div id="play-quick-item-charges"></div>${question?'':concentration}${conditionChips()}<div class="quick-extras"><button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button><button id="rest" class="secondary"><span data-ui-icon="rest"></span> Отдых</button><button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button></div>`;}
+ return `${question?concentration:''}<div class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
+ <div id="play-quick-item-charges"></div>
+ <details class="quick-tools"><summary aria-label="Другие действия с ресурсами" title="Другие действия с ресурсами"><span data-ui-icon="more" aria-hidden="true"></span></summary>
+  <div class="quick-tools-panel">${history}${question?'':concentration}${conditionChips()}
+   <div class="quick-extras">
+    <button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button>
+    <button id="rest" class="secondary"><span data-ui-icon="rest"></span> Отдых</button>
+    <button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button>
+   </div>
+  </div>
+ </details>`;
+}
 function revealBottomNavButton(nav, button) {
  if(!button || !nav.clientWidth || nav.scrollWidth <= nav.clientWidth || !button.getClientRects().length) return;
  const left = nav.getBoundingClientRect().left + nav.clientLeft;
@@ -282,6 +293,7 @@ function paintQuickPanel(quick,markup){
   const updated=current&&(key==='play-quick-item-charges'||quickPartMarkup.get(current)===expected||
    key==='quick-resources'&&patchQuickTracker(current,draft)||
    key==='quick-concentration-row'&&patchQuickConcentration(current,draft))?current:draft;
+  if(key==='quick-tools'&&current&&updated!==current)updated.open=current.open;
   if(updated!==position)quick.insertBefore(updated,position);
   if(current&&updated!==current)current.remove();
   byKey.delete(key);
@@ -371,7 +383,8 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
  const resourceFocus=updateResources?quickResourceFocus():null;
- const resourceScroll=updateResources?{top:quick.scrollTop,left:quick.scrollLeft}:null;
+ const resourceViewport=quick.querySelector('.quick-resources')||quick;
+ const resourceScroll=updateResources?{top:resourceViewport.scrollTop,left:resourceViewport.scrollLeft}:null;
  if(!retainQuickPanel&&quick.parentElement!==home) home.append(quick);
  quick.hidden=page!=='play'||SkazPlay.summonActive();
  document.body.dataset.page=page;
@@ -433,8 +446,9 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const resourceSlot=$('#play-quick-slot');
  if(resourceSlot&&quick.parentElement!==resourceSlot)resourceSlot.append(quick);
  if(resourceScroll){
-  quick.scrollTop=resourceScroll.top;
-  quick.scrollLeft=resourceScroll.left;
+  const viewport=quick.querySelector('.quick-resources')||quick;
+  viewport.scrollTop=resourceScroll.top;
+  viewport.scrollLeft=resourceScroll.left;
  }
  $$('[data-page]').forEach(button=>{
   const nav=button.closest('nav');
@@ -601,7 +615,7 @@ function restoreHealthDialogFocus() {
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
- play:'#play-battle-toggle, .play-actor-tools button:not([hidden]), .play-actions button',
+ play:'.play-battle-controls button:not([hidden]), .play-combat-bar button, .play-actor-tools button:not([hidden]), .play-actions button',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -991,7 +1005,8 @@ SkazStorage.boot();
 
 // Reserve the measured bars, including wrapping and safe-area padding.
 $('#quick-state').addEventListener('focusin', event => {
- const panel = event.currentTarget, button = event.target;
+ const button = event.target;
+ const panel = button.closest?.('.quick-resources')||event.currentTarget;
  if (!button.matches('button:focus-visible') || panel.scrollWidth <= panel.clientWidth || getComputedStyle(panel).overflowX !== 'auto') return;
  requestAnimationFrame(() => {
   if (document.activeElement !== button) return;
@@ -1004,7 +1019,7 @@ $('#quick-state').addEventListener('focusin', event => {
 });
 function revealSectionFormField(){
  const field=document.activeElement;
- if(!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,#play-summon-form) :is(input,textarea,select)'))return;
+ if(!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,#play-summon-form,#play-turn-form) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const fields=field.closest('.entity-fields,.proposal-fields');
  const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
@@ -1040,7 +1055,7 @@ if(typeof ResizeObserver!=='undefined'){
    revealBottomNavButton(nav, target);
   }
   const navHeight = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().height : 0;
-  const bottomBarHeight = bar && getComputedStyle(bar).getPropertyValue('--pult-side').trim() !== '1' ? bar.getBoundingClientRect().height : 0;
+  const bottomBarHeight = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;
   const titleHeight = heading && getComputedStyle(heading).position === 'sticky' ? heading.getBoundingClientRect().height : 0;
   rootStyle.setProperty('--workspace-header-height', titleHeight + 'px');
   rootStyle.setProperty('--nav-height', navHeight + 'px');

@@ -499,7 +499,7 @@ test('workspace headings reserve actions for battle and returning to the game',(
  h.run("globalThis.SkazMap={view:()=>'<section>Места</section>'}; globalThis.SkazCatalog={view:()=>'<section>Каталог</section>'}; SkazStorage.inventory=()=>{};");
  const cases=[
   ...['hero','spells','journal','inventory','quests','map','library'].map(route=>({route,buttons:[]})),
-  {route:'play',buttons:['play-battle-toggle']},
+  {route:'play',buttons:['play-battle-end','play-battle-toggle','play-next-round']},
   {route:'campaign',buttons:['Вернуться в игру']},
  ];
  for(const {route,buttons} of cases){

@@ -607,11 +607,10 @@ test('quick access has one resource mount and keeps actor identity in its status
  const h=harness(),html=h.api.view();
  assert.match(html,/<h1>Быстрый доступ<\/h1>/);
  assert.match(html,/<p class="play-section-caption" aria-hidden="true">Командная панель<\/p>\s*<h2>Быстрые действия<\/h2>/);
- assert.match(html,/<p class="play-section-caption" aria-hidden="true">Остаток<\/p>\s*<h2 id="play-resources-title">Ресурсы<\/h2>/);
+ assert.match(html,/<div class="play-combat-bar">[\s\S]*aria-label="Ресурсы героя"[\s\S]*<div class="play-layout">/);
  assert.match(html,/aria-label="Состояние активного персонажа"[\s\S]*<strong>Hero<\/strong>/);
  assert.match(html,/<strong><span class="play-hp-current" style="--play-hp-number-width:2ch">20<\/span><span> \/ 38<\/span>/);
  assert.equal((html.match(/id="play-quick-slot"/g)||[]).length,1);
- assert.match(html,/id="play-history"/);
  h.setHp('18" onfocus="bad');
  const safe=h.api.view();
  assert.match(safe,/value="18&quot; onfocus=&quot;bad"/);
@@ -626,7 +625,7 @@ test('Quick Access and preparation share the actor band, while only Quick Access
  const start='<div class="play-actor-strip">';
  const play=h.api.view();
  assert.ok(play.includes(start));
- const strip=play.slice(play.indexOf(start),play.indexOf('<div class="play-layout">')).trim();
+ const strip=play.slice(play.indexOf(start),play.indexOf('<div class="play-combat-bar">')).trim();
  const prepared=presentation.prepare(view);
  assert.ok(prepared.includes(strip));
  assert.match(play,/<div class="play-layout">\s*<div class="play-actions">\s*<div class="play-actor-tools" role="group" aria-label="Участники">/);
@@ -913,24 +912,56 @@ test('the spell picker uses the visual viewport only while it is reduced without
  assert.equal(attributes.size,0);
 });
 
-test('a manual battle starts at one, advances and ends in place',async()=>{
+test('a manual battle switches the controls in the heading without repainting Quick Access',async()=>{
  const h=harness({environment:{render:()=>assert.fail('The round controls should update without rendering Quick Access')}});
- const toggle=h.get('play-battle-toggle'),round=h.get('play-next-round');
- assert.match(h.api.view(),/id="play-battle-toggle" aria-pressed="false"><span class="play-battle-caption"><span class="play-battle-start">Начать бой<\/span><span class="play-battle-stop">Завершить бой<\/span>/);
+ const start=h.get('play-battle-toggle'),round=h.get('play-next-round'),end=h.get('play-battle-end');
+ assert.match(h.api.view(),/id="play-battle-end" hidden[\s\S]*id="play-battle-toggle"[^>]*>Начать бой/);
  await h.click('play-battle-toggle');
- assert.equal(toggle['aria-pressed'],'true');
- assert.equal(toggle.textContent,'','The state change must leave both caption nodes intact');
+ assert.equal(start.hidden,true);
+ assert.equal(end.hidden,false);
  assert.equal(round.hidden,false);
- assert.match(h.api.view(),/Завершить бой[\s\S]*Раунд 1/);
+ assert.match(h.api.view(),/id="play-next-round"[^>]*Текущий раунд 1[^>]*><span data-ui-icon="add"/);
  await h.click('play-next-round');
  assert.match(round['aria-label'],/Текущий раунд 2/);
- assert.equal(h.get('play-round-label').textContent,'Раунд 2');
+ assert.equal(h.get('play-round-label').textContent,'2');
  assert.equal(round.textContent,'','The round update must leave the icon markup intact');
- assert.match(h.api.view(),/id="play-round-label">Раунд 2<\/span><span class="play-round-reserve" aria-hidden="true">Раунд 9999<\/span><\/span> <span class="ui-inline-icon" data-ui-icon="arrow-right" aria-hidden="true">/);
- await h.click('play-battle-toggle');
- assert.equal(toggle['aria-pressed'],'false');
+ await h.click('play-battle-end');
+ assert.equal(start.hidden,false);
+ assert.equal(end.hidden,true);
  assert.equal(round.hidden,true);
  assert.match(h.api.view(),/id="play-next-round" hidden/);
+});
+
+test('manual turn counters retain zero, reset on round and keep values separate by actor and context',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ h.memory.set(key,JSON.stringify({round:0,selected:null,summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]}));
+ const set=(remaining,maximum)=>h.get('play-turn-form').onsubmit({preventDefault(){},
+  target:{elements:{remaining:{value:remaining},maximum:{value:maximum}}}});
+ await h.click('play-battle-toggle');
+ await h.click('',{playTurnCounter:'attack'});
+ assert.match(h.html(),/Атаки действия «Атака»/);
+ set('0','2');
+ assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 0"/);
+ assert.equal(JSON.parse(h.memory.get(key)).turns[0].remaining.attack,0);
+ await h.click('play-actor-next');
+ assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 1"/);
+ await h.click('',{playTurnCounter:'attack'});
+ set('3','1');
+ await h.click('play-actor-next');
+ assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 0"/);
+ await h.click('play-next-round');
+ assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 2"/);
+ await h.click('play-actor-next');
+ assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 1"/);
+ await h.click('',{playTurnCounter:'reaction'});
+ const before=h.memory.get(key);
+ h.context('other','hero-b');
+ set('0','0');
+ assert.equal(h.memory.get(key),before);
+ assert.match(h.api.view(),/id="play-battle-toggle"[^>]*>Начать бой/);
+ h.context('return','hero-a');
+ assert.match(h.api.view(),/aria-label="Реакции: осталось 1"/);
 });
 
 test('switching a summon restores the arrow after layout without scrolling a newer focus',async()=>{
