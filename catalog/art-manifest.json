@@ -38149,6 +38149,534 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:carpet-of-flying",
+      "contentSha256": "174aa204a8fb520a9267f2d07d8818e916f3038e89d9f25ed51dcd85c27facf6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/carpet-of-flying.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9c10d09a5e400cbf8770582d7155c5e0b5d46c59852687bce7a90ded9bc444c2",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/carpet-of-flying-original-ffcea19a184f00bd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 191405,
+          "sha256": "ffcea19a184f00bdcf5d3885c4b811ec322e57575f6d6428638fad859c7db104",
+          "derivedFrom": "9c10d09a5e400cbf8770582d7155c5e0b5d46c59852687bce7a90ded9bc444c2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/carpet-of-flying-thumbnail-0127a1dc70554d3e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13109,
+          "sha256": "0127a1dc70554d3e61678b6e3fc946f6db848cd4e6a1baa2e1b815ee88982bbf",
+          "derivedFrom": "9c10d09a5e400cbf8770582d7155c5e0b5d46c59852687bce7a90ded9bc444c2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cloak-of-arachnida",
+      "contentSha256": "c92877192db16aaa024406e59324b3abc16b185dc6a0857e2806bfe68e3d27b0",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/cloak-of-arachnida.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6d81e07d13b340415797eb9b39b9639f1bd00a445b4102aa9fc270be6a3520c9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/cloak-of-arachnida-original-cbac456728c32297.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 138443,
+          "sha256": "cbac456728c32297eb76ec98b0c2a65d2fff5bda512d85e72c56466b15a332f1",
+          "derivedFrom": "6d81e07d13b340415797eb9b39b9639f1bd00a445b4102aa9fc270be6a3520c9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/cloak-of-arachnida-thumbnail-8b349b32393e99ea.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9799,
+          "sha256": "8b349b32393e99eae4eb62b42e45c44ea107ef48a186e1389204828533390aac",
+          "derivedFrom": "6d81e07d13b340415797eb9b39b9639f1bd00a445b4102aa9fc270be6a3520c9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dimensional-shackles",
+      "contentSha256": "1f2c1678ba24c67eb978d1d17348ea09cf26dc6e781184776db567047cc3127b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/dimensional-shackles.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7f91c2d3a21ffdd8a32ef1f1784aa8e7582828cb6f0a323eec6842ddacfb2cb4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dimensional-shackles-original-dabed9f385d284a2.png",
+          "width": 384,
+          "height": 351,
+          "bytes": 111444,
+          "sha256": "dabed9f385d284a2baeae393af5211772f5bc50ac466bffaa9ec606d173c483f",
+          "derivedFrom": "7f91c2d3a21ffdd8a32ef1f1784aa8e7582828cb6f0a323eec6842ddacfb2cb4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dimensional-shackles-thumbnail-5b5d35e75c54f11b.png",
+          "width": 96,
+          "height": 88,
+          "bytes": 7745,
+          "sha256": "5b5d35e75c54f11bdbe918c47eeec99cec2a551c129b37e655c7ae6a51c43d7e",
+          "derivedFrom": "7f91c2d3a21ffdd8a32ef1f1784aa8e7582828cb6f0a323eec6842ddacfb2cb4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dust-of-sneezing-and-choking",
+      "contentSha256": "8999840356334e0b044734d0b09d9eda44c1ac365f9f17ef64c4d8f77d6f7851",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/dust-of-sneezing-and-choking.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c3dede6f9dec058508597deb7947cbb3108a5ebd00b18e076df0c651415197d6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/dust-of-sneezing-and-choking-original-b3d5920bb5ecb7ed.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 176604,
+          "sha256": "b3d5920bb5ecb7ed24a14294f0fb7c9878760b1472445bf6f771dbdf795c6849",
+          "derivedFrom": "c3dede6f9dec058508597deb7947cbb3108a5ebd00b18e076df0c651415197d6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/dust-of-sneezing-and-choking-thumbnail-b0b4d4f959a66b0d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11946,
+          "sha256": "b0b4d4f959a66b0d848f5f8f2ecc043d7aa7376e5fcb971bd7fe81dc69e00e82",
+          "derivedFrom": "c3dede6f9dec058508597deb7947cbb3108a5ebd00b18e076df0c651415197d6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:efficient-quiver",
+      "contentSha256": "ef5acfc14f8b6bedba4488f4332cc0e4517afcbb2debfd46e4dc56c08715e1d7",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/efficient-quiver.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "afee9e77b6aca0131b234b3c839d609d3863bc2b6c50c0ee8303c3ac3ccb9d5a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/efficient-quiver-original-7e14ff9bef97ac97.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 115192,
+          "sha256": "7e14ff9bef97ac97a2ca5e47ceba5017b17db56a4a4c9a5bcb383ea3abe2cf2f",
+          "derivedFrom": "afee9e77b6aca0131b234b3c839d609d3863bc2b6c50c0ee8303c3ac3ccb9d5a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/efficient-quiver-thumbnail-f9717c0f12696f6c.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8016,
+          "sha256": "f9717c0f12696f6cade48b1d1f27058a02c06f22e01670a73572392965689532",
+          "derivedFrom": "afee9e77b6aca0131b234b3c839d609d3863bc2b6c50c0ee8303c3ac3ccb9d5a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:efreeti-bottle",
+      "contentSha256": "8b48083d3a0f5a56f4d0641ffcba05cb217bdd9f2b5e13a20ccc3550afdcc2d1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/efreeti-bottle.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e75873491f0ea191c0a9e127b449b02b243c0d57a6db38c0cbca5ac58dfffbca",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/efreeti-bottle-original-9f5013c74cc9e5f8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 188013,
+          "sha256": "9f5013c74cc9e5f8fd70eff5080650b35e920e514b90b19d1d343c9b2796bfe6",
+          "derivedFrom": "e75873491f0ea191c0a9e127b449b02b243c0d57a6db38c0cbca5ac58dfffbca",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/efreeti-bottle-thumbnail-d4e5023c9057b0e1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13224,
+          "sha256": "d4e5023c9057b0e17cd409a6d2c3f86e601fda08d024879d791f4e73a8c43c02",
+          "derivedFrom": "e75873491f0ea191c0a9e127b449b02b243c0d57a6db38c0cbca5ac58dfffbca",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:necklace-of-fireballs",
+      "contentSha256": "df97de1c153495ce8af4093c73956547c7bf5e885da19c5122d59817d4576f7d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/necklace-of-fireballs.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "41fdd67021fdaa912becb1a1429d8bca6a9d1df272fce733b9b3076700e5c804",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/necklace-of-fireballs-original-ed5dc1902bfd49c5.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 131746,
+          "sha256": "ed5dc1902bfd49c51ef51015a44d8a258eb588e6cc1aaab4b8e56d7ede86e7c5",
+          "derivedFrom": "41fdd67021fdaa912becb1a1429d8bca6a9d1df272fce733b9b3076700e5c804",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/necklace-of-fireballs-thumbnail-1172a5819d5a57aa.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9996,
+          "sha256": "1172a5819d5a57aaaf72d343ace4103dfec11bceeed5b6951b71274c8867aec7",
+          "derivedFrom": "41fdd67021fdaa912becb1a1429d8bca6a9d1df272fce733b9b3076700e5c804",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:periapt-of-health",
+      "contentSha256": "2a87ded76d304d8bbfbe712930f53ab56931d463001aeb55ed1e7f6308a1b415",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/periapt-of-health.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "26f3ac66b6a73a41d947f06aa5062043c9d0178480733c27852cd9a5743e43e9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/periapt-of-health-original-85b8ce5d513849b8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 99551,
+          "sha256": "85b8ce5d513849b8df654ecd0e7f79f2a6239e3c4806ae73e4cd15b4b395f325",
+          "derivedFrom": "26f3ac66b6a73a41d947f06aa5062043c9d0178480733c27852cd9a5743e43e9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/periapt-of-health-thumbnail-5d154238f3e9a991.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7767,
+          "sha256": "5d154238f3e9a9912b3200d5ccf67f1d3770b32a48a6ac6537cb17e978557ecc",
+          "derivedFrom": "26f3ac66b6a73a41d947f06aa5062043c9d0178480733c27852cd9a5743e43e9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:periapt-of-proof-against-poison",
+      "contentSha256": "9c950ff7c7c6cbfa71c62eeacf6f9d5ae6b9aab5a7bc715d75576735e76e8a32",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/periapt-of-proof-against-poison.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2d2a1d2aec58a0342f8ce66033a6004303180891f24d9b1bcd972d115c6490cf",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/periapt-of-proof-against-poison-original-c0eb8a9b5f7ff955.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 179598,
+          "sha256": "c0eb8a9b5f7ff9558064fbf63f8cbce9391525eabe5ae07adb5f71c3783f13de",
+          "derivedFrom": "2d2a1d2aec58a0342f8ce66033a6004303180891f24d9b1bcd972d115c6490cf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/periapt-of-proof-against-poison-thumbnail-311eb2b1e8e78ea5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12711,
+          "sha256": "311eb2b1e8e78ea5196600944945eeda99e7d234b89b7766eb5c0a944c012e5b",
+          "derivedFrom": "2d2a1d2aec58a0342f8ce66033a6004303180891f24d9b1bcd972d115c6490cf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:wind-fan",
+      "contentSha256": "bdcf9e05f6cef07e0efbdc0cf3c783e1933165561580ad33b7f74e32e6c3f67f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/wind-fan.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "927f632939970866fc4d16554e8fc9b110c3ed88b1212f862184e38d3ec07458",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/wind-fan-original-d5b923c1879d09af.png",
+          "width": 384,
+          "height": 351,
+          "bytes": 154216,
+          "sha256": "d5b923c1879d09afda7084fc9e7dfd576d37b28d34d66fcbe07a4e47a2e820a1",
+          "derivedFrom": "927f632939970866fc4d16554e8fc9b110c3ed88b1212f862184e38d3ec07458",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/wind-fan-thumbnail-ad6a02a88862c455.png",
+          "width": 96,
+          "height": 88,
+          "bytes": 11229,
+          "sha256": "ad6a02a88862c45567f4053cda7f40642be7a18a8bf99057e5171f2a9986b99c",
+          "derivedFrom": "927f632939970866fc4d16554e8fc9b110c3ed88b1212f862184e38d3ec07458",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:winged-boots",
+      "contentSha256": "7a02081058386c5776abe8b0e758efb0dc60e93bfe235ff5c80ba197ae1ea6e3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/winged-boots-clear.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/winged-boots-original-c6e8ac22c35b2080.png",
+          "width": 384,
+          "height": 351,
+          "bytes": 228729,
+          "sha256": "c6e8ac22c35b208052f6e924fe4117cb68a93fd06de8bd93c1e7087301f00fb4",
+          "derivedFrom": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/winged-boots-thumbnail-58f3725be2891db5.png",
+          "width": 96,
+          "height": 88,
+          "bytes": 16363,
+          "sha256": "58f3725be2891db58adedbaf4ae2c80d12c24ab4985bb80035ad54a840416e1e",
+          "derivedFrom": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:robe-of-scintillating-colors",
+      "contentSha256": "736ec851b367ba5e40d023f5cf681871798a9c2af539b9606b1176230da3d39a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/robe-of-scintillating-colors.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c0768a2db88dd01e09d576c3a7ea85c46e61a165546682e26eae65c15d44a492",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/robe-of-scintillating-colors-original-c8fe1b0c1031a70d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 178032,
+          "sha256": "c8fe1b0c1031a70d3ab4ccd055d0ff5519829361e458f31d20db017598e006d4",
+          "derivedFrom": "c0768a2db88dd01e09d576c3a7ea85c46e61a165546682e26eae65c15d44a492",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/robe-of-scintillating-colors-thumbnail-c7c870d9c50c4f7d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11957,
+          "sha256": "c7c870d9c50c4f7d2d675b0d41224bcf0f8855239f1923ae9159612099408346",
+          "derivedFrom": "c0768a2db88dd01e09d576c3a7ea85c46e61a165546682e26eae65c15d44a492",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

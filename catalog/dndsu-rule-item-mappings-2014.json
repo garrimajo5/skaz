@@ -1280,6 +1280,102 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213"
+    },
+    {
+      "url": "https://dnd.su/items/87-carpet-of-flying/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:carpet-of-flying",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213"
+    },
+    {
+      "url": "https://dnd.su/items/174-cloak-of-arachnida/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:cloak-of-arachnida",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214"
+    },
+    {
+      "url": "https://dnd.su/items/159-dimensional-shackles/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dimensional-shackles",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219"
+    },
+    {
+      "url": "https://dnd.su/items/184-dust-of-sneezing-and-choking/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dust-of-sneezing-and-choking",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219"
+    },
+    {
+      "url": "https://dnd.su/items/92-quiver-of-ehlonna/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:efficient-quiver",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
+    },
+    {
+      "url": "https://dnd.su/items/11-efreeti-bottle/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:efreeti-bottle",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
+    },
+    {
+      "url": "https://dnd.su/items/158-necklace-of-fireballs/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:necklace-of-fireballs",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231"
+    },
+    {
+      "url": "https://dnd.su/items/139-periapt-of-health/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:periapt-of-health",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232"
+    },
+    {
+      "url": "https://dnd.su/items/138-periapt-of-proof-against-poison/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:periapt-of-proof-against-poison",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232"
+    },
+    {
+      "url": "https://dnd.su/items/12-wind-fan/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:wind-fan",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250"
+    },
+    {
+      "url": "https://dnd.su/items/117-winged-boots/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:winged-boots",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=251"
+    },
+    {
+      "url": "https://dnd.su/items/131-robe-of-scintillating-colors/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:robe-of-scintillating-colors",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238"
     }
   ],
   "bestiary": [

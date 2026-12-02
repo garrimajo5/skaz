@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:necklace-of-fireballs",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ожерелье огненных шаров",
+        "en": "Necklace of Fireballs"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 231.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nНа ожерелье изначально 1к6 + 3 бусины. Действием отдели одну и брось на расстояние до 60 футов. В конце полёта она срабатывает как «Огненный шар» 3 круга со СЛ 15.\n\nОдним действием можно бросить несколько бусин или ожерелье целиком. За каждую бусину после первой круг «Огненного шара» увеличивается на 1.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:spell:fireball"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false,
+        "charges": {
+          "max": 9,
+          "recharge": "1к6 + 3 бусины изначально. Укажи фактическое количество экземпляра. Потраченные бусины не восстанавливаются."
+        }
+      }
+    }
+  ]
+}

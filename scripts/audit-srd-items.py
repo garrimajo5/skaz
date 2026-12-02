@@ -41,6 +41,8 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of the Magi': r'\bThe staff has (\d+) charges\b',
 }
 ITEM_CAPACITY_CLAUSES = {
+    'Necklace of Fireballs': ('Necklace of Prayer Beads Wondrous item', r'^ This necklace has (1d\d+ \+ \d+) beads hanging from it\.'),
+    'Robe of Scintillating Colors': ('', r'^ This robe has (\d+) charges, and it regains\b'),
     'Mace of Terror': ('', r'^ This magic weapon has (\d+) charges\.'),
     'Nine Lives Stealer': ('Oathbow Weapon', r'\bThe sword has (1d\d+ \+ \d+) charges\.'),
     'Trident of Fish Command': ('', r'^ This trident is a magic weapon\. It has (\d+) charges\.'),
@@ -190,7 +192,7 @@ def item_capacity(name, tail):
 def header(text, name):
     text, name = normalize(text), normalize(name)
     # Normalize the attunement token only inside a parenthesized item heading.
-    text = re.sub(r'\( *(?:requires|req uires|r equires) (?:attunement|a ttunement|at tunement|attun ement)\b',
+    text = re.sub(r'\( *(?:requires|req uires|r equires|require s) (?:attunement|a ttunement|at tunement|attun ement)\b',
                   '(requires attunement', text)
     if name == 'Horn of Valhalla':
         variants = re.search(
