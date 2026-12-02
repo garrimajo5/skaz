@@ -32957,6 +32957,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:behir",
+      "contentSha256": "0644e7047479cefbabeda3dcfbb0dc5baec9ae6174f72c7e39c222c0d46d013b",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v164/behir.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6f9564348bb23277b8828b9d7a0234e4ad4c00e147db27c9772b9d5233e3a724",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-changers-and-crawlers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/behir-original-27fe76f9fe1dc545.png",
+          "width": 384,
+          "height": 160,
+          "bytes": 100613,
+          "sha256": "27fe76f9fe1dc5457d3b066324968c35343ac6c6de108e6e10ff030f09d3f0c4",
+          "derivedFrom": "6f9564348bb23277b8828b9d7a0234e4ad4c00e147db27c9772b9d5233e3a724",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/behir-thumbnail-9e54c965a116cfb7.png",
+          "width": 96,
+          "height": 40,
+          "bytes": 7412,
+          "sha256": "9e54c965a116cfb7e601c49bcedf1e73712e7b62942780d0e7aa947048726fde",
+          "derivedFrom": "6f9564348bb23277b8828b9d7a0234e4ad4c00e147db27c9772b9d5233e3a724",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:doppelganger",
+      "contentSha256": "7cb0672735d02bd9bb89d397e4fc0514abf5fb0c8cf9fe1954791c005e7cb2c4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v164/doppelganger.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cabe943a11d25166ccd4402bb460b790485f726dc47f73d04678d9e4c0ff2741",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-changers-and-crawlers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/doppelganger-original-f20c69bd01832c3f.png",
+          "width": 256,
+          "height": 384,
+          "bytes": 69798,
+          "sha256": "f20c69bd01832c3f5dc3d2548290ae5ea180b998b9742063cc119dba71f374c0",
+          "derivedFrom": "cabe943a11d25166ccd4402bb460b790485f726dc47f73d04678d9e4c0ff2741",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/doppelganger-thumbnail-cda4d689b2cbfaa5.png",
+          "width": 64,
+          "height": 96,
+          "bytes": 6531,
+          "sha256": "cda4d689b2cbfaa5d20985085fd910cd5ee67b56931ba93478d1aa9de3be6d4f",
+          "derivedFrom": "cabe943a11d25166ccd4402bb460b790485f726dc47f73d04678d9e4c0ff2741",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:drider",
+      "contentSha256": "c75cb76eefee31cfffd21a3dfb61935d4922e9b041ac5af199dc2ca6581414d8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v164/drider.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "fb30889df12225a1d64c452e8caf13aa4e34df1ff868e27f52649340977e8720",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-changers-and-crawlers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/drider-original-510546e1e8f96b70.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 98146,
+          "sha256": "510546e1e8f96b70626f5ee02931581ed1e27d0b51d11dfe6f981b4a325997c8",
+          "derivedFrom": "fb30889df12225a1d64c452e8caf13aa4e34df1ff868e27f52649340977e8720",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/drider-thumbnail-1f5b1aa232472db1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7854,
+          "sha256": "1f5b1aa232472db1ff32288be2884cd052e5276a1c4e974b6fa3c5ca67ec664d",
+          "derivedFrom": "fb30889df12225a1d64c452e8caf13aa4e34df1ff868e27f52649340977e8720",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

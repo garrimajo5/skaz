@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 749,
+  "total": 752,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 293,
-      "accepted": 293
+      "total": 296,
+      "accepted": 296
     }
   },
   "statuses": {
@@ -200,6 +200,7 @@
       "srd51:2014:monster:basilisk",
       "srd51:2014:monster:bat",
       "srd51:2014:monster:bearded-devil",
+      "srd51:2014:monster:behir",
       "srd51:2014:monster:berserker",
       "srd51:2014:monster:black-bear",
       "srd51:2014:monster:black-dragon-wyrmling",
@@ -239,9 +240,11 @@
       "srd51:2014:monster:dire-wolf",
       "srd51:2014:monster:diseased-giant-rat",
       "srd51:2014:monster:djinni",
+      "srd51:2014:monster:doppelganger",
       "srd51:2014:monster:draft-horse",
       "srd51:2014:monster:dragon-turtle",
       "srd51:2014:monster:dretch",
+      "srd51:2014:monster:drider",
       "srd51:2014:monster:druid",
       "srd51:2014:monster:dryad",
       "srd51:2014:monster:dust-mephit",

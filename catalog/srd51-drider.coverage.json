@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Drider, SRD 5.1 2014, pp. 304",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-01",
+  "expectedSubsetCount": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:drider",
+      "nameEn": "Drider",
+      "pages": [
+        304
+      ]
+    }
+  ],
+  "completeGameCatalog": false,
+  "limitations": [
+    "Authored Russian summaries, not official translation.",
+    "Basic creature statistics are structured. Special traits and attacks are descriptive."
+  ],
+  "innateSpellcastingChecks": [
+    {
+      "monsterId": "srd51:2014:monster:drider",
+      "nameEn": "Drider",
+      "ability": "wis",
+      "saveDC": 13,
+      "components": "no-material",
+      "groups": [
+        {
+          "usesPerDay": null,
+          "spells": [
+            {
+              "id": "srd51:2014:spell:dancing-lights",
+              "target": null
+            }
+          ]
+        },
+        {
+          "usesPerDay": 1,
+          "spells": [
+            {
+              "id": "srd51:2014:spell:darkness",
+              "target": null
+            },
+            {
+              "id": "srd51:2014:spell:faerie-fire",
+              "target": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
