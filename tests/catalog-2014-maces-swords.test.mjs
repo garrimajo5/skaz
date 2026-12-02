@@ -22,6 +22,8 @@ test('SRD weapons distinguish rolled charges, recharging and separate wound timi
     assert.deepEqual(entry(slug).item.charges,{max:3,recharge:'1к3 потраченных зарядов на рассвете'});
   }
   assert.ok(entry('trident-of-fish-command').links.includes('srd51:2014:spell:dominate-beast'));
+  assert.match(entry('mace-of-terror').text,/цель может повторить спасбросок/u);
+  assert.match(entry('vorpal-sword').text,/При натуральной 20 на атаке по такому существу.*6к8 рубящего урона/u);
   const wounding=entry('sword-of-wounding');
   assert.match(wounding.text,/Раз за ход.*В начале каждого своего хода/u);
   assert.match(wounding.text,/в пределах 5 футов.*Мудрости \(Медицина\) СЛ 15/u);
