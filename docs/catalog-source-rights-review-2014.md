@@ -357,7 +357,7 @@ Blade of Disaster с ID 654072 виден также у Icewind Dale. Прямо
 [SCAG](https://www.dndbeyond.com/spells?filter-source=13) ·
 [Icewind Dale](https://www.dndbeyond.com/spells?filter-source=66)
 
-Эррата SCAG 2.2 прямо уточняет радиус четырёх заговоров: 5 футов у
+Эррата SCAG 2.2 уточняет радиус в поле дальности у четырёх заговоров: 5 футов у
 Booming Blade, Green-Flame Blade и Sword Burst, 15 у Lightning Lure.
 У двух заговоров с оружием материальный компонент требует оружие
 ближнего боя стоимостью от 1 см. Страница PDF содержит разрешение
@@ -365,6 +365,25 @@ Booming Blade, Green-Flame Blade и Sword Burst, 15 у Lightning Lure.
 публикации текста и полная сверка редакций остаются открытыми.
 [Эррата, с. 2](https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2) ·
 [Отчёт и SHA](../catalog/d07-tasha-scag-spell-boundary-2014.json)
+
+### Два заклинания Icewind Dale и три формы магенов
+
+В указателе осталось две самостоятельные записи источника 120 после
+сверки общего Blade of Disaster. Create Magen — заклинание 7-го круга,
+Frost Fingers — 1-го. Поиск по бестиарию книги возвращает три самостоятельные
+карточки конструктов среднего размера: Demos Magen (ПО 2), Galvan Magen
+(ПО 3) и Hypnos Magen (ПО 1). Все пять прямых ссылок ведут к товару книги.
+[Указатель заклинаний](https://www.dndbeyond.com/spells?filter-source=66) ·
+[Поиск магенов](https://www.dndbeyond.com/monsters?filter-source=66&filter-search=Magen)
+
+В оглавлении подтверждены раздел Wizard Spells приложения D и отдельное
+приложение C о существах. Сотрудник D&D Beyond 15.09.2020 сообщил о
+выдаче трёх дополнительных существ при покупке Create Magen. Этот
+комментарий описывает состояние на дату публикации. Полные правила
+и статблоки, актуальные условия покупки и право на публикацию остаются
+открытыми. [Оглавление](https://www.dndbeyond.com/sources/dnd/idrotf) ·
+[Ответ сотрудника](https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/81555-icewind-dale-rime-of-the-frostmaiden-issues-and?page=2#c34) ·
+[Отчёт и SHA](../catalog/d07-rime-spell-magen-boundary-2014.json)
 
 ## Мантия архимага: версия и основание
 

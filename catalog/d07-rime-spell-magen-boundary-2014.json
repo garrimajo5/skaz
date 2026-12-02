@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "120",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "spellIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=66",
+    "sha256": "7c0b799d048c50db375b5bcf05be81a95c214d706c7eb2a88fd0fc86ac2bea64",
+    "visibleCards": 3
+  },
+  "monsterSearch": {
+    "url": "https://www.dndbeyond.com/monsters?filter-source=66&filter-search=Magen",
+    "sha256": "3cfeb08818cca2eca7d55c27453ae6fb88d3ada299154d4b8778fc5e74115c04",
+    "visibleCards": 3
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/idrotf",
+    "sha256": "545b89ac051bb4a071bb2f1353264fe8b824d05e42067120e232d700bacb51fd",
+    "locators": {
+      "Appendix C: Creatures": "https://www.dndbeyond.com/sources/idrotf/appendix-c-creatures",
+      "Wizard Spells": "https://www.dndbeyond.com/sources/idrotf/appendix-d-magic#WizardSpells"
+    },
+    "firstRedirects": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/idrotf/appendix-c-creatures",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/idrotf/appendix-c-creatures",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/idrotf/appendix-d-magic",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/idrotf/appendix-d-magic",
+        "bodyRead": false
+      }
+    ]
+  },
+  "spells": [
+    {
+      "name": "Create Magen",
+      "observationId": "dndsu:spells:3023",
+      "cardUrl": "https://www.dndbeyond.com/spells/654073-create-magen",
+      "indexFields": {
+        "level": 7,
+        "school": "transmutation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Hour",
+        "duration": "Instantaneous",
+        "range": "Touch"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/654073-create-magen",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Frost Fingers",
+      "observationId": "dndsu:spells:3022",
+      "cardUrl": "https://www.dndbeyond.com/spells/654074-frost-fingers",
+      "indexFields": {
+        "level": 1,
+        "school": "evocation",
+        "components": [
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Self (15 ft. )"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/654074-frost-fingers",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden",
+        "bodyRead": false
+      }
+    }
+  ],
+  "magenVariants": [
+    {
+      "name": "Demos Magen",
+      "observationId": "dndsu:bestiary:3618",
+      "cardUrl": "https://www.dndbeyond.com/monsters/1123079-demos-magen",
+      "indexFields": {
+        "challenge": "2",
+        "type": "Construct",
+        "size": "Medium"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/monsters/1123079-demos-magen",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Galvan Magen",
+      "observationId": "dndsu:bestiary:3619",
+      "cardUrl": "https://www.dndbeyond.com/monsters/1123085-galvan-magen",
+      "indexFields": {
+        "challenge": "3",
+        "type": "Construct",
+        "size": "Medium"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/monsters/1123085-galvan-magen",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Hypnos Magen",
+      "observationId": "dndsu:bestiary:3620",
+      "cardUrl": "https://www.dndbeyond.com/monsters/1123097-hypnos-magen",
+      "indexFields": {
+        "challenge": "1",
+        "type": "Construct",
+        "size": "Medium"
+      },
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/monsters/1123097-hypnos-magen",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden",
+        "bodyRead": false
+      }
+    }
+  ],
+  "oldPublisherEntitlementNote": {
+    "url": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/81555-icewind-dale-rime-of-the-frostmaiden-issues-and?page=2#c34",
+    "sha256": "c13ea89d2db19c1bdfed5a51a9de1021fd2192fd0d88706777942cae43b522d9",
+    "date": "09 15 2020 18:51:15 UTC",
+    "staffAuthor": "GPyromania",
+    "reportedLinkedMonsterEntitlements": 3,
+    "currentPurchaseVerified": false
+  },
+  "fullSpellOrStatBlockReviewed": false,
+  "bindingBetweenSpellAndCurrentEntitlementsVerified": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
