@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,8 +22,8 @@ ARTICLES = {
         'dndsu:spells:3946',
         '/posts/1371-silvery-barbs-snatch-a-victory-from-the-jaws-of',
         ('succeeds on an attack roll, an ability check, or a saving throw',
-         'reroll the d20, using the lower roll', 'choose a different creature.{0,25}including yourself',
-         'the next attack roll, ability check, or saving throw.{0,25}within 1 minute'),
+         'reroll the d20, using the lower roll', 'choose a different creature within range, including yourself',
+         'the next attack roll, ability check, or saving throw they make within 1 minute'),
         ('reaction-after-success', 'keep-lower-d20', 'different-recipient-including-caster',
          'advantage-on-next-roll-within-one-minute'),
     ),
@@ -47,7 +46,7 @@ def editorial(folder, slug, item):
     canonical = only(tree.root.find(lambda n: n.tag == 'link' and n.attrs.get('rel') == 'canonical'), 'article canonical')
     article = only(tree.root.find(lambda n: n.tag == 'article' and n.has('p-article')), 'editorial body')
     body = clean(article).casefold()
-    if canonical.attrs.get('href') != PUBLISHER + path or not all(re.search(anchor, body) for anchor in anchors):
+    if canonical.attrs.get('href') != PUBLISHER + path or not all(anchor in body for anchor in anchors):
         raise ValueError(f'The scoped publisher editorial evidence changed for {slug}')
     return {'observationId': observation, 'url': PUBLISHER + path, 'sha256': digest(raw),
             'supportedDetails': supported, 'evidenceKind': 'publisher-editorial-summary'}
