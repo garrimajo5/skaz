@@ -171,6 +171,25 @@
     "contentSha256": "a2087be7ec66f08062d17ca94c81b28b78cc6356b0033f45b3fc84ef0fa81455"
   },
   {
+    "id": "srd51:2014:item:apparatus-of-the-crab",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Аппарат краба (аппарат Квалиша)",
+      "en": "Apparatus of the Crab"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "00407a502f81ca97e1b55e7fe2b01907a081aade8bc5187ad9354595efab0050"
+  },
+  {
     "id": "srd51:2014:item:armor-of-invulnerability",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -321,6 +340,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "ec06f8a02aa999dd3229ab363cd72db20c98c74ca86c0c6a9343fba6e4ff4dbe"
+  },
+  {
+    "id": "srd51:2014:item:bag-of-beans",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Сумка с бобами",
+      "en": "Bag of Beans"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 209–210.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "77b6afcb892beaa0b6fe5596200f3acc20d9387c70d7502617254ca5f3b58bb5"
   },
   {
     "id": "srd51:2014:item:bag-of-devouring",
@@ -967,6 +1005,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f9e47ee4ce265c1762c5f921d2ec6a6f0a63d0518201a49c39031b1b444b37a5"
+  },
+  {
+    "id": "srd51:2014:item:deck-of-many-things",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Колода многих вещей",
+      "en": "Deck of Many Things"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 216–218.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d893fb80e0a7433ce2b3a6bcc912c32c155c4c69a93c23e665098a9f06076f78"
   },
   {
     "id": "srd51:2014:item:defender",
