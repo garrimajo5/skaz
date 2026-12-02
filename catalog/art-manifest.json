@@ -36433,6 +36433,446 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:mace-of-disruption",
+      "contentSha256": "b89d0b58413b6af114413a6f11965d5a4c40d1415a6838a2cc2fb01ccbe27eef",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/mace-of-disruption.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9c579923721513d7567ebe5ca23757187bf72fb59486f28059038df93cadd065",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/mace-of-disruption-original-fe162a0b32dbbc90.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 81704,
+          "sha256": "fe162a0b32dbbc90622abe3bd757ac3e72aae85923579f942e8f1052cecb2ada",
+          "derivedFrom": "9c579923721513d7567ebe5ca23757187bf72fb59486f28059038df93cadd065",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/mace-of-disruption-thumbnail-e1216fc9d8452de1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6095,
+          "sha256": "e1216fc9d8452de16581c934857b8835d73c8045855efb74e4edf6b42b910415",
+          "derivedFrom": "9c579923721513d7567ebe5ca23757187bf72fb59486f28059038df93cadd065",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:mace-of-smiting",
+      "contentSha256": "8cf0402ca4e8e6fe8d01c98185f6e87e997376802f68937e291a89438c9eb9b9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/mace-of-smiting.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "948b623a7d04be0a8f341fda1887d267b50dae810a048ea6e0d612e6f2a44e2b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/mace-of-smiting-original-6cb3d2e5b4796af3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 87567,
+          "sha256": "6cb3d2e5b4796af3014d66239ba76faba48b4bb26ba136d534f2bd2d39164260",
+          "derivedFrom": "948b623a7d04be0a8f341fda1887d267b50dae810a048ea6e0d612e6f2a44e2b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/mace-of-smiting-thumbnail-e5fd52b7585c1f12.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6426,
+          "sha256": "e5fd52b7585c1f125761683b9fd41f607b39e354935c4883bac0a6b79307e43d",
+          "derivedFrom": "948b623a7d04be0a8f341fda1887d267b50dae810a048ea6e0d612e6f2a44e2b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:mace-of-terror",
+      "contentSha256": "aea17364cc882adb8e27db649ba2872329752a579f9c383d140686a08607b04f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/mace-of-terror.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0df65d5907ed4c04cbc35ecdb3d72d13f3948ef42052e6046466af6f5602b71b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/mace-of-terror-original-92d9ad77e5ab1561.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 70948,
+          "sha256": "92d9ad77e5ab1561e6ed5ed44742c145c8122aab21d5dcfb1b3a279023702693",
+          "derivedFrom": "0df65d5907ed4c04cbc35ecdb3d72d13f3948ef42052e6046466af6f5602b71b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/mace-of-terror-thumbnail-085cc5f1c07bb8e6.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5420,
+          "sha256": "085cc5f1c07bb8e63159e03b306f29ce01834c22d62379521ece1bafde82e24c",
+          "derivedFrom": "0df65d5907ed4c04cbc35ecdb3d72d13f3948ef42052e6046466af6f5602b71b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:nine-lives-stealer",
+      "contentSha256": "84caa09815c99229f5cbd8194a43563544d3e38973e94022ec88dad736441983",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/nine-lives-stealer.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2508fb2b3422bae298edc1c92e5e23819dc2cc2c69e1477e1adf73070346de76",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/nine-lives-stealer-original-3104a911abf8aec7.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 37748,
+          "sha256": "3104a911abf8aec7416cafa8164e14353d228edfce4d331375dfe81046d2e404",
+          "derivedFrom": "2508fb2b3422bae298edc1c92e5e23819dc2cc2c69e1477e1adf73070346de76",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/nine-lives-stealer-thumbnail-b3a5c30889073e27.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3309,
+          "sha256": "b3a5c30889073e27b76ced83babf05d55bc56547b4d4652bafcec56d87d851e0",
+          "derivedFrom": "2508fb2b3422bae298edc1c92e5e23819dc2cc2c69e1477e1adf73070346de76",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sword-of-life-stealing",
+      "contentSha256": "6e89e59010b539d45097c76263559bef1b68183df35364c489657f29f78ce24c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/sword-of-life-stealing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "56f48b71199fdb8bfeb8e61b39db7d3a0f423c904a9d4fb17eebdd6015f6c293",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/sword-of-life-stealing-original-53af9ade5fc9675a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 57794,
+          "sha256": "53af9ade5fc9675ac8eee89dca82306dd3db6a749519288a24dfc80d9502f834",
+          "derivedFrom": "56f48b71199fdb8bfeb8e61b39db7d3a0f423c904a9d4fb17eebdd6015f6c293",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/sword-of-life-stealing-thumbnail-2b21f75aeeda22a5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4830,
+          "sha256": "2b21f75aeeda22a57e528c00c9fed5ef9b52dfc4ccde959fc81567d8af73e518",
+          "derivedFrom": "56f48b71199fdb8bfeb8e61b39db7d3a0f423c904a9d4fb17eebdd6015f6c293",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sword-of-sharpness",
+      "contentSha256": "62856e85ea0db2951354c6e2df80b6df04803caee58657525549016a43db6773",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/sword-of-sharpness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "85685e18b6cb42018b979fd5b584461860c0f26aa4f3f2d7295752b32e3d4c8d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/sword-of-sharpness-original-b495bd682f735eb7.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 45885,
+          "sha256": "b495bd682f735eb7321c06609c44379b53ca8e4d91dc724d5becc84e54ce0eed",
+          "derivedFrom": "85685e18b6cb42018b979fd5b584461860c0f26aa4f3f2d7295752b32e3d4c8d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/sword-of-sharpness-thumbnail-a15bca53afc63d07.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3855,
+          "sha256": "a15bca53afc63d07e23d2f55d206d55070962d0d84b6d7a8f3b1fb313685e292",
+          "derivedFrom": "85685e18b6cb42018b979fd5b584461860c0f26aa4f3f2d7295752b32e3d4c8d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sword-of-wounding",
+      "contentSha256": "e996c2721a09d19e9ebac6acb86426747c50d692860f4fac891418e1a802d31f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/sword-of-wounding.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6cdf69b7880de1f2b00e06af61414d373f3904e7681bcd1b0298ab4ebab628d4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/sword-of-wounding-original-eab2dd15efdfb585.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 43744,
+          "sha256": "eab2dd15efdfb585283ec0ef42fc3f8e5aadc9c962f2af30543543799d7be989",
+          "derivedFrom": "6cdf69b7880de1f2b00e06af61414d373f3904e7681bcd1b0298ab4ebab628d4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/sword-of-wounding-thumbnail-9a1a5ec8d3422540.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3730,
+          "sha256": "9a1a5ec8d3422540357200de18c0fd939232840e417694f8af2499f48aa47da1",
+          "derivedFrom": "6cdf69b7880de1f2b00e06af61414d373f3904e7681bcd1b0298ab4ebab628d4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:trident-of-fish-command",
+      "contentSha256": "ce9828ab9575c19863f9f9378bf9fb1b14ad5e46c716d94f3cf435034f2a3884",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/trident-of-fish-command.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7a9c9c2e73ea45b3ca249ec09af164c09835d7a08c7ff206cdf3c2db1869ef62",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/trident-of-fish-command-original-b46617b80b2f1d62.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 55496,
+          "sha256": "b46617b80b2f1d62a0e07629c1a9e8d0170d88366870345afa391773520865a9",
+          "derivedFrom": "7a9c9c2e73ea45b3ca249ec09af164c09835d7a08c7ff206cdf3c2db1869ef62",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/trident-of-fish-command-thumbnail-6ecfee9e0bca75ce.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4707,
+          "sha256": "6ecfee9e0bca75ce779be51209c4fafe4096d7bbfca6faffbc3bd0a84dd95c6b",
+          "derivedFrom": "7a9c9c2e73ea45b3ca249ec09af164c09835d7a08c7ff206cdf3c2db1869ef62",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:vicious-weapon",
+      "contentSha256": "4e19ae80be25892ea3c78c9bc3c17b2a02876ed7a6dcf1d74ee64ca18b1a4a64",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/vicious-weapon.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4f8ac353c731b7f70bb4a90669e75d00f180adb48f91b3f32c7a553231628392",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/vicious-weapon-original-a3ba19f699105f93.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 88209,
+          "sha256": "a3ba19f699105f9319c2d308681c58f31d7f9eb6a7eb4692fea45e92be51a311",
+          "derivedFrom": "4f8ac353c731b7f70bb4a90669e75d00f180adb48f91b3f32c7a553231628392",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/vicious-weapon-thumbnail-b15eca0bca17ce0a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6728,
+          "sha256": "b15eca0bca17ce0ac22f5d6f4bd96f25658780d81744da4830d455f2c94e1496",
+          "derivedFrom": "4f8ac353c731b7f70bb4a90669e75d00f180adb48f91b3f32c7a553231628392",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:vorpal-sword",
+      "contentSha256": "652c152ef150c992a04a0f0008579d552c05c0904fe43c752747acb46c6b3bd5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v195/vorpal-sword.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1e1589ecf2af846409f9acec62e3a9f5ac3164aec583236df3ca1825ae4995c6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/vorpal-sword-original-ba0c95f95a412f30.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 56875,
+          "sha256": "ba0c95f95a412f307f021ef431846568e920bde6726157f5bd82a8bea4d1bf94",
+          "derivedFrom": "1e1589ecf2af846409f9acec62e3a9f5ac3164aec583236df3ca1825ae4995c6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/vorpal-sword-thumbnail-d89eeb590909610e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4852,
+          "sha256": "d89eeb590909610e6ac2069a01694288b43c049ac11b7c5ee8283bf7ceb59f22",
+          "derivedFrom": "1e1589ecf2af846409f9acec62e3a9f5ac3164aec583236df3ca1825ae4995c6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

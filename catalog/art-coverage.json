@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 828,
+  "total": 838,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 186,
-      "accepted": 186
+      "total": 196,
+      "accepted": 196
     },
     "artifact": {
       "total": 1,
@@ -107,6 +107,9 @@
       "srd51:2014:item:javelin-of-lightning",
       "srd51:2014:item:lantern-of-revealing",
       "srd51:2014:item:luck-blade",
+      "srd51:2014:item:mace-of-disruption",
+      "srd51:2014:item:mace-of-smiting",
+      "srd51:2014:item:mace-of-terror",
       "srd51:2014:item:mantle-of-spell-resistance",
       "srd51:2014:item:manual-of-bodily-health",
       "srd51:2014:item:manual-of-gainful-exercise",
@@ -118,6 +121,7 @@
       "srd51:2014:item:mithral-armor",
       "srd51:2014:item:necklace-of-adaptation",
       "srd51:2014:item:necklace-of-prayer-beads",
+      "srd51:2014:item:nine-lives-stealer",
       "srd51:2014:item:oil-of-etherealness",
       "srd51:2014:item:oil-of-slipperiness",
       "srd51:2014:item:pearl-of-power",
@@ -185,10 +189,16 @@
       "srd51:2014:item:stone-of-controlling-earth-elementals",
       "srd51:2014:item:stone-of-good-luck",
       "srd51:2014:item:sun-blade",
+      "srd51:2014:item:sword-of-life-stealing",
+      "srd51:2014:item:sword-of-sharpness",
+      "srd51:2014:item:sword-of-wounding",
       "srd51:2014:item:tome-of-clear-thought",
       "srd51:2014:item:tome-of-leadership-and-influence",
       "srd51:2014:item:tome-of-understanding",
+      "srd51:2014:item:trident-of-fish-command",
       "srd51:2014:item:universal-solvent",
+      "srd51:2014:item:vicious-weapon",
+      "srd51:2014:item:vorpal-sword",
       "srd51:2014:item:wand-of-binding",
       "srd51:2014:item:wand-of-enemy-detection",
       "srd51:2014:item:wand-of-fear",

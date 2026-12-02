@@ -1,0 +1,295 @@
+{
+  "batch": "production-v195",
+  "entries": [
+    {
+      "id": "srd51:2014:item:mace-of-disruption",
+      "sourcePath": "data/art-production-v195/mace-of-disruption.png",
+      "sourceSha256": "9c579923721513d7567ebe5ca23757187bf72fb59486f28059038df93cadd065",
+      "referenceDrafts": [],
+      "brief": "Fantasy bronze mace with a compact sunburst head, pale inset quartz panels and an ivory handle, luminous metal, silhouette recognizable as a mace. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 20
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:mace-of-smiting",
+      "sourcePath": "data/art-production-v195/mace-of-smiting.png",
+      "sourceSha256": "948b623a7d04be0a8f341fda1887d267b50dae810a048ea6e0d612e6f2a44e2b",
+      "referenceDrafts": [],
+      "brief": "Fantasy heavy mace with an octagonal forged steel head, clean parallel corners with violet inlays, short rust-red leather grip. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 22
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:mace-of-terror",
+      "sourcePath": "data/art-production-v195/mace-of-terror.png",
+      "sourceSha256": "0df65d5907ed4c04cbc35ecdb3d72d13f3948ef42052e6046466af6f5602b71b",
+      "referenceDrafts": [],
+      "brief": "Fantasy mace with four blunt curling ribs like a closed gothic crown, matte black iron with plum enamel and a dark oak handle. No skull, blood or flames. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 18
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:nine-lives-stealer",
+      "sourcePath": "data/art-production-v195/nine-lives-stealer.png",
+      "sourceSha256": "2508fb2b3422bae298edc1c92e5e23819dc2cc2c69e1477e1adf73070346de76",
+      "referenceDrafts": [],
+      "brief": "Fantasy straight longsword with a narrow charcoal steel blade, garnet pommel and nine small discrete red decorative marks inset into the broad fuller well below the tip. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:sword-of-life-stealing",
+      "sourcePath": "data/art-production-v195/sword-of-life-stealing.png",
+      "sourceSha256": "56f48b71199fdb8bfeb8e61b39db7d3a0f423c904a9d4fb17eebdd6015f6c293",
+      "referenceDrafts": [],
+      "brief": "Fantasy elongated dark sword with an amethyst gap-shaped inlay and a willow-leaf guard, purple grip and distinct forked pommel. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:sword-of-sharpness",
+      "sourcePath": "data/art-production-v195/sword-of-sharpness.png",
+      "sourceSha256": "85685e18b6cb42018b979fd5b584461860c0f26aa4f3f2d7295752b32e3d4c8d",
+      "referenceDrafts": [],
+      "brief": "Fantasy broad single-edged sword with striking polished silver bevel, ice-blue grip wrapping and a simple butterfly crossguard. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 21
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:sword-of-wounding",
+      "sourcePath": "data/art-production-v195/sword-of-wounding.png",
+      "sourceSha256": "6cdf69b7880de1f2b00e06af61414d373f3904e7681bcd1b0298ab4ebab628d4",
+      "referenceDrafts": [],
+      "brief": "Fantasy narrow clean burgundy steel sword with sculpted bronze spiral guard and ivory central inlay, no blood and no scars. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 23
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:trident-of-fish-command",
+      "sourcePath": "data/art-production-v195/trident-of-fish-command.png",
+      "sourceSha256": "7a9c9c2e73ea45b3ca249ec09af164c09835d7a08c7ff206cdf3c2db1869ef62",
+      "referenceDrafts": [],
+      "brief": "Fantasy turquoise and antiqued copper trident with three clear silver teeth, shell-shaped guard and teal cord around a dark shaft. Keep the whole shaft visible. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 19
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:vicious-weapon",
+      "sourcePath": "data/art-production-v195/vicious-weapon.png",
+      "sourceSha256": "4f8ac353c731b7f70bb4a90669e75d00f180adb48f91b3f32c7a553231628392",
+      "referenceDrafts": [],
+      "brief": "Fantasy crescent-headed battle axe with dark silver scallops, one red enamel decoration and charcoal-brown grip. Unique angular silhouette. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 9
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:vorpal-sword",
+      "sourcePath": "data/art-production-v195/vorpal-sword.png",
+      "sourceSha256": "1e1589ecf2af846409f9acec62e3a9f5ac3164aec583236df3ca1825ae4995c6",
+      "referenceDrafts": [],
+      "brief": "Fantasy broad two-handed sword with silver blade, distinctive moon-shaped bronze guard and navy grip. Forged silver surface with thin violet inlay near the hilt. Entirely original illustration for the SKAZ tabletop RPG catalogue, unrelated to existing visual assets. Single complete item diagonally lower left to upper right in a square. Keep tips inside generous 12% empty padding. Realistic painterly studio finish, tactile materials, clear simplified iconic silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, background, stage, cast shadow, text, readable symbols, watermarks, smoke, motion blur, gore or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 18
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-maces-swords-77.md"
+      }
+    }
+  ]
+}

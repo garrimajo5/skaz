@@ -994,6 +994,86 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246"
+    },
+    {
+      "url": "https://dnd.su/items/8-mace-of-disruption/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:mace-of-disruption",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229"
+    },
+    {
+      "url": "https://dnd.su/items/7-mace-of-smiting/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:mace-of-smiting",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229"
+    },
+    {
+      "url": "https://dnd.su/items/9-mace-of-terror/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:mace-of-terror",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229"
+    },
+    {
+      "url": "https://dnd.su/items/29-nine-lives-stealer/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:nine-lives-stealer",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=231"
+    },
+    {
+      "url": "https://dnd.su/items/143-sword-of-life-stealing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:sword-of-life-stealing",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246"
+    },
+    {
+      "url": "https://dnd.su/items/145-sword-of-sharpness/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:sword-of-sharpness",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246"
+    },
+    {
+      "url": "https://dnd.su/items/147-sword-of-wounding/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:sword-of-wounding",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246"
+    },
+    {
+      "url": "https://dnd.su/items/238-trident-of-fish-command/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:trident-of-fish-command",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247"
+    },
+    {
+      "url": "https://dnd.su/items/51-vicious-weapon/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:vicious-weapon",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=248"
+    },
+    {
+      "url": "https://dnd.su/items/142-vorpal-sword/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:vorpal-sword",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=248"
     }
   ],
   "bestiary": [

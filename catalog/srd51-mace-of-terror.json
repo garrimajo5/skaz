@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:mace-of-terror",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Булава ужаса",
+        "en": "Mace of Terror"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=229",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz weapon v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 229.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nБулава имеет 3 заряда. Пока держишь её, можешь действием потратить 1 заряд и выпустить волну ужаса. Каждое выбранное тобой существо в пределах 30 футов совершает спасбросок Мудрости СЛ 15. При провале оно испугано тобой на 1 минуту.\n\nИспуганное таким образом существо на своём ходу пытается отойти от тебя как можно дальше и не может добровольно переместиться в точку в пределах 30 футов от тебя. Оно не может совершать реакции. Действием оно может только совершить Рывок или попытаться освободиться от эффекта, мешающего двигаться. Если двигаться некуда, оно может совершить Уклонение.\n\nВ конце каждого своего хода цель может повторить спасбросок. При успехе эффект заканчивается для неё. На рассвете восстанавливаются 1к3 потраченных зарядов.\n\nВ СКАЗ эффекты этого оружия учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:frightened"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "rare",
+        "attunement": true,
+        "charges": {
+          "max": 3,
+          "recharge": "1к3 потраченных зарядов на рассвете"
+        }
+      }
+    }
+  ]
+}

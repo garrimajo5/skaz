@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:sword-of-sharpness",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Меч остроты",
+        "en": "Sword of Sharpness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz weapon v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПодходит любой меч, наносящий рубящий урон. При попадании по предмету считай, что кости урона самого оружия дали максимум.\n\nЕсли на броске атаки против существа выпало 20, добавь 4к6 рубящего урона. Затем брось ещё к20. При второй натуральной 20 меч отсекает конечность цели, а если конечности нет — часть её тела. Последствия определяет мастер.\n\nКомандное слово включает яркий свет на 10 футов и тусклый ещё на 10 футов. Повтор слова или убирание меча в ножны гасит свет.\n\nВ СКАЗ эффекты этого оружия учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "very-rare",
+        "attunement": true
+      }
+    }
+  ]
+}
