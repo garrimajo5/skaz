@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/d07-saltmarsh-item-locators-2014.json": "92c04282b4973c049674db969e1a716b60ac7c9563d5ab5e2cb2830fbc89bcc7",
+    "catalog/d07-spell-gem-source-boundary-2014.json": "f5922fd61a26967dc3396f9ee5880f45b567e52c7aa9d36e04d884b99bc07a2f",
+    "catalog/d07-powered-armor-source-boundary-2014.json": "bbc8dfc9e9bc9029275c64d3fecc5b50a6475849c4ad5c3d255c5d29e466ed58"
+  },
+  "sources": {
+    "110": {
+      "filterId": "8",
+      "title": "Lost Mine of Phandelver",
+      "pages": [
+        {
+          "url": "https://www.dndbeyond.com/magic-items?filter-source=8",
+          "page": 1,
+          "nextPage": null,
+          "bytes": 839292,
+          "sha256": "edc1a8e0fcd4001feeb303d85392d8f01a75623e538c49da7bcfca99367da7de",
+          "rowCount": 5
+        }
+      ],
+      "rows": [
+        {
+          "name": "Dragonguard",
+          "itemId": "12467",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/12467-dragonguard",
+          "rarity": "Rare",
+          "type": "Armor Breastplate",
+          "indexAttunement": "——",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:274",
+              "sourceIds": [
+                "110"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://www.dndbeyond.com/claim/source/lost-mine-of-phandelver",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Hew",
+          "itemId": "12482",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/12482-hew",
+          "rarity": "Uncommon",
+          "type": "Weapon Battleaxe",
+          "indexAttunement": "——",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:304",
+              "sourceIds": [
+                "110"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://www.dndbeyond.com/claim/source/lost-mine-of-phandelver",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Lightbringer",
+          "itemId": "12465",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/12465-lightbringer",
+          "rarity": "Uncommon",
+          "type": "Weapon Mace",
+          "indexAttunement": "——",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:273",
+              "sourceIds": [
+                "110"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://www.dndbeyond.com/claim/source/lost-mine-of-phandelver",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Spider Staff",
+          "itemId": "9088",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/9088-spider-staff",
+          "rarity": "Rare",
+          "type": "Staff",
+          "indexAttunement": "Required",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:267",
+              "sourceIds": [
+                "110"
+              ]
+            },
+            {
+              "id": "dndsu:items:6735",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://www.dndbeyond.com/claim/source/lost-mine-of-phandelver",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Staff of Defense",
+          "itemId": "9090",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/9090-staff-of-defense",
+          "rarity": "Rare",
+          "type": "Staff",
+          "indexAttunement": "Required",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:266",
+              "sourceIds": [
+                "110"
+              ]
+            },
+            {
+              "id": "dndsu:items:6736",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://www.dndbeyond.com/claim/source/lost-mine-of-phandelver",
+            "bodyRead": false
+          }
+        }
+      ]
+    },
+    "202": {
+      "filterId": "113",
+      "title": "Phandelver and Below: The Shattered Obelisk",
+      "pages": [
+        {
+          "url": "https://www.dndbeyond.com/magic-items?filter-source=113",
+          "page": 1,
+          "nextPage": 2,
+          "bytes": 863568,
+          "sha256": "1ac1f4926deefaee18278b5c7dd411d0f53d2b16ca33048fc7493ae8296d7636",
+          "rowCount": 20
+        },
+        {
+          "url": "https://www.dndbeyond.com/magic-items?filter-source=113&page=2",
+          "page": 2,
+          "nextPage": null,
+          "bytes": 833280,
+          "sha256": "20558515168e6e2526238abb296d29ff130cf37c5390108b2e5e4bd351972e94",
+          "rowCount": 1
+        }
+      ],
+      "rows": [
+        {
+          "name": "Alchemy Jug",
+          "itemId": "5346",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5346-alchemy-jug",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:2",
+              "sourceIds": [
+                "101"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Bracers of Celerity",
+          "itemId": "7247067",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247067-bracers-of-celerity",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6693",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cape of Enlargement",
+          "itemId": "7247068",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247068-cape-of-enlargement",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6694",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Dragonguard",
+          "itemId": "7247069",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247069-dragonguard",
+          "rarity": "Rare",
+          "type": "Armor Breastplate",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:274",
+              "sourceIds": [
+                "110"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Flayer Slayer",
+          "itemId": "7247070",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247070-flayer-slayer",
+          "rarity": "Rare",
+          "type": "Weapon Greataxe",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6695",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Hew",
+          "itemId": "7247071",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247071-hew",
+          "rarity": "Uncommon",
+          "type": "Weapon Battleaxe",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:304",
+              "sourceIds": [
+                "110"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Heward's Handy Haversack",
+          "itemId": "5353",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5353-hewards-handy-haversack",
+          "rarity": "Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:242",
+              "sourceIds": [
+                "101"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Keoghtom's Ointment",
+          "itemId": "5355",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5355-keoghtoms-ointment",
+          "rarity": "Uncommon",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "legacyBadge": true,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:126",
+              "sourceIds": [
+                "101"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "requestedUrl": "https://www.dndbeyond.com/magic-items/5355-keoghtoms-ointment",
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Lightbringer",
+          "itemId": "7247072",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247072-lightbringer",
+          "rarity": "Uncommon",
+          "type": "Weapon Mace",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:273",
+              "sourceIds": [
+                "110"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Luminous War Pick",
+          "itemId": "7247073",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247073-luminous-war-pick",
+          "rarity": "Rare",
+          "type": "Weapon War Pick",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6696",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mind Crystal",
+          "itemId": "7247081",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247081-mind-crystal",
+          "rarity": "Varies",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6697",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mindblasting Cap",
+          "itemId": "7247082",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247082-mindblasting-cap",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6730",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mindguard Crown",
+          "itemId": "7247083",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247083-mindguard-crown",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6731",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mudslick Tower",
+          "itemId": "7247084",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247084-mudslick-tower",
+          "rarity": "Very Rare",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6732",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Netherese Ring of Protection",
+          "itemId": "7247085",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247085-netherese-ring-of-protection",
+          "rarity": "Rare",
+          "type": "Ring",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Potion of Invulnerability",
+          "itemId": "5358",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/5358-potion-of-invulnerability",
+          "rarity": "Rare",
+          "type": "Potion",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:63",
+              "sourceIds": [
+                "101"
+              ]
+            }
+          ],
+          "otherSourceWitness": {
+            "url": "https://www.dndbeyond.com/magic-items/5358-potion-of-invulnerability",
+            "sha256": "e2bc9959e4de7c9f424428f989c95ede19620d993414c625c97635f33dd9f824",
+            "sourceLabel": "Dungeon Master’s Guide, pg. 188"
+          }
+        },
+        {
+          "name": "Potion of Psionic Fortitude",
+          "itemId": "7247086",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247086-potion-of-psionic-fortitude",
+          "rarity": "Uncommon",
+          "type": "Potion",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6733",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ring of the Orator",
+          "itemId": "7247087",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247087-ring-of-the-orator",
+          "rarity": "Uncommon",
+          "type": "Ring",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:6734",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Spider Staff",
+          "itemId": "7247088",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247088-spider-staff",
+          "rarity": "Rare",
+          "type": "Staff",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": true,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:267",
+              "sourceIds": [
+                "110"
+              ]
+            },
+            {
+              "id": "dndsu:items:6735",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Staff of Defense",
+          "itemId": "7247089",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247089-staff-of-defense",
+          "rarity": "Rare",
+          "type": "Staff",
+          "indexAttunement": "Required",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": true,
+          "exactNameObservations": [
+            {
+              "id": "dndsu:items:266",
+              "sourceIds": [
+                "110"
+              ]
+            },
+            {
+              "id": "dndsu:items:6736",
+              "sourceIds": [
+                "202"
+              ]
+            }
+          ],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        },
+        {
+          "name": "Statuette of Augury",
+          "itemId": "7247090",
+          "cardUrl": "https://www.dndbeyond.com/magic-items/7247090-statuette-of-augury",
+          "rarity": "Unknown Rarity",
+          "type": "Wondrous Item",
+          "indexAttunement": "——",
+          "legacyBadge": false,
+          "casterClassNoteDisplayed": false,
+          "exactNameObservations": [],
+          "cardAccess": {
+            "status": 303,
+            "redirectUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below",
+            "bodyRead": false
+          }
+        }
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "name": "Dragonguard",
+      "legacyId": "12467",
+      "laterId": "7247069",
+      "canonicalAliasAccepted": false,
+      "fullRulesCompared": false,
+      "reusePermission": "not-established"
+    },
+    {
+      "name": "Hew",
+      "legacyId": "12482",
+      "laterId": "7247071",
+      "canonicalAliasAccepted": false,
+      "fullRulesCompared": false,
+      "reusePermission": "not-established"
+    },
+    {
+      "name": "Lightbringer",
+      "legacyId": "12465",
+      "laterId": "7247072",
+      "canonicalAliasAccepted": false,
+      "fullRulesCompared": false,
+      "reusePermission": "not-established"
+    },
+    {
+      "name": "Spider Staff",
+      "legacyId": "9088",
+      "laterId": "7247088",
+      "canonicalAliasAccepted": false,
+      "fullRulesCompared": false,
+      "reusePermission": "not-established"
+    },
+    {
+      "name": "Staff of Defense",
+      "legacyId": "9090",
+      "laterId": "7247089",
+      "canonicalAliasAccepted": false,
+      "fullRulesCompared": false,
+      "reusePermission": "not-established"
+    }
+  ],
+  "launchNote": {
+    "url": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/179868-phandelver-and-below-the-shattered-obelisk-issues#c1",
+    "sha256": "319dc2480679b3daa1f3615e3334ad8377ea7451f7917b30834de77186fd854c",
+    "publishedOn": "2023-09-05",
+    "legacyItemLinks": [
+      "https://www.dndbeyond.com/magic-items/12465-lightbringer",
+      "https://www.dndbeyond.com/magic-items/12467-dragonguard",
+      "https://www.dndbeyond.com/magic-items/12482-hew",
+      "https://www.dndbeyond.com/magic-items/9088-spider-staff",
+      "https://www.dndbeyond.com/magic-items/9090-staff-of-defense"
+    ]
+  },
+  "adventurersLeague": {
+    "url": "https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf",
+    "sha256": "ee0ffa32ccab84212b518380ab81d720d15e8c1ccaa529750666fc235123dcbb",
+    "page": 43,
+    "starterSetYear": 2014,
+    "publishedAdventureRevisionWitness": true
+  },
+  "acceptedCanonicalUnits": 0,
+  "approvedDenominator": null,
+  "fullRulesReviewed": false
+}
