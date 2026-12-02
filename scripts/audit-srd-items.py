@@ -298,13 +298,28 @@ def bag_of_tricks_capacity(text):
     return 3
 
 
+def crystal_ball_telepathy_capacity(text):
+    _, start, rest = normalize(text).partition('Crystal Ball of Telepathy.')
+    body, end, _ = rest.partition('Crystal Ball of True Seeing.')
+    limit = re.findall(r'\bOnce used, the suggestion power of the crystal ball can.t be used again until the next dawn\.', body)
+    if not start or not end or len(limit) != 1:
+        raise ValueError('Missing or duplicated Crystal Ball of Telepathy limit')
+    return 1
+
+
 def table_wondrous_headers(source_pages):
     variants = {}
     for group in wondrous_groups(source_pages.__getitem__):
         family, pages = group['heading'], group['pages']
-        if family not in ('Bag of Tricks', 'Belt of Giant Strength', 'Elemental Gem'):
+        if family not in ('Bag of Tricks', 'Belt of Giant Strength', 'Crystal Ball', 'Elemental Gem'):
             continue
-        fields = header(source_pages[pages[0]], family)
+        if family == 'Crystal Ball':
+            heading = 'Crystal Ball Wondrous item, very rare or legendary (requires attunement)'
+            if heading not in normalize(source_pages[pages[0]]):
+                raise ValueError('Missing Crystal Ball attunement and rarity heading')
+            fields = {'type': 'wondrous', 'rarity': 'varies', 'attunement': True}
+        else:
+            fields = header(source_pages[pages[0]], family)
         if family == 'Bag of Tricks':
             fields['chargeMaximum'] = bag_of_tricks_capacity(' '.join(source_pages[p] for p in pages))
         for variant in group['variants']:
@@ -314,6 +329,8 @@ def table_wondrous_headers(source_pages):
             expected = {**fields, 'rarity': variant['rarity']}
             if 'strength' in variant:
                 expected['strengthScore'] = variant['strength']
+            if name == 'Crystal Ball of Telepathy':
+                expected['chargeMaximum'] = crystal_ball_telepathy_capacity(' '.join(source_pages[p] for p in pages))
             variants[name] = (variant['id'], pages[0], expected)
     return variants
 

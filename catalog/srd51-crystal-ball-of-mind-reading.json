@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:crystal-ball-of-mind-reading",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Хрустальный шар чтения мыслей",
+        "en": "Crystal Ball of Mind Reading"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 214–215.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nШар около 6 дюймов в диаметре. Касаясь его, можешь при его помощи наложить «Наблюдение» со СЛ 17.\n\nПока ведёшь наблюдение через шар, можешь действием наложить «Обнаружение мыслей» со СЛ 17. Целями могут быть видимые тобой существа в пределах 30 футов от сенсора наблюдения. Концентрация для этого «Обнаружения мыслей» не нужна. Оно заканчивается, если наблюдение прекращается.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:spell:scrying",
+        "srd51:2014:spell:detect-thoughts"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "legendary",
+        "attunement": true
+      }
+    }
+  ]
+}

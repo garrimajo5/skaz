@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 905,
+  "total": 909,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 263,
-      "accepted": 263
+      "total": 267,
+      "accepted": 267
     },
     "artifact": {
       "total": 1,
@@ -75,6 +75,10 @@
       "srd51:2014:item:cloak-of-protection",
       "srd51:2014:item:cloak-of-the-bat",
       "srd51:2014:item:cloak-of-the-manta-ray",
+      "srd51:2014:item:crystal-ball",
+      "srd51:2014:item:crystal-ball-of-mind-reading",
+      "srd51:2014:item:crystal-ball-of-telepathy",
+      "srd51:2014:item:crystal-ball-of-true-seeing",
       "srd51:2014:item:cube-of-force",
       "srd51:2014:item:cubic-gate",
       "srd51:2014:item:dagger-of-venom",
