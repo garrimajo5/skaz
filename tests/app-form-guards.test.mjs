@@ -61,7 +61,7 @@ test('short landscape reveals obscured character tabs only from the page top',()
    '.bottomnav':{getBoundingClientRect:()=>makeBounds(240,303)}
   };
   document.querySelector=selector=>elements[selector]??null;
-  getComputedStyle=()=>({getPropertyValue:()=>''});
+  let dockPosition='fixed';getComputedStyle=element=>({position:element===elements['#quick-state']?dockPosition:'static'});
   const flush=()=>{while(frames.length)frames.shift()();};
   revealCharacterTabsAtTop();flush();
   tabBounds=makeBounds(80,124);revealCharacterTabsAtTop();flush();
@@ -70,6 +70,7 @@ test('short landscape reveals obscured character tabs only from the page top',()
   elements['#dialog'].open=false;
   document.activeElement={matches:selector=>selector.includes('textarea')};revealCharacterTabsAtTop();flush();
   document.activeElement=null;revealCharacterTabsAtTop();routeVersion++;flush();
+  dockPosition='static';revealCharacterTabsAtTop();flush();
   JSON.stringify(scrolls)`);
  assert.deepEqual(JSON.parse(result),[{top:63,behavior:'instant'}]);
 });
@@ -213,7 +214,7 @@ test('inventory notice placement ignores a hidden undo that still reserves its s
   const reserved={getBoundingClientRect:()=>({left:354,top:22,right:682,bottom:66,width:328})};
   window.innerWidth=700;
   window.innerHeight=240;
-  globalThis.getComputedStyle=element=>({position:'static',visibility:element===reserved?'hidden':'visible',getPropertyValue:()=>''});
+  globalThis.getComputedStyle=element=>({position:element===$('#quick-state')?'fixed':'static',visibility:element===reserved?'hidden':'visible',getPropertyValue:()=>''});
   $('#quick-state').getBoundingClientRect=()=>({top:94,height:82});
   $('.bottomnav').getBoundingClientRect=()=>({top:176,height:64});
   const query=document.querySelector;
@@ -395,7 +396,7 @@ test('resource rendering restores a rebuilt quick action in its own panel',()=>{
  const h=harness();
  const result=h.run(`(()=>{
   const calls=[];
-  const action={id:'quick-note',closest:selector=>selector==='#quick-state button[id]'?action:null};
+  const action={id:'quick-note',closest:selector=>selector==='#quick-state :is(button[id], summary[id])'?action:null};
   document.activeElement=action;
   const position=quickResourceFocus();
   const rebuilt=$('#quick-note');

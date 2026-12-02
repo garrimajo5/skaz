@@ -260,7 +260,7 @@ function quickPanel(){
  const concentration=`<div class="quick-concentration-row ${question?'concentration-pending':''}">${state.concentration?`<span class="quick-concentration" title="Концентрация: ${esc(state.concentration)}"><span data-ui-icon="focus"></span> ${esc(state.concentration)}</span><button id="quick-end-concentration" data-concentration="${esc(state.concentration)}" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-label="Завершить концентрацию: ${esc(state.concentration)}" ${SkazStorage.editable()?'':'disabled'}>Снять</button>`:'<span class="quick-concentration">Без концентрации</span>'}${question}</div>`;
  return `${question?concentration:''}<div class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
  <div id="play-quick-item-charges"></div>
- <details class="quick-tools"><summary aria-label="Другие действия с ресурсами" title="Другие действия с ресурсами"><span data-ui-icon="more" aria-hidden="true"></span></summary>
+ <details class="quick-tools"><summary id="quick-tools-toggle" aria-label="Другие действия с ресурсами" title="Другие действия с ресурсами"><span data-ui-icon="more" aria-hidden="true"></span></summary>
   <div class="quick-tools-panel">${history}${question?'':concentration}${conditionChips()}
    <div class="quick-extras">
     <button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button>
@@ -343,7 +343,7 @@ function patchQuickTracker(current,draft){
 function quickResourceFocus(){
  const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
  if(!button){
-  const action=document.activeElement?.closest?.('#quick-state button[id]');
+  const action=document.activeElement?.closest?.('#quick-state :is(button[id], summary[id])');
   return action?{actionId:action.id}:null;
  }
  const field=button.dataset.counterId?'counterId':'resource';
@@ -615,7 +615,7 @@ function restoreHealthDialogFocus() {
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar button, .play-actor-tools button:not([hidden]), .play-actions button',
+ play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -646,7 +646,7 @@ function workspaceVerticalBounds(viewport){
  const header=heading&&getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect():null;
  const bar=$('#quick-state');
  const nav=$('.bottomnav')?.getBoundingClientRect();
- const dock=bar&&getComputedStyle(bar).getPropertyValue('--pult-side').trim()!=='1'?bar.getBoundingClientRect():null;
+ const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
 }
 function revealCharacterTabsAtTop(){
@@ -986,7 +986,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
+ if(event.target.matches?.('.book-filters, .catalog-filters, .catalog-about, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);
