@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:dragon-scale-mail",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Доспех из драконьей чешуи",
+        "en": "Dragon Scale Mail"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz armor v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 219.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЧешуйчатый доспех сделан из чешуи одного вида дракона. Пока носишь его, получаешь +1 к КД и преимущество на спасброски против «Ужасающего присутствия» и оружия дыхания драконов.\n\nТип чешуи определяет сопротивление. Чёрный и медный — кислота, синий и бронзовый — электричество, латунный, золотой и красный — огонь, зелёный — яд, серебряный и белый — холод.\n\nДействием сосредоточь чувства. Магия укажет расстояние и направление до ближайшего дракона того же вида, что и чешуя, если он находится в пределах 30 миль. Повторить действие можно со следующего рассвета.\n\nВ СКАЗ эффекты и поправки к КД учитываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "armor",
+        "rarity": "very-rare",
+        "attunement": true
+      }
+    }
+  ]
+}

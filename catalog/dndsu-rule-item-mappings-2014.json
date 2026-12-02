@@ -814,6 +814,82 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#Shield123"
+    },
+    {
+      "url": "https://dnd.su/items/36-armor-of-invulnerability/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:armor-of-invulnerability",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208"
+    },
+    {
+      "url": "https://dnd.su/items/37-armor-of-resistance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:armor-of-resistance",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208"
+    },
+    {
+      "url": "https://dnd.su/items/38-armor-of-vulnerability/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:armor-of-vulnerability",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209"
+    },
+    {
+      "url": "https://dnd.su/items/32-demon-armor/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:demon-armor",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=218"
+    },
+    {
+      "url": "https://dnd.su/items/34-dragon-scale-mail/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dragon-scale-mail",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=219"
+    },
+    {
+      "url": "https://dnd.su/items/122-dwarven-plate/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:dwarven-plate",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
+    },
+    {
+      "url": "https://dnd.su/items/259-elven-chain/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:elven-chain",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
+    },
+    {
+      "url": "https://dnd.su/items/121-plate-armor-of-etherealness/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:plate-armor-of-etherealness",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233"
+    },
+    {
+      "url": "https://dnd.su/items/33-armor-1-2-3/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:armor-plus-1",
+        "srd51:2014:item:armor-plus-2",
+        "srd51:2014:item:armor-plus-3"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208"
     }
   ],
   "bestiary": [
