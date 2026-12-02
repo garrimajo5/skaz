@@ -1,3 +1,4 @@
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -46,13 +47,12 @@ test('each 2014 beast installs separately with its own source and leaves the gam
   const store = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle,entries:bundle.entries.filter(entry => !ids.has(entry.id))};
+    const {baseline, dependents} = withoutCatalogRecords(bundle, records.map(({entry}) => entry));
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 4);
+    assert.equal(preview.added, records.length + dependents.length);
     assert.equal(preview.updated, 0);
 
     for (const {slug,pages,bundle:single,entry,stats} of records) {
@@ -70,7 +70,7 @@ test('each 2014 beast installs separately with its own source and leaves the gam
       assert.ok(store.catalog.search(query).entries.some(row => row.id === entry.id));
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, 0);
+    assert.equal(store.catalog.installBundled({version:preview.version}).added, dependents.length);
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {

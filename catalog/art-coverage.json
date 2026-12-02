@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 892,
+  "total": 899,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 250,
-      "accepted": 250
+      "total": 257,
+      "accepted": 257
     },
     "artifact": {
       "total": 1,
@@ -88,6 +88,10 @@
       "srd51:2014:item:dwarven-thrower",
       "srd51:2014:item:efficient-quiver",
       "srd51:2014:item:efreeti-bottle",
+      "srd51:2014:item:elemental-gem-blue-sapphire",
+      "srd51:2014:item:elemental-gem-emerald",
+      "srd51:2014:item:elemental-gem-red-corundum",
+      "srd51:2014:item:elemental-gem-yellow-diamond",
       "srd51:2014:item:elven-chain",
       "srd51:2014:item:eversmoking-bottle",
       "srd51:2014:item:eyes-of-charming",
@@ -105,6 +109,7 @@
       "srd51:2014:item:gloves-of-missile-snaring",
       "srd51:2014:item:gloves-of-swimming-and-climbing",
       "srd51:2014:item:goggles-of-night",
+      "srd51:2014:item:gray-bag-of-tricks",
       "srd51:2014:item:hammer-of-thunderbolts",
       "srd51:2014:item:handy-haversack",
       "srd51:2014:item:hat-of-disguise",
@@ -212,6 +217,7 @@
       "srd51:2014:item:rod-of-security",
       "srd51:2014:item:rope-of-climbing",
       "srd51:2014:item:rope-of-entanglement",
+      "srd51:2014:item:rust-bag-of-tricks",
       "srd51:2014:item:scarab-of-protection",
       "srd51:2014:item:scimitar-of-speed",
       "srd51:2014:item:shield-of-missile-attraction",
@@ -244,6 +250,7 @@
       "srd51:2014:item:talisman-of-pure-good",
       "srd51:2014:item:talisman-of-the-sphere",
       "srd51:2014:item:talisman-of-ultimate-evil",
+      "srd51:2014:item:tan-bag-of-tricks",
       "srd51:2014:item:tome-of-clear-thought",
       "srd51:2014:item:tome-of-leadership-and-influence",
       "srd51:2014:item:tome-of-understanding",

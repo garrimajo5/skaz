@@ -7,10 +7,10 @@ import re
 import runpy
 import subprocess
 
-shared = runpy.run_path(str(Path(__file__).with_name('audit-srd-items.py')))
+shared = runpy.run_path(str(Path(__file__).with_name('srd51-item-audit-source.py')))
 ROOT, SHA256, normalize = shared['ROOT'], shared['SHA256'], shared['normalize']
 CATEGORY = re.compile(rf"\bWondrous item, (?:{shared['RARITY']}|varies)\b")
-FIRST_PAGE, LAST_PAGE = shared['ROD_STAFF_PAGES']
+FIRST_PAGE, LAST_PAGE = shared['MAGIC_ITEM_PAGES']
 SOURCE_URL = 'https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf'
 HEADING, TYPE = 'GillSans-SemiBold', 'Cambria-Italic'
 

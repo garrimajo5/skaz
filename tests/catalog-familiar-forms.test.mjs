@@ -1,3 +1,4 @@
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {bundledCatalog} from '../server/bundled-catalog.mjs';import {openStore} from '../server/store.mjs';
 const read=name=>JSON.parse(readFileSync(new URL('../catalog/'+name,import.meta.url),'utf8'));
 const manifest=read('srd51-familiar-forms.coverage.json'),pack=read('srd51-familiar-forms.json'),prefix='srd51:2014:monster:';
@@ -13,11 +14,6 @@ const laterCloakId='srd51:2014:item:cloak-of-the-bat';
 const laterGiantOwlId=prefix+'giant-owl';
 function previousBundle(){
  const bundle=structuredClone(bundledCatalog().bundle);
- const newIds=new Set(pack.entries.map(e=>e.id));
- // These later cards depend on the bat and owl, which did not exist in the fixture.
- newIds.add(laterCloakId);
- newIds.add(laterGiantOwlId);
- bundle.entries=bundle.entries.filter(e=>!newIds.has(e.id));
  const spell=bundle.entries.find(e=>e.id===familiarSpellId);
  spell.links=spell.links.filter(id=>!id.startsWith(prefix));
  spell.text=spell.text.replace(
@@ -25,15 +21,17 @@ function previousBundle(){
   'Характеристики всех форм пока не включены в каталог.'
  );
  spell.source.version='5.1; checked 2026-10-19; skaz level-one exploration subset v1';
- return bundle;
+ return withoutCatalogRecords(bundle,pack.entries);
 }
-test('verified familiar upgrade adds 14 forms, 15 spell links and the two later dependent cards once without changing progress or saved snapshots',()=>{
+test('verified familiar upgrade adds 14 forms, 15 spell links and later dependent cards once without changing progress or saved snapshots',()=>{
  const s=openStore(':memory:');
  try{
   const before=s.read();
-  s.catalog.importEntries(previousBundle(),{apply:true});
+  const {baseline,dependents}=previousBundle();
+  for(const id of [laterCloakId,laterGiantOwlId])assert.ok(dependents.includes(id),id);
+  s.catalog.importEntries(baseline,{apply:true});
   const preview=s.catalog.previewBundled();
-  assert.equal(preview.added,16);
+  assert.equal(preview.added,pack.entries.length+dependents.length);
   assert.equal(preview.updated,1);
   s.catalog.installBundled({version:preview.version});
   const detail=s.catalog.lookup(new URLSearchParams({id:familiarSpellId}));
@@ -52,5 +50,5 @@ test('verified familiar upgrade adds 14 forms, 15 spell links and the two later 
  }
 });
 test('a personally edited familiar spell blocks the entire automatic update',()=>{
- const s=openStore(':memory:');try{const old=previousBundle();old.entries.find(e=>e.id===familiarSpellId).text+=' Personal content';s.catalog.importEntries(old,{apply:true});assert.throws(()=>s.catalog.previewBundled(),{status:409});assert.throws(()=>s.catalog.installBundled({version:bundledCatalog().version}),{status:409});assert.equal(s.catalog.coverage().total,old.entries.length);}finally{s.close();}
+ const s=openStore(':memory:');try{const {baseline:old}=previousBundle();old.entries.find(e=>e.id===familiarSpellId).text+=' Personal content';s.catalog.importEntries(old,{apply:true});assert.throws(()=>s.catalog.previewBundled(),{status:409});assert.throws(()=>s.catalog.installBundled({version:bundledCatalog().version}),{status:409});assert.equal(s.catalog.coverage().total,old.entries.length);}finally{s.close();}
 });

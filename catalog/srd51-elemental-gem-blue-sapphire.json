@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:elemental-gem-blue-sapphire",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Стихийный самоцвет, синий сапфир",
+        "en": "Elemental Gem, Blue Sapphire"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 220.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nВ самоцвете хранится частица стихийной энергии. Действием разбей самоцвет. Будет призван воздушный элементаль, как если бы ты наложил «Призыв элементаля». После этого самоцвет теряет магию.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:monster:air-elemental",
+        "srd51:2014:spell:conjure-elemental"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    }
+  ]
+}
