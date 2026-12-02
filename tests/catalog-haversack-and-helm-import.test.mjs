@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {withoutCatalogRecords} from './catalog-import-fixture.mjs';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
@@ -49,14 +50,14 @@ test('both 2014 entries install separately, resolve links and survive v15 withou
   const restored = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const added = new Set(records.map(({entry}) => entry.id));
     const portableHole = 'srd51:2014:item:portable-hole';
-    added.add(portableHole); // The linked card did not exist in this historical fixture.
-    const previous = {...bundle, entries: bundle.entries.filter(entry => !added.has(entry.id))};
-    store.catalog.importEntries(previous, {apply: true});
+    // The linked card did not exist in this historical fixture.
+    const omitted = [...records.map(({entry}) => entry), {id: portableHole}];
+    const {baseline, dependents} = withoutCatalogRecords(bundle, omitted);
+    store.catalog.importEntries(baseline, {apply: true});
     const before = store.read();
     const preview = store.catalog.previewBundled();
-    assert.equal(preview.added, 3);
+    assert.equal(preview.added, omitted.length + dependents.length);
 
     for (const {bundle: single, entry, rarity, attunement} of records) {
       assert.equal(store.catalog.importEntries(single).added, 1);
@@ -73,7 +74,7 @@ test('both 2014 entries install separately, resolve links and survive v15 withou
       store.addInventory(request);
       assert.equal(store.addInventory(request).replayed, true);
     }
-    assert.equal(store.catalog.installBundled({version: preview.version}).added, 1);
+    assert.equal(store.catalog.installBundled({version: preview.version}).added, 1 + dependents.length);
     assert.ok(store.catalog.lookup(new URLSearchParams({id: portableHole})).related.some(entry => entry.id === pack.entry.id));
     assert.deepEqual(store.read().state, before.state);
     assert.ok(store.inventory().entries.every(row => row.chargeCounts === undefined));
