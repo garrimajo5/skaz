@@ -254,6 +254,30 @@ PDF с указанным SHA-256, извлечь текст каждой стр
 на с. 246 сохранён под своим ID и своим основанием.
 [Наблюдения, адреса, страницы и SHA](../catalog/d07-saltmarsh-item-locators-2014.json).
 
+### Фильтр Saltmarsh и уточнение Adventurers League
+
+В цифровом фильтре восемь строк. У всех шести наблюдений источника 128
+есть точные английские заголовки и отдельные ID издателя. Все шесть ссылок
+ведут к Ghosts of Saltmarsh. Это совпадает с заявленным числом предметов
+на странице приключения. Nolzur's Marvelous Pigments и Tentacle Rod
+ведут к Dungeon Master's Guide и сохраняют наблюдения источника 101.
+Три маршрута подтверждены по тем же ID в предыдущих индексах, пять
+сверены напрямую. [Фильтр Ghosts of Saltmarsh](https://www.dndbeyond.com/magic-items?filter-source=43) ·
+[Страница издателя](https://marketplace.dndbeyond.com/short/SRC-00043)
+
+Руководство Adventurers League v2.4 на с. 32 задаёт для Pressure Capsule
+длительность один час. Публичная эррата приключения не упоминает
+Pressure Capsule. Один час относится к проверенному документу лиги.
+Длительность в исходном приложении B и право на публикацию правил в СКАЗ
+ещё требуют сверки. [Руководство AL, с. 32](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=32) ·
+[Эррата](https://www.dndbeyond.com/sources/dnd/sae/ghosts-of-saltmarsh) ·
+[Маршруты и SHA](../catalog/d07-saltmarsh-item-index-boundary-2014.json)
+
+```sh
+python scripts/audit-saltmarsh-item-index-2014.py CAPTURES --checked-on 2026-12-03 --output REPORT.json
+node --test tests/d07-saltmarsh-item-locators.test.mjs
+```
+
 ## Проверка и обновление
 
 ```sh
