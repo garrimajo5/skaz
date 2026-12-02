@@ -74,8 +74,8 @@ def report(folder, date):
         raise ValueError('Unexpected SKT errata PDF version')
     for section in sections:
         printed_heading = section['section'].casefold() + ' (p. 35).'
-        start = page.find(printed_heading)
-        if start < 0 or REPLACEMENT not in page[start:start + 145]:
+        expected_sentence = printed_heading + ' throughout this section, ' + REPLACEMENT
+        if expected_sentence not in page:
             raise ValueError(f'The PDF renaming scope changed: {section["section"]}')
 
     return {
