@@ -18,6 +18,7 @@ ROD_STAFF_PAGES = (205, 252)
 ATTUNEMENT_REQUIREMENTS = {
     'by a spellcaster': 'Заклинатель',
     'by a druid': 'Друид',
+    'by a sorcerer, warlock, or wizard': 'Чародей, колдун или волшебник',
     'by a druid, sorcerer, warlock, or wizard': 'Друид, чародей, колдун или волшебник',
     'by a cleric, druid, or warlock': 'Жрец, друид или колдун',
     'by a bard, cleric, or druid': 'Бард, жрец или друид',
@@ -32,6 +33,8 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of Healing': r'\bThis staff has (\d+) charges\.',
     'Staff of Swarming Insects': r'\bThis staff has (\d+) charges and regains\b',
     'Staff of the Woodlands': r'\bThe staff has (\d+) charges\b',
+    'Staff of Power': r'\bThe staff has (\d+) charges\b',
+    'Staff of the Magi': r'\bThe staff has (\d+) charges\b',
 }
 ROD_STAFF_TITLE = r'Immovable Rod|Rod of [A-Z][a-z]+(?: [A-Z][a-z]+)?|Staff of (?:the )?[A-Z][a-z]+(?: (?:and|[A-Z][a-z]+)){0,2}'
 ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rarity>{RARITY})\b'
@@ -42,7 +45,7 @@ TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
 
 def header(text, name):
     text, name = normalize(text), normalize(name)
-    text = re.sub(r"\breq uires attunement\b", "requires attunement", text)
+    text = re.sub(r"\br ?eq ?uires attunement\b", "requires attunement", text)
     war_mage = re.fullmatch(r'Wand of the War Mage, \+([123])', name)
     if war_mage:
         heading = re.search(r'Wand of the War Mage, \+1, \+2, or \+3 Wand, (.*?) \(requires attunement by a spellcaster\) While holding this wand,', text)
@@ -197,10 +200,15 @@ def main():
     pages, failures = {}, []
     for card in cards:
         page = int(card['source']['url'].rsplit('#page=', 1)[1])
-        if page not in pages:
-            pages[page] = reader.pages[page-1].extract_text()
+        name = card['name']['en']
+        # The Staff of Power heading ends page 243. Its capacity is on 244,
+        # before the next named staff, which still bounds the search in header().
+        last = page + 1 if name == 'Staff of Power' else page
+        for number in range(page, last + 1):
+            if number not in pages:
+                pages[number] = reader.pages[number-1].extract_text()
         try:
-            expected = header(pages[page], card['name']['en'])
+            expected = header(' '.join(pages[number] for number in range(page, last + 1)), name)
             errors = differences(card, expected)
             if card['name']['en'] == 'Wand of Wonder':
                 source_table = reader.pages[249].extract_text().split('d100', 1)[1].split('Weapon, +1', 1)[0]

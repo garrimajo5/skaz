@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-the-magi",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох магов",
+        "en": "Staff of the Magi"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=244",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 244–245.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nМагический боевой посох даёт +2 к броскам атаки и урона им. Пока держишь посох, получаешь +2 к броскам атак заклинаниями.\n\nПосох имеет 50 зарядов и на рассвете восстанавливает 4к6 + 2 потраченных заряда. Когда тратишь последний, брось к20. На 20 посох восстанавливает 1к12 + 1 заряд.\n\nПоглощение. Пока держишь посох, совершаешь спасброски против заклинаний с преимуществом. Когда другое существо накладывает заклинание, нацеленное только на тебя, можешь реакцией поглотить его. Эффект отменяется, а посох получает число зарядов, равное кругу заклинания. Если после поглощения число зарядов превышает 50, посох взрывается как при карающем ударе.\n\nДержа посох, можешь действием потратить заряды на одно заклинание из него. Используй свою СЛ и базовую характеристику заклинаний. Расход зарядов: «Призыв элементаля» — 7, «Рассеивание магии» — 3, «Огненный шар» — 7 (7-й круг), «Пылающий шар» — 2, «Град» — 4, «Невидимость» — 2, «Стук» — 2, «Молния» — 7 (7-й круг), «Проход сквозь стену» — 5, «Уход в иной мир» — 7, «Телекинез» — 5, «Огненная стена» — 4, «Паутина» — 2.\n\nДействием без расхода зарядов можно наложить «Волшебный замок», «Обнаружение магии», «Увеличение/Уменьшение», «Свет», «Волшебная рука», «Защита от добра и зла».\n\nКарающий удар. Действием сломай посох о колено или твёрдую поверхность. Посох уничтожается, взрыв образует сферу радиусом 30 футов с центром на посохе. С вероятностью 50% ты мгновенно перемещаешься на случайный план и избегаешь взрыва. Иначе получаешь урон силовым полем, равный 16 × оставшиеся заряды.\n\nДругие существа в сфере совершают спасбросок Ловкости СЛ 17. При провале урон равен 8 × заряды на расстоянии до 10 футов включительно, 6 × заряды на 11–20 футах и 4 × заряды на 21–30 футах. При успехе урон сокращается вдвое.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:magic-item-charges",
+        "srd51:2014:spell:conjure-elemental",
+        "srd51:2014:spell:dispel-magic",
+        "srd51:2014:spell:fireball",
+        "srd51:2014:spell:flaming-sphere",
+        "srd51:2014:spell:ice-storm",
+        "srd51:2014:spell:invisibility",
+        "srd51:2014:spell:knock",
+        "srd51:2014:spell:lightning-bolt",
+        "srd51:2014:spell:passwall",
+        "srd51:2014:spell:plane-shift",
+        "srd51:2014:spell:telekinesis",
+        "srd51:2014:spell:wall-of-fire",
+        "srd51:2014:spell:web",
+        "srd51:2014:spell:arcane-lock",
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:enlarge-reduce",
+        "srd51:2014:spell:light",
+        "srd51:2014:spell:mage-hand",
+        "srd51:2014:spell:protection-from-evil-and-good"
+      ],
+      "item": {
+        "type": "staff",
+        "rarity": "legendary",
+        "attunement": true,
+        "attunementRequirement": "Чародей, колдун или волшебник",
+        "charges": {
+          "max": 50,
+          "recharge": "На рассвете восстанавливает 4к6 + 2 потраченных заряда."
+        }
+      }
+    }
+  ]
+}

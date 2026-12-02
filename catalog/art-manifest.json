@@ -34761,6 +34761,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-power",
+      "contentSha256": "9f1cb4481e61cccac45446ffa4221451f23b7579c657b780435f924c2a8565ec",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v181/staff-of-power.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cd33ac89e28e76dd120e78183d0a7b50c7f5752de322c91b4555bfcf500dcec3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-power-original-bb3a88d5fe23de8b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 40404,
+          "sha256": "bb3a88d5fe23de8b189252c5ec899197825595ef7f4dfd03dcf0d0a49497850a",
+          "derivedFrom": "cd33ac89e28e76dd120e78183d0a7b50c7f5752de322c91b4555bfcf500dcec3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-power-thumbnail-75129ed581e7016e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3368,
+          "sha256": "75129ed581e7016e939494e1af98f67a731ad3c8966e473edc0dcce9440f6576",
+          "derivedFrom": "cd33ac89e28e76dd120e78183d0a7b50c7f5752de322c91b4555bfcf500dcec3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-the-magi",
+      "contentSha256": "7d947318ec6e47ba515c864ad0ee849e95b1db84093b9c3878276767a8a99d30",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v181/staff-of-the-magi.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bc61f934e1436b1cf21ae75636f2644bc9d034f840d0a6ae8f6acd22c2d46f11",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-the-magi-original-973e6a4960ea54bf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 64718,
+          "sha256": "973e6a4960ea54bf9a550473444d716efcb27b29b66e78d4b647d136fa14a80a",
+          "derivedFrom": "bc61f934e1436b1cf21ae75636f2644bc9d034f840d0a6ae8f6acd22c2d46f11",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-the-magi-thumbnail-afb661f8fdc69195.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5148,
+          "sha256": "afb661f8fdc6919524c90f9c954a9aabb89bf740bead5de2989e3519b425e457",
+          "derivedFrom": "bc61f934e1436b1cf21ae75636f2644bc9d034f840d0a6ae8f6acd22c2d46f11",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-thunder-and-lightning",
+      "contentSha256": "e641865d40910e25622e431e7d168473c9547a3b875c39aca9b345d0f61e1616",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v181/staff-of-thunder-and-lightning.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "29530f99bfd42b24adb0a120db0e8ef6ad9ecfd5af1448918c2bc027d6a7240e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-thunder-and-lightning-original-0e8e23939bfe1d4a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 62317,
+          "sha256": "0e8e23939bfe1d4acdf88f70e046c28ce8a2347b693db86dba96967d5178d76e",
+          "derivedFrom": "29530f99bfd42b24adb0a120db0e8ef6ad9ecfd5af1448918c2bc027d6a7240e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-thunder-and-lightning-thumbnail-ce071ba64915c3e0.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4934,
+          "sha256": "ce071ba64915c3e0f53fc6bfa85bc4bd61d50c5d4b701972ef7ddd98dda8c4c5",
+          "derivedFrom": "29530f99bfd42b24adb0a120db0e8ef6ad9ecfd5af1448918c2bc027d6a7240e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-lordly-might",
+      "contentSha256": "6b4045c16fb1b342baaf2530bd90dc55f8593e72518affc1919de576333c0e88",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v181/rod-of-lordly-might.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3fb67f8d5a38e9f8b822f7eca79b63b8ab369cd3503292a9b196652cf28934de",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/rod-of-lordly-might-original-d0280db10761f583.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 62082,
+          "sha256": "d0280db10761f583a2feab8c16028e4f195e19a2c95f523d66c1596e8e54e7f5",
+          "derivedFrom": "3fb67f8d5a38e9f8b822f7eca79b63b8ab369cd3503292a9b196652cf28934de",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/rod-of-lordly-might-thumbnail-dbd7ea643927614e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4711,
+          "sha256": "dbd7ea643927614e33e8f3cecccc0442e9727796d76e1fba315de881b34e1d63",
+          "derivedFrom": "3fb67f8d5a38e9f8b822f7eca79b63b8ab369cd3503292a9b196652cf28934de",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

@@ -2090,6 +2090,25 @@
     "contentSha256": "3421b4853d23d7b4f854f937c3424fc22d095c9993bd7727880ebe76e1047eeb"
   },
   {
+    "id": "srd51:2014:item:rod-of-lordly-might",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жезл величественной мощи",
+      "en": "Rod of Lordly Might"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=240",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 240.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6b4045c16fb1b342baaf2530bd90dc55f8593e72518affc1919de576333c0e88"
+  },
+  {
     "id": "srd51:2014:item:rod-of-rulership",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2299,6 +2318,25 @@
     "contentSha256": "2b4143f45641968810e3e53c1de4c82aa03ccae5e572df21842b4d67803c3b24"
   },
   {
+    "id": "srd51:2014:item:staff-of-power",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох силы",
+      "en": "Staff of Power"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=243",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 243–244.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9f1cb4481e61cccac45446ffa4221451f23b7579c657b780435f924c2a8565ec"
+  },
+  {
     "id": "srd51:2014:item:staff-of-striking",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2337,6 +2375,25 @@
     "contentSha256": "67634246281914198a820a3def64a289fe6628814041c389cd0a985b401c9a2e"
   },
   {
+    "id": "srd51:2014:item:staff-of-the-magi",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох магов",
+      "en": "Staff of the Magi"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=244",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 244–245.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "7d947318ec6e47ba515c864ad0ee849e95b1db84093b9c3878276767a8a99d30"
+  },
+  {
     "id": "srd51:2014:item:staff-of-the-python",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2373,6 +2430,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "361e11a85b18ce17e3fa3f96efa321de6971d284f6c7307e71f2d56da6d14ffc"
+  },
+  {
+    "id": "srd51:2014:item:staff-of-thunder-and-lightning",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох грома и молнии",
+      "en": "Staff of Thunder and Lightning"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=245",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 245–246.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "e641865d40910e25622e431e7d168473c9547a3b875c39aca9b345d0f61e1616"
   },
   {
     "id": "srd51:2014:item:staff-of-withering",

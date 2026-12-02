@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-power",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох силы",
+        "en": "Staff of Power"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=243",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 243–244.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nМагический боевой посох даёт +2 к броскам атаки и урона им. Пока держишь посох, получаешь +2 к КД, спасброскам и атакам заклинаниями.\n\nПосох имеет 20 зарядов и на рассвете восстанавливает 2к8 + 4 потраченных заряда. Когда тратишь последний, брось к20. На 1 остаётся только бонус +2 к броскам атаки и урона посохом. На 20 посох восстанавливает 1к8 + 2 заряда.\n\nСиловой удар. Попав рукопашной атакой этим посохом, можешь потратить 1 заряд и нанести цели ещё 1к6 урона силовым полем.\n\nДержа посох, можешь действием потратить заряды на одно заклинание из него. Используй свою СЛ и бонус атаки заклинанием. Расход зарядов: «Конус холода» — 5, «Огненный шар» — 5 (5-й круг), «Сфера неуязвимости» — 6, «Удержание чудовища» — 5, «Левитация» — 2, «Молния» — 5 (5-й круг), «Волшебная стрела» — 1, «Луч слабости» — 1, «Силовая стена» — 5.\n\nКарающий удар. Действием сломай посох о колено или твёрдую поверхность. Посох уничтожается, взрыв образует сферу радиусом 30 футов с центром на посохе. С вероятностью 50% ты мгновенно перемещаешься на случайный план и избегаешь взрыва. Иначе получаешь урон силовым полем, равный 16 × оставшиеся заряды.\n\nДругие существа в сфере совершают спасбросок Ловкости СЛ 17. При провале урон равен 8 × заряды на расстоянии до 10 футов включительно, 6 × заряды на 11–20 футах и 4 × заряды на 21–30 футах. При успехе урон сокращается вдвое.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:magic-item-charges",
+        "srd51:2014:spell:cone-of-cold",
+        "srd51:2014:spell:fireball",
+        "srd51:2014:spell:globe-of-invulnerability",
+        "srd51:2014:spell:hold-monster",
+        "srd51:2014:spell:levitate",
+        "srd51:2014:spell:lightning-bolt",
+        "srd51:2014:spell:magic-missile",
+        "srd51:2014:spell:ray-of-enfeeblement",
+        "srd51:2014:spell:wall-of-force"
+      ],
+      "item": {
+        "type": "staff",
+        "rarity": "very-rare",
+        "attunement": true,
+        "attunementRequirement": "Чародей, колдун или волшебник",
+        "charges": {
+          "max": 20,
+          "recharge": "На рассвете восстанавливает 2к8 + 4 потраченных заряда."
+        }
+      }
+    }
+  ]
+}
