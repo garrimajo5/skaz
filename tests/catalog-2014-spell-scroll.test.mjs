@@ -15,7 +15,7 @@ test('the 2014 spell scroll distinguishes use, interrupted casting and copying',
   assert.deepEqual(entry.item,{type:'scroll',rarity:'varies',attunement:false});
   assert.match(entry.text,/в списке твоего класса.*обычное время без материальных компонентов/u);
   assert.match(entry.text,/Если накладывание прервано, свиток сохраняется/u);
-  assert.match(entry.text,/проверку своей заклинательной характеристики.*10 \+ круг заклинания.*При провале заклинание исчезает/u);
+  assert.match(entry.text,/круг выше тех, которые ты обычно можешь накладывать.*проверку своей заклинательной характеристики.*10 \+ круг заклинания.*При провале заклинание исчезает/u);
   assert.match(entry.text,/проверку Интеллекта \(Магия\).*10 \+ круг заклинания.*при любом результате проверки/u);
   assert.match(entry.text,/^Заговор — обычный · СЛ 13 · атака \+5$/mu);
   assert.match(entry.text,/^9 круг — легендарный · СЛ 19 · атака \+11$/mu);
