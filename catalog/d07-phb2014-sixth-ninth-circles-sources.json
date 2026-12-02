@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "levels": [
+    6,
+    8,
+    9
+  ],
+  "inputSha256": {
+    "catalog/d07-phb2014-srd-spell-gap.json": "3bc93bb7f3da18836abdf24d1a3e83f2c22bcd6f508cb8fc75a8b2d2732121b5",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7"
+  },
+  "routeReceiptsSha256": "35f53dbdf77bee014a5018422839a184918372a7a761e8006f13c91b58ecaf7e",
+  "spells": [
+    {
+      "name": "Arcane Gate",
+      "observationId": "dndsu:spells:150",
+      "level": 6,
+      "phb2014": {
+        "name": "Arcane Gate",
+        "cardUrl": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+        "indexPage": 1,
+        "sha256": "94e361efd2a62105d887007fb303ce881fb273b856e0ad3265a768e2de7d1962",
+        "fields": {
+          "level": 6,
+          "school": "conjuration",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "10 Minutes",
+          "range": "500 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Arcane%20gate",
+        "sha256": "942761f4b96dd010cee73bd1aa94fa983820a55d5d407549f0e0bf29d9002ec9",
+        "query": "Arcane gate",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Arcane%20gate",
+        "sha256": "b18234bde35def1410c9927df14b90e6845a9907cbf5d59a74bbc170ee699bcc",
+        "query": "Arcane gate",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618865-arcane-gate",
+          "fields": {
+            "level": 6,
+            "school": "conjuration",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "10 Minutes",
+            "range": "500 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Telepathy",
+      "observationId": "dndsu:spells:345",
+      "level": 8,
+      "phb2014": {
+        "name": "Telepathy",
+        "cardUrl": "https://www.dndbeyond.com/spells/2364-telepathy",
+        "indexPage": 17,
+        "sha256": "fef7204bb939525eb7821ac321e081e466619073a8240544aa771636f316c42b",
+        "fields": {
+          "level": 8,
+          "school": "evocation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "24 Hours",
+          "range": "Unlimited"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2364-telepathy",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Telepathy",
+        "sha256": "1e41c931184d873f45c9ca19aa90305eef4c3be065e42d2f8a3906d3c48db37e",
+        "query": "Telepathy",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Telepathy",
+        "sha256": "57fec08bed25020c3c49f9f3d13c0f3fbb46c7276f1bca09b95225fa5e9353f7",
+        "query": "Telepathy",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619159-telepathy",
+          "fields": {
+            "level": 8,
+            "school": "divination",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "24 Hours",
+            "range": "Unlimited"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Tsunami",
+      "observationId": "dndsu:spells:84",
+      "level": 8,
+      "phb2014": {
+        "name": "Tsunami",
+        "cardUrl": "https://www.dndbeyond.com/spells/2365-tsunami",
+        "indexPage": 18,
+        "sha256": "8b671d7d8ff7c7529b32dc38a7a667234698886a89002bbc77304ca475ed64a3",
+        "fields": {
+          "level": 8,
+          "school": "conjuration",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Minute",
+          "duration": "6 Rounds",
+          "range": "Sight"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2365-tsunami",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Tsunami",
+        "sha256": "ae204fcc8c546d16520e83f9f13937520aa50ae07b27e472cae71dc50fe1fbb7",
+        "query": "Tsunami",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Tsunami",
+        "sha256": "673582fac9eaf2582d321aa02ae46f5caccb74c998d028ee630ea10cc3513628",
+        "query": "Tsunami",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619206-tsunami",
+          "fields": {
+            "level": 8,
+            "school": "conjuration",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Minute",
+            "duration": "6 Rounds",
+            "range": "1 mile"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Power Word Heal",
+      "observationId": "dndsu:spells:320",
+      "level": 9,
+      "phb2014": {
+        "name": "Power Word Heal",
+        "cardUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+        "indexPage": 14,
+        "sha256": "90fbf19a159e9db372af2bc64654689986106ff02b7d7a299cfac09d1ef2b7f4",
+        "fields": {
+          "level": 9,
+          "school": "evocation",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Power%20word%20heal",
+        "sha256": "ee1602f7f6025052e71015657b9f5e3ce9b7bc3376762751920a15f2ec743c38",
+        "query": "Power word heal",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Power%20word%20heal",
+        "sha256": "fe05ffb7fe61c1640c08808a992771ac9a218f238f0057579b5c47d61f49a6dd",
+        "query": "Power word heal",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618880-power-word-heal",
+          "fields": {
+            "level": 9,
+            "school": "enchantment",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "60 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    }
+  ],
+  "errata": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014",
+    "sha256": "47e1998c9120ef6c4523823ade75b4e91806d74bd77c0979b417a1645146dbe9",
+    "controls": [
+      "Twinned Spell (p. 102)",
+      "Wizard Spells (p. 211)",
+      "Moonbeam (p. 261)"
+    ],
+    "directSpellHeadings": {},
+    "mentionsInOtherHeadings": {}
+  },
+  "fullCardTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermissionForPhb2014Text": "not-established",
+  "approvedDenominator": null
+}

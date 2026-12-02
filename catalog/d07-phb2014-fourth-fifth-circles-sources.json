@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "levels": [
+    4,
+    5
+  ],
+  "inputSha256": {
+    "catalog/d07-phb2014-srd-spell-gap.json": "3bc93bb7f3da18836abdf24d1a3e83f2c22bcd6f508cb8fc75a8b2d2732121b5",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7"
+  },
+  "routeReceiptsSha256": "eb75b03bd2bcaf9e89955fa5bc8fcdc0c55942b4a3900335f39d23e7bb6fc744",
+  "spells": [
+    {
+      "name": "Aura of Life",
+      "observationId": "dndsu:spells:4",
+      "level": 4,
+      "phb2014": {
+        "name": "Aura of Life",
+        "cardUrl": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 4,
+          "school": "abjuration",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "10 Minutes",
+          "range": "Self (30 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Aura%20of%20life",
+        "sha256": "e73f116ffd4fe4d4505c54875c9f04d2212b4d37d8920d7b3f91cd00ae5a88f7",
+        "query": "Aura of life",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Aura%20of%20life",
+        "sha256": "0e668efba37843d709cc9366ebceb84a492980bc03d074b25884b0e52768736e",
+        "query": "Aura of life",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618884-aura-of-life",
+          "fields": {
+            "level": 4,
+            "school": "abjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "10 Minutes",
+            "range": "Self (30 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Aura of Purity",
+      "observationId": "dndsu:spells:5",
+      "level": 4,
+      "phb2014": {
+        "name": "Aura of Purity",
+        "cardUrl": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 4,
+          "school": "abjuration",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "10 Minutes",
+          "range": "Self (30 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Aura%20of%20purity",
+        "sha256": "6e421790f67960795b6a6f9be1bc4ba194446477f5d72b71bf17b3c888bb6994",
+        "query": "Aura of purity",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Aura%20of%20purity",
+        "sha256": "df2c148282130870e15d90263759225332e163ef49f6bb264fe6b68bab9b244d",
+        "query": "Aura of purity",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618888-aura-of-purity",
+          "fields": {
+            "level": 4,
+            "school": "abjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "10 Minutes",
+            "range": "Self (30 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Grasping Vine",
+      "observationId": "dndsu:spells:85",
+      "level": 4,
+      "phb2014": {
+        "name": "Grasping Vine",
+        "cardUrl": "https://www.dndbeyond.com/spells/2345-grasping-vine",
+        "indexPage": 9,
+        "sha256": "f860b69f0d66204da13a963ae2ae065a7fa3a4fcc7fa5a498731e42dd3e6ee34",
+        "fields": {
+          "level": 4,
+          "school": "conjuration",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "30 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2345-grasping-vine",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Grasping%20vine",
+        "sha256": "6f43feef3c1d0f5e8fd8ea1a58734b7700cd88fac0427cf47ae907a15a82b211",
+        "query": "Grasping vine",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Grasping%20vine",
+        "sha256": "b03269ed732b9fdc3aee0e6d563f659bf3aaa6847811dd0c29cd75d4dd4c640d",
+        "query": "Grasping vine",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618955-grasping-vine",
+          "fields": {
+            "level": 4,
+            "school": "conjuration",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action",
+            "duration": "1 Minute",
+            "range": "60 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Staggering Smite",
+      "observationId": "dndsu:spells:200",
+      "level": 4,
+      "phb2014": {
+        "name": "Staggering Smite",
+        "cardUrl": "https://www.dndbeyond.com/spells/2350-staggering-smite",
+        "indexPage": 17,
+        "sha256": "fef7204bb939525eb7821ac321e081e466619073a8240544aa771636f316c42b",
+        "fields": {
+          "level": 4,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2350-staggering-smite",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Staggering%20smite",
+        "sha256": "7cb4fedff819a09ac306e98f47818b7538ab15c2ff6e53860bdc1c01f49f9b65",
+        "query": "Staggering smite",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Staggering%20smite",
+        "sha256": "41947cded0464ce47502d33853b8b64e9587a8e0c70c4d99674d2a6b5fb0c7c3",
+        "query": "Staggering smite",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619084-staggering-smite",
+          "fields": {
+            "level": 4,
+            "school": "enchantment",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "Instantaneous",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Banishing Smite",
+      "observationId": "dndsu:spells:117",
+      "level": 5,
+      "phb2014": {
+        "name": "Banishing Smite",
+        "cardUrl": "https://www.dndbeyond.com/spells/2351-banishing-smite",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 5,
+          "school": "abjuration",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2351-banishing-smite",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Banishing%20smite",
+        "sha256": "d37967bbc2e476ba84987f64e7539f9f988a8beaa915e22f1a85e177677639ee",
+        "query": "Banishing smite",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Banishing%20smite",
+        "sha256": "cca699fd0ce73e52bce3b1ca687cf299855f0f6b18a77c50283b927a0d01f8ee",
+        "query": "Banishing smite",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618904-banishing-smite",
+          "fields": {
+            "level": 5,
+            "school": "conjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "1 Minute",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Circle of Power",
+      "observationId": "dndsu:spells:135",
+      "level": 5,
+      "phb2014": {
+        "name": "Circle of Power",
+        "cardUrl": "https://www.dndbeyond.com/spells/2353-circle-of-power",
+        "indexPage": 3,
+        "sha256": "a522f455c966b7f7d7474e1c0eea8a2e843445edebf63143dfc68a03b56049ae",
+        "fields": {
+          "level": 5,
+          "school": "abjuration",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "10 Minutes",
+          "range": "Self (30 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2353-circle-of-power",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Circle%20of%20power",
+        "sha256": "1e917c097794d2f1a896b9e227e7699dfc41155e9da5304c5435bdef6e5707ea",
+        "query": "Circle of power",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Circle%20of%20power",
+        "sha256": "74700d60a303503c2da23477f92770e2c8f10db0f57ce885a531a5380a1692a3",
+        "query": "Circle of power",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618970-circle-of-power",
+          "fields": {
+            "level": 5,
+            "school": "abjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "10 Minutes",
+            "range": "Self (30 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Conjure Volley",
+      "observationId": "dndsu:spells:269",
+      "level": 5,
+      "phb2014": {
+        "name": "Conjure Volley",
+        "cardUrl": "https://www.dndbeyond.com/spells/2354-conjure-volley",
+        "indexPage": 4,
+        "sha256": "5e047b5f98745a60971397d126d22502007d860a5700600d90df19de651069b1",
+        "fields": {
+          "level": 5,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "150 ft. (40 ft. *)"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2354-conjure-volley",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Conjure%20volley",
+        "sha256": "00c7a38cc638f0987f10a617cc681941d5164c3fbbdfd1253844529e29032da5",
+        "query": "Conjure volley",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Conjure%20volley",
+        "sha256": "fe68222246d574d5c5973ee67007f47e0b807d0671bdb9915730e8569b99e62f",
+        "query": "Conjure volley",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619050-conjure-volley",
+          "fields": {
+            "level": 5,
+            "school": "conjuration",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "150 ft. (40 ft. *)"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Destructive Wave",
+      "observationId": "dndsu:spells:296",
+      "level": 5,
+      "phb2014": {
+        "name": "Destructive Wave",
+        "cardUrl": "https://www.dndbeyond.com/spells/2355-destructive-wave",
+        "indexPage": 5,
+        "sha256": "4db60f7aee61a4cf0e327ff49547105eb1657485547c7798f828da3e694a3a83",
+        "fields": {
+          "level": 5,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "Self (30 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2355-destructive-wave",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Destructive%20wave",
+        "sha256": "b8644ee62ea2c15111da00d0dd8aaa18649cf66ff99e677290e05b8b3ae55026",
+        "query": "Destructive wave",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Destructive%20wave",
+        "sha256": "6a2bdfa1d123e7b7f48edaf25a558d145be9432aa5383c26a86a37c06581c288",
+        "query": "Destructive wave",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619089-destructive-wave",
+          "fields": {
+            "level": 5,
+            "school": "evocation",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "Self (30 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Swift Quiver",
+      "observationId": "dndsu:spells:14",
+      "level": 5,
+      "phb2014": {
+        "name": "Swift Quiver",
+        "cardUrl": "https://www.dndbeyond.com/spells/2357-swift-quiver",
+        "indexPage": 17,
+        "sha256": "fef7204bb939525eb7821ac321e081e466619073a8240544aa771636f316c42b",
+        "fields": {
+          "level": 5,
+          "school": "transmutation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2357-swift-quiver",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Swift%20quiver",
+        "sha256": "e050d30609f22e4538d8f992500fdde9ccd7c231125886c174165d992c349aef",
+        "query": "Swift quiver",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Swift%20quiver",
+        "sha256": "981c77fd5a89bc6665de63a3419c795dac99e9d272c4b7c33d8569bcff380cc2",
+        "query": "Swift quiver",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619125-swift-quiver",
+          "fields": {
+            "level": 5,
+            "school": "transmutation",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action",
+            "duration": "1 Minute",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    }
+  ],
+  "errata": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014",
+    "sha256": "47e1998c9120ef6c4523823ade75b4e91806d74bd77c0979b417a1645146dbe9",
+    "controls": [
+      "Twinned Spell (p. 102)",
+      "Wizard Spells (p. 211)",
+      "Moonbeam (p. 261)"
+    ],
+    "directSpellHeadings": {},
+    "mentionsInOtherHeadings": {
+      "Destructive Wave": [
+        "Paladin Spells (p. 209)"
+      ]
+    }
+  },
+  "fullCardTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermissionForPhb2014Text": "not-established",
+  "approvedDenominator": null
+}
