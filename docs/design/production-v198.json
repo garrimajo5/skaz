@@ -1,0 +1,295 @@
+{
+  "batch": "production-v198",
+  "entries": [
+    {
+      "id": "srd51:2014:item:oil-of-sharpness",
+      "sourcePath": "data/art-production-v198/oil-of-sharpness.png",
+      "sourceSha256": "564915e274e8b8f6b0b2a67cfe8af9e3ee0bd2739fe9fe5ecbd6191bfad860c9",
+      "referenceDrafts": [],
+      "brief": "Single angular slender glass vial with a geometric brushed-silver stopper, translucent pearly gel and tiny reflective silver flakes visible inside, crisp silver and graphite palette. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 4
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:philter-of-love",
+      "sourcePath": "data/art-production-v198/philter-of-love.png",
+      "sourceSha256": "bbcef5f050f67fe61dccacbec16a035b66d8d87c0d2ed2aeb91e08444086735a",
+      "referenceDrafts": [],
+      "brief": "Single stout rose-glass bottle with red-gold filigree clasp and a small heart-shaped bubble visible inside pink sparkling liquid. Whimsical medieval apothecary. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 8
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-growth",
+      "sourcePath": "data/art-production-v198/potion-of-growth.png",
+      "sourceSha256": "369251931910804d5b0028ddff14b6e596c88973f4354cb662a5e90325b461ec",
+      "referenceDrafts": [],
+      "brief": "Single tall tapered imaginary apothecary bottle with a faceted ruby stopper, clear liquid with concentric red rings that get wider around red bead inside it. Distinguish from a short tear-drop bottle by a tall sturdy cylindrical silhouette and ivory neck band. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 0
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 2
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-heroism",
+      "sourcePath": "data/art-production-v198/potion-of-heroism.png",
+      "sourceSha256": "953916541caa34b919674373ff65ca21d30d78e23fe5f0dc6284c800c450cd2e",
+      "referenceDrafts": [],
+      "brief": "Single bold rounded azure glass bottle with antique golden heraldic sun relief, small bright blue bubbles contained completely inside the bottle, thick durable glass and dark cork. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 0
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 3
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-invisibility",
+      "sourcePath": "data/art-production-v198/potion-of-invisibility.png",
+      "sourceSha256": "4fa5722149c38cf229f40058b4618b23e05d86c5f2e6a0415f70e5e0bcd59d3e",
+      "referenceDrafts": [],
+      "brief": "Single elegant hexagonal colorless glass vessel with silver-gray cap and thin opaque silver collar, a subtle transparent refraction ripple contained entirely inside. Keep the outline readable on a dark UI. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 23
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-mind-reading",
+      "sourcePath": "data/art-production-v198/potion-of-mind-reading.png",
+      "sourceSha256": "e37a3840a354004fb62b3a5c7777ae8e1f0ac19c175654b08b1786ed0767eebb",
+      "referenceDrafts": [],
+      "brief": "Single oval squat violet glass bottle with a fine brass halo mounted as part of the neck, amethyst liquid and a rounded pink cloud suspended visibly inside. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-poison",
+      "sourcePath": "data/art-production-v198/potion-of-poison.png",
+      "sourceSha256": "2f7c466d8949638ddc66bd067edd98b3851f6b9c138190ce88bcda0804a1e456",
+      "referenceDrafts": [],
+      "brief": "A fictional role-playing inventory icon of a single tall octagonal ruby-brown glass bottle with a midnight purple metal cap and one subtly iridescent violet edge in the red potion inside. Decorative still life, no symbols, labels or surrounding elements. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 6
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-resistance",
+      "sourcePath": "data/art-production-v198/potion-of-resistance.png",
+      "sourceSha256": "5f6f35d6af02d6808b43f7324bd04d83e271364fdb8d7fa571a86ff8297839e1",
+      "referenceDrafts": [],
+      "brief": "Single broad faceted dark teal glass bottle with an attached gold shield-shaped badge, deep violet-blue liquid with two thin bands of different hues contained inside the glass. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 0
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 4
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-speed",
+      "sourcePath": "data/art-production-v198/potion-of-speed.png",
+      "sourceSha256": "c85090b2c484ce9f5a2367788d54fe6ae0a0b2b0dc91f34415dbe0eab805d328",
+      "referenceDrafts": [],
+      "brief": "Single elongated diagonal teardrop fantasy glass bottle with black-metal stopper, amber-yellow liquid with black streaks swirling inside, light reflected on metal ridges. Keep the bottle upright. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 4
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-water-breathing",
+      "sourcePath": "data/art-production-v198/potion-of-water-breathing.png",
+      "sourceSha256": "7cbd0fc38aa3b84156c9db1d9552138f778c9c6b4862d3539421fe0ec36c851b",
+      "referenceDrafts": [],
+      "brief": "Single round flowing sea-green glass bottle with worn bronze shell embossing and a cork stopper, light green-blue liquid and a wispy jellyfish-shaped bubble contained inside the glass. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole container, centered three-quarter modest angle, 12 percent empty padding in a square. Realistic painterly studio finish, tactile materials, instantly recognizable silhouette at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 10
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      }
+    }
+  ]
+}

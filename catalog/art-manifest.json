@@ -37137,6 +37137,446 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:oil-of-sharpness",
+      "contentSha256": "6aa25edc98c33247a8097bae3db4bedb42f6435ecf1482d831da16f814b59f89",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/oil-of-sharpness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "564915e274e8b8f6b0b2a67cfe8af9e3ee0bd2739fe9fe5ecbd6191bfad860c9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/oil-of-sharpness-original-16cde4fce0c8b8c0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 81871,
+          "sha256": "16cde4fce0c8b8c087c9b30a2fc421a3703c768db7c7843447a91bd677dc5f59",
+          "derivedFrom": "564915e274e8b8f6b0b2a67cfe8af9e3ee0bd2739fe9fe5ecbd6191bfad860c9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/oil-of-sharpness-thumbnail-8bb50d10a56390e5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5991,
+          "sha256": "8bb50d10a56390e5fdf5de820792e6a2c05bd1bd5bebf50c5ff05921a1223d8e",
+          "derivedFrom": "564915e274e8b8f6b0b2a67cfe8af9e3ee0bd2739fe9fe5ecbd6191bfad860c9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:philter-of-love",
+      "contentSha256": "c595c74035007db705844d5ca1078705f978462cecd5d711708b00a9cc35927d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/philter-of-love.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bbcef5f050f67fe61dccacbec16a035b66d8d87c0d2ed2aeb91e08444086735a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/philter-of-love-original-7b6517dba7450d8d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 185284,
+          "sha256": "7b6517dba7450d8d1813d9764f71b6539a9a10478c6d4ef831d3c41d4b2c5e38",
+          "derivedFrom": "bbcef5f050f67fe61dccacbec16a035b66d8d87c0d2ed2aeb91e08444086735a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/philter-of-love-thumbnail-c8c1de6025db2c7d.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12699,
+          "sha256": "c8c1de6025db2c7d8b79a8a4a85a886f2d8744f4518945354eda31dd3f9c7a56",
+          "derivedFrom": "bbcef5f050f67fe61dccacbec16a035b66d8d87c0d2ed2aeb91e08444086735a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-growth",
+      "contentSha256": "92f9ecfadb299e5003efc24bf55bbe2e6b362d51e31a9eeaefbdec4d81eb7d5c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-growth.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "369251931910804d5b0028ddff14b6e596c88973f4354cb662a5e90325b461ec",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-growth-original-dad120c607c8d769.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 128274,
+          "sha256": "dad120c607c8d769da55a070c4231980a8de03cfc7d7bfa21f59402cc0598100",
+          "derivedFrom": "369251931910804d5b0028ddff14b6e596c88973f4354cb662a5e90325b461ec",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-growth-thumbnail-5aa8a3aa7c2e3765.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8930,
+          "sha256": "5aa8a3aa7c2e37655bbe3e7947ef253bffe870bb5e2ddc6e522e788033ac40e8",
+          "derivedFrom": "369251931910804d5b0028ddff14b6e596c88973f4354cb662a5e90325b461ec",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-heroism",
+      "contentSha256": "1abcbeb6b06dbb7ac92610c3b652b0c2523cba1d774802f32fa8425d97ef2aff",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-heroism.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "953916541caa34b919674373ff65ca21d30d78e23fe5f0dc6284c800c450cd2e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-heroism-original-7bb7b0e7fa992ce8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 206480,
+          "sha256": "7bb7b0e7fa992ce85f601f7cac9b5ed48d7631b159d30931c9b52a60b1728183",
+          "derivedFrom": "953916541caa34b919674373ff65ca21d30d78e23fe5f0dc6284c800c450cd2e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-heroism-thumbnail-4a9c067c1673446b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14225,
+          "sha256": "4a9c067c1673446b4006b23540a97a0f41dc0edf29fdd4eca261038bfcc5ec0d",
+          "derivedFrom": "953916541caa34b919674373ff65ca21d30d78e23fe5f0dc6284c800c450cd2e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-invisibility",
+      "contentSha256": "062966911ef426b0e2d502a26f4eb515317daa8967456c5d9e8df513182dff88",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-invisibility.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4fa5722149c38cf229f40058b4618b23e05d86c5f2e6a0415f70e5e0bcd59d3e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-invisibility-original-8d9519c7e4250758.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 164136,
+          "sha256": "8d9519c7e42507586626a2fac1ebcf34c23d8a2f7d86b1746c304621e5c81038",
+          "derivedFrom": "4fa5722149c38cf229f40058b4618b23e05d86c5f2e6a0415f70e5e0bcd59d3e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-invisibility-thumbnail-0ee5c72013006fa2.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 11713,
+          "sha256": "0ee5c72013006fa22181327fc4ba24ae8044c8e25572b0f3d2fafe8e730664ec",
+          "derivedFrom": "4fa5722149c38cf229f40058b4618b23e05d86c5f2e6a0415f70e5e0bcd59d3e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-mind-reading",
+      "contentSha256": "f4cd144a677f1e3e01666616e52e0755acc9b3a402c61c82aec7de92f199d5af",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-mind-reading.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "e37a3840a354004fb62b3a5c7777ae8e1f0ac19c175654b08b1786ed0767eebb",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-mind-reading-original-591f1cb72bb77d43.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 214800,
+          "sha256": "591f1cb72bb77d437dcf67e28cd8ebe6d9346d6feedc1ff9d56c7d5e513a0b1e",
+          "derivedFrom": "e37a3840a354004fb62b3a5c7777ae8e1f0ac19c175654b08b1786ed0767eebb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-mind-reading-thumbnail-b1ce94bd6bac84b5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15208,
+          "sha256": "b1ce94bd6bac84b5944fd1c12b2fdd28cae918f665edc5195eddbb48f01e5717",
+          "derivedFrom": "e37a3840a354004fb62b3a5c7777ae8e1f0ac19c175654b08b1786ed0767eebb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-poison",
+      "contentSha256": "179c02910a3a95861d71ab93692948c735a511efbd6cb84442c58c2b8d36f973",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-poison.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2f7c466d8949638ddc66bd067edd98b3851f6b9c138190ce88bcda0804a1e456",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-poison-original-aacb5b3a33bf0be1.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 138323,
+          "sha256": "aacb5b3a33bf0be1e254179bba3aa92697b64923c343a76992b966a625d6898e",
+          "derivedFrom": "2f7c466d8949638ddc66bd067edd98b3851f6b9c138190ce88bcda0804a1e456",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-poison-thumbnail-f34de6cf56ab8cfc.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9892,
+          "sha256": "f34de6cf56ab8cfcbc1c498ee7060757710cffec5b3151360652a4b61faeeb17",
+          "derivedFrom": "2f7c466d8949638ddc66bd067edd98b3851f6b9c138190ce88bcda0804a1e456",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-resistance",
+      "contentSha256": "64aa9e0aa48ae98adc0cf60956430d8f55363de3d0a8d071ab1db698284fa61d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-resistance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5f6f35d6af02d6808b43f7324bd04d83e271364fdb8d7fa571a86ff8297839e1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-resistance-original-57d92026b9755694.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 198271,
+          "sha256": "57d92026b9755694f1af4c2828c87df04ae878772ade6dec9af85299be30a7f1",
+          "derivedFrom": "5f6f35d6af02d6808b43f7324bd04d83e271364fdb8d7fa571a86ff8297839e1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-resistance-thumbnail-e3964bfc09422c3a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13848,
+          "sha256": "e3964bfc09422c3a2dad091023cfb0044cbe03acbc0436dbf0220abde05cf427",
+          "derivedFrom": "5f6f35d6af02d6808b43f7324bd04d83e271364fdb8d7fa571a86ff8297839e1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-speed",
+      "contentSha256": "0683d4db3bd7b0077df2ff116c9fe99d90c8cf5f5ebb922abdb9b6db42cccd43",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-speed.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c85090b2c484ce9f5a2367788d54fe6ae0a0b2b0dc91f34415dbe0eab805d328",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-speed-original-c88e2f2177544918.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 96544,
+          "sha256": "c88e2f21775449181ee33e20570220b7a8e0a4f72685f7eae7e25bc078c1fc6b",
+          "derivedFrom": "c85090b2c484ce9f5a2367788d54fe6ae0a0b2b0dc91f34415dbe0eab805d328",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-speed-thumbnail-d07d204bbdb7e451.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6944,
+          "sha256": "d07d204bbdb7e45183ae71c5e7eea5fbffd3e4a7c288ae7b06b75277080c943e",
+          "derivedFrom": "c85090b2c484ce9f5a2367788d54fe6ae0a0b2b0dc91f34415dbe0eab805d328",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-water-breathing",
+      "contentSha256": "e6ef0f53de094a8010c5102a2d5a27bbe717d42a93ed016e0511e787e1fe9fad",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v198/potion-of-water-breathing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7cbd0fc38aa3b84156c9db1d9552138f778c9c6b4862d3539421fe0ec36c851b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-more-potions-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/potion-of-water-breathing-original-d4e6f669fc752e46.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 209719,
+          "sha256": "d4e6f669fc752e465f89974a0da3d548a98a3e12698dbafe1a6f9bcb60469cfe",
+          "derivedFrom": "7cbd0fc38aa3b84156c9db1d9552138f778c9c6b4862d3539421fe0ec36c851b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/potion-of-water-breathing-thumbnail-61167e2daa723c98.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14075,
+          "sha256": "61167e2daa723c987df79fc0c913fe633ee7f850931ddfda8255a0db2c9e03cf",
+          "derivedFrom": "7cbd0fc38aa3b84156c9db1d9552138f778c9c6b4862d3539421fe0ec36c851b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

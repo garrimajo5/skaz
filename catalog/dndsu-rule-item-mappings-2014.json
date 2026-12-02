@@ -1122,6 +1122,86 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/133-oil-of-sharpness/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:oil-of-sharpness",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232"
+    },
+    {
+      "url": "https://dnd.su/items/125-philter-of-love/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:philter-of-love",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232"
+    },
+    {
+      "url": "https://dnd.su/items/70-potion-of-growth/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-growth",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/56-potion-of-heroism/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-heroism",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/62-potion-of-invisibility/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-invisibility",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/72-potion-of-mind-reading/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-mind-reading",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/73-potion-of-poison/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-poison",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/69-potion-of-resistance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-resistance",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235"
+    },
+    {
+      "url": "https://dnd.su/items/68-potion-of-speed/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-speed",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235"
+    },
+    {
+      "url": "https://dnd.su/items/65-potion-of-water-breathing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-water-breathing",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235"
     }
   ],
   "bestiary": [
