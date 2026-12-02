@@ -23,7 +23,7 @@ test('audit is deterministic and preserves the historical baseline separately fr
 test('all existing indexed cards have exactly one candidate row, including grouped aliases and artifact',()=>{
   const report=run();
   const rows=report.rows.filter(r=>r.checks||r.status==='publisher-only');
-  assert.equal(new Set(rows.map(r=>r.id)).size,798);
+  assert.equal(new Set(rows.map(r=>r.id)).size,801);
   assert.deepEqual(new Set(rows.map(r=>r.id)),new Set(entries.filter(e=>['spell','monster','item','artifact'].includes(e.kind)).map(e=>e.id)));
   assert.equal(rows.find(r=>r.id.endsWith(':orb-of-dragonkind')).checks[0].status,'match');
   assert.equal(new Set(manifest.sources.map(s=>s.url)).size,13);
@@ -115,4 +115,18 @@ test('article boundary excludes navigation, scripts and comments; malformed inpu
   assert.equal(article(html),'one two');
   assert.throws(()=>article('<p>comments only</p>'),/boundaries/);
   assert.throws(()=>article('<div itemprop="articleBody">truncated'),/boundaries/);
+});
+
+test('reviewed grouped item mapping preserves all separate 2014 shield variants',()=>{
+  const mapping=reviewed.items.find(row=>row.url.endsWith('/254-shield-1-2-3/'));
+  const original=baseline.sections.items.rows.find(row=>row.url===mapping.url);
+  assert.deepEqual(original.candidateIds,[]);
+  const ids=[1,2,3].map(bonus=>'srd51:2014:item:shield-plus-'+bonus);
+  const rows=run().rows.filter(row=>row.url===mapping.url);
+  assert.deepEqual(rows.map(row=>row.id),ids);
+  for(const row of rows)assert.deepEqual(row.checks,[{field:'attunement',expected:false,actual:false,status:'match'}]);
+  const duplicate={...reviewed,items:[{...mapping,catalogIds:[ids[0],ids[0]]}]};
+  const mixed={...reviewed,items:[{...mapping,catalogId:ids[1]}]};
+  assert.throws(()=>withReviewedItemMappings(baseline,duplicate),/Invalid reviewed item mapping/u);
+  assert.throws(()=>withReviewedItemMappings(baseline,mixed),/Invalid reviewed item mapping/u);
 });

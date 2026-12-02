@@ -35113,6 +35113,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:shield-plus-1",
+      "contentSha256": "51d59e2e2529738ea3f93480eadb44c895227b165ca27465025bc1775d311356",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v189/shield-plus-1.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d347662a6dad5cd57b9a0688937368404306d13abc4a2fe09c04261c67342af2",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-shield-tiers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/shield-plus-1-original-0bff3349ba43e244.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 256467,
+          "sha256": "0bff3349ba43e244b0bd2c00a8397dea274443e9b60c65565a898b29d7e13303",
+          "derivedFrom": "d347662a6dad5cd57b9a0688937368404306d13abc4a2fe09c04261c67342af2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/shield-plus-1-thumbnail-6bcd670700e850f2.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17406,
+          "sha256": "6bcd670700e850f2f905b39e66d53879998d96d316aee92d13f10ff13b8faf97",
+          "derivedFrom": "d347662a6dad5cd57b9a0688937368404306d13abc4a2fe09c04261c67342af2",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield-plus-2",
+      "contentSha256": "f3081436d7c89900e01ef45e7d43fea52f09e9c9e56ee2b7a64efab661345b01",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v189/shield-plus-2.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "bf2ac93e50da7f93f0be7fa827a612c343e5d0167950a4a3a26ebf5373f169fb",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-shield-tiers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/shield-plus-2-original-7b72733d7755d543.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 203589,
+          "sha256": "7b72733d7755d5437d58ab9161461333edb262976bfb3bea01a0a7dfa5fc9801",
+          "derivedFrom": "bf2ac93e50da7f93f0be7fa827a612c343e5d0167950a4a3a26ebf5373f169fb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/shield-plus-2-thumbnail-87e3b1f7eb01b456.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14236,
+          "sha256": "87e3b1f7eb01b456035e2d7d4c8e58ee6ace57f942524d8d76680c66d1e0fde5",
+          "derivedFrom": "bf2ac93e50da7f93f0be7fa827a612c343e5d0167950a4a3a26ebf5373f169fb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield-plus-3",
+      "contentSha256": "68d6838e76ac35b4cb933a2d622e431cd0a1c2770343951a7e9667ff857a631f",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v189/shield-plus-3.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b7ef689f0ee66b70fb10adc92554758dc00bd855c43c6fae7b24af71fc2ad7a8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-shield-tiers-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/shield-plus-3-original-57c0448bdf4df5f9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 194675,
+          "sha256": "57c0448bdf4df5f971be8afcb32113f6e30179f639ef0c411bbcc380d9a61c17",
+          "derivedFrom": "b7ef689f0ee66b70fb10adc92554758dc00bd855c43c6fae7b24af71fc2ad7a8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/shield-plus-3-thumbnail-78e26d66620e592f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13503,
+          "sha256": "78e26d66620e592f0c53fc4db3993ae4f2f69c86064bc35b63e0a9491a576281",
+          "derivedFrom": "b7ef689f0ee66b70fb10adc92554758dc00bd855c43c6fae7b24af71fc2ad7a8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

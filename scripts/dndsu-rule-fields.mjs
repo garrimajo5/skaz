@@ -51,13 +51,16 @@ export function withReviewedItemMappings(base, supplement) {
     throw Error('Item mappings require their exact reviewed snapshot');
   }
   const snapshot=structuredClone(base);
-  for (const {url,sourceId,catalogId,attunement} of supplement.items) {
+  for (const {url,sourceId,catalogId,catalogIds,attunement} of supplement.items) {
+    const ids=catalogIds ?? [catalogId];
     const row=snapshot.sections.items.rows.find(record=>record.url===url);
     if (!row || row.candidateIds.length || Object.hasOwn(row,'fields') || !row.sources.includes(sourceId) ||
-        typeof catalogId!=='string' || !catalogId || typeof attunement!=='boolean') {
+        (catalogIds!==undefined && catalogId!==undefined) || !Array.isArray(ids) || !ids.length ||
+        new Set(ids).size!==ids.length || ids.some(id=>typeof id!=='string' || !id) ||
+        typeof attunement!=='boolean') {
       throw Error('Invalid reviewed item mapping: '+url);
     }
-    row.candidateIds=[catalogId];
+    row.candidateIds=[...ids];
     row.fields={attunement};
     row.status='reviewed-item-mapping';
   }

@@ -802,6 +802,18 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#SpellguardShield"
+    },
+    {
+      "url": "https://dnd.su/items/254-shield-1-2-3/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:shield-plus-1",
+        "srd51:2014:item:shield-plus-2",
+        "srd51:2014:item:shield-plus-3"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#Shield123"
     }
   ],
   "bestiary": [

@@ -70,6 +70,25 @@ ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rar
 RING_WAND_TITLE = r'(?:Ring|Wand) of (?:the )?[A-Z][A-Za-z-]+(?: (?:of|the|[A-Z][A-Za-z-]+))*'
 WAR_MAGE_GROUP = 'Wand of the War Mage, +1, +2, or +3'
 RING_WAND_HEADER = rf'\b(?P<name>{RING_WAND_TITLE}(?:, \+1, \+2, or \+3)?) (?P<kind>Ring|Wand), (?P<rarity>{RARITY})\b'
+ARMOR_GROUP = 'Armor, +1, +2, or +3'
+SHIELD_GROUP = 'Shield, +1, +2, or +3'
+TIERED_HEADINGS = {
+    WAR_MAGE_GROUP: ('Wand of the War Mage', 'wand-of-the-war-mage'),
+    ARMOR_GROUP: ('Armor', 'armor-plus'),
+    SHIELD_GROUP: ('Shield', 'shield-plus'),
+}
+ARMOR_NAMES = ('Adamantine Armor', 'Animated Shield', ARMOR_GROUP, 'Armor of Invulnerability',
+               'Armor of Resistance', 'Armor of Vulnerability', 'Arrow-Catching Shield', 'Demon Armor',
+               'Dragon Scale Mail', 'Dwarven Plate', 'Elven Chain', 'Glamoured Studded Leather',
+               'Mithral Armor', 'Plate Armor of Etherealness', SHIELD_GROUP, 'Shield of Missile Attraction',
+               'Spellguard Shield')
+ARMOR_TITLE = '|'.join(re.escape(name) for name in ARMOR_NAMES)
+ARMOR_TYPE = r'Armor(?: \([^)]*\))?'
+ARMOR_HEADER = rf'\b(?P<name>{ARMOR_TITLE}) (?P<kind>Armor) \((?P<base>[^)]*)\), (?P<rarity>{RARITY})\b'
+ARMOR_TIERS = {
+    'Armor': (ARMOR_GROUP, 'light, medium, or heavy', ('rare', 'very rare', 'legendary'), 'You have a bonus to AC'),
+    'Shield': (SHIELD_GROUP, 'shield', ('uncommon', 'rare', 'very rare'), 'While holding this shield'),
+}
 TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
          'Ring': 'ring', 'Rod': 'rod', 'Staff': 'staff', 'Wand': 'wand',
          'Potion': 'potion', 'Scroll': 'scroll'}
@@ -118,6 +137,15 @@ def header(text, name):
             raise ValueError('Unsupported War Mage rarities')
         return {'type': 'wand', 'rarity': ['uncommon', 'rare', 'very-rare'][int(war_mage[1])-1],
                 'attunement': True, 'requirementEn': 'by a spellcaster'}
+    armor_tier = re.fullmatch(r'(Armor|Shield), \+([123])', name)
+    if armor_tier:
+        heading, base, rarities, next_clause = ARMOR_TIERS[armor_tier[1]]
+        first, second, third = rarities
+        tiers = f'{first} (+1), {second} (+2), or {third} (+3)'
+        if f'{heading} Armor ({base}), {tiers} {next_clause}' not in text:
+            raise ValueError('Missing bounded armor variant header: ' + name)
+        return {'type': 'armor', 'rarity': rarities[int(armor_tier[2]) - 1].replace(' ', '-'),
+                'attunement': False}
     # Four cards share one named heading and a table, not four separate headings.
     healing = re.fullmatch(r'Potion of (Healing|Greater Healing|Superior Healing|Supreme Healing)', name)
     if healing:
@@ -170,27 +198,32 @@ def header(text, name):
     return result
 
 
-def item_heading_inventory(pages, pattern, types):
+def item_heading_inventory(pages, pattern, types, type_clause=None):
     sections = {kind: [] for kind in types}
     labels = '|'.join(kind.title() for kind in types)
+    type_clause = type_clause or labels
     seen = set()
     for page, source in sorted(pages.items()):
         text = normalize(source)
         matches = list(re.finditer(pattern, text))
-        if len(matches) != len(re.findall(rf'\b(?:{labels}), (?:{RARITY})\b', text)):
+        if len(matches) != len(re.findall(rf'\b(?:{type_clause}), (?:{RARITY})\b', text)):
             raise ValueError(f'Unrecognized {labels.lower().replace("|", " or ")} heading on page {page}')
         for match in matches:
             name, kind = match['name'], match['kind'].lower()
             if name in seen:
                 raise ValueError('Duplicate item heading: ' + name)
             seen.add(name)
-            if name == WAR_MAGE_GROUP:
-                for bonus in range(1, 4):
-                    sections[kind].append({'id': f'srd51:2014:item:wand-of-the-war-mage-{bonus}',
-                                           'nameEn': f'Wand of the War Mage, +{bonus}', 'page': page})
+            if name in TIERED_HEADINGS:
+                title, slug = TIERED_HEADINGS[name]
+                variants = [(f'{slug}-{bonus}', f'{title}, +{bonus}') for bonus in range(1, 4)]
             else:
-                identifier = 'srd51:2014:item:' + name.lower().replace(' ', '-')
-                sections[kind].append({'id': identifier, 'nameEn': name, 'page': page})
+                variants = [(name.lower().replace(' ', '-'), name)]
+            base = match.groupdict().get('base')
+            for slug, title in variants:
+                entry = {'id': 'srd51:2014:item:' + slug, 'nameEn': title, 'page': page}
+                if base is not None:
+                    entry['subtype'] = 'shield' if base == 'shield' else 'worn'
+                sections[kind].append(entry)
     return [{'itemType': kind, 'entries': entries} for kind, entries in sections.items()]
 
 
@@ -200,6 +233,10 @@ def rod_staff_inventory(pages):
 
 def ring_wand_inventory(pages):
     return item_heading_inventory(pages, RING_WAND_HEADER, ('ring', 'wand'))
+
+
+def armor_inventory(pages):
+    return item_heading_inventory(pages, ARMOR_HEADER, ('armor',), ARMOR_TYPE)
 
 
 def check_item_inventory(source_pages, manifest, cards, extract):
@@ -288,6 +325,12 @@ def main():
     source_pages = {page: reader.pages[page-1].extract_text() for page in range(first, last+1)}
     rod_staff = json.loads((ROOT / 'catalog/srd51-rod-staff-inventory.json').read_text(encoding='utf-8'))
     ring_wand = json.loads((ROOT / 'catalog/srd51-ring-wand-inventory.json').read_text(encoding='utf-8'))
+    armor = json.loads((ROOT / 'catalog/srd51-armor-inventory.json').read_text(encoding='utf-8'))
+    armor_coverage = check_item_inventory(source_pages, armor, cards, armor_inventory)
+    all_shields = {row['id'] for row in armor['sections'][0]['entries'] if row['subtype'] == 'shield'}
+    missing_shields = sorted(all_shields.intersection(armor_coverage['armor']['missing']))
+    armor_coverage['shield'] = {'expected': len(all_shields), 'prepared': len(all_shields) - len(missing_shields),
+                                'missing': missing_shields}
     coverage = check_rod_staff_inventory(source_pages, rod_staff, cards)
     ring_wand_coverage = check_item_inventory(source_pages, ring_wand, cards, ring_wand_inventory)
     if args.item_type:
@@ -314,6 +357,7 @@ def main():
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
     print(json.dumps({'checked': len(cards), 'rodStaffCoverage': coverage, 'ringWandCoverage': ring_wand_coverage,
+                      'armorCoverage': armor_coverage,
                       'failures': failures,
                       'scope': 'Type, rarity, attunement, healing formulas, wand and selected item capacities and Wonder table ranges only; effects and recharge need manual review.'}, ensure_ascii=False, indent=2))
     if failures:
