@@ -198,7 +198,7 @@ def innate_spellcasting(text,name):
     body=text[start.end():]
     next_block=re.search(r'\b(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',body)
     if next_block:body=body[:next_block.start()]
-    caster=re.search(r"spellcasting ability is (Charisma|Intelligence)(?: \(spell save DC (\d+)(?:, \+\d+ to hit with spell attacks)?\))?\..*?following spells, requiring (only verbal|no material) components: (.*?)(?: Magic Resistance\.| Magic Weapons\.| Regeneration\.| Actions)",body)
+    caster=re.search(r"spellcasting ability is (Charisma|Intelligence|Wisdom)(?: \(spell save DC (\d+)(?:, \+\d+ to hit with spell attacks)?\))?\..*?following spells, requiring (only verbal|no material) components: (.*?)(?: Magic Resistance\.| Magic Weapons\.| Regeneration\.| Spider Climb\.| Actions)",body)
     if not caster:raise ValueError('Unsupported innate spellcasting block for '+name)
     marks=list(re.finditer(r'At will:|([1-9])/day each:',caster[4]))
     if not marks or marks[0].start()!=0:raise ValueError('Unsupported innate frequency')
@@ -214,7 +214,7 @@ def innate_spellcasting(text,name):
             spells.append({'id':'srd51:2014:spell:'+name_text.replace(' ','-'),'target':target})
         groups.append({'usesPerDay':int(mark[1]) if mark[1] else None,'spells':spells})
     if len({g['usesPerDay'] for g in groups})!=len(groups):raise ValueError('Duplicate innate frequency')
-    return {'ability':{'Charisma':'cha','Intelligence':'int'}[caster[1]],'saveDC':int(caster[2]) if caster[2] else None,'components':'verbal-only' if caster[3]=='only verbal' else 'no-material','groups':groups}
+    return {'ability':{'Charisma':'cha','Intelligence':'int','Wisdom':'wis'}[caster[1]],'saveDC':int(caster[2]) if caster[2] else None,'components':'verbal-only' if caster[3]=='only verbal' else 'no-material','groups':groups}
 
 
 def innate_spell_attack_bonus(text,name):
@@ -224,14 +224,14 @@ def innate_spell_attack_bonus(text,name):
     body=text[heading.end():]
     next_block=re.search(r'\b(?:'+SIZES+r')\s+(?:'+TYPES+r')\b',body)
     if next_block:body=body[:next_block.start()]
-    found=re.search(r'spellcasting ability is (?:Charisma|Intelligence) \(spell save DC \d+, \+(\d+) to hit with spell attacks\)',body)
+    found=re.search(r'spellcasting ability is (?:Charisma|Intelligence|Wisdom) \(spell save DC \d+, \+(\d+) to hit with spell attacks\)',body)
     return int(found[1]) if found else None
 
 
 def authored_innate_spellcasting(text):
     """Compare this project's explicit RU frequency lists with the source, not inferred class math."""
     text=normalize(text)
-    header=re.search(r'Врождённая магия: (Харизма|Интеллект)(?:, Сл (\d+))?',text)
+    header=re.search(r'Врождённая магия: (Харизма|Интеллект|Мудрость)(?:, Сл (\d+))?',text)
     listing=re.search(r'Без ограничений — (.*?)(?:\.|$)',text)
     if not header or not listing:raise ValueError('Missing authored innate casting list')
     components='verbal-only' if 'только вербальные компоненты' in text.lower() else 'no-material' if 'без материальных компонентов' in text.lower() else None
@@ -247,7 +247,7 @@ def authored_innate_spellcasting(text):
             if not re.fullmatch(r'[a-z]+(?: [a-z]+)*',title):raise ValueError('Unsupported authored innate spell name')
             spells.append({'id':'srd51:2014:spell:'+title.replace(' ','-'),'target':target})
         groups.append({'usesPerDay':int(mark[1]) if mark[1] else None,'spells':spells})
-    return {'ability':{'Харизма':'cha','Интеллект':'int'}[header[1]],'saveDC':int(header[2]) if header[2] else None,'components':components,'groups':groups}
+    return {'ability':{'Харизма':'cha','Интеллект':'int','Мудрость':'wis'}[header[1]],'saveDC':int(header[2]) if header[2] else None,'components':components,'groups':groups}
 
 
 def check_innate_spellcasting_inventory(pages,manifest,cards,spells):
@@ -912,7 +912,7 @@ def main():
     night_manifest=json.loads((ROOT/'catalog/srd51-night-fiends.coverage.json').read_text(encoding='utf-8-sig'))
     night_pages={n:reader.pages[n-1].extract_text() for row in night_manifest['entries'] for n in row['pages']}
     innate_counts.update(check_innate_spellcasting_inventory(night_pages,night_manifest,cards,spells))
-    for package in ['srd51-demon-casters','srd51-pit-fiend','srd51-fiend-intrigues']:
+    for package in ['srd51-demon-casters','srd51-pit-fiend','srd51-fiend-intrigues','srd51-drider']:
         manifest=json.loads((ROOT/('catalog/'+package+'.coverage.json')).read_text(encoding='utf-8-sig'))
         source_pages={n:monster_pages[n] for row in manifest['entries'] for n in row['pages']}
         innate_counts.update(check_innate_spellcasting_inventory(source_pages,manifest,cards,spells))

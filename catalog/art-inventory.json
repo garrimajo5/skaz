@@ -3382,6 +3382,25 @@
     "contentSha256": "bfd7ea39b194018d9271b9724433ff6adcac194e24b2128bb624c41178274e52"
   },
   {
+    "id": "srd51:2014:monster:behir",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Бехир",
+      "en": "Behir"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=265",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz changers and crawlers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 265–266.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "0644e7047479cefbabeda3dcfbb0dc5baec9ae6174f72c7e39c222c0d46d013b"
+  },
+  {
     "id": "srd51:2014:monster:berserker",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4123,6 +4142,25 @@
     "contentSha256": "94fda6987ac90dd62d64527b14489b1a0f5be6802e4bd463ff549425e29399d9"
   },
   {
+    "id": "srd51:2014:monster:doppelganger",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Доппельгангер",
+      "en": "Doppelganger"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=279",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz changers and crawlers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 279–280.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "7cb0672735d02bd9bb89d397e4fc0514abf5fb0c8cf9fe1954791c005e7cb2c4"
+  },
+  {
     "id": "srd51:2014:monster:draft-horse",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -4178,6 +4216,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "f5481f124cfd5e4c532e07384cf1580ceb9d5a4632904d4c5473151ad942611d"
+  },
+  {
+    "id": "srd51:2014:monster:drider",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Драук",
+      "en": "Drider"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=304",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz changers and crawlers v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 304.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "c75cb76eefee31cfffd21a3dfb61935d4922e9b041ac5af199dc2ca6581414d8"
   },
   {
     "id": "srd51:2014:monster:druid",

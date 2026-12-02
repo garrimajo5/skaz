@@ -1332,6 +1332,30 @@
       "challenge": "6",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/16823-chimera"
+    },
+    {
+      "url": "https://dnd.su/bestiary/42-behir/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:behir",
+      "challenge": "11",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16804-behir"
+    },
+    {
+      "url": "https://dnd.su/bestiary/6-doppelganger/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:doppelganger",
+      "challenge": "3",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16843-doppelganger"
+    },
+    {
+      "url": "https://dnd.su/bestiary/138-drider/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:drider",
+      "challenge": "6",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16847-drider"
     }
   ],
   "publisherOnly": [

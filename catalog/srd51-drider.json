@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:monster:drider",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Драук",
+        "en": "Drider"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=304",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz changers and crawlers v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 304.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nХаотично-злой. Природный доспех. Хиты 123 (13к10 + 52). Внимательность +5, Скрытность +9. Тёмное зрение 120 футов, пассивная Внимательность 15. Языки: Эльфийский и Подземный.\n\nНаследие фей. Преимущество на спасброски против очарования. Магия не может усыпить драука.\n\nВрождённая магия: Мудрость, Сл 13, без материальных компонентов. Без ограничений — dancing lights; 1 раз в день каждое — darkness, faerie fire.\n\nПаучье лазание. Может перемещаться по сложным поверхностям, в том числе по потолку вниз головой, без проверки характеристики.\n\nЧувствительность к солнечному свету. На солнце совершает с помехой броски атаки и проверки Мудрости (Внимательность), полагающиеся на зрение.\n\nХождение по паутине. Игнорирует ограничения перемещения, вызванные паутиной.\n\nМультиатака. Совершает три атаки длинным мечом либо три атаки длинным луком. Одну из этих атак может заменить укусом.\n\nУкус. Рукопашная атака оружием: +6 к попаданию, досягаемость 5 футов, одно существо. При попадании 2 (1к4) колющего урона и 9 (2к8) урона ядом.\n\nДлинный меч. Рукопашная атака оружием: +6 к попаданию, досягаемость 5 футов, одна цель. При попадании 7 (1к8 + 3) рубящего урона в одной руке либо 8 (1к10 + 3) при хвате двумя руками.\n\nДлинный лук. Дальнобойная атака оружием: +6 к попаданию, дистанция 150/600 футов, одна цель. При попадании 7 (1к8 + 3) колющего урона и 4 (1к8) урона ядом.\n\nОсобенности и атаки отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:spell:dancing-lights",
+        "srd51:2014:spell:darkness",
+        "srd51:2014:spell:faerie-fire"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 19,
+        "hitPoints": 123,
+        "speed": {
+          "walk": 30,
+          "climb": 30
+        },
+        "abilities": {
+          "str": 16,
+          "dex": 16,
+          "con": 18,
+          "int": 13,
+          "wis": 14,
+          "cha": 12
+        },
+        "challenge": "6",
+        "xp": 2300
+      }
+    }
+  ]
+}

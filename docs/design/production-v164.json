@@ -1,0 +1,77 @@
+{
+  "batch": "production-v164",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:behir",
+      "sourcePath": "data/art-production-v164/behir.png",
+      "sourceSha256": "6f9564348bb23277b8828b9d7a0234e4ad4c00e147db27c9772b9d5233e3a724",
+      "brief": "A hulking long serpentine cave monster, deep cobalt-blue reptilian scales with an indigo back and cool desaturated yellow throat plates, tapered snout and swept curved cheek horns. Its elongated serpentine scaled body bears twelve short functional clawed legs organized in six readable pairs down the length of the body, overlaps allowed behind the coiling body, long curling tail. No wings. Low horizontal stance and unusual many-footed silhouette easily recognized; little visible mouth, no breath effect. SKAZ original fantasy bestiary illustration, realistic textured digital painting, high-end miniature collector card, strong readable whole-body silhouette at 40 pixels, restrained colors with warm rim and cool fill, neutral even lighting across every limb, 12% empty padding, no pedestal and genuine alpha transparent background, no text, logo, smoke, cast shadow, scenery, reference artwork, sparks, blood, or other subjects. Center one complete subject, slightly tilted three-quarter view on level visual axis.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1942,
+        "height": 809,
+        "alphaBounds": [
+          30,
+          74,
+          1919,
+          751
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-changers-and-crawlers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:doppelganger",
+      "sourcePath": "data/art-production-v164/doppelganger.png",
+      "sourceSha256": "cabe943a11d25166ccd4402bb460b790485f726dc47f73d04678d9e4c0ff2741",
+      "brief": "Single full-body adult shapeshifter monster in its natural form, tall lean lanky humanoid with smooth desaturated lavender-gray skin, long articulated fingers, featureless narrow almost masklike face and small pale watchful almond eyes. Wearing simple fitted soft dark ash-grey travel clothing with fully covered pelvis and body, no armor or jewelry, fingers clear, one hand half open. Alien posture with shoulders resting, long arms, subtle half-step, quiet menace, no duplicates, silhouettes, reflections, companions, accessories, or floating faces. SKAZ original fantasy bestiary illustration, realistic textured digital painting, high-end miniature collector card, strong readable whole-body silhouette at 40 pixels, restrained colors with warm rim and cool fill, neutral even lighting across every limb, 12% empty padding, no pedestal and genuine alpha transparent background, no text, logo, smoke, cast shadow, scenery, reference artwork, sparks, blood, or other subjects. Center one complete subject, slightly tilted three-quarter view on level visual axis.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1024,
+        "height": 1536,
+        "alphaBounds": [
+          221,
+          20,
+          804,
+          1514
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 1,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-changers-and-crawlers-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:drider",
+      "sourcePath": "data/art-production-v164/drider.png",
+      "sourceSha256": "58d4ad4f397762b0d328b1f82d08e43f6beb0c5fbc059a677c79e3e2807df7e7",
+      "brief": "A single colossal dark-elf and spider hybrid, with an adult ash-skinned dark elf's upper torso integrated at the front of a broad dark chestnut-spider body with exactly eight jointed arachnid legs, gently fanned with clear structural separation. Fine slate shoulder pieces over dark fabric, pale warm ivory hair, restrained fantasy long sword held low in one gloved hand, full sword and tips of all limbs in frame, alert purposeful stance. Spider body and abdominal form unmistakable, no human legs and no additional body or people. SKAZ original fantasy bestiary illustration, realistic textured digital painting, high-end miniature collector card, strong readable whole-body silhouette at 40 pixels, restrained colors with warm rim and cool fill, neutral even lighting across every limb, 12% empty padding, no pedestal and genuine alpha transparent background, no text, logo, smoke, cast shadow, scenery, reference artwork, sparks, blood, or other subjects. Center one complete subject, slightly tilted three-quarter view on level visual axis.\r\n\r\nCutout edit: Perform a literal cutout edit of this existing fantasy elf-spider illustration. Preserve the one pale-haired elf and the one integrated spider body, full shaped sword, accurately separate the eight anatomically attached jointed spider legs. Keep the same pose, palette, facial expression and painterly style. Remove all gold/gray glow, fog, background, floor shading, and vignette outside her silhouette, including all spaces between the legs and around the sword. True transparent alpha. If the original is too tightly framed add a little empty padding, keep the full head, feet, and sword. No extra anatomy, motifs, objects or subjects. Crisp isolated cutout, no checkerboard.",
+      "method": "built-in image_gen",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "width": 1536,
+        "height": 1024,
+        "alphaBounds": [
+          45,
+          6,
+          1491,
+          1022
+        ],
+        "alphaThreshold": 128,
+        "edgeAlphaMax": 9,
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-changers-and-crawlers-77.md"
+      }
+    }
+  ]
+}
