@@ -25,7 +25,10 @@ test('SRD 2014 magic weapons retain their stable variants and item conditions',(
   assert.deepEqual(hammer.item.charges,{max:5,recharge:'1к4 + 1 потраченных зарядов на рассвете'});
   assert.equal(hammer.item.attunement,false);
   assert.match(hammer.text,/Для настройки нужно надеть пояс силы великанов.*рукавицы силы огра/u);
-  assert.match(hammer.text,/При попадании.*Телосложения СЛ 17.*оглушено до конца твоего следующего хода/u);
+  assert.match(hammer.text,/Пока настроен, при натуральной 20 на броске атаки этим молотом/u);
+  assert.match(hammer.text,/При попадании.*Телосложения СЛ 17.*ошеломлено до конца твоего следующего хода/u);
+  const defender=packs.find(pack=>pack.entries[0].id.endsWith(':defender')).entries[0];
+  assert.match(defender.text,/Оба перераспределённых бонуса действуют до начала твоего следующего хода/u);
   const dwarf=packs.find(pack=>pack.entries[0].id.endsWith(':dwarven-thrower')).entries[0];
   assert.equal(dwarf.item.attunementRequirement,'Дварф');
   assert.match(dwarf.text,/1к8 урона, а великану — 2к8 вместо этого/u);
