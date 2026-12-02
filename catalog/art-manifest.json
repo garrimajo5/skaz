@@ -34937,6 +34937,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:animated-shield",
+      "contentSha256": "a2087be7ec66f08062d17ca94c81b28b78cc6356b0033f45b3fc84ef0fa81455",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v188/animated-shield-clean.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "87becac090d788631a63dfdbefc1c93236334511d2060a5c5c8394cc8f3f1955",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/animated-shield-original-c4ff7435a06e1bdf.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 154123,
+          "sha256": "c4ff7435a06e1bdff7f48a204a8e5838363da6dbede7a90badc4c46daea68f0a",
+          "derivedFrom": "87becac090d788631a63dfdbefc1c93236334511d2060a5c5c8394cc8f3f1955",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/animated-shield-thumbnail-4abede684006d969.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10505,
+          "sha256": "4abede684006d969a80d6cb87b2ded8f8acc874047e3a6b53a9f49863b45b247",
+          "derivedFrom": "87becac090d788631a63dfdbefc1c93236334511d2060a5c5c8394cc8f3f1955",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arrow-catching-shield",
+      "contentSha256": "0b0c4eb647a3f2585f3e5e41af4b2e723380eee9b058d3fa0e006d60510b24c8",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v188/arrow-catching-shield.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "38e6cf94a8a94a183ab984ee30d1a611164d4eb4d91f72d761a44629272cbf9d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/arrow-catching-shield-original-83af7070bed93dd7.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 264005,
+          "sha256": "83af7070bed93dd7888739c49ae8b516b266dd82459d1b1734fc62c636ee32d5",
+          "derivedFrom": "38e6cf94a8a94a183ab984ee30d1a611164d4eb4d91f72d761a44629272cbf9d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/arrow-catching-shield-thumbnail-d99b0a16315cab96.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17904,
+          "sha256": "d99b0a16315cab96a1f44026d1989155658fd468ee5a3df8fb7a651d9092b134",
+          "derivedFrom": "38e6cf94a8a94a183ab984ee30d1a611164d4eb4d91f72d761a44629272cbf9d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield-of-missile-attraction",
+      "contentSha256": "aa627cf807dc29707e428eb0769ca177a695338dd373fedd4dcbd570f1e24049",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v188/shield-of-missile-attraction.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f369895bb95d6e5101bde642e1751ed039150191be4306cfe3d934df0433e14d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/shield-of-missile-attraction-original-f7cd320724b4fc94.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 149126,
+          "sha256": "f7cd320724b4fc9465643998217cde703205b44c5517828b0ae08cefecaf0f26",
+          "derivedFrom": "f369895bb95d6e5101bde642e1751ed039150191be4306cfe3d934df0433e14d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/shield-of-missile-attraction-thumbnail-f70bb70e6dcbc421.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10372,
+          "sha256": "f70bb70e6dcbc421717b42c1812f58f72e7665c8853af923e612b34784373460",
+          "derivedFrom": "f369895bb95d6e5101bde642e1751ed039150191be4306cfe3d934df0433e14d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:spellguard-shield",
+      "contentSha256": "7cb084d209e524739f1254bcf5eb61bb4641e929469c3e5774e5b9991795cf30",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v188/spellguard-shield.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c7a6767b0b2a6cb259526c40c98671dffe6d2964fc142b6ed9445d6f72280002",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/spellguard-shield-original-ade4e971e4dcfef6.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 211913,
+          "sha256": "ade4e971e4dcfef6d554524a33b7b9c7a75909b6af749cac1489c6c3d0df9bc5",
+          "derivedFrom": "c7a6767b0b2a6cb259526c40c98671dffe6d2964fc142b6ed9445d6f72280002",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/spellguard-shield-thumbnail-816f13d19c99bec0.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14524,
+          "sha256": "816f13d19c99bec0f90653394a9e9c65800359d2f27be9bb33c812dfd55b8ab0",
+          "derivedFrom": "c7a6767b0b2a6cb259526c40c98671dffe6d2964fc142b6ed9445d6f72280002",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

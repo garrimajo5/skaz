@@ -76,6 +76,44 @@
     "contentSha256": "e5b82eca3e87c7f9efe5a70cbb72a41f5f6394fc8f5b2f7d677d76a732a9c2bb"
   },
   {
+    "id": "srd51:2014:item:animated-shield",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Живой щит",
+      "en": "Animated Shield"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 208.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "a2087be7ec66f08062d17ca94c81b28b78cc6356b0033f45b3fc84ef0fa81455"
+  },
+  {
+    "id": "srd51:2014:item:arrow-catching-shield",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Ловящий стрелы щит",
+      "en": "Arrow-Catching Shield"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 209.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "0b0c4eb647a3f2585f3e5e41af4b2e723380eee9b058d3fa0e006d60510b24c8"
+  },
+  {
     "id": "srd51:2014:item:bag-of-holding",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2204,6 +2242,25 @@
     "contentSha256": "bda861b185618db4e6aa6e2049c438c4ae6af687fd70d1d058d4e26cfd617a0d"
   },
   {
+    "id": "srd51:2014:item:shield-of-missile-attraction",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Щит притягивания снарядов",
+      "en": "Shield of Missile Attraction"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "aa627cf807dc29707e428eb0769ca177a695338dd373fedd4dcbd570f1e24049"
+  },
+  {
     "id": "srd51:2014:item:slippers-of-spider-climbing",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2240,6 +2297,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "af123ab741579f60c276938d283280d03780587b5b255b701739f066a4c8a432"
+  },
+  {
+    "id": "srd51:2014:item:spellguard-shield",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Щит от заклинаний",
+      "en": "Spellguard Shield"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz shields v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "7cb084d209e524739f1254bcf5eb61bb4641e929469c3e5774e5b9991795cf30"
   },
   {
     "id": "srd51:2014:item:staff-of-charming",

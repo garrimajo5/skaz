@@ -1,0 +1,123 @@
+{
+  "batch": "production-v188",
+  "entries": [
+    {
+      "id": "srd51:2014:item:animated-shield",
+      "sourcePath": "data/art-production-v188/animated-shield-clean.png",
+      "sourceSha256": "87becac090d788631a63dfdbefc1c93236334511d2060a5c5c8394cc8f3f1955",
+      "referenceDrafts": [
+        "data/art-production-v188/animated-shield.png"
+      ],
+      "brief": "Animated Shield, a tall narrow curved steel fantasy shield with a distinctive pair of inward curling wing motifs etched into its sides and a single opaque polished teal cabochon within the central brass boss. Bronze articulated fins built into the sides suggest it can fly on its own. Entirely solid and visible, subtly angled with front face and depth visible, strong shape, no spell glow spilling into the background. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by at least 15 percent absolutely empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.. No haze, grey halo, dust, smoke, cast shadow, translucency outside the shield, atmospheric shading, motion blur, gradient background or glowing air. Render an immaculate sharply bounded product cutout; every pixel outside the metal silhouette must be fully transparent.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 5
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:arrow-catching-shield",
+      "sourcePath": "data/art-production-v188/arrow-catching-shield.png",
+      "sourceSha256": "38e6cf94a8a94a183ab984ee30d1a611164d4eb4d91f72d761a44629272cbf9d",
+      "referenceDrafts": [],
+      "brief": "Arrow-Catching Shield, a broad, circular forest-green oak shield with a tapered, polished iron outer rim, bronze studs, and a simple raised fan of interlocking curved steel vanes near the central bronze boss, hinting at catching arrows. Clear circular silhouette, oak grain and clean engraving. No actual arrows, quivers, detached pieces, people or lettering. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by about 10 percent empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield-of-missile-attraction",
+      "sourcePath": "data/art-production-v188/shield-of-missile-attraction.png",
+      "sourceSha256": "f369895bb95d6e5101bde642e1751ed039150191be4306cfe3d934df0433e14d",
+      "referenceDrafts": [],
+      "brief": "Shield of Missile Attraction, a tall asymmetrical dark-plum iron kite shield with a dark red iron spiral embossed into its face and a small sunken cinnabar stone, riveted rim. The ominous inward spiral is a physical relief carved on the object, palette deep red and iron. Clear silhouette, no actual projectiles, no smoke, no magical illumination outside. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by about 10 percent empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 1
+          },
+          {
+            "size": 384,
+            "margin": 4
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:spellguard-shield",
+      "sourcePath": "data/art-production-v188/spellguard-shield.png",
+      "sourceSha256": "c7a6767b0b2a6cb259526c40c98671dffe6d2964fc142b6ed9445d6f72280002",
+      "referenceDrafts": [],
+      "brief": "Spellguard Shield, a heavy heraldic pentagonal shield of polished deep blue enamel and frosted silver, patterned with three nested angular silver defense bands and a raised white moonstone in a gold octagonal setting. Slightly domed physically real front surface. Clean silhouette, majestic and protective, no text, projectiles, or magical ring outside the object. Original illustration for the SKAZ tabletop RPG catalogue; entirely new design unrelated to existing published assets. Single shield centered in a square with real transparent alpha background, complete form framed by about 10 percent empty padding on every edge. Three-quarter front angle of about 10 degrees to show thickness without dramatic perspective. Painterly realistic studio rendering, believable materials, soft directional light from upper left, high contrast legible at 40px, no person, background, shadow, frame, text, watermarks or piles of accessories.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-magic-shields-77.md"
+      }
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 794,
+  "total": 798,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 152,
-      "accepted": 152
+      "total": 156,
+      "accepted": 156
     },
     "artifact": {
       "total": 1,
@@ -26,6 +26,8 @@
       "srd51:2014:item:adamantine-armor",
       "srd51:2014:item:amulet-of-health",
       "srd51:2014:item:amulet-of-proof-against-detection-and-location",
+      "srd51:2014:item:animated-shield",
+      "srd51:2014:item:arrow-catching-shield",
       "srd51:2014:item:bag-of-holding",
       "srd51:2014:item:boots-of-elvenkind",
       "srd51:2014:item:boots-of-levitation",
@@ -138,8 +140,10 @@
       "srd51:2014:item:rope-of-climbing",
       "srd51:2014:item:rope-of-entanglement",
       "srd51:2014:item:scarab-of-protection",
+      "srd51:2014:item:shield-of-missile-attraction",
       "srd51:2014:item:slippers-of-spider-climbing",
       "srd51:2014:item:sovereign-glue",
+      "srd51:2014:item:spellguard-shield",
       "srd51:2014:item:staff-of-charming",
       "srd51:2014:item:staff-of-fire",
       "srd51:2014:item:staff-of-frost",
