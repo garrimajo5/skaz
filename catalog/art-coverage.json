@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 816,
+  "total": 828,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 174,
-      "accepted": 174
+      "total": 186,
+      "accepted": 186
     },
     "artifact": {
       "total": 1,
@@ -39,6 +39,7 @@
       "srd51:2014:item:arrow-catching-shield",
       "srd51:2014:item:arrow-of-slaying",
       "srd51:2014:item:bag-of-holding",
+      "srd51:2014:item:berserker-axe",
       "srd51:2014:item:boots-of-elvenkind",
       "srd51:2014:item:boots-of-levitation",
       "srd51:2014:item:boots-of-speed",
@@ -58,12 +59,17 @@
       "srd51:2014:item:cloak-of-the-manta-ray",
       "srd51:2014:item:cube-of-force",
       "srd51:2014:item:cubic-gate",
+      "srd51:2014:item:dagger-of-venom",
+      "srd51:2014:item:dancing-sword",
       "srd51:2014:item:decanter-of-endless-water",
+      "srd51:2014:item:defender",
       "srd51:2014:item:demon-armor",
       "srd51:2014:item:dragon-scale-mail",
+      "srd51:2014:item:dragon-slayer",
       "srd51:2014:item:dust-of-disappearance",
       "srd51:2014:item:dust-of-dryness",
       "srd51:2014:item:dwarven-plate",
+      "srd51:2014:item:dwarven-thrower",
       "srd51:2014:item:elven-chain",
       "srd51:2014:item:eversmoking-bottle",
       "srd51:2014:item:eyes-of-charming",
@@ -81,6 +87,7 @@
       "srd51:2014:item:gloves-of-missile-snaring",
       "srd51:2014:item:gloves-of-swimming-and-climbing",
       "srd51:2014:item:goggles-of-night",
+      "srd51:2014:item:hammer-of-thunderbolts",
       "srd51:2014:item:handy-haversack",
       "srd51:2014:item:hat-of-disguise",
       "srd51:2014:item:headband-of-intellect",
@@ -155,6 +162,7 @@
       "srd51:2014:item:rope-of-climbing",
       "srd51:2014:item:rope-of-entanglement",
       "srd51:2014:item:scarab-of-protection",
+      "srd51:2014:item:scimitar-of-speed",
       "srd51:2014:item:shield-of-missile-attraction",
       "srd51:2014:item:shield-plus-1",
       "srd51:2014:item:shield-plus-2",
@@ -176,6 +184,7 @@
       "srd51:2014:item:staff-of-withering",
       "srd51:2014:item:stone-of-controlling-earth-elementals",
       "srd51:2014:item:stone-of-good-luck",
+      "srd51:2014:item:sun-blade",
       "srd51:2014:item:tome-of-clear-thought",
       "srd51:2014:item:tome-of-leadership-and-influence",
       "srd51:2014:item:tome-of-understanding",
@@ -195,6 +204,9 @@
       "srd51:2014:item:wand-of-the-war-mage-3",
       "srd51:2014:item:wand-of-web",
       "srd51:2014:item:wand-of-wonder",
+      "srd51:2014:item:weapon-plus-1",
+      "srd51:2014:item:weapon-plus-2",
+      "srd51:2014:item:weapon-plus-3",
       "srd51:2014:item:well-of-many-worlds",
       "srd51:2014:item:wings-of-flying",
       "srd51:2014:monster:aboleth",

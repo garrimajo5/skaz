@@ -18,6 +18,7 @@ ROD_STAFF_PAGES = (205, 252)
 ATTUNEMENT_REQUIREMENTS = {
     'by a spellcaster': 'Заклинатель',
     'by a druid': 'Друид',
+    'by a dwarf': 'Дварф',
     'by a paladin': 'Паладин',
     'by a cleric, druid, or paladin': 'Жрец, друид или паладин',
     'outdoors at night': 'На открытом воздухе ночью',
@@ -40,6 +41,7 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of the Magi': r'\bThe staff has (\d+) charges\b',
 }
 ITEM_CAPACITY_CLAUSES = {
+    'Hammer of Thunderbolts': ('Handy Haversack Wondrous item', r'\bThe hammer also has (\d+) charges\.'),
     # A boundary is required when the capacity follows other paragraphs.
     'Ring of Elemental Command': ('Ring of Air Elemental Command.', r'\bThe ring has (\d+) charges\.'),
     'Luck Blade': ('Mace of Disruption Weapon', r'\bWish\. The sword has (1d\d+ [–−-] \d+) charges\.'),
