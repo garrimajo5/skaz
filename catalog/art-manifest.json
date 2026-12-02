@@ -39557,6 +39557,270 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-hill-giant-strength",
+      "contentSha256": "78aa32e19098acf77d20d5f7861b8a37cc8116252ab4976c30914d6c848f2c58",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v209/belt-of-hill-giant-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "f002c886d5e991e12bfe674c67cc473f2e87d72d747d101c72d7c5602cafb6bc",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-hill-giant-strength-thumbnail-b77cc6718b053dc8.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14978,
+          "sha256": "b77cc6718b053dc8c8dd3b272598a0c6298b713cbea7558eb8d94a553e4b26a5",
+          "derivedFrom": "f002c886d5e991e12bfe674c67cc473f2e87d72d747d101c72d7c5602cafb6bc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/belt-of-hill-giant-strength-original-e7568c622ecc56c0.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 215324,
+          "sha256": "e7568c622ecc56c0f484e9f7dc4f4ccfe716ef40c48941e8afd8387cf0335184",
+          "derivedFrom": "f002c886d5e991e12bfe674c67cc473f2e87d72d747d101c72d7c5602cafb6bc",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-stone-giant-strength",
+      "contentSha256": "682ab728f0f35fe276d4370fc180f9d5d97f37383f422635eb96ee4cf963b123",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v209/belt-of-stone-giant-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "1a891b8a7b25f75e1c49e980565afdc90dfeeb07a3e298f4163be398b1f1f552",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-stone-giant-strength-thumbnail-383e3d589e39d080.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12464,
+          "sha256": "383e3d589e39d08095cb9a6c71e834129886fed769b33d5acd28b9240f46fc10",
+          "derivedFrom": "1a891b8a7b25f75e1c49e980565afdc90dfeeb07a3e298f4163be398b1f1f552",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/belt-of-stone-giant-strength-original-3378d81131704df8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 171583,
+          "sha256": "3378d81131704df803a8f364fd22abf7b70b8a8c2d01370e665eba50cbb081fe",
+          "derivedFrom": "1a891b8a7b25f75e1c49e980565afdc90dfeeb07a3e298f4163be398b1f1f552",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-frost-giant-strength",
+      "contentSha256": "e2dac0b996512f63de51c7e3b68273052fe4d08c6803f4f76cb04928044f0cde",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v209/belt-of-frost-giant-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "741f3e913b42c575ace977a760b1e090daa1c91c4376415c5e6e53081ac0a0ee",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-frost-giant-strength-thumbnail-97e7bf3b8d69af3e.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14195,
+          "sha256": "97e7bf3b8d69af3ea7605f38e9c2e938c89716f24b09f8e9969a00d433af5e44",
+          "derivedFrom": "741f3e913b42c575ace977a760b1e090daa1c91c4376415c5e6e53081ac0a0ee",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/belt-of-frost-giant-strength-original-d092e35c60b57221.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 196899,
+          "sha256": "d092e35c60b57221927ff20f3ad1502b2328e12c8483a9797dfb8dcbb35b3ce4",
+          "derivedFrom": "741f3e913b42c575ace977a760b1e090daa1c91c4376415c5e6e53081ac0a0ee",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-fire-giant-strength",
+      "contentSha256": "4265c63714ae585504736a98c67f16f16ca3bc4f92384adb899cb17613886623",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v209/belt-of-fire-giant-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c923119391297bf863a6fa72c208888977c694d8f6958a0c560838d53316bc1f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-fire-giant-strength-thumbnail-1f14444f0b0c4674.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13153,
+          "sha256": "1f14444f0b0c467445356972cbde1747bada0538c436e24499b0c503b9c753af",
+          "derivedFrom": "c923119391297bf863a6fa72c208888977c694d8f6958a0c560838d53316bc1f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/belt-of-fire-giant-strength-original-e0920b48aa259d0b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 181987,
+          "sha256": "e0920b48aa259d0be6bc18b190e7f301c2bbd408d7d6692dccc5994c37ae7053",
+          "derivedFrom": "c923119391297bf863a6fa72c208888977c694d8f6958a0c560838d53316bc1f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-cloud-giant-strength",
+      "contentSha256": "f7b27f83c8e4b8baeae571ce6d1285a46e8f82a7544c574d7dab8cecf9915e1d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v209/belt-of-cloud-giant-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cd14f1ffea7a0cfe6ca13b7f5371ea8e6101f80e14fbc432ae28c9d90b30824a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-cloud-giant-strength-thumbnail-78b1721cb9262d67.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13857,
+          "sha256": "78b1721cb9262d671379b6e09e1f097304f54b0b627d467375a2defac0157f12",
+          "derivedFrom": "cd14f1ffea7a0cfe6ca13b7f5371ea8e6101f80e14fbc432ae28c9d90b30824a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/belt-of-cloud-giant-strength-original-887e2b312fc65724.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 185989,
+          "sha256": "887e2b312fc657244c35ead2e919eeeccd9dd520481ef35b951a85ccf5225c3e",
+          "derivedFrom": "cd14f1ffea7a0cfe6ca13b7f5371ea8e6101f80e14fbc432ae28c9d90b30824a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:belt-of-storm-giant-strength",
+      "contentSha256": "8616f1103ca8a9888a2f2f5edafd5be32eed22d02753011c9f5facfdb9415227",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v209/belt-of-storm-giant-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cd52ada34ace76a1ea12f78cac9593d23872a8f4e00ce3d7c0f479ea37b594a4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-giant-strength-belts-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/belt-of-storm-giant-strength-thumbnail-d8b0adb1b4c05b08.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14447,
+          "sha256": "d8b0adb1b4c05b08dfc9ed45fcd5253d9d3f1de51def89988f205e35af1284af",
+          "derivedFrom": "cd52ada34ace76a1ea12f78cac9593d23872a8f4e00ce3d7c0f479ea37b594a4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/belt-of-storm-giant-strength-original-1d09c0cad190cc9f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 200892,
+          "sha256": "1d09c0cad190cc9f9e65d5e5463d592c20994826f35b3efbd4d11ce017809137",
+          "derivedFrom": "cd52ada34ace76a1ea12f78cac9593d23872a8f4e00ce3d7c0f479ea37b594a4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

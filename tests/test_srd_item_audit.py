@@ -340,6 +340,16 @@ class ItemAuditTests(unittest.TestCase):
             header('Wand of Secrets Wand, uncommon Missing. Wand of Web Wand, uncommon This wand has 7 charges.', 'Wand of Secrets')
 
 
+class GiantStrengthBeltChecks(unittest.TestCase):
+    def test_exact_belt_score_is_checked_in_the_card(self):
+        item = {'type': 'wondrous', 'rarity': 'very-rare', 'attunement': True}
+        expected = {**item, 'strengthScore': 23}
+        self.assertEqual(differences({'item': item, 'text': 'значение Силы становится 23.'}, expected), [])
+        for text in ('значение Силы становится 21.', 'значение Силы становится 230.', 'Сила 23'):
+            with self.subTest(text=text):
+                self.assertEqual(differences({'item': item, 'text': text}, expected), ['strengthScore'])
+
+
 if __name__ == '__main__':
     unittest.main()
 

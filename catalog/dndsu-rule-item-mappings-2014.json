@@ -1505,6 +1505,21 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=220"
+    },
+    {
+      "url": "https://dnd.su/items/199-belt-of-giant-strength/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:belt-of-hill-giant-strength",
+        "srd51:2014:item:belt-of-stone-giant-strength",
+        "srd51:2014:item:belt-of-frost-giant-strength",
+        "srd51:2014:item:belt-of-fire-giant-strength",
+        "srd51:2014:item:belt-of-cloud-giant-strength",
+        "srd51:2014:item:belt-of-storm-giant-strength"
+      ],
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=211"
     }
   ],
   "bestiary": [

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 899,
+  "total": 905,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 257,
-      "accepted": 257
+      "total": 263,
+      "accepted": 263
     },
     "artifact": {
       "total": 1,
@@ -44,7 +44,13 @@
       "srd51:2014:item:bag-of-devouring",
       "srd51:2014:item:bag-of-holding",
       "srd51:2014:item:bead-of-force",
+      "srd51:2014:item:belt-of-cloud-giant-strength",
       "srd51:2014:item:belt-of-dwarvenkind",
+      "srd51:2014:item:belt-of-fire-giant-strength",
+      "srd51:2014:item:belt-of-frost-giant-strength",
+      "srd51:2014:item:belt-of-hill-giant-strength",
+      "srd51:2014:item:belt-of-stone-giant-strength",
+      "srd51:2014:item:belt-of-storm-giant-strength",
       "srd51:2014:item:berserker-axe",
       "srd51:2014:item:boots-of-elvenkind",
       "srd51:2014:item:boots-of-levitation",
