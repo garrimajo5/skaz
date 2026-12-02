@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "160",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=90",
+    "sha256": "4938818cd2eb6a6e897300843b2948df861b9069e474fcd215acc473f0818907",
+    "rowCount": 2
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sais/aag",
+    "sha256": "ab6916fc365544747fc5ab89b90e916bd6d8711fa920878ea8b0b3082c474213",
+    "locator": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Spells",
+    "routes": [
+      {
+        "status": 301,
+        "requestedUrl": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring",
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/sais/aag/astral-adventuring",
+        "bodyRead": false
+      },
+      {
+        "status": 307,
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sais/aag/astral-adventuring",
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/spelljammer-adventures-in-space",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/spelljammer-adventures-in-space",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/spelljammer-adventures-in-space",
+        "bodyRead": false
+      }
+    ]
+  },
+  "spells": [
+    {
+      "name": "Air Bubble",
+      "observationName": "Air bubble",
+      "observationId": "dndsu:spells:4760",
+      "cardUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+      "indexFields": {
+        "level": 2,
+        "school": "conjuration",
+        "components": [
+          "S"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "24 Hours",
+        "range": "60 ft."
+      },
+      "access": {
+        "status": 303,
+        "requestedUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/spelljammer-adventures-in-space",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Create Spelljamming Helm",
+      "observationName": "Creating spelljamming helm",
+      "observationId": "dndsu:spells:4761",
+      "cardUrl": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+      "indexFields": {
+        "level": 5,
+        "school": "transmutation",
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "concentration": false,
+        "ritual": false
+      },
+      "indexTiming": {
+        "castingTime": "1 Action",
+        "duration": "Instantaneous",
+        "range": "Touch"
+      },
+      "access": {
+        "status": 303,
+        "requestedUrl": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/spelljammer-adventures-in-space",
+        "bodyRead": false
+      }
+    }
+  ],
+  "errata": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sae/spelljammer-adventures-in-space",
+    "sha256": "33c8faaa594f0eb2a07a05d38ad096df169273560474923ff00d374125d7fea1",
+    "scopedHeadings": [
+      "Backgrounds (p. 7)",
+      "Astral Elf Traits (p. 10)",
+      "Hadozee Bard Illustration (p. 13)",
+      "Hadozee Story Text (p. 13)",
+      "Glide (p. 13)",
+      "Hadozee Resilience (p. 13)",
+      "Thri-kreen Telepathy (p. 15)",
+      "Speed (p. 17)"
+    ],
+    "directSpellHeadings": []
+  },
+  "printedVersionEstablished": false,
+  "fullSpellTextReviewed": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}

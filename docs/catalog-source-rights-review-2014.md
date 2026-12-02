@@ -385,6 +385,23 @@ Frost Fingers — 1-го. Поиск по бестиарию книги возв
 [Ответ сотрудника](https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/81555-icewind-dale-rime-of-the-frostmaiden-issues-and?page=2#c34) ·
 [Отчёт и SHA](../catalog/d07-rime-spell-magen-boundary-2014.json)
 
+### Два заклинания Astral Adventurer’s Guide
+
+Указатель Spelljammer возвращает Air Bubble и Create Spelljamming Helm.
+Сохранены два исходных ID, в том числе наблюдение с английским названием
+Creating spelljamming helm. Публичные поля Air Bubble указывают 2-й круг
+и 24 часа, у Create Spelljamming Helm — 5-й круг и касание.
+Оглавление связывает их с разделом Spells главы об астральных
+путешествиях. Обе карточки и глава ведут к товару Spelljammer.
+[Фильтр издателя](https://www.dndbeyond.com/spells?filter-source=90) ·
+[Оглавление Astral Adventurer’s Guide](https://www.dndbeyond.com/sources/dnd/sais/aag)
+
+В проверенном разделе открытой эрраты есть поправки с явными заголовками
+Backgrounds и Speed. Отдельных заголовков двух заклинаний в этом разделе
+нет. Печатные версии, полный текст и основание для публикации в СКАЗ
+остаются открытыми. [Эррата](https://www.dndbeyond.com/sources/dnd/sae/spelljammer-adventures-in-space) ·
+[Отчёт и SHA](../catalog/d07-spelljammer-spell-source-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас
