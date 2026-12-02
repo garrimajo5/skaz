@@ -737,7 +737,39 @@
       "catalogId": "srd51:2014:item:rod-of-absorption",
       "attunement": true,
       "checkedOn": "2026-12-02",
-      "publisherRule": "https://www.dndbeyond.com/magic-items/4744-rod-of-absorption"
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RodofAbsorption"
+    },
+    {
+      "url": "https://dnd.su/items/196-staff-of-power/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-power",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4764-staff-of-power"
+    },
+    {
+      "url": "https://dnd.su/items/190-staff-of-the-magi/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-the-magi",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4767-staff-of-the-magi"
+    },
+    {
+      "url": "https://dnd.su/items/186-staff-of-thunder-and-lightning/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-thunder-and-lightning",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4770-staff-of-thunder-and-lightning"
+    },
+    {
+      "url": "https://dnd.su/items/42-rod-of-lordly-might/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:rod-of-lordly-might",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RodofLordlyMight"
     }
   ],
   "bestiary": [

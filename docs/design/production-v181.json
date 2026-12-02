@@ -1,0 +1,123 @@
+{
+  "batch": "production-v181",
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-power",
+      "sourcePath": "data/art-production-v181/staff-of-power.png",
+      "sourceSha256": "cd33ac89e28e76dd120e78183d0a7b50c7f5752de322c91b4555bfcf500dcec3",
+      "referenceDrafts": [],
+      "brief": "A commanding wizard's Staff of Power made of polished near-black walnut and silver bands. The head is a compact hexagonal dark cobalt sapphire wrapped in three thick silver claws, with a tiny violet light contained under the facets. A brushed steel foot and indigo grip, physically plausible materials. Quiet and weighty, with a strong elongated silhouette. No exterior spell effects. Original game item illustration for the SKAZ tabletop RPG library. Painterly realistic studio rendering, rich material textures, diffuse upper left light, three dimensional natural shading, crisp isolated alpha cutout. Render just the single complete item diagonally from lower left to upper right in a square. Keep at least 10% transparent margin around every tip. Compose for visibility at 40 pixels. No text, logo, border, ground plane, cast shadow, scene or particles. The illustration must be original and not reproduce a published game item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-the-magi",
+      "sourcePath": "data/art-production-v181/staff-of-the-magi.png",
+      "sourceSha256": "bc61f934e1436b1cf21ae75636f2644bc9d034f840d0a6ae8f6acd22c2d46f11",
+      "referenceDrafts": [],
+      "brief": "An ancient ceremonial Staff of the Magi in warm antique gold and dark red lacquer with a short wine-red grip. Its distinctive head is a single oversized golden ring broken into two thick joined crescents holding a pearly opal core. Carved details restricted to three clear gold inlays near the head. No inscriptions or external light. Original game item illustration for the SKAZ tabletop RPG library. Painterly realistic studio rendering, rich material textures, diffuse upper left light, three dimensional natural shading, crisp isolated alpha cutout. Render just the single complete item diagonally from lower left to upper right in a square. Keep at least 10% transparent margin around every tip. Compose for visibility at 40 pixels. No text, logo, border, ground plane, cast shadow, scene or particles. The illustration must be original and not reproduce a published game item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-thunder-and-lightning",
+      "sourcePath": "data/art-production-v181/staff-of-thunder-and-lightning.png",
+      "sourceSha256": "29530f99bfd42b24adb0a120db0e8ef6ad9ecfd5af1448918c2bc027d6a7240e",
+      "referenceDrafts": [],
+      "brief": "A fantasy Staff of Thunder and Lightning made of storm-black metal with a brass grip seam. The head has two broad steel tines with blunt sculpted tips bent in a lightning zigzag, with a small pale sky-blue contained core between them. The sturdy head silhouette and bolt motif should read without particles or any glow outside the object. No separate objects. Original game item illustration for the SKAZ tabletop RPG library. Painterly realistic studio rendering, rich material textures, diffuse upper left light, three dimensional natural shading, crisp isolated alpha cutout. Render just the single complete item diagonally from lower left to upper right in a square. Keep at least 10% transparent margin around every tip. Compose for visibility at 40 pixels. No text, logo, border, ground plane, cast shadow, scene or particles. The illustration must be original and not reproduce a published game item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 10
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-lordly-might",
+      "sourcePath": "data/art-production-v181/rod-of-lordly-might.png",
+      "sourceSha256": "3fb67f8d5a38e9f8b822f7eca79b63b8ab369cd3503292a9b196652cf28934de",
+      "referenceDrafts": [
+        "data/art-production-v181/rod-of-lordly-might-draft.png"
+      ],
+      "brief": "A short aristocratic magical rod with a compact blackened steel flanged mace head and a crimson leather grip. Exactly six small evenly spaced brass push-studs in one straight line along the visible upper face of the polished dark haft, one small ruby set into the flanged crown. Show the default ceremonial rod with the six buttons. Only one line of brass buttons, spaced with a strip of dark metal between each. No additional buttons or grip studs. No extended mechanisms or additional objects. Original game item illustration for the SKAZ tabletop RPG library. Painterly realistic studio rendering, rich material textures, diffuse upper left light, three dimensional natural shading, crisp isolated alpha cutout. Render just the single complete item diagonally from lower left to upper right in a square. Keep at least 10% transparent margin around every tip. Compose for visibility at 40 pixels. No text, logo, border, ground plane, cast shadow, scene or particles. The illustration must be original and not reproduce a published game item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 24
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-final-staffs-rods-77.md"
+      }
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 790,
+  "total": 794,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 148,
-      "accepted": 148
+      "total": 152,
+      "accepted": 152
     },
     "artifact": {
       "total": 1,
@@ -132,6 +132,7 @@
       "srd51:2014:item:robe-of-useful-items",
       "srd51:2014:item:rod-of-absorption",
       "srd51:2014:item:rod-of-alertness",
+      "srd51:2014:item:rod-of-lordly-might",
       "srd51:2014:item:rod-of-rulership",
       "srd51:2014:item:rod-of-security",
       "srd51:2014:item:rope-of-climbing",
@@ -143,10 +144,13 @@
       "srd51:2014:item:staff-of-fire",
       "srd51:2014:item:staff-of-frost",
       "srd51:2014:item:staff-of-healing",
+      "srd51:2014:item:staff-of-power",
       "srd51:2014:item:staff-of-striking",
       "srd51:2014:item:staff-of-swarming-insects",
+      "srd51:2014:item:staff-of-the-magi",
       "srd51:2014:item:staff-of-the-python",
       "srd51:2014:item:staff-of-the-woodlands",
+      "srd51:2014:item:staff-of-thunder-and-lightning",
       "srd51:2014:item:staff-of-withering",
       "srd51:2014:item:stone-of-controlling-earth-elementals",
       "srd51:2014:item:stone-of-good-luck",
