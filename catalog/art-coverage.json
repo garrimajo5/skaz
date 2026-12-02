@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 854,
+  "total": 860,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 212,
-      "accepted": 212
+      "total": 218,
+      "accepted": 218
     },
     "artifact": {
       "total": 1,
@@ -133,18 +133,24 @@
       "srd51:2014:item:potion-of-animal-friendship",
       "srd51:2014:item:potion-of-clairvoyance",
       "srd51:2014:item:potion-of-climbing",
+      "srd51:2014:item:potion-of-cloud-giant-strength",
       "srd51:2014:item:potion-of-diminution",
+      "srd51:2014:item:potion-of-fire-giant-strength",
       "srd51:2014:item:potion-of-flying",
+      "srd51:2014:item:potion-of-frost-giant-strength",
       "srd51:2014:item:potion-of-gaseous-form",
       "srd51:2014:item:potion-of-greater-healing",
       "srd51:2014:item:potion-of-growth",
       "srd51:2014:item:potion-of-healing",
       "srd51:2014:item:potion-of-heroism",
+      "srd51:2014:item:potion-of-hill-giant-strength",
       "srd51:2014:item:potion-of-invisibility",
       "srd51:2014:item:potion-of-mind-reading",
       "srd51:2014:item:potion-of-poison",
       "srd51:2014:item:potion-of-resistance",
       "srd51:2014:item:potion-of-speed",
+      "srd51:2014:item:potion-of-stone-giant-strength",
+      "srd51:2014:item:potion-of-storm-giant-strength",
       "srd51:2014:item:potion-of-superior-healing",
       "srd51:2014:item:potion-of-supreme-healing",
       "srd51:2014:item:potion-of-water-breathing",

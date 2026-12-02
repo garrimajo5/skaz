@@ -2109,6 +2109,25 @@
     "contentSha256": "1a600e3537fc20a60513069c42cbe35cc7c76452796bd09fd07c9f16bb337ab7"
   },
   {
+    "id": "srd51:2014:item:potion-of-cloud-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье силы облачного великана",
+      "en": "Potion of Cloud Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz giant strength v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "264c6493db7716a7014837263fb89b2a7f16439c8e0701cf15f31f9467f354e7"
+  },
+  {
     "id": "srd51:2014:item:potion-of-diminution",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2128,6 +2147,25 @@
     "contentSha256": "c4042d4849262489253b9cbb2a5df5546b9dee37c764a23342b716dc62d25c62"
   },
   {
+    "id": "srd51:2014:item:potion-of-fire-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье силы огненного великана",
+      "en": "Potion of Fire Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz giant strength v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "1e9f1ad783ca92d538a251039b1feadd848fa5bc6d6983bc4d7f09ab8d9dce7c"
+  },
+  {
     "id": "srd51:2014:item:potion-of-flying",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2145,6 +2183,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "daea6696ddda09ba5711a38fe03d4e8e5899cd4044fab6ba5b382d4dd8f5bc96"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-frost-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье силы морозного великана",
+      "en": "Potion of Frost Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz giant strength v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2eb471cf4e40606349e8f2deb8e4a55e02953ac7ed876bf84858018b3e2cdc91"
   },
   {
     "id": "srd51:2014:item:potion-of-gaseous-form",
@@ -2242,6 +2299,25 @@
     "contentSha256": "1abcbeb6b06dbb7ac92610c3b652b0c2523cba1d774802f32fa8425d97ef2aff"
   },
   {
+    "id": "srd51:2014:item:potion-of-hill-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье силы холмового великана",
+      "en": "Potion of Hill Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz giant strength v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "20aa94a79ce9ac138c968454461d2021ccce03968d2b55f58c29a4498b3f91cf"
+  },
+  {
     "id": "srd51:2014:item:potion-of-invisibility",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2335,6 +2411,44 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "0683d4db3bd7b0077df2ff116c9fe99d90c8cf5f5ebb922abdb9b6db42cccd43"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-stone-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье силы каменного великана",
+      "en": "Potion of Stone Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz giant strength v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2363f8ad21a08fc8b32211e1845e10194141d5cdd5009a2cc8a4ce5108222b0e"
+  },
+  {
+    "id": "srd51:2014:item:potion-of-storm-giant-strength",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Зелье силы штормового великана",
+      "en": "Potion of Storm Giant Strength"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz giant strength v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 234.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "daaa86b52bfb7ba6ab744128690c7555a7a5a13a151ae6d4b19d57f78cacb43f"
   },
   {
     "id": "srd51:2014:item:potion-of-superior-healing",

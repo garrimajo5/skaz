@@ -1,0 +1,179 @@
+{
+  "batch": "production-v199",
+  "entries": [
+    {
+      "id": "srd51:2014:item:potion-of-hill-giant-strength",
+      "sourcePath": "data/art-production-v199/potion-of-hill-giant-strength.png",
+      "sourceSha256": "6e26070173a42f140b5b80358006661253a4b8b007eb15ef2843fe9a2f3dff2a",
+      "referenceDrafts": [],
+      "brief": "Thick squat brown hexagonal vial with an oak stopper carved as horizontal hill ridges, honey-gold liquid, a single tan crescent-shaped fragment suspended inside. Entirely original fantasy SKAZ tabletop catalog illustration. This is a set of giant-themed imaginary strength potions. Single complete identifiable bottle, center in a square with clear outline and 12 percent empty margins. Realistic painterly studio finish, tactile materials, readable at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-frost-giant-strength",
+      "sourcePath": "data/art-production-v199/potion-of-frost-giant-strength.png",
+      "sourceSha256": "961d72a7b857ef39c6900788b6961b4fd4b08d9780b77bd1b5e8eb3c6aafb09d",
+      "referenceDrafts": [],
+      "brief": "Tall angular ice-blue hexagonal vial with a crystalline pale silver stopper and frosted ridges cut in glass. Clear cyan liquid, one cool white curved crescent fragment inside. Entirely original fantasy SKAZ tabletop catalog illustration. This is a set of giant-themed imaginary strength potions. Single complete identifiable bottle, center in a square with clear outline and 12 percent empty margins. Realistic painterly studio finish, tactile materials, readable at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-stone-giant-strength",
+      "sourcePath": "data/art-production-v199/potion-of-stone-giant-strength.png",
+      "sourceSha256": "5aa4d1e818db3c7d0e5ef5357afbdd309174abb8aea76444c71cf25d6c3a610d",
+      "referenceDrafts": [],
+      "brief": "Heavy round gray-violet hexagonal glass vial, matte slate mineral facets and black slate collar with a taupe stopper and suspended grey crescent fragment inside. Entirely original fantasy SKAZ tabletop catalog illustration. This is a set of giant-themed imaginary strength potions. Single complete identifiable bottle, center in a square with clear outline and 12 percent empty margins. Realistic painterly studio finish, tactile materials, readable at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 13
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-fire-giant-strength",
+      "sourcePath": "data/art-production-v199/potion-of-fire-giant-strength.png",
+      "sourceSha256": "b09a4742e0b71c21281ae831e116df2bf1668abfea2fe1c65247f1fac70728c0",
+      "referenceDrafts": [],
+      "brief": "Dark iron collar on a round orange-red hexagonal glass vial. Small ember-colored decorative glass veins contained inside the liquid, a single dark copper crescent fragment suspended inside. Entirely original fantasy SKAZ tabletop catalog illustration. This is a set of giant-themed imaginary strength potions. Single complete identifiable bottle, center in a square with clear outline and 12 percent empty margins. Realistic painterly studio finish, tactile materials, readable at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-cloud-giant-strength",
+      "sourcePath": "data/art-production-v199/potion-of-cloud-giant-strength.png",
+      "sourceSha256": "cf5ccc90aa68992e7c6e045975caf58660785de14236e988aa37464b741f52c4",
+      "referenceDrafts": [],
+      "brief": "Elegant sky-blue and white hexagonal glass vial, sculpted white porcelain stopper, soft cloudy-clear liquid completely contained inside with one pale blue floating crescent fragment. Entirely original fantasy SKAZ tabletop catalog illustration. This is a set of giant-themed imaginary strength potions. Single complete identifiable bottle, center in a square with clear outline and 12 percent empty margins. Realistic painterly studio finish, tactile materials, readable at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-storm-giant-strength",
+      "sourcePath": "data/art-production-v199/potion-of-storm-giant-strength.png",
+      "sourceSha256": "0607bb5b305f185bbe52a1382f6c80373fded941a195a1f125013cb74573067d",
+      "referenceDrafts": [],
+      "brief": "A powerful violet and deep gold broad hexagonal glass vial with angular dark-metal stopper and purple translucent liquid. One silver lilac crescent fragment inside with thin internally refracted violet lines. Entirely original fantasy SKAZ tabletop catalog illustration. This is a set of giant-themed imaginary strength potions. Single complete identifiable bottle, center in a square with clear outline and 12 percent empty margins. Realistic painterly studio finish, tactile materials, readable at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 9
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-giant-strength-77.md"
+      }
+    }
+  ]
+}
