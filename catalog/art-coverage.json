@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 752,
+  "total": 755,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 296,
-      "accepted": 296
+      "total": 299,
+      "accepted": 299
     }
   },
   "statuses": {
@@ -303,6 +303,7 @@
       "srd51:2014:monster:goat",
       "srd51:2014:monster:goblin",
       "srd51:2014:monster:gold-dragon-wyrmling",
+      "srd51:2014:monster:gorgon",
       "srd51:2014:monster:gray-ooze",
       "srd51:2014:monster:green-dragon-wyrmling",
       "srd51:2014:monster:green-hag",
@@ -319,6 +320,7 @@
       "srd51:2014:monster:homunculus",
       "srd51:2014:monster:horned-devil",
       "srd51:2014:monster:hunter-shark",
+      "srd51:2014:monster:hydra",
       "srd51:2014:monster:hyena",
       "srd51:2014:monster:ice-devil",
       "srd51:2014:monster:ice-mephit",
@@ -329,6 +331,7 @@
       "srd51:2014:monster:killer-whale",
       "srd51:2014:monster:knight",
       "srd51:2014:monster:kobold",
+      "srd51:2014:monster:kraken",
       "srd51:2014:monster:lemure",
       "srd51:2014:monster:lich",
       "srd51:2014:monster:lion",

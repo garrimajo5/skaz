@@ -5339,6 +5339,25 @@
     "contentSha256": "d432cb53afc17502d4d716472808f67ab3a4fff3d2c312127f032a6966210b91"
   },
   {
+    "id": "srd51:2014:monster:gorgon",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Горгона",
+      "en": "Gorgon"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=317",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz petrifiers and titan v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 317–318.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4b586d953fd18ad1ab3ad2c03446f32edb8a655646f37b90314bf60cb1658cea"
+  },
+  {
     "id": "srd51:2014:monster:gray-ooze",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5643,6 +5662,25 @@
     "contentSha256": "2f48e82829438724e87ac36808ea6bda039f525a1b90a73ea8747b7d7dc3694e"
   },
   {
+    "id": "srd51:2014:monster:hydra",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гидра",
+      "en": "Hydra"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=323",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz petrifiers and titan v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 323.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "53fe7536969d124b1576c3af0531e535eee6a3d1fcd3b4e70a8bff5159f28ae1"
+  },
+  {
     "id": "srd51:2014:monster:hyena",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -5831,6 +5869,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "55be912bb111bebeba51924f00244b18a1b3dd60e3508bb6866088728e8e8f5d"
+  },
+  {
+    "id": "srd51:2014:monster:kraken",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Кракен",
+      "en": "Kraken"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=324",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz petrifiers and titan v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 324–325.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "cb4659bc664ad873789e90fcf000d1f8829f14cdc9f7b901516c1fd3b6f72425"
   },
   {
     "id": "srd51:2014:monster:lemure",

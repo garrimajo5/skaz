@@ -33089,6 +33089,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:monster:gorgon",
+      "contentSha256": "4b586d953fd18ad1ab3ad2c03446f32edb8a655646f37b90314bf60cb1658cea",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v165/gorgon.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3b3d9201bc5df808079872c798ee540e724a6f6e66375f53f19558e5f6e950c3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-petrifiers-and-titan-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/gorgon-original-358ab30227f4f589.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 185145,
+          "sha256": "358ab30227f4f589e82ece84d394342120c676e0615ca41d864376f197a1171d",
+          "derivedFrom": "3b3d9201bc5df808079872c798ee540e724a6f6e66375f53f19558e5f6e950c3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/gorgon-thumbnail-6e6c4260d0465593.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 13481,
+          "sha256": "6e6c4260d04655930174e6c7cd5d4b89a50547d10f3deca2d4a08b97043bfc08",
+          "derivedFrom": "3b3d9201bc5df808079872c798ee540e724a6f6e66375f53f19558e5f6e950c3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:hydra",
+      "contentSha256": "53fe7536969d124b1576c3af0531e535eee6a3d1fcd3b4e70a8bff5159f28ae1",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v165/hydra.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0f2c91889b46c058217076902f75f7a9959448792df7db2d2eb069d9152aa807",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-petrifiers-and-titan-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/hydra-original-c2913dde1546274b.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 211156,
+          "sha256": "c2913dde1546274b6b48e18a1f74e87b88f6fd7828eaa246b597266c32cff8ff",
+          "derivedFrom": "0f2c91889b46c058217076902f75f7a9959448792df7db2d2eb069d9152aa807",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/hydra-thumbnail-a552cb2ff17f2061.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 15207,
+          "sha256": "a552cb2ff17f206100f00a3ad2a2c7174be08f54b1b09d3e3ea8ebda0adb2012",
+          "derivedFrom": "0f2c91889b46c058217076902f75f7a9959448792df7db2d2eb069d9152aa807",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:monster:kraken",
+      "contentSha256": "cb4659bc664ad873789e90fcf000d1f8829f14cdc9f7b901516c1fd3b6f72425",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v165/kraken.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "7b7506f13caaad2ea7f12ad3826c7eccd83078a5dab8990c40432a386be238b3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-petrifiers-and-titan-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/monsters/kraken-original-8e845e4db0acea62.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 227021,
+          "sha256": "8e845e4db0acea62265a309c52305e1ebbe1ceb00139496fb468f2dbc05e8319",
+          "derivedFrom": "7b7506f13caaad2ea7f12ad3826c7eccd83078a5dab8990c40432a386be238b3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/monsters/kraken-thumbnail-07d2efabd5f5b5fb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16607,
+          "sha256": "07d2efabd5f5b5fba2853c4160c4e3046327557dbdae3bddbf08f05d1d69d909",
+          "derivedFrom": "7b7506f13caaad2ea7f12ad3826c7eccd83078a5dab8990c40432a386be238b3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
