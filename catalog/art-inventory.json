@@ -2052,6 +2052,25 @@
     "contentSha256": "f9dbc7b0d04521933826e3f9a532c591b0f72de1154371cd987f90a725c46aca"
   },
   {
+    "id": "srd51:2014:item:rod-of-alertness",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жезл бдительности",
+      "en": "Rod of Alertness"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=240",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 240.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "3421b4853d23d7b4f854f937c3424fc22d095c9993bd7727880ebe76e1047eeb"
+  },
+  {
     "id": "srd51:2014:item:rod-of-rulership",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2069,6 +2088,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5cf53c565698154c5661670f16fd6d52aff342230d99e8d79731e2510c17c880"
+  },
+  {
+    "id": "srd51:2014:item:rod-of-security",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Жезл безопасности",
+      "en": "Rod of Security"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=241",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 241.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "18d30f8e403e22de34de6cc0b3b7815c81ed618a6f01effea8d23180e7cab511"
   },
   {
     "id": "srd51:2014:item:rope-of-climbing",
@@ -2166,6 +2204,25 @@
     "contentSha256": "af123ab741579f60c276938d283280d03780587b5b255b701739f066a4c8a432"
   },
   {
+    "id": "srd51:2014:item:staff-of-charming",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох очарования",
+      "en": "Staff of Charming"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=243",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 243.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "4c114297eb6ca77f678a3c2726892fe587a97ec0946999ce723a2c8d2933fbc5"
+  },
+  {
     "id": "srd51:2014:item:staff-of-fire",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2185,6 +2242,44 @@
     "contentSha256": "e0e8b0d3650984a79c14eff97fe5e91610f461d494edd3720ed6a8ae503faa65"
   },
   {
+    "id": "srd51:2014:item:staff-of-frost",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох мороза",
+      "en": "Staff of Frost"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=243",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 243.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "591c49c6464bdcf699c9415c8a0e484c911bae4783119cc56648efce76d6e88c"
+  },
+  {
+    "id": "srd51:2014:item:staff-of-healing",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох лечения",
+      "en": "Staff of Healing"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=243",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 243.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "2b4143f45641968810e3e53c1de4c82aa03ccae5e572df21842b4d67803c3b24"
+  },
+  {
     "id": "srd51:2014:item:staff-of-striking",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -2202,6 +2297,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5b27160309424ff2ae215a734cea99b03b0792e4d5b6129ebcdd67f21aa18e01"
+  },
+  {
+    "id": "srd51:2014:item:staff-of-the-python",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Посох питона",
+      "en": "Staff of the Python"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=245",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 245.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "27ecce5d563d583f9206f64125d13e96054ac8b8bfd53ce24b6f8e7db05494cb"
   },
   {
     "id": "srd51:2014:item:staff-of-withering",

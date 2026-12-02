@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-the-python",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох питона",
+        "en": "Staff of the Python"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=245",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 245.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТребуется настройка жрецом, друидом или колдуном. Действием произнеси командное слово и брось посох на землю в пределах 10 футов. Он становится гигантским удавом под твоим контролем и ходит по собственной инициативе.\n\nЕсли змея в пределах 60 футов и ты не недееспособен, в свой ход можешь мысленно приказать ей. Можно указать действие и перемещение на её следующий ход или отдать общую команду, например охранять место.\n\nБонусным действием повтори командное слово, чтобы посох вернулся в форму предмета в пространстве, которое занимала змея. При возврате до потери всех хитов змея восстанавливает их полностью. При 0 хитов змея гибнет, принимает форму посоха, и тот разламывается и уничтожается.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:monster:giant-constrictor-snake"
+      ],
+      "item": {
+        "type": "staff",
+        "rarity": "uncommon",
+        "attunement": true,
+        "attunementRequirement": "Жрец, друид или колдун"
+      }
+    }
+  ]
+}

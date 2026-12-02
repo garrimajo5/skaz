@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-frost",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох мороза",
+        "en": "Staff of Frost"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=243",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 243.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТребуется настройка друидом, чародеем, колдуном или волшебником. Пока держишь посох, имеешь сопротивление урону холодом.\n\nМаксимум 10 зарядов. Действием можешь потратить заряды, чтобы наложить одно заклинание со своей СЛ: «Конус холода» — 5, «Туманное облако» — 1, «Град» — 4 или «Ледяная стена» — 4.\n\nНа рассвете восстанавливается 1к6 + 4 потраченных зарядов. При расходовании последнего заряда брось к20. На 1 посох превращается в воду и уничтожается.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:magic-item-charges",
+        "srd51:2014:spell:cone-of-cold",
+        "srd51:2014:spell:fog-cloud",
+        "srd51:2014:spell:ice-storm",
+        "srd51:2014:spell:wall-of-ice"
+      ],
+      "item": {
+        "type": "staff",
+        "rarity": "very-rare",
+        "attunement": true,
+        "attunementRequirement": "Друид, чародей, колдун или волшебник",
+        "charges": {
+          "max": 10,
+          "recharge": "На рассвете восстанавливает 1к6 + 4 потраченных зарядов."
+        }
+      }
+    }
+  ]
+}

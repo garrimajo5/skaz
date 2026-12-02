@@ -666,6 +666,54 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/magic-items/4747-rod-of-rulership"
+    },
+    {
+      "url": "https://dnd.su/items/193-staff-of-charming/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-charming",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4760-staff-of-charming"
+    },
+    {
+      "url": "https://dnd.su/items/191-staff-of-frost/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-frost",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4762-staff-of-frost"
+    },
+    {
+      "url": "https://dnd.su/items/40-rod-of-alertness/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:rod-of-alertness",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4745-rod-of-alertness"
+    },
+    {
+      "url": "https://dnd.su/items/189-staff-of-healing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-healing",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4763-staff-of-healing"
+    },
+    {
+      "url": "https://dnd.su/items/194-staff-of-the-python/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-the-python",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#StaffofthePython"
+    },
+    {
+      "url": "https://dnd.su/items/41-rod-of-security/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:rod-of-security",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RodofSecurity"
     }
   ],
   "bestiary": [
