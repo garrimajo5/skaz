@@ -160,6 +160,31 @@ python scripts/audit-spell-gem-source-boundary-2014.py CAPTURES --checked-on 202
 node --test tests/d07-spell-gem-source-boundary.test.mjs
 ```
 
+### Две карточки Powered Armor
+
+У Lost Laboratory of Kwalish «Силовой доспех» представлен в Magic Items
+как легендарный латный доспех. У Quests from the Infinite Staircase предмет
+находится в Equipment под ID 21. В фильтре QftIS и в общем списке Equipment
+это одна карточка тяжёлого доспеха с КД 18 в метаданных. Оба прямых адреса
+ведут к своим книгам. В оглавлении QftIS для него есть отдельная строка
+приложения A. [Карточка Kwalish](https://www.dndbeyond.com/magic-items/351921-powered-armor) ·
+[Карточка QftIS](https://www.dndbeyond.com/equipment/21-powered-armor) ·
+[Оглавление QftIS](https://www.dndbeyond.com/sources/dnd/qftis)
+
+В Equipment по QftIS семь строк, в Magic Items четыре. В сумме десять
+названий совпадают с наблюдениями источника 218. Keoghtom's Ointment ведёт
+к Dungeon Master's Guide и сохраняет наблюдение источника 101.
+[Фильтр Equipment](https://www.dndbeyond.com/equipment?filter-source=137) ·
+[Фильтр Magic Items](https://www.dndbeyond.com/magic-items?filter-source=137)
+
+Объявление сотрудника издателя от 9 июля 2024 года подтверждает категорию
+Equipment и поддержку экипировки при запуске. Активные способности тогда
+не поддерживались листом D&D Beyond. Это состояние цифрового листа на дату
+объявления. Печатные формулировки, их эквивалентность и основание для
+публикации остаются открытыми. Сохранены оба исходных наблюдения 10778
+и 10841 и обе цифровые ссылки. [Объявление издателя](https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/201008-quests-from-the-infinite-staircase-issues-and#c1) ·
+[Сверка и SHA](../catalog/d07-powered-armor-source-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас
