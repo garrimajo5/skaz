@@ -52,9 +52,9 @@ def primary_metadata(row):
         raise ValueError('Unknown shape for the school and components display')
     level = clean(only(row.find(lambda n: n.has('spell-level')), 'spell level'))
     match = re.fullmatch(r'([1-9])(?:st|nd|rd|th)', level)
-    if not match:
+    if not match and level != 'Cantrip':
         raise ValueError('Unknown spell level format')
-    facts = {'level': int(match[1]), 'school': fields[0].casefold(), 'components': sorted(fields[2].split(', ')),
+    facts = {'level': int(match[1]) if match else 0, 'school': fields[0].casefold(), 'components': sorted(fields[2].split(', ')),
              'concentration': any(name.find(lambda n: n.has('i-concentration'))),
              'ritual': any(name.find(lambda n: n.has('i-ritual')))}
     timing = {field: clean(only(row.find(lambda n: n.has(css)), field)) for field, css in
