@@ -438,6 +438,26 @@ House of Cards и Summon Warrior Spirit присутствуют в чернов
 открытыми. [Плейтест, с. 10–11](https://media.wizards.com/2022/dnd/downloads/UA2022-WondersoftheMultiverse.pdf#page=10) ·
 [Отчёт и SHA](../catalog/d07-many-things-spell-boundary-2014.json)
 
+### Encode Thoughts из Guildmasters’ Guide to Ravnica
+
+Указатель возвращает Encode Thoughts и Chaos Bolt. Прямой адрес
+Chaos Bolt совпадает с ранее найденной карточкой Xanathar и ведёт
+к товару той книги. Encode Thoughts имеет свой ID 83532. В указателе
+это заговор очарования с компонентом S. Он виден в обеих проверенных
+группах фильтров волшебника, 5e и 5.5e.
+[Указатель Ravnica](https://www.dndbeyond.com/spells?filter-source=38) ·
+[Прежняя сверка Xanathar](../catalog/xge-eepc-spell-locators-2014.json)
+
+Отдельно сохранено оглавление Dimir Operative и Dimir Guild Spells.
+В ответе от 16.09.2021 сотрудник издателя пояснил, что предыстория
+добавляет заговор в список доступных и его ещё нужно выбрать при
+изучении. Правило доступности не выводится из двух фильтров.
+Полные правила, актуальное поведение редактора персонажа и права
+публикации остаются открытыми.
+[Оглавление](https://www.dndbeyond.com/sources/dnd/ggtr) ·
+[Ответ сотрудника](https://www.dndbeyond.com/forums/d-d-beyond-general/bugs-support/63598-dimir-operative-spells#c9) ·
+[Отчёт и SHA](../catalog/d07-ravnica-encode-thoughts-boundary-2014.json)
+
 ## Мантия архимага: версия и основание
 
 Запись наблюдения dndsu:items:127 относится к источнику 101. Сейчас
