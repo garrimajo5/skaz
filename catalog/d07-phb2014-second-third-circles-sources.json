@@ -1,0 +1,867 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "levels": [
+    2,
+    3
+  ],
+  "inputSha256": {
+    "catalog/d07-phb2014-srd-spell-gap.json": "3bc93bb7f3da18836abdf24d1a3e83f2c22bcd6f508cb8fc75a8b2d2732121b5",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7"
+  },
+  "routeReceiptsSha256": "62ac86955912118e46061fd1cf6eb7100c3f0eb4e2d219d9d7eae4b592c36113",
+  "spells": [
+    {
+      "name": "Beast Sense",
+      "observationId": "dndsu:spells:76",
+      "level": 2,
+      "phb2014": {
+        "name": "Beast Sense",
+        "cardUrl": "https://www.dndbeyond.com/spells/2325-beast-sense",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 2,
+          "school": "divination",
+          "components": [
+            "S"
+          ],
+          "concentration": true,
+          "ritual": true
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2325-beast-sense",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Beast%20sense",
+        "sha256": "9b766cfb06f3cc9fbebee2b0fd5c5e23c2b5c3320fae4365285b8b32539d59ac",
+        "query": "Beast sense",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Beast%20sense",
+        "sha256": "ef9dd7688882bdf849219a83eaf51a22b72da3f10d5bf5997f43ae03403f7dca",
+        "query": "Beast sense",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618914-beast-sense",
+          "fields": {
+            "level": 2,
+            "school": "divination",
+            "components": [
+              "S"
+            ],
+            "concentration": true,
+            "ritual": true
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Hour",
+            "range": "Touch"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Cloud of Daggers",
+      "observationId": "dndsu:spells:190",
+      "level": 2,
+      "phb2014": {
+        "name": "Cloud of Daggers",
+        "cardUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "indexPage": 3,
+        "sha256": "a522f455c966b7f7d7474e1c0eea8a2e843445edebf63143dfc68a03b56049ae",
+        "fields": {
+          "level": 2,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "60 ft. (5 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Cloud%20of%20daggers",
+        "sha256": "69faa0f72b3ddedbe68a9e946efe57450147d4330935faf286f84348836931c3",
+        "query": "Cloud of daggers",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Cloud%20of%20daggers",
+        "sha256": "0e15f6938edaf25405fb497f2cc90d58a77e507443e61eb4c32415742e513d71",
+        "query": "Cloud of daggers",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618974-cloud-of-daggers",
+          "fields": {
+            "level": 2,
+            "school": "conjuration",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "60 ft. (5 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Cordon of Arrows",
+      "observationId": "dndsu:spells:81",
+      "level": 2,
+      "phb2014": {
+        "name": "Cordon of Arrows",
+        "cardUrl": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows",
+        "indexPage": 5,
+        "sha256": "4db60f7aee61a4cf0e327ff49547105eb1657485547c7798f828da3e694a3a83",
+        "fields": {
+          "level": 2,
+          "school": "transmutation",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "8 Hours",
+          "range": "5 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Cordon%20of%20arrows",
+        "sha256": "17690cddd179aca4a0a585913df997fbaf0110c3cf0e9769cb1b16d8121d3843",
+        "query": "Cordon of arrows",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Cordon%20of%20arrows",
+        "sha256": "7f1de46a0bd0427c0d996c4550ac75091e9c177348eefbe90a7ae8864c017b63",
+        "query": "Cordon of arrows",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619055-cordon-of-arrows",
+          "fields": {
+            "level": 2,
+            "school": "transmutation",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "8 Hours",
+            "range": "Touch"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Crown of Madness",
+      "observationId": "dndsu:spells:134",
+      "level": 2,
+      "phb2014": {
+        "name": "Crown of Madness",
+        "cardUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+        "indexPage": 5,
+        "sha256": "4db60f7aee61a4cf0e327ff49547105eb1657485547c7798f828da3e694a3a83",
+        "fields": {
+          "level": 2,
+          "school": "enchantment",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "120 ft."
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Crown%20of%20madness",
+        "sha256": "e1f5cf21652aad7ff17f2a2d1fb7382c265297002027109a37bd7ae8d16c0e99",
+        "query": "Crown of madness",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Crown%20of%20madness",
+        "sha256": "f7b3c58cc00264d98d37fb1ee0d87fca4a8e4061950c1e237488d41e57b44487",
+        "query": "Crown of madness",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619056-crown-of-madness",
+          "fields": {
+            "level": 2,
+            "school": "enchantment",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "120 ft."
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Phantasmal Force",
+      "observationId": "dndsu:spells:31",
+      "level": 2,
+      "phb2014": {
+        "name": "Phantasmal Force",
+        "cardUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+        "indexPage": 13,
+        "sha256": "da9211d8c04676ba3116ee20c9ff77e70352848ec2e43594d84c4064cf496074",
+        "fields": {
+          "level": 2,
+          "school": "illusion",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "60 ft. (10 ft. *)"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Phantasmal%20force",
+        "sha256": "1f626f822d3e1a91512599b1b65f14c63e5eb9ed48b10cf7f3540eef05747402",
+        "query": "Phantasmal force",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Phantasmal%20force",
+        "sha256": "479511b151c99a2f14794bfb53e00784e95090dfe88e4a4961c61793e623e560",
+        "query": "Phantasmal force",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618854-phantasmal-force",
+          "fields": {
+            "level": 2,
+            "school": "illusion",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "60 ft. (10 ft. *)"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Aura of Vitality",
+      "observationId": "dndsu:spells:3",
+      "level": 3,
+      "phb2014": {
+        "name": "Aura of Vitality",
+        "cardUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 3,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "Self (30 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Aura%20of%20vitality",
+        "sha256": "997c16906cefe1beb7472c89b5b192ee67fe99e89d7555c4839236dc9c8cd63d",
+        "query": "Aura of vitality",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Aura%20of%20vitality",
+        "sha256": "0dffa3336d0ae0ecb40e384fe23f22b994f06c52f7814035bfdbb986d205dfb1",
+        "query": "Aura of vitality",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618891-aura-of-vitality",
+          "fields": {
+            "level": 3,
+            "school": "abjuration",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "Self (30 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Blinding Smite",
+      "observationId": "dndsu:spells:213",
+      "level": 3,
+      "phb2014": {
+        "name": "Blinding Smite",
+        "cardUrl": "https://www.dndbeyond.com/spells/2334-blinding-smite",
+        "indexPage": 2,
+        "sha256": "3b2eded1e10cb29c7056c3751b868703fafbede3fd3d32025d6a68a8ed33514e",
+        "fields": {
+          "level": 3,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2334-blinding-smite",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Blinding%20smite",
+        "sha256": "20fd8a41a3e971274b9fc1da9c73b8997e123b4b155f8fc0688ef037d57aab07",
+        "query": "Blinding smite",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Blinding%20smite",
+        "sha256": "3ec5c7d0538f8b444925529ff8f21e6684e98d627114ff5238c2a9ac1ef7db4e",
+        "query": "Blinding smite",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618936-blinding-smite",
+          "fields": {
+            "level": 3,
+            "school": "evocation",
+            "components": [
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "1 Minute",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Conjure Barrage",
+      "observationId": "dndsu:spells:268",
+      "level": 3,
+      "phb2014": {
+        "name": "Conjure Barrage",
+        "cardUrl": "https://www.dndbeyond.com/spells/2335-conjure-barrage",
+        "indexPage": 4,
+        "sha256": "5e047b5f98745a60971397d126d22502007d860a5700600d90df19de651069b1",
+        "fields": {
+          "level": 3,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "Instantaneous",
+          "range": "Self (60 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2335-conjure-barrage",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Conjure%20barrage",
+        "sha256": "84f5cdc8c076068d04c206d679d0e7ede723a8ad90db1b6b318184dd39091530",
+        "query": "Conjure barrage",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Conjure%20barrage",
+        "sha256": "7c44d2c705ef27f1c6425c38b516bba64a54cab733a46d7e4276da8dacc68547",
+        "query": "Conjure barrage",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619045-conjure-barrage",
+          "fields": {
+            "level": 3,
+            "school": "conjuration",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "Instantaneous",
+            "range": "Self (60 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Crusader's Mantle",
+      "observationId": "dndsu:spells:156",
+      "level": 3,
+      "phb2014": {
+        "name": "Crusader's Mantle",
+        "cardUrl": "https://www.dndbeyond.com/spells/2336-crusaders-mantle",
+        "indexPage": 5,
+        "sha256": "4db60f7aee61a4cf0e327ff49547105eb1657485547c7798f828da3e694a3a83",
+        "fields": {
+          "level": 3,
+          "school": "evocation",
+          "components": [
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "Self (30 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2336-crusaders-mantle",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Crusader%27s%20mantle",
+        "sha256": "0a3da6c342bf6e7fb036f921398e11ee91a82dd999be9cf9799d4d2e638779a9",
+        "query": "Crusader's mantle",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Crusader%27s%20mantle",
+        "sha256": "1d3404002cf60cd9005c9c4532aa2218172242cbad8e8e3041f9b53cdd66cd42",
+        "query": "Crusader's mantle",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619057-crusaders-mantle",
+          "fields": {
+            "level": 3,
+            "school": "evocation",
+            "components": [
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "Self (30 ft. )"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Elemental Weapon",
+      "observationId": "dndsu:spells:339",
+      "level": 3,
+      "phb2014": {
+        "name": "Elemental Weapon",
+        "cardUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+        "indexPage": 6,
+        "sha256": "ebe207bdbfffef2bc08d1a3549ca29c27552068e8f14ebab2b4ee90b83026dcd",
+        "fields": {
+          "level": 3,
+          "school": "transmutation",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Elemental%20weapon",
+        "sha256": "f2d205b0631173e03e364634d949f774f4a12525ccae48933e31a33c32b06ca4",
+        "query": "Elemental weapon",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Elemental%20weapon",
+        "sha256": "b1751728eb40ecd83e7da2419827c69b5c8db5e8b01020c87ef38c12f2d22494",
+        "query": "Elemental weapon",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619164-elemental-weapon",
+          "fields": {
+            "level": 3,
+            "school": "transmutation",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Hour",
+            "range": "Touch"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Feign Death",
+      "observationId": "dndsu:spells:280",
+      "level": 3,
+      "phb2014": {
+        "name": "Feign Death",
+        "cardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "indexPage": 7,
+        "sha256": "8833e1f833e52632d9253e8facb04a91b4f059d7f3f7c56591139b1fade528dc",
+        "fields": {
+          "level": 3,
+          "school": "necromancy",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false,
+          "ritual": true
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Hour",
+          "range": "Touch"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Feign%20death",
+        "sha256": "0df55c4af79735a11aa836f0dc10e7e89a8b544d8cc0cfe5fc294120c5647d9b",
+        "query": "Feign death",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Feign%20death",
+        "sha256": "936c55118a3363bf52d4e6e98b7e5f1efa01f590bd2947e176886fb8bf41c2ef",
+        "query": "Feign death",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618873-feign-death",
+          "fields": {
+            "level": 3,
+            "school": "necromancy",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": true
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Hour",
+            "range": "Touch"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Hunger of Hadar",
+      "observationId": "dndsu:spells:47",
+      "level": 3,
+      "phb2014": {
+        "name": "Hunger of Hadar",
+        "cardUrl": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+        "indexPage": 10,
+        "sha256": "ba08e5dd974480a40958dbc831481263dd0d45f7243bd74616489f927520b83e",
+        "fields": {
+          "level": 3,
+          "school": "conjuration",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Action",
+          "duration": "1 Minute",
+          "range": "150 ft. (20 ft. )"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Hunger%20of%20Hadar",
+        "sha256": "dca2cf064f6a298343ca7bcabf8b2766854e052ef6a86453bd47777132c58fcf",
+        "query": "Hunger of Hadar",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Hunger%20of%20Hadar",
+        "sha256": "c714550b9f0c2b25d9a25595aada74f7cf767bf10aa0f9a2ea46188c0548031f",
+        "query": "Hunger of Hadar",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2619162-hunger-of-hadar",
+          "fields": {
+            "level": 3,
+            "school": "conjuration",
+            "components": [
+              "M",
+              "S",
+              "V"
+            ],
+            "concentration": true,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Action",
+            "duration": "1 Minute",
+            "range": "150 ft. (20 ft. *)"
+          }
+        },
+        "inApprovedScope": false
+      }
+    },
+    {
+      "name": "Lightning Arrow",
+      "observationId": "dndsu:spells:174",
+      "level": 3,
+      "phb2014": {
+        "name": "Lightning Arrow",
+        "cardUrl": "https://www.dndbeyond.com/spells/2341-lightning-arrow",
+        "indexPage": 11,
+        "sha256": "61bfcc646e5c002150c1e8f66f6181a1c6311ddf7b9c04c70199ecd1f3c2aa7a",
+        "fields": {
+          "level": 3,
+          "school": "transmutation",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true,
+          "ritual": false
+        },
+        "timing": {
+          "castingTime": "1 Bonus Action",
+          "duration": "1 Minute",
+          "range": "Self"
+        },
+        "access": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2341-lightning-arrow",
+          "status": 303,
+          "redirectUrl": "https://marketplace.dndbeyond.com/category/players-handbook",
+          "bodyRead": false
+        }
+      },
+      "basicRules2014": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=1&filter-search=Lightning%20arrow",
+        "sha256": "cd1db1aaaa9e0b225efaf1103595b2782349f91e048ac090dca586fc832c3d62",
+        "query": "Lightning arrow",
+        "otherTitles": [],
+        "exactCardUrl": null
+      },
+      "comparison2024": {
+        "url": "https://www.dndbeyond.com/spells?filter-source=145&filter-search=Lightning%20arrow",
+        "sha256": "9e8258c89d67834827eba6f222c7cecfc7fa549112449da08fc9b6621e5a77e4",
+        "query": "Lightning arrow",
+        "otherTitles": [],
+        "exactCard": {
+          "cardUrl": "https://www.dndbeyond.com/spells/2618997-lightning-arrow",
+          "fields": {
+            "level": 3,
+            "school": "transmutation",
+            "components": [
+              "S",
+              "V"
+            ],
+            "concentration": false,
+            "ritual": false
+          },
+          "timing": {
+            "castingTime": "1 Bonus Action *",
+            "duration": "Instantaneous",
+            "range": "Self"
+          }
+        },
+        "inApprovedScope": false
+      }
+    }
+  ],
+  "errata": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014",
+    "sha256": "47e1998c9120ef6c4523823ade75b4e91806d74bd77c0979b417a1645146dbe9",
+    "controls": [
+      "Twinned Spell (p. 102)",
+      "Wizard Spells (p. 211)",
+      "Moonbeam (p. 261)"
+    ],
+    "directSpellHeadings": {},
+    "mentionsInOtherHeadings": {}
+  },
+  "fullCardTextReviewed": false,
+  "printedVersionsEquivalent": null,
+  "reusePermissionForPhb2014Text": "not-established",
+  "approvedDenominator": null
+}
