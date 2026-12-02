@@ -8,21 +8,21 @@
   "summary": {
     "thumbnail": {
       "count": 879,
-      "totalBytes": 11259580,
+      "totalBytes": 11263146,
       "maxBytes": 24576,
       "p95Bytes": 20578,
       "limitBytes": 32768
     },
     "card": {
       "count": 879,
-      "totalBytes": 158645749,
+      "totalBytes": 158704462,
       "maxBytes": 359979,
       "p95Bytes": 295010,
       "limitBytes": 393216
     }
   },
   "uniqueFiles": 1758,
-  "uniqueBytes": 169905329,
+  "uniqueBytes": 169967608,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -3574,14 +3574,14 @@
       "id": "srd51:2014:item:winged-boots",
       "files": {
         "thumbnail": {
-          "bytes": 12379,
+          "bytes": 15945,
           "width": 96,
-          "height": 96
+          "height": 88
         },
         "card": {
-          "bytes": 168400,
+          "bytes": 227113,
           "width": 384,
-          "height": 384
+          "height": 351
         }
       }
     },

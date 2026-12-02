@@ -12,6 +12,8 @@ const packs=slugs.map(slug=>read('srd51-'+slug));
 
 test('SRD Wondrous mobility, charges and effects stay distinct',()=>{
   const entry=slug=>packs.find(pack=>pack.entries[0].id.endsWith(':'+slug)).entries[0];
+  assert.match(entry('efreeti-bottle').text,/01–10: ифрит нападает на тебя/u);
+  assert.match(entry('efreeti-bottle').text,/11–90:.*возвращается в бутыль/u);
   const carpet=entry('carpet-of-flying');
   assert.match(carpet.text,/до удвоенной обычной нагрузки.*вдвое меньше/u);
   assert.match(entry('dimensional-shackles').text,/Через межпространственный портал пройти можно/u);

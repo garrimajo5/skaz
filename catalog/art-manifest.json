@@ -38372,7 +38372,7 @@
     },
     {
       "id": "srd51:2014:item:efreeti-bottle",
-      "contentSha256": "fa9743b4f8f7a30814324c6017361d28077917482989e5e1860b221bc313ef7f",
+      "contentSha256": "8b48083d3a0f5a56f4d0641ffcba05cb217bdd9f2b5e13a20ccc3550afdcc2d1",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -38602,11 +38602,11 @@
       "provenance": {
         "method": "generated",
         "author": "SKAZ; OpenAI built-in image generator",
-        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/winged-boots.png",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v204/winged-boots-clear.png",
         "usage": "Original generated SKAZ artwork; no third-party artwork used",
         "attribution": "SKAZ visual library",
         "reviewedBy": "Codex visual and technical review",
-        "originalSha256": "83d0306f466909cba24204bcc551bb00c3e3c744d6cee226649892caa3b10d20",
+        "originalSha256": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
         "derivation": "Premultiplied area resize from the unchanged generated alpha source."
       },
       "review": {
@@ -38615,21 +38615,21 @@
       },
       "files": {
         "original": {
-          "path": "assets/art/items/winged-boots-original-6e33cc5769e84c00.png",
+          "path": "assets/art/items/winged-boots-original-c6e8ac22c35b2080.png",
           "width": 384,
-          "height": 384,
-          "bytes": 169002,
-          "sha256": "6e33cc5769e84c00a9406ac54cca558de000c45511a57acb0f8c591abba7cc66",
-          "derivedFrom": "83d0306f466909cba24204bcc551bb00c3e3c744d6cee226649892caa3b10d20",
+          "height": 351,
+          "bytes": 228729,
+          "sha256": "c6e8ac22c35b208052f6e924fe4117cb68a93fd06de8bd93c1e7087301f00fb4",
+          "derivedFrom": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
           "recipe": "skaz-rgba-area-premultiplied-v1"
         },
         "thumbnail": {
-          "path": "assets/art/items/winged-boots-thumbnail-10efad78af631bee.png",
+          "path": "assets/art/items/winged-boots-thumbnail-58f3725be2891db5.png",
           "width": 96,
-          "height": 96,
-          "bytes": 12521,
-          "sha256": "10efad78af631bee86f9f785152d38006f86350e4dd87fdff2db1f8581c6db00",
-          "derivedFrom": "83d0306f466909cba24204bcc551bb00c3e3c744d6cee226649892caa3b10d20",
+          "height": 88,
+          "bytes": 16363,
+          "sha256": "58f3725be2891db58adedbaf4ae2c80d12c24ab4985bb80035ad54a840416e1e",
+          "derivedFrom": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }

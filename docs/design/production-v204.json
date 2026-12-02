@@ -293,10 +293,12 @@
     },
     {
       "id": "srd51:2014:item:winged-boots",
-      "sourcePath": "data/art-production-v204/winged-boots.png",
-      "sourceSha256": "83d0306f466909cba24204bcc551bb00c3e3c744d6cee226649892caa3b10d20",
-      "referenceDrafts": [],
-      "brief": "A single matching pair of lightweight fantasy boots, navy-brown leather, narrow brass straps, small stylized silver wing-shaped clasps attached at the ankles, neat profile and both boots wholly visible. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole item or matching pair centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "sourcePath": "data/art-production-v204/winged-boots-clear.png",
+      "sourceSha256": "2de4f57f5882dc3769ca71ec99b53bab4bbb5b9060f0b90200af1cbc4ccbfbfc",
+      "referenceDrafts": [
+        "data/art-production-v204/winged-boots.png"
+      ],
+      "brief": "A single matching pair of original fantasy winged boots as a tabletop RPG inventory icon. The boots are dark cobalt and brown travelling leather, and each boot visibly has one LARGE silver-white feather-shaped ornamental wing extending diagonally behind its heel, wings as prominent as the boots with open silhouette and clear outlines. Two large distinct wings must be very easy to recognize even when the image is reduced to 40 pixels. The wings are carved magical decorations physically attached to the boots. Center the complete pair with 12 percent empty margins. Painterly realistic studio rendering with believable material, modest three-quarter view. Original SKAZ design, genuine transparent alpha cutout, no person, background, stage, cast shadow, text, watermarks or effects outside the item.",
       "method": "OpenAI built-in image generator",
       "date": "2026-12-02",
       "version": 1,
@@ -304,15 +306,15 @@
         "alphaMargins": [
           {
             "size": 40,
-            "margin": 3
+            "margin": 0
           },
           {
             "size": 96,
-            "margin": 6
+            "margin": 1
           },
           {
             "size": 384,
-            "margin": 26
+            "margin": 4
           }
         ],
         "accepted": true,
