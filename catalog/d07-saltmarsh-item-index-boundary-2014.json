@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "128",
+  "index": {
+    "url": "https://www.dndbeyond.com/magic-items?filter-source=43",
+    "page": 1,
+    "nextPage": null,
+    "bytes": 842980,
+    "sha256": "705ff56142e14a1d5a479fc405d8a3f435d62faaa48badeaa066357d3978bfb2",
+    "rowCount": 8
+  },
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/d07-saltmarsh-item-locators-2014.json": "92c04282b4973c049674db969e1a716b60ac7c9563d5ab5e2cb2830fbc89bcc7",
+    "catalog/d07-adventure-item-index-boundary-2014.json": "26398db0a2dd7207ca1cea478814c042dae9508dc6217d2468855327136217ff",
+    "catalog/d07-spell-gem-source-boundary-2014.json": "f5922fd61a26967dc3396f9ee5880f45b567e52c7aa9d36e04d884b99bc07a2f"
+  },
+  "rows": [
+    {
+      "name": "Charm of Plant Command",
+      "itemId": "602337",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/602337-charm-of-plant-command",
+      "rarity": "Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "observation": {
+        "id": "dndsu:items:2370",
+        "sourceIds": [
+          "128"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043"
+      }
+    },
+    {
+      "name": "Cursed Luckstone",
+      "itemId": "602362",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/602362-cursed-luckstone",
+      "rarity": "Uncommon",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "observation": {
+        "id": "dndsu:items:2368",
+        "sourceIds": [
+          "128"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043"
+      }
+    },
+    {
+      "name": "Helm of Underwater Action",
+      "itemId": "602376",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/602376-helm-of-underwater-action",
+      "rarity": "Uncommon",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "observation": {
+        "id": "dndsu:items:2369",
+        "sourceIds": [
+          "128"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043",
+        "reusedFromFilterSourceId": "161"
+      }
+    },
+    {
+      "name": "Nolzur's Marvelous Pigments",
+      "itemId": "5356",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5356-nolzurs-marvelous-pigments",
+      "rarity": "Very Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "——",
+      "observation": {
+        "id": "dndsu:items:247",
+        "sourceIds": [
+          "101"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+        "reusedFromFilterSourceId": "161"
+      }
+    },
+    {
+      "name": "Pipe of Remembrance",
+      "itemId": "606438",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/606438-pipe-of-remembrance",
+      "rarity": "Common",
+      "type": "Wondrous Item",
+      "indexAttunement": "——",
+      "observation": {
+        "id": "dndsu:items:2367",
+        "sourceIds": [
+          "128"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043"
+      }
+    },
+    {
+      "name": "Pressure Capsule",
+      "itemId": "606442",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/606442-pressure-capsule",
+      "rarity": "Common",
+      "type": "Wondrous Item",
+      "indexAttunement": "——",
+      "observation": {
+        "id": "dndsu:items:2365",
+        "sourceIds": [
+          "128"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043"
+      }
+    },
+    {
+      "name": "Sekolahian Worshiping Statuette",
+      "itemId": "606453",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/606453-sekolahian-worshiping-statuette",
+      "rarity": "Common",
+      "type": "Wondrous Item",
+      "indexAttunement": "——",
+      "observation": {
+        "id": "dndsu:items:2366",
+        "sourceIds": [
+          "128"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00043"
+      }
+    },
+    {
+      "name": "Tentacle Rod",
+      "itemId": "5408",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5408-tentacle-rod",
+      "rarity": "Rare",
+      "type": "Rod",
+      "indexAttunement": "Required",
+      "observation": {
+        "id": "dndsu:items:47",
+        "sourceIds": [
+          "101"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "bodyRead": false,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+        "reusedFromFilterSourceId": "129"
+      }
+    }
+  ],
+  "confirmedSourceRoutes": 6,
+  "pressureCapsule": {
+    "observationId": "dndsu:items:2365",
+    "adventurersLeague": {
+      "url": "https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf",
+      "sha256": "ee0ffa32ccab84212b518380ab81d720d15e8c1ccaa529750666fc235123dcbb",
+      "page": 32,
+      "durationHours": 1,
+      "scope": "organized-play"
+    },
+    "digitallyPublishedErrata": {
+      "url": "https://www.dndbeyond.com/sources/dnd/sae/ghosts-of-saltmarsh",
+      "sha256": "f18464a1a754fdd500e0af48fd83639f49006dee0dbaf9fd4ca2f13bdadfede5",
+      "pressureCapsuleMention": false
+    },
+    "standardAppendixDuration": "unverified"
+  },
+  "fullAppendixReviewed": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
