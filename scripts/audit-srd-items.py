@@ -99,9 +99,11 @@ WEAPON_NAMES = (AMMUNITION_GROUP, 'Arrow of Slaying', 'Berserker Axe', 'Dagger o
 WEAPON_TITLE = '|'.join(re.escape(name) for name in WEAPON_NAMES)
 WEAPON_TYPE = r'Weapon(?: \([^)]*\))?'
 WEAPON_HEADER = rf'\b(?P<name>{WEAPON_TITLE}) (?P<kind>Weapon) \([^)]*\), (?P<rarity>{RARITY})\b'
-ARMOR_TIERS = {
-    'Armor': (ARMOR_GROUP, 'light, medium, or heavy', ('rare', 'very rare', 'legendary'), 'You have a bonus to AC'),
-    'Shield': (SHIELD_GROUP, 'shield', ('uncommon', 'rare', 'very rare'), 'While holding this shield'),
+GEAR_TIERS = {
+    'Armor': (ARMOR_GROUP, 'armor', 'light, medium, or heavy', ('rare', 'very rare', 'legendary'), 'You have a bonus to AC'),
+    'Shield': (SHIELD_GROUP, 'armor', 'shield', ('uncommon', 'rare', 'very rare'), 'While holding this shield'),
+    'Ammunition': (AMMUNITION_GROUP, 'weapon', 'any ammunition', ('uncommon', 'rare', 'very rare'), 'You have a bonus to attack and damage'),
+    'Weapon': (WEAPON_GROUP, 'weapon', 'any', ('uncommon', 'rare', 'very rare'), 'You have a bonus to attack and damage'),
 }
 TYPES = {'Wondrous item': 'wondrous', 'Armor': 'armor', 'Weapon': 'weapon',
          'Ring': 'ring', 'Rod': 'rod', 'Staff': 'staff', 'Wand': 'wand',
@@ -151,14 +153,14 @@ def header(text, name):
             raise ValueError('Unsupported War Mage rarities')
         return {'type': 'wand', 'rarity': ['uncommon', 'rare', 'very-rare'][int(war_mage[1])-1],
                 'attunement': True, 'requirementEn': 'by a spellcaster'}
-    armor_tier = re.fullmatch(r'(Armor|Shield), \+([123])', name)
-    if armor_tier:
-        heading, base, rarities, next_clause = ARMOR_TIERS[armor_tier[1]]
+    tier = re.fullmatch(r'(Armor|Shield|Ammunition|Weapon), \+([123])', name)
+    if tier:
+        heading, kind, base, rarities, next_clause = GEAR_TIERS[tier[1]]
         first, second, third = rarities
         tiers = f'{first} (+1), {second} (+2), or {third} (+3)'
-        if f'{heading} Armor ({base}), {tiers} {next_clause}' not in text:
-            raise ValueError('Missing bounded armor variant header: ' + name)
-        return {'type': 'armor', 'rarity': rarities[int(armor_tier[2]) - 1].replace(' ', '-'),
+        if f'{heading} {kind.title()} ({base}), {tiers} {next_clause}' not in text:
+            raise ValueError(f'Missing bounded {kind} variant header: {name}')
+        return {'type': kind, 'rarity': rarities[int(tier[2]) - 1].replace(' ', '-'),
                 'attunement': False}
     # Four cards share one named heading and a table, not four separate headings.
     healing = re.fullmatch(r'Potion of (Healing|Greater Healing|Superior Healing|Supreme Healing)', name)

@@ -38,6 +38,63 @@
     "contentSha256": "22fc6ac0da1fe97ae0d0d9f7084f7865c546e42ca5692bcb311eca404be652bb"
   },
   {
+    "id": "srd51:2014:item:ammunition-plus-1",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Боеприпас +1",
+      "en": "Ammunition, +1"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz ammunition v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 207.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "6290fd2750f7a3420bd4104d48345b8e834eb6c18600b3afac9a5701af7339d0"
+  },
+  {
+    "id": "srd51:2014:item:ammunition-plus-2",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Боеприпас +2",
+      "en": "Ammunition, +2"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz ammunition v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 207.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "238ff7931caa7a0b4e27a09239f599b65ecb1da0f09924a45513c699da23f8fd"
+  },
+  {
+    "id": "srd51:2014:item:ammunition-plus-3",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Боеприпас +3",
+      "en": "Ammunition, +3"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz ammunition v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 207.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "251e8002d13e4ab8d410f65edbf4db58e21f6d880dee47e4094eca8334b78fe4"
+  },
+  {
     "id": "srd51:2014:item:amulet-of-health",
     "kind": "item",
     "ruleset": "5e-2014",
@@ -226,6 +283,25 @@
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "0b0c4eb647a3f2585f3e5e41af4b2e723380eee9b058d3fa0e006d60510b24c8"
+  },
+  {
+    "id": "srd51:2014:item:arrow-of-slaying",
+    "kind": "item",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Стрела убийства",
+      "en": "Arrow of Slaying"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz ammunition v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 209.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "ec06f8a02aa999dd3229ab363cd72db20c98c74ca86c0c6a9343fba6e4ff4dbe"
   },
   {
     "id": "srd51:2014:item:bag-of-holding",

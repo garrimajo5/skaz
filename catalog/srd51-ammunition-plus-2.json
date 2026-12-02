@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ammunition-plus-2",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Боеприпас +2",
+        "en": "Ammunition, +2"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz ammunition v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 207.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПодходит любой вид боеприпаса. Этот предмет даёт +2 к броскам атаки и урона при его использовании.\n\nПосле попадания в цель боеприпас становится немагическим.\n\nВ СКАЗ попадание, урон и расход экземпляра учитываются вручную.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "rarity": "rare",
+        "attunement": false
+      }
+    }
+  ]
+}

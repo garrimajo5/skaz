@@ -35729,6 +35729,182 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:ammunition-plus-1",
+      "contentSha256": "6290fd2750f7a3420bd4104d48345b8e834eb6c18600b3afac9a5701af7339d0",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v193/ammunition-plus-1.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "36f58c52d6f1e0793545c8244ca2e4670530280f1ea9cccfaf99adc6b0c45f47",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ammunition-plus-1-original-766296398cf9abf4.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 53400,
+          "sha256": "766296398cf9abf4a31611da7ebea1fef9b5f36cd4a349bf8c9c94eb4d9f0a65",
+          "derivedFrom": "36f58c52d6f1e0793545c8244ca2e4670530280f1ea9cccfaf99adc6b0c45f47",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ammunition-plus-1-thumbnail-3c7c2e56e9898661.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4255,
+          "sha256": "3c7c2e56e989866116acfc5908185ff22dcd9a44d5d1e74832cf9ffa8e86881c",
+          "derivedFrom": "36f58c52d6f1e0793545c8244ca2e4670530280f1ea9cccfaf99adc6b0c45f47",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ammunition-plus-2",
+      "contentSha256": "238ff7931caa7a0b4e27a09239f599b65ecb1da0f09924a45513c699da23f8fd",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v193/ammunition-plus-2.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9a055a633ecfa66cfb9e6ee09387de9d604e55c87c9747c9ddd89b19ffeeadd6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ammunition-plus-2-original-2b0cc217a75a8cf8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 48567,
+          "sha256": "2b0cc217a75a8cf84157a577e3d5a26eed93a95346c47b7a85ec3997401bfc2d",
+          "derivedFrom": "9a055a633ecfa66cfb9e6ee09387de9d604e55c87c9747c9ddd89b19ffeeadd6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ammunition-plus-2-thumbnail-c42c9a4482626505.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3978,
+          "sha256": "c42c9a4482626505ae1e47749c546bfb98b8f84a6f72c1b0bb66798c4dab083c",
+          "derivedFrom": "9a055a633ecfa66cfb9e6ee09387de9d604e55c87c9747c9ddd89b19ffeeadd6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ammunition-plus-3",
+      "contentSha256": "251e8002d13e4ab8d410f65edbf4db58e21f6d880dee47e4094eca8334b78fe4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v193/ammunition-plus-3.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6478b0d42e9c4f45850225805c2c50041261cc09ae7b35b552ae18f528bef265",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/ammunition-plus-3-original-874f3c2a52b355f3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 46607,
+          "sha256": "874f3c2a52b355f30229b4bbe7eb19aab9e70fc991d9fcbfb5644352be4a4e4e",
+          "derivedFrom": "6478b0d42e9c4f45850225805c2c50041261cc09ae7b35b552ae18f528bef265",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/ammunition-plus-3-thumbnail-a921d8f01f222c14.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3878,
+          "sha256": "a921d8f01f222c14a35704ea2631f32d20a307de590ca00a1d599c00b13b22c8",
+          "derivedFrom": "6478b0d42e9c4f45850225805c2c50041261cc09ae7b35b552ae18f528bef265",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arrow-of-slaying",
+      "contentSha256": "ec06f8a02aa999dd3229ab363cd72db20c98c74ca86c0c6a9343fba6e4ff4dbe",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v193/arrow-of-slaying.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a831858219a9c68ca55a0c1925ce34082bd05a6f1abe47edeacfb8623ce3c533",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-magic-ammunition-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/arrow-of-slaying-original-e0dec4f7bf39e03e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 43496,
+          "sha256": "e0dec4f7bf39e03ea7a893977b9a31852ef4724fc3b092ea59e3ebc19ef949f4",
+          "derivedFrom": "a831858219a9c68ca55a0c1925ce34082bd05a6f1abe47edeacfb8623ce3c533",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/arrow-of-slaying-thumbnail-99595d82fd2d5cb9.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3628,
+          "sha256": "99595d82fd2d5cb91b4d3a0af76bdd0936fe0a2571869643a21bdbb58167ed4a",
+          "derivedFrom": "a831858219a9c68ca55a0c1925ce34082bd05a6f1abe47edeacfb8623ce3c533",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

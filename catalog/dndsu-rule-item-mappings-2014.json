@@ -890,6 +890,26 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208"
+    },
+    {
+      "url": "https://dnd.su/items/278-ammunition-1-2-3/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:ammunition-plus-1",
+        "srd51:2014:item:ammunition-plus-2",
+        "srd51:2014:item:ammunition-plus-3"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207"
+    },
+    {
+      "url": "https://dnd.su/items/223-arrow-of-slaying/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:arrow-of-slaying",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209"
     }
   ],
   "bestiary": [
