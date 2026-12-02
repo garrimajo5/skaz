@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Wondrous item headings in the pinned SRD 5.1. Shared headings may contain separate named variants.",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    205,
+    252
+  ],
+  "headings": [
+    {
+      "nameEn": "Amulet of Health",
+      "page": 207,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Amulet of Proof against Detection and Location",
+      "page": 207,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Amulet of the Planes",
+      "page": 207,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Apparatus of the Crab",
+      "page": 208,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Bag of Beans",
+      "page": 209,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Bag of Devouring",
+      "page": 210,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Bag of Holding",
+      "page": 210,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Bag of Tricks",
+      "page": 210,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Bead of Force",
+      "page": 211,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Belt of Dwarvenkind",
+      "page": 211,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Belt of Giant Strength",
+      "page": 211,
+      "heading": "Wondrous item, rarity varies"
+    },
+    {
+      "nameEn": "Boots of Elvenkind",
+      "page": 212,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Boots of Levitation",
+      "page": 212,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Boots of Speed",
+      "page": 212,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Boots of Striding and Springing",
+      "page": 212,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Boots of the Winterlands",
+      "page": 212,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Bowl of Commanding Water Elementals",
+      "page": 212,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Bracers of Archery",
+      "page": 212,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Bracers of Defense",
+      "page": 212,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Brazier of Commanding Fire Elementals",
+      "page": 212,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Brooch of Shielding",
+      "page": 212,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Broom of Flying",
+      "page": 213,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Candle of Invocation",
+      "page": 213,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Cape of the Mountebank",
+      "page": 213,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Carpet of Flying",
+      "page": 213,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Censer of Controlling Air Elementals",
+      "page": 213,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Chime of Opening",
+      "page": 213,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Circlet of Blasting",
+      "page": 214,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Cloak of Arachnida",
+      "page": 214,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Cloak of Displacement",
+      "page": 214,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Cloak of Elvenkind",
+      "page": 214,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Cloak of Protection",
+      "page": 214,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Cloak of the Bat",
+      "page": 214,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Cloak of the Manta Ray",
+      "page": 214,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Crystal Ball",
+      "page": 214,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Cube of Force",
+      "page": 215,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Cubic Gate",
+      "page": 215,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Decanter of Endless Water",
+      "page": 216,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Deck of Illusions",
+      "page": 216,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Deck of Many Things",
+      "page": 216,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Dimensional Shackles",
+      "page": 219,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Dust of Disappearance",
+      "page": 219,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Dust of Dryness",
+      "page": 219,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Dust of Sneezing and Choking",
+      "page": 219,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Efficient Quiver",
+      "page": 220,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Efreeti Bottle",
+      "page": 220,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Elemental Gem",
+      "page": 220,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Eversmoking Bottle",
+      "page": 220,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Eyes of Charming",
+      "page": 220,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Eyes of Minute Seeing",
+      "page": 221,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Eyes of the Eagle",
+      "page": 221,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Feather Token",
+      "page": 221,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Folding Boat",
+      "page": 223,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Gauntlets of Ogre Power",
+      "page": 223,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Gem of Brightness",
+      "page": 223,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Gem of Seeing",
+      "page": 223,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Gloves of Missile Snaring",
+      "page": 224,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Gloves of Swimming and Climbing",
+      "page": 224,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Goggles of Night",
+      "page": 224,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Handy Haversack",
+      "page": 224,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Hat of Disguise",
+      "page": 225,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Headband of Intellect",
+      "page": 225,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Helm of Brilliance",
+      "page": 225,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Helm of Comprehending Languages",
+      "page": 225,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Helm of Telepathy",
+      "page": 225,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Helm of Teleportation",
+      "page": 225,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Horn of Blasting",
+      "page": 226,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Horn of Valhalla",
+      "page": 226,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Horseshoes of a Zephyr",
+      "page": 226,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Horseshoes of Speed",
+      "page": 226,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Instant Fortress",
+      "page": 226,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Ioun Stone",
+      "page": 227,
+      "heading": "Wondrous item, rarity varies"
+    },
+    {
+      "nameEn": "Iron Bands of Binding",
+      "page": 228,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Iron Flask",
+      "page": 228,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Lantern of Revealing",
+      "page": 228,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Mantle of Spell Resistance",
+      "page": 229,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Manual of Bodily Health",
+      "page": 229,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Manual of Gainful Exercise",
+      "page": 229,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Manual of Golems",
+      "page": 229,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Manual of Quickness of Action",
+      "page": 230,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Marvelous Pigments",
+      "page": 230,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Medallion of Thoughts",
+      "page": 230,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Mirror of Life Trapping",
+      "page": 230,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Necklace of Adaptation",
+      "page": 231,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Necklace of Fireballs",
+      "page": 231,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Necklace of Prayer Beads",
+      "page": 231,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Pearl of Power",
+      "page": 232,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Periapt of Health",
+      "page": 232,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Periapt of Proof against Poison",
+      "page": 232,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Periapt of Wound Closure",
+      "page": 232,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Pipes of Haunting",
+      "page": 232,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Pipes of the Sewers",
+      "page": 232,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Portable Hole",
+      "page": 233,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Restorative Ointment",
+      "page": 235,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Robe of Eyes",
+      "page": 238,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Robe of Scintillating Colors",
+      "page": 238,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Robe of Stars",
+      "page": 239,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Robe of the Archmagi",
+      "page": 239,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Robe of Useful Items",
+      "page": 239,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Rope of Climbing",
+      "page": 241,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Rope of Entanglement",
+      "page": 241,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Scarab of Protection",
+      "page": 241,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Slippers of Spider Climbing",
+      "page": 242,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Sovereign Glue",
+      "page": 242,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Sphere of Annihilation",
+      "page": 242,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Stone of Controlling Earth Elementals",
+      "page": 246,
+      "heading": "Wondrous item, rare"
+    },
+    {
+      "nameEn": "Stone of Good Luck (Luckstone)",
+      "page": 246,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Talisman of Pure Good",
+      "page": 247,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Talisman of the Sphere",
+      "page": 247,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Talisman of Ultimate Evil",
+      "page": 247,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Tome of Clear Thought",
+      "page": 247,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Tome of Leadership and Influence",
+      "page": 247,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Tome of Understanding",
+      "page": 247,
+      "heading": "Wondrous item, very rare"
+    },
+    {
+      "nameEn": "Universal Solvent",
+      "page": 248,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Well of Many Worlds",
+      "page": 250,
+      "heading": "Wondrous item, legendary"
+    },
+    {
+      "nameEn": "Wind Fan",
+      "page": 250,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Winged Boots",
+      "page": 251,
+      "heading": "Wondrous item, uncommon"
+    },
+    {
+      "nameEn": "Wings of Flying",
+      "page": 251,
+      "heading": "Wondrous item, rare"
+    }
+  ]
+}
