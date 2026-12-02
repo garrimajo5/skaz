@@ -70,7 +70,7 @@ def report(folder, date):
             raise ValueError('PHB 2014 page or address no longer matches the complete audit: ' + name)
         fields, timing = primary_metadata(spell_row(tree, name, url))
         route = routes[url]
-        if (route['status'], route['redirectUrl'], route['bodyRead']) != (303, BOOK_ROUTE, False):
+        if (route['status'], route['redirectUrl']) != (303, BOOK_ROUTE) or route['bodyRead'] is not False:
             raise ValueError('Expected the PHB 2014 redirect without reading the full card: ' + name)
         basic, _, basic_query = name_query(folder, f'basic-{label}.html', '1', 'basic-rules-2014', name)
         if any(title.casefold() == name.casefold() for title, _ in basic):
