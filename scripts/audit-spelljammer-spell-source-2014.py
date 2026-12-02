@@ -40,7 +40,8 @@ def errata_scope(raw):
     entries = [text for tag, text in headings[start + 1:end] if tag == 'h3']
     if not {'Backgrounds (p. 7)', 'Speed (p. 17)'}.issubset(entries):
         raise ValueError('Expected two control corrections in the scoped errata headings')
-    if any(entry.casefold().startswith(name.casefold()) for name in OBSERVATION_NAMES for entry in entries):
+    spell_titles = tuple({name.casefold() for name in OBSERVATION_NAMES} | set(OBSERVATION_NAMES.values()))
+    if any(entry.casefold().startswith(spell_titles) for entry in entries):
         raise ValueError('An audited spell now has an errata heading and needs review')
     return {'url': ERRATA, 'sha256': digest(raw), 'scopedHeadings': entries, 'directSpellHeadings': []}
 
