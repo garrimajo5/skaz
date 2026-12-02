@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 889,
+  "total": 892,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 247,
-      "accepted": 247
+      "total": 250,
+      "accepted": 250
     },
     "artifact": {
       "total": 1,
@@ -31,6 +31,7 @@
       "srd51:2014:item:amulet-of-proof-against-detection-and-location",
       "srd51:2014:item:amulet-of-the-planes",
       "srd51:2014:item:animated-shield",
+      "srd51:2014:item:apparatus-of-the-crab",
       "srd51:2014:item:armor-of-invulnerability",
       "srd51:2014:item:armor-of-resistance",
       "srd51:2014:item:armor-of-vulnerability",
@@ -39,6 +40,7 @@
       "srd51:2014:item:armor-plus-3",
       "srd51:2014:item:arrow-catching-shield",
       "srd51:2014:item:arrow-of-slaying",
+      "srd51:2014:item:bag-of-beans",
       "srd51:2014:item:bag-of-devouring",
       "srd51:2014:item:bag-of-holding",
       "srd51:2014:item:bead-of-force",
@@ -73,6 +75,7 @@
       "srd51:2014:item:dancing-sword",
       "srd51:2014:item:decanter-of-endless-water",
       "srd51:2014:item:deck-of-illusions",
+      "srd51:2014:item:deck-of-many-things",
       "srd51:2014:item:defender",
       "srd51:2014:item:demon-armor",
       "srd51:2014:item:dimensional-shackles",

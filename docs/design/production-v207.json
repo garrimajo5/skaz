@@ -1,0 +1,92 @@
+{
+  "batch": "production-v207",
+  "entries": [
+    {
+      "id": "srd51:2014:item:apparatus-of-the-crab",
+      "sourcePath": "data/art-production-v207/apparatus-of-the-crab.png",
+      "sourceSha256": "3a849f2ccaabef5e69838c07ac8cc4ecadb059e3b7cafc86384fd0097b1a9c49",
+      "referenceDrafts": [],
+      "brief": "An original fantasy mechanical travel capsule shaped like a big iron barrel with a stylized shell and articulated crab-like bronze legs and two rounded armored claws. A closed brass hatch sits on top. Three-quarter isolated museum-like still life of a whimsical enchanted vessel. Sculpture, no functional engineering diagram, interior, controls, person or attack. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-table-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:bag-of-beans",
+      "sourcePath": "data/art-production-v207/bag-of-beans.png",
+      "sourceSha256": "cbc981c734c70caf67125448345246d23c868db460adff83f506f7a12b2f26a1",
+      "referenceDrafts": [],
+      "brief": "One original small fantasy canvas drawstring bag, folded at the top, golden ochre burlap with copper trim. A clearly visible small collection of magical bean-shaped stones, moss-green and gold, nestles in the open lip of the same bag. Nothing spilled around. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 16
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-table-wondrous-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:deck-of-many-things",
+      "sourcePath": "data/art-production-v207/deck-of-many-things.png",
+      "sourceSha256": "ef1ddad523ee3940b2be10fef2d4bbf3036a486f782e1513b99243864300f4a9",
+      "referenceDrafts": [],
+      "brief": "A striking original fantasy enchanted deck inside a slender closed dark wine-purple case with silver embossed geometric celestial motifs, two slightly fanned dark-backed cards directly alongside. Restrained burgundy, silver, blue enamel, compact theatrical silhouette. No readable text, numbers, identifiable game art, card front characters or copyrighted symbols. Entirely original fantasy SKAZ tabletop catalog illustration. Single whole object centered with twelve percent empty padding in a square. Modest three-quarter angle, realistic painterly studio finish, tactile materials, strong simple silhouette legible at 40 pixels, genuine transparent alpha cutout. No people, surfaces, set, backdrop, cast shadow, text, watermarks or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 10
+          },
+          {
+            "size": 384,
+            "margin": 39
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-table-wondrous-77.md"
+      }
+    }
+  ]
+}

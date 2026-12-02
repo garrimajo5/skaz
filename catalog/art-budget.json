@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 889,
-  "selectedCount": 889,
+  "acceptedCount": 892,
+  "selectedCount": 892,
   "summary": {
     "thumbnail": {
-      "count": 889,
-      "totalBytes": 11380865,
+      "count": 892,
+      "totalBytes": 11426657,
       "maxBytes": 24576,
       "p95Bytes": 20554,
       "limitBytes": 32768
     },
     "card": {
-      "count": 889,
-      "totalBytes": 160381793,
+      "count": 892,
+      "totalBytes": 161049526,
       "maxBytes": 359979,
       "p95Bytes": 293875,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1778,
-  "uniqueBytes": 171762658,
+  "uniqueFiles": 1784,
+  "uniqueBytes": 172476183,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -166,6 +166,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:apparatus-of-the-crab",
+      "files": {
+        "thumbnail": {
+          "bytes": 15715,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 225869,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:armor-of-invulnerability",
       "files": {
         "thumbnail": {
@@ -280,6 +295,21 @@
         },
         "card": {
           "bytes": 43101,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bag-of-beans",
+      "files": {
+        "thumbnail": {
+          "bytes": 16119,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 242170,
           "width": 384,
           "height": 384
         }
@@ -790,6 +820,21 @@
         },
         "card": {
           "bytes": 282306,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:deck-of-many-things",
+      "files": {
+        "thumbnail": {
+          "bytes": 13958,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 199694,
           "width": 384,
           "height": 384
         }

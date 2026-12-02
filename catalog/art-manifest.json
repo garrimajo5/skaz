@@ -39117,6 +39117,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:apparatus-of-the-crab",
+      "contentSha256": "81d4dea37d303980688eeb6c73f4a971555eb939298f22e6d38bf8d79ad59011",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v207/apparatus-of-the-crab.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3a849f2ccaabef5e69838c07ac8cc4ecadb059e3b7cafc86384fd0097b1a9c49",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-table-wondrous-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/apparatus-of-the-crab-thumbnail-5f152298c5d1cbc9.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16055,
+          "sha256": "5f152298c5d1cbc9e6fd59008902d3dd7a733c515a8350eadf14d7c966df457a",
+          "derivedFrom": "3a849f2ccaabef5e69838c07ac8cc4ecadb059e3b7cafc86384fd0097b1a9c49",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/apparatus-of-the-crab-original-131cc45a455c706a.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 227095,
+          "sha256": "131cc45a455c706a13a0e1fbe21fc6e55b7805ea788107b36bb45c7c3cc5cb80",
+          "derivedFrom": "3a849f2ccaabef5e69838c07ac8cc4ecadb059e3b7cafc86384fd0097b1a9c49",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bag-of-beans",
+      "contentSha256": "77b6afcb892beaa0b6fe5596200f3acc20d9387c70d7502617254ca5f3b58bb5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v207/bag-of-beans.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "cbc981c734c70caf67125448345246d23c868db460adff83f506f7a12b2f26a1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-table-wondrous-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/bag-of-beans-thumbnail-e74516d4086f60c1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 16379,
+          "sha256": "e74516d4086f60c1b36ec22d2bc0c0c2ce24da5f48bf94c92607c8bdde67f266",
+          "derivedFrom": "cbc981c734c70caf67125448345246d23c868db460adff83f506f7a12b2f26a1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/bag-of-beans-original-2f04d27cf99d88b8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 243063,
+          "sha256": "2f04d27cf99d88b81db04fd783168750edc1037060cd45818287a5054c1da39c",
+          "derivedFrom": "cbc981c734c70caf67125448345246d23c868db460adff83f506f7a12b2f26a1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:deck-of-many-things",
+      "contentSha256": "45159dc8ca00d94084573d788e046d83f91391ec46249771bae66f9f3ddc8ff9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v207/deck-of-many-things.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ef1ddad523ee3940b2be10fef2d4bbf3036a486f782e1513b99243864300f4a9",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-table-wondrous-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/deck-of-many-things-thumbnail-5d73180cc69204b0.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14101,
+          "sha256": "5d73180cc69204b0d527e3024f41ed159f4ced0f45e67a10025a1f51f3dae44c",
+          "derivedFrom": "ef1ddad523ee3940b2be10fef2d4bbf3036a486f782e1513b99243864300f4a9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/deck-of-many-things-original-ae5d37fc1ed29b8c.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 200365,
+          "sha256": "ae5d37fc1ed29b8c0c7a1d5605ee91729e6d6a0cde33d54079c605ae1582bda9",
+          "derivedFrom": "ef1ddad523ee3940b2be10fef2d4bbf3036a486f782e1513b99243864300f4a9",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

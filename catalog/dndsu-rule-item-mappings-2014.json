@@ -1456,6 +1456,30 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247"
+    },
+    {
+      "url": "https://dnd.su/items/6-apparatus-of-kwalish/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:apparatus-of-the-crab",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=208"
+    },
+    {
+      "url": "https://dnd.su/items/225-bag-of-beans/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:bag-of-beans",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=209"
+    },
+    {
+      "url": "https://dnd.su/items/89-deck-of-many-things/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:deck-of-many-things",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216"
     }
   ],
   "bestiary": [
