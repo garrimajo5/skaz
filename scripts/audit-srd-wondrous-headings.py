@@ -138,17 +138,19 @@ def coverage(headings, cards, groups=()):
         for variant in group['variants']:
             if variant['nameEn'] in expected_variants:
                 raise ValueError(f'Duplicate Wondrous item variant: {variant["nameEn"]}')
-            expected_variants[variant['nameEn']] = page
+            expected_variants[variant['nameEn']] = (variant['id'], page)
     covered, seen = set(), set()
-    for name, page in cards:
+    for card_id, name, page in cards:
         row = by_name.get(name)
-        expected = expected_variants.get(name)
-        if expected is None and row and name not in families:
-            expected = row['page']
-        if page != expected or name in seen:
-            raise ValueError(f'Unexpected Wondrous item card: {name}, page {page}')
+        variant = expected_variants.get(name)
+        if variant is not None:
+            matches = variant == (card_id, page)
+        else:
+            matches = row is not None and name not in families and row['page'] == page
+        if not matches or name in seen:
+            raise ValueError(f'Unexpected Wondrous item card: {card_id}, {name}, page {page}')
         seen.add(name)
-        if name not in expected_variants:
+        if variant is None:
             covered.add(name)
     for group in groups:
         if all(variant['nameEn'] in seen for variant in group['variants']):
@@ -187,7 +189,7 @@ def main():
         "const base=JSON.parse(process.argv[1]);"
         "const items=bundledCatalog().bundle.entries.filter(e=>e.item?.type==='wondrous'"
         "&&e.source.usage==='cc-by-4.0'&&e.source.url.startsWith(base+'#page='));"
-        "process.stdout.write(JSON.stringify(items.map(e=>[e.name.en,Number(e.source.url.split('#page=')[1])])));"
+        "process.stdout.write(JSON.stringify(items.map(e=>[e.id,e.name.en,Number(e.source.url.split('#page=')[1])])));"
     )
     cards = json.loads(subprocess.check_output(
         ['node', '--input-type=module', '-e', code, json.dumps(manifest['sourceUrl'])],
