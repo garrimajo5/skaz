@@ -1202,6 +1202,28 @@
       "attunement": false,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=235"
+    },
+    {
+      "url": "https://dnd.su/items/7133-potion-of-hill-giant-strength/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-hill-giant-strength",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/67-potion-of-giant-strength/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:potion-of-frost-giant-strength",
+        "srd51:2014:item:potion-of-stone-giant-strength",
+        "srd51:2014:item:potion-of-fire-giant-strength",
+        "srd51:2014:item:potion-of-cloud-giant-strength",
+        "srd51:2014:item:potion-of-storm-giant-strength"
+      ],
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
     }
   ],
   "bestiary": [
