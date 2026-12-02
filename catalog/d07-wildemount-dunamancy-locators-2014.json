@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-03",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "116",
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/xge-eepc-spell-locators-2014.json": "5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17"
+  },
+  "baseIndex": {
+    "url": "https://www.dndbeyond.com/spells?filter-source=59",
+    "sha256": "da828256d1f55cbb12b61ce006f30a7779ae9461800ab36de21108b2a184087a",
+    "visibleCards": 1,
+    "onlyCard": {
+      "observationId": "dndsu:spells:414",
+      "originalSourceIds": [
+        "107",
+        "109"
+      ],
+      "digitalName": "Shape Water",
+      "cardUrl": "https://www.dndbeyond.com/spells/2397-shape-water",
+      "xgeIndexPage": 4,
+      "eepcIndexPage": 2
+    }
+  },
+  "nameSearch": {
+    "url": "https://www.dndbeyond.com/spells?filter-search=Gift%20of%20Alacrity",
+    "sha256": "a50709efdb25bfb3c4ace74611ce0c7996e89f2cfd7b76f19977b641f74e132d",
+    "query": "Gift of Alacrity",
+    "visibleCards": 0
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/egtw",
+    "sha256": "5f5d02293c90e263205e84ca08699cbd416e7bb1c7e98383dac296d0f01b4de7",
+    "locator": "https://www.dndbeyond.com/sources/egtw/character-options-subclasses#DunamancySpells",
+    "routes": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/egtw/character-options-subclasses",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/egtw/character-options-subclasses",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/egtw/character-options-subclasses",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/explorers-guide-to-wildemount",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/sourcebooks/explorers-guide-to-wildemount",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/sourcebooks/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    ]
+  },
+  "editorial": {
+    "url": "https://www.dndbeyond.com/posts/757-spell-spotlight-dunamancy",
+    "sha256": "a8f9e7dd4ba9846ef78d97dd36c2ee12772f6bcca9c2d0546ea79b265778b1bd",
+    "describedSpellCount": 15,
+    "linkedSpells": 10,
+    "defaultWizardTraditions": [
+      "graviturgy",
+      "chronurgy"
+    ],
+    "dmMayAllowOtherCasters": true,
+    "perSpellEligibilityVerified": false
+  },
+  "spells": [
+    {
+      "name": "Sapping sting",
+      "observationId": "dndsu:spells:2441",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416808-sapping-sting",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416808-sapping-sting",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Gift of alacrity",
+      "observationId": "dndsu:spells:2442",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/176233-gift-of-alacrity",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/176233-gift-of-alacrity",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Magnify gravity",
+      "observationId": "dndsu:spells:2444",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416804-magnify-gravity",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416804-magnify-gravity",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Fortune's favor",
+      "observationId": "dndsu:spells:2445",
+      "editorialCardUrl": null,
+      "access": null
+    },
+    {
+      "name": "Immovable object",
+      "observationId": "dndsu:spells:2446",
+      "editorialCardUrl": null,
+      "access": null
+    },
+    {
+      "name": "Wristpocket",
+      "observationId": "dndsu:spells:2447",
+      "editorialCardUrl": null,
+      "access": null
+    },
+    {
+      "name": "Pulse wave",
+      "observationId": "dndsu:spells:2448",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416805-pulse-wave",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416805-pulse-wave",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Gravity sinkhole",
+      "observationId": "dndsu:spells:2449",
+      "editorialCardUrl": null,
+      "access": null
+    },
+    {
+      "name": "Temporal shunt",
+      "observationId": "dndsu:spells:2450",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416809-temporal-shunt",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416809-temporal-shunt",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Gravity fissure",
+      "observationId": "dndsu:spells:2451",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416801-gravity-fissure",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416801-gravity-fissure",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Tether essence",
+      "observationId": "dndsu:spells:2452",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416810-tether-essence",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416810-tether-essence",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Dark star",
+      "observationId": "dndsu:spells:2453",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416800-dark-star",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416800-dark-star",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Reality break",
+      "observationId": "dndsu:spells:2454",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416807-reality-break",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416807-reality-break",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Ravenous void",
+      "observationId": "dndsu:spells:2455",
+      "editorialCardUrl": "https://www.dndbeyond.com/spells/416806-ravenous-void",
+      "access": {
+        "requestedUrl": "https://www.dndbeyond.com/spells/416806-ravenous-void",
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Time ravage",
+      "observationId": "dndsu:spells:2456",
+      "editorialCardUrl": null,
+      "access": null
+    }
+  ],
+  "fullPublishedTextReviewed": false,
+  "characterBuilderChecked": false,
+  "reusePermission": "not-established",
+  "approvedDenominator": null
+}
