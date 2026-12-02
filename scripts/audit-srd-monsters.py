@@ -9,6 +9,7 @@ import json
 import re
 import runpy
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 shared = runpy.run_path(str(Path(__file__).with_name('audit-srd-spell-cards.py')))
@@ -502,6 +503,24 @@ def check_type_inventory(pages, manifest, cards, expected_types=('fey', 'plant')
     return result
 
 
+def check_catalog_membership(base_ids, appendix_ids, variant_ids, cards):
+    """Each expected SRD identifier belongs to one source group and one bundled card."""
+    expected = Counter([*base_ids, *appendix_ids, *variant_ids])
+    duplicate_sources = sorted(identifier for identifier, count in expected.items() if count > 1)
+    if duplicate_sources:
+        raise ValueError('Duplicate SRD source IDs: ' + ', '.join(duplicate_sources))
+    actual = Counter(card['id'] for card in cards)
+    missing = sorted(expected.keys() - actual.keys())
+    extra = sorted(actual.keys() - expected.keys())
+    duplicates = sorted(identifier for identifier, count in actual.items() if count > 1)
+    if missing or extra or duplicates:
+        differences = ((label, values) for label, values in
+                       [('missing', missing), ('extra', extra), ('duplicated', duplicates)] if values)
+        raise ValueError('SRD bundle membership differs: ' +
+                         '; '.join(label + '=' + ', '.join(values) for label, values in differences))
+    return {'base': len(base_ids), 'appendix': len(appendix_ids), 'variants': len(variant_ids)}
+
+
 def normalize_attack_text(text):
     text=normalize(text)
     # Observed text-run splits only. In particular, never merge arbitrary digits.
@@ -922,6 +941,17 @@ def main():
     type_counts.update(check_type_inventory(monster_pages,humanoid_inventory,cards,('humanoid',)))
     variants = beast_variant_inventory(monster_pages)
     check_beast_variant_cards(variants, cards)
+    base_manifests = [
+        type_inventory, construct_inventory, celestial_inventory, giant_inventory,
+        aberration_inventory, elemental_inventory, beast_inventory, fiend_inventory,
+        dragon_inventory, monstrosity_inventory, humanoid_inventory,
+    ]
+    base_ids = [row['id'] for manifest in base_manifests
+                for section in manifest['sections'] for row in section['entries']]
+    base_ids.extend(row['id'] for manifest in (ooze_manifest, undead_inventory) for row in manifest['entries'])
+    source_membership = check_catalog_membership(
+        base_ids, [row['id'] for row in appendix], ['srd51:2014:monster:' + slug for slug, _ in variants.values()], cards
+    )
     animated_manifest = json.loads((ROOT / 'catalog/srd51-animated-objects.coverage.json').read_text(encoding='utf-8-sig'))
     animated_count = check_animated_coverage({p:reader.pages[p-1].extract_text() for p in [263,264]}, animated_manifest, cards)
     familiar = json.loads((ROOT / 'catalog/srd51-familiar-forms.coverage.json').read_text(encoding='utf-8-sig'))
@@ -998,7 +1028,7 @@ def main():
                 failures.append({'id': card['id'], 'fields': errors, 'source': expected})
         except ValueError as error:
             failures.append({'id': card['id'], 'error': str(error)})
-    print(json.dumps({'checked': len(cards), 'npcHeadingsChecked': len(appendix), 'familiarFormsChecked': len(familiar_names), 'oozeHeadingsChecked': ooze_count, 'typedHeadingsChecked': type_counts, 'beastVariantCardsChecked': len(variants), 'animatedHeadingsChecked': animated_count, 'undeadHeadingsChecked':undead_count, 'preparedCasterSpellsChecked':caster_counts,'innateCasterSpellsChecked':innate_counts, 'selectedFiendCardsChecked':selected_fiends, 'selectedDragonCardsChecked':selected_dragons, 'breathWeaponsChecked':breath_checked, 'secondaryBreathsChecked':secondary_checked, 'metallicTraitsChecked':metallic_traits_checked, 'legendaryDragonBlocksChecked':legendary_checked, 'changeShapeBlocksChecked':shape_checked, 'meleeAttacksChecked':melee_checked, 'additionalMeleeDamageGroupsChecked':additional_melee_checked, 'failures': failures,
+    print(json.dumps({'checked': len(cards), 'sourceMembership': source_membership, 'npcHeadingsChecked': len(appendix), 'familiarFormsChecked': len(familiar_names), 'oozeHeadingsChecked': ooze_count, 'typedHeadingsChecked': type_counts, 'beastVariantCardsChecked': len(variants), 'animatedHeadingsChecked': animated_count, 'undeadHeadingsChecked':undead_count, 'preparedCasterSpellsChecked':caster_counts,'innateCasterSpellsChecked':innate_counts, 'selectedFiendCardsChecked':selected_fiends, 'selectedDragonCardsChecked':selected_dragons, 'breathWeaponsChecked':breath_checked, 'secondaryBreathsChecked':secondary_checked, 'metallicTraitsChecked':metallic_traits_checked, 'legendaryDragonBlocksChecked':legendary_checked, 'changeShapeBlocksChecked':shape_checked, 'meleeAttacksChecked':melee_checked, 'additionalMeleeDamageGroupsChecked':additional_melee_checked, 'failures': failures,
                       'scope': 'Base statistics, declared prepared/innate spells, selected melee damage, dragon breaths, metallic traits and dragon legendary/Change Shape fields; other effects need manual source review.'}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(1)
