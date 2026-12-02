@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Weapon headings in the pinned SRD 5.1; the Ammunition and Weapon +1/+2/+3 groups expand independently",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    205,
+    252
+  ],
+  "sections": [
+    {
+      "itemType": "weapon",
+      "entries": [
+        {
+          "id": "srd51:2014:item:ammunition-plus-1",
+          "nameEn": "Ammunition, +1",
+          "page": 207
+        },
+        {
+          "id": "srd51:2014:item:ammunition-plus-2",
+          "nameEn": "Ammunition, +2",
+          "page": 207
+        },
+        {
+          "id": "srd51:2014:item:ammunition-plus-3",
+          "nameEn": "Ammunition, +3",
+          "page": 207
+        },
+        {
+          "id": "srd51:2014:item:arrow-of-slaying",
+          "nameEn": "Arrow of Slaying",
+          "page": 209
+        },
+        {
+          "id": "srd51:2014:item:berserker-axe",
+          "nameEn": "Berserker Axe",
+          "page": 211
+        },
+        {
+          "id": "srd51:2014:item:dagger-of-venom",
+          "nameEn": "Dagger of Venom",
+          "page": 215
+        },
+        {
+          "id": "srd51:2014:item:dancing-sword",
+          "nameEn": "Dancing Sword",
+          "page": 215
+        },
+        {
+          "id": "srd51:2014:item:defender",
+          "nameEn": "Defender",
+          "page": 218
+        },
+        {
+          "id": "srd51:2014:item:dragon-slayer",
+          "nameEn": "Dragon Slayer",
+          "page": 219
+        },
+        {
+          "id": "srd51:2014:item:dwarven-thrower",
+          "nameEn": "Dwarven Thrower",
+          "page": 220
+        },
+        {
+          "id": "srd51:2014:item:flame-tongue",
+          "nameEn": "Flame Tongue",
+          "page": 223
+        },
+        {
+          "id": "srd51:2014:item:frost-brand",
+          "nameEn": "Frost Brand",
+          "page": 223
+        },
+        {
+          "id": "srd51:2014:item:giant-slayer",
+          "nameEn": "Giant Slayer",
+          "page": 224
+        },
+        {
+          "id": "srd51:2014:item:hammer-of-thunderbolts",
+          "nameEn": "Hammer of Thunderbolts",
+          "page": 224
+        },
+        {
+          "id": "srd51:2014:item:holy-avenger",
+          "nameEn": "Holy Avenger",
+          "page": 225
+        },
+        {
+          "id": "srd51:2014:item:javelin-of-lightning",
+          "nameEn": "Javelin of Lightning",
+          "page": 228
+        },
+        {
+          "id": "srd51:2014:item:luck-blade",
+          "nameEn": "Luck Blade",
+          "page": 229
+        },
+        {
+          "id": "srd51:2014:item:mace-of-disruption",
+          "nameEn": "Mace of Disruption",
+          "page": 229
+        },
+        {
+          "id": "srd51:2014:item:mace-of-smiting",
+          "nameEn": "Mace of Smiting",
+          "page": 229
+        },
+        {
+          "id": "srd51:2014:item:mace-of-terror",
+          "nameEn": "Mace of Terror",
+          "page": 229
+        },
+        {
+          "id": "srd51:2014:item:nine-lives-stealer",
+          "nameEn": "Nine Lives Stealer",
+          "page": 231
+        },
+        {
+          "id": "srd51:2014:item:oathbow",
+          "nameEn": "Oathbow",
+          "page": 231
+        },
+        {
+          "id": "srd51:2014:item:scimitar-of-speed",
+          "nameEn": "Scimitar of Speed",
+          "page": 241
+        },
+        {
+          "id": "srd51:2014:item:sun-blade",
+          "nameEn": "Sun Blade",
+          "page": 246
+        },
+        {
+          "id": "srd51:2014:item:sword-of-life-stealing",
+          "nameEn": "Sword of Life Stealing",
+          "page": 246
+        },
+        {
+          "id": "srd51:2014:item:sword-of-sharpness",
+          "nameEn": "Sword of Sharpness",
+          "page": 246
+        },
+        {
+          "id": "srd51:2014:item:sword-of-wounding",
+          "nameEn": "Sword of Wounding",
+          "page": 246
+        },
+        {
+          "id": "srd51:2014:item:trident-of-fish-command",
+          "nameEn": "Trident of Fish Command",
+          "page": 247
+        },
+        {
+          "id": "srd51:2014:item:vicious-weapon",
+          "nameEn": "Vicious Weapon",
+          "page": 248
+        },
+        {
+          "id": "srd51:2014:item:vorpal-sword",
+          "nameEn": "Vorpal Sword",
+          "page": 248
+        },
+        {
+          "id": "srd51:2014:item:weapon-plus-1",
+          "nameEn": "Weapon, +1",
+          "page": 250
+        },
+        {
+          "id": "srd51:2014:item:weapon-plus-2",
+          "nameEn": "Weapon, +2",
+          "page": 250
+        },
+        {
+          "id": "srd51:2014:item:weapon-plus-3",
+          "nameEn": "Weapon, +3",
+          "page": 250
+        }
+      ]
+    }
+  ]
+}
