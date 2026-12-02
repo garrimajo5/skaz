@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:rod-of-alertness",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Жезл бдительности",
+        "en": "Rod of Alertness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=240",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 240.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТребуется настройка. Жезл имеет фланцевое навершие. Пока держишь его, бросаешь инициативу и проверки Мудрости (Внимательность) с преимуществом.\n\nДержа жезл, действием можешь наложить одно заклинание: «Обнаружение добра и зла», «Обнаружение магии», «Обнаружение яда и болезней» или «Видение невидимого».\n\nЗащитная аура. Действием воткни рукоять жезла в землю. Навершие даёт яркий свет на 60 футов и тусклый ещё на 60. В ярком свете ты и дружественные тебе существа получают +1 к КД и спасброскам и ощущают положение невидимых враждебных существ, тоже находящихся в ярком свете.\n\nАура заканчивается через 10 минут или когда существо действием вынимает жезл из земли. Снова создать ауру можно со следующего рассвета.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:spell:detect-evil-and-good",
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:detect-poison-and-disease",
+        "srd51:2014:spell:see-invisibility"
+      ],
+      "item": {
+        "type": "rod",
+        "rarity": "very-rare",
+        "attunement": true
+      }
+    }
+  ]
+}

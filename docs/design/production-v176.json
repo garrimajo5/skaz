@@ -1,0 +1,181 @@
+{
+  "batch": "production-v176",
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-charming",
+      "sourcePath": "data/art-production-v175/staff-of-charming.png",
+      "sourceSha256": "4d67eaef158d2575b736200487b3782f9a02daaf73bf7e4e14d3dcddf499a46d",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Place it diagonally lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. An elegant golden-wood magical quarterstaff with a salmon-purple glass cabochon clasped by two curling bronze ribbons at the top, violet leather and polished copper end caps. Warm rose reflected highlights only inside the gem. A compact upper silhouette without touching borders; intricate surface details secondary.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 25
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-frost",
+      "sourcePath": "data/art-production-v175/staff-of-frost-padded.png",
+      "sourceSha256": "00ca36d66dbc89fc9545245863f7ce3e2ebd947d630870713055b288fc935b9f",
+      "referenceDrafts": [
+        "data/art-production-v175/staff-of-frost.png"
+      ],
+      "brief": "Reframe this original fantasy staff. Retain the pale white shaft, silver claws, deep-blue grip, and bright blue crystal. Shorten the shaft slightly and move the entire object away from the top and right edges. The large ice crystal must be clearly complete, including every tip and even the faintest colored glow. Overall solid object spans about 75% of canvas height and width. Generous clean alpha padding 10% or more all the way round. No ice fog, no loose effects, no shadow or background. Rotate slightly clockwise to emphasize a diagonally displayed isolated staff. Same painterly material and genuine transparent alpha.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 5
+          },
+          {
+            "size": 96,
+            "margin": 11
+          },
+          {
+            "size": 384,
+            "margin": 43
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-alertness",
+      "sourcePath": "data/art-production-v175/rod-of-alertness.png",
+      "sourceSha256": "04c3e259a078678cff50b240870be6eb51775bd70f064bcc4efc9e408b48db23",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Place it diagonally lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A short heavy magical bronze rod with a clearly angular flanged head, four flat brass vanes surrounding a single central pale aquamarine lens, a narrow hard leather grip above a sturdy blunt base that can be planted in earth. Antique gold, verdigris and muted teal. Compact even proportions, clean square safety margins.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 9
+          },
+          {
+            "size": 384,
+            "margin": 35
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-healing",
+      "sourcePath": "data/art-production-v175/staff-of-healing.png",
+      "sourceSha256": "ba2d7683537b17eb0d0b9eaad34b9dfb59e99ad45bd854f8134166294d0cd230",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG item library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Diagonal lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A kindly healer's light honey-brown ashen staff with bright pale green opalescent stone in a single curving wooden leaf cradle, restrained golden silver band, thick woven ivory and forest green fabric grip. Smooth healing colors, solid shaft and one clearly recognizable teardrop at the head. No medical symbol, no floating particles.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 11
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-the-python",
+      "sourcePath": "data/art-production-v175/staff-of-the-python.png",
+      "sourceSha256": "08a99a1dd4a60bd221eb224474958beb95c2103821913c8af6b6166a0907ddc3",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG item library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Diagonal lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A serpentine polished green bronze and deep brown wooden staff with carved python scales along the shaft on one side, a clearly recognizable rounded python head as the single hooked head, with polished amber gem eyes. Entire object remains a solid magical staff. No living snake, no open fangs, no coil separating from the shaft, no skulls. Psychedelic design unnecessary. Compact strong silhouette.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-security",
+      "sourcePath": "data/art-production-v175/rod-of-security.png",
+      "sourceSha256": "5699537f3db0cad5cbcecfc154cc4d073d4255d9b84cce73a0c9323f4d66b1b6",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG item library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Diagonal lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A short royal blue leather and brushed brass scepter with a compact oval cap shaped like a translucent miniature paradise dome. Within the aqua cap is one tiny gold leaf motif, readable as a jewel in thumbnail. No scene around the object. Coral-red small cord wrap near the lower grip, sturdy metallic handle with an arched doorway inset motif. Subtle dark teal to gold palette.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 6
+          },
+          {
+            "size": 384,
+            "margin": 23
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      }
+    }
+  ]
+}

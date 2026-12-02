@@ -34365,6 +34365,270 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-charming",
+      "contentSha256": "4c114297eb6ca77f678a3c2726892fe587a97ec0946999ce723a2c8d2933fbc5",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/staff-of-charming.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "4d67eaef158d2575b736200487b3782f9a02daaf73bf7e4e14d3dcddf499a46d",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-charming-original-9e46e673ed2229d7.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 40818,
+          "sha256": "9e46e673ed2229d7508516c47c33d7fb73a7dbf1e4fc57354140d08a34242882",
+          "derivedFrom": "4d67eaef158d2575b736200487b3782f9a02daaf73bf7e4e14d3dcddf499a46d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-charming-thumbnail-e35aa16b7c389832.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 3320,
+          "sha256": "e35aa16b7c389832d354b45fe6e6dd45490e1133950fbf66d15241c517c4d20b",
+          "derivedFrom": "4d67eaef158d2575b736200487b3782f9a02daaf73bf7e4e14d3dcddf499a46d",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-frost",
+      "contentSha256": "1b91d7b49ab52fa568f18eb6abd910ce99a2857e0ca519973dfa42433cd2b4ca",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/staff-of-frost-padded.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "00ca36d66dbc89fc9545245863f7ce3e2ebd947d630870713055b288fc935b9f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-frost-original-15f91053acb8efa3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 53610,
+          "sha256": "15f91053acb8efa33a29889a51d27526e3986dacb5bb68ffdb10378ee5cd5e3c",
+          "derivedFrom": "00ca36d66dbc89fc9545245863f7ce3e2ebd947d630870713055b288fc935b9f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-frost-thumbnail-1f69ee49436015c3.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4169,
+          "sha256": "1f69ee49436015c3827343ec59e32a0086d7d0ba4a0d1effc7a05bd6ecfb0f9a",
+          "derivedFrom": "00ca36d66dbc89fc9545245863f7ce3e2ebd947d630870713055b288fc935b9f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-alertness",
+      "contentSha256": "3421b4853d23d7b4f854f937c3424fc22d095c9993bd7727880ebe76e1047eeb",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/rod-of-alertness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "04c3e259a078678cff50b240870be6eb51775bd70f064bcc4efc9e408b48db23",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/rod-of-alertness-original-9ec2c47806dc3b7f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 92561,
+          "sha256": "9ec2c47806dc3b7ff0e2cca04bc625de523ab9ac74c9e859c432e5e38782e49f",
+          "derivedFrom": "04c3e259a078678cff50b240870be6eb51775bd70f064bcc4efc9e408b48db23",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/rod-of-alertness-thumbnail-2d3a1c84129e7623.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6636,
+          "sha256": "2d3a1c84129e7623f51f0439cd90231b8cfd1af3217aafb6b768da1ef91212a2",
+          "derivedFrom": "04c3e259a078678cff50b240870be6eb51775bd70f064bcc4efc9e408b48db23",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-healing",
+      "contentSha256": "2b4143f45641968810e3e53c1de4c82aa03ccae5e572df21842b4d67803c3b24",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/staff-of-healing.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ba2d7683537b17eb0d0b9eaad34b9dfb59e99ad45bd854f8134166294d0cd230",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-healing-original-597980351fcb607c.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 55969,
+          "sha256": "597980351fcb607c937671ebdb4d7ea8ba5d200d7832ea21434b4b6a5a26511a",
+          "derivedFrom": "ba2d7683537b17eb0d0b9eaad34b9dfb59e99ad45bd854f8134166294d0cd230",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-healing-thumbnail-cacc7d580a17ac14.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4299,
+          "sha256": "cacc7d580a17ac14ce8c2002cecdfd0bffec7181e8ebafbc67ec9b2440432d43",
+          "derivedFrom": "ba2d7683537b17eb0d0b9eaad34b9dfb59e99ad45bd854f8134166294d0cd230",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-the-python",
+      "contentSha256": "27ecce5d563d583f9206f64125d13e96054ac8b8bfd53ce24b6f8e7db05494cb",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/staff-of-the-python.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "08a99a1dd4a60bd221eb224474958beb95c2103821913c8af6b6166a0907ddc3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-the-python-original-3fe4bad2536e4f1f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 57528,
+          "sha256": "3fe4bad2536e4f1f5841c4abdf0619626adcd068d63b4a6dc1f5478480ee9f18",
+          "derivedFrom": "08a99a1dd4a60bd221eb224474958beb95c2103821913c8af6b6166a0907ddc3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-the-python-thumbnail-feacd9022b94c94b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4448,
+          "sha256": "feacd9022b94c94b71082ccd909cbe84251dcbcbce31745b71a68b8e7d81d0bf",
+          "derivedFrom": "08a99a1dd4a60bd221eb224474958beb95c2103821913c8af6b6166a0907ddc3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-security",
+      "contentSha256": "18d30f8e403e22de34de6cc0b3b7815c81ed618a6f01effea8d23180e7cab511",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/rod-of-security.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5699537f3db0cad5cbcecfc154cc4d073d4255d9b84cce73a0c9323f4d66b1b6",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-charming-frost-alertness-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/rod-of-security-original-6aa09a6b59c55535.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 87278,
+          "sha256": "6aa09a6b59c5553525bb4fc8f4cdea91e08d5ab2ba64b0c10715e2fed2617403",
+          "derivedFrom": "5699537f3db0cad5cbcecfc154cc4d073d4255d9b84cce73a0c9323f4d66b1b6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/rod-of-security-thumbnail-9566ff751653689c.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6250,
+          "sha256": "9566ff751653689c70a264e7b2df80d673f757f135888c6593932fa259467c12",
+          "derivedFrom": "5699537f3db0cad5cbcecfc154cc4d073d4255d9b84cce73a0c9323f4d66b1b6",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }
