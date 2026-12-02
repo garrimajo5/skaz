@@ -1,0 +1,80 @@
+{
+  "batch": "production-v172",
+  "entries": [
+    {
+      "id": "srd51:2014:monster:grimlock",
+      "sourcePath": "data/art-production-v172/grimlock.png",
+      "sourceSha256": "c031e79c20d96b282c7c391f5fce98357e39034328bf1f18dfd7234ea94ef0d5",
+      "brief": "Generate an original isolated fantasy bestiary character asset on a genuine transparent background, no card frame, no runes, no text, no watermark, no ground or surrounding scene, no dark ambient fog, no gore. Painterly realistic tabletop editorial game icon in muted rich colors with soft warm upper-left studio light, crisp silhouette and deliberate chunky shapes legible at 96px. Main eye/face ideally within upper central third. Compact near-square composition, the silhouette and all body parts/items entirely within central 76% width and height, generous fully transparent safety padding on all four sides, particularly spear tip and tail, no visual borrowing from any published illustration or game. A crouching stocky underground eyeless humanoid with a clearly flat continuous skin-covered eye area, mottled slate-gray skin and wide flattened nose, short rough dark hair, hunched muscular shoulders, frayed brown wraps, holding a short crude bone club studded with small stone points horizontally close to his hips. No bandage or blindfold, no visible eye openings or sockets. Human anatomy except for the smooth eyeless brow. Distinct from an orc or dwarf. Three-quarter full body, feet tucked under torso, club fits within silhouette.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "description": "Лицо без глаз, клубовидная дубина, подземная поза.",
+        "alphaMargins": [
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 17
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-grimlock-aquatic-humanoids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:merfolk",
+      "sourcePath": "data/art-production-v172/merfolk.png",
+      "sourceSha256": "6520cf243a2e1b8f0d3a1a5e0c9f18fe930169d9b699bed87dd21ef5ed395fe6",
+      "brief": "Generate an original isolated fantasy bestiary character asset on a genuine transparent background, no card frame, no runes, no text, no watermark, no ground or surrounding scene, no dark ambient fog, no gore. Painterly realistic tabletop editorial game icon in muted rich colors with soft warm upper-left studio light, crisp silhouette and deliberate chunky shapes legible at 96px. Main eye/face ideally within upper central third. Compact near-square composition, the silhouette and all body parts/items entirely within central 76% width and height, generous fully transparent safety padding on all four sides, particularly spear tip and tail, no visual borrowing from any published illustration or game. A poised adult male aquatic merfolk scout, handsome human upper body and a single graceful silver-teal fish tail where the legs would be, tail bent into a compact curve below waist so large fin forms an obvious silhouette. Dark auburn hair swept back, toned natural human face, non-monstrous, simple shell and leather bandolier, holding a short smooth driftwood spear on a diagonal entirely inside the safe area. Palette sea green, sand and muted copper. Tail and face dominant. No ornamental crown, no trident, no hands lost behind the body.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "description": "Человеческое лицо и единый рыбий хвост различимы в 96 px.",
+        "alphaMargins": [
+          {
+            "size": 96,
+            "margin": 5
+          },
+          {
+            "size": 384,
+            "margin": 18
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-grimlock-aquatic-humanoids-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:monster:sahuagin",
+      "sourcePath": "data/art-production-v172/sahuagin.png",
+      "sourceSha256": "75f5dbbe0c35f0123303e43f43a4f58a4a9ac974e8fb35a4b01afd7724ba928b",
+      "brief": "Generate an original isolated fantasy bestiary character asset on a genuine transparent background, no card frame, no runes, no text, no watermark, no ground or surrounding scene, no dark ambient fog, no gore. Painterly realistic tabletop editorial game icon in muted rich colors with soft warm upper-left studio light, crisp silhouette and deliberate chunky shapes legible at 96px. Main eye/face ideally within upper central third. Compact near-square composition, the silhouette and all body parts/items entirely within central 76% width and height, generous fully transparent safety padding on all four sides, particularly spear tip and tail, no visual borrowing from any published illustration or game. An upright predatory fish humanoid warrior with two clearly visible separate digitigrade scaled legs and strappy webbed feet, no fish tail, large sharklike fish head with deep teal scales, light tan scaled belly, sharp short dorsal crest and fin on each cheek. Narrow patterned fins, clawed hands. A short simple spear tucked diagonally near the body. Olive green, dark turquoise and coral orange accents. Athletic and threats readable in posture, no blood. Three-quarter view with compact silhouette, recognizable beside a merfolk as a two-legged creature.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "description": "Рыбья голова, отдельные ноги и плавники отличают его от мерфолка.",
+        "alphaMargins": [
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 15
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-grimlock-aquatic-humanoids-77.md"
+      }
+    }
+  ]
+}

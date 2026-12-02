@@ -1492,6 +1492,30 @@
       "challenge": "1/2",
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/monsters/17211-deep-gnome"
+    },
+    {
+      "url": "https://dnd.su/bestiary/191-grimlock/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:grimlock",
+      "challenge": "1/4",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16914-grimlock"
+    },
+    {
+      "url": "https://dnd.su/bestiary/234-merfolk/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:merfolk",
+      "challenge": "1/8",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/16955-merfolk"
+    },
+    {
+      "url": "https://dnd.su/bestiary/276-sahuagin/",
+      "sourceId": "103",
+      "catalogId": "srd51:2014:monster:sahuagin",
+      "challenge": "1/2",
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/monsters/17003-sahuagin"
     }
   ],
   "publisherOnly": [

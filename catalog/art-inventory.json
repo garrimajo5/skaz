@@ -5529,6 +5529,25 @@
     "contentSha256": "4ade13db37616df8b6a06989e61e8941d9edfe03ad8e4ce85f88a0ebebe4f9be"
   },
   {
+    "id": "srd51:2014:monster:grimlock",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Гримлок",
+      "en": "Grimlock"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=318",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 318–319.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "98e7551a999a691e6883a0d1093cb430e9f3303be90ca177628054e630efc185"
+  },
+  {
     "id": "srd51:2014:monster:guard",
     "kind": "monster",
     "ruleset": "5e-2014",
@@ -6268,6 +6287,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "5f786db827f185d86d7937bb0b18da1aa296e8b1f1529384e0dce8116e7051e5"
+  },
+  {
+    "id": "srd51:2014:monster:merfolk",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Мерфолк",
+      "en": "Merfolk"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=332",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 332.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "d98ed217deff9bb3680bf0899da3e4b75030e39e50849c892069513e6be41ddc"
   },
   {
     "id": "srd51:2014:monster:merrow",
@@ -7161,6 +7199,25 @@
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
     "contentSha256": "b7cce124fbf2b7c7ed69eabf556898daf909da7453cd8aa655db2f6e3b6b444f"
+  },
+  {
+    "id": "srd51:2014:monster:sahuagin",
+    "kind": "monster",
+    "ruleset": "5e-2014",
+    "name": {
+      "ru": "Сахуагин",
+      "en": "Sahuagin"
+    },
+    "source": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=343",
+      "title": "System Reference Document 5.1",
+      "version": "5.1; checked 2026-12-02; skaz humanoids v1",
+      "usage": "cc-by-4.0",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 343.",
+      "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+    },
+    "contentSha256": "9b4ab8158133e066cf6bbc3a61f0ca6689815713b820ac67c26bcd388e2b8fb5"
   },
   {
     "id": "srd51:2014:monster:salamander",

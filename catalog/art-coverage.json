@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 769,
+  "total": 772,
   "counts": {
     "spell": {
       "total": 319,
@@ -16,8 +16,8 @@
       "accepted": 1
     },
     "monster": {
-      "total": 313,
-      "accepted": 313
+      "total": 316,
+      "accepted": 316
     }
   },
   "statuses": {
@@ -313,6 +313,7 @@
       "srd51:2014:monster:green-hag",
       "srd51:2014:monster:grick",
       "srd51:2014:monster:griffon",
+      "srd51:2014:monster:grimlock",
       "srd51:2014:monster:guard",
       "srd51:2014:monster:guardian-naga",
       "srd51:2014:monster:gynosphinx",
@@ -352,6 +353,7 @@
       "srd51:2014:monster:marilith",
       "srd51:2014:monster:mastiff",
       "srd51:2014:monster:medusa",
+      "srd51:2014:monster:merfolk",
       "srd51:2014:monster:merrow",
       "srd51:2014:monster:mimic",
       "srd51:2014:monster:minotaur",
@@ -399,6 +401,7 @@
       "srd51:2014:monster:rug-of-smothering",
       "srd51:2014:monster:rust-monster",
       "srd51:2014:monster:saber-toothed-tiger",
+      "srd51:2014:monster:sahuagin",
       "srd51:2014:monster:salamander",
       "srd51:2014:monster:satyr",
       "srd51:2014:monster:scorpion",
