@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 838,
+  "total": 844,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 196,
-      "accepted": 196
+      "total": 202,
+      "accepted": 202
     },
     "artifact": {
       "total": 1,
@@ -128,6 +128,12 @@
       "srd51:2014:item:periapt-of-wound-closure",
       "srd51:2014:item:plate-armor-of-etherealness",
       "srd51:2014:item:portable-hole",
+      "srd51:2014:item:potion-of-animal-friendship",
+      "srd51:2014:item:potion-of-clairvoyance",
+      "srd51:2014:item:potion-of-climbing",
+      "srd51:2014:item:potion-of-diminution",
+      "srd51:2014:item:potion-of-flying",
+      "srd51:2014:item:potion-of-gaseous-form",
       "srd51:2014:item:potion-of-greater-healing",
       "srd51:2014:item:potion-of-healing",
       "srd51:2014:item:potion-of-superior-healing",

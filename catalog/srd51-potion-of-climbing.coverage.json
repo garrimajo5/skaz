@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Potion of Climbing, SRD 5.1 2014, p. 233",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-02",
+  "expectedSubsetCount": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:potion-of-climbing",
+      "nameEn": "Potion of Climbing",
+      "pages": [
+        233
+      ]
+    }
+  ]
+}

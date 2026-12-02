@@ -1,0 +1,179 @@
+{
+  "batch": "production-v196",
+  "entries": [
+    {
+      "id": "srd51:2014:item:potion-of-animal-friendship",
+      "sourcePath": "data/art-production-v196/potion-of-animal-friendship.png",
+      "sourceSha256": "622024c69a2b82aa6c1ef676357b5cf118a175890ba3af9d27ed323280b4035f",
+      "referenceDrafts": [],
+      "brief": "A round forest apothecary flask of muddy amber-green magic liquid, woven ochre cord and a tiny carved wooden paw seal attached to the cork. A few subtle iridescent flecks inside, cozy woodland fantasy. Entirely original SKAZ tabletop RPG catalogue illustration. A single whole bottle viewed from a modest three-quarter angle, centered with generous 12% empty padding in a square. Realistic painterly studio finish, tactile materials, clear simplified silhouette visible at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks, smoke or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 18
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-clairvoyance",
+      "sourcePath": "data/art-production-v196/potion-of-clairvoyance.png",
+      "sourceSha256": "90a45b26dbbe6fd2ee5dea5584edda6eddcf36983f35c38c64d35b8f7cc80b97",
+      "referenceDrafts": [],
+      "brief": "A tall slim fantasy apothecary glass vial of saffron-yellow liquid, blue glass eye motif inside the front face abstract like concentric rings, old bronze stopper. No anatomical material. Entirely original SKAZ tabletop RPG catalogue illustration. A single whole bottle viewed from a modest three-quarter angle, centered with generous 12% empty padding in a square. Realistic painterly studio finish, tactile materials, clear simplified silhouette visible at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks, smoke or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 2
+          },
+          {
+            "size": 384,
+            "margin": 7
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-climbing",
+      "sourcePath": "data/art-production-v196/potion-of-climbing.png",
+      "sourceSha256": "6c5b80d291be2433708a5e78081ab16adefa9b8b363509f4da03161576aa2608",
+      "referenceDrafts": [],
+      "brief": "A squat stout hexagonal fantasy potion vial with visibly separated brown, bright silver and slate-grey bands inside, and a bronze faceted stopper like a climbing stone. Entirely original SKAZ tabletop RPG catalogue illustration. A single whole bottle viewed from a modest three-quarter angle, centered with generous 12% empty padding in a square. Realistic painterly studio finish, tactile materials, clear simplified silhouette visible at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks, smoke or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 7
+          },
+          {
+            "size": 384,
+            "margin": 27
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-diminution",
+      "sourcePath": "data/art-production-v196/potion-of-diminution.png",
+      "sourceSha256": "44897a44d87a1b7bfc2ea0a77f6385db1873f6c6d74e2aef64d4088d2bf03d78",
+      "referenceDrafts": [],
+      "brief": "A compact elegant red fantasy potion in a thick clear teardrop bottle, with a bright red bead suspended within the center of the clear liquid and very soft red rings only inside the glass. Entirely original SKAZ tabletop RPG catalogue illustration. A single whole bottle viewed from a modest three-quarter angle, centered with generous 12% empty padding in a square. Realistic painterly studio finish, tactile materials, clear simplified silhouette visible at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks, smoke or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 13
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-flying",
+      "sourcePath": "data/art-production-v196/potion-of-flying.png",
+      "sourceSha256": "c94ddced8d7fef71ae934760ead6e3b0deb81b2b531a4e9c5866154f21999b3a",
+      "referenceDrafts": [],
+      "brief": "An elegant oblong bottle with a narrow neck and enamel stopper in sky blue. Crystal clear potion visibly floating only under the neck, swirled white cloud flecks inside, small wing-shaped metal clasps directly attached. Entirely original SKAZ tabletop RPG catalogue illustration. A single whole bottle viewed from a modest three-quarter angle, centered with generous 12% empty padding in a square. Realistic painterly studio finish, tactile materials, clear simplified silhouette visible at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks, smoke or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 14
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:potion-of-gaseous-form",
+      "sourcePath": "data/art-production-v196/potion-of-gaseous-form.png",
+      "sourceSha256": "686397c1af00e7f7619a0bdb815142c25002ca4c6af59fa2df10a6deaf2fa622",
+      "referenceDrafts": [],
+      "brief": "A low rounded deep teal apothecary bottle with semitransparent light grey mist contained entirely within thick glass, the fog swirls like liquid. Dark bronze cork cap, no vapor escaping. Entirely original SKAZ tabletop RPG catalogue illustration. A single whole bottle viewed from a modest three-quarter angle, centered with generous 12% empty padding in a square. Realistic painterly studio finish, tactile materials, clear simplified silhouette visible at 40 pixels, genuine transparent alpha cutout. No people, backdrop, stage, cast shadow, text, watermarks, smoke or effects outside the item.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 4
+          },
+          {
+            "size": 96,
+            "margin": 11
+          },
+          {
+            "size": 384,
+            "margin": 42
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-potions-77.md"
+      }
+    }
+  ]
+}

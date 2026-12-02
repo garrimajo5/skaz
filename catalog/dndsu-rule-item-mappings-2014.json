@@ -1074,6 +1074,54 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=248"
+    },
+    {
+      "url": "https://dnd.su/items/58-potion-of-animal-friendship/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-animal-friendship",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233"
+    },
+    {
+      "url": "https://dnd.su/items/74-potion-of-clairvoyance/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-clairvoyance",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233"
+    },
+    {
+      "url": "https://dnd.su/items/60-potion-of-climbing/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-climbing",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233"
+    },
+    {
+      "url": "https://dnd.su/items/71-potion-of-diminution/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-diminution",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=233"
+    },
+    {
+      "url": "https://dnd.su/items/66-potion-of-flying/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-flying",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
+    },
+    {
+      "url": "https://dnd.su/items/55-potion-of-gaseous-form/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:potion-of-gaseous-form",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=234"
     }
   ],
   "bestiary": [
