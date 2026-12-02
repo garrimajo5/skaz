@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-02",
+  "rulesetCandidate": "5e-2014",
+  "sourceId": "129",
+  "referenceObservation": "dndsu:items:2373",
+  "inputSha256": {
+    "catalog/d07-adventure-item-index-boundary-2014.json": "26398db0a2dd7207ca1cea478814c042dae9508dc6217d2468855327136217ff",
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f"
+  },
+  "index": {
+    "url": "https://www.dndbeyond.com/magic-items?filter-source=9",
+    "page": 1,
+    "nextPage": null,
+    "bytes": 858750,
+    "sha256": "8821c2878f8dd3bd8141a062ad244dc1ec453b5eb8ac7eac091481b4092ef9ed",
+    "rowCount": 19
+  },
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/oota",
+    "sha256": "2383860cbab947fce99cb7ddd387113d3e0bf9c0d5401c6facec113aa875270a",
+    "appendixRedirects": [
+      {
+        "requestedUrl": "https://www.dndbeyond.com/compendium/adventures/oota/appendix-b-magic-items",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/oota/appendix-b-magic-items",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/oota/appendix-b-magic-items",
+        "status": 301,
+        "redirectUrl": "https://www.dndbeyond.com/sources/dnd/oota/appendix-b-magic-items",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/oota/appendix-b-magic-items",
+        "status": 307,
+        "redirectUrl": "https://www.dndbeyond.com/marketplace/adventures/out-of-the-abyss",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://www.dndbeyond.com/marketplace/adventures/out-of-the-abyss",
+        "status": 301,
+        "redirectUrl": "https://marketplace.dndbeyond.com/adventures/out-of-the-abyss",
+        "bodyRead": false
+      },
+      {
+        "requestedUrl": "https://marketplace.dndbeyond.com/adventures/out-of-the-abyss",
+        "status": 302,
+        "redirectUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00009",
+        "bodyRead": false
+      }
+    ]
+  },
+  "errata": {
+    "url": "https://media.wizards.com/2017/dnd/downloads/OotA-Errata.pdf",
+    "sha256": "e678c6e6e9728ff5a87668cba4fa9ec5d0e3524c6e27f99a7bec9895dcfda42c",
+    "version": "1.1",
+    "pages": 1,
+    "spellGemOrAppendixBPages": []
+  },
+  "rows": [
+    {
+      "name": "Spell Gem",
+      "itemId": "5536",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5536-spell-gem",
+      "rarity": "Varies",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Amber)",
+      "itemId": "5542",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5542-spell-gem-amber",
+      "rarity": "Very Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Bloodstone)",
+      "itemId": "5541",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5541-spell-gem-bloodstone",
+      "rarity": "Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Diamond)",
+      "itemId": "5547",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5547-spell-gem-diamond",
+      "rarity": "Legendary",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Jade)",
+      "itemId": "5543",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5543-spell-gem-jade",
+      "rarity": "Very Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Lapis Lazuli)",
+      "itemId": "5539",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5539-spell-gem-lapis-lazuli",
+      "rarity": "Uncommon",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Obsidian)",
+      "itemId": "5538",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5538-spell-gem-obsidian",
+      "rarity": "Uncommon",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Quartz)",
+      "itemId": "5540",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5540-spell-gem-quartz",
+      "rarity": "Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Ruby)",
+      "itemId": "5546",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5546-spell-gem-ruby",
+      "rarity": "Legendary",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Star Ruby)",
+      "itemId": "5545",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5545-spell-gem-star-ruby",
+      "rarity": "Legendary",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Spell Gem (Topaz)",
+      "itemId": "5544",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5544-spell-gem-topaz",
+      "rarity": "Very Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    }
+  ],
+  "otherIndexRows": [
+    {
+      "name": "Dawnbringer",
+      "itemId": "5533",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5533-dawnbringer",
+      "rarity": "Legendary",
+      "type": "Weapon Longsword",
+      "indexAttunement": "Required",
+      "exactNameObservation": {
+        "id": "dndsu:items:2375",
+        "sourceIds": [
+          "129"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Heward's Handy Haversack",
+      "itemId": "5353",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5353-hewards-handy-haversack",
+      "rarity": "Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "——",
+      "exactNameObservation": {
+        "id": "dndsu:items:242",
+        "sourceIds": [
+          "101"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Piwafwi (Cloak of Elvenkind)",
+      "itemId": "5534",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5534-piwafwi-cloak-of-elvenkind",
+      "rarity": "Uncommon",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "exactNameObservation": {
+        "id": "dndsu:items:2377",
+        "sourceIds": [
+          "129"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Piwafwi of Fire Resistance",
+      "itemId": "5535",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5535-piwafwi-of-fire-resistance",
+      "rarity": "Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "exactNameObservation": {
+        "id": "dndsu:items:2376",
+        "sourceIds": [
+          "129"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Scroll of Protection",
+      "itemId": "5398",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5398-scroll-of-protection",
+      "rarity": "Rare",
+      "type": "Scroll",
+      "indexAttunement": "——",
+      "exactNameObservation": {
+        "id": "dndsu:items:211",
+        "sourceIds": [
+          "101"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Stonespeaker Crystal",
+      "itemId": "5537",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5537-stonespeaker-crystal",
+      "rarity": "Rare",
+      "type": "Wondrous Item",
+      "indexAttunement": "Required",
+      "exactNameObservation": {
+        "id": "dndsu:items:2371",
+        "sourceIds": [
+          "129"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Tentacle Rod",
+      "itemId": "5408",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5408-tentacle-rod",
+      "rarity": "Rare",
+      "type": "Rod",
+      "indexAttunement": "Required",
+      "exactNameObservation": {
+        "id": "dndsu:items:47",
+        "sourceIds": [
+          "101"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/dungeon-masters-guide",
+        "bodyRead": false
+      }
+    },
+    {
+      "name": "Wand of Viscid Globs",
+      "itemId": "5548",
+      "cardUrl": "https://www.dndbeyond.com/magic-items/5548-wand-of-viscid-globs",
+      "rarity": "Rare",
+      "type": "Wand",
+      "indexAttunement": "Required",
+      "exactNameObservation": {
+        "id": "dndsu:items:2372",
+        "sourceIds": [
+          "129"
+        ]
+      },
+      "access": {
+        "status": 303,
+        "redirectUrl": "https://marketplace.dndbeyond.com/category/SRC-00009",
+        "bodyRead": false
+      }
+    }
+  ],
+  "unlocatedReferenceNames": [
+    {
+      "id": "dndsu:items:2374",
+      "name": "Gravenhollow Compass Ring"
+    }
+  ],
+  "fullAppendixReviewed": false,
+  "exactPrintVersion": "unverified",
+  "reusePermission": "not-established",
+  "catalogId": null,
+  "approvedDenominator": null
+}
