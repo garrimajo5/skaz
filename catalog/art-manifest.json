@@ -34233,6 +34233,138 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-striking",
+      "contentSha256": "5b27160309424ff2ae215a734cea99b03b0792e4d5b6129ebcdd67f21aa18e01",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/staff-of-striking.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c0699942b881d70a99ac277fdae3a33dbc3afab530a2f1c7d065e8f5dc3616c3",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-rods-and-staffs-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-striking-original-79f75946e2690982.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 61150,
+          "sha256": "79f75946e26909823dc2e0fb8124700b6f7a05bd5db198cab40dc074313bb3e7",
+          "derivedFrom": "c0699942b881d70a99ac277fdae3a33dbc3afab530a2f1c7d065e8f5dc3616c3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-striking-thumbnail-dcba694c183527bd.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4733,
+          "sha256": "dcba694c183527bdeeb400093071ab2d39b33a8d838eea2dec6f39bb8326c3ab",
+          "derivedFrom": "c0699942b881d70a99ac277fdae3a33dbc3afab530a2f1c7d065e8f5dc3616c3",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-withering",
+      "contentSha256": "7c22630a55637215fe39105b2c3131f0c0d8fad6ae30ee510429220431beb20c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/staff-of-withering.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "a49c2f814b303dd34378201f0e3c3ee4da223d9ab28445312693bfdb9f21b6d1",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-rods-and-staffs-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/staff-of-withering-original-d1f712dedfb7e558.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 61071,
+          "sha256": "d1f712dedfb7e5583c22956be144f6e9c11ac577992089f753cc950469d2311f",
+          "derivedFrom": "a49c2f814b303dd34378201f0e3c3ee4da223d9ab28445312693bfdb9f21b6d1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/staff-of-withering-thumbnail-3ca8afccf8ca62f5.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 4725,
+          "sha256": "3ca8afccf8ca62f55cb053dd9a2def0c33d01097d200928fd71559da8db12ca7",
+          "derivedFrom": "a49c2f814b303dd34378201f0e3c3ee4da223d9ab28445312693bfdb9f21b6d1",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-rulership",
+      "contentSha256": "5cf53c565698154c5661670f16fd6d52aff342230d99e8d79731e2510c17c880",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v175/rod-of-rulership.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "77100031dac24eadacbf04fbcc4c83c213805d2972a73680a4c54b957daa3dab",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-first-rods-and-staffs-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/rod-of-rulership-original-7cfef3a8a8f14641.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 92674,
+          "sha256": "7cfef3a8a8f14641cc7abdba4e4225755c58f9ce7fb751e3863b8ab33a092453",
+          "derivedFrom": "77100031dac24eadacbf04fbcc4c83c213805d2972a73680a4c54b957daa3dab",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/rod-of-rulership-thumbnail-a7c5b898ce1d370b.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6778,
+          "sha256": "a7c5b898ce1d370bbce8ff147b3979e20c236fe5b2b8d64024c10627ee883adf",
+          "derivedFrom": "77100031dac24eadacbf04fbcc4c83c213805d2972a73680a4c54b957daa3dab",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

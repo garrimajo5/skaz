@@ -642,6 +642,30 @@
       "attunement": true,
       "checkedOn": "2026-12-01",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RingofXrayVision"
+    },
+    {
+      "url": "https://dnd.su/items/197-staff-of-striking/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-striking",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4765-staff-of-striking"
+    },
+    {
+      "url": "https://dnd.su/items/187-staff-of-withering/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:staff-of-withering",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4771-staff-of-withering"
+    },
+    {
+      "url": "https://dnd.su/items/45-rod-of-rulership/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:rod-of-rulership",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/magic-items/4747-rod-of-rulership"
     }
   ],
   "bestiary": [

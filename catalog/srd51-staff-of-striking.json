@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-striking",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох ударов",
+        "en": "Staff of Striking"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=244",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 244.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nПосох можно использовать как магический боевой посох с бонусом +3 к броскам атаки и урона им. Требуется настройка.\n\nМаксимум 10 зарядов. Когда попадаешь рукопашной атакой этим посохом, можно потратить до 3 зарядов. За каждый потраченный заряд цель получает дополнительно 1к6 урона силовым полем.\n\nНа рассвете восстанавливается 1к6 + 4 потраченных зарядов. При расходовании последнего заряда брось к20. На 1 посох становится немагическим.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:magic-item-charges"
+      ],
+      "item": {
+        "type": "staff",
+        "rarity": "very-rare",
+        "attunement": true,
+        "charges": {
+          "max": 10,
+          "recharge": "На рассвете восстанавливает 1к6 + 4 потраченных зарядов."
+        }
+      }
+    }
+  ]
+}

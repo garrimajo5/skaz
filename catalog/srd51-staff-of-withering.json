@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-withering",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох иссушения",
+        "en": "Staff of Withering"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=246",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz rods and staffs v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 246.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТребуется настройка жрецом, друидом или колдуном. Это магический боевой посох с обычным для посоха уроном при попадании. Максимум 3 заряда, восстанавливает 1к3 потраченных зарядов на рассвете.\n\nПри попадании можно потратить 1 заряд и нанести цели ещё 2к10 урона некротической энергией. Цель совершает спасбросок Телосложения СЛ 15. При провале на 1 час получает помеху к проверкам и спасброскам, использующим Силу или Телосложение.\n\nВ СКАЗ эффекты и ограничения отыгрываются вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:magic-item-charges"
+      ],
+      "item": {
+        "type": "staff",
+        "rarity": "rare",
+        "attunement": true,
+        "attunementRequirement": "Жрец, друид или колдун",
+        "charges": {
+          "max": 3,
+          "recharge": "На рассвете восстанавливает 1к3 потраченных зарядов."
+        }
+      }
+    }
+  ]
+}

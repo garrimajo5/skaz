@@ -1,0 +1,92 @@
+{
+  "batch": "production-v175",
+  "entries": [
+    {
+      "id": "srd51:2014:item:staff-of-striking",
+      "sourcePath": "data/art-production-v175/staff-of-striking.png",
+      "sourceSha256": "c0699942b881d70a99ac277fdae3a33dbc3afab530a2f1c7d065e8f5dc3616c3",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Place it diagonally lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A modest two-handed magical dark walnut quarterstaff with thick burnished golden brass ends, reinforced russet leather center grip, an inner small angular amber gem embedded flush with one metal end. The shaft is long but visually chunky, with restrained warm orange force light only at the two ends. Looks robust and direct; no blade, no large crystal crown.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 2
+          },
+          {
+            "size": 96,
+            "margin": 4
+          },
+          {
+            "size": 384,
+            "margin": 14
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-rods-and-staffs-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-withering",
+      "sourcePath": "data/art-production-v175/staff-of-withering.png",
+      "sourceSha256": "a49c2f814b303dd34378201f0e3c3ee4da223d9ab28445312693bfdb9f21b6d1",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Place it diagonally lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A curled staff of weathered grey deadwood, with a knot like a seed pod and short root-like ribs surrounding a small glowing fen-green polished stone at the top. Pale ash grips and thin moss-green accents. A subtle luminous green line along the wood, with no free-floating effect. Clearly a withered tree limb turned into a magical staff. The butt and branches have compact spacing.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 1
+          },
+          {
+            "size": 96,
+            "margin": 3
+          },
+          {
+            "size": 384,
+            "margin": 14
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-rods-and-staffs-77.md"
+      }
+    },
+    {
+      "id": "srd51:2014:item:rod-of-rulership",
+      "sourcePath": "data/art-production-v175/rod-of-rulership.png",
+      "sourceSha256": "77100031dac24eadacbf04fbcc4c83c213805d2972a73680a4c54b957daa3dab",
+      "referenceDrafts": [],
+      "brief": "Original isolated item illustration for a fantasy tabletop RPG library, painterly realistic studio rendering, rich material textures, simple legible silhouette at 40px, upper-left lighting and transparent alpha background. Single object centered in a square. Place it diagonally lower-left to upper-right inside a compact central area, with 8 to 13 percent transparent breathing room around all edges; tip and butt safely inside. No person, lettering, card border, shadow, smoke, room, pedestal or effects spilling outside the item. Not copying any existing published game asset. A short decorated ceremonial scepter in royal gold with a dark wine enamel handle, large simple deep red ruby in a geometric crown-shaped head, inlaid red stripe and smooth short grip. The relatively broader head and short thick shaft read differently from a long quarterstaff. Red and gilt authority palette, crisp small shape.",
+      "method": "OpenAI built-in image generator",
+      "date": "2026-12-02",
+      "version": 1,
+      "review": {
+        "alphaMargins": [
+          {
+            "size": 40,
+            "margin": 3
+          },
+          {
+            "size": 96,
+            "margin": 7
+          },
+          {
+            "size": 384,
+            "margin": 26
+          }
+        ],
+        "accepted": true,
+        "minimumPreviewPixels": 40,
+        "evidence": "docs/design/qa/srd-first-rods-and-staffs-77.md"
+      }
+    }
+  ]
+}

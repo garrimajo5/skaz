@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Rod and staff headings in the pinned SRD 5.1 magic item chapter",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "sourcePageRange": [
+    205,
+    252
+  ],
+  "sections": [
+    {
+      "itemType": "rod",
+      "entries": [
+        {
+          "id": "srd51:2014:item:immovable-rod",
+          "nameEn": "Immovable Rod",
+          "page": 226
+        },
+        {
+          "id": "srd51:2014:item:rod-of-absorption",
+          "nameEn": "Rod of Absorption",
+          "page": 239
+        },
+        {
+          "id": "srd51:2014:item:rod-of-alertness",
+          "nameEn": "Rod of Alertness",
+          "page": 240
+        },
+        {
+          "id": "srd51:2014:item:rod-of-lordly-might",
+          "nameEn": "Rod of Lordly Might",
+          "page": 240
+        },
+        {
+          "id": "srd51:2014:item:rod-of-rulership",
+          "nameEn": "Rod of Rulership",
+          "page": 240
+        },
+        {
+          "id": "srd51:2014:item:rod-of-security",
+          "nameEn": "Rod of Security",
+          "page": 241
+        }
+      ]
+    },
+    {
+      "itemType": "staff",
+      "entries": [
+        {
+          "id": "srd51:2014:item:staff-of-charming",
+          "nameEn": "Staff of Charming",
+          "page": 243
+        },
+        {
+          "id": "srd51:2014:item:staff-of-fire",
+          "nameEn": "Staff of Fire",
+          "page": 243
+        },
+        {
+          "id": "srd51:2014:item:staff-of-frost",
+          "nameEn": "Staff of Frost",
+          "page": 243
+        },
+        {
+          "id": "srd51:2014:item:staff-of-healing",
+          "nameEn": "Staff of Healing",
+          "page": 243
+        },
+        {
+          "id": "srd51:2014:item:staff-of-power",
+          "nameEn": "Staff of Power",
+          "page": 243
+        },
+        {
+          "id": "srd51:2014:item:staff-of-striking",
+          "nameEn": "Staff of Striking",
+          "page": 244
+        },
+        {
+          "id": "srd51:2014:item:staff-of-swarming-insects",
+          "nameEn": "Staff of Swarming Insects",
+          "page": 244
+        },
+        {
+          "id": "srd51:2014:item:staff-of-the-magi",
+          "nameEn": "Staff of the Magi",
+          "page": 244
+        },
+        {
+          "id": "srd51:2014:item:staff-of-the-python",
+          "nameEn": "Staff of the Python",
+          "page": 245
+        },
+        {
+          "id": "srd51:2014:item:staff-of-the-woodlands",
+          "nameEn": "Staff of the Woodlands",
+          "page": 245
+        },
+        {
+          "id": "srd51:2014:item:staff-of-thunder-and-lightning",
+          "nameEn": "Staff of Thunder and Lightning",
+          "page": 245
+        },
+        {
+          "id": "srd51:2014:item:staff-of-withering",
+          "nameEn": "Staff of Withering",
+          "page": 246
+        }
+      ]
+    }
+  ],
+  "completeGameCatalog": false
+}

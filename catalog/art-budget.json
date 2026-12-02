@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 778,
-  "selectedCount": 778,
+  "acceptedCount": 781,
+  "selectedCount": 781,
   "summary": {
     "thumbnail": {
-      "count": 778,
-      "totalBytes": 10328200,
+      "count": 781,
+      "totalBytes": 10343779,
       "maxBytes": 24576,
-      "p95Bytes": 20745,
+      "p95Bytes": 20684,
       "limitBytes": 32768
     },
     "card": {
-      "count": 778,
-      "totalBytes": 145440154,
+      "count": 781,
+      "totalBytes": 145652887,
       "maxBytes": 359979,
-      "p95Bytes": 296665,
+      "p95Bytes": 296547,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1556,
-  "uniqueBytes": 155768354,
+  "uniqueFiles": 1562,
+  "uniqueBytes": 155996666,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -1651,6 +1651,21 @@
       }
     },
     {
+      "id": "srd51:2014:item:rod-of-rulership",
+      "files": {
+        "thumbnail": {
+          "bytes": 6572,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 91867,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
       "id": "srd51:2014:item:rope-of-climbing",
       "files": {
         "thumbnail": {
@@ -1735,6 +1750,36 @@
         },
         "card": {
           "bytes": 41755,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-striking",
+      "files": {
+        "thumbnail": {
+          "bytes": 4518,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 60703,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:staff-of-withering",
+      "files": {
+        "thumbnail": {
+          "bytes": 4489,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 60163,
           "width": 384,
           "height": 384
         }
