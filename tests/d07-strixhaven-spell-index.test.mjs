@@ -40,7 +40,8 @@ test('open editorials keep the checked conditions distinct from licensed rules a
   const [barbs, bloom] = data.editorials;
   assert.equal(barbs.observationId, 'dndsu:spells:3946');
   assert.deepEqual(barbs.supportedDetails, [
-    'reaction-after-success', 'keep-lower-d20', 'different-recipient', 'advantage-window-one-minute',
+    'reaction-after-success', 'keep-lower-d20', 'different-recipient-including-caster',
+    'advantage-on-next-roll-within-one-minute',
   ]);
   assert.equal(bloom.observationId, 'dndsu:spells:3948');
   assert.deepEqual(bloom.supportedDetails, [

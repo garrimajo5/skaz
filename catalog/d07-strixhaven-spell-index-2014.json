@@ -177,8 +177,8 @@
       "supportedDetails": [
         "reaction-after-success",
         "keep-lower-d20",
-        "different-recipient",
-        "advantage-window-one-minute"
+        "different-recipient-including-caster",
+        "advantage-on-next-roll-within-one-minute"
       ],
       "evidenceKind": "publisher-editorial-summary"
     },
