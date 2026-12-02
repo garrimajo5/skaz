@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "inputSha256": {
+    "catalog/scope-register-2014.json": "dc024d118e88154d5cac9772497e2c83d9b8d52181fd4507cd7c1e895169f87f",
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7",
+    "catalog/dndsu-name-aliases.json": "3200a8ae8a7adcf28374f42f12d03769393b132ae567955600bc31888ad8bbcf"
+  },
+  "sourceId": "102",
+  "approvedDenominator": null,
+  "fullRulesCompared": false,
+  "status": "bundled-srd-name-evidence-only",
+  "counts": {
+    "phbObservations": 361,
+    "bundledSrdSpells": 319,
+    "normalizedTitleMatches": 302,
+    "checkedNameReferences": 17,
+    "distinctSrdCardsReferenced": 319,
+    "needsReview": 42
+  },
+  "bundledSrdIdentitySha256": "4acab5a588f7104f83d19e804b73934dd3e1cc810b9f5ccb07e6965acd311f99",
+  "aliasCandidates": [
+    {
+      "observationId": "dndsu:spells:128",
+      "name": "Mordenkainen's private sanctum",
+      "cardUrl": "https://www.dndbeyond.com/spells/2348-mordenkainens-private-sanctum",
+      "srdId": "srd51:2014:spell:private-sanctum",
+      "srdName": "Private Sanctum",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:142",
+      "name": "Leomund's secret chest",
+      "cardUrl": "https://www.dndbeyond.com/spells/2346-leomunds-secret-chest",
+      "srdId": "srd51:2014:spell:secret-chest",
+      "srdName": "Secret Chest",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:143",
+      "name": "Leomund's tiny hut",
+      "cardUrl": "https://www.dndbeyond.com/spells/2340-leomunds-tiny-hut",
+      "srdId": "srd51:2014:spell:tiny-hut",
+      "srdName": "Tiny Hut",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:159",
+      "name": "Melf's acid arrow",
+      "cardUrl": "https://www.dndbeyond.com/spells/2330-melfs-acid-arrow",
+      "srdId": "srd51:2014:spell:acid-arrow",
+      "srdName": "Acid Arrow",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:16",
+      "name": "Mordenkainen's magnificent mansion",
+      "cardUrl": "https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion",
+      "srdId": "srd51:2014:spell:magnificent-mansion",
+      "srdName": "Magnificent Mansion",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:160",
+      "name": "Rary's telepathic bond",
+      "cardUrl": "https://www.dndbeyond.com/spells/2356-rarys-telepathic-bond",
+      "srdId": "srd51:2014:spell:telepathic-bond",
+      "srdName": "Telepathic Bond",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:166",
+      "name": "Mordenkainen's sword",
+      "cardUrl": "https://www.dndbeyond.com/spells/2004-mordenkainens-sword",
+      "srdId": "srd51:2014:spell:arcane-sword",
+      "srdName": "Arcane Sword",
+      "nameEvidence": "catalog-reference-only",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:17",
+      "name": "Mordenkainen's Faithful Hound",
+      "cardUrl": "https://www.dndbeyond.com/spells/2347-mordenkainens-faithful-hound",
+      "srdId": "srd51:2014:spell:faithful-hound",
+      "srdName": "Faithful Hound",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:187",
+      "name": "Otto's irresistible dance",
+      "cardUrl": "https://www.dndbeyond.com/spells/2160-ottos-irresistible-dance",
+      "srdId": "srd51:2014:spell:irresistible-dance",
+      "srdName": "Irresistible Dance",
+      "nameEvidence": "catalog-reference-only",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:188",
+      "name": "Nystul's magic aura",
+      "cardUrl": "https://www.dndbeyond.com/spells/2331-nystuls-magic-aura",
+      "srdId": "srd51:2014:spell:arcanists-magic-aura",
+      "srdName": "Arcanist’s Magic Aura",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:215",
+      "name": "Otiluke's Freezing Sphere",
+      "cardUrl": "https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere",
+      "srdId": "srd51:2014:spell:freezing-sphere",
+      "srdName": "Freezing Sphere",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:216",
+      "name": "Otiluke's resilient sphere",
+      "cardUrl": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+      "srdId": "srd51:2014:spell:resilient-sphere",
+      "srdName": "Resilient Sphere",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:346",
+      "name": "Tenser’s floating disk",
+      "cardUrl": "https://www.dndbeyond.com/spells/2321-tensers-floating-disk",
+      "srdId": "srd51:2014:spell:floating-disk",
+      "srdName": "Floating Disk",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:57",
+      "name": "Bigby's Hand",
+      "cardUrl": "https://www.dndbeyond.com/spells/2352-bigbys-hand",
+      "srdId": "srd51:2014:spell:arcane-hand",
+      "srdName": "Arcane Hand",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:67",
+      "name": "Evard's black tentacles",
+      "cardUrl": "https://www.dndbeyond.com/spells/2344-evards-black-tentacles",
+      "srdId": "srd51:2014:spell:black-tentacles",
+      "srdName": "Black Tentacles",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:68",
+      "name": "Drawmij's instant summons",
+      "cardUrl": "https://www.dndbeyond.com/spells/2359-drawmijs-instant-summons",
+      "srdId": "srd51:2014:spell:instant-summons",
+      "srdName": "Instant Summons",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    },
+    {
+      "observationId": "dndsu:spells:79",
+      "name": "Tasha's hideous laughter",
+      "cardUrl": "https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter",
+      "srdId": "srd51:2014:spell:hideous-laughter",
+      "srdName": "Hideous Laughter",
+      "nameEvidence": "publisher-pair-and-catalog-reference",
+      "rulesIdentityEstablished": false
+    }
+  ],
+  "open": [
+    {
+      "observationId": "dndsu:spells:101",
+      "name": "Blade ward",
+      "cardUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+      "level": 0,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:71",
+      "name": "Friends",
+      "cardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+      "level": 0,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:348",
+      "name": "Thorn whip",
+      "cardUrl": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+      "level": 0,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:59",
+      "name": "Armor of Agathys",
+      "cardUrl": "https://www.dndbeyond.com/spells/2310-armor-of-agathys",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:305",
+      "name": "Arms of Hadar",
+      "cardUrl": "https://www.dndbeyond.com/spells/2311-arms-of-hadar",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:86",
+      "name": "Chromatic orb",
+      "cardUrl": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:37",
+      "name": "Compelled duel",
+      "cardUrl": "https://www.dndbeyond.com/spells/2313-compelled-duel",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:56",
+      "name": "Dissonant whispers",
+      "cardUrl": "https://www.dndbeyond.com/spells/2314-dissonant-whispers",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:212",
+      "name": "Ensnaring strike",
+      "cardUrl": "https://www.dndbeyond.com/spells/2315-ensnaring-strike",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:50",
+      "name": "Hail of thorns",
+      "cardUrl": "https://www.dndbeyond.com/spells/2316-hail-of-thorns",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:312",
+      "name": "Hex",
+      "cardUrl": "https://www.dndbeyond.com/spells/2317-hex",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:147",
+      "name": "Ray of sickness",
+      "cardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:224",
+      "name": "Searing smite",
+      "cardUrl": "https://www.dndbeyond.com/spells/2319-searing-smite",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:52",
+      "name": "Thunderous smite",
+      "cardUrl": "https://www.dndbeyond.com/spells/2322-thunderous-smite",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:15",
+      "name": "Witch bolt",
+      "cardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:46",
+      "name": "Wrathful smite",
+      "cardUrl": "https://www.dndbeyond.com/spells/2324-wrathful-smite",
+      "level": 1,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:76",
+      "name": "Beast sense",
+      "cardUrl": "https://www.dndbeyond.com/spells/2325-beast-sense",
+      "level": 2,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:190",
+      "name": "Cloud of daggers",
+      "cardUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+      "level": 2,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:81",
+      "name": "Cordon of arrows",
+      "cardUrl": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows",
+      "level": 2,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:134",
+      "name": "Crown of madness",
+      "cardUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+      "level": 2,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:31",
+      "name": "Phantasmal force",
+      "cardUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+      "level": 2,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:3",
+      "name": "Aura of vitality",
+      "cardUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:213",
+      "name": "Blinding smite",
+      "cardUrl": "https://www.dndbeyond.com/spells/2334-blinding-smite",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:268",
+      "name": "Conjure barrage",
+      "cardUrl": "https://www.dndbeyond.com/spells/2335-conjure-barrage",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:156",
+      "name": "Crusader's mantle",
+      "cardUrl": "https://www.dndbeyond.com/spells/2336-crusaders-mantle",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:339",
+      "name": "Elemental weapon",
+      "cardUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:280",
+      "name": "Feign death",
+      "cardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:47",
+      "name": "Hunger of Hadar",
+      "cardUrl": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:174",
+      "name": "Lightning arrow",
+      "cardUrl": "https://www.dndbeyond.com/spells/2341-lightning-arrow",
+      "level": 3,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:4",
+      "name": "Aura of life",
+      "cardUrl": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+      "level": 4,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:5",
+      "name": "Aura of purity",
+      "cardUrl": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+      "level": 4,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:85",
+      "name": "Grasping vine",
+      "cardUrl": "https://www.dndbeyond.com/spells/2345-grasping-vine",
+      "level": 4,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:200",
+      "name": "Staggering smite",
+      "cardUrl": "https://www.dndbeyond.com/spells/2350-staggering-smite",
+      "level": 4,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:117",
+      "name": "Banishing smite",
+      "cardUrl": "https://www.dndbeyond.com/spells/2351-banishing-smite",
+      "level": 5,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:135",
+      "name": "Circle of power",
+      "cardUrl": "https://www.dndbeyond.com/spells/2353-circle-of-power",
+      "level": 5,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:269",
+      "name": "Conjure volley",
+      "cardUrl": "https://www.dndbeyond.com/spells/2354-conjure-volley",
+      "level": 5,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:296",
+      "name": "Destructive wave",
+      "cardUrl": "https://www.dndbeyond.com/spells/2355-destructive-wave",
+      "level": 5,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:14",
+      "name": "Swift quiver",
+      "cardUrl": "https://www.dndbeyond.com/spells/2357-swift-quiver",
+      "level": 5,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:150",
+      "name": "Arcane gate",
+      "cardUrl": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+      "level": 6,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:345",
+      "name": "Telepathy",
+      "cardUrl": "https://www.dndbeyond.com/spells/2364-telepathy",
+      "level": 8,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:84",
+      "name": "Tsunami",
+      "cardUrl": "https://www.dndbeyond.com/spells/2365-tsunami",
+      "level": 8,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    },
+    {
+      "observationId": "dndsu:spells:320",
+      "name": "Power word heal",
+      "cardUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+      "level": 9,
+      "candidateIds": [],
+      "status": "no-bundled-srd-name-reference"
+    }
+  ],
+  "openByLevel": [
+    3,
+    13,
+    5,
+    8,
+    4,
+    5,
+    1,
+    0,
+    2,
+    1
+  ],
+  "namedPublisherTextReusePermission": "not-established"
+}
