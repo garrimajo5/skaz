@@ -1376,6 +1376,86 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=238"
+    },
+    {
+      "url": "https://dnd.su/items/224-bag-of-devouring/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:bag-of-devouring",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=210"
+    },
+    {
+      "url": "https://dnd.su/items/207-candle-of-invocation/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:candle-of-invocation",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=213"
+    },
+    {
+      "url": "https://dnd.su/items/88-deck-of-illusions/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:deck-of-illusions",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=216"
+    },
+    {
+      "url": "https://dnd.su/items/209-pipes-of-haunting/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:pipes-of-haunting",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232"
+    },
+    {
+      "url": "https://dnd.su/items/208-pipes-of-the-sewers/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:pipes-of-the-sewers",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232"
+    },
+    {
+      "url": "https://dnd.su/items/129-robe-of-stars/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:robe-of-stars",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=239"
+    },
+    {
+      "url": "https://dnd.su/items/228-sphere-of-annihilation/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:sphere-of-annihilation",
+      "attunement": false,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242"
+    },
+    {
+      "url": "https://dnd.su/items/231-talisman-of-pure-good/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:talisman-of-pure-good",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247"
+    },
+    {
+      "url": "https://dnd.su/items/230-talisman-of-the-sphere/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:talisman-of-the-sphere",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247"
+    },
+    {
+      "url": "https://dnd.su/items/229-talisman-of-ultimate-evil/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:talisman-of-ultimate-evil",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247"
     }
   ],
   "bestiary": [

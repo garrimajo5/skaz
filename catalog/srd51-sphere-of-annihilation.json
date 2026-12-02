@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:sphere-of-annihilation",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сфера аннигиляции",
+        "en": "Sphere of Annihilation"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242–243.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nЧёрная сфера диаметром 2 фута уничтожает материю, проходящую сквозь неё или через которую она проходит. Артефакты исключены, если они специально не уязвимы к сфере. Всё остальное, что касается сферы без полного поглощения, получает 4к10 урона силовым полем.\n\nСфера неподвижна, пока ею никто не управляет. В пределах 60 футов от неуправляемой сферы действием можешь совершить проверку Интеллекта (Магия) СЛ 25. При успехе сдвинь её в выбранном направлении на расстояние до 5 × модификатор Интеллекта футов, минимум 5 футов. При провале она смещается на 10 футов к тебе.\n\nКогда сфера входит в пространство существа, оно должно преуспеть в спасброске Ловкости СЛ 13 или коснуться сферы и получить 4к10 урона силовым полем. Для перехвата управления совершите встречные проверки Интеллекта (Магия). Победитель управляет сферой и перемещает её как обычно.\n\nПри соприкосновении с планарным порталом или внепространственным объёмом мастер бросает к100. 01–50: сфера уничтожена. 51–85: проходит через портал или входит в объём. 86–100: разлом переносит её и всех существ и предметы в пределах 180 футов на случайный план.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:spell:gate",
+        "srd51:2014:item:portable-hole"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "legendary",
+        "attunement": false
+      }
+    }
+  ]
+}

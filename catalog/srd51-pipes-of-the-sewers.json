@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:pipes-of-the-sewers",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Крысиные свирели",
+        "en": "Pipes of the Sewers"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=232",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 232–233.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nДля использования требуется владение духовыми инструментами. Пока настроен, обычные и гигантские крысы к тебе безразличны и не нападают, пока ты им не угрожаешь и не вредишь.\n\nЕсли действием играешь, можешь бонусным действием потратить 1–3 заряда. За заряд приходит один рой, если в пределах половины мили хватает крыс по решению мастера. Иначе заряд пропадает. Призванные рои идут к музыке кратчайшим доступным путём и сами по себе тебе не подчиняются.\n\nЕсли во время игры в пределах 30 футов оказывается рой, который никем не управляется, можешь сделать встречную проверку твоей Харизмы против Мудрости роя. При проигрыше рой ведёт себя как обычно и на 24 часа становится невосприимчивым к мелодии этих свирелей.\n\nПри успехе рой дружелюбен к тебе и спутникам, пока ты продолжаешь играть действием каждый раунд. Он выполняет команды. Без команд защищается и больше ничего не делает. Если в начале своего хода рой не слышит музыку, управление заканчивается. Он ведёт себя как обычно, и мелодия не влияет на него 24 часа. На рассвете восстанавливаются 1к3 потраченных зарядов.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:monster:swarm-of-rats"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": true,
+        "charges": {
+          "max": 3,
+          "recharge": "1к3 потраченных зарядов на рассвете"
+        }
+      }
+    }
+  ]
+}

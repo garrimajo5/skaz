@@ -38677,6 +38677,446 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:bag-of-devouring",
+      "contentSha256": "3d50abfd4eaa390a43972c2860c9da9ec44cdc924ef07247a1d2bb9139fc1527",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/bag-of-devouring.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c9f6a345c3e947c1035e2819e424d4a3bae337397fd94ea662af20d21c9fd9de",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/bag-of-devouring-original-3267d09c25c2cdf3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 257733,
+          "sha256": "3267d09c25c2cdf3bf42a2bbcb01dcd1508ce40747d9b151a34858f5349a77c3",
+          "derivedFrom": "c9f6a345c3e947c1035e2819e424d4a3bae337397fd94ea662af20d21c9fd9de",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/bag-of-devouring-thumbnail-fb0a4e36d566b786.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 17669,
+          "sha256": "fb0a4e36d566b78623d671581cdf557b5075a72df2b226e94383e0f464e4660d",
+          "derivedFrom": "c9f6a345c3e947c1035e2819e424d4a3bae337397fd94ea662af20d21c9fd9de",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:candle-of-invocation",
+      "contentSha256": "c4e5482de2f5dcfb0b49b8cdb4e484443575ea24e3b6cdf928382886bbb43e33",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/candle-of-invocation.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5a3c21db16f5d20a29c6e61245f54206569299a3e50d31901d1a11cb3000174f",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/candle-of-invocation-original-540ae9a7f4089b17.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 131165,
+          "sha256": "540ae9a7f4089b17fa763f9b830945abeb2ff7468320135b530c26bc737592e0",
+          "derivedFrom": "5a3c21db16f5d20a29c6e61245f54206569299a3e50d31901d1a11cb3000174f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/candle-of-invocation-thumbnail-53b312831a2a0762.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9159,
+          "sha256": "53b312831a2a0762407a856ba5b6bbbdf2ded4ea796a454479f52afab520d42e",
+          "derivedFrom": "5a3c21db16f5d20a29c6e61245f54206569299a3e50d31901d1a11cb3000174f",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:deck-of-illusions",
+      "contentSha256": "2afccba18f9158932b47bfc19aa2be7a09634e9dbf94905a12d4323dd09bf182",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/deck-of-illusions.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "c62720056ea9c14ac70a408f46855762687968e1059bbc7d270770ad75d94266",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/deck-of-illusions-original-b5d5b7376f97125e.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 283370,
+          "sha256": "b5d5b7376f97125e0c6c7f7c5a247f111c725375de25352627fd0a33c13c6aef",
+          "derivedFrom": "c62720056ea9c14ac70a408f46855762687968e1059bbc7d270770ad75d94266",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/deck-of-illusions-thumbnail-4f02aee05e2beee7.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 19424,
+          "sha256": "4f02aee05e2beee740941b5cbb19cc231b12616b92b4c3a1c8d1891f2d8e9d3a",
+          "derivedFrom": "c62720056ea9c14ac70a408f46855762687968e1059bbc7d270770ad75d94266",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pipes-of-haunting",
+      "contentSha256": "549ae194f31fc838550e45ca3f10310bc8ec3160484f369fb28c12cd9d399c80",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/pipes-of-haunting.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "746f5d97b57cad575462a44377862a7eaf08982429eb213bbc9706f8a6afd8c8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/pipes-of-haunting-original-e4e48ef6efd7528d.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 177252,
+          "sha256": "e4e48ef6efd7528db0190fe23ca5f7163ba6b052c1eb13361620ec8d4e9ac293",
+          "derivedFrom": "746f5d97b57cad575462a44377862a7eaf08982429eb213bbc9706f8a6afd8c8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/pipes-of-haunting-thumbnail-7dbfb58f59bfd8ca.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 12017,
+          "sha256": "7dbfb58f59bfd8caa85725c19b10eed1bfda986203e152254dc1da313b5ec96a",
+          "derivedFrom": "746f5d97b57cad575462a44377862a7eaf08982429eb213bbc9706f8a6afd8c8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pipes-of-the-sewers",
+      "contentSha256": "fe9bb52bae16de9f226787ff601e931c72e684a3e66d8d702ad1581f59b6df06",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/pipes-of-the-sewers.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "16601bd9bb00fa048b195c1b50d1562622f6dec4ee267ea64b8778c45aaa4de4",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/pipes-of-the-sewers-original-4d35c8e300b964bd.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 136068,
+          "sha256": "4d35c8e300b964bd777d857a8e0439ec3bb55ef03f6fa180d60b05bde5edf3c4",
+          "derivedFrom": "16601bd9bb00fa048b195c1b50d1562622f6dec4ee267ea64b8778c45aaa4de4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/pipes-of-the-sewers-thumbnail-08bb014d30c2dc46.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9855,
+          "sha256": "08bb014d30c2dc46413de49bc04592b9a0e771b01bfb1f41bbf0840acaffb2e4",
+          "derivedFrom": "16601bd9bb00fa048b195c1b50d1562622f6dec4ee267ea64b8778c45aaa4de4",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:robe-of-stars",
+      "contentSha256": "55dbea40fdc2c86d0d2f5f03831c442009a50b02971e094c8af6c1d62edf44c9",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/robe-of-stars.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "ecf3965e3d6f6f131cdb15dee323a99b878d26b41f3a588d60f05ff806b47b5c",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/robe-of-stars-original-92dd04492e6acd83.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 139808,
+          "sha256": "92dd04492e6acd83f61e5a013ad932025b6f94cd42d0064eb171d9fb779df268",
+          "derivedFrom": "ecf3965e3d6f6f131cdb15dee323a99b878d26b41f3a588d60f05ff806b47b5c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/robe-of-stars-thumbnail-3d1e800e8bf72d38.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10321,
+          "sha256": "3d1e800e8bf72d38db50872fe92423807b347ef0e1904d456ebb43bfeb38cca8",
+          "derivedFrom": "ecf3965e3d6f6f131cdb15dee323a99b878d26b41f3a588d60f05ff806b47b5c",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sphere-of-annihilation",
+      "contentSha256": "2a581af1cfc01f3570205c9309588f9d100b6f3c8809f232ca429f8c7a427690",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/sphere-of-annihilation.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "88a442cc8c90d1b0a8317f765eb91ece1f390d87affa433942fdbeaa1f64375e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/sphere-of-annihilation-original-3a1d401285e8333f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 97419,
+          "sha256": "3a1d401285e8333f02af92ff01ee560e22b133241de144d0782e0878f8fb929c",
+          "derivedFrom": "88a442cc8c90d1b0a8317f765eb91ece1f390d87affa433942fdbeaa1f64375e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/sphere-of-annihilation-thumbnail-6e11d7b6bf21de3a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7357,
+          "sha256": "6e11d7b6bf21de3ab3a1bd725334dcb3e6b0e35a2ebf52f3737b64b6b263b5d4",
+          "derivedFrom": "88a442cc8c90d1b0a8317f765eb91ece1f390d87affa433942fdbeaa1f64375e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:talisman-of-pure-good",
+      "contentSha256": "d176397bbc0f62181f375ddaab603370063cb3240e94218e5ad182c4df0b82ff",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/talisman-of-pure-good.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "12f5ba105bc1161d0994397409eb127f04006995388b3b500b72dd038b9b90df",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/talisman-of-pure-good-original-973dd4503d6bcbce.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 194833,
+          "sha256": "973dd4503d6bcbce0171a588fda84e2b639dedfb2f564c31c908369efe7d6700",
+          "derivedFrom": "12f5ba105bc1161d0994397409eb127f04006995388b3b500b72dd038b9b90df",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/talisman-of-pure-good-thumbnail-5000791adc1676cb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 14415,
+          "sha256": "5000791adc1676cbd3c640ea69f21fb4439b7183ccff6538b910b6dea3a25821",
+          "derivedFrom": "12f5ba105bc1161d0994397409eb127f04006995388b3b500b72dd038b9b90df",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:talisman-of-the-sphere",
+      "contentSha256": "60b02acca7726a80d22ffaff7bfa1afdb30d2bee2305af2146f439a3f3f12eb6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/talisman-of-the-sphere.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "0912cd86b4e5f5dcff97016d0d3fff0e6270369596911dba4828421e7843c654",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/talisman-of-the-sphere-original-58acdd9d942d263f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 147660,
+          "sha256": "58acdd9d942d263f8f424a229cd1be55ee065c81c5d25059353aea0977d0b79a",
+          "derivedFrom": "0912cd86b4e5f5dcff97016d0d3fff0e6270369596911dba4828421e7843c654",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/talisman-of-the-sphere-thumbnail-e5b454406057e6eb.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10940,
+          "sha256": "e5b454406057e6ebba8d99a5508067c96a839cf205c8e780fe17889d86ac6513",
+          "derivedFrom": "0912cd86b4e5f5dcff97016d0d3fff0e6270369596911dba4828421e7843c654",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:talisman-of-ultimate-evil",
+      "contentSha256": "f0ff3dc758c5228a908ca7a5c47f42615a9554922d31ffff524996462c18a359",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v205/talisman-of-ultimate-evil.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "3d9721af2859cd42e87095fda8a7285e4dd494ecc439bbc9e3fa77f08ab550f7",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-last-standalone-wondrous-77.md"
+      },
+      "files": {
+        "original": {
+          "path": "assets/art/items/talisman-of-ultimate-evil-original-4f209cd83b59a682.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 120509,
+          "sha256": "4f209cd83b59a682e28dbc1eb09168b91682264cbcf99a93765fc9e2c9810b9d",
+          "derivedFrom": "3d9721af2859cd42e87095fda8a7285e4dd494ecc439bbc9e3fa77f08ab550f7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "thumbnail": {
+          "path": "assets/art/items/talisman-of-ultimate-evil-thumbnail-86401aa6b9b87592.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8781,
+          "sha256": "86401aa6b9b875928893a43070668aa635b7ae86a4c032d8797970a45aa218b9",
+          "derivedFrom": "3d9721af2859cd42e87095fda8a7285e4dd494ecc439bbc9e3fa77f08ab550f7",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

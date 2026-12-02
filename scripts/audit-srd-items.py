@@ -16,6 +16,8 @@ normalize, ROOT, SHA256 = shared['normalize'], shared['ROOT'], shared['SHA256']
 RARITY = r'very rare|uncommon|common|rare|legendary|rarity varies'
 ROD_STAFF_PAGES = (205, 252)
 ATTUNEMENT_REQUIREMENTS = {
+    'by a creature of good alignment': 'Доброе мировоззрение',
+    'by a creature of evil alignment': 'Злое мировоззрение',
     'by a spellcaster': 'Заклинатель',
     'by a druid': 'Друид',
     'by a dwarf': 'Дварф',
@@ -41,6 +43,11 @@ STAFF_CHARGE_CLAUSES = {
     'Staff of the Magi': r'\bThe staff has (\d+) charges\b',
 }
 ITEM_CAPACITY_CLAUSES = {
+    'Pipes of Haunting': ('Pipes of the Sewers Wondrous item', r'\bThey have (\d+) charges\.'),
+    'Pipes of the Sewers': ('Plate Armor of Etherealness Armor', r'\bThe pipes have (\d+) charges\.'),
+    'Robe of Stars': ('Robe of the Archmagi Wondrous item', r"\b(Six) stars, located on the robe's upper front portion, are particularly large\."),
+    'Talisman of Pure Good': ('Talisman of the Sphere Wondrous item', r'\bThe talisman has (\d+) charges\.'),
+    'Talisman of Ultimate Evil': ('Tome of Clear Thought Wondrous item', r'\bThe talisman has (\d+) charges\.'),
     'Necklace of Fireballs': ('Necklace of Prayer Beads Wondrous item', r'^ This necklace has (1d\d+ \+ \d+) beads hanging from it\.'),
     'Robe of Scintillating Colors': ('', r'^ This robe has (\d+) charges, and it regains\b'),
     'Mace of Terror': ('', r'^ This magic weapon has (\d+) charges\.'),
@@ -71,7 +78,7 @@ ITEM_CAPACITY_CLAUSES = {
     ),
     'Ring of Three Wishes': ('', r'^ While wearing this ring, you can use an action to expend 1 of its (\d+) charges\b'),
 }
-CAPACITY_CONTINUATION = {'Staff of Power': 1, 'Chime of Opening': 1}
+CAPACITY_CONTINUATION = {'Pipes of the Sewers': 1, 'Staff of Power': 1, 'Chime of Opening': 1}
 ROD_STAFF_TITLE = r'Immovable Rod|Rod of [A-Z][a-z]+(?: [A-Z][a-z]+)?|Staff of (?:the )?[A-Z][a-z]+(?: (?:and|[A-Z][a-z]+)){0,2}'
 ROD_STAFF_HEADER = rf'\b(?P<name>{ROD_STAFF_TITLE}) (?P<kind>Staff|Rod), (?P<rarity>{RARITY})\b'
 RING_WAND_TITLE = r'(?:Ring|Wand) of (?:the )?[A-Z][A-Za-z-]+(?: (?:of|the|[A-Z][A-Za-z-]+))*'
@@ -180,8 +187,9 @@ def item_capacity(name, tail):
     if len(amounts) != 1:
         raise ValueError('Missing or duplicated item capacity: ' + name)
     amount = amounts[0]
-    if amount == 'ten':
-        return 10
+    word_amounts = {'ten': 10, 'six': 6}
+    if amount.lower() in word_amounts:
+        return word_amounts[amount.lower()]
     if amount.isdecimal():
         return int(amount)
     # The catalog field is a maximum, even when the initial amount is rolled.
@@ -249,7 +257,7 @@ def header(text, name):
     result = {'type': TYPES[match[1]], 'rarity': match[2].replace('rarity varies', 'varies').replace(' ', '-'),
               'attunement': match[3] is not None}
     if match[3]:
-        result['requirementEn'] = match[3].strip()
+        result['requirementEn'] = match[3].strip().replace(' al ignment', ' alignment')
     if name == 'Robe of the Archmagi':
         color = r"The robe's color corresponds to the alignment .*? You can't attune to a robe of the archmagi that doesn't correspond to your alignment\."
         if not re.match(r'^ This elegant garment[^.]*\. ' + color, tail, re.I):

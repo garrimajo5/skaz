@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:talisman-of-ultimate-evil",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Талисман абсолютного зла",
+        "en": "Talisman of Ultimate Evil"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=247",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v3",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 247.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nТребуется злое мировоззрение. Существо без доброго или злого мировоззрения при касании получает 6к6 некротического урона, доброе существо — 8к6. Такой же урон повторяется, если оно заканчивает ход, держа или неся талисман.\n\nЗлой жрец или паладин может использовать его как священный символ. Пока носишь или держишь талисман, как злой жрец или паладин получаешь +2 к броскам атак заклинаниями.\n\nДержа или нося талисман, можешь действием потратить 1 из 6 зарядов и выбрать одно видимое существо на земле в пределах 120 футов. Под доброй целью открывается огненная трещина. Спасбросок Ловкости СЛ 20, при провале цель проваливается и уничтожается без следа. Трещина закрывается без следа. После траты последнего заряда талисман уничтожается.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "legendary",
+        "attunement": true,
+        "charges": {
+          "max": 6,
+          "recharge": "Заряды не восстанавливаются. С последним зарядом талисман уничтожается."
+        },
+        "attunementRequirement": "Злое мировоззрение"
+      }
+    }
+  ]
+}
