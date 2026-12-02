@@ -45,5 +45,39 @@ class WondrousHeadingAuditTests(unittest.TestCase):
                 audit['coverage'](headings, cards)
 
 
+
+class WondrousFamilyAuditTests(unittest.TestCase):
+    def test_partial_family_does_not_count_a_completed_heading(self):
+        heading = {'nameEn': 'Bag of Tricks', 'page': 210}
+        variants = [{'nameEn': color + ' Bag of Tricks'} for color in ('Gray', 'Rust', 'Tan')]
+        groups = [{'heading': heading['nameEn'], 'pages': [210, 211], 'variants': variants}]
+        names = [entry['nameEn'] for entry in variants]
+        cards = [(name, 210) for name in names]
+        report = audit['coverage']([heading], cards[:2], groups)
+        self.assertEqual((report['preparedHeadings'], report['preparedVariants']), (0, 2))
+        self.assertEqual(report['missing'], [heading])
+        report = audit['coverage']([heading], cards, groups)
+        self.assertEqual((report['preparedHeadings'], report['preparedVariants']), (1, 3))
+        with self.assertRaisesRegex(ValueError, 'Unexpected Wondrous item card'):
+            audit['coverage']([heading], [(heading['nameEn'], 210)], groups)
+
+    def test_crystal_ball_named_specializations_and_ordinary_card(self):
+        source = ('Crystal Ball Wondrous item, very rare or legendary The variants are legendary. '
+                  'Crystal Ball of Mind Reading. Crystal Ball of Telepathy. Crystal Ball of True Seeing.')
+        variants = audit['variants_for']('Crystal Ball', source)
+        self.assertEqual([entry['rarity'] for entry in variants], ['very-rare', 'legendary', 'legendary', 'legendary'])
+        self.assertEqual(variants[-1]['id'], 'srd51:2014:item:crystal-ball-of-true-seeing')
+        with self.assertRaisesRegex(ValueError, 'Incomplete SRD variant table'):
+            audit['variants_for']('Crystal Ball', source.replace('Crystal Ball of Telepathy.', ''))
+
+    def test_stone_and_frost_split_without_merging_their_ids(self):
+        source = ('Type Strength Rarity Hill giant 21 Rare Stone/frost giant 23 Very rare '
+                  'Fire giant 25 Very rare Cloud giant 27 Legendary Storm giant 29 Legendary')
+        variants = audit['variants_for']('Belt of Giant Strength', source)
+        self.assertEqual(len(variants), 6)
+        self.assertNotEqual(variants[1]['id'], variants[2]['id'])
+        self.assertEqual([(entry['strength'], entry['rarity']) for entry in variants[1:3]],
+                         [(23, 'very-rare'), (23, 'very-rare')])
+
 if __name__ == '__main__':
     unittest.main()

@@ -62,19 +62,102 @@ def headings_on_page(page, number):
             for key, label in zip(keys, labels)]
 
 
-def coverage(headings, cards):
+VARIANT_FAMILIES = (
+    ('Bag of Tricks', 210, 211, 'Bead of Force Wondrous item,'),
+    ('Belt of Giant Strength', 211, 211, 'Berserker Axe Weapon'),
+    ('Crystal Ball', 214, 215, 'Cube of Force Wondrous item,'),
+    ('Elemental Gem', 220, 220, 'Elven Chain Armor'),
+    ('Ioun Stone', 227, 228, 'Iron Bands of Binding Wondrous item,'),
+)
+
+
+def slug(value):
+    return value.lower().replace(' ', '-')
+
+
+def position(key, name, rarity, **properties):
+    return {'id': 'srd51:2014:item:' + key, 'nameEn': name, 'rarity': rarity, **properties}
+
+
+def variants_for(name, text):
+    if name == 'Bag of Tricks':
+        colors = re.findall(r'\b(Gray|Rust|Tan) Bag of Tricks d8 Creature', text)
+        if colors == ['Gray', 'Rust', 'Tan']:
+            return [position(slug(color) + '-bag-of-tricks', color + ' Bag of Tricks', 'uncommon') for color in colors]
+    elif name == 'Belt of Giant Strength':
+        _, marker, table = text.partition('Type Strength Rarity ')
+        rows = re.findall(r'\b([A-Z][A-Za-z/]+) giant (\d+) (Rare|Very rare|Legendary)', table)
+        if marker and [kind for kind, _, _ in rows] == ['Hill', 'Stone/frost', 'Fire', 'Cloud', 'Storm']:
+            return [position(f'belt-of-{slug(kind)}-giant-strength', f'Belt of {kind.title()} Giant Strength',
+                             slug(rarity), strength=int(strength))
+                    for kinds, strength, rarity in rows for kind in kinds.split('/')]
+    elif name == 'Crystal Ball':
+        choices = re.findall(r'\bCrystal Ball of (Mind Reading|Telepathy|True Seeing)\.', text)
+        if ('very rare or legendary' in text and 'variants are legendary' in text and
+                choices == ['Mind Reading', 'Telepathy', 'True Seeing']):
+            return [position('crystal-ball', name, 'very-rare')] + [
+                position('crystal-ball-of-' + slug(choice), 'Crystal Ball of ' + choice, 'legendary')
+                for choice in choices]
+    elif name == 'Elemental Gem':
+        _, marker, table = text.partition('Gem Summoned Elemental ')
+        rows = re.findall(r'\b(Blue sapphire|Yellow diamond|Red corundum|Emerald) (Air|Earth|Fire|Water) elemental', table)
+        if marker and [material for material, _ in rows] == ['Blue sapphire', 'Yellow diamond', 'Red corundum', 'Emerald']:
+            return [position('elemental-gem-' + slug(material), 'Elemental Gem, ' + material.title(),
+                             'uncommon', element=element.lower()) for material, element in rows]
+    elif name == 'Ioun Stone':
+        rows = re.findall(r'\b([A-Z][A-Za-z ]*?) \((Rare|Very Rare|Legendary)\)\.', text)
+        if len(rows) == 14 and len({label for label, _ in rows}) == len(rows):
+            return [position('ioun-stone-' + slug(label), 'Ioun Stone, ' + label, slug(rarity))
+                    for label, rarity in rows]
+    raise ValueError(f'Incomplete SRD variant table: {name}')
+
+
+def variant_groups(get_page_text):
+    groups = []
+    for name, first, last, boundary in VARIANT_FAMILIES:
+        pages = list(range(first, last + 1))
+        text = ' '.join(normalize(get_page_text(number)) for number in pages)
+        _, start, rest = text.partition(name + ' Wondrous item,')
+        body, end, _ = rest.partition(boundary)
+        if not start or not end:
+            raise ValueError(f'Missing SRD family boundary: {name}')
+        groups.append({'heading': name, 'pages': pages, 'variants': variants_for(name, start + body)})
+    return groups
+
+
+def coverage(headings, cards, groups=()):
     by_name = {row['nameEn']: row for row in headings}
     if len(by_name) != len(headings):
         raise ValueError('Duplicate Wondrous item heading')
-    covered = set()
+    families = {group['heading'] for group in groups}
+    expected_variants = {}
+    for group in groups:
+        page = group['pages'][0]
+        if by_name.get(group['heading'], {}).get('page') != page:
+            raise ValueError(f'Unknown Wondrous item family: {group["heading"]}')
+        for variant in group['variants']:
+            if variant['nameEn'] in expected_variants:
+                raise ValueError(f'Duplicate Wondrous item variant: {variant["nameEn"]}')
+            expected_variants[variant['nameEn']] = page
+    covered, seen = set(), set()
     for name, page in cards:
         row = by_name.get(name)
-        if not row or row['page'] != page or name in covered:
+        expected = expected_variants.get(name)
+        if expected is None and row and name not in families:
+            expected = row['page']
+        if page != expected or name in seen:
             raise ValueError(f'Unexpected Wondrous item card: {name}, page {page}')
-        covered.add(name)
+        seen.add(name)
+        if name not in expected_variants:
+            covered.add(name)
+    for group in groups:
+        if all(variant['nameEn'] in seen for variant in group['variants']):
+            covered.add(group['heading'])
     return {
         'expectedHeadings': len(headings),
         'preparedHeadings': len(covered),
+        'expectedVariants': len(expected_variants),
+        'preparedVariants': len(seen & expected_variants.keys()),
         'missing': [row for row in headings if row['nameEn'] not in covered],
     }
 
@@ -95,6 +178,10 @@ def main():
             manifest['sourceUrl'] != SOURCE_URL or manifest['sourcePageRange'] != [FIRST_PAGE, LAST_PAGE] or
             manifest['headings'] != headings):
         raise SystemExit('Wondrous item headings differ from the pinned source.')
+    groups = variant_groups(lambda number: reader.pages[number - 1].extract_text())
+    variants = json.loads((ROOT / 'catalog/srd51-wondrous-variants.json').read_text(encoding='utf-8'))
+    if variants != {'schemaVersion': 1, 'ruleset': '5e-2014', 'sourceSha256': SHA256, 'groups': groups}:
+        raise SystemExit('Wondrous item variants differ from the pinned source.')
     code = (
         "import {bundledCatalog} from './server/bundled-catalog.mjs';"
         "const base=JSON.parse(process.argv[1]);"
@@ -105,7 +192,7 @@ def main():
     cards = json.loads(subprocess.check_output(
         ['node', '--input-type=module', '-e', code, json.dumps(manifest['sourceUrl'])],
         cwd=ROOT, encoding='utf-8'))
-    print(json.dumps(coverage(headings, cards), ensure_ascii=False, indent=2))
+    print(json.dumps(coverage(headings, cards, groups), ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

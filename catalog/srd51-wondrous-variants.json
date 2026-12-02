@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "groups": [
+    {
+      "heading": "Bag of Tricks",
+      "pages": [
+        210,
+        211
+      ],
+      "variants": [
+        {
+          "id": "srd51:2014:item:gray-bag-of-tricks",
+          "nameEn": "Gray Bag of Tricks",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "srd51:2014:item:rust-bag-of-tricks",
+          "nameEn": "Rust Bag of Tricks",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "srd51:2014:item:tan-bag-of-tricks",
+          "nameEn": "Tan Bag of Tricks",
+          "rarity": "uncommon"
+        }
+      ]
+    },
+    {
+      "heading": "Belt of Giant Strength",
+      "pages": [
+        211
+      ],
+      "variants": [
+        {
+          "id": "srd51:2014:item:belt-of-hill-giant-strength",
+          "nameEn": "Belt of Hill Giant Strength",
+          "rarity": "rare",
+          "strength": 21
+        },
+        {
+          "id": "srd51:2014:item:belt-of-stone-giant-strength",
+          "nameEn": "Belt of Stone Giant Strength",
+          "rarity": "very-rare",
+          "strength": 23
+        },
+        {
+          "id": "srd51:2014:item:belt-of-frost-giant-strength",
+          "nameEn": "Belt of Frost Giant Strength",
+          "rarity": "very-rare",
+          "strength": 23
+        },
+        {
+          "id": "srd51:2014:item:belt-of-fire-giant-strength",
+          "nameEn": "Belt of Fire Giant Strength",
+          "rarity": "very-rare",
+          "strength": 25
+        },
+        {
+          "id": "srd51:2014:item:belt-of-cloud-giant-strength",
+          "nameEn": "Belt of Cloud Giant Strength",
+          "rarity": "legendary",
+          "strength": 27
+        },
+        {
+          "id": "srd51:2014:item:belt-of-storm-giant-strength",
+          "nameEn": "Belt of Storm Giant Strength",
+          "rarity": "legendary",
+          "strength": 29
+        }
+      ]
+    },
+    {
+      "heading": "Crystal Ball",
+      "pages": [
+        214,
+        215
+      ],
+      "variants": [
+        {
+          "id": "srd51:2014:item:crystal-ball",
+          "nameEn": "Crystal Ball",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:crystal-ball-of-mind-reading",
+          "nameEn": "Crystal Ball of Mind Reading",
+          "rarity": "legendary"
+        },
+        {
+          "id": "srd51:2014:item:crystal-ball-of-telepathy",
+          "nameEn": "Crystal Ball of Telepathy",
+          "rarity": "legendary"
+        },
+        {
+          "id": "srd51:2014:item:crystal-ball-of-true-seeing",
+          "nameEn": "Crystal Ball of True Seeing",
+          "rarity": "legendary"
+        }
+      ]
+    },
+    {
+      "heading": "Elemental Gem",
+      "pages": [
+        220
+      ],
+      "variants": [
+        {
+          "id": "srd51:2014:item:elemental-gem-blue-sapphire",
+          "nameEn": "Elemental Gem, Blue Sapphire",
+          "rarity": "uncommon",
+          "element": "air"
+        },
+        {
+          "id": "srd51:2014:item:elemental-gem-yellow-diamond",
+          "nameEn": "Elemental Gem, Yellow Diamond",
+          "rarity": "uncommon",
+          "element": "earth"
+        },
+        {
+          "id": "srd51:2014:item:elemental-gem-red-corundum",
+          "nameEn": "Elemental Gem, Red Corundum",
+          "rarity": "uncommon",
+          "element": "fire"
+        },
+        {
+          "id": "srd51:2014:item:elemental-gem-emerald",
+          "nameEn": "Elemental Gem, Emerald",
+          "rarity": "uncommon",
+          "element": "water"
+        }
+      ]
+    },
+    {
+      "heading": "Ioun Stone",
+      "pages": [
+        227,
+        228
+      ],
+      "variants": [
+        {
+          "id": "srd51:2014:item:ioun-stone-absorption",
+          "nameEn": "Ioun Stone, Absorption",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-agility",
+          "nameEn": "Ioun Stone, Agility",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-awareness",
+          "nameEn": "Ioun Stone, Awareness",
+          "rarity": "rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-fortitude",
+          "nameEn": "Ioun Stone, Fortitude",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-greater-absorption",
+          "nameEn": "Ioun Stone, Greater Absorption",
+          "rarity": "legendary"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-insight",
+          "nameEn": "Ioun Stone, Insight",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-intellect",
+          "nameEn": "Ioun Stone, Intellect",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-leadership",
+          "nameEn": "Ioun Stone, Leadership",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-mastery",
+          "nameEn": "Ioun Stone, Mastery",
+          "rarity": "legendary"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-protection",
+          "nameEn": "Ioun Stone, Protection",
+          "rarity": "rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-regeneration",
+          "nameEn": "Ioun Stone, Regeneration",
+          "rarity": "legendary"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-reserve",
+          "nameEn": "Ioun Stone, Reserve",
+          "rarity": "rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-strength",
+          "nameEn": "Ioun Stone, Strength",
+          "rarity": "very-rare"
+        },
+        {
+          "id": "srd51:2014:item:ioun-stone-sustenance",
+          "nameEn": "Ioun Stone, Sustenance",
+          "rarity": "rare"
+        }
+      ]
+    }
+  ]
+}
