@@ -770,6 +770,38 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#RodofLordlyMight"
+    },
+    {
+      "url": "https://dnd.su/items/52-animated-shield/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:animated-shield",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#AnimatedShield"
+    },
+    {
+      "url": "https://dnd.su/items/123-arrow-catching-shield/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:arrow-catching-shield",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ArrowCatchingShield"
+    },
+    {
+      "url": "https://dnd.su/items/256-shield-of-missile-attraction/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:shield-of-missile-attraction",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#ShieldofMissileAttraction"
+    },
+    {
+      "url": "https://dnd.su/items/255-spellguard-shield/",
+      "sourceId": "101",
+      "catalogId": "srd51:2014:item:spellguard-shield",
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#SpellguardShield"
     }
   ],
   "bestiary": [
