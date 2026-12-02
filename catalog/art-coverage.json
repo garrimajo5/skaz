@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 909,
+  "total": 923,
   "counts": {
     "spell": {
       "total": 319,
       "accepted": 319
     },
     "item": {
-      "total": 267,
-      "accepted": 267
+      "total": 281,
+      "accepted": 281
     },
     "artifact": {
       "total": 1,
@@ -135,6 +135,20 @@
       "srd51:2014:item:horseshoes-of-speed",
       "srd51:2014:item:immovable-rod",
       "srd51:2014:item:instant-fortress",
+      "srd51:2014:item:ioun-stone-absorption",
+      "srd51:2014:item:ioun-stone-agility",
+      "srd51:2014:item:ioun-stone-awareness",
+      "srd51:2014:item:ioun-stone-fortitude",
+      "srd51:2014:item:ioun-stone-greater-absorption",
+      "srd51:2014:item:ioun-stone-insight",
+      "srd51:2014:item:ioun-stone-intellect",
+      "srd51:2014:item:ioun-stone-leadership",
+      "srd51:2014:item:ioun-stone-mastery",
+      "srd51:2014:item:ioun-stone-protection",
+      "srd51:2014:item:ioun-stone-regeneration",
+      "srd51:2014:item:ioun-stone-reserve",
+      "srd51:2014:item:ioun-stone-strength",
+      "srd51:2014:item:ioun-stone-sustenance",
       "srd51:2014:item:iron-bands-of-binding",
       "srd51:2014:item:iron-flask",
       "srd51:2014:item:javelin-of-lightning",

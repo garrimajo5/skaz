@@ -3,26 +3,26 @@
   "measurement": "in-process delivered PNG bytes; not browser network or offline cache",
   "encoder": "1.3.2.1-motley-456ae73",
   "recipe": "skaz-rgba-area-premultiplied-v1",
-  "acceptedCount": 909,
-  "selectedCount": 909,
+  "acceptedCount": 923,
+  "selectedCount": 923,
   "summary": {
     "thumbnail": {
-      "count": 909,
-      "totalBytes": 11641608,
+      "count": 923,
+      "totalBytes": 11756290,
       "maxBytes": 24576,
-      "p95Bytes": 20549,
+      "p95Bytes": 20519,
       "limitBytes": 32768
     },
     "card": {
-      "count": 909,
-      "totalBytes": 164037867,
+      "count": 923,
+      "totalBytes": 165677457,
       "maxBytes": 359979,
-      "p95Bytes": 293655,
+      "p95Bytes": 293528,
       "limitBytes": 393216
     }
   },
-  "uniqueFiles": 1818,
-  "uniqueBytes": 175679475,
+  "uniqueFiles": 1846,
+  "uniqueBytes": 177433747,
   "serverCache": {
     "files": 93,
     "bytes": 8382942,
@@ -1720,6 +1720,216 @@
         },
         "card": {
           "bytes": 189822,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-absorption",
+      "files": {
+        "thumbnail": {
+          "bytes": 7936,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 112184,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-agility",
+      "files": {
+        "thumbnail": {
+          "bytes": 10065,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 140988,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-awareness",
+      "files": {
+        "thumbnail": {
+          "bytes": 7431,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 101504,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-fortitude",
+      "files": {
+        "thumbnail": {
+          "bytes": 7188,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 103052,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-greater-absorption",
+      "files": {
+        "thumbnail": {
+          "bytes": 8799,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 130591,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-insight",
+      "files": {
+        "thumbnail": {
+          "bytes": 8806,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 125953,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-intellect",
+      "files": {
+        "thumbnail": {
+          "bytes": 10826,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 160164,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-leadership",
+      "files": {
+        "thumbnail": {
+          "bytes": 10421,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 156313,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-mastery",
+      "files": {
+        "thumbnail": {
+          "bytes": 9232,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 129100,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-protection",
+      "files": {
+        "thumbnail": {
+          "bytes": 7698,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 107922,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-regeneration",
+      "files": {
+        "thumbnail": {
+          "bytes": 5374,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 76064,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-reserve",
+      "files": {
+        "thumbnail": {
+          "bytes": 7359,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 107005,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-strength",
+      "files": {
+        "thumbnail": {
+          "bytes": 7627,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 106762,
+          "width": 384,
+          "height": 384
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-sustenance",
+      "files": {
+        "thumbnail": {
+          "bytes": 5920,
+          "width": 96,
+          "height": 96
+        },
+        "card": {
+          "bytes": 81988,
           "width": 384,
           "height": 384
         }

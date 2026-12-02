@@ -39997,6 +39997,622 @@
           "recipe": "skaz-rgba-area-premultiplied-v1"
         }
       }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-absorption",
+      "contentSha256": "63c6008bca3d891df6024d5207f345f39bdc104d6e472b913cd440dc4e196871",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-absorption.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "9a841c38e2dbe1d1a4389850eb3d59cec7bf7d323183034cc31579509e7f708a",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-absorption-thumbnail-fd215624e0e68b15.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8101,
+          "sha256": "fd215624e0e68b15ea94318feda850f9fdc7b20f5b1abc9666ec0c7cab9e9a5d",
+          "derivedFrom": "9a841c38e2dbe1d1a4389850eb3d59cec7bf7d323183034cc31579509e7f708a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-absorption-original-3b4a8b20408838b3.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 113168,
+          "sha256": "3b4a8b20408838b301300e32d2c4c3da2b2e25fd34ddc27fb2c9f2eca9a7f1ce",
+          "derivedFrom": "9a841c38e2dbe1d1a4389850eb3d59cec7bf7d323183034cc31579509e7f708a",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-agility",
+      "contentSha256": "de575abb7d036ff6a1c2b93c6f9960385da78a6eb89cd794d94ca64058886b8d",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-agility.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "5473c4daccbcf2ed2d8328ff8ffd5bc387d5ce31f8b1f78b3cdf733a33b9efeb",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-agility-thumbnail-ba7c071cdfbe437f.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10161,
+          "sha256": "ba7c071cdfbe437f3a6a9d47fdb76a6f1cb4351311147483196040ebcce29ee3",
+          "derivedFrom": "5473c4daccbcf2ed2d8328ff8ffd5bc387d5ce31f8b1f78b3cdf733a33b9efeb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-agility-original-5bb8d39ef35b57e8.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 141446,
+          "sha256": "5bb8d39ef35b57e88d91a44be1f213e20be0f2ff6b65d4a442c1180b8ae05b60",
+          "derivedFrom": "5473c4daccbcf2ed2d8328ff8ffd5bc387d5ce31f8b1f78b3cdf733a33b9efeb",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-awareness",
+      "contentSha256": "268f14cf5520acc15edf5b4bc27e51d97db4975241e18d01693f2f3245a77ff0",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-awareness.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b9db1cca9bd59532ad57e95875245449142ff605d8b4eb07a6d366af597452d5",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-awareness-thumbnail-d2fbc983244d8add.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7578,
+          "sha256": "d2fbc983244d8add7448930b9cf0dec5d9cd68d00b00e3f07234799de3d1263b",
+          "derivedFrom": "b9db1cca9bd59532ad57e95875245449142ff605d8b4eb07a6d366af597452d5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-awareness-original-de6503a3854374c9.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 102241,
+          "sha256": "de6503a3854374c960fc068b585b6ed3fe49dc3515dc369ca4a068005eeaf7ad",
+          "derivedFrom": "b9db1cca9bd59532ad57e95875245449142ff605d8b4eb07a6d366af597452d5",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-fortitude",
+      "contentSha256": "87650a8eafeae1ba7de6a1d190bb1ee837d0424dacaaaddf8ae3abe8e03ba63a",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-fortitude.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "aac69390434387c3cf172863f4c0351a0776b4d250952ea3d3ffbdbf6623d754",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-fortitude-thumbnail-ae846f155b6a5e5a.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7366,
+          "sha256": "ae846f155b6a5e5ab5e0f8aa0ba5ab982b686eded96bb6a1970ef3db778e30b3",
+          "derivedFrom": "aac69390434387c3cf172863f4c0351a0776b4d250952ea3d3ffbdbf6623d754",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-fortitude-original-dd93fe5ceea5e54f.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 104104,
+          "sha256": "dd93fe5ceea5e54faee8f4c3fa6e73400c89f213a97237ab254f3d1665e07be2",
+          "derivedFrom": "aac69390434387c3cf172863f4c0351a0776b4d250952ea3d3ffbdbf6623d754",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-greater-absorption",
+      "contentSha256": "d0af84815d745a3f9b4809b8ceecda3c8ea410d089720d55cd4f17cc961b99d4",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-greater-absorption.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "b052c9242f1f93d8827681748af92ec8e4702dac387e43bde85ef6a2f84cd663",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-greater-absorption-thumbnail-ecba4b228c88aaea.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8961,
+          "sha256": "ecba4b228c88aaea12dab00a0629731aa81e5850639b293b788d9a1bc8accb66",
+          "derivedFrom": "b052c9242f1f93d8827681748af92ec8e4702dac387e43bde85ef6a2f84cd663",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-greater-absorption-original-74bac6321bfca7f2.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 131602,
+          "sha256": "74bac6321bfca7f2e9afe0989b89772428aad031d5ecaaa841fee1b4ff3e538b",
+          "derivedFrom": "b052c9242f1f93d8827681748af92ec8e4702dac387e43bde85ef6a2f84cd663",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-insight",
+      "contentSha256": "ecfff6d360b8b60bdbeac375e55e59b43b56f7c979ae49c7a49087210942d3a3",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-insight.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "6cc154c743b57aa615153c32fc91e880c44df89560a683fc7dfb085635a3d335",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-insight-thumbnail-f6b7f808b3671585.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 8921,
+          "sha256": "f6b7f808b3671585201793cdf604a8f5e337114d07c90894d25df81ba40d3b0e",
+          "derivedFrom": "6cc154c743b57aa615153c32fc91e880c44df89560a683fc7dfb085635a3d335",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-insight-original-8bd92734c629ae38.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 126567,
+          "sha256": "8bd92734c629ae382603451a8843c68efcab1a01e0e813c28ae5bc576dd582db",
+          "derivedFrom": "6cc154c743b57aa615153c32fc91e880c44df89560a683fc7dfb085635a3d335",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-intellect",
+      "contentSha256": "d21d3a699506486e8be407ced347e6552840a44466701adc448667b90665f801",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-intellect.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d1b6aa500148c6e987c9aebe72b3440a26623ced0feb172034a2392b1bc6fb05",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-intellect-thumbnail-a8adab1f7d7846b0.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10952,
+          "sha256": "a8adab1f7d7846b05b2d756339fc757cdc7186dc19dcb53081640041cb06e03a",
+          "derivedFrom": "d1b6aa500148c6e987c9aebe72b3440a26623ced0feb172034a2392b1bc6fb05",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-intellect-original-c3b91ca1ec140889.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 160778,
+          "sha256": "c3b91ca1ec140889973e6cc07b9e17c7107402bd488df23d3dad6085c5bc1815",
+          "derivedFrom": "d1b6aa500148c6e987c9aebe72b3440a26623ced0feb172034a2392b1bc6fb05",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-leadership",
+      "contentSha256": "5e8aafbd3f1e3518b1d76403daa744dae1dcaaa8095979d69e41aa7bbc9ddc3c",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-leadership.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "fddd6cfbf60a68e069ac7216f34bae66ea193573a0a114ab294071db4bd154cf",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-leadership-thumbnail-7bf4db8966052109.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 10643,
+          "sha256": "7bf4db8966052109b1ed70660aa75660ae195c850d79a305ff566c2ca96d4521",
+          "derivedFrom": "fddd6cfbf60a68e069ac7216f34bae66ea193573a0a114ab294071db4bd154cf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-leadership-original-90b1c820a759b915.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 157056,
+          "sha256": "90b1c820a759b915ebc0777e511f7ee72e989df94d36d89a2a4e525b39f7f6bc",
+          "derivedFrom": "fddd6cfbf60a68e069ac7216f34bae66ea193573a0a114ab294071db4bd154cf",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-mastery",
+      "contentSha256": "1480852d769a8de8e4cf7f39723c7c67de110e6b7bd6235c1101b9323c18e455",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-mastery.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "fec849ea1360ec25739b7bb0a285062fcfdacb6c93c97dd6d6b1181603cc291b",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-mastery-thumbnail-152a0e7412496322.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 9463,
+          "sha256": "152a0e74124963220c7baca89b08f00ec05d385b8ac92de6e5a31c29d71ee6ce",
+          "derivedFrom": "fec849ea1360ec25739b7bb0a285062fcfdacb6c93c97dd6d6b1181603cc291b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-mastery-original-ec86a6d7f393dc94.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 129980,
+          "sha256": "ec86a6d7f393dc944074921dbf824f6f3479ed94647a51606be7b59b6b979aa2",
+          "derivedFrom": "fec849ea1360ec25739b7bb0a285062fcfdacb6c93c97dd6d6b1181603cc291b",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-protection",
+      "contentSha256": "e0d9b5c31c43e21a89e13221769a5a7c64ef761d6d68ce3273a1d88f8d2bece6",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-protection.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d2ebd4f6039e4e4de133f91be9f3db35573b7d4ac9d7e8878ae244b2d46cc4d8",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-protection-thumbnail-a26a346e46f32d99.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7871,
+          "sha256": "a26a346e46f32d998e51d4baeaaa6af9721de3aaac56a8aef005bde3204127f0",
+          "derivedFrom": "d2ebd4f6039e4e4de133f91be9f3db35573b7d4ac9d7e8878ae244b2d46cc4d8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-protection-original-28b76c627c76f2ea.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 108847,
+          "sha256": "28b76c627c76f2ea9400d93f6450df79ae5803b5b87b3896f437ec1fe9122f5b",
+          "derivedFrom": "d2ebd4f6039e4e4de133f91be9f3db35573b7d4ac9d7e8878ae244b2d46cc4d8",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-regeneration",
+      "contentSha256": "22aea5a05e1d861f4a5ebf5fdb0593b2bd361201218da3d04b9773aaf119b0ba",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-regeneration.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "8535480f18e97d6ff02d3844b24290dff623b3b190209444f429d4364ea4d710",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-regeneration-thumbnail-9f598f1fa3bc82b1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 5560,
+          "sha256": "9f598f1fa3bc82b16caffda7ab6db6eda124918c66fd7b77a78bb54bc8e9f791",
+          "derivedFrom": "8535480f18e97d6ff02d3844b24290dff623b3b190209444f429d4364ea4d710",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-regeneration-original-2025b95ba8fdf4c4.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 77159,
+          "sha256": "2025b95ba8fdf4c413e0e48ede063bd8ad5b24b59aad01f991724f896d03e125",
+          "derivedFrom": "8535480f18e97d6ff02d3844b24290dff623b3b190209444f429d4364ea4d710",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-reserve",
+      "contentSha256": "cf6a55f51c4a0613051f10bca470f08e987ec181e90a6d445e9d2efe0a26a1b2",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-reserve.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "2b60799f8733f520a3aad7fe79e1efc415a3bdfb4bb87ad372ee320925bde18e",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-reserve-thumbnail-8f46f8b453a4b854.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7463,
+          "sha256": "8f46f8b453a4b85485148afb5939b289a76b5659a5c1ceceab16411bae0893f0",
+          "derivedFrom": "2b60799f8733f520a3aad7fe79e1efc415a3bdfb4bb87ad372ee320925bde18e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-reserve-original-957f31680eafc410.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 107685,
+          "sha256": "957f31680eafc410084bc2d872f0f70b2d99541d6b8fd20bcbe4455809173058",
+          "derivedFrom": "2b60799f8733f520a3aad7fe79e1efc415a3bdfb4bb87ad372ee320925bde18e",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-strength",
+      "contentSha256": "10b133f15c533bfbcb4dd959cbcd09e20998fca3d7a5455f27561d9edbd7cd50",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-strength.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "d8a6e547fb0d8852632a95e352a230b42b9fd32606c391fbb6e5943bd350d955",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-strength-thumbnail-9cbd41dafb0e16a1.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 7839,
+          "sha256": "9cbd41dafb0e16a14fc402f49bb9cf0bd6680103881f76d3572e994ce4ebd0b9",
+          "derivedFrom": "d8a6e547fb0d8852632a95e352a230b42b9fd32606c391fbb6e5943bd350d955",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-strength-original-97ab5507c2efa090.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 107865,
+          "sha256": "97ab5507c2efa090b75c4cdf55f39c90202c91f0582fb95da8fbc9888e8cb6be",
+          "derivedFrom": "d8a6e547fb0d8852632a95e352a230b42b9fd32606c391fbb6e5943bd350d955",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ioun-stone-sustenance",
+      "contentSha256": "05fafc17b9ce8513246cd0724fd1d15d724596145f86691c66b5738cf0e11d62",
+      "status": "accepted",
+      "version": 1,
+      "crop": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "provenance": {
+        "method": "generated",
+        "author": "SKAZ; OpenAI built-in image generator",
+        "source": "Original generated for SKAZ, retained locally at data/art-production-v211/ioun-stone-sustenance.png",
+        "usage": "Original generated SKAZ artwork; no third-party artwork used",
+        "attribution": "SKAZ visual library",
+        "reviewedBy": "Codex visual and technical review",
+        "originalSha256": "047f614bbc6fbb681c17c7de45faf9b48c07596215261822a7bede10e5e0f248",
+        "derivation": "Premultiplied area resize from the unchanged generated alpha source."
+      },
+      "review": {
+        "by": "Codex visual and technical review",
+        "evidence": "docs/design/qa/srd-ioun-stones-77.md"
+      },
+      "files": {
+        "thumbnail": {
+          "path": "assets/art/items/ioun-stone-sustenance-thumbnail-68e701c86c343eea.png",
+          "width": 96,
+          "height": 96,
+          "bytes": 6110,
+          "sha256": "68e701c86c343eea35fc2925603d7ce9a068e921212eab0549fa2696f97233ef",
+          "derivedFrom": "047f614bbc6fbb681c17c7de45faf9b48c07596215261822a7bede10e5e0f248",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        },
+        "original": {
+          "path": "assets/art/items/ioun-stone-sustenance-original-1ba30fa610c8b5b6.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 82825,
+          "sha256": "1ba30fa610c8b5b6e47925445e4e49fd0f3af1760843498e48fafbc0ddd6fc9a",
+          "derivedFrom": "047f614bbc6fbb681c17c7de45faf9b48c07596215261822a7bede10e5e0f248",
+          "recipe": "skaz-rgba-area-premultiplied-v1"
+        }
+      }
     }
   ]
 }

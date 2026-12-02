@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:ioun-stone-absorption",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Камень Йоун поглощения",
+        "en": "Ioun Stone, Absorption"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-02; skaz wondrous v2",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 227–228.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\n\nКамень требует настройки. Действием подбрось его. Он кружит вокруг твоей головы на расстоянии 1к3 футов и даёт свой эффект. В это время он считается надетым предметом.\n\nЧтобы отделить камень от тебя, другое существо должно действием схватить его или поймать сетью, успешно бросив атаку против КД 24 либо пройдя проверку Ловкости (Акробатика) СЛ 24. Ты можешь действием схватить и убрать камень, завершив эффект. У камня КД 24, 10 хитов и сопротивление всему урону.\n\nБледно-лавандовый эллипсоид. Пока камень кружит вокруг головы, реакцией можешь отменить заклинание 4 круга или ниже от видимого тобой существа, если его единственная цель — ты. После отмены 20 суммарных кругов заклинаний камень тускнеет, становится серым и теряет магию. Если круг заклинания выше оставшегося запаса, отменить его камнем нельзя.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [],
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": true,
+        "charges": {
+          "max": 20,
+          "recharge": "Запас поглощённых кругов не восстанавливается. После 20 кругов камень теряет магию."
+        }
+      }
+    }
+  ]
+}

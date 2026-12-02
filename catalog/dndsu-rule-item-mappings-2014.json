@@ -1533,6 +1533,29 @@
       "attunement": true,
       "checkedOn": "2026-12-02",
       "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=214"
+    },
+    {
+      "url": "https://dnd.su/items/79-ioun-stone/",
+      "sourceId": "101",
+      "catalogIds": [
+        "srd51:2014:item:ioun-stone-absorption",
+        "srd51:2014:item:ioun-stone-agility",
+        "srd51:2014:item:ioun-stone-awareness",
+        "srd51:2014:item:ioun-stone-fortitude",
+        "srd51:2014:item:ioun-stone-greater-absorption",
+        "srd51:2014:item:ioun-stone-insight",
+        "srd51:2014:item:ioun-stone-intellect",
+        "srd51:2014:item:ioun-stone-leadership",
+        "srd51:2014:item:ioun-stone-mastery",
+        "srd51:2014:item:ioun-stone-protection",
+        "srd51:2014:item:ioun-stone-regeneration",
+        "srd51:2014:item:ioun-stone-reserve",
+        "srd51:2014:item:ioun-stone-strength",
+        "srd51:2014:item:ioun-stone-sustenance"
+      ],
+      "attunement": true,
+      "checkedOn": "2026-12-02",
+      "publisherRule": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=227"
     }
   ],
   "bestiary": [
