@@ -90,8 +90,8 @@ node --test tests/d07-ioun-source-boundary.test.mjs
 Kwalish видны 14 строк на одной странице. Восемь названий совпадают с
 наблюдениями источника 153, ещё шесть — отдельные строки камней Йоун из одного
 смешанного наблюдения. Powered Armor у Kwalish имеет отдельный цифровой адрес
-и ведёт к товару Kwalish. В реестре сохранены оба наблюдения, 153 и 218.
-Совпадение печатных правил пока не установлено. [Фильтр Kwalish](https://www.dndbeyond.com/magic-items?filter-source=40) ·
+и ведёт к товару Kwalish. В реестре сохранены `dndsu:items:10841` (источник 153)
+и `dndsu:items:10778` (источник 218). Совпадение печатных правил пока не установлено. [Фильтр Kwalish](https://www.dndbeyond.com/magic-items?filter-source=40) ·
 [Powered Armor](https://www.dndbeyond.com/magic-items/351921-powered-armor) ·
 [Оглавление Quests from the Infinite Staircase](https://www.dndbeyond.com/sources/dnd/qftis)
 

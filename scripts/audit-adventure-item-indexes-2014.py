@@ -97,7 +97,7 @@ def report(folder, checked_on):
     for filename in ('route-receipts.json', 'cross-route-receipts.json'):
         for row in json.loads((folder / filename).read_text(encoding='utf-8-sig')):
             url = row['requestedUrl']
-            if url in receipts or row['status'] != 303:
+            if url in receipts or row['status'] != 303 or row.get('bodyRead') is not False:
                 raise ValueError(f'Invalid access receipt: {url}')
             receipts[url] = {'status': row['status'], 'redirectUrl': row['redirectUrl'], 'bodyRead': False}
     for v in ioun_refs.values():
