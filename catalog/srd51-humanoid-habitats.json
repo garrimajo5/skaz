@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Humanoids",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:bugbear": {
+      "page": 266,
+      "habitats": [
+        "forest",
+        "grassland",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16817-bugbear",
+        "page": 120,
+        "sha256": "28962e8a4c9394fef55645b7c5aa1aa88c2e1c82e9a89d4587402b26def99a40",
+        "bytes": 365162
+      }
+    },
+    "srd51:2014:monster:duergar": {
+      "page": 305,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16850-duergar",
+        "page": 305,
+        "sha256": "a55edb6196aa806a1f467997b70ecea25923821a4c3dfb10a93a538400124281",
+        "bytes": 365130
+      }
+    },
+    "srd51:2014:monster:drow": {
+      "page": 307,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17133-drow",
+        "page": 307,
+        "sha256": "ff55c1ae71951e539c6252139a18220f3c01ef0fb0524421726d26bc563ed315",
+        "bytes": 364509
+      }
+    },
+    "srd51:2014:monster:gnoll": {
+      "page": 314,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16904-gnoll",
+        "page": 137,
+        "sha256": "49107f59baf86cf253f292f6997f28a9f8a5c21501963413a915ea90ae3fb502",
+        "bytes": 358753
+      }
+    },
+    "srd51:2014:monster:deep-gnome": {
+      "page": 315,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17211-deep-gnome-svirfneblin",
+        "page": 315,
+        "sha256": "a81d43590ecd507ce53acfa349bf7b13786f2cfca17cc50f8312f8244360628b",
+        "bytes": 368348
+      }
+    },
+    "srd51:2014:monster:goblin": {
+      "page": 315,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16907-goblin",
+        "page": 138,
+        "sha256": "ef04b3c18eaadcca4bccb37ac7b861dc0f9d56cee7178bff3c8db6b79b06810c",
+        "bytes": 367168
+      }
+    },
+    "srd51:2014:monster:grimlock": {
+      "page": 318,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16914-grimlock",
+        "page": 318,
+        "sha256": "bb163d955a25c9ceee769c61c687ca225ed1ff4129e4a28bd4e7a77db83971cf",
+        "bytes": 339686
+      }
+    },
+    "srd51:2014:monster:half-red-dragon-veteran": {
+      "page": 321,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16918-half-red-dragon-veteran",
+        "page": 321,
+        "sha256": "dfa5bf8fe91923bac29cb74d2c79d34bbc8d1828ee58fba83fcc13b92b7416cb",
+        "bytes": 368978
+      }
+    },
+    "srd51:2014:monster:hobgoblin": {
+      "page": 322,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16925-hobgoblin",
+        "page": 140,
+        "sha256": "e42fe80fe2323423307c8cf3496bcaa7e4cd18901d348c91900aef565a352dc3",
+        "bytes": 374768
+      }
+    },
+    "srd51:2014:monster:kobold": {
+      "page": 324,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16939-kobold",
+        "page": 142,
+        "sha256": "86ab6711b4f26ce19310eeff1dfe3bf1f7efe6cacdc5aef2e5f97b554dd132fe",
+        "bytes": 365214
+      }
+    },
+    "srd51:2014:monster:lizardfolk": {
+      "page": 326,
+      "habitats": [
+        "forest",
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16946-lizardfolk",
+        "page": 143,
+        "sha256": "00825ed5677d541e20c48b79f50fdccc111c98f37b65e0c8d0097624af642722",
+        "bytes": 367791
+      }
+    },
+    "srd51:2014:monster:werebear": {
+      "page": 326,
+      "habitats": [
+        "arctic",
+        "forest",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17053-werebear",
+        "page": 326,
+        "sha256": "da42a0e769edf86ccb0d68085694d4244c782d0f6e478c569983334e1619008e",
+        "bytes": 375240
+      }
+    },
+    "srd51:2014:monster:wereboar": {
+      "page": 327,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17054-wereboar",
+        "page": 327,
+        "sha256": "3008a1a9ac6d12779283c609c6921062f8771a8b56725f00756cc8c9b9f60969",
+        "bytes": 366185
+      }
+    },
+    "srd51:2014:monster:wererat": {
+      "page": 327,
+      "habitats": [
+        "forest",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17055-wererat",
+        "page": 327,
+        "sha256": "b3ce8fd5442a190c143d343c31684f074fcf692e5e2e71e7e6af81a2470c5e37",
+        "bytes": 372242
+      }
+    },
+    "srd51:2014:monster:weretiger": {
+      "page": 328,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17056-weretiger",
+        "page": 328,
+        "sha256": "e74c38a26100fd637c432768216e6979fa83cadbc58335535ae6662f3e273bcc",
+        "bytes": 368284
+      }
+    },
+    "srd51:2014:monster:werewolf": {
+      "page": 328,
+      "habitats": [
+        "forest",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17057-werewolf",
+        "page": 158,
+        "sha256": "476f900c98e70e6a3d6c40d949ee0564b0187ca76baa75c3a9bd663ba47de871",
+        "bytes": 368321
+      }
+    },
+    "srd51:2014:monster:merfolk": {
+      "page": 332,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16955-merfolk",
+        "page": 144,
+        "sha256": "d6d8bab76567369d0cd263add77c8100c0e0671c028a6d75d45e761560aa145a",
+        "bytes": 362357
+      }
+    },
+    "srd51:2014:monster:orc": {
+      "page": 339,
+      "habitats": [
+        "arctic",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16972-orc",
+        "page": 147,
+        "sha256": "821728a0060617cb62d1691cea0a87b6c9984188b2052224ae601d6f924d2dbe",
+        "bytes": 360475
+      }
+    },
+    "srd51:2014:monster:sahuagin": {
+      "page": 343,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17003-sahuagin",
+        "page": 343,
+        "sha256": "b6cac3555ab9320945bf2a993c8382323569e61e9ca0f5aab87a09f166e01896",
+        "bytes": 368841
+      }
+    }
+  }
+}
