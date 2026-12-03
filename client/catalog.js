@@ -95,7 +95,7 @@ const SkazCatalog = (() => {
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
-  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source'],monster:['challengeMax','monsterType','size','movement','alignment','source'],item:['itemType','attunement','source']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source'],monster:['challengeMax','monsterType','size','movement','alignment','language','source'],item:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
@@ -107,6 +107,33 @@ const SkazCatalog = (() => {
     'lawful-evil':'Законно-злое','neutral-evil':'Нейтрально-злое','chaotic-evil':'Хаотично-злое',
     any:'Любое',restricted:'Ограниченный выбор',weighted:'Вероятностный выбор',unaligned:'Без мировоззрения',
   };
+  const languageNames = {
+    common:'Общий', dwarvish:'Дварфский', elvish:'Эльфийский', giant:'Великаний',
+    gnomish:'Гномий', goblin:'Гоблинский', orc:'Орочий', abyssal:'Абиссальный',
+    celestial:'Небесный', draconic:'Драконий', 'deep-speech':'Глубинная речь',
+    infernal:'Инфернальный', primordial:'Первичный', sylvan:'Сильван', undercommon:'Подземный',
+    auran:'Ауран', aquan:'Акван', ignan:'Игнан', terran:'Терран', druidic:'Друидический',
+    'thieves-cant':'Воровской жаргон', sphinx:'Язык сфинксов', 'blink-dog':'Язык мерцающих псов',
+    'giant-eagle':'Язык гигантских орлов', 'giant-elk':'Язык гигантских лосей',
+    'giant-owl':'Язык гигантских сов', gnoll:'Гнолльский', otyugh:'Язык отьюгов',
+    sahuagin:'Язык сахуагинов', 'winter-wolf':'Язык зимних волков', worg:'Язык варгов',
+  };
+  const namedLanguageModes = {
+    speaks:'Говорит', understands:'Только понимает', form:'Речь зависит от формы',
+  };
+  const specialLanguageLabels = {
+    'speaks-all':'Говорит на всех языках', choice:'Языки на выбор', telepathy:'Телепатия',
+    commands:'Понимает команды на любом языке', depends:'Языки прежней жизни или создателя',
+    none:'Языков нет',
+  };
+  function languageChoices() {
+    const choices = coverage?.filters?.monsterLanguages ?? [];
+    const named = Object.entries(namedLanguageModes).flatMap(([mode, label]) => choices
+      .filter(key => key.startsWith(mode + ':') && Object.hasOwn(languageNames, key.split(':')[1]))
+      .map(key => [key, languageNames[key.split(':')[1]] + ' · ' + label])
+      .sort((a,b) => a[1].localeCompare(b[1], 'ru')));
+    return [...named, ...Object.entries(specialLanguageLabels).filter(([key]) => choices.includes(key))];
+  }
   const movementLabels = {walk:'Ходьба',fly:'Полёт',swim:'Плавание',climb:'Лазание',burrow:'Рытьё'};
   const componentLabels = {V:'Вербальный',S:'Соматический',M:'Материальный','V,S':'Вербальный + соматический','V,M':'Вербальный + материальный','S,M':'Соматический + материальный','V,S,M':'Все три компонента'};
   const sorts = {
@@ -137,10 +164,10 @@ const SkazCatalog = (() => {
       coverageOwner='';
       delete extraFilters.source;
       if(searchDraft)delete searchDraft.source;
-      syncSourceFilters();
+      syncFilterOptions();
     }
   }
-  function syncSourceFilters() {
+  function syncFilterOptions() {
     const draft=draftValues();
     const update=(name,choices,selected)=>{
       const field=document.querySelector('#catalog-specific select[name="'+name+'"]');
@@ -152,6 +179,7 @@ const SkazCatalog = (() => {
     };
     update('source',sourceChoices(draft.kind),draft.source);
     update('spellSubclass',subclassChoices(draft.spellClass),draft.spellSubclass);
+    update('language',languageChoices(),draft.language);
   }
   function filterControl(category,value='',extra={}) {
     const key=filterKeys[category];if(!key)return '';
@@ -169,7 +197,8 @@ const SkazCatalog = (() => {
       +select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)
       +select('size','Размер',Object.entries(monsterSizes),extra.size)
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
-      +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment):'';
+      +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
+      +select('language','Языки · SRD 5.1',languageChoices(),extra.language):'';
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
@@ -376,7 +405,7 @@ const SkazCatalog = (() => {
   function refresh() {
     if (typeof page !== 'undefined' && page === 'library') {
       refreshResults();
-      syncSourceFilters();
+      syncFilterOptions();
       const notice = document.querySelector('.catalog-about .notice p');
       if (notice && coverage) notice.textContent = `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}. Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}`;
       const typeRegion=document.getElementById('catalog-creature-coverage');
@@ -589,7 +618,7 @@ const SkazCatalog = (() => {
     if(['scope','sort'].includes(field.name)&&event.type==='change')field.form.requestSubmit?.();
     if(field.name==='spellClass'&&event.type==='change'){
       if(!subclassChoices(field.value).some(([id])=>id===searchDraft.spellSubclass))searchDraft.spellSubclass='';
-      syncSourceFilters();
+      syncFilterOptions();
     }
     if(field.name==='kind'){
       for(const key of filterFields)delete searchDraft[key];

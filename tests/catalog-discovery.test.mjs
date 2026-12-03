@@ -119,3 +119,64 @@ test('alignment filters use the reviewed statblock and distinguish explicit choi
   assert.equal(search(customStore,{kind:'monster',q}).total,2);
   assert.equal(search(customStore,{kind:'monster',q,alignment:'neutral-good'}).total,0);
 });
+
+test('bestiary languages distinguish direct speech, understanding, conditions and telepathy', t => {
+  const store = fixture(t);
+  const monsters = fields => search(store,{kind:'monster',...fields});
+  const names = (q,language) => monsters({q,language}).entries.map(row => row.name.en);
+  assert.deepEqual(names('invisible stalker','speaks:auran'), ['Invisible Stalker']);
+  assert.deepEqual(names('invisible stalker','understands:common'), ['Invisible Stalker']);
+  assert.deepEqual(names('invisible stalker','speaks:common'), []);
+  assert.deepEqual(names('werewolf','form:common'), ['Werewolf']);
+  assert.deepEqual(names('werewolf','speaks:common'), []);
+  assert.deepEqual(names('acolyte','choice'), ['Acolyte']);
+  assert.deepEqual(names('acolyte','speaks:common'), []);
+  assert.deepEqual(names('dretch','telepathy'), ['Dretch']);
+  assert.deepEqual(names('dretch','speaks:abyssal'), ['Dretch']);
+  assert.deepEqual(names('dretch','understands:abyssal'), []);
+  assert.deepEqual(names('aboleth','speaks:common'), []);
+  assert.deepEqual(names('couatl','speaks-all'), ['Couatl']);
+  assert.deepEqual(names('shield guardian','commands'), ['Shield Guardian']);
+  assert.deepEqual(names('shield guardian','understands:common'), []);
+  assert.ok(names('skeleton','depends').includes('Skeleton'));
+  assert.deepEqual(names('diseased giant rat','none'), ['Diseased Giant Rat']);
+
+  assert.equal(monsters({language:'speaks:common'}).total,64);
+  assert.equal(monsters({language:'understands:common'}).total,9);
+  assert.equal(monsters({language:'form:common'}).total,5);
+  assert.equal(monsters({language:'telepathy'}).total,23);
+  assert.equal(monsters({language:'none'}).total,128);
+  const compare = {language:'none',alignment:'unaligned',source:'System Reference Document 5.1',sort:'challenge-desc'};
+  const expected = monsters({...compare,limit:'100'});
+  const first = monsters({...compare,limit:'20'});
+  const next = monsters({...compare,limit:'20',offset:'20'});
+  assert.ok(expected.total > 40);
+  assert.deepEqual([...first.entries,...next.entries],expected.entries.slice(0,40));
+
+  const options = store.catalog.coverage().filters.monsterLanguages;
+  assert.ok(options.includes('form:common') && options.includes('telepathy'));
+  assert.ok(!options.includes('speaks:invented'));
+  assert.throws(() => monsters({language:'speaks:invented'}),{status:400});
+  assert.throws(() => search(store,{kind:'spell',language:'telepathy'}),{status:400});
+  assert.throws(() => store.catalog.search(new URLSearchParams('kind=monster&language=none&language=telepathy')),{status:400});
+});
+
+test('bestiary language filters cannot attribute reviewed languages to an altered card', t => {
+  const store = fixture(t);
+  const query = {kind:'monster',q:'treant'};
+  const [entry] = search(store,query).entries;
+  const alteredCards = [
+    {...entry,text:'Личное описание.'},
+    {...entry,source:{...entry.source,url:entry.source.url.replace(/#page=\d+$/,'#page=322')}},
+  ];
+  for (const card of alteredCards) {
+    const personalStore = openStore(':memory:');
+    try {
+      personalStore.catalog.importEntries({schemaVersion:1,entries:[card]},{apply:true});
+      assert.equal(search(personalStore,query).total,1);
+      assert.equal(search(personalStore,{...query,language:'speaks:common'}).total,0);
+    } finally {
+      personalStore.close();
+    }
+  }
+});
