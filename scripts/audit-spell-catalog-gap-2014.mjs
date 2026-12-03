@@ -8,9 +8,52 @@ import {compareNames, normalizeName} from './audit-dndsu-names.mjs';
 const indexUrl = 'https://dnd.su/piece/spells/index-list/';
 const phbSource = '102';
 const eligible = 'eligible-publication-records-need-review';
+const publisherCardUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[0-9]+-[a-z0-9-]+$/;
+const catalogFile = name => new URL('../catalog/'+name+'.json',import.meta.url);
+
+const publisherInputs = [
+  ['102','d07-phb2014-srd-spell-gap','open'],
+  ['109','xge-eepc-spell-locators-2014','records'],
+  ['112','d07-ravnica-encode-thoughts-boundary-2014','spell'],
+  ['115','d07-acquisitions-spell-index-2014','spells'],
+  ['116','d07-wildemount-dunamancy-locators-2014','spells'],
+  ['116','d07-wildemount-release-spell-links-2014','spells'],
+  ['117','d07-tasha-scag-spell-boundary-2014','spells'],
+  ['120','d07-rime-spell-magen-boundary-2014','spells'],
+  ['152','d07-fizban-spell-playtest-boundary-2014','spells'],
+  ['153','d07-kwalish-spell-source-boundary-2014','spells'],
+  ['155','d07-strixhaven-spell-index-2014','spells'],
+  ['160','d07-spelljammer-spell-source-2014','spells'],
+  ['205','d07-planescape-spell-source-2014','spells'],
+  ['207','d07-many-things-spell-boundary-2014','spells'],
+];
 
 function load(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+export function loadSpellPublisherEvidence() {
+  const links = [];
+  for (const [sourceId,file,key] of publisherInputs) {
+    for (const row of [load(catalogFile(file))[key]].flat()) {
+      if (row.editorialCardUrl === null) continue;
+      const name = row.observationName ?? row.digitalName ?? row.name;
+      const url = row.cardUrl ?? row.editorialCardUrl;
+      if (!name || !publisherCardUrl.test(url)) throw Error('Invalid publisher link in '+file);
+      links.push({id:row.observationId, name, sourceId, url, level:row.level ?? row.indexFields?.level});
+    }
+  }
+  const companion = load(catalogFile('eepc-spell-inventory-2014'));
+  const publisherPdf = companion.publisherSources.find(row=>row.id==='ee2015');
+  const pages = companion.records.map(row => {
+    const page = row.pdfPages.ee2015;
+    if (!Number.isInteger(page) || page<1 || page>publisherPdf.pageCount) {
+      throw Error('Invalid published EEPC page: '+row.observationId);
+    }
+    return {id:row.observationId, name:row.observedName, sourceId:'107', level:row.level,
+      url:publisherPdf.url+'#page='+page};
+  });
+  return {links,pages};
 }
 
 function byUniqueKey(rows, key, label) {
@@ -28,7 +71,9 @@ export function auditSpellGap({index, sources, evidence, aliases, entries}) {
     throw Error('Unexpected public 5e14 spell index');
   }
   const sourcesById = byUniqueKey(sources.records, row=>row.sourceId, 'source ID');
-  const phbById = byUniqueKey(evidence.open, row=>row.observationId, 'publisher witness ID');
+  const publisherById = byUniqueKey(evidence.links, row=>row.id, 'publisher witness ID');
+  const publisherPdfById = byUniqueKey(evidence.pages, row=>row.id, 'publisher PDF ID');
+  byUniqueKey(evidence.links, row=>row.url, 'publisher spell URL');
   const metaById = byUniqueKey(index.records, row=>row.pageId, 'observation ID');
   const publicCards = entries.filter(row=>row.kind==='spell' && row.ruleset==='5e-2014' &&
     ['cc-by-4.0','reference-only'].includes(row.source.usage));
@@ -72,12 +117,18 @@ export function auditSpellGap({index, sources, evidence, aliases, entries}) {
       titleMatches.push({id:row.id, catalogId:candidate, status:row.status, usage:entry.source.usage});
       continue;
     }
-    const phb = phbById.get(row.id);
-    if (phb && (!sourceIds.includes(phbSource) || phb.level!==level || normalizeName(phb.name)!==normalizeName(row.en) ||
-        !/^https:\/\/www\.dndbeyond\.com\/spells\/[0-9]+-[a-z0-9-]+$/.test(phb.cardUrl))) {
-      throw Error('Publisher witness no longer matches index: '+row.id);
+    const publisher = publisherById.get(row.id);
+    const pdf = publisherPdfById.get(row.id);
+    for (const witness of [publisher,pdf].filter(Boolean)) {
+      if (!sourceIds.includes(witness.sourceId) ||
+          witness.level!==undefined && witness.level!==level ||
+          normalizeName(witness.name)!==normalizeName(row.en)) {
+        throw Error('Publisher witness no longer matches index: '+row.id);
+      }
     }
-    missing.push(phb ? {...observation, publisherPhb2014:phb.cardUrl} : observation);
+    if (publisher) observation.publisher = {sourceId:publisher.sourceId, url:publisher.url};
+    if (pdf) observation.openPublisherPdf = pdf.url;
+    missing.push(observation);
     for (const id of sourceIds) {
       const data = sourceGaps.get(id) ?? {sourceId:id, title:sourcesById.get(id).observedTitle,
         evidenceUrl:sourcesById.get(id).evidenceUrl, missing:0};
@@ -90,7 +141,7 @@ export function auditSpellGap({index, sources, evidence, aliases, entries}) {
   const identity = publicCards.map(({id,name,source})=>[id,name.en,source.url,source.usage])
     .sort((a,b)=>a[0].localeCompare(b[0],'en'));
   return {
-    schemaVersion:1, ruleset:'5e-2014',
+    schemaVersion:2, ruleset:'5e-2014',
     index:{url:index.url, rawSha256:index.rawSha256},
     bundleIdentitySha256:createHash('sha256').update(JSON.stringify(identity)).digest('hex'),
     canonicalDenominator:null,
@@ -104,7 +155,9 @@ export function auditSpellGap({index, sources, evidence, aliases, entries}) {
       distinctCardsMatched:matchedIds.size,
       hasNoBundledMatch:missing.length,
       needsDisambiguation:review.length,
-      phbPublisherLinks:missing.filter(row=>row.publisherPhb2014).length,
+      publisherLinks:missing.filter(row=>row.publisher).length,
+      phbPublisherLinks:missing.filter(row=>row.publisher?.sourceId===phbSource).length,
+      openPublisherPdfLinks:missing.filter(row=>row.openPublisherPdf).length,
     },
     byLevel:Array.from({length:10},(_,level)=>missing.filter(row=>row.level===level).length),
     bySource:[...sourceGaps.values()].sort((a,b)=>b.missing-a.missing||a.sourceId.localeCompare(b.sourceId,'en')),
@@ -117,11 +170,10 @@ export function auditSpellGap({index, sources, evidence, aliases, entries}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const {values} = parseArgs({options:{index:{type:'string'},output:{type:'string'},check:{type:'string'}}});
   if (values.output && values.check) throw Error('Choose --output or --check');
-  const catalogFile = name => new URL('../catalog/'+name+'.json',import.meta.url);
   const result = auditSpellGap({
     index:load(values.index ?? catalogFile('dndsu-spell-index-metadata')),
     sources:load(catalogFile('numeric-source-scope-policy-2014')),
-    evidence:load(catalogFile('d07-phb2014-srd-spell-gap')),
+    evidence:loadSpellPublisherEvidence(),
     aliases:load(catalogFile('dndsu-name-aliases')),
     entries:bundledCatalog().bundle.entries,
   });

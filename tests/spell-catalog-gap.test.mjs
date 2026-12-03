@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {auditSpellGap} from '../scripts/audit-spell-catalog-gap-2014.mjs';
+import {auditSpellGap,loadSpellPublisherEvidence} from '../scripts/audit-spell-catalog-gap-2014.mjs';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
 
 const load = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json',import.meta.url),'utf8'));
 const index = load('dndsu-spell-index-metadata');
 const sources = load('numeric-source-scope-policy-2014');
-const evidence = load('d07-phb2014-srd-spell-gap');
+const evidence = loadSpellPublisherEvidence();
 const aliases = load('dndsu-name-aliases');
 const entries = bundledCatalog().bundle.entries;
 const inputs = {index,sources,evidence,aliases,entries};
@@ -20,13 +20,21 @@ test('public 5e14 completeness audit reconciles distinct official index pages wi
   assert.equal(result.counts.hasNoBundledMatch,205);
   assert.equal(result.counts.distinctCardsMatched,319);
   assert.equal(result.counts.phbPublisherLinks,42);
+  assert.equal(result.counts.publisherLinks,205);
+  assert.equal(result.counts.openPublisherPdfLinks,43);
   assert.deepEqual(result.byLevel,[22,30,34,32,22,25,17,8,8,7]);
   assert.equal(result.missing.length,new Set(result.missing.map(row=>row.id)).size);
   assert.equal(result.missing.filter(row=>row.sourceIds.length>1).length,47);
   assert.equal(result.review.length,0);
   assert.equal(result.bySource.find(row=>row.sourceId==='109').missing,95);
   assert.ok(result.missing.some(row=>row.en.toLowerCase()==='armor of agathys' &&
-    row.publisherPhb2014==='https://www.dndbeyond.com/spells/2310-armor-of-agathys'));
+    row.publisher.sourceId==='102'&&row.publisher.url==='https://www.dndbeyond.com/spells/2310-armor-of-agathys'));
+  assert.equal(new Set(result.missing.map(row=>row.publisher.url)).size,205);
+  assert.equal(result.missing.find(row=>row.en.toLowerCase()==='create magen').publisher.sourceId,'120');
+  assert.match(result.missing.find(row=>row.en.toLowerCase()==='absorb elements').openPublisherPdf,
+    /^https:\/\/media\.wizards\.com\/2015\/downloads\/dnd\/EE_PlayersCompanion\.pdf#page=/);
+  assert.equal(result.missing.find(row=>row.en.toLowerCase()==='gravity sinkhole').publisher.url,
+    'https://www.dndbeyond.com/spells/416802-gravity-sinkhole');
 });
 
 test('same title on a different circle, unknown sources and multiple candidates require review', ()=>{
