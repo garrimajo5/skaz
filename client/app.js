@@ -620,7 +620,13 @@ function modal(html,{retainView=false}={}){
   actorDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
- content.innerHTML=html;SkazStorage.decorate?.(content);
+ content.innerHTML=html;
+ const title=content.querySelector('h1,h2');
+ if(title){
+  title.id ||= 'workspace-dialog-title';
+  dialog.setAttribute('aria-labelledby',title.id);
+ }else dialog.removeAttribute('aria-labelledby');
+ SkazStorage.decorate?.(content);
  if(!dialog.open)dialog.showModal();
  if(!retainView){
   content.scrollTop=0;
