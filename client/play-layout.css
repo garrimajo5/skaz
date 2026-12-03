@@ -792,6 +792,7 @@ body[data-theme="polar"] .play-effects {
 }
 @media (max-width: 650px) {
   .play-heading { gap: 8px; }
+  .play-actor-strip { container: actor-strip / inline-size; }
   .play-hero-band { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; }
   .play-effects { grid-column: 1 / 3; }
   .play-gold { grid-column: 3; }
@@ -850,6 +851,17 @@ body[data-theme="polar"] .play-effects {
     justify-content: space-between;
     gap: 8px;
   }
+}
+
+/* Measure the narrow layout against the current text size. */
+@container actor-strip (max-width: 24ch) {
+  .play-hero-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-hero-band:has(.play-gold) .play-effects,
+  .play-hero-band > :is(.play-hero-name, .play-effects, .play-gold) {
+    grid-column: 1 / -1;
+  }
+  .play-hero-name strong { white-space: normal; }
+  .play-gold { justify-self: stretch; }
 }
 
 .skip-to-content {
