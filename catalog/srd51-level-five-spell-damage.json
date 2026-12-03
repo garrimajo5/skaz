@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-five",
+  "counts": {
+    "direct": 7,
+    "granted-attacks": 1,
+    "none": 28,
+    "self-hazard": 1
+  },
+  "entries": {
+    "srd51:2014:spell:animate-objects": {
+      "page": 116,
+      "damage": {
+        "kind": "granted-attacks",
+        "types": [
+          "bludgeoning"
+        ],
+        "refereeOptions": [
+          "piercing",
+          "slashing"
+        ]
+      }
+    },
+    "srd51:2014:spell:antilife-shell": {
+      "page": 116,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:arcane-hand": {
+      "page": 118,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning",
+          "force"
+        ],
+        "typeSelection": "hand-option"
+      }
+    },
+    "srd51:2014:spell:awaken": {
+      "page": 120,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:cloudkill": {
+      "page": 125,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "poison"
+        ]
+      }
+    },
+    "srd51:2014:spell:commune": {
+      "page": 126,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:commune-with-nature": {
+      "page": 126,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:cone-of-cold": {
+      "page": 127,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "srd51:2014:spell:conjure-elemental": {
+      "page": 128,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:contact-other-plane": {
+      "page": 129,
+      "damage": {
+        "kind": "self-hazard",
+        "types": [
+          "psychic"
+        ],
+        "trigger": "failed-planar-contact"
+      }
+    },
+    "srd51:2014:spell:contagion": {
+      "page": 129,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:creation": {
+      "page": 132,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dispel-evil-and-good": {
+      "page": 136,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dominate-person": {
+      "page": 138,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dream": {
+      "page": 138,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ],
+        "trigger": "target-wakes"
+      }
+    },
+    "srd51:2014:spell:flame-strike": {
+      "page": 145,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire",
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:geas": {
+      "page": 148,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ],
+        "trigger": "disobeys-instructions"
+      }
+    },
+    "srd51:2014:spell:greater-restoration": {
+      "page": 150,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:hallow": {
+      "page": 152,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:hold-monster": {
+      "page": 154,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:insect-plague": {
+      "page": 157,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "piercing"
+        ]
+      }
+    },
+    "srd51:2014:spell:legend-lore": {
+      "page": 158,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mass-cure-wounds": {
+      "page": 162,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mislead": {
+      "page": 165,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:modify-memory": {
+      "page": 166,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:passwall": {
+      "page": 167,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:planar-binding": {
+      "page": 168,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:raise-dead": {
+      "page": 173,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:reincarnate": {
+      "page": 174,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:scrying": {
+      "page": 176,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:seeming": {
+      "page": 177,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:telekinesis": {
+      "page": 185,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:telepathic-bond": {
+      "page": 185,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:teleportation-circle": {
+      "page": 186,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:tree-stride": {
+      "page": 188,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:wall-of-force": {
+      "page": 190,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:wall-of-stone": {
+      "page": 190,
+      "damage": {
+        "kind": "none"
+      }
+    }
+  }
+}

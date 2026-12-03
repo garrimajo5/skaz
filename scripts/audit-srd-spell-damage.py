@@ -1,4 +1,4 @@
-"""Audit damage evidence for SRD 5.1 spells of levels zero through four.
+"""Audit damage evidence for SRD 5.1 spells of levels zero through five.
 
 The supported descriptions were reviewed in the pinned PDF. Later circles need
 a separate review of conditional damage, alternatives and summoned attacks.
@@ -33,20 +33,30 @@ CONTEXTUAL_ATTACK_BONUS = re.compile(
 SELF_HAZARD = re.compile(
     r'\bexpels you and deals ' + AMOUNT + r' (' + TYPE + r') damage to you\b', re.I,
 )
-OCCUPIED_DESTINATION = re.compile(
-    r'\byou and any creature traveling with you each take ' + ROLL
-    + r' (' + TYPE + r') damage, and the spell fails to teleport you\b', re.I,
+HAZARD_CONDITIONS = {
+    'occupied-destination': re.compile(
+        r'\byou and any creature traveling with you each take ' + ROLL
+        + r' (' + TYPE + r') damage, and the spell fails to teleport you\b', re.I,
+    ),
+    'failed-planar-contact': re.compile(
+        r'\bon a failure, you take ' + ROLL + r' (' + TYPE + r') damage and are insane\b', re.I,
+    ),
+}
+ANIMATED_ATTACKS = re.compile(
+    r'\bslam attack with an attack bonus and bludgeoning damage determined by its size\b', re.I,
 )
+ANIMATED_ALTERNATIVES = re.compile(r'\binflicts slashing or piercing damage based on its form\b', re.I)
 UNTYPED_CLAUSE = re.compile(r'\b(?:takes?|deals?)\s[^.!?]*\bdamage\b[^.!?]*', re.I)
 NON_DAMAGE_CLAUSES = re.compile(
     r'\b(?:takes?|deals?) no (?:falling )?damage\b|'
     r'\btakes? damage, (?:the target can make|or someone uses)\b|'
     r"\bdoesn't take damage from falling 20 feet or less\b|"
     r'\bdeals only half damage with weapon attacks that use Strength\b|'
-    r'\btakes any damage(?: or if someone else uses an action|(?=\.))|'
+    r'\btakes any damage(?: or if someone else uses an action| or is targeted by another spell|(?=\.))|'
     r'\ba sound loud enough to deal thunder damage or deafen a creature\b|'
     r'\bcan still take damage from the heat\b|'
-    r'\btakes damage, it makes a new Wisdom saving throw\b',
+    r'\btakes damage, it makes a new Wisdom saving throw\b|'
+    r'\btakes damage, it is stunned until the end of its next turn\b',
     re.I,
 )
 REPEATED_DAMAGE = re.compile(
@@ -74,17 +84,20 @@ DAMAGE_TRIGGERS = {
     'ignited-web': re.compile(r'\bwebs exposed to fire burns away in 1 round\b', re.I),
     'movement-in-area': re.compile(r'\bmoves into or within the area, it takes 2d4 piercing damage\b', re.I),
     'melee-hit': re.compile(r'\ba creature within 5 feet of you hits you with a melee attack, the shield erupts\b', re.I),
+    'disobeys-instructions': re.compile(r'\bacts in a manner directly counter to your instructions\b', re.I),
+    'target-wakes': re.compile(r'\bwhen the target wakes up, it takes 3d6 psychic damage\b', re.I),
 }
 CONTEXTS = {
     'caster-alignment': re.compile(r'\bradiant damage \(if you are good or neutral\) or 3d8 necrotic damage \(if you are evil\)', re.I),
     'chosen-runes': re.compile(r'\byour choice when you create the glyph\b', re.I),
     'shield-variant': re.compile(r'\bfire damage from a warm shield, or 2d8 cold damage from a cold shield\b', re.I),
     'whirlpool-option': re.compile(r'\btakes 2d8 bludgeoning damage and is caught in the vortex\b', re.I),
+    'hand-option': re.compile(r'\bthe damage from the clenched fist option increases\b', re.I),
 }
 SCOPES = {
     0: ('srd51-cantrips', 24), 1: ('srd51-level-one', 49),
     2: ('srd51-level-two', 54), 3: ('srd51-level-three', 42),
-    4: ('srd51-level-four', 31),
+    4: ('srd51-level-four', 31), 5: ('srd51-level-five', 37),
 }
 
 
@@ -94,7 +107,7 @@ def normalize(text):
     for split, word in [
         ('transmutatio n', 'transmutation'), ('at tacks', 'attacks'),
         ('tak es', 'takes'), ('take s', 'takes'),
-        ('dam age', 'damage'), ('necromanc y', 'necromancy'),
+        ('dam age', 'damage'), ('necromanc y', 'necromancy'), ('slash ing', 'slashing'),
     ]:
         uniform = re.sub(r'\b' + split + r'\b', word, uniform)
     return uniform
@@ -130,14 +143,13 @@ def classify(text):
     natural_weapon = NATURAL_WEAPON.search(text)
     transfer = TRANSFERRED_DAMAGE.search(text)
     attack_bonus = CONTEXTUAL_ATTACK_BONUS.search(text)
-    travel_hazard = OCCUPIED_DESTINATION.search(text)
-    self_hazard = SELF_HAZARD.findall(text)
-    if travel_hazard:
-        self_hazard.append(travel_hazard.group(1))
+    animated_attacks = ANIMATED_ATTACKS.search(text)
+    hazards = [(name, pattern.search(text)) for name,pattern in HAZARD_CONDITIONS.items()]
+    self_hazard = SELF_HAZARD.findall(text) + [match.group(1) for _,match in hazards if match]
     direct_text = text
     for pattern in (
         WEAPON_ADDITION, WEAPON_CHANGE, NATURAL_WEAPON, TRANSFERRED_DAMAGE,
-        CONTEXTUAL_ATTACK_BONUS, SELF_HAZARD, OCCUPIED_DESTINATION,
+        CONTEXTUAL_ATTACK_BONUS, SELF_HAZARD, *HAZARD_CONDITIONS.values(),
     ):
         direct_text = pattern.sub('', direct_text)
     direct_patterns = (TYPED_DAMAGE, TYPE_BEFORE_ROLL, ALTERNATIVES)
@@ -150,7 +162,7 @@ def classify(text):
            for clause in UNTYPED_CLAUSE.findall(candidates)):
         raise ValueError('Damage clause needs source review')
     weapon = weapon_bonus or weapon_change or natural_weapon
-    if sum(bool(value) for value in (weapon, types, transfer, attack_bonus, self_hazard)) > 1:
+    if sum(bool(value) for value in (weapon, types, transfer, attack_bonus, self_hazard, animated_attacks)) > 1:
         raise ValueError('Mixed kinds of damage need source review')
     if weapon:
         damage = {'kind': 'weapon-modifier'}
@@ -167,9 +179,15 @@ def classify(text):
         return {'kind': 'attack-modifier', 'types': [attack_bonus.group(1).lower()]}
     if self_hazard:
         hazard = {'kind': 'self-hazard', 'types': sorted({kind.lower() for kind in self_hazard})}
-        if travel_hazard:
-            hazard['trigger'] = 'occupied-destination'
+        trigger = next((name for name,match in hazards if match), None)
+        if trigger:
+            hazard['trigger'] = trigger
         return hazard
+    if animated_attacks:
+        damage = {'kind': 'granted-attacks', 'types': ['bludgeoning']}
+        if ANIMATED_ALTERNATIVES.search(text):
+            damage['refereeOptions'] = ['piercing', 'slashing']
+        return damage
     if types:
         damage = {'kind': 'direct', 'types': types}
         trigger = next((name for name, pattern in DAMAGE_TRIGGERS.items() if pattern.search(text)), None)
