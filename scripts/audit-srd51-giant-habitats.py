@@ -1,4 +1,4 @@
-"""Reproduce the 2014 giant habitat index from anonymous publisher captures."""
+"""Reproduce the 2014 giant or fey habitat index from anonymous publisher captures."""
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -10,7 +10,6 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'catalog'
-REPORT = CATALOG / 'srd51-giant-habitats.json'
 PUBLISHER = 'https://www.dndbeyond.com'
 LEGACY_CARDS = {
     'ettin': '16860-ettin',
@@ -23,6 +22,14 @@ LEGACY_CARDS = {
     'ogre': '16969-ogre',
     'oni': '16971-oni',
     'troll': '17040-troll',
+}
+FEY_LEGACY_CARDS = {
+    'dryad': '16849-dryad',
+    'green-hag': '16911-green-hag',
+    'sea-hag': '17008-sea-hag',
+    'satyr': '17005-satyr',
+    'sprite': '17020-sprite',
+    'blink-dog': '16809-blink-dog',
 }
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -133,14 +140,25 @@ def inspect_card(html, path, entry):
     return int(source.group(1)), habitats
 
 
-def audit(folder):
-    inventory = json.loads((CATALOG / 'srd51-giant-inventory.json').read_bytes())
-    indexed = inventory['sections'][0]['entries']
-    if set(row['id'].rsplit(':', 1)[1] for row in indexed) != set(LEGACY_CARDS):
-        raise ValueError('The evidence must cover the exact giant inventory')
+def audit(folder, creature_type='giant'):
+    if creature_type == 'giant':
+        inventory_file = 'srd51-giant-inventory.json'
+        cards, packs, scope = LEGACY_CARDS, PACKS, 'srd51Giants'
+    elif creature_type == 'fey':
+        inventory_file = 'srd51-fey-plant-inventory.json'
+        cards, packs, scope = FEY_LEGACY_CARDS, ('srd51-forest',), 'srd51Fey'
+    else:
+        raise ValueError(f'Unsupported creature type: {creature_type}')
+
+    inventory = json.loads((CATALOG / inventory_file).read_bytes())
+    section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
+    indexed = section['entries']
+    if (len(indexed) != section['expectedCount'] or len(indexed) != len(cards) or
+            {row['id'].rsplit(':', 1)[1] for row in indexed} != set(cards)):
+        raise ValueError(f'The evidence must cover the exact {creature_type} inventory')
     ids = {row['id'] for row in indexed}
     entries = {}
-    for pack in PACKS:
+    for pack in packs:
         for entry in json.loads((CATALOG / (pack + '.json')).read_bytes())['entries']:
             if entry['id'] not in ids:
                 continue
@@ -153,11 +171,12 @@ def audit(folder):
     for row in indexed:
         entry = entries[row['id']]
         if (entry['ruleset'] != '5e-2014' or entry['name']['en'] != row['nameEn'] or
+                entry['monster']['type'] != creature_type or
                 entry['source']['url'] != f"{inventory['sourceUrl']}#page={row['page']}"):
             raise ValueError(f"Unexpected SRD card provenance: {row['id']}")
         slug = row['id'].rsplit(':', 1)[1]
         filename = slug + '.html'
-        path = '/monsters/' + LEGACY_CARDS[slug]
+        path = '/monsters/' + cards[slug]
         url = PUBLISHER + path
         raw = (folder / filename).read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
@@ -179,7 +198,7 @@ def audit(folder):
         'schemaVersion': 1,
         'ruleset': '5e-2014',
         'sourceUrl': inventory['sourceUrl'],
-        'scope': 'srd51Giants',
+        'scope': scope,
         'checkedOn': dates.pop(),
         'entries': results,
     }
@@ -189,11 +208,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--type', choices=('giant', 'fey'), default='giant')
     args = parser.parse_args()
-    result = audit(args.evidence)
+    result = audit(args.evidence, args.type)
     if args.check:
-        if result != json.loads(REPORT.read_bytes()):
+        report = CATALOG / f'srd51-{args.type}-habitats.json'
+        if result != json.loads(report.read_bytes()):
             raise SystemExit('The checked-in habitat index differs')
-        print(f"Verified {len(result['entries'])} giant habitat records")
+        print(f"Verified {len(result['entries'])} {args.type} habitat records")
     else:
         print(json.dumps(result, indent=2))
