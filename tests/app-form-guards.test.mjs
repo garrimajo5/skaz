@@ -878,7 +878,7 @@ test('concentration question remains visible independently of toast, is escaped 
  assert.ok(pending.indexOf('concentration-question')<pending.indexOf('quick-resources'));
  const normal=h.run('state.concentrationChecks=[];quickPanel()');
  assert.doesNotMatch(normal,/concentration-question|concentration-pending/);
- assert.ok(normal.indexOf('quick-resources')<normal.indexOf('quick-concentration-row'));
+ assert.match(normal,/<details class="quick-tools">[\s\S]*class="quick-concentration-row [^"]*"[\s\S]*<\/details>/);
  h.run("state.concentrationChecks=[{id:'damage-question',spell:'<Bless>',damage:8,dc:10}]");
  h.run(`var answered=0;SkazStorage.resourceDelta=()=>{answered++;throw Error('unexpected')};answerConcentration('fail','damage-question','stale')`);assert.equal(h.run('answered'),0);
  h.run('state.concentration=null');assert.equal(h.run('concentrationQuestion()'),'');
