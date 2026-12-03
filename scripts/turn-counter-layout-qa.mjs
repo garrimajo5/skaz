@@ -116,6 +116,13 @@ try {
             assert.equal(await next.count(), 0, label);
             assert.equal(await end.count(), 0, label);
             const startBox = await battleBox(start);
+            if (width === 320) {
+              assert.equal(await page.locator('.play-heading h1').evaluate(title => {
+                const range = document.createRange();
+                range.selectNodeContents(title);
+                return range.getClientRects().length;
+              }), 1, label);
+            }
             assert.ok(startBox.fits && startBox.height >= 44 && startBox.width >= 44, label);
             await start.press('Enter');
             await next.waitFor();

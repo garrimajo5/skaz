@@ -1098,6 +1098,8 @@ body[data-page="play"] .play-layout { display: block; }
   .play-resources { flex-basis: 100%; }
 }
 @media (max-width: 380px) {
+  body[data-page="play"] .play-heading > div:first-child { flex-basis: 100%; }
+  .play-battle-controls { margin-inline-start: auto; }
   #play-battle-toggle, #play-next-round { inline-size: 9.5em; padding-inline: 5px; }
   .play-turn-counts button { column-gap: 2px; padding-inline: 2px; }
   .play-turn-counts strong { font-size: var(--ui-small); }
