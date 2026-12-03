@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import test from 'node:test';
 import {createSourceLinkReader, loadReviewedPhbLinks, catalogWithSpellSourceLinks} from '../server/spell-source-links.mjs';
 import {validateCatalog} from '../server/catalog.mjs';
+import {additionalSpellSources} from '../server/additional-spell-source-links.mjs';
 import {createApp} from '../server/app.mjs';
 import {openStore} from '../server/store.mjs';
 
@@ -276,7 +277,12 @@ test('HTTP integrates publisher links and coverage behind the current catalog ac
     {id: 'phb-2014', title: hex.source.title, ruleset: '5e-2014'},
     {id: 'eepc-pdf-2016', title: 'Elemental Evil Player’s Companion', ruleset: '5e-2014'},
     {id: 'xge-2017', title: 'Xanathar’s Guide to Everything', ruleset: '5e-2014'},
+    ...additionalSpellSources,
   ]);
+  const tasha = await get('/api/catalog?'+query({q:'Mind Sliver',level:'0',source:'Tasha’s Cauldron of Everything'}));
+  assert.equal(tasha.spellSourceLinks.items.length,1);
+  assert.equal(tasha.spellSourceLinks.items[0].source.id,'tashas-cauldron');
+  await get('/api/catalog?'+query({q:'Mind Sliver',school:'unknown'}),400);
   const xgeSource=spellSourceLinkSources[2].title;
   const xge=await get('/api/catalog?'+query({q:'Церемония',level:'1',source:xgeSource}));
   assert.deepEqual(xge.spellSourceLinks.items.map(link=>[link.source.id,link.source.url]),
@@ -302,5 +308,17 @@ test('HTTP integrates publisher links and coverage behind the current catalog ac
   for (const route of [augmented, coverageRoute]) {
     const result = await get(route, 404);
     assert.ok(!JSON.stringify(result).includes(hex.referenceId));
+  }
+});
+
+test('publisher search accepts the three pinned index aliases while displaying the publisher’s title',t=>{
+  const store=fixture(t);
+  for(const [q,source,name] of [
+    ['Jims Magic Missile','Acquisitions Incorporated',"Jim's Magic Missile"],
+    ['Jims Glowing Coin','Acquisitions Incorporated',"Jim's Glowing Coin"],
+    ['Creating spelljamming helm','Spelljammer: Adventures in Space','Create Spelljamming Helm'],
+  ]){
+    const value=search(store,{q,source});
+    assert.deepEqual(value.spellSourceLinks.items.map(item=>item.name.en),[name]);
   }
 });
