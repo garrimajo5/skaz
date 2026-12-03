@@ -903,3 +903,18 @@ test('an open catalog tab retries once without publisher enrichment after an API
   assert.match(h.region.innerHTML,/Найдено: 1/);
   assert.equal(h.publisherRegion.innerHTML,'');
 });
+
+test('legacy API compatibility does not repeat a search superseded while awaiting coverage',async()=>{
+  const h=harness();
+  h.submit('Hex',{kind:'spell',level:'1'});
+  h.requests[0].resolve({ok:false,status:400});
+  h.submit('Fireball',{kind:'spell'});
+  respond(h.requests[2],{entries:[entry],total:1});
+  respond(h.requests[3],publisherCoverage);
+  await settle();
+  respond(h.requests[1],coverage);
+  await settle();
+  assert.equal(h.requests.length,4);
+  assert.match(h.region.innerHTML,/Найдено: 1/);
+  assert.equal(h.publisherRegion.innerHTML,'');
+});

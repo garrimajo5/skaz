@@ -460,13 +460,14 @@ const SkazCatalog = (() => {
       const values=await Promise.all([catalogRequest.then(async response=>{
         if(response.status===400&&includePublisher&&!Object.hasOwn(await coverageRequest,'spellSourceLinkSources')){
           // An already open tab can outlive a rollback to the older API.
+          if(requestId!==serial||requestedOwner!==snapshot()||(typeof page!=='undefined'&&page!=='library'))return null;
           const legacy=new URLSearchParams(params);
           legacy.delete('includeSpellSourceLinks');
           return read(await request('/api/catalog?'+legacy));
         }
         return read(response);
       }),coverageRequest]);
-      if (requestId !== serial||requestedOwner!==snapshot()) return;
+      if (!values[0]||requestId!==serial||requestedOwner!==snapshot()) return;
       [result, coverage] = values;coverageOwner=owner();acceptCatalogReferences(result);
       if(result.entries.some(entry=>entry.kind==='spell')&&typeof SkazStorage.spellbookData==='function'){
         cardBookState='loading';
