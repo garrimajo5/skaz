@@ -95,7 +95,7 @@ const SkazCatalog = (() => {
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
-  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','source'],item:['itemType','attunement','source']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
@@ -144,6 +144,14 @@ const SkazCatalog = (() => {
     return types.filter(type => Object.hasOwn(spellDamageLabels,type))
       .map(type => [type,spellDamageLabels[type]]).sort((a,b) => a[1].localeCompare(b[1], 'ru'));
   }
+  const habitatLabels = {
+    arctic:'Арктика', coastal:'Побережье', desert:'Пустыня', forest:'Лес', grassland:'Равнины',
+    hill:'Холмы', mountain:'Горы', swamp:'Болота', underdark:'Подземье', underwater:'Подводная местность', urban:'Город',
+  };
+  function habitatChoices() {
+    return (coverage?.filters?.monsterHabitats ?? []).filter(key => Object.hasOwn(habitatLabels, key))
+      .map(key => [key,habitatLabels[key]]).sort((a,b) => a[1].localeCompare(b[1], 'ru'));
+  }
   const movementLabels = {walk:'Ходьба',fly:'Полёт',swim:'Плавание',climb:'Лазание',burrow:'Рытьё'};
   const componentLabels = {V:'Вербальный',S:'Соматический',M:'Материальный','V,S':'Вербальный + соматический','V,M':'Вербальный + материальный','S,M':'Соматический + материальный','V,S,M':'Все три компонента'};
   const sorts = {
@@ -190,6 +198,7 @@ const SkazCatalog = (() => {
     update('source',sourceChoices(draft.kind),draft.source);
     update('spellSubclass',subclassChoices(draft.spellClass),draft.spellSubclass);
     update('language',languageChoices(),draft.language);
+    update('habitat',habitatChoices(),draft.habitat);
     update('damageType',spellDamageChoices(),draft.damageType);
   }
   function filterControl(category,value='',extra={}) {
@@ -209,7 +218,8 @@ const SkazCatalog = (() => {
       +select('size','Размер',Object.entries(monsterSizes),extra.size)
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
       +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
-      +select('language','Языки · SRD 5.1',languageChoices(),extra.language):'';
+      +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
+      +select('habitat','Местность · великаны SRD 5.1',habitatChoices(),extra.habitat):'';
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
@@ -283,6 +293,7 @@ const SkazCatalog = (() => {
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Проверь, что локальный сервер запущен. Поиск сохранён — можно повторить запрос.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
+    if (!result?.entries.length && extraFilters.habitat) return '<div class="empty"><h2>Ничего не найдено</h2><p>Местность проверена для великанов SRD 5.1. Попробуй другую местность или сбрось фильтры.</p></div>';
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;

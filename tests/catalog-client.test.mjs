@@ -785,6 +785,24 @@ test('bestiary coverage writes only the count list when another coverage respons
  }
  assert.equal(writes,1);
 });
+test('habitat uses the verified giant scope and leaves other categories unfiltered', async()=>{
+ const h=harness();
+ h.submit('',{kind:'monster',challengeMin:'5',habitat:'arctic'});
+ assert.match(h.requests[0].url,/challengeMin=5/);
+ assert.match(h.requests[0].url,/habitat=arctic/);
+ respond(h.requests[0],{entries:[],total:0});
+ respond(h.requests[1],{...coverage,filters:{monsterHabitats:['arctic','urban','unknown']}});
+ await settle();
+ assert.match(h.view(),/Местность · великаны SRD 5\.1<select name="habitat">/);
+ assert.match(h.view(),/value="arctic" selected>Арктика/);
+ assert.match(h.view(),/Местность проверена для великанов/);
+ assert.doesNotMatch(h.view(),/value="unknown"/);
+ h.changeKind('spell');
+ assert.doesNotMatch(h.view(),/name="habitat"/);
+ h.submit('',{kind:'spell'});
+ assert.doesNotMatch(h.requests.at(-2).url,/habitat=/);
+});
+
 test('spell damage selection is scoped to the spell view and is submitted with the other filters', async()=>{
  const h=harness();
  h.submit('',{kind:'spell',level:'3',damageType:'fire'});
