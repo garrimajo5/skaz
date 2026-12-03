@@ -1,0 +1,51 @@
+import json
+import runpy
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = runpy.run_path(str(ROOT / 'scripts/audit-srd-cantrip-damage.py'))
+classify = SCRIPT['classify']
+description = SCRIPT['description']
+
+
+class CantripDamageTests(unittest.TestCase):
+    def test_scoped_spell_text_stops_at_the_next_real_heading(self):
+        acid = {'nameEn': 'Acid Splash', 'level': 0, 'school': 'conjuration'}
+        aid = {'nameEn': 'Aid', 'level': 2, 'school': 'abjuration'}
+        section = (
+            'Acid Splash Conjuration cantrip Casting Time: 1 action. '
+            'The target takes 1d6 acid damage. Aid may be useful. '
+            'Aid 2nd-\u00ad\u2010\u2011level abjuration Casting Time: 1 action. It deals 1d8 fire damage.'
+        )
+        self.assertEqual(classify(description(section, acid, aid)), {'kind': 'direct', 'types': ['acid']})
+        with self.assertRaises(ValueError):
+            description(section.split('Aid 2nd')[0], acid, aid)
+
+    def test_damage_is_distinct_from_a_sound_repair_or_weapon_change(self):
+        for text in ('You create a rumble of thunder.', 'You mend it, leaving no trace of the former damage.'):
+            with self.subTest(text=text):
+                self.assertEqual(classify(text), {'kind': 'none'})
+        self.assertEqual(classify("The weapon's damage die becomes a d8."), {'kind': 'weapon-modifier'})
+        with self.assertRaises(ValueError):
+            classify('The target takes damage as specified above.')
+
+    def test_manifest_lists_each_cantrip_on_its_pinned_page(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-cantrip-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['sourceUrl'], index['sourceUrl'])
+        self.assertEqual(manifest['counts'], {'direct': 10, 'none': 13, 'weapon-modifier': 1})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 0}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        direct = {
+            'acid-splash': 'acid', 'chill-touch': 'necrotic', 'eldritch-blast': 'force',
+            'fire-bolt': 'fire', 'poison-spray': 'poison', 'produce-flame': 'fire',
+            'ray-of-frost': 'cold', 'sacred-flame': 'radiant', 'shocking-grasp': 'lightning',
+            'vicious-mockery': 'psychic',
+        }
+        self.assertEqual({key.rsplit(':', 1)[1]: row['damage']['types']
+                          for key, row in manifest['entries'].items() if row['damage']['kind'] == 'direct'},
+                         {name: [damage_type] for name, damage_type in direct.items()})
+        self.assertEqual(manifest['entries']['srd51:2014:spell:shillelagh']['damage'], {'kind': 'weapon-modifier'})
