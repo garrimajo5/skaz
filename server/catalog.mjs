@@ -30,6 +30,34 @@ function matchesAlignment(entry, selection) {
   return matches && isReviewedCatalogEntry(entry);
 }
 
+const languageIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-languages.json', import.meta.url), 'utf8'));
+const monstersByLanguage = new Map();
+
+for (const [id, {page, languages}] of Object.entries(languageIndex.entries)) {
+  const spokenMode = languages.cannotSpeakInForm ? 'form' : 'speaks';
+  const selections = [
+    ...(languages.spoken ?? []).map(code => spokenMode + ':' + code),
+    ...(languages.understoodOnly ?? []).map(code => 'understands:' + code),
+  ];
+  if (languages.kind === 'none') selections.push('none');
+  if (languages.speaksAll) selections.push('speaks-all');
+  if (languages.choice) selections.push('choice');
+  if (languages.telepathy) selections.push('telepathy');
+  if (languages.understandsCommandsInAnyLanguage) selections.push('commands');
+  if (languages.spokenDependsOn || languages.understandingDependsOn) selections.push('depends');
+
+  for (const selection of selections) {
+    if (!monstersByLanguage.has(selection)) monstersByLanguage.set(selection, new Map());
+    monstersByLanguage.get(selection).set(id, page);
+  }
+}
+
+function matchesLanguage(entry, candidates) {
+  const page = candidates.get(entry.id);
+  return page !== undefined && entry.source.url === languageIndex.sourceUrl + '#page=' + page
+    && isReviewedCatalogEntry(entry);
+}
+
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
@@ -272,7 +300,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function search(params = new URLSearchParams(), preferredIds) {
-    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
+    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'language', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
     const q = (params.get('q') || '').trim().toLocaleLowerCase('ru');
     const kind = params.get('kind');
     const scope=params.get('scope')??'name';
@@ -304,6 +332,10 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const alignment = params.get('alignment');
     if (alignment !== null && (kind !== 'monster' || !alignmentFilters.has(alignment)))
       throw new AppError(400, 'Неверное мировоззрение или категория');
+    const language = params.get('language');
+    const languageCandidates = monstersByLanguage.get(language);
+    if (language !== null && (kind !== 'monster' || !languageCandidates))
+      throw new AppError(400, 'Неверный язык или категория');
     const order = catalogOrder(kind, params.get('sort'));
     if (source !== null && (!source || source.length > 500)) throw new AppError(400, 'Неверный источник');
     if (spellClass !== null && (kind !== 'spell' || !spellsByClass.has(spellClass))) throw new AppError(400, 'Неверный класс или категория');
@@ -345,7 +377,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && components.every(part => entry.spell?.components.includes(part))
       && (castingGroup === null || Casting.castingGroup(entry.spell) === castingGroup)
       && (movement === null || entry.monster?.speed[movement] > 0)
-      && (alignment === null || matchesAlignment(entry, alignment)));
+      && (alignment === null || matchesAlignment(entry, alignment))
+      && (!languageCandidates || matchesLanguage(entry, languageCandidates)));
     if (!q) {
       if (order) eligible.sort(order);
       return { entries: eligible.slice(offset, offset + limit), total: eligible.length, limit, offset };
@@ -435,6 +468,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
         [...new Set(entries.filter(entry => entry.kind === kind).map(entry => entry.source.title))]
           .sort((a,b) => a.localeCompare(b, 'ru'))])),
       spellSubclasses: subclassLists.map(({id,classId,name}) => ({id,classId,name})),
+      monsterLanguages: [...monstersByLanguage.keys()].sort(),
     };
     return { ruleset: '5e-2014', complete: false, expectedTotal: null, total: entries.length, scopes:{srd51Spells,srd51CreatureTypes}, filters,
       categories: Object.fromEntries(kinds.map(kind => [kind, entries.filter(entry => entry.kind === kind).length])),
