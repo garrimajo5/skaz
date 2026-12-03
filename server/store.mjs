@@ -37,6 +37,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { AppError, seed, validateState } from './state.mjs';
+import CoinWallet from '../client/coin-wallet.js';
 import { createCatalog, isKnownBundledUpgrade } from './catalog.mjs';
 import { validateChargeCommand, changeCharges, setupInventory, validateInventoryQuantity, readInventory, addInventory, removeInventory, validateInventoryUndo, undoInventory, requiresChargeV15, hasChargeV15Data } from './inventory.mjs';
 import { setupSessions, validateSession, startSession, listSessions, readSession } from './sessions.mjs';
@@ -51,6 +52,9 @@ function checkProfileWriteCompatibility(db) {
     ['character_sheets', 'sheet', readCharacterSheet],
   ];
   const tableExists = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
+  if(tableExists.get('characters')&&db.prepare("SELECT 1 FROM characters WHERE json_type(data_json,'$.coins') IS NOT NULL LIMIT 1").get()){
+    throw new Error('В базе есть остатки монет. Режим записи v14 не может её открыть.');
+  }
   for (const [table, field, readProfile] of tables) {
     if (!tableExists.get(table)) continue;
     for (const {character_id} of db.prepare(`SELECT character_id FROM ${table}`).iterate()) {
@@ -61,7 +65,8 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false}={}) {
+  if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if (![14, 15].includes(profileWriteFormat)) throw new AppError(422, 'Формат записи профилей: 14 или 15');
@@ -159,7 +164,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const inventory=readInventory(db,current.context.characterId);
       const advisory=ProfileRules.requiresV15({stats:current.characterStats,sheet:current.characterSheet}),chargeAdvisory=inventory.some(requiresChargeV15);
       if(withArt&&(advisory||chargeAdvisory))version=15;
-      if (version === 15 && profileWriteFormat === 14) throw profileUpgradePending();
+      if((withArt||withMemory)&&current.state.coins)version=16;
+      if(current.state.coins&&version<16)throw new AppError(409,'Остатки монет требуют экспорт v16');
+      if (version >= 15 && profileWriteFormat === 14) throw profileUpgradePending();
       if(advisory&&version<15)throw new AppError(409,'Ручные отклонения и согласования требуют экспорт v15');
       if(current.state.conditions!==undefined&&version<14)throw new AppError(409,'Состояния требуют экспорт v14');
       if(current.advancement&&version<13)throw new AppError(409,'Повышение уровня требует экспорт v13 или полную SQLite-копию');
@@ -174,7 +181,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const quests = readQuests(db, current.context.campaignId);
       const places = readPlaces(db, current.context.campaignId);
       const proposals = readProposals(db, current.context);
-      if (![2,3,4,5,6,7,8,9,10,11,12,13,14,15].includes(version)) throw new AppError(422, 'Неверная версия экспорта');
+      if (![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(version)) throw new AppError(422, 'Неверная версия экспорта');
       if(version<12&&(current.state.concentrationChecks!==undefined||current.state.deathSaves!==undefined))throw new AppError(409,'Здоровье и проверки требуют экспорт v12');
       if(version<11&&current.state.tempHp!==undefined)throw new AppError(409,'Временные хиты требуют экспорт v11');
       if(version<10&&current.characterSheet&&['spellcasting','saveProficiencies','spellLearning'].some(key=>Object.hasOwn(current.characterSheet,key)))throw new AppError(409,'Настройки заклинаний требуют экспорт v10 или SQLite backup');
@@ -210,7 +217,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         ...(version>=9?{characterSheet:current.characterSheet}:{}),
         ...(version>=13?{advancement:current.advancement??null}:{}),
         inventory: inventory.map(({catalogId,quantity,chargeCounts,chargeAgreements})=>({catalogId,quantity,
-          ...(version>=7&&chargeCounts?{chargeCounts}:{}),...(version===15&&chargeAgreements?.length?{chargeAgreements}:{})})),
+          ...(version>=7&&chargeCounts?{chargeCounts}:{}),...(version>=15&&chargeAgreements?.length?{chargeAgreements}:{})})),
         ...(version >= 3 ? { spellbook: spellbook.map(({ catalogId, status }) => ({ catalogId, status })) } : {}),
         ...(version >= 4 ? { quests: quests.map(({ id, campaignId, createdSessionId, importedFrom, title, description, status, steps }) => ({ origin: importedFrom || { campaignId, questId: id, sessionId: createdSessionId }, quest: { title, description, status, steps } })) } : {}),
         ...(version >= 5 ? { places: places.map(({ id, campaignId, createdSessionId, importedFrom, title, description, x, y, visited }) => ({ origin: importedFrom || { campaignId, placeId: id, sessionId: createdSessionId }, place: { title, description, x, y, visited } })) } : {}),
@@ -224,11 +231,27 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       return exported;
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
+  function requireCoinWrite() {
+    if(!coinWalletWrites||profileWriteFormat===14)throw new AppError(409,'Редактирование номиналов временно недоступно');
+  }
   function update(request) {
     const next = validateState(request.state);
     const { expectedRevision, label } = request;
     const hash = createHash('sha256').update(JSON.stringify({ expectedRevision, label, state: next })).digest('hex');
-    return mutate(request, hash, label, () => {const current=read();if(current.state.conditions!==undefined&&next.conditions===undefined)throw new AppError(409,'Обнови страницу: отсутствуют состояния персонажа');if(current.state.deathSaves!==undefined&&next.deathSaves===undefined)throw new AppError(409,'Обнови страницу: отсутствуют спасброски от смерти');if(current.state.concentrationChecks!==undefined&&next.concentrationChecks===undefined)throw new AppError(409,'Обнови страницу: отсутствуют проверки концентрации');if(current.state.tempHp!==undefined&&next.tempHp===undefined)throw new AppError(409,'Обнови страницу: отсутствуют временные хиты');if(current.characterSheet&&(JSON.stringify(current.state.slots)!==JSON.stringify(next.slots)||current.state.inspiration!==next.inspiration))throw new AppError(409,'Счётчики собственного класса изменяются в ручном листе');writeEntities(db, next, viewId); return next; });
+    return mutate(request, hash, label, () => {
+      const current=read();
+      if(current.state.coins&&!Object.hasOwn(request.state,'coins'))throw new AppError(409,'Обнови страницу: отсутствуют остатки монет');
+      if(CoinWallet.extraChanged(current.state.coins,next.coins))requireCoinWrite();
+      if(current.state.conditions!==undefined&&next.conditions===undefined)throw new AppError(409,'Обнови страницу: отсутствуют состояния персонажа');
+      if(current.state.deathSaves!==undefined&&next.deathSaves===undefined)throw new AppError(409,'Обнови страницу: отсутствуют спасброски от смерти');
+      if(current.state.concentrationChecks!==undefined&&next.concentrationChecks===undefined)throw new AppError(409,'Обнови страницу: отсутствуют проверки концентрации');
+      if(current.state.tempHp!==undefined&&next.tempHp===undefined)throw new AppError(409,'Обнови страницу: отсутствуют временные хиты');
+      if(current.characterSheet&&(JSON.stringify(current.state.slots)!==JSON.stringify(next.slots)||current.state.inspiration!==next.inspiration)){
+        throw new AppError(409,'Счётчики собственного класса изменяются в ручном листе');
+      }
+      writeEntities(db, next, viewId);
+      return next;
+    });
   }
   function mutate(request, hash, label, apply, operation, allowStale, afterAuthorization) {
     const { mutationId, expectedRevision } = request;
@@ -293,7 +316,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const hash = createHash('sha256').update(JSON.stringify({ operation, expectedRevision: request.expectedRevision, payload })).digest('hex');
     return mutate(request, hash, operation === 'session' ? 'Начало сессии' : operation === 'create' ? 'Создание кампании' : 'Переключение игры', () => {
       if (operation === 'session') startSession(db, payload, viewId);
-      else if (operation === 'create') createGame(db, payload, viewId); else selectGame(db, payload, viewId);
+      else if (operation === 'create') {
+        if(payload.coins)requireCoinWrite();
+        createGame(db, payload, viewId);
+      } else selectGame(db, payload, viewId);
       return read().state;
     }, operation);
   }
@@ -355,6 +381,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     })),
     legacyExport: () => projectSnapshot(current => {
       assertCampaignPeopleExportable(db, current.context.campaignId);
+      if(current.state.coins)throw new AppError(409,'Остатки монет требуют экспорт v16');
       if (current.characterStats || current.characterSheet) throw new AppError(409, 'Ручные характеристики требуют экспорт v9 или SQLite backup');
       return {app:'skaz', ...current};
     }),
@@ -506,7 +533,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         const transferVersion = (withArt || withMemory ? request.file.game : request.file).schemaVersion;
-        if (profileWriteFormat === 14 && transferVersion === 15) throw profileUpgradePending();
+        if (profileWriteFormat === 14 && transferVersion >= 15) throw profileUpgradePending();
+        if (payload.state.coins)requireCoinWrite();
         const archives=memory ? prepareCampaignArchives(memory) : undefined;
         const ids=importTransfer(db, payload, request.mutationId, viewId, archives);
         if(memory)importCampaignMemory(db,memory,ids,archives);
@@ -521,7 +549,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   }
   const root = createView();
   let authentication,personalArtAccess;
-  return { ...root, profileWriteFormat, campaignPeopleEnabled:campaignPeople, access, authentication: () => authentication ??= createAuthentication(db), forUser: (userId, viewId, { write = false, guard = () => {}, personalArt=false } = {}) => {
+  return { ...root, profileWriteFormat, coinWalletEnabled:coinWalletWrites&&profileWriteFormat===15, campaignPeopleEnabled:campaignPeople, access, authentication: () => authentication ??= createAuthentication(db), forUser: (userId, viewId, { write = false, guard = () => {}, personalArt=false } = {}) => {
     if (typeof write !== 'boolean') throw new AppError(422, 'Режим записи должен быть логическим значением');
     if (typeof guard !== 'function') throw new AppError(422,'Нужна доверенная проверка сессии');
     if(typeof personalArt!=='boolean')throw new AppError(422,'Неверный режим личных изображений');

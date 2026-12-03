@@ -18,8 +18,8 @@ function exact(value, keys) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) fail('Неверные поля файла переноса');
 }
 export function validateTransfer(file) {
-  exact(file, ['app','schemaVersion','ruleset','scope','exportedAt','source','state','session','inventory','catalog', ...([3,4,5,6,7,8,9,10,11,12,13,14,15].includes(file?.schemaVersion) ? ['spellbook'] : []), ...([4,5,6,7,8,9,10,11,12,13,14,15].includes(file?.schemaVersion) ? ['quests'] : []), ...([5,6,7,8,9,10,11,12,13,14,15].includes(file?.schemaVersion) ? ['places'] : []), ...(file?.schemaVersion >= 6 ? ['proposals'] : []), ...(file?.schemaVersion >=8 ? ['characterStats'] : []), ...(file?.schemaVersion>=9 ? ['characterSheet']:[]),...(file?.schemaVersion>=13 ? ['advancement']:[])]);
-  if (file.app !== 'skaz-active' || ![2,3,4,5,6,7,8,9,10,11,12,13,14,15].includes(file.schemaVersion) || file.ruleset !== '5e-2014' || file.scope !== 'active-game') fail('Нужен экспорт активной игры СКАЗ v2–v15, D&D 2014');
+  exact(file, ['app','schemaVersion','ruleset','scope','exportedAt','source','state','session','inventory','catalog', ...(file?.schemaVersion>=3 ? ['spellbook'] : []), ...(file?.schemaVersion>=4 ? ['quests'] : []), ...(file?.schemaVersion>=5 ? ['places'] : []), ...(file?.schemaVersion >= 6 ? ['proposals'] : []), ...(file?.schemaVersion >=8 ? ['characterStats'] : []), ...(file?.schemaVersion>=9 ? ['characterSheet']:[]),...(file?.schemaVersion>=13 ? ['advancement']:[])]);
+  if (file.app !== 'skaz-active' || ![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(file.schemaVersion) || file.ruleset !== '5e-2014' || file.scope !== 'active-game') fail('Нужен экспорт активной игры СКАЗ v2–v16, D&D 2014');
   if (typeof file.exportedAt !== 'string' || file.exportedAt.length > 40 || !Number.isFinite(Date.parse(file.exportedAt))) fail('Неверная дата экспорта');
   exact(file.source, ['revision','context']); exact(file.source.context, ['campaignId','characterId','sessionId']);
   if (!Number.isSafeInteger(file.source.revision) || file.source.revision < 0 || Object.values(file.source.context).some(id => typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(id))) fail('Неверные сведения об исходной игре');
@@ -30,6 +30,7 @@ export function validateTransfer(file) {
   if(file.schemaVersion<14&&file.state?.conditions!==undefined)fail('Состояния требуют формат v14');
   if(file.schemaVersion<12&&(file.state?.concentrationChecks!==undefined||file.state?.deathSaves!==undefined))fail('Проверки концентрации требуют формат v12');
   if(file.schemaVersion<11&&file.state?.tempHp!==undefined)fail('Временные хиты требуют формат v11');
+  if(file.schemaVersion<16&&file.state&&Object.hasOwn(file.state,'coins'))fail('Остатки монет требуют формат v16');
   const state = validateState(file.state);
   exact(file.session, ['name','playedOn']);
   const session = validateSession({ name: file.session.name === null ? 'Импорт' : file.session.name, playedOn: file.session.playedOn === null ? '2000-01-01' : file.session.playedOn });
@@ -43,11 +44,11 @@ export function validateTransfer(file) {
   if (!Array.isArray(file.inventory) || file.inventory.length > 1000) fail('Не более 1000 видов предметов');
   const seen = new Set();
   const inventory = file.inventory.map(item => {
-    exact(item, ['catalogId','quantity', ...(file.schemaVersion >= 7 && Object.hasOwn(item || {}, 'chargeCounts') ? ['chargeCounts'] : []), ...(file.schemaVersion===15&&Object.hasOwn(item||{},'chargeAgreements')?['chargeAgreements']:[])]);
+    exact(item, ['catalogId','quantity', ...(file.schemaVersion >= 7 && Object.hasOwn(item || {}, 'chargeCounts') ? ['chargeCounts'] : []), ...(file.schemaVersion>=15&&Object.hasOwn(item||{},'chargeAgreements')?['chargeAgreements']:[])]);
     const entry = byId.get(item.catalogId);
     if (!entry || !['item','artifact'].includes(entry.kind) || seen.has(item.catalogId)) fail('Неверный или повторный предмет');
     if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999) fail('Количество: целое 1–999');
-    const chargeCounts = Object.hasOwn(item, 'chargeCounts') ? validateChargeCounts(item.chargeCounts, item.quantity, entry,{allowOverage:file.schemaVersion===15}) : undefined;
+    const chargeCounts = Object.hasOwn(item, 'chargeCounts') ? validateChargeCounts(item.chargeCounts, item.quantity, entry,{allowOverage:file.schemaVersion>=15}) : undefined;
     const chargeAgreements=Object.hasOwn(item,'chargeAgreements')?validateChargeAgreements(item.chargeAgreements,{entry,quantity:item.quantity,chargeCounts}):[];
     seen.add(item.catalogId); return {catalogId:item.catalogId,quantity:item.quantity,...(chargeCounts?.some(n=>n!==null)?{chargeCounts}:{}),...(chargeAgreements.length?{chargeAgreements}:{})};
   }).sort((a,b) => a.catalogId.localeCompare(b.catalogId, 'en'));

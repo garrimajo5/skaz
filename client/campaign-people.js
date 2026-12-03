@@ -627,6 +627,7 @@ const SkazCampaign = (function(){
     try{
       const review=SkazCampaignModel.transferPreview(value);
       if(!review)throw new Error('Нужен пакет картотеки кампании v1 для D&D 2014.');
+      api().checkImport?.(value);
       modal(`<h2>Открыть пакет кампании</h2><p>${esc(review.name)} · ${esc(review.hero)}</p>
         <p>Карточек: ${review.people}. Архивных сессий: ${review.archives}.</p>
         <p>Будет создана отдельная кампания с выбранным героем, картотекой и связанными архивами.</p>

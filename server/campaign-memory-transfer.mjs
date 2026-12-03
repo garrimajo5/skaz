@@ -120,7 +120,7 @@ function validateHistory(history, data, reference, budget) {
 export function validateCampaignMemoryPackage(file) {
   exact(file,['app','schemaVersion','ruleset','game','memory']);
   if (file.app !== campaignMemoryApp || file.schemaVersion !== 1 || file.ruleset !== '5e-2014' ||
-      file.game?.schemaVersion !== 15) fail('Нужен пакет картотеки v1 с игрой v15');
+      ![15,16].includes(file.game?.schemaVersion)) fail('Нужен пакет картотеки v1 с игрой v15 или v16');
   if (Buffer.byteLength(JSON.stringify(file)) > campaignMemoryMaxBytes) fail('Пакет картотеки превышает 8 МиБ');
   const game = validateTransfer(file.game);
   const source = file.game.source.context;

@@ -31,8 +31,8 @@ test('queued resource writes bind actor and hero, and revocation blocks replay',
  store.access.apply({action:'revoke-character',userId:userB,campaignId:first.campaignId,characterId:second.characterId});
  assert.throws(()=>player.changeResource(request),{status:404});
 });
-function setup(t,file=':memory:') {
-  const store=openStore(file); t.after(()=>store.close());
+function setup(t,file=':memory:',options) {
+  const store=openStore(file,options); t.after(()=>store.close());
   const a=store.forView('fixture-alice'), b=store.forView('fixture-boris');
   const first=a.read().context;
   a.update(command(a,{label:'Secret Alice label',state:{...a.read().state,notes:[note('ALICE_PRIVATE')]}}));
@@ -57,6 +57,23 @@ test('player corrects all personal balances atomically without altering shared s
  assert.equal(saved.state.gold,0);assert.equal(saved.state.hp,0);assert.deepEqual(saved.state.slots,{1:0,2:0,3:0});assert.deepEqual(saved.state.notes,before.state.notes);assert.deepEqual(saved.state.journal,before.state.journal);assert.deepEqual(owner.read().state,other.state);
  assert.deepEqual(player.update(request),{...saved,replayed:true});
  const version=player.read().revision;assert.throws(()=>player.update(command(player,{label:'Invalid slots',state:{...state,slots:{1:5,2:0,3:0}}})),{status:422});assert.equal(player.read().revision,version);assert.deepEqual(player.read().state,saved.state);
+});
+
+test('wallet changes remain personal and a revoked grant prevents a replay',t=>{
+ const {store,first,second}=setup(t,':memory:',{coinWalletWrites:true});
+ const player=store.forUser(userB,'wallet-view',{write:true}),owner=store.forUser(userA,'wallet-owner');
+ const other=owner.read(),before=player.read();
+ const coins={cp:4,sp:3,ep:2,pp:1};
+ const request=command(player,{label:'Кошелёк QA',state:{...before.state,coins}});
+ assert.throws(()=>store.forUser(userB,'wallet-reader').update(request),{status:403});
+ assert.deepEqual(player.update(request).state.coins,coins);
+ assert.deepEqual(owner.read().state,other.state);
+ const share=command(player,{label:'Общая правка QA',state:{...player.read().state,coins:{...coins,ep:0},journal:[note('Shared QA')]}});
+ assert.throws(()=>player.update(share),{status:403});
+ assert.deepEqual(player.read().state.coins,coins);
+ assert.equal(player.update(request).replayed,true);
+ store.access.apply({action:'revoke-character',userId:userB,campaignId:first.campaignId,characterId:second.characterId});
+ assert.throws(()=>player.update(request),{status:404});
 });
 
 test('manual statistics obey explicit hero grants, read-only mode, revocation and actor audit rollback',t=>{

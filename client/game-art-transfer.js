@@ -3,10 +3,14 @@ const SkazGameArtTransfer=(()=>{
  const maxBytes=64*1024*1024;
  function preview(value){
   const game=value?.game,art=value?.personalArt;
-  if(value?.app!=='skaz-game-with-art'||![1,2,3,4].includes(value.schemaVersion)||value.ruleset!=='5e-2014'||game?.app!=='skaz-active'||game.schemaVersion!==(value.schemaVersion===1?12:value.schemaVersion===2?13:value.schemaVersion===3?14:15)||game.ruleset!=='5e-2014'||art?.app!=='skaz-personal-art'||art.schemaVersion!==1||art.scope!=='personal-character'||art.ruleset!=='5e-2014')throw Error('Нужен пакет игры с изображениями СКАЗ v1, v2, v3 или v4 (D&D 2014).');
+  if(value?.app!=='skaz-game-with-art'||![1,2,3,4,5].includes(value.schemaVersion)||value.ruleset!=='5e-2014'||game?.app!=='skaz-active'||game.schemaVersion!==value.schemaVersion+11||game.ruleset!=='5e-2014'||art?.app!=='skaz-personal-art'||art.schemaVersion!==1||art.scope!=='personal-character'||art.ruleset!=='5e-2014')throw Error('Нужен пакет игры с изображениями СКАЗ v1–v5 (D&D 2014).');
   if(typeof game.state?.profile?.name!=='string'||typeof game.state?.profile?.campaign!=='string'||!Array.isArray(game.inventory)||!Array.isArray(game.spellbook)||!Array.isArray(game.catalog?.entries)||!Array.isArray(art.entries)||art.entries.length>1000)throw Error('В пакете отсутствуют сведения об игре или изображениях.');
   if(value.schemaVersion>=2&&!Object.hasOwn(game,'advancement'))throw Error('В пакете отсутствует история повышения.');
   if(game.schemaVersion<14&&game.state.conditions!==undefined)throw Error('Состояния требуют формат v14.');
+  if(Object.hasOwn(game.state,'coins')){
+   if(game.schemaVersion<16)throw Error('Остатки монет требуют формат v16.');
+   SkazCoinWallet.validateExtra(game.state.coins);
+  }
   const conditions=game.state.conditions===undefined?[]:SkazConditions.names(game.state.conditions);
   const ids=new Set(game.catalog.entries.map(e=>e.id)),seen=new Set();let bytes=0;
   for(const e of art.entries){
@@ -16,7 +20,7 @@ const SkazGameArtTransfer=(()=>{
   }
   return {conditions,name:game.state.profile.name,campaign:game.state.profile.campaign,images:art.entries.length,imageBytes:bytes,items:game.inventory.length,spells:game.spellbook.length};
  }
- function create({identity,viewId,request=(...args)=>fetch(...args),newId=()=>crypto.randomUUID()}){
+ function create({identity,viewId,coinWalletEnabled=false,request=(...args)=>fetch(...args),newId=()=>crypto.randomUUID()}){
   if(![identity,viewId].every(v=>typeof v==='string'&&v.length))throw Error('Нужны пользователь и окно игры.');
   let closed=false,busy=false,prepared=null,pending=false;const abort=new AbortController();
   const check=()=>{if(closed)throw Error('Перенос закрыт.');};
@@ -39,7 +43,9 @@ const SkazGameArtTransfer=(()=>{
     prepared=null;
     if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>maxBytes)throw Error('Пакет должен быть JSON не больше 64 МиБ.');
     const text=await file.text();check();if(new Blob([text]).size>maxBytes)throw Error('Слишком большой пакет.');
-    const value=JSON.parse(text),summary=preview(value),current=state(await call('/api/workspace'));check();
+    const value=JSON.parse(text),summary=preview(value);
+    if(value.game.state.coins!==undefined)SkazCoinWallet.requireImportEnabled(value.game.state.coins,coinWalletEnabled);
+    const current=state(await call('/api/workspace'));check();
     prepared={file:value,expectedRevision:current.revision};return {...summary,targetCharacterId:current.context.characterId};
    });},
    importPrepared(){return exclusive(async()=>{if(!prepared)throw Error('Сначала выбери и проверь пакет.');if(pending)throw Error('Повтори предыдущий импорт.');pending=true;return applied(await commands.submit({...prepared,destination:'new-campaign'}));});},
