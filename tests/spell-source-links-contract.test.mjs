@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {loadReviewedPhbLinks, previewSpellSourceLinkSearch} from '../docs/design/prototypes/spell-source-links-77.mjs';
+import {createPhbLinkReader, loadReviewedPhbLinks, previewSpellSourceLinkSearch} from '../docs/design/prototypes/spell-source-links-77.mjs';
 import {validateCatalog} from '../server/catalog.mjs';
 import {openStore} from '../server/store.mjs';
 
@@ -127,12 +127,25 @@ test('unavailable link evidence does not take down normal catalog search', t => 
   const store = fixture(t);
   const params = query({q: 'Fireball'});
   const normal = previewSpellSourceLinkSearch(store.catalog, params);
-  const {spellSourceLinks, ...base} = previewSpellSourceLinkSearch(store.catalog, params, {links: null});
+  const {spellSourceLinks, ...base} = previewSpellSourceLinkSearch(store.catalog, params, {readLinks: () => null});
   assert.deepEqual(base.entries, normal.entries);
   assert.ok(base.entries.some(entry => entry.id === 'srd51:2014:spell:fireball'));
   assert.equal(base.total, normal.total);
   assert.deepEqual(spellSourceLinks, {status: 'unavailable', items: []});
-  assert.deepEqual(search(store, {q: ''}, {links: null}).spellSourceLinks, {status: 'ready', items: []});
+  assert.deepEqual(search(store, {q: ''}, {readLinks: () => null}).spellSourceLinks, {status: 'ready', items: []});
+});
+
+test('retry reads a temporarily missing manifest and caches the first approved result', t => {
+  const store = fixture(t);
+  let reads = 0;
+  const readLinks = createPhbLinkReader(() => ++reads === 1 ? null : loadReviewedPhbLinks());
+  const options = {readLinks};
+  assert.deepEqual(search(store, {q: ''}, options).spellSourceLinks, {status: 'ready', items: []});
+  assert.equal(reads, 0);
+  assert.equal(search(store, {}, options).spellSourceLinks.status, 'unavailable');
+  assert.deepEqual(search(store, {}, options).spellSourceLinks.items, [hex]);
+  assert.deepEqual(search(store, {}, options).spellSourceLinks.items, [hex]);
+  assert.equal(reads, 2);
 });
 
 test('the adapter preserves a protected view and refuses revoked access', t => {

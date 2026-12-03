@@ -50,7 +50,12 @@ export function loadReviewedPhbLinks(read = readFileSync) {
   }
 }
 
-const reviewedLinks = loadReviewedPhbLinks();
+export function createPhbLinkReader(load = loadReviewedPhbLinks) {
+  let available;
+  return () => available ??= load();
+}
+
+const readReviewedLinks = createPhbLinkReader();
 
 function orderMatches(matches, sort) {
   const desc = sort?.endsWith('-desc');
@@ -66,11 +71,12 @@ function orderMatches(matches, sort) {
   });
 }
 
-function linkGroup(query, links) {
+function linkGroup(query, readLinks) {
   const q = (query.get('q') ?? '').trim();
   const source = query.get('source')?.trim();
   if (query.get('kind') !== 'spell' || !q || (source && source !== phbTitle) ||
       [...query.keys()].some(key => !linkSearchParameters.has(key))) return {status: 'ready', items: []};
+  const links = readLinks();
   if (!links) return {status: 'unavailable', items: []};
   const level = query.get('level');
   const rank = createSearchRank(q);
@@ -80,7 +86,7 @@ function linkGroup(query, links) {
   return {status: 'ready', items: structuredClone(orderMatches(matches, query.get('sort')).map(match => match.link))};
 }
 
-export function previewSpellSourceLinkSearch(catalog, params, {links = reviewedLinks} = {}) {
+export function previewSpellSourceLinkSearch(catalog, params, {readLinks = readReviewedLinks} = {}) {
   const query = new URLSearchParams(params);
   const flags = query.getAll('includeSpellSourceLinks');
   if (flags.length && (flags.length !== 1 || flags[0] !== '1')) {
@@ -88,5 +94,5 @@ export function previewSpellSourceLinkSearch(catalog, params, {links = reviewedL
   }
   query.delete('includeSpellSourceLinks');
   const catalogPage = catalogWithMaterialReferences(catalog, query);
-  return flags.length ? {...catalogPage, spellSourceLinks: linkGroup(query, links)} : catalogPage;
+  return flags.length ? {...catalogPage, spellSourceLinks: linkGroup(query, readLinks)} : catalogPage;
 }
