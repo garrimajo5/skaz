@@ -1152,14 +1152,13 @@ const SkazStorage = (() => {
     const original={hp:before.hp,maxHp:before.maxHp,gold:before.gold,inspiration:before.inspiration,slot1:before.slots[1],slot2:before.slots[2],slot3:before.slots[3]};
     const current=()=>key===snapshotKey()&&can('character');let busy=false;
     const changed=()=>toast(walletOnly?'Игра или права изменились. Открой кошелёк заново.':'Игра или права изменились. Открой ресурсы заново.');
-    const editorId=walletOnly?activeContext.characterId+'-wallet':activeContext.characterId;
     const editorTitle=walletOnly?'Кошелёк':'Ресурсы персонажа';
     const description=walletOnly?'Укажи новый остаток золота после расчёта за столом.':'Укажи новые остатки после расчёта за столом. Это полные значения, не прибавка или списание.';
     const resourceHint=walletOnly?'':characterSheet?'Счётчики собственного класса доступны в редакторе «Свой класс».':'Ячейки и вдохновение ограничены шаблоном барда 5 уровня: 4/3/2 ячейки и 4 вдохновения.';
     function form(values=original,reason=''){
       if(!current())return changed();
       modal(`<h2>${editorTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. ${description}</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form"><div class="entity-fields"><div class="resource-fields">${fields.map(([id,title,min,max])=>`<label for="resource-${id}">${title}<input id="resource-${id}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" required value="${values[id]}"></label>`).join('')}</div><label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}"><p>${resourceHint?resourceHint+' ':''}Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p></div><div class="dialog-actions"><button class="primary" type="submit">Проверить изменения</button></div></form>`);
-      const draft=entityFormDraft('resource',{id:editorId},editorId,()=>Object.fromEntries([...fields.map(([id])=>[id,$('#resource-'+id).value]),['reason',$('#resource-reason').value]]),raw=>{for(const [id]of fields)$('#resource-'+id).value=raw[id];$('#resource-reason').value=raw.reason;},raw=>validEditorDraft(raw,[...fields.map(([id])=>[id,16]),['reason',100]]));
+      const draft=entityFormDraft('resource',{id:activeContext.characterId},activeContext.characterId,()=>Object.fromEntries([...fields.map(([id])=>[id,$('#resource-'+id).value]),['reason',$('#resource-reason').value]]),raw=>{for(const [id]of fields)$('#resource-'+id).value=raw[id];$('#resource-reason').value=raw.reason;},raw=>validEditorDraft(raw,[...fields.map(([id])=>[id,16]),['reason',100]]),walletOnly?'wallet':undefined);
       $('#resource-form').onsubmit=event=>{
         event.preventDefault();if(!current())return changed();draft.save();
         const values={};for(const [id,title,min,max]of fields){const raw=$('#resource-'+id).value.trim(),number=Number(raw);if(!/^\d+$/.test(raw)||!Number.isSafeInteger(number)||number<min||number>max)return toast(title+': целое число от '+min+' до '+max);values[id]=number;}
@@ -1201,9 +1200,9 @@ const SkazStorage = (() => {
     return false;
   }
 
-  function entityFormDraft(kind,selected,entityId,readValues,restoreValues,validateValues) {
+  function entityFormDraft(kind,selected,entityId,readValues,restoreValues,validateValues,variant) {
     const target={...activeContext},version=revision,form=$('#'+kind+'-form');
-    const draftKey=draftPrefix('entity-form')+tabId+':'+encodeURIComponent(JSON.stringify({context:target,revision:version,kind,id:selected?.id||'new'}));
+    const draftKey=draftPrefix('entity-form')+tabId+':'+encodeURIComponent(JSON.stringify({context:target,revision:version,kind,id:selected?.id||'new',...(variant?{variant}:{})}));
     const show=text=>{const region=$('#'+kind+'-draft-status');if(region.textContent!==text)region.textContent=text;};
     const validString=(value,max)=>typeof value==='string'&&value.length<=max;
     const valid=validateValues||((values)=>values&&validString(values.title,200)&&validString(values.description,12000)&&(kind==='quest'
