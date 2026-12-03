@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-cantrips",
+  "counts": {
+    "direct": 10,
+    "none": 13,
+    "weapon-modifier": 1
+  },
+  "entries": {
+    "srd51:2014:spell:acid-splash": {
+      "page": 114,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid"
+        ]
+      }
+    },
+    "srd51:2014:spell:chill-touch": {
+      "page": 124,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:dancing-lights": {
+      "page": 133,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:druidcraft": {
+      "page": 138,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:eldritch-blast": {
+      "page": 139,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "srd51:2014:spell:fire-bolt": {
+      "page": 144,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:guidance": {
+      "page": 151,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:light": {
+      "page": 159,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mage-hand": {
+      "page": 160,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mending": {
+      "page": 164,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:message": {
+      "page": 164,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:minor-illusion": {
+      "page": 164,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:poison-spray": {
+      "page": 169,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "poison"
+        ]
+      }
+    },
+    "srd51:2014:spell:prestidigitation": {
+      "page": 170,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:produce-flame": {
+      "page": 172,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:ray-of-frost": {
+      "page": 174,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "srd51:2014:spell:resistance": {
+      "page": 175,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sacred-flame": {
+      "page": 176,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:shillelagh": {
+      "page": 179,
+      "damage": {
+        "kind": "weapon-modifier"
+      }
+    },
+    "srd51:2014:spell:shocking-grasp": {
+      "page": 179,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "lightning"
+        ]
+      }
+    },
+    "srd51:2014:spell:spare-the-dying": {
+      "page": 181,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:thaumaturgy": {
+      "page": 187,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:true-strike": {
+      "page": 189,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:vicious-mockery": {
+      "page": 189,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    }
+  }
+}
