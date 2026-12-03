@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Plants",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:shrieker": {
+      "page": 309,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17013-shrieker",
+        "page": 309,
+        "sha256": "3fadd0489173e66358b6866bda049a11d2c62ea6ca95fe81790077bec4ae411a",
+        "bytes": 368341
+      }
+    },
+    "srd51:2014:monster:violet-fungus": {
+      "page": 309,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17046-violet-fungus",
+        "page": 309,
+        "sha256": "739b3572ef5e3392168332f05f46a97ecb899cb8f72fbff4ce773279e59ec131",
+        "bytes": 362713
+      }
+    },
+    "srd51:2014:monster:shambling-mound": {
+      "page": 345,
+      "habitats": [
+        "forest",
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17011-shambling-mound",
+        "page": 345,
+        "sha256": "7eb5ba1adf8d8cdeb9df684b51c8242ca2d791b8573125013d78ef26dc991bc1",
+        "bytes": 368908
+      }
+    },
+    "srd51:2014:monster:treant": {
+      "page": 351,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17037-treant",
+        "page": 351,
+        "sha256": "6ab37d54ab17cb860132e865a206bdfeb6567164a945ff436dc36ffd7a3aabca",
+        "bytes": 359648
+      }
+    },
+    "srd51:2014:monster:awakened-shrub": {
+      "page": 366,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16791-awakened-shrub",
+        "page": 117,
+        "sha256": "f08c0f160c72aaa2c0446533037c3ffaca0e2d4ce285685175de7c64d9c24000",
+        "bytes": 360433
+      }
+    },
+    "srd51:2014:monster:awakened-tree": {
+      "page": 366,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16792-awakened-tree",
+        "page": 117,
+        "sha256": "b6f7e7037d7ae737cfc88d309b35c1bdce09f068133b409de17e20d8140fc3b7",
+        "bytes": 365625
+      }
+    }
+  }
+}
