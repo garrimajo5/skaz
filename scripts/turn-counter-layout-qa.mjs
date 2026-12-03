@@ -137,6 +137,17 @@ try {
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
             const rows = new Set(buttons.map(button => button.y)).size;
             const railIsOnTheRight = width >= 1000 && height >= 600;
+            const walletMark = page.locator('#workspace-wallet [data-ui-icon="coin"]');
+            assert.equal(await walletMark.isVisible(), railIsOnTheRight, label);
+            if (railIsOnTheRight) {
+              assert.ok(await walletMark.evaluate(mark => {
+                const icon = mark.getBoundingClientRect();
+                const wallet = mark.closest('button').getBoundingClientRect();
+                const effects = document.querySelector('.play-effects').getBoundingClientRect();
+                return icon.left >= wallet.left - 0.1 && icon.right <= wallet.right + 0.1 &&
+                  icon.top >= wallet.top && icon.bottom <= wallet.bottom && icon.left >= effects.right - 0.1;
+              }), label + ' wallet mark');
+            }
             if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
             if (width === 1512 && !minimumFont) assert.equal(rows, 1, label);
 
