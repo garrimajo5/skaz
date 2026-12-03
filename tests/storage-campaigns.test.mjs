@@ -1567,6 +1567,32 @@ test('queue reconciliation applies permissions from the final server read', asyn
   assert.equal(h.api.canResource(), false);
 });
 
+test('queue reconciliation preserves the active queue when the final server snapshot is invalid', async () => {
+  const local = memory();
+  let current = payload(0);
+  const h = harness(local, memory(), async (url, options) => {
+    if (options.method === 'POST') return {ok:false,status:409,json:async()=>({error:'Conflict'})};
+    return response(current);
+  }, undefined, undefined, true);
+  await h.api.boot();
+  h.api.resourceDelta({kind:'hp'}, -2, h.api.snapshotKey());
+  await tick();
+
+  current = payload(1);
+  await h.click('resource-review');
+  current = {...current, characterStats:{abilities:{str:'unknown'}}};
+  await h.get('#resource-review-accept').onclick();
+  assert.equal(h.api.pendingCount(), 1);
+  assert.equal(h.api.resourceConflictInContext(), true);
+  assert.ok(![...local.values.keys()].some(key => key.includes(':archive:')));
+  assert.match(h.dialog(), /Сверить очередь/);
+
+  current = payload(1);
+  await h.get('#resource-review-accept').onclick();
+  assert.equal(h.api.pendingCount(), 0);
+  assert.equal(h.dialog(), '');
+});
+
 test('queue review restores menu focus without overriding an unrelated focus or reused dialog',async()=>{
  const h=harness(memory(),memory(),async(url,options)=>{
   if(options.method)throw new Error('offline');

@@ -136,12 +136,20 @@ const SkazStorage = (() => {
     }catch(error){status=[401,403,404].includes(error.status)?'denied':error.status===409?'resource-conflict':'resource-pending';resourceFailure=(error.message||'Нет связи с сервером.')+(!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');}
     finally{resourceSending=false;render('resources',{resourceSettled:true});}
   }
+  function requireWorkspaceSnapshot(payload) {
+    if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
+  }
+  function validateReviewSnapshot(payload) {
+    requireWorkspaceSnapshot(payload);
+    normalizedStats(payload.characterStats);
+    normalizedSheet(payload.characterSheet);
+    adoptPermissions(payload);
+  }
   async function reviewResourceQueue(){
     if(resourceSending||pending||!resourceQueue?.length)return;
     const captured=JSON.stringify(resourceQueue.data),remote=await request('/api/workspace');
     if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
-    if(remote?.schemaVersion!==1||!remote.state||!Number.isSafeInteger(remote.revision)||!remote.context)throw new Error('Сервер не подтвердил игру');
-    normalizedStats(remote.characterStats);normalizedSheet(remote.characterSheet);adoptPermissions(remote);
+    validateReviewSnapshot(remote);
     const focusContext=contextKey(),restoreMenuFocus=document.activeElement?.id==='resource-review';
     modal(`<h2>Сверить очередь</h2><p>${resourceQueue.length} действий остаются в браузере. На сервере: ${esc(remote.state.profile.name)}, хиты ${remote.state.hp}/${remote.state.maxHp}. Версия ${remote.revision}.</p><p>При конфликте часть действий уже могла сохраниться. Автоматического объединения нет. Скачай очередь и сравни историю перед ручной корректировкой.</p><p>«Принять сервер» уберёт эти действия из отправки и сохранит их отдельным архивом в этом браузере. На сервер ничего не записывается.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`);
     $('#resource-review-download').onclick=()=>download(JSON.parse(captured),'skaz-resource-queue.json');
@@ -161,7 +169,8 @@ const SkazStorage = (() => {
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
         const fresh=await request('/api/workspace');
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||JSON.stringify(fresh.context)!==JSON.stringify(remote.context))throw new Error('Игра изменилась. Открой сверку заново');
-        adoptPermissions(fresh);resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
+        validateReviewSnapshot(fresh);
+        resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
         apply(fresh,{fromResourceReview:true});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
@@ -296,7 +305,7 @@ const SkazStorage = (() => {
       ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
   }
   function apply(payload,{fromResourceReview=false}={}) {
-    if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
+    requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     if((pending?.operation==='character-stats'||pending?.operation==='import-active'&&pending.file?.schemaVersion>=8)&&!Object.hasOwn(payload,'characterStats'))throw new Error('Сервер не подтвердил характеристики');
     if(pending?.operation==='character-stats'&&payload.revision<=pending.expectedRevision)throw new Error('Сервер не подтвердил новую версию характеристик');
