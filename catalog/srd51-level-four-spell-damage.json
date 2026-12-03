@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-four",
+  "counts": {
+    "direct": 9,
+    "none": 21,
+    "self-hazard": 1
+  },
+  "entries": {
+    "srd51:2014:spell:arcane-eye": {
+      "page": 118,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:banishment": {
+      "page": 120,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:black-tentacles": {
+      "page": 121,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "srd51:2014:spell:blight": {
+      "page": 122,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:compulsion": {
+      "page": 126,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:confusion": {
+      "page": 127,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:conjure-minor-elementals": {
+      "page": 128,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:conjure-woodland-beings": {
+      "page": 129,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:control-water": {
+      "page": 130,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ],
+        "typeSelection": "whirlpool-option"
+      }
+    },
+    "srd51:2014:spell:death-ward": {
+      "page": 133,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dimension-door": {
+      "page": 135,
+      "damage": {
+        "kind": "self-hazard",
+        "types": [
+          "force"
+        ],
+        "trigger": "occupied-destination"
+      }
+    },
+    "srd51:2014:spell:divination": {
+      "page": 136,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dominate-beast": {
+      "page": 137,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:fabricate": {
+      "page": 141,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:faithful-hound": {
+      "page": 142,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "piercing"
+        ]
+      }
+    },
+    "srd51:2014:spell:fire-shield": {
+      "page": 144,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold",
+          "fire"
+        ],
+        "trigger": "melee-hit",
+        "typeSelection": "shield-variant"
+      }
+    },
+    "srd51:2014:spell:freedom-of-movement": {
+      "page": 147,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:giant-insect": {
+      "page": 149,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:greater-invisibility": {
+      "page": 150,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:guardian-of-faith": {
+      "page": 150,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:hallucinatory-terrain": {
+      "page": 152,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:ice-storm": {
+      "page": 155,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning",
+          "cold"
+        ]
+      }
+    },
+    "srd51:2014:spell:locate-creature": {
+      "page": 159,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:phantasmal-killer": {
+      "page": 167,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "srd51:2014:spell:polymorph": {
+      "page": 169,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:private-sanctum": {
+      "page": 171,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:resilient-sphere": {
+      "page": 175,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:secret-chest": {
+      "page": 177,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:stone-shape": {
+      "page": 183,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:stoneskin": {
+      "page": 183,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:wall-of-fire": {
+      "page": 190,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    }
+  }
+}
