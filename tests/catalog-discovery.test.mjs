@@ -87,3 +87,35 @@ test('item facets preserve rarity and attunement and source choices are scoped b
   assert.ok(!reader.catalog.coverage().filters.sources.item.includes(privateItem.source.title));
   assert.equal(reader.catalog.search(parameters({kind:'item',source:privateItem.source.title})).total,0);
 });
+
+test('alignment filters use the reviewed statblock and distinguish explicit choices', t => {
+  const store = fixture(t);
+  const searchMonsters = fields => search(store,{kind:'monster',...fields});
+  const names = fields => searchMonsters(fields).entries.map(row => row.name.en);
+  const q = 'cloud giant';
+  assert.deepEqual(names({q,alignment:'weighted'}), ['Cloud Giant']);
+  assert.deepEqual(names({q,alignment:'neutral-good'}), ['Cloud Giant']);
+  assert.deepEqual(names({q,alignment:'neutral-evil'}), ['Cloud Giant']);
+  assert.deepEqual(names({q,alignment:'neutral'}), []);
+  assert.deepEqual(names({q:'bandit',alignment:'restricted'}), ['Bandit','Bandit Captain']);
+  assert.deepEqual(names({q:'bandit',alignment:'neutral'}), []);
+  assert.deepEqual(names({q:'half-red dragon veteran',alignment:'any'}), ['Half-Red Dragon Veteran']);
+  const range = {alignment:'unaligned',sort:'challenge-desc',source:'System Reference Document 5.1'};
+  const first = searchMonsters({...range,limit:'20'});
+  const second = searchMonsters({...range,limit:'20',offset:'20'});
+  assert.equal(first.total,127);
+  assert.equal(second.total,127);
+  assert.equal(new Set([...first.entries,...second.entries].map(row => row.id)).size,40);
+  assert.deepEqual(names({q:'diseased giant rat',alignment:'unaligned'}), ['Diseased Giant Rat']);
+  assert.throws(() => searchMonsters({alignment:'unknown'}), {status:400});
+  assert.throws(() => search(store,{kind:'item',alignment:'neutral'}), {status:400});
+
+  const [cloudGiant] = searchMonsters({q,alignment:'weighted'}).entries;
+  const personal = {...cloudGiant,text:'Изменённый личный текст.',links:[]};
+  const customId = {...cloudGiant,id:'personal:synthetic-cloud-giant',links:[]};
+  const customStore = openStore(':memory:');
+  t.after(() => customStore.close());
+  customStore.catalog.importEntries({schemaVersion:1,entries:[personal,customId]},{apply:true});
+  assert.equal(search(customStore,{kind:'monster',q}).total,2);
+  assert.equal(search(customStore,{kind:'monster',q,alignment:'neutral-good'}).total,0);
+});
