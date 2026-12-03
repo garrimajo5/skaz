@@ -5,6 +5,10 @@
     390,
     844
   ],
+  "statuses": {
+    "unavailableThumbnail": 503,
+    "revokedIdentity": 401
+  },
   "attempts": {
     "firstOwner": 1,
     "secondPlayerUnavailable": 1,
