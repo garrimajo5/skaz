@@ -785,7 +785,7 @@ test('bestiary coverage writes only the count list when another coverage respons
  }
  assert.equal(writes,1);
 });
-test('habitat uses the verified giant and fey scope and leaves other categories unfiltered', async()=>{
+test('habitat uses the verified giant, fey and plant scope and leaves other categories unfiltered', async()=>{
  const h=harness();
  h.submit('',{kind:'monster',challengeMin:'5',habitat:'arctic'});
  assert.match(h.requests[0].url,/challengeMin=5/);
@@ -793,9 +793,9 @@ test('habitat uses the verified giant and fey scope and leaves other categories 
  respond(h.requests[0],{entries:[],total:0});
  respond(h.requests[1],{...coverage,filters:{monsterHabitats:['arctic','urban','unknown']}});
  await settle();
- assert.match(h.view(),/Местность · великаны и феи SRD 5\.1<select name="habitat">/);
+ assert.match(h.view(),/Местность · великаны, феи и растения SRD 5\.1<select name="habitat">/);
  assert.match(h.view(),/value="arctic" selected>Арктика/);
- assert.match(h.view(),/Охват фильтра — великаны и феи SRD 5\.1/);
+ assert.match(h.view(),/Охват фильтра — великаны, феи и растения SRD 5\.1/);
  assert.doesNotMatch(h.view(),/value="unknown"/);
  h.changeKind('spell');
  assert.doesNotMatch(h.view(),/name="habitat"/);

@@ -88,7 +88,7 @@ test('item facets preserve rarity and attunement and source choices are scoped b
   assert.equal(reader.catalog.search(parameters({kind:'item',source:privateItem.source.title})).total,0);
 });
 
-test('habitats filter reviewed giants and fey before sorting and pagination', t => {
+test('habitats filter reviewed giants, fey and plants before sorting and pagination', t => {
   const store = fixture(t);
   const options = {kind: 'monster', habitat: 'arctic', sort: 'challenge-desc', source: 'System Reference Document 5.1'};
   const all = search(store, options);
@@ -104,6 +104,13 @@ test('habitats filter reviewed giants and fey before sorting and pagination', t 
   assert.deepEqual(search(store, {...fey, habitat: 'swamp'}).entries.map(entry => entry.name.en), ['Green Hag']);
   assert.deepEqual(search(store, {...fey, habitat: 'forest'}).entries.map(entry => entry.name.en).sort(),
     ['Blink Dog', 'Dryad', 'Green Hag', 'Satyr', 'Sprite']);
+  const plants = {...options, monsterType: 'plant'};
+  assert.deepEqual(search(store, {...plants, habitat: 'forest'}).entries.map(entry => entry.name.en).sort(),
+    ['Awakened Shrub', 'Awakened Tree', 'Shambling Mound', 'Treant']);
+  assert.deepEqual(search(store, {...plants, habitat: 'underdark'}).entries.map(entry => entry.name.en),
+    ['Violet Fungus', 'Shrieker']);
+  assert.deepEqual(search(store, {...plants, habitat: 'swamp', movement: 'swim'}).entries.map(entry => entry.name.en),
+    ['Shambling Mound']);
   assert.ok(search(store, {kind: 'monster', q: 'wolf'}).entries.some(entry => entry.id === 'srd51:2014:monster:wolf'));
   assert.equal(store.catalog.coverage().filters.monsterHabitats.length, 11);
   for (const filters of [{kind:'item', habitat:'arctic'}, {kind:'monster', habitat:'unknown'}, {kind:'monster', habitat:''}]) {
