@@ -616,7 +616,8 @@ body[data-theme="polar"] .play-effects {
     --workspace-focus-bg: #322d4b;
   }
   .play-hero-band {
-    grid-template-columns: minmax(0, 1fr) 13.5% minmax(24px, max-content) minmax(0, 1.17fr) 19%;
+    --play-hero-hits-track: 12.6%;
+    --play-hero-effects-track: 1.04fr;
     column-gap: 16px;
   }
   .play-hero-band .play-hero-initial { height: 44px; flex-basis: 44px; }
@@ -633,7 +634,7 @@ body[data-theme="polar"] .play-effects {
   }
   .play-armor-summary > strong { font-size: 23px; }
   .play-hp-summary strong span { font: 400 13px Inter, sans-serif; }
-  .play-hp-summary progress { width: min(100%, 150px); }
+  .play-hp-summary progress { width: min(100%, 140px); }
   .play-screen {
     --play-section-caption-height: 24px;
     --play-workspace-lead: max(var(--touch, 44px), calc(clamp(62px, 8dvh, 84px) - var(--play-section-caption-height)));
@@ -897,7 +898,8 @@ body[data-theme="polar"] .play-effects {
 @media (min-width: 1320px) and (min-height: 720px) and (orientation: landscape) {
   .play-hero-band {
     min-block-size: 120px;
-    grid-template-columns: minmax(0, 1.45fr) 13.5% minmax(24px, max-content) minmax(0, 1fr) minmax(96px, max-content);
+    grid-template-columns: minmax(0, 1.45fr) var(--play-hero-hits-track, 13.5%) minmax(24px, max-content)
+      minmax(0, var(--play-hero-effects-track, 1fr)) minmax(96px, max-content);
   }
   .play-hero-band .play-gold { justify-self: end; }
 }
