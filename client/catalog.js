@@ -341,8 +341,13 @@ const SkazCatalog = (() => {
   function checkedPublisherGroup(group) {
     if(group?.status==='unavailable')return {status:'unavailable'};
     if(group?.status!=='ready'||!Array.isArray(group.items))return null;
+    const sources=coverage?.spellSourceLinkSources;
+    const reviewedSources=new Map((Array.isArray(sources)?sources:[])
+      .filter(source=>source?.ruleset==='5e-2014'&&publisherPresentation(source))
+      .map(source=>[source.id,source.title]));
     return {status:'ready',items:group.items.filter(item=>item?.ruleset==='5e-2014'&&
       typeof item.source?.url==='string'&&publisherPresentation(item.source)?.url.test(item.source.url)&&
+      (Object.hasOwn(publisherSources,item.source.id)||reviewedSources.get(item.source.id)===item.source.title)&&
       typeof item.name?.ru==='string'&&typeof item.name.en==='string'&&Number.isInteger(item.level)&&item.level>=0&&item.level<=9)};
   }
 

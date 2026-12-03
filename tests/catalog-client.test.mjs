@@ -994,6 +994,8 @@ test('publisher rows and source options support a reviewed additional digital ti
     valid,
     {...valid,source:{...valid.source,url:'https://www.dndbeyond.com.evil.invalid/spells/718568-mind-sliver'}},
     {...valid,source:{...valid.source,id:'__proto__'}},
+    {...valid,source:{...valid.source,id:'unlisted-book'}},
+    {...valid,source:{...valid.source,title:'Other publication'}},
   ]}});
   respond(h.requests[1],{...coverage,filters:{sources:{spell:[source.title]}},spellSourceLinkSources:[source]});
   await settle();
