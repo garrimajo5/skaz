@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {reviewedEepcPublisherLinks} from '../docs/design/prototypes/eepc-publisher-links-77.mjs';
+import {reviewedEepcPublisherLinks} from '../server/spell-source-links.mjs';
 
 const origin = 'https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf';
 
