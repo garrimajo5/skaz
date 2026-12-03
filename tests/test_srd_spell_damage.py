@@ -192,3 +192,34 @@ class SpellDamageTests(unittest.TestCase):
         self.assertEqual(damage['fire-shield']['typeSelection'], 'shield-variant')
         for name in ('conjure-minor-elementals', 'conjure-woodland-beings', 'dominate-beast', 'stoneskin'):
             self.assertEqual(damage[name], {'kind': 'none'})
+
+    def test_fifth_circle_hazard_and_object_attacks_do_not_impersonate_direct_damage(self):
+        contact = 'On a failure, you take 6d6 psychic damage and are insane until you finish a long rest.'
+        self.assertEqual(classify(contact),
+                         {'kind': 'self-hazard', 'types': ['psychic'], 'trigger': 'failed-planar-contact'})
+        objects = ('It makes a slam attack with an attack bonus and bludgeoning damage determined by its size. '
+                   'The GM might rule that a specific object inflicts slashing or piercing damage based on its form.')
+        self.assertEqual(classify(objects), {'kind': 'granted-attacks', 'types': ['bludgeoning'],
+                                             'refereeOptions': ['piercing', 'slashing']})
+        self.assertEqual(classify('When the target wakes up, it takes 3d6 psychic damage.'),
+                         {'kind': 'direct', 'types': ['psychic'], 'trigger': 'target-wakes'})
+        self.assertEqual(classify('If it takes any damage or is targeted by another spell, this spell ends.'),
+                         {'kind': 'none'})
+
+    def test_fifth_circle_manifest_keeps_competing_effects_and_protective_rules_apart(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-level-five-spell-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['counts'], {'direct': 7, 'granted-attacks': 1, 'none': 28, 'self-hazard': 1})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 5}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        damage = {key.rsplit(':', 1)[1]: row['damage'] for key,row in manifest['entries'].items()}
+        self.assertEqual({name: row['types'] for name,row in damage.items() if row['kind'] == 'direct'},
+                         {'arcane-hand': ['bludgeoning', 'force'], 'cloudkill': ['poison'],
+                          'cone-of-cold': ['cold'], 'dream': ['psychic'],
+                          'flame-strike': ['fire', 'radiant'], 'geas': ['psychic'],
+                          'insect-plague': ['piercing']})
+        self.assertEqual(damage['arcane-hand']['typeSelection'], 'hand-option')
+        self.assertEqual(damage['geas']['trigger'], 'disobeys-instructions')
+        for name in ('conjure-elemental', 'hallow', 'contagion', 'wall-of-force'):
+            self.assertEqual(damage[name], {'kind': 'none'})
