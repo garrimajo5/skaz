@@ -16,7 +16,10 @@
 
 .catalog-specific{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}.catalog-specific label{min-width:0}.catalog-specific p{grid-column:1/-1;margin:0}.catalog-search-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}.catalog-search-actions button{min-width:110px}.catalog-pages{margin:12px 0 18px}.catalog-pages button{min-height:46px}@media(max-width:900px){.catalog-specific{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.catalog-specific{grid-template-columns:1fr}}
 
-#personal-spell-search{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#personal-spell-search label{min-width:0}.personal-spell-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}@media(max-width:650px){#personal-spell-search{grid-template-columns:repeat(2,minmax(0,1fr))}#personal-spell-search label:first-child{grid-column:1/-1}}
+#personal-spell-search{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#personal-spell-search label{min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}.personal-spell-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}@media(max-width:650px){#personal-spell-search{grid-template-columns:repeat(2,minmax(0,1fr))}#personal-spell-search label:first-child{grid-column:1/-1}}
+@media (max-width: 380px) {
+  #personal-spell-search { grid-template-columns: minmax(0, 1fr); }
+}
 
 .inventory-index article>button{display:block;min-height:44px;margin:6px 0}#inventory-return{margin-bottom:14px}
 
