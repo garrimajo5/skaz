@@ -1,0 +1,211 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {createPhbLinkReader, loadReviewedPhbLinks, previewSpellSourceLinkSearch} from '../docs/design/prototypes/spell-source-links-77.mjs';
+import {validateCatalog} from '../server/catalog.mjs';
+import {openStore} from '../server/store.mjs';
+
+const hex = {
+  referenceId: 'phb-2014/dndsu:spells:312',
+  name: {ru: 'Сглаз', en: 'Hex'},
+  level: 1,
+  ruleset: '5e-2014',
+  source: {id: 'phb-2014', title: "Player's Handbook", url: 'https://www.dndbeyond.com/spells/2317-hex'},
+};
+
+function fixture(t) {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  store.catalog.installBundled({version: store.catalog.previewBundled().version});
+  return store;
+}
+
+function query(extra = {}) {
+  return new URLSearchParams({kind: 'spell', q: 'Hex', includeSpellSourceLinks: '1', ...extra});
+}
+
+function search(store, extra = {}, options) {
+  return previewSpellSourceLinkSearch(store.catalog, query(extra), options);
+}
+
+test('the first group contains exactly the pinned 42 publisher links', () => {
+  const links = loadReviewedPhbLinks();
+  assert.equal(links.length, 42);
+  assert.deepEqual(links.find(link => link.name.en === 'Hex'), hex);
+  assert.ok(links.every(link => link.ruleset === '5e-2014' &&
+    link.source.id === 'phb-2014' && /^https:\/\/www\.dndbeyond\.com\/spells\/\d+-/.test(link.source.url) &&
+    Number.isInteger(link.level) && link.level >= 0 && link.level <= 9));
+  assert.equal(new Set(links.map(link => link.referenceId)).size, links.length);
+  assert.equal(new Set(links.map(link => link.source.url)).size, links.length);
+  for (const link of links) assert.deepEqual(Object.keys(link).sort(), ['level', 'name', 'referenceId', 'ruleset', 'source']);
+  assert.equal(links.find(link => link.name.en.toLowerCase() === 'power word heal').source.url,
+    'https://www.dndbeyond.com/spells/2366-power-word-heal');
+  assert.deepEqual(loadReviewedPhbLinks(path => readFileSync(path, 'utf8').replace(/\r?\n/g, '\r\n')), links);
+});
+
+test('both inputs are pinned independently and a compromised or missing input suppresses all links', () => {
+  for (const name of ['spell-catalog-gap-2014', 'd07-phb2014-srd-spell-gap']) {
+    assert.equal(loadReviewedPhbLinks(path => {
+      const body = readFileSync(path, 'utf8');
+      return path.pathname.endsWith('/' + name + '.json') ? body.replace('2317-hex', '2317-edited') : body;
+    }), null);
+  }
+  assert.equal(loadReviewedPhbLinks(() => { throw Error('unreadable'); }), null);
+});
+
+test('both languages and the first circle return Hex only in the opt-in group', t => {
+  const store = fixture(t);
+  for (const q of ['Сглаз', 'HEX', '  hex  ']) {
+    const {spellSourceLinks, ...base} = search(store, {q, level: '1'});
+    assert.deepEqual(base, store.catalog.search(new URLSearchParams({kind: 'spell', q, level: '1'})));
+    assert.deepEqual(base.entries, []);
+    assert.deepEqual(spellSourceLinks, {status: 'ready', items: [hex]});
+  }
+  const ordinary = new URLSearchParams({kind: 'spell', q: 'Сглаз'});
+  assert.deepEqual(previewSpellSourceLinkSearch(store.catalog, ordinary), store.catalog.search(ordinary));
+  assert.equal(store.catalog.coverage().scopes.srd51Spells.installed, 319);
+});
+
+test('catalog results and material references retain their existing envelope and paging', t => {
+  const store = fixture(t);
+  for (const offset of ['0', '1', '9999']) {
+    const params = query({q: 'smite', sort: 'level-desc', limit: '1', offset, includeMaterials: '1'});
+    const {spellSourceLinks, ...result} = previewSpellSourceLinkSearch(store.catalog, params);
+    assert.deepEqual(spellSourceLinks.items.map(link => link.level), [5, 4, 3, 1, 1, 1]);
+    assert.ok(Object.hasOwn(result, 'materialReferences'));
+    assert.equal(result.offset, Number(offset));
+    params.delete('includeSpellSourceLinks');
+    assert.deepEqual(result, previewSpellSourceLinkSearch(store.catalog, params));
+  }
+  const fireball = search(store, {q: 'Огненный шар'});
+  assert.ok(fireball.entries.some(entry => entry.id === 'srd51:2014:spell:fireball'));
+  assert.deepEqual(fireball.spellSourceLinks.items, []);
+});
+
+test('source and circle apply to links, while unchecked filters do not imply false', t => {
+  const store = fixture(t);
+  assert.deepEqual(search(store, {source: "Player's Handbook"}).spellSourceLinks.items, [hex]);
+  assert.deepEqual(search(store, {q: 'Blade ward', level: '0'}).spellSourceLinks.items.map(link => link.level), [0]);
+  for (const filters of [
+    {source: 'System Reference Document 5.1'}, {level: '2'}, {school: 'enchantment'},
+    {ritual: 'true'}, {ritual: 'false'}, {concentration: 'true'}, {concentration: 'false'},
+    {component: 'V,M'}, {spellClass: 'warlock'}, {spellSubclass: 'warlock-fiend'},
+    {castingGroup: 'bonus'}, {damageType: 'fire'},
+  ]) assert.deepEqual(search(store, filters).spellSourceLinks, {status: 'ready', items: []}, JSON.stringify(filters));
+  for (const extra of [{kind: 'monster'}, {q: '   '}, {q: 'so-called spell text', scope: 'text'}]) {
+    assert.deepEqual(search(store, extra).spellSourceLinks, {status: 'ready', items: []});
+  }
+  assert.deepEqual(search(store, {scope: 'text'}).spellSourceLinks.items, [hex]);
+});
+
+test('the separate order follows PHB circles, names and the catalog school-sort tie', t => {
+  const store = fixture(t);
+  const links = sort => search(store, {q: 'smite', sort}).spellSourceLinks.items;
+  assert.deepEqual(links('level').map(link => link.level), [1, 1, 1, 3, 4, 5]);
+  assert.deepEqual(links('name-desc').map(link => link.referenceId), links('name').map(link => link.referenceId).reverse());
+  assert.deepEqual(links('school-desc'), links('name'));
+  assert.deepEqual(links('school'), links('name'));
+});
+
+test('invalid inputs keep the catalog error semantics, including duplicates', t => {
+  const store = fixture(t);
+  for (const suffix of [
+    'includeSpellSourceLinks=0', 'includeSpellSourceLinks=true',
+    'includeSpellSourceLinks=1&includeSpellSourceLinks=1',
+    'includeSpellSourceLinks=1&kind=monster&level=1',
+    'includeSpellSourceLinks=1&kind=spell&level=01',
+    'includeSpellSourceLinks=1&kind=spell&level=1&level=2',
+    'includeSpellSourceLinks=1&kind=spell&sort=rarity',
+    'includeSpellSourceLinks=1&unknown=1',
+    'includeSpellSourceLinks=1&limit=0',
+    'includeSpellSourceLinks=1&includeMaterials=0',
+  ]) assert.throws(() => previewSpellSourceLinkSearch(store.catalog, new URLSearchParams(suffix)), {status: 400}, suffix);
+});
+
+test('unavailable link evidence does not take down normal catalog search', t => {
+  const store = fixture(t);
+  const params = query({q: 'Fireball'});
+  const normal = previewSpellSourceLinkSearch(store.catalog, params);
+  const {spellSourceLinks, ...base} = previewSpellSourceLinkSearch(store.catalog, params, {readLinks: () => null});
+  assert.deepEqual(base.entries, normal.entries);
+  assert.ok(base.entries.some(entry => entry.id === 'srd51:2014:spell:fireball'));
+  assert.equal(base.total, normal.total);
+  assert.deepEqual(spellSourceLinks, {status: 'unavailable', items: []});
+  assert.deepEqual(search(store, {q: ''}, {readLinks: () => null}).spellSourceLinks, {status: 'ready', items: []});
+});
+
+test('retry reads a temporarily missing manifest and caches the first approved result', t => {
+  const store = fixture(t);
+  let reads = 0;
+  const readLinks = createPhbLinkReader(() => ++reads === 1 ? null : loadReviewedPhbLinks());
+  const options = {readLinks};
+  assert.deepEqual(search(store, {q: ''}, options).spellSourceLinks, {status: 'ready', items: []});
+  assert.equal(reads, 0);
+  assert.equal(search(store, {}, options).spellSourceLinks.status, 'unavailable');
+  assert.deepEqual(search(store, {}, options).spellSourceLinks.items, [hex]);
+  assert.deepEqual(search(store, {}, options).spellSourceLinks.items, [hex]);
+  assert.equal(reads, 2);
+});
+
+test('the adapter preserves a protected view and refuses revoked access', t => {
+  const store = fixture(t);
+  const base = store.catalog.lookup(new URLSearchParams({id: 'srd51:2014:spell:shield'})).entry;
+  const hidden = {...base, id: 'personal:private-hex', name: {...hex.name}, text: 'SYNTHETIC_PRIVATE_HEX'};
+  store.catalog.importEntries({schemaVersion: 1, entries: [hidden]}, {apply: true});
+  const {campaignId, characterId} = store.read().context;
+  const userId = 'synthetic-link-reader';
+  store.access.apply({action: 'bootstrap-owner', userId, displayName: 'Вымышленный игрок', campaignId, characterId});
+  const reader = store.forUser(userId, 'source-link-test');
+  assert.equal(search(store).entries.some(entry => entry.id === hidden.id), true);
+  const result = previewSpellSourceLinkSearch(reader.catalog, query());
+  assert.ok(result.entries.every(entry => entry.id !== hidden.id));
+  assert.doesNotMatch(JSON.stringify(result), /SYNTHETIC_PRIVATE_HEX/);
+  assert.deepEqual(result.spellSourceLinks.items, [hex]);
+  store.access.apply({action: 'revoke-character', userId, campaignId, characterId});
+  assert.throws(() => previewSpellSourceLinkSearch(reader.catalog, query()), {status: 404});
+});
+
+test('a publisher link cannot be used as a catalog entry or recorded in the spellbook', t => {
+  const store = fixture(t);
+  const before = store.read(), file = store.exportActive(15);
+  const result = search(store);
+  const link = result.spellSourceLinks.items[0];
+  assert.throws(() => validateCatalog({schemaVersion: 1, entries: [link]}), {status: 422});
+  assert.throws(() => store.catalog.lookup(new URLSearchParams({id: link.referenceId})), {status: 422});
+  assert.throws(() => store.setSpell({
+    mutationId: randomUUID(), expectedRevision: before.revision,
+    characterId: before.context.characterId, catalogId: link.referenceId, status: 'prepared',
+  }), {status: 422});
+  assert.deepEqual(store.read(), before);
+  const after = store.exportActive(15);
+  assert.deepEqual(after.catalog, file.catalog);
+  assert.ok(!JSON.stringify(after).includes('phb-2014/dndsu:spells:'));
+  link.source.url = 'https://example.test/other';
+  assert.deepEqual(search(store).spellSourceLinks.items, [hex]);
+});
+
+test('a personal same-name spell remains preparable even when its ID matches the observation', t => {
+  const store = fixture(t);
+  const base = store.catalog.lookup(new URLSearchParams({id: 'srd51:2014:spell:shield'})).entry;
+  const personal = {
+    ...base,
+    id: 'dndsu:spells:312',
+    name: {...hex.name},
+    source: {title: 'Условный источник QA', version: 'test', url: 'https://example.test/hex',
+      usage: 'personal', terms: 'Условная запись для проверки'},
+    text: 'Условная личная карточка.',
+  };
+  store.catalog.importEntries({schemaVersion: 1, entries: [personal]}, {apply: true});
+  const result = search(store, {level: '1'});
+  assert.deepEqual(result.entries.map(entry => entry.id), [personal.id]);
+  assert.equal(result.entries[0].source.title, personal.source.title);
+  assert.deepEqual(result.spellSourceLinks.items, [hex]);
+  const before = store.read();
+  const saved = store.setSpell({
+    mutationId: randomUUID(), expectedRevision: before.revision,
+    characterId: before.context.characterId, catalogId: personal.id, status: 'prepared',
+  });
+  assert.equal(saved.revision, before.revision + 1);
+  assert.equal(saved.spellbook.find(row => row.catalogId === personal.id).status, 'prepared');
+});
