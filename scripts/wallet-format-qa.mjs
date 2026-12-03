@@ -82,7 +82,7 @@ try {
   const seeded = store.update({mutationId:randomUUID(),expectedRevision:store.read().revision,label:'Кошелёк QA',
     state:{...initial.state,gold:7,coins,profile:{name:'Клён QA',tagline:'',campaign:'Переправа QA'}}});
   await page.reload();
-  await page.getByRole('button',{name:'Кошелёк: 27,93 зм в пересчёте, 5 видов монет. Изменить золото',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Кошелёк: 27,93 зм в пересчёте, 5 видов монет. Изменить остатки',exact:true}).waitFor();
   assert.equal(await page.locator('.play-wallet-types').textContent(),'5 видов монет');
   const exported = await downloadGame(page,16);
   assert.deepEqual(exported.state.coins, coins);

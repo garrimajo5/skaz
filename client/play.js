@@ -361,6 +361,7 @@ const SkazPlay = (()=>{
    conditions:typeof SkazConditions==='undefined'?[]:SkazConditions.names(state.conditions),
    gold:state.gold,
    wallet:state.coins?SkazCoinWallet.balance(state.gold,state.coins):undefined,
+   coinEditing:document.body?.dataset?.coinWallet==='enabled',
    goldEditable:location.protocol!=='file:'&&SkazStorage.access?.()?.character!==false,
    historyAvailable:SkazStorage.historyAvailable(),
   };
