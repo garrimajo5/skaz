@@ -93,7 +93,7 @@ test('habitat filters apply before sorting and pagination across creature types'
   const options = {kind: 'monster', habitat: 'arctic', sort: 'challenge-desc', source: 'System Reference Document 5.1'};
   const all = search(store, options);
   assert.deepEqual(all.entries.map(entry => entry.name.en), [
-    'Ancient White Dragon', 'Adult White Dragon', 'Frost Giant', 'Young White Dragon', 'Troll', 'Ogre',
+    'Ancient White Dragon', 'Adult White Dragon', 'Frost Giant', 'Young White Dragon', 'Troll', 'Ogre', 'Ice Mephit',
   ]);
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries.map(entry => entry.name.en),
@@ -101,7 +101,7 @@ test('habitat filters apply before sorting and pagination across creature types'
   assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
   assert.deepEqual(search(store, {...options, monsterType:'giant', habitat:'urban'}).entries.map(entry => entry.name.en), ['Oni']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
-  assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Dragon Turtle', 'Storm Giant', 'Sea Hag']);
+  assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Dragon Turtle', 'Storm Giant', 'Water Elemental', 'Sea Hag']);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
   const fey = {...options, monsterType: 'fey'};
   assert.deepEqual(search(store, {...fey, habitat: 'swamp'}).entries.map(entry => entry.name.en), ['Green Hag']);
@@ -244,6 +244,24 @@ test('the full SRD dragon filter includes metallic dragons and the three remaini
   assert.deepEqual(names({habitat:'grassland', q:'Gold Dragon Wyrmling'}), ['Gold Dragon Wyrmling']);
   assert.deepEqual(names({habitat:'urban', q:'Silver Dragon Wyrmling'}), []);
   assert.deepEqual(names({habitat:'hill', q:'Wyvern'}), ['Wyvern']);
+});
+
+test('elemental habitats combine with movement and retain ordinary search for untagged entries', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'elemental', sort:'challenge-desc', limit:'40'};
+  const matches = filters => search(store, {...fields,...filters});
+  const names = filters => matches(filters).entries.map(row => row.name.en);
+  assert.equal(matches({}).total, 16);
+  assert.deepEqual(names({habitat:'desert', movement:'fly'}), ['Efreeti', 'Air Elemental', 'Dust Mephit']);
+  assert.deepEqual(names({habitat:'desert', movement:'fly', limit:'1', offset:'1'}), ['Air Elemental']);
+  assert.deepEqual(names({habitat:'urban'}), ['Invisible Stalker', 'Gargoyle']);
+  assert.deepEqual(names({habitat:'underdark'}).sort(), ['Earth Elemental', 'Gargoyle', 'Magma Mephit', 'Salamander', 'Xorn']);
+  assert.deepEqual(names({habitat:'underwater'}), ['Water Elemental', 'Steam Mephit']);
+  assert.deepEqual(names({habitat:'underwater', movement:'swim'}), ['Water Elemental']);
+  assert.deepEqual(names({habitat:'arctic'}), ['Ice Mephit']);
+  assert.deepEqual(names({q:'Azer'}), ['Azer']);
+  assert.deepEqual(names({q:'Azer', habitat:'mountain'}), []);
+  assert.deepEqual(names({q:'Magmin', habitat:'desert'}), []);
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {

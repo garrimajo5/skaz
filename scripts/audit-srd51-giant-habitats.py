@@ -161,6 +161,24 @@ DRAGON_LEGACY_CARDS = {
     'pseudodragon': '16986-pseudodragon',
     'wyvern': '17065-wyvern',
 }
+ELEMENTAL_LEGACY_CARDS = {
+    'azer': '16794-azer',
+    'air-elemental': '16774-air-elemental',
+    'earth-elemental': '16853-earth-elemental',
+    'fire-elemental': '16861-fire-elemental',
+    'water-elemental': '17051-water-elemental',
+    'gargoyle': '16868-gargoyle',
+    'djinni': '16842-djinni',
+    'efreeti': '16854-efreeti',
+    'invisible-stalker': '16934-invisible-stalker',
+    'magmin': '16949-magmin',
+    'dust-mephit': '16851-dust-mephit',
+    'ice-mephit': '16932-ice-mephit',
+    'magma-mephit': '16948-magma-mephit',
+    'steam-mephit': '17022-steam-mephit',
+    'salamander': '17004-salamander',
+    'xorn': '17066-xorn',
+}
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
     'srd51:2014:monster:succubus-incubus': 'Succubus',
@@ -197,6 +215,7 @@ CARDS_WITHOUT_HABITAT = frozenset((
     'black-dragon-wyrmling', 'blue-dragon-wyrmling', 'green-dragon-wyrmling',
     'red-dragon-wyrmling', 'white-dragon-wyrmling',
     'brass-dragon-wyrmling', 'bronze-dragon-wyrmling', 'copper-dragon-wyrmling', 'silver-dragon-wyrmling',
+    'azer', 'magmin',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -355,6 +374,13 @@ def audit(folder, creature_type='giant'):
         cards, scope = DRAGON_LEGACY_CARDS, 'srd51Dragons'
         packs = ('srd51-chromatic-adults', 'srd51-chromatic-ancients', 'srd51-chromatic-young',
                  'srd51-metallic-adults', 'srd51-metallic-ancients', 'srd51-metallic-young', 'srd51-dragon-kin')
+    elif creature_type == 'elemental':
+        inventory_file = 'srd51-elemental-inventory.json'
+        cards, scope = ELEMENTAL_LEGACY_CARDS, 'srd51Elementals'
+        packs = ('srd51-djinni', 'srd51-dust-mephit', 'srd51-efreeti', 'srd51-elementals',
+                 'srd51-encounter-threats', 'srd51-ice-mephit', 'srd51-invisible-stalker',
+                 'srd51-magma-mephit', 'srd51-magmin', 'srd51-salamander', 'srd51-steam-mephit',
+                 'srd51-stone-encounters', 'srd51-xorn')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -427,7 +453,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:

@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Elementals",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:azer": {
+      "page": 265,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16794-azer",
+        "page": 265,
+        "sha256": "14ef2bdb939e927cd5b070d66600e69c855b85dcb6ca05e6fba381bdd9455b7d",
+        "bytes": 361370
+      }
+    },
+    "srd51:2014:monster:air-elemental": {
+      "page": 305,
+      "habitats": [
+        "desert",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16774-air-elemental",
+        "page": 116,
+        "sha256": "58e501efd128987a6745b28bed6ce0201be32f86e1f5680dc7a6af88ab40c2ee",
+        "bytes": 370488
+      }
+    },
+    "srd51:2014:monster:earth-elemental": {
+      "page": 306,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16853-earth-elemental",
+        "page": 125,
+        "sha256": "7ff4c469bafee58fff4304d69294f3e0b24aba199f0c8f8c459b5c6d8ddf6f1a",
+        "bytes": 365606
+      }
+    },
+    "srd51:2014:monster:fire-elemental": {
+      "page": 306,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16861-fire-elemental",
+        "page": 126,
+        "sha256": "a7fa02049d70d0ec9bfcaed75f0f158c8bcd788978c702b5ccbb9ce9adf46dc0",
+        "bytes": 373071
+      }
+    },
+    "srd51:2014:monster:water-elemental": {
+      "page": 307,
+      "habitats": [
+        "coastal",
+        "swamp",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17051-water-elemental",
+        "page": 158,
+        "sha256": "a91bc207587da04a3210c50b97310848610748a587a84d3f1f34c8359f761bd4",
+        "bytes": 370311
+      }
+    },
+    "srd51:2014:monster:gargoyle": {
+      "page": 309,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16868-gargoyle",
+        "page": 129,
+        "sha256": "c1213f53c11610bb52345c2624512bf23cf01296e2a6f4562c5a3ca3482c2775",
+        "bytes": 369623
+      }
+    },
+    "srd51:2014:monster:djinni": {
+      "page": 310,
+      "habitats": [
+        "coastal"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16842-djinni",
+        "page": 310,
+        "sha256": "3832b7d00f19845b693293923625f707909e9becfb8421962aa768da1eb5731c",
+        "bytes": 369560
+      }
+    },
+    "srd51:2014:monster:efreeti": {
+      "page": 310,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16854-efreeti",
+        "page": 310,
+        "sha256": "e99db074d3d77cc63e82a37b955d0a3f2b76e2e184ce09589a52904ab2544138",
+        "bytes": 365750
+      }
+    },
+    "srd51:2014:monster:invisible-stalker": {
+      "page": 323,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16934-invisible-stalker",
+        "page": 323,
+        "sha256": "8e91b0e78bc449a109761ee34d2c98d9dfbf69d1c01f8e9a0b330e11b595af88",
+        "bytes": 369372
+      }
+    },
+    "srd51:2014:monster:magmin": {
+      "page": 329,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16949-magmin",
+        "page": 329,
+        "sha256": "8351d491084970d8552dbf4caaa844fa95e933fe4e415b1e22f4d55131ce3a83",
+        "bytes": 363515
+      }
+    },
+    "srd51:2014:monster:dust-mephit": {
+      "page": 330,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16851-dust-mephit",
+        "page": 330,
+        "sha256": "120f4c8abbb4b0a653f97d35a9096880a0b69a11157c812b3c6ab2e4f659156f",
+        "bytes": 342193
+      }
+    },
+    "srd51:2014:monster:ice-mephit": {
+      "page": 331,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16932-ice-mephit",
+        "page": 331,
+        "sha256": "39f44801b669e21b25bf92ffed7234973e05f8b55630092565e8b2dbf6136f85",
+        "bytes": 373810
+      }
+    },
+    "srd51:2014:monster:magma-mephit": {
+      "page": 331,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16948-magma-mephit",
+        "page": 331,
+        "sha256": "ef17902334774e86693fb79838b87498400a58a7d07067e48d125b9ab641f356",
+        "bytes": 356468
+      }
+    },
+    "srd51:2014:monster:steam-mephit": {
+      "page": 331,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17022-steam-mephit",
+        "page": 331,
+        "sha256": "58c30be05d6df2b37ab9123b2f2607325207394c63b0f33e14afcb2a09d9af8e",
+        "bytes": 367375
+      }
+    },
+    "srd51:2014:monster:salamander": {
+      "page": 344,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17004-salamander",
+        "page": 344,
+        "sha256": "d85643e9490e8c0e900e42b9746a9c40957e01a287e70e68a9bf89b19ed1ded3",
+        "bytes": 357468
+      }
+    },
+    "srd51:2014:monster:xorn": {
+      "page": 356,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17066-xorn",
+        "page": 356,
+        "sha256": "a662341995ff70ecd587bdbc16f96bd64fba8fe5d6219ec88da219ee66316a6a",
+        "bytes": 363458
+      }
+    }
+  }
+}
