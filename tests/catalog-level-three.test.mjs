@@ -21,7 +21,7 @@ test('third-level source identities and page provenance match the pinned SRD ind
 });
 
 test('2014 third-level rules retain timing, material costs and higher-slot exceptions',()=>{
- assert.match(get('Counterspell').spell.castingTime,/1 реакция,.*60 футах/);assert.deepEqual(get('Counterspell').spell.components,['S']);assert.match(get('Counterspell').text,/проверку базовой характеристики/);
+ assert.match(get('Counterspell').spell.castingTime,/1 реакция,.*в пределах 60 футов от тебя/);assert.deepEqual(get('Counterspell').spell.components,['S']);assert.match(get('Counterspell').text,/проверку базовой характеристики/);
  assert.match(get('Spirit Guardians').text,/первом входе за ход или начале своего хода/);assert.match(get('Haste').text,/одна атака оружием/);assert.match(get('Haste').text,/конца своего следующего хода/);
  assert.equal(get('Blink').spell.concentration,false);assert.equal(get('Daylight').spell.concentration,false);assert.match(get('Daylight').text,/не объявлен солнечным/);
  assert.equal(get('Clairvoyance').spell.range.feet,5280);assert.match(get('Clairvoyance').text,/100 зм.*расход не указан/);
@@ -52,4 +52,38 @@ test('third-level filters and pagination include all rituals and Russian/English
  const all=[];for(let offset=0;offset<42;offset+=9)all.push(...query('limit=9&offset='+offset).entries);
  assert.equal(all.length,42);assert.equal(new Set(all.map(e=>e.id)).size,42);
  }finally{s.close();}
+});
+
+test('upgrading the exact old Counterspell keeps spell marks and leaves personal edits alone',()=>{
+ const replacement=get('Counterspell');
+ const previous=read('history/2026-11-28/bundled-catalog.json').entries.find(e=>e.id===replacement.id);
+ assert.notEqual(previous.spell.castingTime,replacement.spell.castingTime);
+ assert.ok(replacement.text.includes(replacement.spell.castingTime));
+ for(const personal of [false,true]){
+  const store=openStore(':memory:');
+  try{
+   const installed=structuredClone(previous);
+   if(personal)installed.text+=' Личная заметка.';
+   store.catalog.importEntries({schemaVersion:1,entries:[installed]},{apply:true});
+   const context=store.read();
+   store.setSpell({mutationId:'reaction-fixture',expectedRevision:context.revision,characterId:context.context.characterId,
+    catalogId:replacement.id,status:'prepared'});
+   const game=store.read(),history=store.history();
+   const lookup=()=>store.catalog.lookup(new URLSearchParams({id:replacement.id})).entry;
+   if(personal){
+    assert.throws(()=>store.catalog.previewBundled(),{status:409});
+    assert.equal(lookup().text,installed.text);
+   }else{
+    const preview=store.catalog.previewBundled();
+    assert.equal(preview.updated,1);
+    assert.deepEqual(preview.updates.map(row=>row.id),[replacement.id]);
+    assert.equal(lookup().text,previous.text);
+    assert.equal(store.catalog.installBundled({version:preview.version}).updated,1);
+    assert.deepEqual(lookup(),replacement);
+    assert.equal(store.catalog.previewBundled().updated,0);
+   }
+   assert.deepEqual(store.read(),game);
+   assert.deepEqual(store.history(),history);
+  }finally{store.close();}
+ }
 });
