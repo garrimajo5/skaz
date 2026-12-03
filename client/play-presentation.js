@@ -16,6 +16,7 @@
  * @property {string | null | undefined} concentration
  * @property {string[]} conditions
  * @property {number | undefined} gold
+ * @property {{totalCopper:number,present:string[]}} [wallet]
  * @property {boolean} [goldEditable]
  * @property {boolean} historyAvailable
  * @property {boolean} [isSummon]
@@ -206,12 +207,18 @@ const SkazPlayPresentation = (() => {
       </div>`;
   }
 
+  const formatGold = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+
   /** @param {WorkspaceActor} view */
   function wallet(view) {
     if (typeof view.gold !== 'number') return '';
-    const amount = `<strong>${escape(view.gold)} зм</strong>`;
-    if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${amount}</div>`;
-    return `<button id="workspace-wallet" type="button" class="play-gold" aria-haspopup="dialog" aria-label="Кошелёк: ${escape(view.gold)} зм. Изменить"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${amount}</button>`;
+    const amount = view.wallet ? formatGold.format(view.wallet.totalCopper/100) : String(view.gold);
+    const count = view.wallet?.present.length ?? 0;
+    const types = count === 1 ? 'вид монет' : count < 5 ? 'вида монет' : 'видов монет';
+    const balance = `<strong>${escape(amount)} зм</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
+    if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${balance}</div>`;
+    const label = view.wallet ? `${amount} зм в пересчёте, ${count} ${types}. Изменить золото` : `${amount} зм. Изменить`;
+    return `<button id="workspace-wallet" type="button" class="play-gold" aria-haspopup="dialog" aria-label="Кошелёк: ${escape(label)}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${balance}</button>`;
   }
 
   /** @param {string} [id] */

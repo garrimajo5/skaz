@@ -56,7 +56,7 @@ const SkazCampaignModel=(()=>{
     if(!value||typeof value!=='object')return null;
     const file=/** @type {Record<string,any>} */ (value);
     if(file.app!=='skaz-campaign-memory'||file.ruleset!=='5e-2014'||file.schemaVersion!==1||
-       file.game?.schemaVersion!==15||!Array.isArray(file.memory?.people)||
+       ![15,16].includes(file.game?.schemaVersion)||!Array.isArray(file.memory?.people)||
        !Array.isArray(file.memory?.archives)||typeof file.game.state?.profile?.campaign!=='string'||
        typeof file.game.state.profile.name!=='string')return null;
     return {name:file.game.state.profile.campaign,hero:file.game.state.profile.name,

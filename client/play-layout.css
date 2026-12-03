@@ -138,6 +138,7 @@ body[data-page="play"] .play-heading > div:first-child { flex: 1; }
 :is(.play-hp-summary, button.play-gold):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :is(.play-hp-summary, button.play-gold) > small:first-child .ui-icon { width: 12px; height: 12px; }
 .play-gold strong { font-variant-numeric: tabular-nums; }
+.play-wallet-types { font-size: var(--ui-small); }
 
 .play-hp-summary strong { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 23px; }
 .play-hp-summary strong span { color: var(--muted); font-size: 15px; }

@@ -11,8 +11,8 @@ import {validateTransfer} from '../server/transfer.mjs';
 const catalogId='srd51:2014:spell:shield';
 const manifest=JSON.parse(readFileSync(new URL('../catalog/art-manifest.json',import.meta.url)));
 const png=readFileSync(new URL('../'+manifest.entries[0].files.thumbnail.path,import.meta.url));
-function fixture(t){
- const dir=mkdtempSync(join(tmpdir(),'skaz-game-art-package-')),store=openStore(join(dir,'game.sqlite'));
+function fixture(t, options){
+ const dir=mkdtempSync(join(tmpdir(),'skaz-game-art-package-')),store=openStore(join(dir,'game.sqlite'),options);
  t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
  const game=store.exportActive(12),art=personalArtTransfer([{catalogId,bytes:png}]);
  const entries=new Map(bundledCatalog().bundle.entries.map(entry=>[entry.id,entry]));
@@ -55,4 +55,16 @@ test('v4 wrapper keeps actual personal PNG bytes and v15 manual exception togeth
  assert.equal(wrapped.schemaVersion,4);assert.equal(checked.game.characterSheet.level,21);
  assert.deepEqual(wrapped.personalArt,art);assert.equal(checked.art.length,1);
  assert.throws(()=>validateGameArtPackage({...wrapped,schemaVersion:3}),{status:422});
+});
+
+test('v5 wrapper retains v16 coins and the same personal PNG bytes',t=>{
+ const {store,art,lookup}=fixture(t,{coinWalletWrites:true}),current=store.read();
+ const coins={cp:3,sp:5,ep:2,pp:1};
+ store.update({mutationId:'synthetic-v16-coins',expectedRevision:current.revision,label:'Wallet QA',state:{...current.state,coins}});
+ const wrapped=gameArtPackage(store.exportActive(16),art,{lookup});
+ assert.equal(wrapped.schemaVersion,5);
+ const checked=validateGameArtPackage(wrapped);
+ assert.deepEqual(checked.game.state.coins,coins);
+ assert.deepEqual(checked.art[0].bytes,png);
+ assert.throws(()=>validateGameArtPackage({...wrapped,schemaVersion:4}),{status:422});
 });

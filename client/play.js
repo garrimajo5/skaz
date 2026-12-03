@@ -360,6 +360,7 @@ const SkazPlay = (()=>{
    concentration:state.concentration,
    conditions:typeof SkazConditions==='undefined'?[]:SkazConditions.names(state.conditions),
    gold:state.gold,
+   wallet:state.coins?SkazCoinWallet.balance(state.gold,state.coins):undefined,
    goldEditable:location.protocol!=='file:'&&SkazStorage.access?.()?.character!==false,
    historyAvailable:SkazStorage.historyAvailable(),
   };

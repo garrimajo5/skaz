@@ -1,6 +1,7 @@
 import Health from '../client/health.js';
 import Casting from '../client/casting.js';
 import Charges from '../client/item-charges.js';
+import CoinWallet from '../client/coin-wallet.js';
 import {AppError} from './state.mjs';
 import {resourceBalance} from './resource-operations.mjs';
 import {inventoryInverse} from './inventory.mjs';
@@ -79,6 +80,10 @@ export function historyDetail(db,row,current){
  }else{
   const before=JSON.parse(row.before_json),after=JSON.parse(row.after_json);
   for(const key of ['hp','tempHp','maxHp','gold','inspiration'])if(before[key]!==after[key])changes.push({resource:{kind:key},before:before[key],after:after[key]});
+  for(const coin of CoinWallet.extraKinds){
+   const old=before.coins?.[coin]??0, next=after.coins?.[coin]??0;
+   if(old!==next)changes.push({resource:{kind:'coin',coin},before:old,after:next});
+  }
   for(const level of [1,2,3])if(before.slots?.[level]!==after.slots?.[level])changes.push({resource:{kind:'slot',level},before:before.slots?.[level],after:after.slots?.[level]});
   const sheet=db.prepare('SELECT before_json,after_json FROM character_sheet_changes WHERE mutation_id=?').get(row.mutation_id);
   if(sheet){const a=JSON.parse(sheet.before_json)?.counters||[],b=JSON.parse(sheet.after_json)?.counters||[];for(const id of new Set([...a,...b].map(c=>c.id))){const x=a.find(c=>c.id===id),y=b.find(c=>c.id===id);if(x?.current!==y?.current||x?.max!==y?.max)changes.push({resource:{kind:'counter',counterId:id,name:y?.name||x?.name},before:x?.current??null,after:y?.current??null,beforeMax:x?.max??null,afterMax:y?.max??null});}}

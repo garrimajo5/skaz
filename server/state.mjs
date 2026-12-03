@@ -2,6 +2,7 @@ import Health from '../client/health.js';
 import Conditions from '../client/conditions.js';
 import Casting from '../client/casting.js';
 import PersonalNote from '../client/personal-note.js';
+import CoinWallet from '../client/coin-wallet.js';
 export const seed = {
   hp: 28, maxHp: 38, gold: 124, slots: { 1: 3, 2: 2, 3: 1 }, inspiration: 3,
   accepted: [], dismissed: [], journal: [], notes: [], mapNotes: [], checks: {},
@@ -28,7 +29,7 @@ function list(value, max, label) {
 }
 
 export function validateState(input) {
-  keys(input, [...Object.keys(seed),'tempHp','concentrationChecks','deathSaves','conditions'], 'состояние');
+  keys(input, [...Object.keys(seed),'tempHp','concentrationChecks','deathSaves','conditions','coins'], 'состояние');
   if(input.conditions!==undefined)try{Conditions.validate(input.conditions);}catch(error){fail(error.message);}
   if(input.deathSaves!==undefined)try{Health.deathState(input.hp,input.deathSaves);}catch(error){fail(error.message);}
   if(input.concentrationChecks!==undefined){
@@ -39,7 +40,9 @@ export function validateState(input) {
   for (const key of Object.keys(seed)) if (!(key in input)) fail(`Отсутствует поле: ${key}`);
   integer(input.maxHp, 1, 999, 'максимум хитов');
   integer(input.hp, 0, input.maxHp, 'хиты');
-  integer(input.gold, 0, 1000000000, 'золото');
+  integer(input.gold, 0, CoinWallet.maximum, 'золото');
+  let coins;
+  if(Object.hasOwn(input,'coins'))try{coins=CoinWallet.validateExtra(input.coins);}catch(error){fail(error.message);}
   integer(input.inspiration, 0, 4, 'вдохновение');
   keys(input.slots, ['1', '2', '3'], 'ячейки');
   for (const [level, max] of [[1, 4], [2, 3], [3, 2]]) integer(input.slots[level], 0, max, `ячейки ${level}`);
@@ -82,5 +85,8 @@ export function validateState(input) {
   text(input.profile.name, 80, 'имя персонажа', false);
   text(input.profile.tagline, 160, 'описание');
   text(input.profile.campaign, 120, 'кампания', false);
-  return structuredClone(input);
+  const state=structuredClone(input);
+  if(CoinWallet.extraChanged(undefined,coins))state.coins=coins;
+  else delete state.coins;
+  return state;
 }
