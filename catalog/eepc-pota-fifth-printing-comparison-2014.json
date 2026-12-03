@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "targetPrinting": "5th",
+  "inputSha256": {
+    "catalog/eepc-spell-inventory-2014.json": "157c22d98ca38eec8f3139f76f8bb630490163877b61e09ea416847523910a88",
+    "catalog/pota-spell-errata-locators-2014.json": "73c70cf1fc092d1c4f5103af8646c6d24da9c336d0478b957f3c50c6b9baa31a",
+    "catalog/xge-eepc-spell-locators-2014.json": "5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17"
+  },
+  "publisherSources": {
+    "eepc": [
+      {
+        "id": "ee2015",
+        "url": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf",
+        "sha256": "c520bf96adb66923113abe2931fb068fca06f5ac075a6298f8af45c07d4c197c",
+        "pageCount": 25
+      },
+      {
+        "id": "ee2016",
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "pageCount": 25
+      }
+    ],
+    "potaErrata": {
+      "url": "https://media.wizards.com/2016/downloads/DND/PotA-Errata.pdf",
+      "sha256": "bb61b0aa9eb57e35938dba0cb629dd2986f1c7dcef8e956d983631beecca4dd2",
+      "pageCount": 3,
+      "version": "1.5",
+      "appendixPdfPages": [
+        2,
+        3
+      ]
+    }
+  },
+  "descriptionChecks": [
+    {
+      "observationId": "dndsu:spells:386",
+      "observedName": "Catapult",
+      "potaPrintedPage": 233,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2372-catapult",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepc": {
+        "ee2015": {
+          "pageRange": [
+            15,
+            15
+          ],
+          "containsCorrectedClause": false
+        },
+        "ee2016": {
+          "pageRange": [
+            15,
+            15
+          ],
+          "containsCorrectedClause": false
+        }
+      }
+    },
+    {
+      "observationId": "dndsu:spells:374",
+      "observedName": "Control flames",
+      "potaPrintedPage": 234,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2374-control-flames",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepc": {
+        "ee2015": {
+          "pageRange": [
+            16,
+            16
+          ],
+          "containsCorrectedClause": false
+        },
+        "ee2016": {
+          "pageRange": [
+            16,
+            16
+          ],
+          "containsCorrectedClause": false
+        }
+      }
+    },
+    {
+      "observationId": "dndsu:spells:410",
+      "observedName": "Create bonfire",
+      "potaPrintedPage": 235,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2373-create-bonfire",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepc": {
+        "ee2015": {
+          "pageRange": [
+            16,
+            16
+          ],
+          "containsCorrectedClause": false
+        },
+        "ee2016": {
+          "pageRange": [
+            17,
+            17
+          ],
+          "containsCorrectedClause": false
+        }
+      }
+    },
+    {
+      "observationId": "dndsu:spells:384",
+      "observedName": "Erupting earth",
+      "potaPrintedPage": 236,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2380-erupting-earth",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 2
+      },
+      "eepc": {
+        "ee2015": {
+          "pageRange": [
+            17,
+            17
+          ],
+          "containsCorrectedClause": false
+        },
+        "ee2016": {
+          "pageRange": [
+            17,
+            17
+          ],
+          "containsCorrectedClause": true
+        }
+      }
+    },
+    {
+      "observationId": "dndsu:spells:383",
+      "observedName": "Maximilian's earthen grasp",
+      "potaPrintedPage": 238,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2392-maximilians-earthen-grasp",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 3
+      },
+      "eepc": {
+        "ee2015": {
+          "pageRange": [
+            20,
+            20
+          ],
+          "containsCorrectedClause": false
+        },
+        "ee2016": {
+          "pageRange": [
+            20,
+            20
+          ],
+          "containsCorrectedClause": false
+        }
+      }
+    },
+    {
+      "observationId": "dndsu:spells:408",
+      "observedName": "Whirlwind",
+      "potaPrintedPage": 242,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2409-whirlwind",
+        "eepcIndexPage": 3,
+        "xgeIndexPage": 5
+      },
+      "eepc": {
+        "ee2015": {
+          "pageRange": [
+            24,
+            24
+          ],
+          "containsCorrectedClause": false
+        },
+        "ee2016": {
+          "pageRange": [
+            24,
+            24
+          ],
+          "containsCorrectedClause": true
+        }
+      }
+    }
+  ],
+  "classListChecks": [
+    {
+      "observationId": "dndsu:spells:401",
+      "observedName": "Absorb elements",
+      "class": "sorcerer",
+      "level": 1,
+      "potaPrintedPage": 231,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2368-absorb-elements",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepcPdfPage": 13,
+      "presentInEepcClassList": {
+        "ee2015": false,
+        "ee2016": false
+      }
+    },
+    {
+      "observationId": "dndsu:spells:403",
+      "observedName": "Tidal wave",
+      "class": "sorcerer",
+      "level": 3,
+      "potaPrintedPage": 231,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2402-tidal-wave",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 5
+      },
+      "eepcPdfPage": 13,
+      "presentInEepcClassList": {
+        "ee2015": false,
+        "ee2016": false
+      }
+    },
+    {
+      "observationId": "dndsu:spells:408",
+      "observedName": "Whirlwind",
+      "class": "sorcerer",
+      "level": 7,
+      "potaPrintedPage": 231,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2409-whirlwind",
+        "eepcIndexPage": 3,
+        "xgeIndexPage": 5
+      },
+      "eepcPdfPage": 13,
+      "presentInEepcClassList": {
+        "ee2015": false,
+        "ee2016": false
+      }
+    },
+    {
+      "observationId": "dndsu:spells:381",
+      "observedName": "Warding wind",
+      "class": "wizard",
+      "level": 2,
+      "potaPrintedPage": 232,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2407-warding-wind",
+        "eepcIndexPage": 3,
+        "xgeIndexPage": 5
+      },
+      "eepcPdfPage": 14,
+      "presentInEepcClassList": {
+        "ee2015": false,
+        "ee2016": false
+      }
+    }
+  ],
+  "directPotaAppendixRead": false,
+  "directXgePrintRead": false,
+  "automaticRulesPatch": false,
+  "textReusePermission": "not-established",
+  "approvedDenominator": null
+}
