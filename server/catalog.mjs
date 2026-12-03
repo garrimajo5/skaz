@@ -60,6 +60,7 @@ for (const [id, {page, languages}] of Object.entries(languageIndex.entries)) {
 const damageSources = [
   'srd51-cantrip-damage', 'srd51-level-one-spell-damage',
   'srd51-level-two-spell-damage', 'srd51-level-three-spell-damage',
+  'srd51-level-four-spell-damage', 'srd51-level-five-spell-damage',
 ];
 const spellsByDamageType = new Map();
 

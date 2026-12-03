@@ -194,14 +194,24 @@ test('direct spell damage uses reviewed types and returns the same filtered orde
   assert.deepEqual(names({q:'web',damageType:'fire'}), ['Web']);
   assert.deepEqual(names({q:'hellish rebuke',damageType:'fire'}), ['Hellish Rebuke']);
   assert.deepEqual(names({q:'protection from energy',damageType:'fire'}), []);
-  assert.deepEqual(names({q:'wall of fire',damageType:'fire'}), []);
-  assert.deepEqual(names({q:'wall of fire'}), ['Wall of Fire']);
+  assert.deepEqual(names({q:'wall of fire',damageType:'fire'}), ['Wall of Fire']);
+  assert.deepEqual(names({q:'fire shield',damageType:'fire'}), ['Fire Shield']);
+  assert.deepEqual(names({q:'fire shield',damageType:'cold'}), ['Fire Shield']);
+  assert.deepEqual(names({q:'ice storm',damageType:'cold'}), ['Ice Storm']);
+  assert.deepEqual(names({q:'ice storm',damageType:'bludgeoning'}), ['Ice Storm']);
+  assert.deepEqual(names({q:'dimension door',damageType:'force'}), []);
+  assert.deepEqual(names({q:'arcane hand',damageType:'force'}), ['Arcane Hand']);
+  assert.deepEqual(names({q:'arcane hand',damageType:'bludgeoning'}), ['Arcane Hand']);
+  assert.deepEqual(names({q:'animate objects',damageType:'bludgeoning'}), []);
+  assert.deepEqual(names({q:'contact other plane',damageType:'psychic'}), []);
+  assert.deepEqual(names({q:'disintegrate',damageType:'force'}), []);
+  assert.deepEqual(names({q:'disintegrate'}), ['Disintegrate']);
   assert.deepEqual(names({q:'fireball',level:'3',spellClass:'wizard',component:'V,S,M',damageType:'fire'}), ['Fireball']);
 
   const fields = {damageType:'fire',source:'System Reference Document 5.1',sort:'level-desc'};
   const all = spells(fields);
-  assert.equal(all.total,11);
-  const pages = [0,4,8].flatMap(offset => spells({...fields,limit:'4',offset:String(offset)}).entries);
+  assert.equal(all.total,14);
+  const pages = [0,4,8,12].flatMap(offset => spells({...fields,limit:'4',offset:String(offset)}).entries);
   assert.deepEqual(pages,all.entries);
   assert.deepEqual(store.catalog.coverage().filters.spellDamageTypes,
     ['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','thunder']);
