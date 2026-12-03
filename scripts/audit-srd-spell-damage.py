@@ -1,7 +1,4 @@
-"""Audit damage evidence for SRD 5.1 spells of levels zero through six.
-
-The supported descriptions were reviewed in the pinned PDF. Later circles need
-a separate review of conditional damage, alternatives and summoned attacks.
+"""Audit damage evidence for all 319 spells in the pinned SRD 5.1 PDF.
 """
 import argparse
 import hashlib
@@ -24,6 +21,10 @@ TYPE = '|'.join(DAMAGE_TYPES)
 AMOUNT = r'(?:' + ROLL + r'|\d+)'
 TYPED_DAMAGE = re.compile(r'\b' + AMOUNT + r'\s+(' + TYPE + r')\s+damage\b', re.I)
 TYPE_BEFORE_ROLL = re.compile(r'\b(' + TYPE + r') damage equal to ' + ROLL, re.I)
+ACCUMULATED_BLAST = re.compile(r'\b(fire) damage equal to the total accumulated damage\b', re.I)
+LAYER_DESTRUCTION = re.compile(
+    r'\b(?:the|this) layer can be destroyed by dealing at least \d+ (?:' + TYPE + r') damage to it\b', re.I,
+)
 ALTERNATIVES = re.compile(
     r'\b' + ROLL + r'\s+((?:(?:' + TYPE + r'),\s*)*(?:' + TYPE + r'),?\s+or (?:' + TYPE + r'))\s+damage\b', re.I,
 )
@@ -40,6 +41,18 @@ HAZARD_CONDITIONS = {
     ),
     'failed-planar-contact': re.compile(
         r'\bon a failure, you take ' + ROLL + r' (' + TYPE + r') damage and are insane\b', re.I,
+    ),
+    'occupied-return': re.compile(
+        r'\byou are immediately shunted to the nearest unoccupied space that you can occupy and take '
+        r'(' + TYPE + r') damage equal to twice the number of feet you are moved\b', re.I,
+    ),
+    'teleport-mishap': re.compile(
+        r'\beach teleporting creature \(or the target object\) takes ' + ROLL
+        + r' (' + TYPE + r') damage, and the GM rerolls\b', re.I,
+    ),
+    'wish-stress': re.compile(
+        r'\bafter enduring that stress, each time you cast a spell until you finish a long rest, '
+        r'you take ' + ROLL + r' (' + TYPE + r') damage per level of that spell\b', re.I,
     ),
 }
 ANIMATED_ATTACKS = re.compile(
@@ -58,7 +71,9 @@ NON_DAMAGE_CLAUSES = re.compile(
     r'\btakes damage, it makes a new Wisdom saving throw\b|'
     r'\btakes damage, it is stunned until the end of its next turn\b|'
     r'\btakes any damage or if another creature uses its action to shake the sleeper awake\b|'
-    r'\bdeals when it appears increases by 2d6, and the damage from passing through the sheet of frigid air increases by 1d6\b',
+    r'\bdeals when it appears increases by 2d6, and the damage from passing through the sheet of frigid air increases by 1d6\b|'
+    r'\bthe illusion takes any damage, it disappears\b|'
+    r'\btakes damage or if someone uses an action to shake or slap it awake\b',
     re.I,
 )
 REPEATED_DAMAGE = re.compile(
@@ -88,6 +103,7 @@ DAMAGE_TRIGGERS = {
     'melee-hit': re.compile(r'\ba creature within 5 feet of you hits you with a melee attack, the shield erupts\b', re.I),
     'disobeys-instructions': re.compile(r'\bacts in a manner directly counter to your instructions\b', re.I),
     'target-wakes': re.compile(r'\bwhen the target wakes up, it takes 3d6 psychic damage\b', re.I),
+    'bead-detonates': ACCUMULATED_BLAST,
 }
 CONTEXTS = {
     'caster-alignment': re.compile(r'\bradiant damage \(if you are good or neutral\) or 3d8 necrotic damage \(if you are evil\)', re.I),
@@ -97,12 +113,18 @@ CONTEXTS = {
     'hand-option': re.compile(r'\bthe damage from the clenched fist option increases\b', re.I),
     'ward-damage-choice': re.compile(r'\bradiant or necrotic damage \(your choice when you cast this spell\)', re.I),
     'thorn-wall-contact': re.compile(r'\bboth types of damage increase by 1d8\b', re.I),
+    'random-rays': re.compile(r'\bfor each target, roll a d8 to determine which color ray affects it\b', re.I),
+    'wall-layers': re.compile(r"\bone layer at a time through all the wall's layers\b", re.I),
+    'chosen-symbol': re.compile(
+        r'\bdeath\. each target must make a Constitution saving throw, taking 10d10 necrotic damage\b', re.I,
+    ),
 }
 SCOPES = {
     0: ('srd51-cantrips', 24), 1: ('srd51-level-one', 49),
     2: ('srd51-level-two', 54), 3: ('srd51-level-three', 42),
     4: ('srd51-level-four', 31), 5: ('srd51-level-five', 37),
-    6: ('srd51-level-six', 31),
+    6: ('srd51-level-six', 31), 7: ('srd51-level-seven', 20),
+    8: ('srd51-level-eight', 16), 9: ('srd51-level-nine', 15),
 }
 
 
@@ -113,7 +135,8 @@ def normalize(text):
         ('transmutatio n', 'transmutation'), ('at tacks', 'attacks'),
         ('tak es', 'takes'), ('take s', 'takes'),
         ('dam age', 'damage'), ('necromanc y', 'necromancy'), ('slash ing', 'slashing'),
-        ('radian t', 'radiant'),
+        ('radian t', 'radiant'), ('light ning', 'lightning'), ('poi son', 'poison'),
+        ('n earest', 'nearest'), ('3 d10', '3d10'),
     ]:
         uniform = re.sub(r'\b' + split + r'\b', word, uniform)
     return uniform
@@ -155,10 +178,10 @@ def classify(text):
     direct_text = text
     for pattern in (
         WEAPON_ADDITION, WEAPON_CHANGE, NATURAL_WEAPON, TRANSFERRED_DAMAGE,
-        CONTEXTUAL_ATTACK_BONUS, SELF_HAZARD, *HAZARD_CONDITIONS.values(),
+        CONTEXTUAL_ATTACK_BONUS, SELF_HAZARD, LAYER_DESTRUCTION, *HAZARD_CONDITIONS.values(),
     ):
         direct_text = pattern.sub('', direct_text)
-    direct_patterns = (TYPED_DAMAGE, TYPE_BEFORE_ROLL, ALTERNATIVES)
+    direct_patterns = (TYPED_DAMAGE, TYPE_BEFORE_ROLL, ALTERNATIVES, ACCUMULATED_BLAST)
     groups = [match.lower() for pattern in direct_patterns for match in pattern.findall(direct_text)]
     types = sorted({kind for group in groups for kind in re.findall(TYPE, group)})
     candidates = NON_DAMAGE_CLAUSES.sub('', direct_text)

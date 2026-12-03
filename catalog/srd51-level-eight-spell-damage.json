@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-eight",
+  "counts": {
+    "direct": 4,
+    "none": 12
+  },
+  "entries": {
+    "srd51:2014:spell:animal-shapes": {
+      "page": 115,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:antimagic-field": {
+      "page": 117,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:antipathy-sympathy": {
+      "page": 117,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:clone": {
+      "page": 125,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:control-weather": {
+      "page": 131,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:demiplane": {
+      "page": 134,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dominate-monster": {
+      "page": 137,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:earthquake": {
+      "page": 139,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "srd51:2014:spell:feeblemind": {
+      "page": 142,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "srd51:2014:spell:glibness": {
+      "page": 149,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:holy-aura": {
+      "page": 155,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:incendiary-cloud": {
+      "page": 157,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:maze": {
+      "page": 163,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mind-blank": {
+      "page": 164,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:power-word-stun": {
+      "page": 170,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sunburst": {
+      "page": 184,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    }
+  }
+}

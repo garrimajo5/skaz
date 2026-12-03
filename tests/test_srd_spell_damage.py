@@ -255,3 +255,51 @@ class SpellDamageTests(unittest.TestCase):
         self.assertEqual(damage['wall-of-thorns']['typeSelection'], 'thorn-wall-contact')
         for name in ('conjure-fey', 'create-undead', 'eyebite', 'guards-and-wards', 'magic-jar'):
             self.assertEqual(damage[name], {'kind': 'none'})
+
+    def test_higher_circle_external_damage_and_conditional_direct_damage(self):
+        wall = ("A creature passes one layer at a time through all the wall's layers. "
+                'The creature takes 10d6 lightning damage. This layer can be destroyed '
+                'by dealing at least 60 force damage to it.')
+        self.assertEqual(classify(wall), {'kind': 'direct', 'types': ['lightning'], 'typeSelection': 'wall-layers'})
+        blast = 'A creature takes fire damage equal to the total accumulated damage on a failed save.'
+        self.assertEqual(classify(blast), {'kind': 'direct', 'types': ['fire'], 'trigger': 'bead-detonates'})
+        symbol = ('Death. Each target must make a Constitution saving throw, taking 10d10 necrotic damage. '
+                  'A creature awakens if it takes damage or if someone uses an action to shake or slap it awake.')
+        self.assertEqual(classify(symbol), {'kind': 'direct', 'types': ['necrotic'], 'typeSelection': 'chosen-symbol'})
+
+    def test_higher_circle_manifests_track_all_ids_and_distinguish_hazards(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        rays = ['acid', 'cold', 'fire', 'lightning', 'poison']
+        scopes = {
+            7: ('seven', {'arcane-sword': ['force'], 'delayed-blast-fireball': ['fire'],
+                          'finger-of-death': ['necrotic'], 'fire-storm': ['fire'],
+                          'prismatic-spray': rays, 'symbol': ['necrotic']},
+                {'etherealness': ('force', 'occupied-return'), 'teleport': ('force', 'teleport-mishap')}),
+            8: ('eight', {'earthquake': ['bludgeoning'], 'feeblemind': ['psychic'],
+                          'incendiary-cloud': ['fire'], 'sunburst': ['radiant']}, {}),
+            9: ('nine', {'meteor-swarm': ['bludgeoning', 'fire'], 'prismatic-wall': rays,
+                         'storm-of-vengeance': ['acid', 'bludgeoning', 'cold', 'lightning', 'thunder'],
+                         'weird': ['psychic']}, {'wish': ('necrotic', 'wish-stress')}),
+        }
+        options = {
+            'prismatic-spray': 'random-rays',
+            'prismatic-wall': 'wall-layers',
+            'symbol': 'chosen-symbol',
+        }
+        for level, (word, direct, hazards) in scopes.items():
+            with self.subTest(level=level):
+                path = ROOT / f'catalog/srd51-level-{word}-spell-damage.json'
+                manifest = json.loads(path.read_text(encoding='utf-8'))
+                expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == level}
+                self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+                self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+                damage = {key.rsplit(':', 1)[1]: row['damage'] for key, row in manifest['entries'].items()}
+                self.assertEqual({name: row['types'] for name, row in damage.items() if row['kind'] == 'direct'},
+                                 direct)
+                self.assertEqual({name: (row['types'][0], row['trigger']) for name, row in damage.items()
+                                  if row['kind'] == 'self-hazard'}, hazards)
+                self.assertEqual({name: row['typeSelection'] for name, row in damage.items()
+                                  if 'typeSelection' in row},
+                                 {name: option for name, option in options.items() if name in damage})
+                for name in set(damage) - set(direct) - set(hazards):
+                    self.assertEqual(damage[name], {'kind': 'none'})

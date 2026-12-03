@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-seven",
+  "counts": {
+    "direct": 6,
+    "none": 12,
+    "self-hazard": 2
+  },
+  "entries": {
+    "srd51:2014:spell:arcane-sword": {
+      "page": 119,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "srd51:2014:spell:conjure-celestial": {
+      "page": 127,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:delayed-blast-fireball": {
+      "page": 133,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ],
+        "trigger": "bead-detonates"
+      }
+    },
+    "srd51:2014:spell:divine-word": {
+      "page": 137,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:etherealness": {
+      "page": 140,
+      "damage": {
+        "kind": "self-hazard",
+        "types": [
+          "force"
+        ],
+        "trigger": "occupied-return"
+      }
+    },
+    "srd51:2014:spell:finger-of-death": {
+      "page": 144,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:fire-storm": {
+      "page": 145,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:forcecage": {
+      "page": 147,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:magnificent-mansion": {
+      "page": 162,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mirage-arcane": {
+      "page": 165,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:plane-shift": {
+      "page": 168,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:prismatic-spray": {
+      "page": 170,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "poison"
+        ],
+        "typeSelection": "random-rays"
+      }
+    },
+    "srd51:2014:spell:project-image": {
+      "page": 172,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:regenerate": {
+      "page": 174,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:resurrection": {
+      "page": 175,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:reverse-gravity": {
+      "page": 175,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sequester": {
+      "page": 178,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:simulacrum": {
+      "page": 180,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:symbol": {
+      "page": 184,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ],
+        "typeSelection": "chosen-symbol"
+      }
+    },
+    "srd51:2014:spell:teleport": {
+      "page": 185,
+      "damage": {
+        "kind": "self-hazard",
+        "types": [
+          "force"
+        ],
+        "trigger": "teleport-mishap"
+      }
+    }
+  }
+}
