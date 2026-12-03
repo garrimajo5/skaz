@@ -1,4 +1,4 @@
-"""Reproduce the 2014 giant or fey habitat index from anonymous publisher captures."""
+"""Reproduce the 2014 habitat indexes from anonymous publisher captures."""
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -30,6 +30,14 @@ FEY_LEGACY_CARDS = {
     'satyr': '17005-satyr',
     'sprite': '17020-sprite',
     'blink-dog': '16809-blink-dog',
+}
+PLANT_LEGACY_CARDS = {
+    'shrieker': '17013-shrieker',
+    'violet-fungus': '17046-violet-fungus',
+    'shambling-mound': '17011-shambling-mound',
+    'treant': '17037-treant',
+    'awakened-shrub': '16791-awakened-shrub',
+    'awakened-tree': '16792-awakened-tree',
 }
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -144,9 +152,13 @@ def audit(folder, creature_type='giant'):
     if creature_type == 'giant':
         inventory_file = 'srd51-giant-inventory.json'
         cards, packs, scope = LEGACY_CARDS, PACKS, 'srd51Giants'
-    elif creature_type == 'fey':
+    elif creature_type in ('fey', 'plant'):
         inventory_file = 'srd51-fey-plant-inventory.json'
-        cards, packs, scope = FEY_LEGACY_CARDS, ('srd51-forest',), 'srd51Fey'
+        cards, scope, packs = {
+            'fey': (FEY_LEGACY_CARDS, 'srd51Fey', ('srd51-forest',)),
+            'plant': (PLANT_LEGACY_CARDS, 'srd51Plants',
+                      ('srd51-forest', 'srd51-elementals', 'srd51-encounter-threats')),
+        }[creature_type]
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -165,6 +177,8 @@ def audit(folder, creature_type='giant'):
             if entry['id'] in entries:
                 raise ValueError(f"Duplicated SRD card: {entry['id']}")
             entries[entry['id']] = entry
+    if set(entries) != ids:
+        raise ValueError(f'Missing SRD cards: {sorted(ids - set(entries))}')
     captures = json.loads((folder / 'capture.json').read_bytes())
     results = {}
     dates = set()
@@ -208,7 +222,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
