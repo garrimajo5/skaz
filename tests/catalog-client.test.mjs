@@ -13,20 +13,21 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   const movement=[], marks=[], spellControls=Object.fromEntries(['catalog-known','catalog-prepared','catalog-book-status'].map(id=>[id,{}]));
   const region = { style:{}, parentElement:{open:false}, innerHTML: '', setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
   const focusTargets=new Map();
+  const publisherRegion={innerHTML:''};
   let dialog = '', isOpen=false;const messages=[],typeRegion={innerHTML:'',querySelector:()=>null};
   const closeHandlers=[];
   const context = vm.createContext({
     localStorage:{getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value)},SkazAccount:{get userId(){return userId;}},setTimeout, clearTimeout, location: { protocol }, page: 'library', URL, URLSearchParams, AbortSignal,
     queueMicrotask: task => tasks.push(task),getComputedStyle:element=>element===readerNav?{position:readerPosition}:element===readerToolbar?{position:'sticky'}:{paddingTop:'48px'},
     fetch: (url,options) => new Promise((resolve, reject) => requests.push({ url, options, resolve, reject })),
-    document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]|| (id==='catalog-creature-coverage'?typeRegion:id==='dialog'?{open:isOpen,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
+    document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]|| (id==='catalog-creature-coverage'?typeRegion:id==='catalog-publisher-results'?publisherRegion:id==='dialog'?{open:isOpen,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
     FormData: class { constructor(form) { this.form = form; } get(key) { return this.form[key] || ''; } },
     toast:message=>messages.push(message),render:()=>{}, modal: html => {isOpen=true;dialog=html;}, SkazStorage: { canResource:()=>resourceAllowed,resourceConflictInContext:()=>resourceConflict, spellLearningMode:()=>spellLearning,access:()=>catalogAccess===null?null:{catalog:catalogAccess},can:action=>action!=='catalog'||catalogAllowed,setSpell:async(...args)=>marks.push(args), ...(home?{contextKey:()=>snapshotKey.split(':')[0],snapshotKey:()=>snapshotKey,spellbookData:()=>new Promise((resolve,reject)=>requests.push({url:'/api/spellbook',resolve,reject,book:true}))}:{}),addInventory: entry => additions.push(entry), editSpell: entry => additions.push(entry) },
   });
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { factsCalls,readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
+  return { factsCalls,publisherRegion,readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
     click: (id,dataset={}) => handlers.click({target:{closest:()=>({id,dataset,hasAttribute:()=>false})}}), close:()=>{isOpen=false;closeHandlers.splice(0).forEach(fn=>fn());}, otherModal:()=>{isOpen=true;dialog='<h2>Other</h2>'},
     submit: (q,filters={}) => handlers.submit({ target: { id: 'catalog-search', q,...filters }, preventDefault() {} }),
     inventorySubmit:(q,status,level='')=>handlers.submit({target:{id:'spell-inventory-search',q,status,level},preventDefault(){}}),
@@ -818,4 +819,87 @@ test('spell damage selection is scoped to the spell view and is submitted with t
  assert.doesNotMatch(h.view(),/name="damageType"/);
  h.submit('',{kind:'monster'});
  assert.doesNotMatch(h.requests.at(-2).url,/damageType=/);
+});
+
+const publisherFixture = {
+  status:'ready',
+  items:[{
+    referenceId:'phb-2014/dndsu:spells:312', name:{ru:'Сглаз',en:'Hex'},level:1,ruleset:'5e-2014',
+    source:{id:'phb-2014',title:"Player's Handbook",url:'https://www.dndbeyond.com/spells/2317-hex'},
+  }],
+};
+const publisherCoverage = {
+  ...coverage,filters:{sources:{spell:["Player's Handbook",'SRD 5.1']}},
+  spellSourceLinkSources:[{id:'phb-2014',title:"Player's Handbook",ruleset:'5e-2014'}],
+};
+
+test('a publisher result is a safe external link separate from playable entries and source counts',async()=>{
+  const h=harness();
+  h.submit('Hex',{kind:'spell',level:'1',source:"Player's Handbook"});
+  const params=new URL(h.requests[0].url,'http://127.0.0.1').searchParams;
+  assert.equal(params.get('includeSpellSourceLinks'),'1');
+  assert.equal(params.get('level'),'1');
+  assert.equal(params.get('source'),"Player's Handbook");
+  const original=publisherFixture.items[0];
+  const unsafe={...original,source:{...original.source,url:'https://www.dndbeyond.com.evil.invalid/spells/2317-hex'}};
+  const escaped={...original,name:{ru:'<эм>',en:'Hex'},level:0};
+  respond(h.requests[0],{entries:[],total:0,spellSourceLinks:{...publisherFixture,items:[original,unsafe,escaped]}});
+  respond(h.requests[1],publisherCoverage);
+  await settle();
+  assert.match(h.region.innerHTML,/В СКАЗ нет карточки по этому запросу/);
+  const links=h.publisherRegion.innerHTML;
+  assert.match(links,/Ссылки на правила 2014/);
+  assert.match(links,/href="https:\/\/www\.dndbeyond\.com\/spells\/2317-hex" target="_blank" rel="noopener noreferrer"/);
+  assert.match(links,/Сглаз, D&amp;D Beyond, новая вкладка/);
+  assert.match(links,/&lt;эм&gt;/);
+  assert.match(links,/Заговор · Книга игрока/);
+  assert.doesNotMatch(links,/evil\.invalid|data-catalog-entry|Подготовить|Применить/);
+  assert.equal([...h.view().matchAll(/value="Player&#39;s Handbook"/g)].length,1);
+  assert.match(h.view(),/value="Player&#39;s Handbook" selected>Книга игрока/);
+  h.submit('Hex',{kind:'spell',level:'2',source:"Player's Handbook"});
+  assert.equal(h.publisherRegion.innerHTML,'');
+  respond(h.requests[2],{entries:[],total:0,spellSourceLinks:{status:'ready',items:[]}});
+  respond(h.requests[3],coverage);
+  await settle();
+  assert.match(h.view(),/value="Player&#39;s Handbook" selected/);
+  h.submit('Hex',{kind:'monster'});
+  assert.doesNotMatch(h.requests.at(-2).url,/includeSpellSourceLinks/);
+});
+
+test('publisher-only failure keeps cards, retries submitted filters and ignores a late group',async()=>{
+  const h=harness();
+  h.submit('Hex',{kind:'spell',level:'1'});
+  respond(h.requests[0],{entries:[entry],total:1,spellSourceLinks:{status:'unavailable',items:[]}});
+  respond(h.requests[1],publisherCoverage);
+  await settle();
+  assert.match(h.region.innerHTML,/Найдено: 1/);
+  assert.match(h.publisherRegion.innerHTML,/catalog-publisher-retry/);
+  h.click('catalog-publisher-retry');
+  assert.match(h.requests[2].url,/q=Hex.*level=1/);
+  assert.match(h.region.innerHTML,/Найдено: 1/);
+  assert.equal(h.publisherRegion.innerHTML,'');
+  h.submit('Fireball',{kind:'spell'});
+  respond(h.requests[4],{entries:[entry],total:1,spellSourceLinks:{status:'ready',items:[]}});
+  respond(h.requests[5],publisherCoverage);
+  await settle();
+  respond(h.requests[2],{entries:[],total:0,spellSourceLinks:publisherFixture});
+  respond(h.requests[3],publisherCoverage);
+  await settle();
+  assert.equal(h.publisherRegion.innerHTML,'');
+  assert.match(h.region.innerHTML,/Найдено: 1/);
+});
+
+test('an open catalog tab retries once without publisher enrichment after an API rollback',async()=>{
+  const h=harness();
+  h.submit('Hex',{kind:'spell',level:'1'});
+  h.requests[0].resolve({ok:false,status:400});
+  respond(h.requests[1],coverage);
+  await settle();
+  assert.equal(h.requests.length,3);
+  assert.match(h.requests[2].url,/kind=spell.*level=1/);
+  assert.doesNotMatch(h.requests[2].url,/includeSpellSourceLinks/);
+  respond(h.requests[2],{entries:[entry],total:1});
+  await settle();
+  assert.match(h.region.innerHTML,/Найдено: 1/);
+  assert.equal(h.publisherRegion.innerHTML,'');
 });

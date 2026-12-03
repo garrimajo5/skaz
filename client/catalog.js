@@ -88,6 +88,9 @@ const SkazCatalog = (() => {
   const isHome=()=>!query&&!kind&&!detailFilter&&!sort&&!Object.values(extraFilters).some(Boolean)&&typeof SkazStorage.spellbookData==='function';
 
   let detailFilter='', sort='', coverageOwner='';
+  const publisherSourceNames = {'phb-2014':'Книга игрока'};
+  const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  let publisherRequestKey = null, publisherResponse = null;
   let extraFilters={}, searchDraft=null;
   const queryPending=()=>searchDraft!==null&&searchDraft.q.trim()!==query;
   const schools={abjuration:'Ограждение',conjuration:'Вызов',divination:'Прорицание',enchantment:'Очарование',evocation:'Воплощение',illusion:'Иллюзия',necromancy:'Некромантия',transmutation:'Преобразование'};
@@ -161,7 +164,19 @@ const SkazCatalog = (() => {
     item:[['rarity','Редкость ↑'],['rarity-desc','Редкость ↓'],['item-type','Тип предмета']],
   };
   const draftValues = () => searchDraft || {q:query,scope:searchScope,kind,sort,[filterKeys[kind]]:detailFilter,...extraFilters};
-  const sourceChoices = category => (coverage?.filters?.sources?.[category] || []).map(title => [title,title]);
+  function sourceChoices(category, selected) {
+    const choices = new Map((coverage?.filters?.sources?.[category] || []).map(title => [title,title]));
+    if(category==='spell'){
+      const sources=coverage?.spellSourceLinkSources;
+      for(const source of Array.isArray(sources)?sources:[]){
+        if(source?.ruleset==='5e-2014'&&Object.hasOwn(publisherSourceNames,source.id)&&typeof source.title==='string'){
+          choices.set(source.title,publisherSourceNames[source.id]);
+        }
+      }
+    }
+    if(selected&&!choices.has(selected))choices.set(selected,selected);
+    return [...choices];
+  }
   const subclassChoices = classId => (coverage?.filters?.spellSubclasses || [])
     .filter(option => !classId || option.classId === classId).map(option => [option.id,option.name]);
   function optionsMarkup(choices,current,all='Все') {
@@ -196,7 +211,7 @@ const SkazCatalog = (() => {
       if(!same)field.innerHTML=optionsMarkup(choices,selected);
       if(field.value!==(selected||''))field.value=selected||'';
     };
-    update('source',sourceChoices(draft.kind),draft.source);
+    update('source',sourceChoices(draft.kind,draft.source),draft.source);
     update('spellSubclass',subclassChoices(draft.spellClass),draft.spellSubclass);
     update('language',languageChoices(),draft.language);
     update('habitat',habitatChoices(),draft.habitat);
@@ -223,7 +238,7 @@ const SkazCatalog = (() => {
       +select('habitat','Местность · '+habitatScope,habitatChoices(),extra.habitat):'';
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
-    const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
+    const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
     const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–9',spellDamageChoices(),extra.damageType):'';
     return select(key,label,options,value)+spells+monsters+items+source+spellDamage
       +(category==='monster'?'<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p>':'');
@@ -259,6 +274,7 @@ const SkazCatalog = (() => {
       <div class="catalog-tools" aria-label="Наполнение каталога"><button type="button" id="catalog-bundled">Проверенная подборка 2014</button><button type="button" id="catalog-help">Личный импорт</button><button type="button" id="catalog-inventory">Охват заклинаний SRD</button></div>
       </details><details class="catalog-filters"><summary>Фильтры</summary><label class="catalog-text-toggle"><input type="checkbox" name="scope" value="text" ${draft.scope==='text'?'checked':''}>И в описаниях</label><div id="catalog-specific" class="catalog-specific">${filterControl(draft.kind,draft[filterKeys[draft.kind]]||'',draft)}</div></details><div class="catalog-search-actions"><button type="submit" class="primary">Найти</button><button type="button" id="catalog-reset">Сбросить фильтры</button></div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
       <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div><div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
+      <div id="catalog-publisher-results" aria-live="polite">${publisherMarkup()}</div>
       <div class="catalog-footer"><p>В разделе «Персонаж → Магия» доступны личная книга и демонстрационные заклинания.</p><button data-page="spells">К моей книге <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
     </section>`;
   }
@@ -288,12 +304,44 @@ const SkazCatalog = (() => {
       host.innerHTML=value.total===0?setupHint():'';
     }catch{/* A missing response must not be presented as an empty catalog. */}
   }
+  function visiblePublisherGroup() {
+    return kind==='spell'&&query&&!queryPending()&&publisherResponse?.key===publisherRequestKey&&
+      publisherResponse?.owner===owner()?publisherResponse.group:null;
+  }
+
+  function publisherMarkup() {
+    const group=visiblePublisherGroup();
+    if(group?.status==='unavailable'){
+      return '<div class="empty"><p>Ссылки на правила временно недоступны.</p><button id="catalog-publisher-retry">Повторить поиск</button></div>';
+    }
+    if(group?.status!=='ready'||!group.items.length)return '';
+    const rows=group.items.map(({name,level,source})=>{
+      const circle=level===0?'Заговор':level+' круг';
+      return `<li class="catalog-publisher-row"><div><strong>${escape(name.ru)}</strong> · ${escape(name.en)}
+        <small>${escape(circle)} · ${escape(publisherSourceNames[source.id])} · D&amp;D 2014</small></div>
+        <a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer"
+          aria-label="Открыть у издателя: ${escape(name.ru)}, D&amp;D Beyond, новая вкладка">Открыть у издателя <span class="ui-inline-icon" data-ui-icon="external"></span></a></li>`;
+    }).join('');
+    return `<section class="catalog-publisher-group" aria-labelledby="catalog-publisher-title">
+      <h2 id="catalog-publisher-title">Ссылки на правила 2014</h2>
+      <p>Доступ к правилам зависит от издателя.</p><ul>${rows}</ul></section>`;
+  }
+
+  function checkedPublisherGroup(group) {
+    if(group?.status==='unavailable')return {status:'unavailable'};
+    if(group?.status!=='ready'||!Array.isArray(group.items))return null;
+    return {status:'ready',items:group.items.filter(item=>item?.ruleset==='5e-2014'&&
+      Object.hasOwn(publisherSourceNames,item.source?.id)&&typeof item.source.url==='string'&&publisherSpellUrl.test(item.source.url)&&
+      typeof item.name?.ru==='string'&&typeof item.name.en==='string'&&Number.isInteger(item.level)&&item.level>=0&&item.level<=9)};
+  }
+
   function results() {
     if(queryPending())return '<p class="empty">Запрос изменён. Результаты обновятся после поиска.</p>';
     if (status === 'loading' || status === 'idle') return '<p class="empty">Загружаем каталог…</p>';
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Проверь, что локальный сервер запущен. Поиск сохранён — можно повторить запрос.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
+    if (!result?.entries.length && visiblePublisherGroup()?.items?.length) return '<div class="empty"><h2>В СКАЗ нет карточки по этому запросу</h2></div>';
     if (!result?.entries.length && extraFilters.habitat) return `<div class="empty"><h2>Ничего не найдено</h2><p>Охват фильтра — ${habitatScope}. Попробуй другую местность или сбрось фильтры.</p></div>`;
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
@@ -373,18 +421,27 @@ const SkazCatalog = (() => {
   async function load({focusResults=false,retainResults=false}={}) {
     checkCoverageOwner();
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
-    const retain=retainResults&&(status==='ready'||holdingResults);
-    holdingResults=retain;
-    cardBook=null;cardBookState='idle';
-    status='loading';
-    if(retain)document.getElementById('catalog-results')?.setAttribute('aria-busy','true');
-    else refresh();
+    const account=owner();
     const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset), includeMaterials:'1' });
     if (kind) params.set('kind', kind);
     if(searchScope==='text')params.set('scope','text');
     if(sort)params.set('sort',sort);
     if(detailFilter && filterKeys[kind])params.set(filterKeys[kind],detailFilter);
     for(const key of extraKeys[kind]||[])if(extraFilters[key])params.set(key,extraFilters[key]);
+    const includePublisher=kind==='spell'&&Boolean(query);
+    if(includePublisher)params.set('includeSpellSourceLinks','1');
+    const publisherQuery=new URLSearchParams(params);
+    publisherQuery.delete('offset');
+    publisherRequestKey=includePublisher?publisherQuery.toString():null;
+    const requestedPublisherKey=publisherRequestKey;
+    const retain=retainResults&&(status==='ready'||holdingResults);
+    holdingResults=retain;
+    cardBook=null;cardBookState='idle';
+    status='loading';
+    if(retain){
+      document.getElementById('catalog-results')?.setAttribute('aria-busy','true');
+      refreshPublisher();
+    }else refresh();
     try {
       if(homeMode){
         const [book,covered,recent]=await Promise.all([readCardBook(),fetch('/api/catalog/coverage',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw new Error('Coverage unavailable');return r.json();}),Promise.all(recentIds().map(async id=>{const r=await fetch('/api/catalog/entry?'+new URLSearchParams({id,includeMaterials:'1'}),{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.status===404)return null;if(!r.ok)throw new Error('Recent unavailable');const value=acceptCatalogReferences(await r.json());return value.entry;}))]);
@@ -393,11 +450,22 @@ const SkazCatalog = (() => {
         homeGroups=[{title:'Недавно открытые',entries:recent.filter(Boolean),empty:'Здесь появятся открытые карточки.'},{title:book.entries.length>20?'Мои заклинания · первые 20':'Мои заклинания',entries:book.entries.map(item=>item.entry).sort((a,b)=>(a.spell?.level??99)-(b.spell?.level??99)||a.name.ru.localeCompare(b.name.ru,'ru')).slice(0,20),empty:'Книга пока пуста. Найди заклинание и добавь его из карточки.'}];
         result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};coverage=covered;coverageOwner=owner();status='ready';holdingResults=false;refresh();return;
       }
-      const values = await Promise.all(['/api/catalog?' + params, '/api/catalog/coverage'].map(async url => {
-        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-        if (!response.ok) throw new Error('Catalog unavailable');
+      const request=url=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+      const read=async response=>{
+        if(!response.ok)throw new Error('Catalog unavailable');
         return acceptCatalogReferences(await response.json());
-      }));
+      };
+      const catalogRequest=request('/api/catalog?'+params);
+      const coverageRequest=request('/api/catalog/coverage').then(read);
+      const values=await Promise.all([catalogRequest.then(async response=>{
+        if(response.status===400&&includePublisher&&!Object.hasOwn(await coverageRequest,'spellSourceLinkSources')){
+          // An already open tab can outlive a rollback to the older API.
+          const legacy=new URLSearchParams(params);
+          legacy.delete('includeSpellSourceLinks');
+          return read(await request('/api/catalog?'+legacy));
+        }
+        return read(response);
+      }),coverageRequest]);
       if (requestId !== serial||requestedOwner!==snapshot()) return;
       [result, coverage] = values;coverageOwner=owner();acceptCatalogReferences(result);
       if(result.entries.some(entry=>entry.kind==='spell')&&typeof SkazStorage.spellbookData==='function'){
@@ -406,8 +474,9 @@ const SkazCatalog = (() => {
         if(retain)await book;
       }
       if(requestId!==serial||requestedOwner!==snapshot())return;
+      publisherResponse=includePublisher?{key:requestedPublisherKey,owner:account,group:checkedPublisherGroup(result.spellSourceLinks)}:null;
       status='ready';
-    } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; status = 'error'; }
+    } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; publisherResponse=null;status = 'error'; }
     holdingResults=false;
     refresh();
     if(focusResults && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
@@ -425,6 +494,13 @@ const SkazCatalog = (() => {
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
     region.setAttribute('aria-busy',String(status==='loading'));
+    refreshPublisher();
+  }
+  function refreshPublisher(){
+    const region=document.getElementById('catalog-publisher-results');
+    if(!region)return;
+    const html=publisherMarkup();
+    if(resultMarkup.get(region)!==html){region.innerHTML=html;resultMarkup.set(region,html);}
   }
   function refresh() {
     if (typeof page !== 'undefined' && page === 'library') {
@@ -684,9 +760,10 @@ const SkazCatalog = (() => {
     if(button.id==='catalog-related-retry'&&currentEntry)loadRelated(currentEntry,detailSerial);
     if(button.id==='catalog-detail-back'&&trail.length&&detailVisible(detailSerial))showDetails(trail.pop());
     if(button.id==='catalog-reference-back'&&referenceReturn){const previous=referenceReturn;if(!previous.valid())return;++detailSerial;referenceReturn=null;trail=[];previous.onBack();}
-    if (button.id === 'catalog-retry') {
+    if (button.id === 'catalog-retry'||button.id==='catalog-publisher-retry') {
       document.getElementById('catalog-results')?.focus({preventScroll:true});
-      load();
+      if(button.id==='catalog-publisher-retry')publisherResponse=null;
+      load({retainResults:button.id==='catalog-publisher-retry'});
     }
     if (['catalog-prev','catalog-next','catalog-prev-bottom','catalog-next-bottom'].includes(button.id)) {
       if(status!=='ready'||queryPending()||!result)return;
