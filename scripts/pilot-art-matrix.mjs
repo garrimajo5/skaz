@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
@@ -72,9 +73,13 @@ async function measure(page, profile, theme, index) {
     const thumb = artSlot(card, 'thumbnail', entry.id);
     // Pause the first PNG in every fresh profile to compare the fallback and decoded geometry.
     let release;
+    let intercepted;
     if (position === 0) {
       const gate = new Promise(resolve => { release = resolve; });
+      let markIntercepted;
+      intercepted = new Promise(resolve => { markIntercepted = resolve; });
       await page.route(origin + expected.files.thumbnail.url, async route => {
+        markIntercepted(true);
         await gate;
         await route.continue();
       }, {times: 1});
@@ -91,8 +96,12 @@ async function measure(page, profile, theme, index) {
     const before = dimensions(await thumb.boundingBox());
     const beforeCard = dimensions(await card.boundingBox());
     if (release) {
-      assert.equal(await thumb.locator('.skaz-art-fallback').isVisible(), true);
-      release();
+      try {
+        assert.equal(await Promise.race([intercepted, delay(7500, false, {ref: false})]), true, entry.id);
+        assert.equal(await thumb.locator('.skaz-art-fallback').isVisible(), true);
+      } finally {
+        release();
+      }
     }
     await decode(thumb, expected.files.thumbnail);
     assert.deepEqual(dimensions(await thumb.boundingBox()), before, entry.id);
@@ -152,4 +161,3 @@ try {
     await fixture.stop();
   }
 }
-
