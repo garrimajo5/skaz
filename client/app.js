@@ -279,9 +279,7 @@ function quickPanel(){
   ?SkazPlayPresentation.historyButton('play-health-history'):'';
  const question=concentrationQuestion();
  const concentration=`<div class="quick-concentration-row ${question?'concentration-pending':''}">${state.concentration?`<span class="quick-concentration" title="Концентрация: ${esc(state.concentration)}"><span data-ui-icon="focus"></span> ${esc(state.concentration)}</span><button id="quick-end-concentration" data-concentration="${esc(state.concentration)}" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-label="Завершить концентрацию: ${esc(state.concentration)}" ${SkazStorage.editable()?'':'disabled'}>Снять</button>`:'<span class="quick-concentration">Без концентрации</span>'}${question}</div>`;
- return `${question?concentration:''}<div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
- <div id="play-quick-item-charges"></div>
- <div class="quick-resource-actions">
+ return `${question?concentration:''}<div class="quick-resource-actions">
   <button type="button" id="quick-filter-exhausted" aria-label="Показывать исчерпанные ресурсы" aria-describedby="quick-filter-exhausted-count" aria-pressed="false" aria-controls="quick-resource-list">
    <span id="quick-filter-exhausted-label">Показать пустые</span><span aria-hidden="true"> · </span><span id="quick-filter-exhausted-count">0</span>
   </button>
@@ -294,7 +292,9 @@ function quickPanel(){
     <button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button>
    </div>
   </div>
- </details>`;
+ </details>
+ <div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
+ <div id="play-quick-item-charges"></div>`;
 }
 function revealBottomNavButton(nav, button) {
  if(!button || !nav.clientWidth || nav.scrollWidth <= nav.clientWidth || !button.getClientRects().length) return;

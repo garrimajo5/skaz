@@ -148,6 +148,17 @@ async function collapseWithConcentration(page) {
   await list.waitFor();
 }
 
+async function checkResourceTabOrder(page, wide) {
+  const expected = wide ? ['quick-filter-exhausted', 'rest', 'quick-tools-toggle', 'quick-resource-list'] :
+    ['rest', 'quick-tools-toggle', 'quick-resource-list'];
+  const first = wide ? 'play-resource-toggle' : expected.shift();
+  await page.locator('#'+first).focus();
+  for (const id of expected) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), id);
+  }
+}
+
 async function resizeWhileCollapsed(page) {
   const toggle = page.getByRole('button', {name: 'Ресурсы персонажа'});
   await toggle.press('Enter');
@@ -174,6 +185,7 @@ try {
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
       await useRest(page, wide);
+      await checkResourceTabOrder(page, wide);
       assert.equal(await page.locator('#play-quick-slot>#quick-state').count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (wide) {
