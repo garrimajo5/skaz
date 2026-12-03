@@ -218,7 +218,7 @@ const SkazCatalog = (() => {
   }
   function creatureCoverage(rows=creatureCoverageRows()){
     if(rows===null)return '';
-    return `<details class="notice"><summary>Охват выбранных типов SRD 5.1</summary><p>Только перечисленные типы существ открытого SRD 2014. Другие типы и книги сюда не входят.</p><ul data-creature-coverage-rows>${rows}</ul><button id="catalog-creature-inventory">Перечень существ <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button><p>Краткие изложения; действия и эффекты разрешаются вручную. Это не полный бестиарий D&D.</p></details>`;
+    return `<details class="notice"><summary>Охват выбранных типов SRD 5.1</summary><p>Только перечисленные типы существ открытого SRD 2014. Другие типы и книги сюда не входят.</p><ul data-creature-coverage-rows>${rows}</ul><button type="button" id="catalog-creature-inventory">Перечень существ <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button><p>Краткие изложения; действия и эффекты разрешаются вручную. Это не полный бестиарий D&D.</p></details>`;
   }
 
   /** @param {{showTitle?: boolean}} [options] */
@@ -231,8 +231,8 @@ const SkazCatalog = (() => {
     checkCoverageOwner();
     const draft=draftValues();
     return `<section class="catalog" aria-label="Каталог D&D 2014">
-      <div id="catalog-creature-coverage">${creatureCoverage()}</div>
       <form id="catalog-search" class="catalog-search" role="search" aria-label="Поиск по справочнику">${showTitle?'<h1>Справочник</h1>':''}<label>Название или ключевые слова<input name="q" type="search" maxlength="200" placeholder="Например, Spellcasting" value="${escape(draft.q)}"></label><input type="hidden" name="kind" value="${escape(draft.kind)}"><details class="catalog-about"><summary>О каталоге 2014</summary><div class="notice"><b>Каталог пополняется</b><p>${coverage ? `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}.` : 'Полнота базы пока не подтверждена.'} Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}</p></div>
+      <div id="catalog-creature-coverage">${creatureCoverage()}</div>
       <div class="catalog-tools" aria-label="Наполнение каталога"><button type="button" id="catalog-bundled">Проверенная подборка 2014</button><button type="button" id="catalog-help">Личный импорт</button><button type="button" id="catalog-inventory">Охват заклинаний SRD</button></div>
       </details><details class="catalog-filters"><summary>Фильтры</summary><label class="catalog-text-toggle"><input type="checkbox" name="scope" value="text" ${draft.scope==='text'?'checked':''}>И в описаниях</label><div id="catalog-specific" class="catalog-specific">${filterControl(draft.kind,draft[filterKeys[draft.kind]]||'',draft)}</div></details><div class="catalog-search-actions"><button type="submit" class="primary">Найти</button><button type="button" id="catalog-reset">Сбросить фильтры</button></div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
       <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div><div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>

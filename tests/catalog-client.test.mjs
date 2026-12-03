@@ -771,6 +771,8 @@ test('bestiary coverage writes only the count list when another coverage respons
  respond(h.requests[0],{entries:[],total:0});
  respond(h.requests[1],counts(5));await settle();
  const original=h.typeRegion.innerHTML;
+ assert.match(h.view(),/<details class="catalog-about">[\s\S]*?<div id="catalog-creature-coverage">/);
+ assert.match(original,/<button type="button" id="catalog-creature-inventory">/);
  let writes=0;
  const list={_rows:original.split('<ul data-creature-coverage-rows>')[1].split('</ul>')[0],get innerHTML(){return this._rows;},set innerHTML(value){writes++;this._rows=value;}};
  h.typeRegion.querySelector=selector=>selector==='[data-creature-coverage-rows]'?list:null;
