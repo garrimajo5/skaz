@@ -10,7 +10,7 @@ classify = SCRIPT['classify']
 description = SCRIPT['description']
 
 
-class CantripDamageTests(unittest.TestCase):
+class SpellDamageTests(unittest.TestCase):
     def test_scoped_spell_text_stops_at_the_next_real_heading(self):
         acid = {'nameEn': 'Acid Splash', 'level': 0, 'school': 'conjuration'}
         aid = {'nameEn': 'Aid', 'level': 2, 'school': 'abjuration'}
@@ -155,4 +155,40 @@ class CantripDamageTests(unittest.TestCase):
         self.assertEqual(damage['glyph-of-warding']['typeSelection'], 'chosen-runes')
         self.assertEqual(damage['spirit-guardians']['typeSelection'], 'caster-alignment')
         for name in ('conjure-animals', 'animate-dead', 'protection-from-energy', 'stinking-cloud'):
+            self.assertEqual(damage[name], {'kind': 'none'})
+
+    def test_fourth_circle_flat_damage_and_multi_type_conditions(self):
+        shield = ('Whenever a creature within 5 feet of you hits you with a melee attack, the shield erupts '
+                  'with flame. The attacker takes 2d8 fire damage from a warm shield, or 2d8 cold damage '
+                  'from a cold shield.')
+        self.assertEqual(classify(shield), {'kind': 'direct', 'types': ['cold', 'fire'],
+                                            'trigger': 'melee-hit', 'typeSelection': 'shield-variant'})
+        self.assertEqual(classify('The creature takes 20 radiant damage on a failed save, or half as much damage.'),
+                         {'kind': 'direct', 'types': ['radiant']})
+        self.assertEqual(classify('Takes 2d8 bludgeoning damage and 4d6 cold damage.'),
+                         {'kind': 'direct', 'types': ['bludgeoning', 'cold']})
+        door = ('You and any creature traveling with you each take 4d6 force damage, '
+                'and the spell fails to teleport you.')
+        self.assertEqual(classify(door),
+                         {'kind': 'self-hazard', 'types': ['force'], 'trigger': 'occupied-destination'})
+        self.assertEqual(classify('The target takes damage, it makes a new Wisdom saving throw.'),
+                         {'kind': 'none'})
+
+    def test_fourth_circle_manifest_distinguishes_direct_spells_and_protection(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-level-four-spell-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['counts'], {'direct': 9, 'none': 21, 'self-hazard': 1})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 4}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        damage = {key.rsplit(':', 1)[1]: row['damage'] for key, row in manifest['entries'].items()}
+        self.assertEqual({name: row['types'] for name, row in damage.items() if row['kind'] == 'direct'},
+                         {'black-tentacles': ['bludgeoning'], 'blight': ['necrotic'],
+                          'control-water': ['bludgeoning'], 'faithful-hound': ['piercing'],
+                          'fire-shield': ['cold', 'fire'], 'guardian-of-faith': ['radiant'],
+                          'ice-storm': ['bludgeoning', 'cold'], 'phantasmal-killer': ['psychic'],
+                          'wall-of-fire': ['fire']})
+        self.assertEqual(damage['control-water']['typeSelection'], 'whirlpool-option')
+        self.assertEqual(damage['fire-shield']['typeSelection'], 'shield-variant')
+        for name in ('conjure-minor-elementals', 'conjure-woodland-beings', 'dominate-beast', 'stoneskin'):
             self.assertEqual(damage[name], {'kind': 'none'})

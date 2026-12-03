@@ -1,4 +1,4 @@
-"""Audit damage evidence for SRD 5.1 spells of levels zero through three.
+"""Audit damage evidence for SRD 5.1 spells of levels zero through four.
 
 The supported descriptions were reviewed in the pinned PDF. Later circles need
 a separate review of conditional damage, alternatives and summoned attacks.
@@ -21,7 +21,8 @@ DAMAGE_TYPES = (
 )
 ROLL = r'\d+d\d+(?:\s*\+\s*\d+)?'
 TYPE = '|'.join(DAMAGE_TYPES)
-TYPED_DAMAGE = re.compile(r'\b' + ROLL + r'\s+(' + TYPE + r')\s+damage\b', re.I)
+AMOUNT = r'(?:' + ROLL + r'|\d+)'
+TYPED_DAMAGE = re.compile(r'\b' + AMOUNT + r'\s+(' + TYPE + r')\s+damage\b', re.I)
 TYPE_BEFORE_ROLL = re.compile(r'\b(' + TYPE + r') damage equal to ' + ROLL, re.I)
 ALTERNATIVES = re.compile(
     r'\b' + ROLL + r'\s+((?:(?:' + TYPE + r'),\s*)+or (?:' + TYPE + r'))\s+damage\b', re.I,
@@ -30,20 +31,27 @@ CONTEXTUAL_ATTACK_BONUS = re.compile(
     r'\byour attacks and spells deal an extra ' + ROLL + r'\s+(' + TYPE + r')\s+damage to the target\b', re.I,
 )
 SELF_HAZARD = re.compile(
-    r'\bexpels you and deals (?:' + ROLL + r'|\d+) (' + TYPE + r') damage to you\b', re.I,
+    r'\bexpels you and deals ' + AMOUNT + r' (' + TYPE + r') damage to you\b', re.I,
+)
+OCCUPIED_DESTINATION = re.compile(
+    r'\byou and any creature traveling with you each take ' + ROLL
+    + r' (' + TYPE + r') damage, and the spell fails to teleport you\b', re.I,
 )
 UNTYPED_CLAUSE = re.compile(r'\b(?:takes?|deals?)\s[^.!?]*\bdamage\b[^.!?]*', re.I)
 NON_DAMAGE_CLAUSES = re.compile(
-    r'\btakes? no (?:falling )?damage\b|'
+    r'\b(?:takes?|deals?) no (?:falling )?damage\b|'
     r'\btakes? damage, (?:the target can make|or someone uses)\b|'
     r"\bdoesn't take damage from falling 20 feet or less\b|"
     r'\bdeals only half damage with weapon attacks that use Strength\b|'
     r'\btakes any damage(?: or if someone else uses an action|(?=\.))|'
     r'\ba sound loud enough to deal thunder damage or deafen a creature\b|'
-    r'\bcan still take damage from the heat\b',
+    r'\bcan still take damage from the heat\b|'
+    r'\btakes damage, it makes a new Wisdom saving throw\b',
     re.I,
 )
-REPEATED_DAMAGE = re.compile(r'\btakes? (?:half as much|the) damage\b', re.I)
+REPEATED_DAMAGE = re.compile(
+    r'\btakes? (?:half(?: as much)?|the(?: same)?) damage\b|\bdeals maximum damage\b', re.I,
+)
 WEAPON_CHANGE = re.compile(
     r"\bweapon's damage die becomes a d8\b|"
     r'\battacks with them deal 1d4 (?:extra|less) damage\b|'
@@ -65,14 +73,18 @@ DAMAGE_TRIGGERS = {
     'response-to-damage': re.compile(r'^1 reaction, which you take in response to being damaged by a creature\b', re.I),
     'ignited-web': re.compile(r'\bwebs exposed to fire burns away in 1 round\b', re.I),
     'movement-in-area': re.compile(r'\bmoves into or within the area, it takes 2d4 piercing damage\b', re.I),
+    'melee-hit': re.compile(r'\ba creature within 5 feet of you hits you with a melee attack, the shield erupts\b', re.I),
 }
 CONTEXTS = {
     'caster-alignment': re.compile(r'\bradiant damage \(if you are good or neutral\) or 3d8 necrotic damage \(if you are evil\)', re.I),
     'chosen-runes': re.compile(r'\byour choice when you create the glyph\b', re.I),
+    'shield-variant': re.compile(r'\bfire damage from a warm shield, or 2d8 cold damage from a cold shield\b', re.I),
+    'whirlpool-option': re.compile(r'\btakes 2d8 bludgeoning damage and is caught in the vortex\b', re.I),
 }
 SCOPES = {
     0: ('srd51-cantrips', 24), 1: ('srd51-level-one', 49),
     2: ('srd51-level-two', 54), 3: ('srd51-level-three', 42),
+    4: ('srd51-level-four', 31),
 }
 
 
@@ -81,7 +93,8 @@ def normalize(text):
     uniform = re.sub(r'\s+', ' ', text).replace('’', "'").strip()
     for split, word in [
         ('transmutatio n', 'transmutation'), ('at tacks', 'attacks'),
-        ('tak es', 'takes'), ('dam age', 'damage'),
+        ('tak es', 'takes'), ('take s', 'takes'),
+        ('dam age', 'damage'), ('necromanc y', 'necromancy'),
     ]:
         uniform = re.sub(r'\b' + split + r'\b', word, uniform)
     return uniform
@@ -117,11 +130,14 @@ def classify(text):
     natural_weapon = NATURAL_WEAPON.search(text)
     transfer = TRANSFERRED_DAMAGE.search(text)
     attack_bonus = CONTEXTUAL_ATTACK_BONUS.search(text)
+    travel_hazard = OCCUPIED_DESTINATION.search(text)
     self_hazard = SELF_HAZARD.findall(text)
+    if travel_hazard:
+        self_hazard.append(travel_hazard.group(1))
     direct_text = text
     for pattern in (
         WEAPON_ADDITION, WEAPON_CHANGE, NATURAL_WEAPON, TRANSFERRED_DAMAGE,
-        CONTEXTUAL_ATTACK_BONUS, SELF_HAZARD,
+        CONTEXTUAL_ATTACK_BONUS, SELF_HAZARD, OCCUPIED_DESTINATION,
     ):
         direct_text = pattern.sub('', direct_text)
     direct_patterns = (TYPED_DAMAGE, TYPE_BEFORE_ROLL, ALTERNATIVES)
@@ -150,7 +166,10 @@ def classify(text):
     if attack_bonus:
         return {'kind': 'attack-modifier', 'types': [attack_bonus.group(1).lower()]}
     if self_hazard:
-        return {'kind': 'self-hazard', 'types': sorted({kind.lower() for kind in self_hazard})}
+        hazard = {'kind': 'self-hazard', 'types': sorted({kind.lower() for kind in self_hazard})}
+        if travel_hazard:
+            hazard['trigger'] = 'occupied-destination'
+        return hazard
     if types:
         damage = {'kind': 'direct', 'types': types}
         trigger = next((name for name, pattern in DAMAGE_TRIGGERS.items() if pattern.search(text)), None)
