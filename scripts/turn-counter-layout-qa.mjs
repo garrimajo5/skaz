@@ -69,6 +69,7 @@ async function verifyRoundTransitions(page, startBox, label) {
     assert.equal(await next.locator('#play-round-label').textContent(), String(previous + 1), label);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'play-next-round', label);
     assert.deepEqual(await battleBox(next), startBox, label);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
   }
 }
 
