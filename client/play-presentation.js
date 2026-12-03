@@ -18,6 +18,7 @@
  * @property {number | undefined} gold
  * @property {{totalCopper:number,present:string[]}} [wallet]
  * @property {boolean} [goldEditable]
+ * @property {boolean} [coinEditing]
  * @property {boolean} historyAvailable
  * @property {boolean} [isSummon]
  */
@@ -208,16 +209,18 @@ const SkazPlayPresentation = (() => {
   }
 
   const formatGold = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+  /** @param {number} totalCopper */
+  function coinGold(totalCopper) { return formatGold.format(totalCopper/100) + ' зм'; }
 
   /** @param {WorkspaceActor} view */
   function wallet(view) {
     if (typeof view.gold !== 'number') return '';
-    const amount = view.wallet ? formatGold.format(view.wallet.totalCopper/100) : String(view.gold);
+    const amount = view.wallet ? coinGold(view.wallet.totalCopper) : `${view.gold} зм`;
     const count = view.wallet?.present.length ?? 0;
     const types = count === 1 ? 'вид монет' : count < 5 ? 'вида монет' : 'видов монет';
-    const balance = `<strong>${escape(amount)} зм</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
+    const balance = `<strong>${escape(amount)}</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
     if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${balance}</div>`;
-    const label = view.wallet ? `${amount} зм в пересчёте, ${count} ${types}. Изменить золото` : `${amount} зм. Изменить`;
+    const label = view.wallet ? `${amount} в пересчёте, ${count} ${types}. ${view.coinEditing?'Изменить остатки':'Изменить золото'}` : `${amount}. Изменить`;
     return `<button id="workspace-wallet" type="button" class="play-gold" aria-haspopup="dialog" aria-label="Кошелёк: ${escape(label)}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${balance}</button>`;
   }
 
@@ -349,5 +352,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
+  return {castCost, commandCopy, coinGold, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
 })();

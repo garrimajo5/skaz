@@ -9,8 +9,8 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({loseCastResponse = false} = {}) {
-  const store = openStore(':memory:');
+export function createQuickAccessFixture({loseCastResponse = false,coinWalletWrites = false} = {}) {
+  const store = openStore(':memory:',{coinWalletWrites});
   const initial = store.read();
   store.createCampaign({
     mutationId: randomUUID(),
