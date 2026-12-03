@@ -119,6 +119,26 @@ test('habitats filter reviewed giants, fey and plants before sorting and paginat
   assert.throws(() => store.catalog.search(new URLSearchParams('kind=monster&habitat=forest&habitat=forest')), {status: 400});
 });
 
+test('Underdark includes all four reviewed SRD oozes and combines with movement and challenge', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'ooze', habitat:'underdark', sort:'challenge-desc'};
+  const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
+  const all = names({});
+  assert.equal(all[0], 'Black Pudding');
+  assert.equal(all.at(-1), 'Gray Ooze');
+  assert.deepEqual([...all].sort(), ['Black Pudding', 'Gelatinous Cube', 'Gray Ooze', 'Ochre Jelly']);
+  assert.deepEqual(names({limit:'2',offset:'2'}), all.slice(2));
+  assert.deepEqual(names({movement:'climb',challengeMin:'2'}), ['Black Pudding', 'Ochre Jelly']);
+  assert.deepEqual(names({habitat:'forest'}), []);
+  const [pudding] = search(store, {...fields, q:'Black Pudding'}).entries;
+  const isolated = openStore(':memory:');
+  t.after(() => isolated.close());
+  const conditions = JSON.parse(readFileSync(new URL('../catalog/srd51-conditions.json', import.meta.url), 'utf8'));
+  isolated.catalog.importEntries({schemaVersion:1, entries:[...conditions.entries,{...pudding,text:'Личный вариант.'}]}, {apply:true});
+  assert.equal(search(isolated, {kind:'monster', monsterType:'ooze', q:'Black Pudding'}).total, 1);
+  assert.equal(search(isolated, fields).total, 0);
+});
+
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {
   const store = fixture(t);
   const sample = search(store, {kind: 'monster', q: 'frost giant'}).entries.find(entry => entry.id === 'srd51:2014:monster:frost-giant');

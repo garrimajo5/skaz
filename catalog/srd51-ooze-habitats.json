@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Oozes",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:black-pudding": {
+      "page": 337,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16808-black-pudding",
+        "page": 337,
+        "sha256": "81dd1d028f0dffdaac34db6ed5ce1ee69303fa083b6d192dff15b0ad7bc09976",
+        "bytes": 365950
+      }
+    },
+    "srd51:2014:monster:gelatinous-cube": {
+      "page": 337,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16869-gelatinous-cube",
+        "page": 337,
+        "sha256": "0068031710d115980fa0d4da14e8c4534ac71d1c29d4bc6b4a2911a74939e326",
+        "bytes": 366325
+      }
+    },
+    "srd51:2014:monster:gray-ooze": {
+      "page": 338,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16909-gray-ooze",
+        "page": 338,
+        "sha256": "d0125dff95f15c7413b7ec2153c284a73a35bb25d0c785747c5455e05614c765",
+        "bytes": 369537
+      }
+    },
+    "srd51:2014:monster:ochre-jelly": {
+      "page": 338,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16967-ochre-jelly",
+        "page": 146,
+        "sha256": "3bcb1894d5c65c0d40b4d2d67fb1d93f6e794dd80a7af190accd8841523d1299",
+        "bytes": 366268
+      }
+    }
+  }
+}
