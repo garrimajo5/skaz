@@ -785,3 +785,18 @@ test('bestiary coverage writes only the count list when another coverage respons
  }
  assert.equal(writes,1);
 });
+test('spell damage selection is scoped to the spell view and is submitted with the other filters', async()=>{
+ const h=harness();
+ h.submit('',{kind:'spell',level:'3',damageType:'fire'});
+ assert.match(h.requests[0].url,/level=3/);
+ assert.match(h.requests[0].url,/damageType=fire/);
+ respond(h.requests[0],{entries:[],total:0});
+ respond(h.requests[1],{...coverage,filters:{spellDamageTypes:['fire','lightning']}});
+ await settle();
+ assert.match(h.view(),/Прямой урон · SRD 5\.1, круги 0–3<select name="damageType">/);
+ assert.match(h.view(),/value="fire" selected>Огонь/);
+ h.changeKind('monster');
+ assert.doesNotMatch(h.view(),/name="damageType"/);
+ h.submit('',{kind:'monster'});
+ assert.doesNotMatch(h.requests.at(-2).url,/damageType=/);
+});
