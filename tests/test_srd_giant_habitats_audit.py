@@ -43,6 +43,7 @@ class GiantHabitatEvidenceTest(unittest.TestCase):
             (f'href="{PATH}"', 'href="/monsters/5195001-frost-giant"'),
             ('Hit Points 138', 'Hit Points 149'),
             ('id="legacy-badge"', 'id="other"'),
+            ('Habitat:', 'Other metadata:'),
             ('>Mountain<', '>Unknown Realm<'),
             ('>Mountain<', '>Arctic<'),
         ]:

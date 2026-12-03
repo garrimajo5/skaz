@@ -125,7 +125,8 @@ def inspect_card(html, path, entry):
     if int(card.match('attributes', r'Speed (\d+) ft\..*')) != monster['speed']['walk']:
         raise ValueError(f'Walking speed differs for {name}')
 
-    card.only('habitatGroup')
+    if not card.only('habitatGroup')[0].startswith('Habitat:'):
+        raise ValueError(f'Publisher habitat heading differs: {path}')
     habitats = [label.lower() for label, _ in card.fields['habitats']]
     if not habitats or len(set(habitats)) != len(habitats) or not set(habitats) <= HABITATS:
         raise ValueError(f'Unknown or ambiguous habitat labels for {name}')
