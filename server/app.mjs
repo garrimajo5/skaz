@@ -1,5 +1,6 @@
 import {withWhelmClarification} from './catalog.mjs';
 import {catalogWithMaterialReferences} from './spell-material-references.mjs';
+import {catalogWithSpellSourceLinks,spellSourceLinkSources} from './spell-source-links.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {advancementClasses,advancementView} from './class-advancement-view.mjs';
@@ -206,10 +207,10 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if (pathname === '/api/inventory') return json(response, 200, view.inventory());
           if (pathname === '/api/catalog/bundled') return json(response, 200, view.catalog.previewBundled());
           if (pathname === '/api/catalog/entry') return json(response, 200, withWhelmClarification(catalogWithMaterialReferences(view.catalog,new URL(request.url, `http://${host}`).searchParams,{lookup:true})));
-          if (pathname === '/api/catalog') return json(response, 200, withWhelmClarification(catalogWithMaterialReferences(view.catalog,new URL(request.url, `http://${host}`).searchParams)));
+          if (pathname === '/api/catalog') return json(response, 200, withWhelmClarification(catalogWithSpellSourceLinks(view.catalog,new URL(request.url, `http://${host}`).searchParams)));
           if (pathname === '/api/catalog/spell-inventory') return json(response, 200, view.catalog.spellInventory());
           if (pathname === '/api/catalog/creature-inventory') return json(response, 200, view.catalog.creatureInventory());
-          if (pathname === '/api/catalog/coverage') return json(response, 200, view.catalog.coverage());
+          if (pathname === '/api/catalog/coverage') return json(response, 200, {...view.catalog.coverage(),spellSourceLinkSources});
           if (pathname === '/api/workspace') return json(response, 200, { ...view.read(), ...(authenticate ? {permissions:view.permissions()} : {}) });
           if (pathname === '/api/context') return json(response, 200, view.context());
           if (pathname === '/api/campaigns') return json(response, 200, { campaigns: view.campaigns() });
