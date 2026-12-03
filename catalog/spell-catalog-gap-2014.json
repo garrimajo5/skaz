@@ -1,0 +1,2269 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "index": {
+    "url": "https://dnd.su/piece/spells/index-list/",
+    "rawSha256": "aa20ac5534fd702f63cadb3ba241a81f1b73f261b33e7cffd0fdb361dd139cf4"
+  },
+  "bundleIdentitySha256": "e86623af6879e86dacd452f143a44e612f14da4eab715ef554acc76c48d73816",
+  "canonicalDenominator": null,
+  "counts": {
+    "observed": 524,
+    "bundled": 319,
+    "bundledOpen": 319,
+    "bundledReferenceOnly": 0,
+    "titleMatches": 302,
+    "aliasMatches": 17,
+    "distinctCardsMatched": 319,
+    "hasNoBundledMatch": 205,
+    "needsDisambiguation": 0,
+    "phbPublisherLinks": 42
+  },
+  "byLevel": [
+    22,
+    30,
+    34,
+    32,
+    22,
+    25,
+    17,
+    8,
+    8,
+    7
+  ],
+  "bySource": [
+    {
+      "sourceId": "109",
+      "title": "Xanathar's Guide to Everything",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/rulebooks/xanathars-guide-to-everything",
+      "missing": 95
+    },
+    {
+      "sourceId": "107",
+      "title": "Princes of the Apocalypse",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/category/SRC-00010",
+      "missing": 43
+    },
+    {
+      "sourceId": "102",
+      "title": "Player's Handbook",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/all-rulebooks/players-handbook",
+      "missing": 42
+    },
+    {
+      "sourceId": "117",
+      "title": "Tasha's Cauldron of Everything",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/category/SRC-00067",
+      "missing": 21
+    },
+    {
+      "sourceId": "116",
+      "title": "Explorer's Guide to Wildemount",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/beyond-digital/explorers-guide-to-wildemount",
+      "missing": 15
+    },
+    {
+      "sourceId": "115",
+      "title": "Acquisition Incorporated",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/settings/acquisitions-incorporated",
+      "missing": 7
+    },
+    {
+      "sourceId": "152",
+      "title": "Fizban's Treasury of Dragons",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/all-rulebooks/fizbans-treasury-of-dragons",
+      "missing": 7
+    },
+    {
+      "sourceId": "155",
+      "title": "Strixhaven: A Curriculum of Chaos",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/settings/strixhaven-a-curriculum-of-chaos",
+      "missing": 5
+    },
+    {
+      "sourceId": "108",
+      "title": "Sword Coast Adventurer's Guide",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/category/SRC-00013",
+      "missing": 4
+    },
+    {
+      "sourceId": "153",
+      "title": "Lost Laboratory of Kwalish",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/beyond-digital/SRC-00040",
+      "missing": 3
+    },
+    {
+      "sourceId": "207",
+      "title": "The Book of Many Things",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/category/SRC-00109",
+      "missing": 3
+    },
+    {
+      "sourceId": "120",
+      "title": "Icewind Dale: Rime of the Frostmaiden",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/settings/icewind-dale-rime-of-the-frostmaiden",
+      "missing": 2
+    },
+    {
+      "sourceId": "160",
+      "title": "Spelljammer: Adventures in Space",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/all-rulebooks/spelljammer-adventures-in-space",
+      "missing": 2
+    },
+    {
+      "sourceId": "205",
+      "title": "Planescape: Adventures in the Multiverse",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/settings/planescape-adventures-in-the-multiverse",
+      "missing": 2
+    },
+    {
+      "sourceId": "112",
+      "title": "Guildmasters' guide to Ravnica",
+      "evidenceUrl": "https://marketplace.dndbeyond.com/root/C5835000",
+      "missing": 1
+    }
+  ],
+  "missing": [
+    {
+      "id": "dndsu:spells:101",
+      "ru": "Защита от оружия",
+      "en": "Blade ward",
+      "level": 0,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/101-blade-ward/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2307-blade-ward"
+    },
+    {
+      "id": "dndsu:spells:458",
+      "ru": "Громовой клинок",
+      "en": "Booming blade",
+      "level": 0,
+      "sourceIds": [
+        "108",
+        "117"
+      ],
+      "url": "https://dnd.su/spells/458-booming-blade/"
+    },
+    {
+      "id": "dndsu:spells:374",
+      "ru": "Власть над огнём",
+      "en": "Control flames",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/374-control-flames/"
+    },
+    {
+      "id": "dndsu:spells:410",
+      "ru": "Сотворение костра",
+      "en": "Create bonfire",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/410-create-bonfire/"
+    },
+    {
+      "id": "dndsu:spells:741",
+      "ru": "Кодировка мыслей",
+      "en": "Encode thoughts",
+      "level": 0,
+      "sourceIds": [
+        "112"
+      ],
+      "url": "https://dnd.su/spells/741-encode-thoughts/"
+    },
+    {
+      "id": "dndsu:spells:71",
+      "ru": "Дружба",
+      "en": "Friends",
+      "level": 0,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/71-friends/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2308-friends"
+    },
+    {
+      "id": "dndsu:spells:396",
+      "ru": "Обморожение",
+      "en": "Frostbite",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/396-frostbite/"
+    },
+    {
+      "id": "dndsu:spells:459",
+      "ru": "Клинок зелёного пламени",
+      "en": "Green-flame blade",
+      "level": 0,
+      "sourceIds": [
+        "108",
+        "117"
+      ],
+      "url": "https://dnd.su/spells/459-green-flame-blade/"
+    },
+    {
+      "id": "dndsu:spells:415",
+      "ru": "Шквал",
+      "en": "Gust",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/415-gust/"
+    },
+    {
+      "id": "dndsu:spells:456",
+      "ru": "Нашествие",
+      "en": "Infestation",
+      "level": 0,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/456-infestation/"
+    },
+    {
+      "id": "dndsu:spells:460",
+      "ru": "Лассо молнии",
+      "en": "Lightning lure",
+      "level": 0,
+      "sourceIds": [
+        "108",
+        "117"
+      ],
+      "url": "https://dnd.su/spells/460-lightning-lure/"
+    },
+    {
+      "id": "dndsu:spells:378",
+      "ru": "Волшебный камень",
+      "en": "Magic stone",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/378-magic-stone/"
+    },
+    {
+      "id": "dndsu:spells:3050",
+      "ru": "Расщепление разума",
+      "en": "Mind Sliver",
+      "level": 0,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3050-mind-sliver/"
+    },
+    {
+      "id": "dndsu:spells:389",
+      "ru": "Лепка земли",
+      "en": "Mold earth",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/389-mold-earth/"
+    },
+    {
+      "id": "dndsu:spells:454",
+      "ru": "Первобытная дикость",
+      "en": "Primal savagery",
+      "level": 0,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/454-primal-savagery/"
+    },
+    {
+      "id": "dndsu:spells:2441",
+      "ru": "Иссушающий укол",
+      "en": "Sapping sting",
+      "level": 0,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2441-sapping-sting/"
+    },
+    {
+      "id": "dndsu:spells:414",
+      "ru": "Формование воды",
+      "en": "Shape water",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/414-shape-water/"
+    },
+    {
+      "id": "dndsu:spells:461",
+      "ru": "Вспышка мечей",
+      "en": "Sword burst",
+      "level": 0,
+      "sourceIds": [
+        "108",
+        "117"
+      ],
+      "url": "https://dnd.su/spells/461-sword-burst/"
+    },
+    {
+      "id": "dndsu:spells:348",
+      "ru": "Терновый кнут",
+      "en": "Thorn whip",
+      "level": 0,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/348-thorn-whip/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2309-thorn-whip"
+    },
+    {
+      "id": "dndsu:spells:407",
+      "ru": "Раскат грома",
+      "en": "Thunderclap",
+      "level": 0,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/407-thunderclap/"
+    },
+    {
+      "id": "dndsu:spells:457",
+      "ru": "Погребальный звон",
+      "en": "Toll the dead",
+      "level": 0,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/457-toll-the-dead/"
+    },
+    {
+      "id": "dndsu:spells:455",
+      "ru": "Слово сияния",
+      "en": "Word of radiance",
+      "level": 0,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/455-word-of-radiance/"
+    },
+    {
+      "id": "dndsu:spells:401",
+      "ru": "Поглощение стихий",
+      "en": "Absorb elements",
+      "level": 1,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/401-absorb-elements/"
+    },
+    {
+      "id": "dndsu:spells:59",
+      "ru": "Доспех Агатиса",
+      "en": "Armor of Agathys",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/59-armor-of-agathys/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2310-armor-of-agathys"
+    },
+    {
+      "id": "dndsu:spells:305",
+      "ru": "Руки Хадара",
+      "en": "Arms of Hadar",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/305-arms-of-hadar/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2311-arms-of-hadar"
+    },
+    {
+      "id": "dndsu:spells:382",
+      "ru": "Звериные узы",
+      "en": "Beast bond",
+      "level": 1,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/382-beast-bond/"
+    },
+    {
+      "id": "dndsu:spells:386",
+      "ru": "Катапульта",
+      "en": "Catapult",
+      "level": 1,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/386-catapult/"
+    },
+    {
+      "id": "dndsu:spells:462",
+      "ru": "Вызов страха",
+      "en": "Cause fear",
+      "level": 1,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/462-cause-fear/"
+    },
+    {
+      "id": "dndsu:spells:465",
+      "ru": "Церемония",
+      "en": "Ceremony",
+      "level": 1,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/465-ceremony/"
+    },
+    {
+      "id": "dndsu:spells:464",
+      "ru": "Снаряд хаоса",
+      "en": "Chaos bolt",
+      "level": 1,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/464-chaos-bolt/"
+    },
+    {
+      "id": "dndsu:spells:86",
+      "ru": "Цветной шарик",
+      "en": "Chromatic orb",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/86-chromatic-orb/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2312-chromatic-orb"
+    },
+    {
+      "id": "dndsu:spells:37",
+      "ru": "Вызов на дуэль",
+      "en": "Compelled duel",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/37-compelled-duel/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2313-compelled-duel"
+    },
+    {
+      "id": "dndsu:spells:56",
+      "ru": "Диссонирующий шёпот",
+      "en": "Dissonant whispers",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/56-dissonant-whispers/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2314-dissonant-whispers"
+    },
+    {
+      "id": "dndsu:spells:2018",
+      "ru": "Искажение цены",
+      "en": "Distort Value",
+      "level": 1,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/2018-distort-value/"
+    },
+    {
+      "id": "dndsu:spells:379",
+      "ru": "Дрожь земли",
+      "en": "Earth tremor",
+      "level": 1,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/379-earth-tremor/"
+    },
+    {
+      "id": "dndsu:spells:212",
+      "ru": "Опутывающий удар",
+      "en": "Ensnaring strike",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/212-ensnaring-strike/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2315-ensnaring-strike"
+    },
+    {
+      "id": "dndsu:spells:3022",
+      "ru": "Ледяные пальцы",
+      "en": "Frost fingers",
+      "level": 1,
+      "sourceIds": [
+        "120"
+      ],
+      "url": "https://dnd.su/spells/3022-frost-fingers/"
+    },
+    {
+      "id": "dndsu:spells:2442",
+      "ru": "Дар готовности",
+      "en": "Gift of alacrity",
+      "level": 1,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2442-gift-of-alacrity/"
+    },
+    {
+      "id": "dndsu:spells:50",
+      "ru": "Град шипов",
+      "en": "Hail of thorns",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/50-hail-of-thorns/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2316-hail-of-thorns"
+    },
+    {
+      "id": "dndsu:spells:312",
+      "ru": "Сглаз",
+      "en": "Hex",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/312-hex/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2317-hex"
+    },
+    {
+      "id": "dndsu:spells:388",
+      "ru": "Ледяной кинжал",
+      "en": "Ice knife",
+      "level": 1,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/388-ice-knife/"
+    },
+    {
+      "id": "dndsu:spells:2341",
+      "ru": "Волшебная стрела Джима",
+      "en": "Jims Magic Missile",
+      "level": 1,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/2341-jims-magic-missile/"
+    },
+    {
+      "id": "dndsu:spells:2444",
+      "ru": "Притяжение",
+      "en": "Magnify gravity",
+      "level": 1,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2444-magnify-gravity/"
+    },
+    {
+      "id": "dndsu:spells:147",
+      "ru": "Луч болезни",
+      "en": "Ray of sickness",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/147-ray-of-sickness/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2318-ray-of-sickness"
+    },
+    {
+      "id": "dndsu:spells:224",
+      "ru": "Палящая кара",
+      "en": "Searing smite",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/224-searing-smite/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2319-searing-smite"
+    },
+    {
+      "id": "dndsu:spells:3946",
+      "ru": "Искусная острота",
+      "en": "Silvery barbs",
+      "level": 1,
+      "sourceIds": [
+        "155"
+      ],
+      "url": "https://dnd.su/spells/3946-silvery-barbs/"
+    },
+    {
+      "id": "dndsu:spells:463",
+      "ru": "Силок",
+      "en": "Snare",
+      "level": 1,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/463-snare/"
+    },
+    {
+      "id": "dndsu:spells:3047",
+      "ru": "Едкое варево Таши",
+      "en": "Tasha's Caustic Brew",
+      "level": 1,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3047-tashas-caustic-brew/"
+    },
+    {
+      "id": "dndsu:spells:52",
+      "ru": "Громовая кара",
+      "en": "Thunderous smite",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/52-thunderous-smite/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2322-thunderous-smite"
+    },
+    {
+      "id": "dndsu:spells:15",
+      "ru": "Ведьмин снаряд",
+      "en": "Witch bolt",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/15-witch-bolt/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2323-witch-bolt"
+    },
+    {
+      "id": "dndsu:spells:46",
+      "ru": "Гневная кара",
+      "en": "Wrathful smite",
+      "level": 1,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/46-wrathful-smite/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2324-wrathful-smite"
+    },
+    {
+      "id": "dndsu:spells:466",
+      "ru": "Удар Зефира",
+      "en": "Zephyr strike",
+      "level": 1,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/466-zephyr-strike/"
+    },
+    {
+      "id": "dndsu:spells:397",
+      "ru": "Пекло Аганаззара",
+      "en": "Aganazzar's scorcher",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/397-aganazzars-scorcher/"
+    },
+    {
+      "id": "dndsu:spells:4760",
+      "ru": "Воздушный пузырь",
+      "en": "Air bubble",
+      "level": 2,
+      "sourceIds": [
+        "160"
+      ],
+      "url": "https://dnd.su/spells/4760-air-bubble/"
+    },
+    {
+      "id": "dndsu:spells:76",
+      "ru": "Животные чувства",
+      "en": "Beast sense",
+      "level": 2,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/76-beast-sense/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2325-beast-sense"
+    },
+    {
+      "id": "dndsu:spells:3938",
+      "ru": "Заимствованные знания",
+      "en": "Borrowed Knowledge",
+      "level": 2,
+      "sourceIds": [
+        "155"
+      ],
+      "url": "https://dnd.su/spells/3938-borrowed-knowledge/"
+    },
+    {
+      "id": "dndsu:spells:190",
+      "ru": "Облако кинжалов",
+      "en": "Cloud of daggers",
+      "level": 2,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/190-cloud-of-daggers/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers"
+    },
+    {
+      "id": "dndsu:spells:81",
+      "ru": "Завеса стрел",
+      "en": "Cordon of arrows",
+      "level": 2,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/81-cordon-of-arrows/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows"
+    },
+    {
+      "id": "dndsu:spells:134",
+      "ru": "Корона безумия",
+      "en": "Crown of madness",
+      "level": 2,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/134-crown-of-madness/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2329-crown-of-madness"
+    },
+    {
+      "id": "dndsu:spells:467",
+      "ru": "Дыхание дракона",
+      "en": "Dragon's breath",
+      "level": 2,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/467-dragons-breath/"
+    },
+    {
+      "id": "dndsu:spells:406",
+      "ru": "Пылевой вихрь",
+      "en": "Dust devil",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/406-dust-devil/"
+    },
+    {
+      "id": "dndsu:spells:413",
+      "ru": "Узы земли",
+      "en": "Earthbind",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/413-earthbind/"
+    },
+    {
+      "id": "dndsu:spells:3847",
+      "ru": "Стая фамильяров",
+      "en": "Flock of Familiars",
+      "level": 2,
+      "sourceIds": [
+        "153"
+      ],
+      "url": "https://dnd.su/spells/3847-flock-of-familiars/"
+    },
+    {
+      "id": "dndsu:spells:2445",
+      "ru": "Благословение удачи",
+      "en": "Fortune's favor",
+      "level": 2,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2445-fortunes-favor/"
+    },
+    {
+      "id": "dndsu:spells:1922",
+      "ru": "Подарок болтуна",
+      "en": "Gift of gab",
+      "level": 2,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/1922-gift-of-gab/"
+    },
+    {
+      "id": "dndsu:spells:468",
+      "ru": "Исцеляющий дух",
+      "en": "Healing spirit",
+      "level": 2,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/468-healing-spirit/"
+    },
+    {
+      "id": "dndsu:spells:2446",
+      "ru": "Неподвижный предмет",
+      "en": "Immovable object",
+      "level": 2,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2446-immovable-object/"
+    },
+    {
+      "id": "dndsu:spells:2340",
+      "ru": "Сверкающая монета Джима",
+      "en": "Jims Glowing Coin",
+      "level": 2,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/2340-jims-glowing-coin/"
+    },
+    {
+      "id": "dndsu:spells:3939",
+      "ru": "Увлекательная прогулка",
+      "en": "Kinetic Jaunt",
+      "level": 2,
+      "sourceIds": [
+        "155"
+      ],
+      "url": "https://dnd.su/spells/3939-kinetic-jaunt/"
+    },
+    {
+      "id": "dndsu:spells:383",
+      "ru": "Земляная хватка Максимилиана",
+      "en": "Maximilian's earthen grasp",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/383-maximilians-earthen-grasp/"
+    },
+    {
+      "id": "dndsu:spells:469",
+      "ru": "Пронзание разума",
+      "en": "Mind spike",
+      "level": 2,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/469-mind-spike/"
+    },
+    {
+      "id": "dndsu:spells:3816",
+      "ru": "Натайрово озорство",
+      "en": "Nathair's Mischief",
+      "level": 2,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3816-nathairs-mischief/"
+    },
+    {
+      "id": "dndsu:spells:31",
+      "ru": "Воображаемая сила",
+      "en": "Phantasmal force",
+      "level": 2,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/31-phantasmal-force/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2332-phantasmal-force"
+    },
+    {
+      "id": "dndsu:spells:400",
+      "ru": "Пиротехника",
+      "en": "Pyrotechnics",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/400-pyrotechnics/"
+    },
+    {
+      "id": "dndsu:spells:3818",
+      "ru": "Сковывающий лёд Раймы",
+      "en": "Rime's binding ice",
+      "level": 2,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3818-rimes-binding-ice/"
+    },
+    {
+      "id": "dndsu:spells:470",
+      "ru": "Теневой клинок",
+      "en": "Shadow blade",
+      "level": 2,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/470-shadow-blade/"
+    },
+    {
+      "id": "dndsu:spells:391",
+      "ru": "Небесные письмена",
+      "en": "Skywrite",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/391-skywrite/"
+    },
+    {
+      "id": "dndsu:spells:409",
+      "ru": "Снежный шквал Сниллока",
+      "en": "Snilloc's snowball swarm",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/409-snillocs-snowball-swarm/"
+    },
+    {
+      "id": "dndsu:spells:4664",
+      "ru": "Разбрасывание карт",
+      "en": "Spray of Cards",
+      "level": 2,
+      "sourceIds": [
+        "207"
+      ],
+      "url": "https://dnd.su/spells/4664-spray-of-cards/"
+    },
+    {
+      "id": "dndsu:spells:3063",
+      "ru": "Призыв духа зверя",
+      "en": "Summon Beast",
+      "level": 2,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3063-summon-beast/"
+    },
+    {
+      "id": "dndsu:spells:3053",
+      "ru": "Психическая плеть Таши",
+      "en": "Tasha's mind whip",
+      "level": 2,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3053-tashas-mind-whip/"
+    },
+    {
+      "id": "dndsu:spells:3947",
+      "ru": "Вихрь искривления",
+      "en": "Vortex warp",
+      "level": 2,
+      "sourceIds": [
+        "155"
+      ],
+      "url": "https://dnd.su/spells/3947-vortex-warp/"
+    },
+    {
+      "id": "dndsu:spells:381",
+      "ru": "Защитный ветер",
+      "en": "Warding wind",
+      "level": 2,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/381-warding-wind/"
+    },
+    {
+      "id": "dndsu:spells:6579",
+      "ru": "Чувство искажения",
+      "en": "Warp sense",
+      "level": 2,
+      "sourceIds": [
+        "205"
+      ],
+      "url": "https://dnd.su/spells/6579-warp-sense/"
+    },
+    {
+      "id": "dndsu:spells:3948",
+      "ru": "Увядание и цветение",
+      "en": "Wither and Bloom",
+      "level": 2,
+      "sourceIds": [
+        "155"
+      ],
+      "url": "https://dnd.su/spells/3948-wither-and-bloom/"
+    },
+    {
+      "id": "dndsu:spells:2447",
+      "ru": "Карман на запястье",
+      "en": "Wristpocket",
+      "level": 2,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2447-wristpocket/"
+    },
+    {
+      "id": "dndsu:spells:4660",
+      "ru": "Враждебность",
+      "en": "Antagonize",
+      "level": 3,
+      "sourceIds": [
+        "207"
+      ],
+      "url": "https://dnd.su/spells/4660-antagonize/"
+    },
+    {
+      "id": "dndsu:spells:3813",
+      "ru": "Ашардалонова поступь",
+      "en": "Ashardalon's Stride",
+      "level": 3,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3813-ashardalons-stride/"
+    },
+    {
+      "id": "dndsu:spells:3",
+      "ru": "Аура живучести",
+      "en": "Aura of vitality",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/3-aura-of-vitality/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2333-aura-of-vitality"
+    },
+    {
+      "id": "dndsu:spells:213",
+      "ru": "Ослепляющая кара",
+      "en": "Blinding smite",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/213-blinding-smite/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2334-blinding-smite"
+    },
+    {
+      "id": "dndsu:spells:472",
+      "ru": "Дрёма",
+      "en": "Catnap",
+      "level": 3,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/472-catnap/"
+    },
+    {
+      "id": "dndsu:spells:268",
+      "ru": "Призыв заграждения",
+      "en": "Conjure barrage",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/268-conjure-barrage/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2335-conjure-barrage"
+    },
+    {
+      "id": "dndsu:spells:156",
+      "ru": "Мантия крестоносца",
+      "en": "Crusader's mantle",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/156-crusaders-mantle/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2336-crusaders-mantle"
+    },
+    {
+      "id": "dndsu:spells:339",
+      "ru": "Стихийное оружие",
+      "en": "Elemental weapon",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/339-elemental-weapon/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2337-elemental-weapon"
+    },
+    {
+      "id": "dndsu:spells:473",
+      "ru": "Изобилие врагов",
+      "en": "Enemies abound",
+      "level": 3,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/473-enemies-abound/"
+    },
+    {
+      "id": "dndsu:spells:384",
+      "ru": "Извержение земли",
+      "en": "Erupting earth",
+      "level": 3,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/384-erupting-earth/"
+    },
+    {
+      "id": "dndsu:spells:1921",
+      "ru": "Быстрые друзья",
+      "en": "Fast friends",
+      "level": 3,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/1921-fast-friends/"
+    },
+    {
+      "id": "dndsu:spells:280",
+      "ru": "Притворная смерть",
+      "en": "Feign death",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/280-feign-death/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2338-feign-death"
+    },
+    {
+      "id": "dndsu:spells:405",
+      "ru": "Пылающие стрелы",
+      "en": "Flame arrows",
+      "level": 3,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/405-flame-arrows/"
+    },
+    {
+      "id": "dndsu:spells:3849",
+      "ru": "Гальдерова башня",
+      "en": "Galder's Tower",
+      "level": 3,
+      "sourceIds": [
+        "153"
+      ],
+      "url": "https://dnd.su/spells/3849-galders-tower/"
+    },
+    {
+      "id": "dndsu:spells:47",
+      "ru": "Голод Хадара",
+      "en": "Hunger of Hadar",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/47-hunger-of-hadar/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar"
+    },
+    {
+      "id": "dndsu:spells:1923",
+      "ru": "Спровоцированная жадность",
+      "en": "Incite Greed",
+      "level": 3,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/1923-incite-greed/"
+    },
+    {
+      "id": "dndsu:spells:3049",
+      "ru": "Крепость интеллекта",
+      "en": "Intellect Fortress",
+      "level": 3,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3049-intellect-fortress/"
+    },
+    {
+      "id": "dndsu:spells:475",
+      "ru": "Передача жизни",
+      "en": "Life transference",
+      "level": 3,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/475-life-transference/"
+    },
+    {
+      "id": "dndsu:spells:174",
+      "ru": "Молниевая стрела",
+      "en": "Lightning arrow",
+      "level": 3,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/174-lightning-arrow/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2341-lightning-arrow"
+    },
+    {
+      "id": "dndsu:spells:390",
+      "ru": "Мельфовы маленькие метеоры",
+      "en": "Melf's minute meteors",
+      "level": 3,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/390-melfs-minute-meteors/"
+    },
+    {
+      "id": "dndsu:spells:2344",
+      "ru": "Мотивирующая речь",
+      "en": "Motivational Speech",
+      "level": 3,
+      "sourceIds": [
+        "115"
+      ],
+      "url": "https://dnd.su/spells/2344-motivational-speech/"
+    },
+    {
+      "id": "dndsu:spells:2448",
+      "ru": "Силовая волна",
+      "en": "Pulse wave",
+      "level": 3,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2448-pulse-wave/"
+    },
+    {
+      "id": "dndsu:spells:3051",
+      "ru": "Покров духа",
+      "en": "Spirit shroud",
+      "level": 3,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3051-spirit-shroud/"
+    },
+    {
+      "id": "dndsu:spells:3070",
+      "ru": "Призыв духа феи",
+      "en": "Summon Fey",
+      "level": 3,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3070-summon-fey/"
+    },
+    {
+      "id": "dndsu:spells:2202",
+      "ru": "Призыв низших демонов",
+      "en": "Summon lesser demons",
+      "level": 3,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/2202-summon-lesser-demons/"
+    },
+    {
+      "id": "dndsu:spells:3069",
+      "ru": "Призыв духа тени",
+      "en": "Summon Shadowspawn",
+      "level": 3,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3069-summon-shadowspawn/"
+    },
+    {
+      "id": "dndsu:spells:3067",
+      "ru": "Призыв духа нежити",
+      "en": "Summon Undead",
+      "level": 3,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3067-summon-undead/"
+    },
+    {
+      "id": "dndsu:spells:471",
+      "ru": "Громовой шаг",
+      "en": "Thunder step",
+      "level": 3,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/471-thunder-step/"
+    },
+    {
+      "id": "dndsu:spells:403",
+      "ru": "Приливная волна",
+      "en": "Tidal wave",
+      "level": 3,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/403-tidal-wave/"
+    },
+    {
+      "id": "dndsu:spells:474",
+      "ru": "Крошечный слуга",
+      "en": "Tiny servant",
+      "level": 3,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/474-tiny-servant/"
+    },
+    {
+      "id": "dndsu:spells:399",
+      "ru": "Песчаная стена",
+      "en": "Wall of sand",
+      "level": 3,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/399-wall-of-sand/"
+    },
+    {
+      "id": "dndsu:spells:376",
+      "ru": "Водяная стена",
+      "en": "Wall of water",
+      "level": 3,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/376-wall-of-water/"
+    },
+    {
+      "id": "dndsu:spells:4",
+      "ru": "Аура жизни",
+      "en": "Aura of life",
+      "level": 4,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/4-aura-of-life/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2342-aura-of-life"
+    },
+    {
+      "id": "dndsu:spells:5",
+      "ru": "Аура очищения",
+      "en": "Aura of purity",
+      "level": 4,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/5-aura-of-purity/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2343-aura-of-purity"
+    },
+    {
+      "id": "dndsu:spells:479",
+      "ru": "Очарование чудовища",
+      "en": "Charm monster",
+      "level": 4,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/479-charm-monster/"
+    },
+    {
+      "id": "dndsu:spells:404",
+      "ru": "Проклятие стихии",
+      "en": "Elemental Bane",
+      "level": 4,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/404-elemental-bane/"
+    },
+    {
+      "id": "dndsu:spells:480",
+      "ru": "Поиск высшего скакуна",
+      "en": "Find greater steed",
+      "level": 4,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/480-find-greater-steed/"
+    },
+    {
+      "id": "dndsu:spells:3848",
+      "ru": "Быстрый гонец Гальдера",
+      "en": "Galder's Speedy Courier",
+      "level": 4,
+      "sourceIds": [
+        "153"
+      ],
+      "url": "https://dnd.su/spells/3848-galders-speedy-courier/"
+    },
+    {
+      "id": "dndsu:spells:6578",
+      "ru": "Запечатывание врат",
+      "en": "Gate seal",
+      "level": 4,
+      "sourceIds": [
+        "205"
+      ],
+      "url": "https://dnd.su/spells/6578-gate-seal/"
+    },
+    {
+      "id": "dndsu:spells:85",
+      "ru": "Цепкая лоза",
+      "en": "Grasping vine",
+      "level": 4,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/85-grasping-vine/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2345-grasping-vine"
+    },
+    {
+      "id": "dndsu:spells:2449",
+      "ru": "Центр притяжения",
+      "en": "Gravity sinkhole",
+      "level": 4,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2449-gravity-sinkhole/"
+    },
+    {
+      "id": "dndsu:spells:482",
+      "ru": "Страж природы",
+      "en": "Guardian of nature",
+      "level": 4,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/482-guardian-of-nature/"
+    },
+    {
+      "id": "dndsu:spells:3817",
+      "ru": "Психическое копьё Раулотима",
+      "en": "Raulothim's Psychic Lance",
+      "level": 4,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3817-raulothims-psychic-lance/"
+    },
+    {
+      "id": "dndsu:spells:478",
+      "ru": "Облачение тени",
+      "en": "Shadow of Moil",
+      "level": 4,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/478-shadow-of-moil/"
+    },
+    {
+      "id": "dndsu:spells:477",
+      "ru": "Болезненное сияние",
+      "en": "Sickening radiance",
+      "level": 4,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/477-sickening-radiance/"
+    },
+    {
+      "id": "dndsu:spells:4663",
+      "ru": "Дух смерти",
+      "en": "Spirit of Death",
+      "level": 4,
+      "sourceIds": [
+        "207"
+      ],
+      "url": "https://dnd.su/spells/4663-spirit-of-death/"
+    },
+    {
+      "id": "dndsu:spells:200",
+      "ru": "Оглушающая кара",
+      "en": "Staggering smite",
+      "level": 4,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/200-staggering-smite/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2350-staggering-smite"
+    },
+    {
+      "id": "dndsu:spells:411",
+      "ru": "Сфера бури",
+      "en": "Storm sphere",
+      "level": 4,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/411-storm-sphere/"
+    },
+    {
+      "id": "dndsu:spells:3062",
+      "ru": "Призыв духа аберрации",
+      "en": "Summon aberration",
+      "level": 4,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3062-summon-aberration/"
+    },
+    {
+      "id": "dndsu:spells:3065",
+      "ru": "Призыв духа конструкта",
+      "en": "Summon Construct",
+      "level": 4,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3065-summon-construct/"
+    },
+    {
+      "id": "dndsu:spells:3068",
+      "ru": "Призыв духа стихии",
+      "en": "Summon Elemental",
+      "level": 4,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3068-summon-elemental/"
+    },
+    {
+      "id": "dndsu:spells:481",
+      "ru": "Призыв высшего демона",
+      "en": "Summon greater demon",
+      "level": 4,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/481-summon-greater-demon/"
+    },
+    {
+      "id": "dndsu:spells:380",
+      "ru": "Едкий шар",
+      "en": "Vitriolic sphere",
+      "level": 4,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/380-vitriolic-sphere/"
+    },
+    {
+      "id": "dndsu:spells:377",
+      "ru": "Водяная сфера",
+      "en": "Watery sphere",
+      "level": 4,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/377-watery-sphere/"
+    },
+    {
+      "id": "dndsu:spells:117",
+      "ru": "Изгоняющая кара",
+      "en": "Banishing smite",
+      "level": 5,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/117-banishing-smite/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2351-banishing-smite"
+    },
+    {
+      "id": "dndsu:spells:135",
+      "ru": "Круг силы",
+      "en": "Circle of power",
+      "level": 5,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/135-circle-of-power/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2353-circle-of-power"
+    },
+    {
+      "id": "dndsu:spells:269",
+      "ru": "Призыв залпа",
+      "en": "Conjure volley",
+      "level": 5,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/269-conjure-volley/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2354-conjure-volley"
+    },
+    {
+      "id": "dndsu:spells:373",
+      "ru": "Власть над ветрами",
+      "en": "Control winds",
+      "level": 5,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/373-control-winds/"
+    },
+    {
+      "id": "dndsu:spells:4761",
+      "ru": "Сотворение магического руля",
+      "en": "Creating spelljamming helm",
+      "level": 5,
+      "sourceIds": [
+        "160"
+      ],
+      "url": "https://dnd.su/spells/4761-creating-spelljamming-helm/"
+    },
+    {
+      "id": "dndsu:spells:487",
+      "ru": "Пляска смерти",
+      "en": "Danse macabre",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/487-danse-macabre/"
+    },
+    {
+      "id": "dndsu:spells:489",
+      "ru": "Рассвет",
+      "en": "Dawn",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/489-dawn/"
+    },
+    {
+      "id": "dndsu:spells:296",
+      "ru": "Разрушительная волна",
+      "en": "Destructive wave",
+      "level": 5,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/296-destructive-wave/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2355-destructive-wave"
+    },
+    {
+      "id": "dndsu:spells:486",
+      "ru": "Обессиливание",
+      "en": "Enervation",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/486-enervation/"
+    },
+    {
+      "id": "dndsu:spells:484",
+      "ru": "Далёкий шаг",
+      "en": "Far step",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/484-far-step/"
+    },
+    {
+      "id": "dndsu:spells:490",
+      "ru": "Священное оружие",
+      "en": "Holy weapon",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/490-holy-weapon/"
+    },
+    {
+      "id": "dndsu:spells:385",
+      "ru": "Испепеление",
+      "en": "Immolation",
+      "level": 5,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/385-immolation/"
+    },
+    {
+      "id": "dndsu:spells:485",
+      "ru": "Инфернальный зов",
+      "en": "Infernal calling",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/485-infernal-calling/"
+    },
+    {
+      "id": "dndsu:spells:375",
+      "ru": "Водоворот",
+      "en": "Maelstrom",
+      "level": 5,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/375-maelstrom/"
+    },
+    {
+      "id": "dndsu:spells:488",
+      "ru": "Поток негативной энергии",
+      "en": "Negative energy flood",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/488-negative-energy-flood/"
+    },
+    {
+      "id": "dndsu:spells:494",
+      "ru": "Усиление навыка",
+      "en": "Skill empowerment",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/494-skill-empowerment/"
+    },
+    {
+      "id": "dndsu:spells:493",
+      "ru": "Удар стального ветра",
+      "en": "Steel wind strike",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/493-steel-wind-strike/"
+    },
+    {
+      "id": "dndsu:spells:3066",
+      "ru": "Призыв духа небожителя",
+      "en": "Summon Celestial",
+      "level": 5,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3066-summon-celestial/"
+    },
+    {
+      "id": "dndsu:spells:3819",
+      "ru": "Призыв духа дракона",
+      "en": "Summon Draconic Spirit",
+      "level": 5,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3819-summon-draconic-spirit/"
+    },
+    {
+      "id": "dndsu:spells:14",
+      "ru": "Быстрый колчан",
+      "en": "Swift quiver",
+      "level": 5,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/14-swift-quiver/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2357-swift-quiver"
+    },
+    {
+      "id": "dndsu:spells:491",
+      "ru": "Синаптический разряд",
+      "en": "Synaptic static",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/491-synaptic-static/"
+    },
+    {
+      "id": "dndsu:spells:2450",
+      "ru": "Временной сдвиг",
+      "en": "Temporal shunt",
+      "level": 5,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2450-temporal-shunt/"
+    },
+    {
+      "id": "dndsu:spells:402",
+      "ru": "Преобразование камня",
+      "en": "Transmute rock",
+      "level": 5,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/402-transmute-rock/"
+    },
+    {
+      "id": "dndsu:spells:492",
+      "ru": "Стена света",
+      "en": "Wall of light",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/492-wall-of-light/"
+    },
+    {
+      "id": "dndsu:spells:483",
+      "ru": "Гнев природы",
+      "en": "Wrath of nature",
+      "level": 5,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/483-wrath-of-nature/"
+    },
+    {
+      "id": "dndsu:spells:150",
+      "ru": "Магические врата",
+      "en": "Arcane gate",
+      "level": 6,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/150-arcane-gate/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2358-arcane-gate"
+    },
+    {
+      "id": "dndsu:spells:387",
+      "ru": "Кости земли",
+      "en": "Bones of the earth",
+      "level": 6,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/387-bones-of-the-earth/"
+    },
+    {
+      "id": "dndsu:spells:499",
+      "ru": "Сотворение гомункула",
+      "en": "Create homunculus",
+      "level": 6,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/499-create-homunculus/"
+    },
+    {
+      "id": "dndsu:spells:498",
+      "ru": "Роща друида",
+      "en": "Druid grove",
+      "level": 6,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/498-druid-grove/"
+    },
+    {
+      "id": "dndsu:spells:3815",
+      "ru": "Платиновый щит Физбана",
+      "en": "Fizban's Platinum Shield",
+      "level": 6,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3815-fizbans-platinum-shield/"
+    },
+    {
+      "id": "dndsu:spells:2451",
+      "ru": "Гравитационный разлом",
+      "en": "Gravity fissure",
+      "level": 6,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2451-gravity-fissure/"
+    },
+    {
+      "id": "dndsu:spells:395",
+      "ru": "Облачение огня",
+      "en": "Investiture of flame",
+      "level": 6,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/395-investiture-of-flame/"
+    },
+    {
+      "id": "dndsu:spells:394",
+      "ru": "Облачение льда",
+      "en": "Investiture of ice",
+      "level": 6,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/394-investiture-of-ice/"
+    },
+    {
+      "id": "dndsu:spells:393",
+      "ru": "Облачение камня",
+      "en": "Investiture of stone",
+      "level": 6,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/393-investiture-of-stone/"
+    },
+    {
+      "id": "dndsu:spells:392",
+      "ru": "Облачение ветра",
+      "en": "Investiture of wind",
+      "level": 6,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/392-investiture-of-wind/"
+    },
+    {
+      "id": "dndsu:spells:496",
+      "ru": "Ментальная тюрьма",
+      "en": "Mental prison",
+      "level": 6,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/496-mental-prison/"
+    },
+    {
+      "id": "dndsu:spells:398",
+      "ru": "Первородный страж",
+      "en": "Primordial ward",
+      "level": 6,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/398-primordial-ward/"
+    },
+    {
+      "id": "dndsu:spells:497",
+      "ru": "Раскидывание",
+      "en": "Scatter",
+      "level": 6,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/497-scatter/"
+    },
+    {
+      "id": "dndsu:spells:495",
+      "ru": "Клетка душ",
+      "en": "Soul cage",
+      "level": 6,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/495-soul-cage/"
+    },
+    {
+      "id": "dndsu:spells:3064",
+      "ru": "Призыв духа исчадия",
+      "en": "Summon fiend",
+      "level": 6,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3064-summon-fiend/"
+    },
+    {
+      "id": "dndsu:spells:3052",
+      "ru": "Потусторонний облик Таши",
+      "en": "Tasha's Otherworldly Guise",
+      "level": 6,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3052-tashas-otherworldly-guise/"
+    },
+    {
+      "id": "dndsu:spells:500",
+      "ru": "Трансформация Тензера",
+      "en": "Tenser's transformation",
+      "level": 6,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/500-tensers-transformation/"
+    },
+    {
+      "id": "dndsu:spells:3023",
+      "ru": "Сотворение магена",
+      "en": "Create magen",
+      "level": 7,
+      "sourceIds": [
+        "120"
+      ],
+      "url": "https://dnd.su/spells/3023-create-magen/"
+    },
+    {
+      "id": "dndsu:spells:501",
+      "ru": "Корона звёзд",
+      "en": "Crown of stars",
+      "level": 7,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/501-crown-of-stars/"
+    },
+    {
+      "id": "dndsu:spells:3814",
+      "ru": "Драконоподобное превращение",
+      "en": "Draconic Transformation",
+      "level": 7,
+      "sourceIds": [
+        "152"
+      ],
+      "url": "https://dnd.su/spells/3814-draconic-transformation/"
+    },
+    {
+      "id": "dndsu:spells:3054",
+      "ru": "Сон синей вуали",
+      "en": "Dream of the Blue Veil",
+      "level": 7,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3054-dream-of-the-blue-veil/"
+    },
+    {
+      "id": "dndsu:spells:502",
+      "ru": "Слово силы: боль",
+      "en": "Power word pain",
+      "level": 7,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/502-power-word-pain/"
+    },
+    {
+      "id": "dndsu:spells:503",
+      "ru": "Храм богов",
+      "en": "Temple of the gods",
+      "level": 7,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/503-temple-of-the-gods/"
+    },
+    {
+      "id": "dndsu:spells:2452",
+      "ru": "Единство сущностей",
+      "en": "Tether essence",
+      "level": 7,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2452-tether-essence/"
+    },
+    {
+      "id": "dndsu:spells:408",
+      "ru": "Смерч",
+      "en": "Whirlwind",
+      "level": 7,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/408-whirlwind/"
+    },
+    {
+      "id": "dndsu:spells:412",
+      "ru": "Ужасное увядание Аби-Далзима",
+      "en": "Abi-Dalzim's horrid wilting",
+      "level": 8,
+      "sourceIds": [
+        "107",
+        "109"
+      ],
+      "url": "https://dnd.su/spells/412-abi-dalzims-horrid-wilting/"
+    },
+    {
+      "id": "dndsu:spells:2453",
+      "ru": "Тёмная звезда",
+      "en": "Dark star",
+      "level": 8,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2453-dark-star/"
+    },
+    {
+      "id": "dndsu:spells:504",
+      "ru": "Иллюзорный дракон",
+      "en": "Illusory dragon",
+      "level": 8,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/504-illusory-dragon/"
+    },
+    {
+      "id": "dndsu:spells:506",
+      "ru": "Одуряющая тьма",
+      "en": "Maddening darkness",
+      "level": 8,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/506-maddening-darkness/"
+    },
+    {
+      "id": "dndsu:spells:505",
+      "ru": "Могучая крепость",
+      "en": "Mighty fortress",
+      "level": 8,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/505-mighty-fortress/"
+    },
+    {
+      "id": "dndsu:spells:2454",
+      "ru": "Брешь в реальности",
+      "en": "Reality break",
+      "level": 8,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2454-reality-break/"
+    },
+    {
+      "id": "dndsu:spells:345",
+      "ru": "Телепатия",
+      "en": "Telepathy",
+      "level": 8,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/345-telepathy/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2364-telepathy"
+    },
+    {
+      "id": "dndsu:spells:84",
+      "ru": "Цунами",
+      "en": "Tsunami",
+      "level": 8,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/84-tsunami/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2365-tsunami"
+    },
+    {
+      "id": "dndsu:spells:3048",
+      "ru": "Клинок разрушения",
+      "en": "Blade of Disaster",
+      "level": 9,
+      "sourceIds": [
+        "117"
+      ],
+      "url": "https://dnd.su/spells/3048-blade-of-disaster/"
+    },
+    {
+      "id": "dndsu:spells:508",
+      "ru": "Неуязвимость",
+      "en": "Invulnerability",
+      "level": 9,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/508-invulnerability/"
+    },
+    {
+      "id": "dndsu:spells:507",
+      "ru": "Множественное превращение",
+      "en": "Mass polymorph",
+      "level": 9,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/507-mass-polymorph/"
+    },
+    {
+      "id": "dndsu:spells:320",
+      "ru": "Слово силы: исцеление",
+      "en": "Power word heal",
+      "level": 9,
+      "sourceIds": [
+        "102"
+      ],
+      "url": "https://dnd.su/spells/320-power-word-heal/",
+      "publisherPhb2014": "https://www.dndbeyond.com/spells/2366-power-word-heal"
+    },
+    {
+      "id": "dndsu:spells:509",
+      "ru": "Психический крик",
+      "en": "Psychic scream",
+      "level": 9,
+      "sourceIds": [
+        "109"
+      ],
+      "url": "https://dnd.su/spells/509-psychic-scream/"
+    },
+    {
+      "id": "dndsu:spells:2455",
+      "ru": "Ревущая бездна",
+      "en": "Ravenous void",
+      "level": 9,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2455-ravenous-void/"
+    },
+    {
+      "id": "dndsu:spells:2456",
+      "ru": "Утрата времени",
+      "en": "Time ravage",
+      "level": 9,
+      "sourceIds": [
+        "116"
+      ],
+      "url": "https://dnd.su/spells/2456-time-ravage/"
+    }
+  ],
+  "review": [],
+  "unmatchedBundledIds": []
+}
