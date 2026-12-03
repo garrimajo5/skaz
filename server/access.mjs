@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from './state.mjs';
 import { bundledCatalog } from './bundled-catalog.mjs';
-import { createCatalog, validateCatalog } from './catalog.mjs';
+import { createCatalog, isKnownBundledUpgrade, validateCatalog } from './catalog.mjs';
 import { splitState } from './entities.mjs';
 import { createMemberManagement } from './members.mjs';
 import { campaignMemoryApp } from './campaign-memory-transfer.mjs';
@@ -168,13 +168,21 @@ export function createAccess(db) {
   return { apply, user, membership, character, context, bindView, hasPlayableCharacter, management };
 }
 
+function sharedCatalogVisibility() {
+  const {bundle, upgrades} = bundledCatalog();
+  const byId = new Map(validateCatalog(bundle).map(entry => [entry.id, entry]));
+  return entry => {
+    const current = byId.get(entry?.id);
+    return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
+  };
+}
+
 // Read-only first stage. The trusted caller supplies an authenticated user ID;
 // this facade is deliberately NOT wired to the existing shared-password HTTP API.
 export function createUserReader(db, access, userId, clientViewId, createView, guard=()=>{}) {
   guard();
   const viewId=access.bindView(userId,clientViewId), view=createView(viewId,()=>active());
-  const shared=new Map(validateCatalog(bundledCatalog().bundle).map(entry=>[entry.id,entry]));
-  const visible=entry=>isDeepStrictEqual(shared.get(entry.id),entry);
+  const visible=sharedCatalogVisibility();
   const catalog=createCatalog(db,{ visible, preferred:()=>new Set(view.spellbook().entries.map(item=>item.catalogId)) });
   function active() {
     guard();
@@ -223,7 +231,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
 export function createUserWriter(db, access, userId, clientViewId, createView, guard=()=>{}) {
   const reader=createUserReader(db,access,userId,clientViewId,createView,guard);
   const viewId=access.bindView(userId,clientViewId);
-  const shared=new Map(validateCatalog(bundledCatalog().bundle).map(entry=>[entry.id,entry]));
+  const visible=sharedCatalogVisibility();
   function current() {
     guard();
     const ids=db.prepare('SELECT campaign_id AS campaignId,character_id AS characterId,session_id AS sessionId FROM browser_contexts WHERE view_id=?').get(viewId);
@@ -249,11 +257,11 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
     }
     if (['addInventory','setSpell'].includes(method) && request?.status!=='remove') {
       const row=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(request?.catalogId??'');
-      if (!row || !isDeepStrictEqual(shared.get(request.catalogId),JSON.parse(row.entry_json))) missing();
+      if (!row || !visible(JSON.parse(row.entry_json))) missing();
     }
     if (method==='importActive') {
       const file=['skaz-game-with-art',campaignMemoryApp].includes(request?.file?.app)?request.file.game:request?.file;
-      if (!Array.isArray(file?.catalog?.entries) || file.catalog.entries.some(entry=>!isDeepStrictEqual(shared.get(entry?.id),entry))) disabled();
+      if (!Array.isArray(file?.catalog?.entries) || file.catalog.entries.some(entry=>!visible(entry))) disabled();
     }
   }
   const result={...reader};
