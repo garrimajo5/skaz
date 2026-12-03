@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "ruleset": "5e-2014",
   "index": {
     "url": "https://dnd.su/piece/spells/index-list/",
@@ -17,7 +17,9 @@
     "distinctCardsMatched": 319,
     "hasNoBundledMatch": 205,
     "needsDisambiguation": 0,
-    "phbPublisherLinks": 42
+    "publisherLinks": 205,
+    "phbPublisherLinks": 42,
+    "openPublisherPdfLinks": 43
   },
   "byLevel": [
     22,
@@ -133,7 +135,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/101-blade-ward/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2307-blade-ward"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2307-blade-ward"
+      }
     },
     {
       "id": "dndsu:spells:458",
@@ -144,7 +149,11 @@
         "108",
         "117"
       ],
-      "url": "https://dnd.su/spells/458-booming-blade/"
+      "url": "https://dnd.su/spells/458-booming-blade/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/2410-booming-blade"
+      }
     },
     {
       "id": "dndsu:spells:374",
@@ -155,7 +164,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/374-control-flames/"
+      "url": "https://dnd.su/spells/374-control-flames/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2374-control-flames"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=16"
     },
     {
       "id": "dndsu:spells:410",
@@ -166,7 +180,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/410-create-bonfire/"
+      "url": "https://dnd.su/spells/410-create-bonfire/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2373-create-bonfire"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=16"
     },
     {
       "id": "dndsu:spells:741",
@@ -176,7 +195,11 @@
       "sourceIds": [
         "112"
       ],
-      "url": "https://dnd.su/spells/741-encode-thoughts/"
+      "url": "https://dnd.su/spells/741-encode-thoughts/",
+      "publisher": {
+        "sourceId": "112",
+        "url": "https://www.dndbeyond.com/spells/83532-encode-thoughts"
+      }
     },
     {
       "id": "dndsu:spells:71",
@@ -187,7 +210,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/71-friends/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2308-friends"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2308-friends"
+      }
     },
     {
       "id": "dndsu:spells:396",
@@ -198,7 +224,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/396-frostbite/"
+      "url": "https://dnd.su/spells/396-frostbite/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2382-frostbite"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=18"
     },
     {
       "id": "dndsu:spells:459",
@@ -209,7 +240,11 @@
         "108",
         "117"
       ],
-      "url": "https://dnd.su/spells/459-green-flame-blade/"
+      "url": "https://dnd.su/spells/459-green-flame-blade/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/2411-green-flame-blade"
+      }
     },
     {
       "id": "dndsu:spells:415",
@@ -220,7 +255,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/415-gust/"
+      "url": "https://dnd.su/spells/415-gust/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2383-gust"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=19"
     },
     {
       "id": "dndsu:spells:456",
@@ -230,7 +270,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/456-infestation/"
+      "url": "https://dnd.su/spells/456-infestation/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14878-infestation"
+      }
     },
     {
       "id": "dndsu:spells:460",
@@ -241,7 +285,11 @@
         "108",
         "117"
       ],
-      "url": "https://dnd.su/spells/460-lightning-lure/"
+      "url": "https://dnd.su/spells/460-lightning-lure/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/2412-lightning-lure"
+      }
     },
     {
       "id": "dndsu:spells:378",
@@ -252,7 +300,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/378-magic-stone/"
+      "url": "https://dnd.su/spells/378-magic-stone/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2391-magic-stone"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=20"
     },
     {
       "id": "dndsu:spells:3050",
@@ -262,7 +315,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3050-mind-sliver/"
+      "url": "https://dnd.su/spells/3050-mind-sliver/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/718568-mind-sliver"
+      }
     },
     {
       "id": "dndsu:spells:389",
@@ -273,7 +330,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/389-mold-earth/"
+      "url": "https://dnd.su/spells/389-mold-earth/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2394-mold-earth"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=21"
     },
     {
       "id": "dndsu:spells:454",
@@ -283,7 +345,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/454-primal-savagery/"
+      "url": "https://dnd.su/spells/454-primal-savagery/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14558-primal-savagery"
+      }
     },
     {
       "id": "dndsu:spells:2441",
@@ -293,7 +359,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2441-sapping-sting/"
+      "url": "https://dnd.su/spells/2441-sapping-sting/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416808-sapping-sting"
+      }
     },
     {
       "id": "dndsu:spells:414",
@@ -304,7 +374,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/414-shape-water/"
+      "url": "https://dnd.su/spells/414-shape-water/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2397-shape-water"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=21"
     },
     {
       "id": "dndsu:spells:461",
@@ -315,7 +390,11 @@
         "108",
         "117"
       ],
-      "url": "https://dnd.su/spells/461-sword-burst/"
+      "url": "https://dnd.su/spells/461-sword-burst/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/2413-sword-burst"
+      }
     },
     {
       "id": "dndsu:spells:348",
@@ -326,7 +405,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/348-thorn-whip/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2309-thorn-whip"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2309-thorn-whip"
+      }
     },
     {
       "id": "dndsu:spells:407",
@@ -337,7 +419,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/407-thunderclap/"
+      "url": "https://dnd.su/spells/407-thunderclap/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2401-thunderclap"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=22"
     },
     {
       "id": "dndsu:spells:457",
@@ -347,7 +434,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/457-toll-the-dead/"
+      "url": "https://dnd.su/spells/457-toll-the-dead/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14615-toll-the-dead"
+      }
     },
     {
       "id": "dndsu:spells:455",
@@ -357,7 +448,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/455-word-of-radiance/"
+      "url": "https://dnd.su/spells/455-word-of-radiance/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14618-word-of-radiance"
+      }
     },
     {
       "id": "dndsu:spells:401",
@@ -368,7 +463,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/401-absorb-elements/"
+      "url": "https://dnd.su/spells/401-absorb-elements/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2368-absorb-elements"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=15"
     },
     {
       "id": "dndsu:spells:59",
@@ -379,7 +479,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/59-armor-of-agathys/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2310-armor-of-agathys"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2310-armor-of-agathys"
+      }
     },
     {
       "id": "dndsu:spells:305",
@@ -390,7 +493,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/305-arms-of-hadar/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2311-arms-of-hadar"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2311-arms-of-hadar"
+      }
     },
     {
       "id": "dndsu:spells:382",
@@ -401,7 +507,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/382-beast-bond/"
+      "url": "https://dnd.su/spells/382-beast-bond/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2370-beast-bond"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=15"
     },
     {
       "id": "dndsu:spells:386",
@@ -412,7 +523,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/386-catapult/"
+      "url": "https://dnd.su/spells/386-catapult/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2372-catapult"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=15"
     },
     {
       "id": "dndsu:spells:462",
@@ -422,7 +538,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/462-cause-fear/"
+      "url": "https://dnd.su/spells/462-cause-fear/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14758-cause-fear"
+      }
     },
     {
       "id": "dndsu:spells:465",
@@ -432,7 +552,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/465-ceremony/"
+      "url": "https://dnd.su/spells/465-ceremony/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14760-ceremony"
+      }
     },
     {
       "id": "dndsu:spells:464",
@@ -442,7 +566,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/464-chaos-bolt/"
+      "url": "https://dnd.su/spells/464-chaos-bolt/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14761-chaos-bolt"
+      }
     },
     {
       "id": "dndsu:spells:86",
@@ -453,7 +581,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/86-chromatic-orb/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2312-chromatic-orb"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2312-chromatic-orb"
+      }
     },
     {
       "id": "dndsu:spells:37",
@@ -464,7 +595,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/37-compelled-duel/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2313-compelled-duel"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2313-compelled-duel"
+      }
     },
     {
       "id": "dndsu:spells:56",
@@ -475,7 +609,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/56-dissonant-whispers/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2314-dissonant-whispers"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2314-dissonant-whispers"
+      }
     },
     {
       "id": "dndsu:spells:2018",
@@ -485,7 +622,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/2018-distort-value/"
+      "url": "https://dnd.su/spells/2018-distort-value/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188092-distort-value"
+      }
     },
     {
       "id": "dndsu:spells:379",
@@ -496,7 +637,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/379-earth-tremor/"
+      "url": "https://dnd.su/spells/379-earth-tremor/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2378-earth-tremor"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=17"
     },
     {
       "id": "dndsu:spells:212",
@@ -507,7 +653,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/212-ensnaring-strike/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2315-ensnaring-strike"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2315-ensnaring-strike"
+      }
     },
     {
       "id": "dndsu:spells:3022",
@@ -517,7 +666,11 @@
       "sourceIds": [
         "120"
       ],
-      "url": "https://dnd.su/spells/3022-frost-fingers/"
+      "url": "https://dnd.su/spells/3022-frost-fingers/",
+      "publisher": {
+        "sourceId": "120",
+        "url": "https://www.dndbeyond.com/spells/654074-frost-fingers"
+      }
     },
     {
       "id": "dndsu:spells:2442",
@@ -527,7 +680,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2442-gift-of-alacrity/"
+      "url": "https://dnd.su/spells/2442-gift-of-alacrity/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/176233-gift-of-alacrity"
+      }
     },
     {
       "id": "dndsu:spells:50",
@@ -538,7 +695,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/50-hail-of-thorns/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2316-hail-of-thorns"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2316-hail-of-thorns"
+      }
     },
     {
       "id": "dndsu:spells:312",
@@ -549,7 +709,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/312-hex/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2317-hex"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2317-hex"
+      }
     },
     {
       "id": "dndsu:spells:388",
@@ -560,7 +723,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/388-ice-knife/"
+      "url": "https://dnd.su/spells/388-ice-knife/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2384-ice-knife"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=19"
     },
     {
       "id": "dndsu:spells:2341",
@@ -570,7 +738,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/2341-jims-magic-missile/"
+      "url": "https://dnd.su/spells/2341-jims-magic-missile/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188129-jims-magic-missile"
+      }
     },
     {
       "id": "dndsu:spells:2444",
@@ -580,7 +752,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2444-magnify-gravity/"
+      "url": "https://dnd.su/spells/2444-magnify-gravity/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416804-magnify-gravity"
+      }
     },
     {
       "id": "dndsu:spells:147",
@@ -591,7 +767,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/147-ray-of-sickness/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2318-ray-of-sickness"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2318-ray-of-sickness"
+      }
     },
     {
       "id": "dndsu:spells:224",
@@ -602,7 +781,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/224-searing-smite/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2319-searing-smite"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2319-searing-smite"
+      }
     },
     {
       "id": "dndsu:spells:3946",
@@ -612,7 +794,11 @@
       "sourceIds": [
         "155"
       ],
-      "url": "https://dnd.su/spells/3946-silvery-barbs/"
+      "url": "https://dnd.su/spells/3946-silvery-barbs/",
+      "publisher": {
+        "sourceId": "155",
+        "url": "https://www.dndbeyond.com/spells/1239804-silvery-barbs"
+      }
     },
     {
       "id": "dndsu:spells:463",
@@ -622,7 +808,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/463-snare/"
+      "url": "https://dnd.su/spells/463-snare/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14600-snare"
+      }
     },
     {
       "id": "dndsu:spells:3047",
@@ -632,7 +822,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3047-tashas-caustic-brew/"
+      "url": "https://dnd.su/spells/3047-tashas-caustic-brew/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew"
+      }
     },
     {
       "id": "dndsu:spells:52",
@@ -643,7 +837,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/52-thunderous-smite/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2322-thunderous-smite"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2322-thunderous-smite"
+      }
     },
     {
       "id": "dndsu:spells:15",
@@ -654,7 +851,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/15-witch-bolt/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2323-witch-bolt"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2323-witch-bolt"
+      }
     },
     {
       "id": "dndsu:spells:46",
@@ -665,7 +865,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/46-wrathful-smite/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2324-wrathful-smite"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2324-wrathful-smite"
+      }
     },
     {
       "id": "dndsu:spells:466",
@@ -675,7 +878,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/466-zephyr-strike/"
+      "url": "https://dnd.su/spells/466-zephyr-strike/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14622-zephyr-strike"
+      }
     },
     {
       "id": "dndsu:spells:397",
@@ -686,7 +893,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/397-aganazzars-scorcher/"
+      "url": "https://dnd.su/spells/397-aganazzars-scorcher/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2369-aganazzars-scorcher"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=15"
     },
     {
       "id": "dndsu:spells:4760",
@@ -696,7 +908,11 @@
       "sourceIds": [
         "160"
       ],
-      "url": "https://dnd.su/spells/4760-air-bubble/"
+      "url": "https://dnd.su/spells/4760-air-bubble/",
+      "publisher": {
+        "sourceId": "160",
+        "url": "https://www.dndbeyond.com/spells/1585025-air-bubble"
+      }
     },
     {
       "id": "dndsu:spells:76",
@@ -707,7 +923,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/76-beast-sense/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2325-beast-sense"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2325-beast-sense"
+      }
     },
     {
       "id": "dndsu:spells:3938",
@@ -717,7 +936,11 @@
       "sourceIds": [
         "155"
       ],
-      "url": "https://dnd.su/spells/3938-borrowed-knowledge/"
+      "url": "https://dnd.su/spells/3938-borrowed-knowledge/",
+      "publisher": {
+        "sourceId": "155",
+        "url": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge"
+      }
     },
     {
       "id": "dndsu:spells:190",
@@ -728,7 +951,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/190-cloud-of-daggers/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers"
+      }
     },
     {
       "id": "dndsu:spells:81",
@@ -739,7 +965,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/81-cordon-of-arrows/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows"
+      }
     },
     {
       "id": "dndsu:spells:134",
@@ -750,7 +979,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/134-crown-of-madness/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2329-crown-of-madness"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2329-crown-of-madness"
+      }
     },
     {
       "id": "dndsu:spells:467",
@@ -760,7 +992,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/467-dragons-breath/"
+      "url": "https://dnd.su/spells/467-dragons-breath/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14832-dragons-breath"
+      }
     },
     {
       "id": "dndsu:spells:406",
@@ -771,7 +1007,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/406-dust-devil/"
+      "url": "https://dnd.su/spells/406-dust-devil/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2376-dust-devil"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=17"
     },
     {
       "id": "dndsu:spells:413",
@@ -782,7 +1023,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/413-earthbind/"
+      "url": "https://dnd.su/spells/413-earthbind/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2377-earthbind"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=17"
     },
     {
       "id": "dndsu:spells:3847",
@@ -792,7 +1038,11 @@
       "sourceIds": [
         "153"
       ],
-      "url": "https://dnd.su/spells/3847-flock-of-familiars/"
+      "url": "https://dnd.su/spells/3847-flock-of-familiars/",
+      "publisher": {
+        "sourceId": "153",
+        "url": "https://www.dndbeyond.com/spells/92691-flock-of-familiars"
+      }
     },
     {
       "id": "dndsu:spells:2445",
@@ -802,7 +1052,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2445-fortunes-favor/"
+      "url": "https://dnd.su/spells/2445-fortunes-favor/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/176232-fortunes-favor"
+      }
     },
     {
       "id": "dndsu:spells:1922",
@@ -812,7 +1066,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/1922-gift-of-gab/"
+      "url": "https://dnd.su/spells/1922-gift-of-gab/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188118-gift-of-gab"
+      }
     },
     {
       "id": "dndsu:spells:468",
@@ -822,7 +1080,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/468-healing-spirit/"
+      "url": "https://dnd.su/spells/468-healing-spirit/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14873-healing-spirit"
+      }
     },
     {
       "id": "dndsu:spells:2446",
@@ -832,7 +1094,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2446-immovable-object/"
+      "url": "https://dnd.su/spells/2446-immovable-object/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416803-immovable-object"
+      }
     },
     {
       "id": "dndsu:spells:2340",
@@ -842,7 +1108,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/2340-jims-glowing-coin/"
+      "url": "https://dnd.su/spells/2340-jims-glowing-coin/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188126-jims-glowing-coin"
+      }
     },
     {
       "id": "dndsu:spells:3939",
@@ -852,7 +1122,11 @@
       "sourceIds": [
         "155"
       ],
-      "url": "https://dnd.su/spells/3939-kinetic-jaunt/"
+      "url": "https://dnd.su/spells/3939-kinetic-jaunt/",
+      "publisher": {
+        "sourceId": "155",
+        "url": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt"
+      }
     },
     {
       "id": "dndsu:spells:383",
@@ -863,7 +1137,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/383-maximilians-earthen-grasp/"
+      "url": "https://dnd.su/spells/383-maximilians-earthen-grasp/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2392-maximilians-earthen-grasp"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=20"
     },
     {
       "id": "dndsu:spells:469",
@@ -873,7 +1152,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/469-mind-spike/"
+      "url": "https://dnd.su/spells/469-mind-spike/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14482-mind-spike"
+      }
     },
     {
       "id": "dndsu:spells:3816",
@@ -883,7 +1166,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3816-nathairs-mischief/"
+      "url": "https://dnd.su/spells/3816-nathairs-mischief/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief"
+      }
     },
     {
       "id": "dndsu:spells:31",
@@ -894,7 +1181,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/31-phantasmal-force/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2332-phantasmal-force"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2332-phantasmal-force"
+      }
     },
     {
       "id": "dndsu:spells:400",
@@ -905,7 +1195,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/400-pyrotechnics/"
+      "url": "https://dnd.su/spells/400-pyrotechnics/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2396-pyrotechnics"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=21"
     },
     {
       "id": "dndsu:spells:3818",
@@ -915,7 +1210,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3818-rimes-binding-ice/"
+      "url": "https://dnd.su/spells/3818-rimes-binding-ice/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice"
+      }
     },
     {
       "id": "dndsu:spells:470",
@@ -925,7 +1224,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/470-shadow-blade/"
+      "url": "https://dnd.su/spells/470-shadow-blade/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14595-shadow-blade"
+      }
     },
     {
       "id": "dndsu:spells:391",
@@ -936,7 +1239,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/391-skywrite/"
+      "url": "https://dnd.su/spells/391-skywrite/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2398-skywrite"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=22"
     },
     {
       "id": "dndsu:spells:409",
@@ -947,7 +1255,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/409-snillocs-snowball-swarm/"
+      "url": "https://dnd.su/spells/409-snillocs-snowball-swarm/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2399-snillocs-snowball-swarm"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=22"
     },
     {
       "id": "dndsu:spells:4664",
@@ -957,7 +1270,11 @@
       "sourceIds": [
         "207"
       ],
-      "url": "https://dnd.su/spells/4664-spray-of-cards/"
+      "url": "https://dnd.su/spells/4664-spray-of-cards/",
+      "publisher": {
+        "sourceId": "207",
+        "url": "https://www.dndbeyond.com/spells/2158658-spray-of-cards"
+      }
     },
     {
       "id": "dndsu:spells:3063",
@@ -967,7 +1284,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3063-summon-beast/"
+      "url": "https://dnd.su/spells/3063-summon-beast/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/721187-summon-beast"
+      }
     },
     {
       "id": "dndsu:spells:3053",
@@ -977,7 +1298,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3053-tashas-mind-whip/"
+      "url": "https://dnd.su/spells/3053-tashas-mind-whip/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/719959-tashas-mind-whip"
+      }
     },
     {
       "id": "dndsu:spells:3947",
@@ -987,7 +1312,11 @@
       "sourceIds": [
         "155"
       ],
-      "url": "https://dnd.su/spells/3947-vortex-warp/"
+      "url": "https://dnd.su/spells/3947-vortex-warp/",
+      "publisher": {
+        "sourceId": "155",
+        "url": "https://www.dndbeyond.com/spells/1239805-vortex-warp"
+      }
     },
     {
       "id": "dndsu:spells:381",
@@ -998,7 +1327,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/381-warding-wind/"
+      "url": "https://dnd.su/spells/381-warding-wind/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2407-warding-wind"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=23"
     },
     {
       "id": "dndsu:spells:6579",
@@ -1008,7 +1342,11 @@
       "sourceIds": [
         "205"
       ],
-      "url": "https://dnd.su/spells/6579-warp-sense/"
+      "url": "https://dnd.su/spells/6579-warp-sense/",
+      "publisher": {
+        "sourceId": "205",
+        "url": "https://www.dndbeyond.com/spells/2119579-warp-sense"
+      }
     },
     {
       "id": "dndsu:spells:3948",
@@ -1018,7 +1356,11 @@
       "sourceIds": [
         "155"
       ],
-      "url": "https://dnd.su/spells/3948-wither-and-bloom/"
+      "url": "https://dnd.su/spells/3948-wither-and-bloom/",
+      "publisher": {
+        "sourceId": "155",
+        "url": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom"
+      }
     },
     {
       "id": "dndsu:spells:2447",
@@ -1028,7 +1370,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2447-wristpocket/"
+      "url": "https://dnd.su/spells/2447-wristpocket/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416812-wristpocket"
+      }
     },
     {
       "id": "dndsu:spells:4660",
@@ -1038,7 +1384,11 @@
       "sourceIds": [
         "207"
       ],
-      "url": "https://dnd.su/spells/4660-antagonize/"
+      "url": "https://dnd.su/spells/4660-antagonize/",
+      "publisher": {
+        "sourceId": "207",
+        "url": "https://www.dndbeyond.com/spells/2158656-antagonize"
+      }
     },
     {
       "id": "dndsu:spells:3813",
@@ -1048,7 +1398,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3813-ashardalons-stride/"
+      "url": "https://dnd.su/spells/3813-ashardalons-stride/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride"
+      }
     },
     {
       "id": "dndsu:spells:3",
@@ -1059,7 +1413,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/3-aura-of-vitality/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2333-aura-of-vitality"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2333-aura-of-vitality"
+      }
     },
     {
       "id": "dndsu:spells:213",
@@ -1070,7 +1427,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/213-blinding-smite/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2334-blinding-smite"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2334-blinding-smite"
+      }
     },
     {
       "id": "dndsu:spells:472",
@@ -1080,7 +1440,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/472-catnap/"
+      "url": "https://dnd.su/spells/472-catnap/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14754-catnap"
+      }
     },
     {
       "id": "dndsu:spells:268",
@@ -1091,7 +1455,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/268-conjure-barrage/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2335-conjure-barrage"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2335-conjure-barrage"
+      }
     },
     {
       "id": "dndsu:spells:156",
@@ -1102,7 +1469,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/156-crusaders-mantle/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2336-crusaders-mantle"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2336-crusaders-mantle"
+      }
     },
     {
       "id": "dndsu:spells:339",
@@ -1113,7 +1483,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/339-elemental-weapon/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2337-elemental-weapon"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2337-elemental-weapon"
+      }
     },
     {
       "id": "dndsu:spells:473",
@@ -1123,7 +1496,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/473-enemies-abound/"
+      "url": "https://dnd.su/spells/473-enemies-abound/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14836-enemies-abound"
+      }
     },
     {
       "id": "dndsu:spells:384",
@@ -1134,7 +1511,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/384-erupting-earth/"
+      "url": "https://dnd.su/spells/384-erupting-earth/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2380-erupting-earth"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=17"
     },
     {
       "id": "dndsu:spells:1921",
@@ -1144,7 +1526,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/1921-fast-friends/"
+      "url": "https://dnd.su/spells/1921-fast-friends/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188104-fast-friends"
+      }
     },
     {
       "id": "dndsu:spells:280",
@@ -1155,7 +1541,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/280-feign-death/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2338-feign-death"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2338-feign-death"
+      }
     },
     {
       "id": "dndsu:spells:405",
@@ -1166,7 +1555,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/405-flame-arrows/"
+      "url": "https://dnd.su/spells/405-flame-arrows/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2381-flame-arrows"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=18"
     },
     {
       "id": "dndsu:spells:3849",
@@ -1176,7 +1570,11 @@
       "sourceIds": [
         "153"
       ],
-      "url": "https://dnd.su/spells/3849-galders-tower/"
+      "url": "https://dnd.su/spells/3849-galders-tower/",
+      "publisher": {
+        "sourceId": "153",
+        "url": "https://www.dndbeyond.com/spells/92693-galders-tower"
+      }
     },
     {
       "id": "dndsu:spells:47",
@@ -1187,7 +1585,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/47-hunger-of-hadar/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar"
+      }
     },
     {
       "id": "dndsu:spells:1923",
@@ -1197,7 +1598,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/1923-incite-greed/"
+      "url": "https://dnd.su/spells/1923-incite-greed/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188121-incite-greed"
+      }
     },
     {
       "id": "dndsu:spells:3049",
@@ -1207,7 +1612,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3049-intellect-fortress/"
+      "url": "https://dnd.su/spells/3049-intellect-fortress/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/718549-intellect-fortress"
+      }
     },
     {
       "id": "dndsu:spells:475",
@@ -1217,7 +1626,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/475-life-transference/"
+      "url": "https://dnd.su/spells/475-life-transference/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14880-life-transference"
+      }
     },
     {
       "id": "dndsu:spells:174",
@@ -1228,7 +1641,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/174-lightning-arrow/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2341-lightning-arrow"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2341-lightning-arrow"
+      }
     },
     {
       "id": "dndsu:spells:390",
@@ -1239,7 +1655,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/390-melfs-minute-meteors/"
+      "url": "https://dnd.su/spells/390-melfs-minute-meteors/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2393-melfs-minute-meteors"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=20"
     },
     {
       "id": "dndsu:spells:2344",
@@ -1249,7 +1670,11 @@
       "sourceIds": [
         "115"
       ],
-      "url": "https://dnd.su/spells/2344-motivational-speech/"
+      "url": "https://dnd.su/spells/2344-motivational-speech/",
+      "publisher": {
+        "sourceId": "115",
+        "url": "https://www.dndbeyond.com/spells/188142-motivational-speech"
+      }
     },
     {
       "id": "dndsu:spells:2448",
@@ -1259,7 +1684,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2448-pulse-wave/"
+      "url": "https://dnd.su/spells/2448-pulse-wave/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416805-pulse-wave"
+      }
     },
     {
       "id": "dndsu:spells:3051",
@@ -1269,7 +1698,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3051-spirit-shroud/"
+      "url": "https://dnd.su/spells/3051-spirit-shroud/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/718581-spirit-shroud"
+      }
     },
     {
       "id": "dndsu:spells:3070",
@@ -1279,7 +1712,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3070-summon-fey/"
+      "url": "https://dnd.su/spells/3070-summon-fey/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/721204-summon-fey"
+      }
     },
     {
       "id": "dndsu:spells:2202",
@@ -1289,7 +1726,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/2202-summon-lesser-demons/"
+      "url": "https://dnd.su/spells/2202-summon-lesser-demons/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14604-summon-lesser-demons"
+      }
     },
     {
       "id": "dndsu:spells:3069",
@@ -1299,7 +1740,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3069-summon-shadowspawn/"
+      "url": "https://dnd.su/spells/3069-summon-shadowspawn/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/719948-summon-shadowspawn"
+      }
     },
     {
       "id": "dndsu:spells:3067",
@@ -1309,7 +1754,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3067-summon-undead/"
+      "url": "https://dnd.su/spells/3067-summon-undead/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/719951-summon-undead"
+      }
     },
     {
       "id": "dndsu:spells:471",
@@ -1319,7 +1768,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/471-thunder-step/"
+      "url": "https://dnd.su/spells/471-thunder-step/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14613-thunder-step"
+      }
     },
     {
       "id": "dndsu:spells:403",
@@ -1330,7 +1783,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/403-tidal-wave/"
+      "url": "https://dnd.su/spells/403-tidal-wave/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2402-tidal-wave"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=22"
     },
     {
       "id": "dndsu:spells:474",
@@ -1340,7 +1798,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/474-tiny-servant/"
+      "url": "https://dnd.su/spells/474-tiny-servant/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14614-tiny-servant"
+      }
     },
     {
       "id": "dndsu:spells:399",
@@ -1351,7 +1813,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/399-wall-of-sand/"
+      "url": "https://dnd.su/spells/399-wall-of-sand/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2405-wall-of-sand"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=23"
     },
     {
       "id": "dndsu:spells:376",
@@ -1362,7 +1829,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/376-wall-of-water/"
+      "url": "https://dnd.su/spells/376-wall-of-water/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2406-wall-of-water"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=23"
     },
     {
       "id": "dndsu:spells:4",
@@ -1373,7 +1845,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/4-aura-of-life/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2342-aura-of-life"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2342-aura-of-life"
+      }
     },
     {
       "id": "dndsu:spells:5",
@@ -1384,7 +1859,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/5-aura-of-purity/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2343-aura-of-purity"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2343-aura-of-purity"
+      }
     },
     {
       "id": "dndsu:spells:479",
@@ -1394,7 +1872,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/479-charm-monster/"
+      "url": "https://dnd.su/spells/479-charm-monster/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14763-charm-monster"
+      }
     },
     {
       "id": "dndsu:spells:404",
@@ -1405,7 +1887,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/404-elemental-bane/"
+      "url": "https://dnd.su/spells/404-elemental-bane/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2379-elemental-bane"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=17"
     },
     {
       "id": "dndsu:spells:480",
@@ -1415,7 +1902,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/480-find-greater-steed/"
+      "url": "https://dnd.su/spells/480-find-greater-steed/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14871-find-greater-steed"
+      }
     },
     {
       "id": "dndsu:spells:3848",
@@ -1425,7 +1916,11 @@
       "sourceIds": [
         "153"
       ],
-      "url": "https://dnd.su/spells/3848-galders-speedy-courier/"
+      "url": "https://dnd.su/spells/3848-galders-speedy-courier/",
+      "publisher": {
+        "sourceId": "153",
+        "url": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier"
+      }
     },
     {
       "id": "dndsu:spells:6578",
@@ -1435,7 +1930,11 @@
       "sourceIds": [
         "205"
       ],
-      "url": "https://dnd.su/spells/6578-gate-seal/"
+      "url": "https://dnd.su/spells/6578-gate-seal/",
+      "publisher": {
+        "sourceId": "205",
+        "url": "https://www.dndbeyond.com/spells/2119578-gate-seal"
+      }
     },
     {
       "id": "dndsu:spells:85",
@@ -1446,7 +1945,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/85-grasping-vine/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2345-grasping-vine"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2345-grasping-vine"
+      }
     },
     {
       "id": "dndsu:spells:2449",
@@ -1456,7 +1958,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2449-gravity-sinkhole/"
+      "url": "https://dnd.su/spells/2449-gravity-sinkhole/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416802-gravity-sinkhole"
+      }
     },
     {
       "id": "dndsu:spells:482",
@@ -1466,7 +1972,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/482-guardian-of-nature/"
+      "url": "https://dnd.su/spells/482-guardian-of-nature/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14872-guardian-of-nature"
+      }
     },
     {
       "id": "dndsu:spells:3817",
@@ -1476,7 +1986,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3817-raulothims-psychic-lance/"
+      "url": "https://dnd.su/spells/3817-raulothims-psychic-lance/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance"
+      }
     },
     {
       "id": "dndsu:spells:478",
@@ -1486,7 +2000,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/478-shadow-of-moil/"
+      "url": "https://dnd.su/spells/478-shadow-of-moil/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14596-shadow-of-moil"
+      }
     },
     {
       "id": "dndsu:spells:477",
@@ -1496,7 +2014,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/477-sickening-radiance/"
+      "url": "https://dnd.su/spells/477-sickening-radiance/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14597-sickening-radiance"
+      }
     },
     {
       "id": "dndsu:spells:4663",
@@ -1506,7 +2028,11 @@
       "sourceIds": [
         "207"
       ],
-      "url": "https://dnd.su/spells/4663-spirit-of-death/"
+      "url": "https://dnd.su/spells/4663-spirit-of-death/",
+      "publisher": {
+        "sourceId": "207",
+        "url": "https://www.dndbeyond.com/spells/2158657-spirit-of-death"
+      }
     },
     {
       "id": "dndsu:spells:200",
@@ -1517,7 +2043,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/200-staggering-smite/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2350-staggering-smite"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2350-staggering-smite"
+      }
     },
     {
       "id": "dndsu:spells:411",
@@ -1528,7 +2057,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/411-storm-sphere/"
+      "url": "https://dnd.su/spells/411-storm-sphere/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2400-storm-sphere"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=22"
     },
     {
       "id": "dndsu:spells:3062",
@@ -1538,7 +2072,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3062-summon-aberration/"
+      "url": "https://dnd.su/spells/3062-summon-aberration/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/718613-summon-aberration"
+      }
     },
     {
       "id": "dndsu:spells:3065",
@@ -1548,7 +2086,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3065-summon-construct/"
+      "url": "https://dnd.su/spells/3065-summon-construct/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/721195-summon-construct"
+      }
     },
     {
       "id": "dndsu:spells:3068",
@@ -1558,7 +2100,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3068-summon-elemental/"
+      "url": "https://dnd.su/spells/3068-summon-elemental/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/721199-summon-elemental"
+      }
     },
     {
       "id": "dndsu:spells:481",
@@ -1568,7 +2114,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/481-summon-greater-demon/"
+      "url": "https://dnd.su/spells/481-summon-greater-demon/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14603-summon-greater-demon"
+      }
     },
     {
       "id": "dndsu:spells:380",
@@ -1579,7 +2129,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/380-vitriolic-sphere/"
+      "url": "https://dnd.su/spells/380-vitriolic-sphere/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2404-vitriolic-sphere"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=23"
     },
     {
       "id": "dndsu:spells:377",
@@ -1590,7 +2145,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/377-watery-sphere/"
+      "url": "https://dnd.su/spells/377-watery-sphere/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2408-watery-sphere"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=23"
     },
     {
       "id": "dndsu:spells:117",
@@ -1601,7 +2161,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/117-banishing-smite/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2351-banishing-smite"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2351-banishing-smite"
+      }
     },
     {
       "id": "dndsu:spells:135",
@@ -1612,7 +2175,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/135-circle-of-power/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2353-circle-of-power"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2353-circle-of-power"
+      }
     },
     {
       "id": "dndsu:spells:269",
@@ -1623,7 +2189,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/269-conjure-volley/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2354-conjure-volley"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2354-conjure-volley"
+      }
     },
     {
       "id": "dndsu:spells:373",
@@ -1634,7 +2203,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/373-control-winds/"
+      "url": "https://dnd.su/spells/373-control-winds/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2375-control-winds"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=16"
     },
     {
       "id": "dndsu:spells:4761",
@@ -1644,7 +2218,11 @@
       "sourceIds": [
         "160"
       ],
-      "url": "https://dnd.su/spells/4761-creating-spelljamming-helm/"
+      "url": "https://dnd.su/spells/4761-creating-spelljamming-helm/",
+      "publisher": {
+        "sourceId": "160",
+        "url": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm"
+      }
     },
     {
       "id": "dndsu:spells:487",
@@ -1654,7 +2232,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/487-danse-macabre/"
+      "url": "https://dnd.su/spells/487-danse-macabre/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14830-danse-macabre"
+      }
     },
     {
       "id": "dndsu:spells:489",
@@ -1664,7 +2246,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/489-dawn/"
+      "url": "https://dnd.su/spells/489-dawn/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14831-dawn"
+      }
     },
     {
       "id": "dndsu:spells:296",
@@ -1675,7 +2261,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/296-destructive-wave/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2355-destructive-wave"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2355-destructive-wave"
+      }
     },
     {
       "id": "dndsu:spells:486",
@@ -1685,7 +2274,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/486-enervation/"
+      "url": "https://dnd.su/spells/486-enervation/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14869-enervation"
+      }
     },
     {
       "id": "dndsu:spells:484",
@@ -1695,7 +2288,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/484-far-step/"
+      "url": "https://dnd.su/spells/484-far-step/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14870-far-step"
+      }
     },
     {
       "id": "dndsu:spells:490",
@@ -1705,7 +2302,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/490-holy-weapon/"
+      "url": "https://dnd.su/spells/490-holy-weapon/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14874-holy-weapon"
+      }
     },
     {
       "id": "dndsu:spells:385",
@@ -1716,7 +2317,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/385-immolation/"
+      "url": "https://dnd.su/spells/385-immolation/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2385-immolation"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=19"
     },
     {
       "id": "dndsu:spells:485",
@@ -1726,7 +2332,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/485-infernal-calling/"
+      "url": "https://dnd.su/spells/485-infernal-calling/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14877-infernal-calling"
+      }
     },
     {
       "id": "dndsu:spells:375",
@@ -1737,7 +2347,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/375-maelstrom/"
+      "url": "https://dnd.su/spells/375-maelstrom/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2390-maelstrom"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=20"
     },
     {
       "id": "dndsu:spells:488",
@@ -1747,7 +2362,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/488-negative-energy-flood/"
+      "url": "https://dnd.su/spells/488-negative-energy-flood/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14519-negative-energy-flood"
+      }
     },
     {
       "id": "dndsu:spells:494",
@@ -1757,7 +2376,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/494-skill-empowerment/"
+      "url": "https://dnd.su/spells/494-skill-empowerment/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14599-skill-empowerment"
+      }
     },
     {
       "id": "dndsu:spells:493",
@@ -1767,7 +2390,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/493-steel-wind-strike/"
+      "url": "https://dnd.su/spells/493-steel-wind-strike/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14602-steel-wind-strike"
+      }
     },
     {
       "id": "dndsu:spells:3066",
@@ -1777,7 +2404,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3066-summon-celestial/"
+      "url": "https://dnd.su/spells/3066-summon-celestial/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/721194-summon-celestial"
+      }
     },
     {
       "id": "dndsu:spells:3819",
@@ -1787,7 +2418,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3819-summon-draconic-spirit/"
+      "url": "https://dnd.su/spells/3819-summon-draconic-spirit/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit"
+      }
     },
     {
       "id": "dndsu:spells:14",
@@ -1798,7 +2433,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/14-swift-quiver/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2357-swift-quiver"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2357-swift-quiver"
+      }
     },
     {
       "id": "dndsu:spells:491",
@@ -1808,7 +2446,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/491-synaptic-static/"
+      "url": "https://dnd.su/spells/491-synaptic-static/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14605-synaptic-static"
+      }
     },
     {
       "id": "dndsu:spells:2450",
@@ -1818,7 +2460,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2450-temporal-shunt/"
+      "url": "https://dnd.su/spells/2450-temporal-shunt/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416809-temporal-shunt"
+      }
     },
     {
       "id": "dndsu:spells:402",
@@ -1829,7 +2475,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/402-transmute-rock/"
+      "url": "https://dnd.su/spells/402-transmute-rock/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2403-transmute-rock"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=22"
     },
     {
       "id": "dndsu:spells:492",
@@ -1839,7 +2490,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/492-wall-of-light/"
+      "url": "https://dnd.su/spells/492-wall-of-light/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14616-wall-of-light"
+      }
     },
     {
       "id": "dndsu:spells:483",
@@ -1849,7 +2504,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/483-wrath-of-nature/"
+      "url": "https://dnd.su/spells/483-wrath-of-nature/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14619-wrath-of-nature"
+      }
     },
     {
       "id": "dndsu:spells:150",
@@ -1860,7 +2519,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/150-arcane-gate/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2358-arcane-gate"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2358-arcane-gate"
+      }
     },
     {
       "id": "dndsu:spells:387",
@@ -1871,7 +2533,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/387-bones-of-the-earth/"
+      "url": "https://dnd.su/spells/387-bones-of-the-earth/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2371-bones-of-the-earth"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=15"
     },
     {
       "id": "dndsu:spells:499",
@@ -1881,7 +2548,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/499-create-homunculus/"
+      "url": "https://dnd.su/spells/499-create-homunculus/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14765-create-homunculus"
+      }
     },
     {
       "id": "dndsu:spells:498",
@@ -1891,7 +2562,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/498-druid-grove/"
+      "url": "https://dnd.su/spells/498-druid-grove/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14834-druid-grove"
+      }
     },
     {
       "id": "dndsu:spells:3815",
@@ -1901,7 +2576,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3815-fizbans-platinum-shield/"
+      "url": "https://dnd.su/spells/3815-fizbans-platinum-shield/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield"
+      }
     },
     {
       "id": "dndsu:spells:2451",
@@ -1911,7 +2590,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2451-gravity-fissure/"
+      "url": "https://dnd.su/spells/2451-gravity-fissure/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416801-gravity-fissure"
+      }
     },
     {
       "id": "dndsu:spells:395",
@@ -1922,7 +2605,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/395-investiture-of-flame/"
+      "url": "https://dnd.su/spells/395-investiture-of-flame/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2386-investiture-of-flame"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=19"
     },
     {
       "id": "dndsu:spells:394",
@@ -1933,7 +2621,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/394-investiture-of-ice/"
+      "url": "https://dnd.su/spells/394-investiture-of-ice/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2387-investiture-of-ice"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=19"
     },
     {
       "id": "dndsu:spells:393",
@@ -1944,7 +2637,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/393-investiture-of-stone/"
+      "url": "https://dnd.su/spells/393-investiture-of-stone/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2388-investiture-of-stone"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=19"
     },
     {
       "id": "dndsu:spells:392",
@@ -1955,7 +2653,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/392-investiture-of-wind/"
+      "url": "https://dnd.su/spells/392-investiture-of-wind/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2389-investiture-of-wind"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=20"
     },
     {
       "id": "dndsu:spells:496",
@@ -1965,7 +2668,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/496-mental-prison/"
+      "url": "https://dnd.su/spells/496-mental-prison/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14883-mental-prison"
+      }
     },
     {
       "id": "dndsu:spells:398",
@@ -1976,7 +2683,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/398-primordial-ward/"
+      "url": "https://dnd.su/spells/398-primordial-ward/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2395-primordial-ward"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=21"
     },
     {
       "id": "dndsu:spells:497",
@@ -1986,7 +2698,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/497-scatter/"
+      "url": "https://dnd.su/spells/497-scatter/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14593-scatter"
+      }
     },
     {
       "id": "dndsu:spells:495",
@@ -1996,7 +2712,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/495-soul-cage/"
+      "url": "https://dnd.su/spells/495-soul-cage/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14601-soul-cage"
+      }
     },
     {
       "id": "dndsu:spells:3064",
@@ -2006,7 +2726,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3064-summon-fiend/"
+      "url": "https://dnd.su/spells/3064-summon-fiend/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/719934-summon-fiend"
+      }
     },
     {
       "id": "dndsu:spells:3052",
@@ -2016,7 +2740,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3052-tashas-otherworldly-guise/"
+      "url": "https://dnd.su/spells/3052-tashas-otherworldly-guise/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise"
+      }
     },
     {
       "id": "dndsu:spells:500",
@@ -2026,7 +2754,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/500-tensers-transformation/"
+      "url": "https://dnd.su/spells/500-tensers-transformation/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14612-tensers-transformation"
+      }
     },
     {
       "id": "dndsu:spells:3023",
@@ -2036,7 +2768,11 @@
       "sourceIds": [
         "120"
       ],
-      "url": "https://dnd.su/spells/3023-create-magen/"
+      "url": "https://dnd.su/spells/3023-create-magen/",
+      "publisher": {
+        "sourceId": "120",
+        "url": "https://www.dndbeyond.com/spells/654073-create-magen"
+      }
     },
     {
       "id": "dndsu:spells:501",
@@ -2046,7 +2782,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/501-crown-of-stars/"
+      "url": "https://dnd.su/spells/501-crown-of-stars/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14827-crown-of-stars"
+      }
     },
     {
       "id": "dndsu:spells:3814",
@@ -2056,7 +2796,11 @@
       "sourceIds": [
         "152"
       ],
-      "url": "https://dnd.su/spells/3814-draconic-transformation/"
+      "url": "https://dnd.su/spells/3814-draconic-transformation/",
+      "publisher": {
+        "sourceId": "152",
+        "url": "https://www.dndbeyond.com/spells/1183863-draconic-transformation"
+      }
     },
     {
       "id": "dndsu:spells:3054",
@@ -2066,7 +2810,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3054-dream-of-the-blue-veil/"
+      "url": "https://dnd.su/spells/3054-dream-of-the-blue-veil/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil"
+      }
     },
     {
       "id": "dndsu:spells:502",
@@ -2076,7 +2824,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/502-power-word-pain/"
+      "url": "https://dnd.su/spells/502-power-word-pain/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14520-power-word-pain"
+      }
     },
     {
       "id": "dndsu:spells:503",
@@ -2086,7 +2838,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/503-temple-of-the-gods/"
+      "url": "https://dnd.su/spells/503-temple-of-the-gods/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14606-temple-of-the-gods"
+      }
     },
     {
       "id": "dndsu:spells:2452",
@@ -2096,7 +2852,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2452-tether-essence/"
+      "url": "https://dnd.su/spells/2452-tether-essence/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416810-tether-essence"
+      }
     },
     {
       "id": "dndsu:spells:408",
@@ -2107,7 +2867,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/408-whirlwind/"
+      "url": "https://dnd.su/spells/408-whirlwind/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2409-whirlwind"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=24"
     },
     {
       "id": "dndsu:spells:412",
@@ -2118,7 +2883,12 @@
         "107",
         "109"
       ],
-      "url": "https://dnd.su/spells/412-abi-dalzims-horrid-wilting/"
+      "url": "https://dnd.su/spells/412-abi-dalzims-horrid-wilting/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/2367-abi-dalzims-horrid-wilting"
+      },
+      "openPublisherPdf": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=15"
     },
     {
       "id": "dndsu:spells:2453",
@@ -2128,7 +2898,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2453-dark-star/"
+      "url": "https://dnd.su/spells/2453-dark-star/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416800-dark-star"
+      }
     },
     {
       "id": "dndsu:spells:504",
@@ -2138,7 +2912,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/504-illusory-dragon/"
+      "url": "https://dnd.su/spells/504-illusory-dragon/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14876-illusory-dragon"
+      }
     },
     {
       "id": "dndsu:spells:506",
@@ -2148,7 +2926,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/506-maddening-darkness/"
+      "url": "https://dnd.su/spells/506-maddening-darkness/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14881-maddening-darkness"
+      }
     },
     {
       "id": "dndsu:spells:505",
@@ -2158,7 +2940,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/505-mighty-fortress/"
+      "url": "https://dnd.su/spells/505-mighty-fortress/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14474-mighty-fortress"
+      }
     },
     {
       "id": "dndsu:spells:2454",
@@ -2168,7 +2954,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2454-reality-break/"
+      "url": "https://dnd.su/spells/2454-reality-break/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416807-reality-break"
+      }
     },
     {
       "id": "dndsu:spells:345",
@@ -2179,7 +2969,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/345-telepathy/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2364-telepathy"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2364-telepathy"
+      }
     },
     {
       "id": "dndsu:spells:84",
@@ -2190,7 +2983,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/84-tsunami/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2365-tsunami"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2365-tsunami"
+      }
     },
     {
       "id": "dndsu:spells:3048",
@@ -2200,7 +2996,11 @@
       "sourceIds": [
         "117"
       ],
-      "url": "https://dnd.su/spells/3048-blade-of-disaster/"
+      "url": "https://dnd.su/spells/3048-blade-of-disaster/",
+      "publisher": {
+        "sourceId": "117",
+        "url": "https://www.dndbeyond.com/spells/654072-blade-of-disaster"
+      }
     },
     {
       "id": "dndsu:spells:508",
@@ -2210,7 +3010,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/508-invulnerability/"
+      "url": "https://dnd.su/spells/508-invulnerability/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14879-invulnerability"
+      }
     },
     {
       "id": "dndsu:spells:507",
@@ -2220,7 +3024,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/507-mass-polymorph/"
+      "url": "https://dnd.su/spells/507-mass-polymorph/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14882-mass-polymorph"
+      }
     },
     {
       "id": "dndsu:spells:320",
@@ -2231,7 +3039,10 @@
         "102"
       ],
       "url": "https://dnd.su/spells/320-power-word-heal/",
-      "publisherPhb2014": "https://www.dndbeyond.com/spells/2366-power-word-heal"
+      "publisher": {
+        "sourceId": "102",
+        "url": "https://www.dndbeyond.com/spells/2366-power-word-heal"
+      }
     },
     {
       "id": "dndsu:spells:509",
@@ -2241,7 +3052,11 @@
       "sourceIds": [
         "109"
       ],
-      "url": "https://dnd.su/spells/509-psychic-scream/"
+      "url": "https://dnd.su/spells/509-psychic-scream/",
+      "publisher": {
+        "sourceId": "109",
+        "url": "https://www.dndbeyond.com/spells/14592-psychic-scream"
+      }
     },
     {
       "id": "dndsu:spells:2455",
@@ -2251,7 +3066,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2455-ravenous-void/"
+      "url": "https://dnd.su/spells/2455-ravenous-void/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416806-ravenous-void"
+      }
     },
     {
       "id": "dndsu:spells:2456",
@@ -2261,7 +3080,11 @@
       "sourceIds": [
         "116"
       ],
-      "url": "https://dnd.su/spells/2456-time-ravage/"
+      "url": "https://dnd.su/spells/2456-time-ravage/",
+      "publisher": {
+        "sourceId": "116",
+        "url": "https://www.dndbeyond.com/spells/416811-time-ravage"
+      }
     }
   ],
   "review": [],

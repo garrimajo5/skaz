@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceId": "116",
+  "checkedOn": "2026-12-03",
+  "publication": "Explorer's Guide to Wildemount",
+  "sourceUrl": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/59558-support-thread-explorers-guide-to-wildemount",
+  "sourceHtmlSha256": "1e5e3ed74ce526441dac29289762405e0b2c7ad054516089904cb9ed44cc39b5",
+  "section": "CHARACTER OPTIONS: SPELLS",
+  "spells": [
+    {
+      "observationId": "dndsu:spells:2445",
+      "name": "Fortune's Favor",
+      "cardUrl": "https://www.dndbeyond.com/spells/176232-fortunes-favor",
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+      "bodyRead": false
+    },
+    {
+      "observationId": "dndsu:spells:2446",
+      "name": "Immovable Object",
+      "cardUrl": "https://www.dndbeyond.com/spells/416803-immovable-object",
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+      "bodyRead": false
+    },
+    {
+      "observationId": "dndsu:spells:2447",
+      "name": "Wristpocket",
+      "cardUrl": "https://www.dndbeyond.com/spells/416812-wristpocket",
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+      "bodyRead": false
+    },
+    {
+      "observationId": "dndsu:spells:2449",
+      "name": "Gravity Sinkhole",
+      "cardUrl": "https://www.dndbeyond.com/spells/416802-gravity-sinkhole",
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+      "bodyRead": false
+    },
+    {
+      "observationId": "dndsu:spells:2456",
+      "name": "Time Ravage",
+      "cardUrl": "https://www.dndbeyond.com/spells/416811-time-ravage",
+      "redirectUrl": "https://marketplace.dndbeyond.com/category/explorers-guide-to-wildemount",
+      "bodyRead": false
+    }
+  ]
+}
