@@ -83,3 +83,35 @@ class CantripDamageTests(unittest.TestCase):
         self.assertEqual(damage['hunters-mark'], {'kind': 'weapon-modifier'})
         for name in ('shield', 'hideous-laughter', 'find-familiar', 'sleep'):
             self.assertEqual(damage[name], {'kind': 'none'})
+
+    def test_second_level_conditions_and_indirect_damage_stay_distinct(self):
+        self.assertEqual(classify('The target takes force damage equal to 1d8 + your ability modifier.'),
+                         {'kind': 'direct', 'types': ['force']})
+        self.assertEqual(classify('Webs exposed to fire burns away in 1 round, dealing 2d4 fire damage.'),
+                         {'kind': 'direct', 'types': ['fire'], 'trigger': 'ignited-web'})
+        self.assertEqual(classify('When it moves into or within the area, it takes 2d4 piercing damage.'),
+                         {'kind': 'direct', 'types': ['piercing'], 'trigger': 'movement-in-area'})
+        self.assertEqual(classify('Each time it takes damage, you take the same amount of damage.'),
+                         {'kind': 'transferred'})
+        self.assertEqual(classify('Your unarmed strikes deal 1d6 bludgeoning, piercing, or slashing damage.'),
+                         {'kind': 'weapon-modifier', 'types': ['bludgeoning', 'piercing', 'slashing'],
+                          'typeSelection': 'natural-weapon'})
+        self.assertEqual(classify('It is immune to thunder damage.'), {'kind': 'none'})
+
+    def test_second_level_manifest_includes_all_locators_and_the_final_spell(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-level-two-spell-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['counts'], {'direct': 10, 'none': 39, 'transferred': 1, 'weapon-modifier': 4})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 2}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        damage = {key.rsplit(':', 1)[1]: row['damage'] for key, row in manifest['entries'].items()}
+        self.assertEqual({name: row['types'] for name, row in damage.items() if row['kind'] == 'direct'},
+                         {'acid-arrow': ['acid'], 'flame-blade': ['fire'], 'flaming-sphere': ['fire'],
+                          'heat-metal': ['fire'], 'moonbeam': ['radiant'], 'scorching-ray': ['fire'],
+                          'shatter': ['thunder'], 'spike-growth': ['piercing'],
+                          'spiritual-weapon': ['force'], 'web': ['fire']})
+        self.assertEqual(damage['branding-smite'], {'kind': 'weapon-modifier', 'types': ['radiant']})
+        self.assertEqual(damage['warding-bond'], {'kind': 'transferred'})
+        for name in ('silence', 'protection-from-poison', 'find-steed', 'zone-of-truth'):
+            self.assertEqual(damage[name], {'kind': 'none'})
