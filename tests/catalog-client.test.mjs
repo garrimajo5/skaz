@@ -46,6 +46,17 @@ test('embedded catalog delegates the title to the workspace and preserves search
   assert.match(embedded,/id="catalog-results"[^>]*tabindex="-1" aria-live="polite"/);
 });
 
+test('the spellbook shortcut belongs to the general catalog and spells',()=>{
+  const h=harness();
+  assert.match(h.view(),/class="catalog-footer".*К моей книге/);
+  for (const kind of ['monster','item','mechanic','artifact']) {
+    h.click('',{catalogKind:kind});
+    assert.doesNotMatch(h.view(),/class="catalog-footer"|К моей книге/,kind);
+  }
+  h.click('',{catalogKind:'spell'});
+  assert.match(h.view(),/class="catalog-footer".*К моей книге/);
+});
+
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function respond(request, payload) { request.resolve({ ok: true, json: async () => payload }); }
 const entry = { kind: 'mechanic', name: { ru: '<img src=x onerror=alert(1)>', en: 'Test' }, source: { title: 'Fixture', usage: 'personal', url: 'javascript:alert(1)', version: '1', terms: '<script>unsafe</script>' }, text: '<b>plain text</b>' };
@@ -794,9 +805,9 @@ test('habitat uses the verified giant, fey and plant scope and leaves other cate
  respond(h.requests[0],{entries:[],total:0});
  respond(h.requests[1],{...coverage,filters:{monsterHabitats:['arctic','urban','unknown']}});
  await settle();
- assert.match(h.view(),/Местность · великаны, феи, растения, слизи, небожители и конструкты SRD 5\.1<select name="habitat">/);
+ assert.match(h.view(),/Местность · часть SRD 5\.1<select name="habitat">/);
  assert.match(h.view(),/value="arctic" selected>Арктика/);
- assert.match(h.view(),/Охват фильтра — великаны, феи, растения, слизи, небожители и конструкты SRD 5\.1/);
+ assert.match(h.view(),/Метки местности проверены у части карточек SRD 5\.1/);
  assert.doesNotMatch(h.view(),/value="unknown"/);
  h.changeKind('spell');
  assert.doesNotMatch(h.view(),/name="habitat"/);

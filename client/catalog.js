@@ -157,7 +157,6 @@ const SkazCatalog = (() => {
     return types.filter(type => Object.hasOwn(spellDamageLabels,type))
       .map(type => [type,spellDamageLabels[type]]).sort((a,b) => a[1].localeCompare(b[1], 'ru'));
   }
-  const habitatScope = 'великаны, феи, растения, слизи, небожители и конструкты SRD 5.1';
   const habitatLabels = {
     arctic:'Арктика', coastal:'Побережье', desert:'Пустыня', forest:'Лес', grassland:'Равнины',
     hill:'Холмы', mountain:'Горы', swamp:'Болота', underdark:'Подземье', underwater:'Подводная местность', urban:'Город',
@@ -246,7 +245,7 @@ const SkazCatalog = (() => {
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
       +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
       +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
-      +select('habitat','Местность · '+habitatScope,habitatChoices(),extra.habitat):'';
+      +select('habitat','Местность · часть SRD 5.1',habitatChoices(),extra.habitat):'';
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
@@ -286,7 +285,7 @@ const SkazCatalog = (() => {
       </details><details class="catalog-filters"><summary>Фильтры</summary><label class="catalog-text-toggle"><input type="checkbox" name="scope" value="text" ${draft.scope==='text'?'checked':''}>И в описаниях</label><div id="catalog-specific" class="catalog-specific">${filterControl(draft.kind,draft[filterKeys[draft.kind]]||'',draft)}</div></details><div class="catalog-search-actions"><button type="submit" class="primary">Найти</button><button type="button" id="catalog-reset">Сбросить фильтры</button></div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
       <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div><div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
       <div id="catalog-publisher-results" aria-live="polite">${publisherMarkup()}</div>
-      <div class="catalog-footer"><p>В разделе «Персонаж → Магия» доступны личная книга и демонстрационные заклинания.</p><button data-page="spells">К моей книге <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
+      ${!draft.kind||draft.kind==='spell'?'<div class="catalog-footer"><button data-page="spells">К моей книге <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>':''}
     </section>`;
   }
 
@@ -358,7 +357,7 @@ const SkazCatalog = (() => {
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
     if (!result?.entries.length && visiblePublisherGroup()?.items?.length) return '<div class="empty"><h2>В СКАЗ нет карточки по этому запросу</h2></div>';
-    if (!result?.entries.length && extraFilters.habitat) return `<div class="empty"><h2>Ничего не найдено</h2><p>Охват фильтра — ${habitatScope}. Попробуй другую местность или сбрось фильтры.</p></div>`;
+    if (!result?.entries.length && extraFilters.habitat) return `<div class="empty"><h2>Ничего не найдено</h2><p>Метки местности проверены у части карточек SRD 5.1. Попробуй другую местность или сбрось фильтры.</p></div>`;
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;
@@ -752,7 +751,21 @@ const SkazCatalog = (() => {
   document.addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button) return;
     if(['cards','list'].includes(button.dataset.catalogLayout)){cardLayout=button.dataset.catalogLayout;refreshResults();document.querySelectorAll('[data-catalog-layout]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.catalogLayout===cardLayout)));return;}
-    if(Object.hasOwn(button.dataset,'catalogKind')){clearTimeout(searchTimer);const next=button.dataset.catalogKind;if(next&&!Object.hasOwn(names,next))return;kind=next;query=(searchDraft?.q??query).trim();searchScope=searchDraft?.scope??searchScope;sort=['name','name-desc'].includes(sort)?sort:'';detailFilter='';extraFilters={};searchDraft=null;offset=0;render();load();return;}
+    if(Object.hasOwn(button.dataset,'catalogKind')){
+      const next=button.dataset.catalogKind;
+      if(next&&!Object.hasOwn(names,next))return;
+      const restoreFocus=document.activeElement===button;
+      clearTimeout(searchTimer);
+      kind=next;
+      query=(searchDraft?.q??query).trim();
+      searchScope=searchDraft?.scope??searchScope;
+      sort=['name','name-desc'].includes(sort)?sort:'';
+      detailFilter='';extraFilters={};searchDraft=null;offset=0;
+      render();
+      if(restoreFocus)document.querySelector('[data-catalog-kind="'+next+'"]')?.focus({preventScroll:true});
+      load();
+      return;
+    }
     if (button.hasAttribute('data-catalog-entry')) details(Number(button.dataset.catalogEntry));
     if(button.dataset.catalogRelated)openRelated(button.dataset.catalogRelated);
     if(button.dataset.catalogSection && detailVisible(detailSerial)){
