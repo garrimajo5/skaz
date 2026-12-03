@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-nine",
+  "counts": {
+    "direct": 4,
+    "none": 10,
+    "self-hazard": 1
+  },
+  "entries": {
+    "srd51:2014:spell:astral-projection": {
+      "page": 119,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:foresight": {
+      "page": 147,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:gate": {
+      "page": 148,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:imprisonment": {
+      "page": 156,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mass-heal": {
+      "page": 163,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:meteor-swarm": {
+      "page": 164,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning",
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:power-word-kill": {
+      "page": 170,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:prismatic-wall": {
+      "page": 171,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "poison"
+        ],
+        "typeSelection": "wall-layers"
+      }
+    },
+    "srd51:2014:spell:shapechange": {
+      "page": 178,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:storm-of-vengeance": {
+      "page": 183,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "bludgeoning",
+          "cold",
+          "lightning",
+          "thunder"
+        ]
+      }
+    },
+    "srd51:2014:spell:time-stop": {
+      "page": 187,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:true-polymorph": {
+      "page": 188,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:true-resurrection": {
+      "page": 189,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:weird": {
+      "page": 192,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "srd51:2014:spell:wish": {
+      "page": 193,
+      "damage": {
+        "kind": "self-hazard",
+        "types": [
+          "necrotic"
+        ],
+        "trigger": "wish-stress"
+      }
+    }
+  }
+}
