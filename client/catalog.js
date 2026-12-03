@@ -144,6 +144,7 @@ const SkazCatalog = (() => {
     return types.filter(type => Object.hasOwn(spellDamageLabels,type))
       .map(type => [type,spellDamageLabels[type]]).sort((a,b) => a[1].localeCompare(b[1], 'ru'));
   }
+  const habitatScope = 'великаны и феи SRD 5.1';
   const habitatLabels = {
     arctic:'Арктика', coastal:'Побережье', desert:'Пустыня', forest:'Лес', grassland:'Равнины',
     hill:'Холмы', mountain:'Горы', swamp:'Болота', underdark:'Подземье', underwater:'Подводная местность', urban:'Город',
@@ -219,7 +220,7 @@ const SkazCatalog = (() => {
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
       +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
       +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
-      +select('habitat','Местность · великаны SRD 5.1',habitatChoices(),extra.habitat):'';
+      +select('habitat','Местность · '+habitatScope,habitatChoices(),extra.habitat):'';
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
@@ -293,7 +294,7 @@ const SkazCatalog = (() => {
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Проверь, что локальный сервер запущен. Поиск сохранён — можно повторить запрос.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
-    if (!result?.entries.length && extraFilters.habitat) return '<div class="empty"><h2>Ничего не найдено</h2><p>Местность проверена для великанов SRD 5.1. Попробуй другую местность или сбрось фильтры.</p></div>';
+    if (!result?.entries.length && extraFilters.habitat) return `<div class="empty"><h2>Ничего не найдено</h2><p>Охват фильтра — ${habitatScope}. Попробуй другую местность или сбрось фильтры.</p></div>`;
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;

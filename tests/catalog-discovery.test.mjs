@@ -88,7 +88,7 @@ test('item facets preserve rarity and attunement and source choices are scoped b
   assert.equal(reader.catalog.search(parameters({kind:'item',source:privateItem.source.title})).total,0);
 });
 
-test('habitats filter the ten reviewed giants before sorting and pagination', t => {
+test('habitats filter reviewed giants and fey before sorting and pagination', t => {
   const store = fixture(t);
   const options = {kind: 'monster', habitat: 'arctic', sort: 'challenge-desc', source: 'System Reference Document 5.1'};
   const all = search(store, options);
@@ -97,7 +97,13 @@ test('habitats filter the ten reviewed giants before sorting and pagination', t 
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries, all.entries.slice(0,2));
   assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
   assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni']);
-  assert.deepEqual(search(store, {...options, habitat: 'underwater', movement: 'swim'}).entries.map(entry => entry.name.en), ['Storm Giant']);
+  const swimming = {...options, habitat: 'underwater', movement: 'swim'};
+  assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Storm Giant', 'Sea Hag']);
+  assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
+  const fey = {...options, monsterType: 'fey'};
+  assert.deepEqual(search(store, {...fey, habitat: 'swamp'}).entries.map(entry => entry.name.en), ['Green Hag']);
+  assert.deepEqual(search(store, {...fey, habitat: 'forest'}).entries.map(entry => entry.name.en).sort(),
+    ['Blink Dog', 'Dryad', 'Green Hag', 'Satyr', 'Sprite']);
   assert.ok(search(store, {kind: 'monster', q: 'wolf'}).entries.some(entry => entry.id === 'srd51:2014:monster:wolf'));
   assert.equal(store.catalog.coverage().filters.monsterHabitats.length, 11);
   for (const filters of [{kind:'item', habitat:'arctic'}, {kind:'monster', habitat:'unknown'}, {kind:'monster', habitat:''}]) {
@@ -115,7 +121,13 @@ test('a local replacement with a canonical ID or source page gains no habitat me
     {...sample, text: 'Условное личное описание.'},
     {...sample, id: 'personal:synthetic-frost-giant'},
   ];
+  const hag = search(store, {kind: 'monster', q: 'sea hag'}).entries.find(entry => entry.id === 'srd51:2014:monster:sea-hag');
+  const conditionPack = JSON.parse(readFileSync(new URL('../catalog/srd51-conditions.json', import.meta.url), 'utf8'));
+  entries.push(conditionPack.entries.find(entry => entry.id === 'srd51:2014:mechanic:frightened'));
+  entries.push({...hag, source: {...hag.source, url: hag.source.url.replace(/#page=\d+$/, '#page=1')}});
   isolated.catalog.importEntries({schemaVersion: 1, entries}, {apply: true});
+  assert.equal(search(isolated, {kind:'monster', q:'sea hag'}).total, 1);
+  assert.equal(search(isolated, {kind:'monster', q:'sea hag', habitat:'underwater'}).total, 0);
   assert.equal(search(isolated, {kind:'monster', q:'frost giant'}).total, 2);
   assert.equal(search(isolated, {kind:'monster', q:'frost giant', habitat:'arctic'}).total, 0);
 });
