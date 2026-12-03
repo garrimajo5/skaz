@@ -179,6 +179,27 @@ ELEMENTAL_LEGACY_CARDS = {
     'salamander': '17004-salamander',
     'xorn': '17066-xorn',
 }
+HUMANOID_LEGACY_CARDS = {
+    'bugbear': '16817-bugbear',
+    'duergar': '16850-duergar',
+    'drow': '17133-drow',
+    'gnoll': '16904-gnoll',
+    'deep-gnome': '17211-deep-gnome-svirfneblin',
+    'goblin': '16907-goblin',
+    'grimlock': '16914-grimlock',
+    'half-red-dragon-veteran': '16918-half-red-dragon-veteran',
+    'hobgoblin': '16925-hobgoblin',
+    'kobold': '16939-kobold',
+    'lizardfolk': '16946-lizardfolk',
+    'werebear': '17053-werebear',
+    'wereboar': '17054-wereboar',
+    'wererat': '17055-wererat',
+    'weretiger': '17056-weretiger',
+    'werewolf': '17057-werewolf',
+    'merfolk': '16955-merfolk',
+    'orc': '16972-orc',
+    'sahuagin': '17003-sahuagin',
+}
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
     'srd51:2014:monster:succubus-incubus': 'Succubus',
@@ -204,6 +225,25 @@ PUBLISHER_MONSTER_TYPES = {
     'srd51:2014:monster:lemure': 'fiend (devil)',
     'srd51:2014:monster:pit-fiend': 'fiend (devil)',
     'srd51:2014:monster:succubus-incubus': 'fiend (shapechanger)',
+    'srd51:2014:monster:bugbear': 'humanoid (goblinoid)',
+    'srd51:2014:monster:duergar': 'humanoid (dwarf)',
+    'srd51:2014:monster:drow': 'humanoid (elf)',
+    'srd51:2014:monster:gnoll': 'humanoid (gnoll)',
+    'srd51:2014:monster:deep-gnome': 'humanoid (gnome)',
+    'srd51:2014:monster:goblin': 'humanoid (goblinoid)',
+    'srd51:2014:monster:grimlock': 'humanoid (grimlock)',
+    'srd51:2014:monster:half-red-dragon-veteran': 'humanoid (human)',
+    'srd51:2014:monster:hobgoblin': 'humanoid (goblinoid)',
+    'srd51:2014:monster:kobold': 'humanoid (kobold)',
+    'srd51:2014:monster:lizardfolk': 'humanoid (lizardfolk)',
+    'srd51:2014:monster:werebear': 'humanoid (human, shapechanger)',
+    'srd51:2014:monster:wereboar': 'humanoid (human, shapechanger)',
+    'srd51:2014:monster:wererat': 'humanoid (human, shapechanger)',
+    'srd51:2014:monster:weretiger': 'humanoid (human, shapechanger)',
+    'srd51:2014:monster:werewolf': 'humanoid (human, shapechanger)',
+    'srd51:2014:monster:merfolk': 'humanoid (merfolk)',
+    'srd51:2014:monster:orc': 'humanoid (orc)',
+    'srd51:2014:monster:sahuagin': 'humanoid (sahuagin)',
 }
 CARDS_WITHOUT_HABITAT = frozenset((
     'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
@@ -215,7 +255,7 @@ CARDS_WITHOUT_HABITAT = frozenset((
     'black-dragon-wyrmling', 'blue-dragon-wyrmling', 'green-dragon-wyrmling',
     'red-dragon-wyrmling', 'white-dragon-wyrmling',
     'brass-dragon-wyrmling', 'bronze-dragon-wyrmling', 'copper-dragon-wyrmling', 'silver-dragon-wyrmling',
-    'azer', 'magmin',
+    'azer', 'magmin', 'half-red-dragon-veteran',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -381,6 +421,13 @@ def audit(folder, creature_type='giant'):
                  'srd51-encounter-threats', 'srd51-ice-mephit', 'srd51-invisible-stalker',
                  'srd51-magma-mephit', 'srd51-magmin', 'srd51-salamander', 'srd51-steam-mephit',
                  'srd51-stone-encounters', 'srd51-xorn')
+    elif creature_type == 'humanoid':
+        inventory_file = 'srd51-humanoid-inventory.json'
+        cards, scope = HUMANOID_LEGACY_CARDS, 'srd51Humanoids'
+        packs = ('srd51-deep-gnome', 'srd51-drow', 'srd51-duergar', 'srd51-encounter-monsters',
+                 'srd51-grimlock', 'srd51-half-red-dragon-veteran', 'srd51-humanoid-encounters',
+                 'srd51-merfolk', 'srd51-monsters', 'srd51-sahuagin', 'srd51-werebear',
+                 'srd51-wereboar', 'srd51-wererat', 'srd51-weretiger', 'srd51-werewolf')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -453,7 +500,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
