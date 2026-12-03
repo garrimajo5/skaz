@@ -193,7 +193,7 @@ body[data-theme="polar"] .play-effects {
   --play-content-start: 16px;
   padding: var(--play-content-start) var(--play-gutter) 0;
 }
-.play-section-caption, .tracker-recovery { display: none; }
+.play-section-caption, .play-action-guide, .tracker-recovery { display: none; }
 .tracker-copy { display: contents; }
 .play-layout h2:not(:where(.catalog *)) { font: 24px 'PT Serif', Georgia, serif; margin: 0 0 8px; }
 .play-layout .play-actions, .play-layout .play-resources, .workspace-content { min-width: 0; }
@@ -1028,7 +1028,9 @@ body[data-page="play"] .play-layout { display: block; }
   font: inherit;
   text-align: start;
 }
-#play-resource-toggle[aria-expanded="true"] [data-ui-icon] { rotate: 180deg; }
+#play-resource-toggle[aria-expanded="true"] .play-resource-chevron { rotate: 180deg; }
+.play-resource-title { display: flex; align-items: center; gap: 8px; }
+.play-resource-title [data-ui-icon] { color: var(--tracker-sand); }
 #quick-state .quick-resource-actions {
   grid-column: 1;
   display: flex;
@@ -1187,7 +1189,8 @@ body[data-page="play"] .play-layout { display: block; }
   }
   .play-rail-heading h2 { margin: 0; font: inherit; font-weight: 600; }
   .play-turn-hint { display: block; margin: 0; color: var(--muted); }
-  .play-resource-caption { margin: 2px 0 0; color: var(--muted); font-weight: 400; font-size: var(--ui-small); }
+  .play-resources > .play-rail-heading { border-block-end: 1px solid var(--line); padding-block-end: 10px; }
+  .play-resource-caption { margin: 2px 0 0; padding-inline-start: 28px; color: var(--muted); font-weight: 400; font-size: var(--ui-small); }
 
   .play-screen .play-actions {
     display: grid;
@@ -1203,6 +1206,12 @@ body[data-page="play"] .play-layout { display: block; }
   }
   .play-screen .play-actions > .play-section-caption { grid-area: 1 / 1; padding-block-start: 0; color: var(--accent); }
   .play-screen .play-actions > h2 { grid-area: 2 / 1; margin-block-end: 12px; }
+  .play-screen .play-action-guide {
+    display: block;
+    grid-column: 1 / -1;
+    margin-block: 0 20px;
+    color: var(--muted);
+  }
   .play-screen .play-actions > :is(#play-content, .play-character-checks) { grid-column: 1 / -1; min-inline-size: 0; }
   body[data-page="play"] .play-spell-scopes button[data-play-spell-scope] {
     border-color: var(--workspace-play-card-line, var(--line));
@@ -1218,14 +1227,18 @@ body[data-page="play"] .play-layout { display: block; }
     position: static;
     inline-size: auto;
     block-size: auto;
-    margin-block: 14px 8px;
+    margin-block: 20px 10px;
     clip-path: none;
     color: var(--muted);
     font-size: var(--ui-small);
     letter-spacing: .08em;
     text-transform: uppercase;
   }
-  body[data-page="play"] .play-action-command .play-price-caption { display: none; }
+  body[data-page="play"] :is(.play-spell-copy .play-action-kind, .play-action-command .play-price-caption) { display: none; }
+  body[data-page="play"] :is(.play-spell-action, .play-consumables .play-item) {
+    border-inline-start: 2px solid var(--play-action-tone, var(--line));
+  }
+  .play-layout .play-action-command > .play-cost { color: var(--muted); font-weight: 400; }
 
   .play-screen #play-quick-slot > #quick-state { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .play-screen #quick-state .quick-resources { grid-column: 1 / -1; }
@@ -1247,7 +1260,16 @@ body[data-page="play"] .play-layout { display: block; }
   .play-screen #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: inline; }
   .play-screen #quick-state .quick-resources .resource-dots { flex-wrap: wrap; }
   .play-screen #quick-state .quick-resources .resource-dots button { background: var(--raised); border-radius: var(--radius-s); }
-  .play-screen #quick-state .quick-resources [data-resource^="slot"] .tracker-mark { border-radius: 50%; }
+  body[data-theme="polar"] { --play-slot-tone: #aeb8ff; }
+  body[data-theme="coal"] { --play-slot-tone: #c3b9f4; }
+  body[data-theme="atlas"] { --play-slot-tone: #544477; }
+  .play-screen #quick-state .resource-group:has(.tracker-mark.circle) { border-inline-start-color: var(--play-slot-tone, var(--accent)); }
+  .play-screen #quick-state .resource-group:has(.tracker-mark.diamond) { border-inline-start-color: var(--tracker-sand); }
+  .play-screen #quick-state .quick-resources .tracker-mark.circle {
+    border-radius: 50%;
+    color: var(--play-slot-tone, var(--accent));
+  }
+  .play-screen #quick-state .quick-resources .tracker-mark.diamond { rotate: 45deg; }
 }
 
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
