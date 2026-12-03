@@ -115,3 +115,44 @@ class CantripDamageTests(unittest.TestCase):
         self.assertEqual(damage['warding-bond'], {'kind': 'transferred'})
         for name in ('silence', 'protection-from-poison', 'find-steed', 'zone-of-truth'):
             self.assertEqual(damage[name], {'kind': 'none'})
+
+    def test_third_circle_alternatives_and_indirect_effects_remain_separate(self):
+        glyph = ('A creature takes 5d8 acid, cold, fire, lightning, or thunder damage '
+                 'on a failed saving throw (your choice when you create the glyph).')
+        self.assertEqual(classify(glyph),
+                         {'kind': 'direct', 'types': ['acid', 'cold', 'fire', 'lightning', 'thunder'],
+                          'typeSelection': 'chosen-runes'})
+        spirits = ('It takes 3d8 radiant damage (if you are good or neutral) '
+                   'or 3d8 necrotic damage (if you are evil).')
+        self.assertEqual(classify(spirits),
+                         {'kind': 'direct', 'types': ['necrotic', 'radiant'], 'typeSelection': 'caster-alignment'})
+        self.assertEqual(classify('Your attacks and spells deal an extra 1d8 necrotic damage to the target.'),
+                         {'kind': 'attack-modifier', 'types': ['necrotic']})
+        self.assertEqual(classify('The stone expels you and deals 50 bludgeoning damage to you.'),
+                         {'kind': 'self-hazard', 'types': ['bludgeoning']})
+        for text in (
+            'The spell ends if the steed takes any damage.',
+            'It has resistance to one damage type of your choice: acid, cold, fire, lightning, or thunder.',
+            'You cannot create a sound loud enough to deal thunder damage or deafen a creature.',
+            'Creatures crossing molten lava can still take damage from the heat.',
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(classify(text), {'kind': 'none'})
+
+    def test_third_circle_manifest_is_complete_and_preserves_choice_context(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-level-three-spell-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['counts'], {'attack-modifier': 1, 'direct': 7, 'none': 33, 'self-hazard': 1})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 3}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        damage = {key.rsplit(':', 1)[1]: row['damage'] for key, row in manifest['entries'].items()}
+        self.assertEqual({name: row['types'] for name, row in damage.items() if row['kind'] == 'direct'},
+                         {'call-lightning': ['lightning'], 'fireball': ['fire'],
+                          'glyph-of-warding': ['acid', 'cold', 'fire', 'lightning', 'thunder'],
+                          'lightning-bolt': ['lightning'], 'spirit-guardians': ['necrotic', 'radiant'],
+                          'vampiric-touch': ['necrotic'], 'wind-wall': ['bludgeoning']})
+        self.assertEqual(damage['glyph-of-warding']['typeSelection'], 'chosen-runes')
+        self.assertEqual(damage['spirit-guardians']['typeSelection'], 'caster-alignment')
+        for name in ('conjure-animals', 'animate-dead', 'protection-from-energy', 'stinking-cloud'):
+            self.assertEqual(damage[name], {'kind': 'none'})
