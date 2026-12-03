@@ -204,17 +204,17 @@ test('direct spell damage uses reviewed types and returns the same filtered orde
   assert.deepEqual(names({q:'arcane hand',damageType:'bludgeoning'}), ['Arcane Hand']);
   assert.deepEqual(names({q:'animate objects',damageType:'bludgeoning'}), []);
   assert.deepEqual(names({q:'contact other plane',damageType:'psychic'}), []);
-  assert.deepEqual(names({q:'disintegrate',damageType:'force'}), []);
+  assert.deepEqual(names({q:'disintegrate',damageType:'force'}), ['Disintegrate']);
   assert.deepEqual(names({q:'disintegrate'}), ['Disintegrate']);
   assert.deepEqual(names({q:'fireball',level:'3',spellClass:'wizard',component:'V,S,M',damageType:'fire'}), ['Fireball']);
 
   const fields = {damageType:'fire',source:'System Reference Document 5.1',sort:'level-desc'};
   const all = spells(fields);
-  assert.equal(all.total,14);
-  const pages = [0,4,8,12].flatMap(offset => spells({...fields,limit:'4',offset:String(offset)}).entries);
+  assert.equal(all.total,20);
+  const pages = [0,4,8,12,16].flatMap(offset => spells({...fields,limit:'4',offset:String(offset)}).entries);
   assert.deepEqual(pages,all.entries);
   assert.deepEqual(store.catalog.coverage().filters.spellDamageTypes,
-    ['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','thunder']);
+    ['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder']);
   for (const fields of [{kind:'item',damageType:'fire'},{damageType:'fire'}, {kind:'spell',damageType:'unknown'}]) {
     assert.throws(() => search(store,fields),{status:400});
   }
@@ -240,4 +240,39 @@ test('direct spell damage excludes local edits and mismatched source pages', t =
       store.close();
     }
   }
+});
+
+test('all SRD spell circles combine the thirteen damage types with exact card eligibility', t => {
+  const store = fixture(t);
+  const spells = fields => search(store, {kind:'spell', ...fields});
+  const names = fields => spells(fields).entries.map(row => row.name.en).sort();
+  const cases = [
+    [{level:'6',damageType:'slashing'}, ['Blade Barrier','Wall of Thorns']],
+    [{q:'forbiddance',damageType:'necrotic'}, ['Forbiddance']],
+    [{q:'forbiddance',damageType:'radiant'}, ['Forbiddance']],
+    [{q:'wall of ice',damageType:'fire'}, []],
+    [{level:'7',damageType:'force'}, ['Arcane Sword']],
+    [{level:'8',damageType:'bludgeoning'}, ['Earthquake']],
+    [{level:'9',damageType:'fire'}, ['Meteor Swarm','Prismatic Wall']],
+    [{level:'9',damageType:'force'}, []],
+    [{level:'9',damageType:'necrotic'}, []],
+    [{q:'wish'}, ['Wish']],
+  ];
+  for (const [filters, expected] of cases) assert.deepEqual(names(filters), expected);
+  const totals = {acid:6, bludgeoning:8, cold:10, fire:20, force:6, lightning:8, necrotic:10,
+    piercing:4, poison:4, psychic:6, radiant:9, slashing:2, thunder:4};
+  const found = new Set();
+  for (const [damageType, total] of Object.entries(totals)) {
+    const result = spells({damageType,limit:'20'});
+    assert.equal(result.total, total, damageType);
+    for (const row of result.entries) found.add(row.id);
+  }
+  assert.equal(found.size, 73);
+
+  const [official] = spells({q:'meteor swarm',damageType:'fire'}).entries;
+  const personal = openStore(':memory:');
+  t.after(() => personal.close());
+  personal.catalog.importEntries({schemaVersion:1,entries:[{...official,text:'Личное описание заклинания.'}]},{apply:true});
+  assert.equal(search(personal,{kind:'spell',q:'meteor swarm'}).total,1);
+  assert.equal(search(personal,{kind:'spell',q:'meteor swarm',damageType:'fire'}).total,0);
 });

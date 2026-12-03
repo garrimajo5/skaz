@@ -791,10 +791,11 @@ test('spell damage selection is scoped to the spell view and is submitted with t
  assert.match(h.requests[0].url,/level=3/);
  assert.match(h.requests[0].url,/damageType=fire/);
  respond(h.requests[0],{entries:[],total:0});
- respond(h.requests[1],{...coverage,filters:{spellDamageTypes:['fire','lightning']}});
+ respond(h.requests[1],{...coverage,filters:{spellDamageTypes:['fire','lightning','slashing']}});
  await settle();
- assert.match(h.view(),/Прямой урон · SRD 5\.1, круги 0–5<select name="damageType">/);
+ assert.match(h.view(),/Прямой урон · SRD 5\.1, круги 0–9<select name="damageType">/);
  assert.match(h.view(),/value="fire" selected>Огонь/);
+ assert.match(h.view(),/value="slashing">Рубящий/);
  h.changeKind('monster');
  assert.doesNotMatch(h.view(),/name="damageType"/);
  h.submit('',{kind:'monster'});

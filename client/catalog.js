@@ -137,7 +137,7 @@ const SkazCatalog = (() => {
   const spellDamageLabels = {
     acid:'Кислота', bludgeoning:'Дробящий', cold:'Холод', fire:'Огонь', force:'Силовое поле',
     lightning:'Электричество', necrotic:'Некротический', piercing:'Колющий', poison:'Яд',
-    psychic:'Психический', radiant:'Излучение', thunder:'Звук',
+    psychic:'Психический', radiant:'Излучение', slashing:'Рубящий', thunder:'Звук',
   };
   function spellDamageChoices() {
     const types = coverage?.filters?.spellDamageTypes ?? [];
@@ -213,7 +213,7 @@ const SkazCatalog = (() => {
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
-    const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–5',spellDamageChoices(),extra.damageType):'';
+    const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–9',spellDamageChoices(),extra.damageType):'';
     return select(key,label,options,value)+spells+monsters+items+source+spellDamage
       +(category==='monster'?'<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p>':'');
   }
