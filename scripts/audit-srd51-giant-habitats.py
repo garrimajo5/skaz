@@ -200,6 +200,47 @@ HUMANOID_LEGACY_CARDS = {
     'orc': '16972-orc',
     'sahuagin': '17003-sahuagin',
 }
+MONSTROSITY_LEGACY_CARDS = {
+    'ankheg': '16787-ankheg',
+    'basilisk': '16801-basilisk',
+    'behir': '16804-behir',
+    'bulette': '16818-bulette',
+    'centaur': '16821-centaur',
+    'chimera': '16823-chimera',
+    'cockatrice': '16828-cockatrice',
+    'darkmantle': '16837-darkmantle',
+    'doppelganger': '16843-doppelganger',
+    'drider': '16847-drider',
+    'ettercap': '16859-ettercap',
+    'gorgon': '16908-gorgon',
+    'grick': '16912-grick',
+    'griffon': '16913-griffon',
+    'harpy': '16919-harpy',
+    'hippogriff': '16924-hippogriff',
+    'hydra': '16929-hydra',
+    'kraken': '16940-kraken',
+    'lamia': '16941-lamia',
+    'manticore': '16951-manticore',
+    'medusa': '16954-medusa',
+    'merrow': '16956-merrow',
+    'mimic': '16957-mimic',
+    'minotaur': '16958-minotaur',
+    'guardian-naga': '16916-guardian-naga',
+    'spirit-naga': '17019-spirit-naga',
+    'owlbear': '16975-owlbear',
+    'purple-worm': '16987-purple-worm',
+    'remorhaz': '16995-remorhaz',
+    'roc': '16998-roc',
+    'roper': '16999-roper',
+    'rust-monster': '17001-rust-monster',
+    'androsphinx': '16785-androsphinx',
+    'gynosphinx': '16917-gynosphinx',
+    'tarrasque': '17034-tarrasque',
+    'death-dog': '16838-death-dog',
+    'phase-spider': '16978-phase-spider',
+    'winter-wolf': '17061-winter-wolf',
+    'worg': '17063-worg',
+}
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
     'srd51:2014:monster:succubus-incubus': 'Succubus',
@@ -244,6 +285,10 @@ PUBLISHER_MONSTER_TYPES = {
     'srd51:2014:monster:merfolk': 'humanoid (merfolk)',
     'srd51:2014:monster:orc': 'humanoid (orc)',
     'srd51:2014:monster:sahuagin': 'humanoid (sahuagin)',
+    'srd51:2014:monster:doppelganger': 'monstrosity (shapechanger)',
+    'srd51:2014:monster:mimic': 'monstrosity (shapechanger)',
+    'srd51:2014:monster:kraken': 'monstrosity (titan)',
+    'srd51:2014:monster:tarrasque': 'monstrosity (titan)',
 }
 CARDS_WITHOUT_HABITAT = frozenset((
     'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
@@ -428,6 +473,18 @@ def audit(folder, creature_type='giant'):
                  'srd51-grimlock', 'srd51-half-red-dragon-veteran', 'srd51-humanoid-encounters',
                  'srd51-merfolk', 'srd51-monsters', 'srd51-sahuagin', 'srd51-werebear',
                  'srd51-wereboar', 'srd51-wererat', 'srd51-weretiger', 'srd51-werewolf')
+    elif creature_type == 'monstrosity':
+        inventory_file = 'srd51-monstrosity-inventory.json'
+        cards, scope = MONSTROSITY_LEGACY_CARDS, 'srd51Monstrosities'
+        packs = ('srd51-androsphinx', 'srd51-behir', 'srd51-bulette', 'srd51-centaur',
+                 'srd51-chimera', 'srd51-cockatrice', 'srd51-darkmantle', 'srd51-death-dog',
+                 'srd51-doppelganger', 'srd51-drider', 'srd51-dungeon-crawlers', 'srd51-dungeon-encounters',
+                 'srd51-encounter-threats', 'srd51-feather-token', 'srd51-gorgon', 'srd51-grick',
+                 'srd51-griffon', 'srd51-guardian-naga', 'srd51-gynosphinx', 'srd51-hippogriff',
+                 'srd51-hydra', 'srd51-kraken', 'srd51-lamia', 'srd51-manticore',
+                 'srd51-medusa', 'srd51-merrow', 'srd51-owlbear', 'srd51-purple-worm',
+                 'srd51-remorhaz', 'srd51-spirit-naga', 'srd51-stone-encounters', 'srd51-tarrasque',
+                 'srd51-winter-wolf', 'srd51-worg')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -500,7 +557,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid', 'monstrosity'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
