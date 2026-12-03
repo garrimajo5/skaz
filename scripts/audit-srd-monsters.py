@@ -41,7 +41,7 @@ def source_fields_equal(expected,declared):
     return expected==declared
 
 
-def statistics(text, name):
+def statblock_parts(text, name):
     # The pinned PDF encodes some hyphens as ASCII + soft hyphen + U+2010.
     clean = lambda value: re.sub(r'[-\u00ad\u2010\u2011]+', '-', normalize(value).replace('ft .','ft.'))
     text = clean(text)
@@ -54,6 +54,12 @@ def statistics(text, name):
     next_block = re.search(r'\b(?:' + SIZES + r')\s+(?:' + creature_type + r')\b', body)
     if next_block:
         body = body[:next_block.start()]
+    return heading, body
+
+
+def statistics(text, name):
+    heading, body = statblock_parts(text, name)
+
     def field(pattern, label):
         found = re.search(pattern, body)
         if not found:
