@@ -1182,7 +1182,22 @@ body[data-page="play"] .play-layout { display: block; }
     border-radius: var(--radius-m, 12px);
     background: var(--workspace-play-card-bg, var(--panel));
   }
-  .play-turn-card .play-turn-counts button { flex: 1 1 min-content; column-gap: 3px; padding-inline: 3px; background: var(--bg); }
+  .play-turn-card { row-gap: 10px; }
+  .play-turn-card .play-turn-counts { gap: clamp(3px, calc(1.6vw - 15px), 7px); }
+  .play-turn-card .play-turn-counts button {
+    flex: 1 1 min-content;
+    min-block-size: 60px;
+    align-items: center;
+    column-gap: 1px;
+    padding-inline: 0;
+    background: var(--bg);
+  }
+  .play-turn-card .play-turn-counts button [data-ui-icon],
+  .play-turn-card .play-turn-counts button [data-ui-icon] svg {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+  .play-turn-card .play-turn-counts strong { font-size: clamp(var(--ui-secondary), 1.32vw, 20px); }
   .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }
   .play-turn-card .play-rail-heading {
     color: var(--accent);
@@ -1192,7 +1207,7 @@ body[data-page="play"] .play-layout { display: block; }
     text-transform: uppercase;
   }
   .play-rail-heading h2 { margin: 0; font: inherit; font-weight: 600; }
-  .play-turn-hint { display: block; margin: 0; color: var(--muted); font-size: var(--ui-small); }
+  .play-turn-hint { display: block; margin: 4px 0 0; color: var(--muted); font-size: var(--ui-secondary); }
   .play-turn-counts [data-play-turn-counter="bonus"] [data-ui-icon] { color: var(--play-bonus-tone, var(--accent)); }
   /* Fit the mark in the existing column gap without moving the other vitals. */
   .play-hero-band .play-gold { padding-inline-start: 16px; margin-inline-start: -16px; }
