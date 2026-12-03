@@ -1,0 +1,22 @@
+{
+  "library": "common thumbnails",
+  "fixture": "synthetic authorized read-only identities; no production auth or personal art",
+  "viewport": [
+    390,
+    844
+  ],
+  "statuses": {
+    "unavailableThumbnail": 503,
+    "revokedIdentity": 401
+  },
+  "attempts": {
+    "firstOwner": 1,
+    "secondPlayerUnavailable": 1,
+    "secondPlayerRetry": 1,
+    "playerReload": 0
+  },
+  "oldCacheNotReadByNewIdentity": true,
+  "reconnectPreservedSlot": true,
+  "separateCaches": true,
+  "revokedCacheRemoved": true
+}
