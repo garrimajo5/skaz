@@ -88,6 +88,38 @@ test('item facets preserve rarity and attunement and source choices are scoped b
   assert.equal(reader.catalog.search(parameters({kind:'item',source:privateItem.source.title})).total,0);
 });
 
+test('habitats filter the ten reviewed giants before sorting and pagination', t => {
+  const store = fixture(t);
+  const options = {kind: 'monster', habitat: 'arctic', sort: 'challenge-desc', source: 'System Reference Document 5.1'};
+  const all = search(store, options);
+  assert.deepEqual(all.entries.map(entry => entry.name.en), ['Frost Giant', 'Troll', 'Ogre']);
+  assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
+  assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries, all.entries.slice(0,2));
+  assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
+  assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni']);
+  assert.deepEqual(search(store, {...options, habitat: 'underwater', movement: 'swim'}).entries.map(entry => entry.name.en), ['Storm Giant']);
+  assert.ok(search(store, {kind: 'monster', q: 'wolf'}).entries.some(entry => entry.id === 'srd51:2014:monster:wolf'));
+  assert.equal(store.catalog.coverage().filters.monsterHabitats.length, 11);
+  for (const filters of [{kind:'item', habitat:'arctic'}, {kind:'monster', habitat:'unknown'}, {kind:'monster', habitat:''}]) {
+    assert.throws(() => search(store, filters), {status: 400});
+  }
+  assert.throws(() => store.catalog.search(new URLSearchParams('kind=monster&habitat=forest&habitat=forest')), {status: 400});
+});
+
+test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {
+  const store = fixture(t);
+  const sample = search(store, {kind: 'monster', q: 'frost giant'}).entries.find(entry => entry.id === 'srd51:2014:monster:frost-giant');
+  const isolated = openStore(':memory:');
+  t.after(() => isolated.close());
+  const entries = [
+    {...sample, text: 'Условное личное описание.'},
+    {...sample, id: 'personal:synthetic-frost-giant'},
+  ];
+  isolated.catalog.importEntries({schemaVersion: 1, entries}, {apply: true});
+  assert.equal(search(isolated, {kind:'monster', q:'frost giant'}).total, 2);
+  assert.equal(search(isolated, {kind:'monster', q:'frost giant', habitat:'arctic'}).total, 0);
+});
+
 test('alignment filters use the reviewed statblock and distinguish explicit choices', t => {
   const store = fixture(t);
   const searchMonsters = fields => search(store,{kind:'monster',...fields});
