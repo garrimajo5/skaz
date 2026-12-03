@@ -761,6 +761,23 @@ test('cast price follows the selected command, with distinct free and manual pat
  assert.equal(h.casts.length,1);
 });
 
+test('Escape closes spell search from its field and leaves composition keys alone',()=>{
+ const h=harness();
+ h.api.findSpell(()=>{});
+ const field=h.get('play-search-query'),dialog=h.get('dialog');
+ field.value='Fireball';
+ let prevented=0;
+ const press=(key,details={})=>field.onkeydown({key,preventDefault(){prevented++;},...details});
+ press('ArrowDown');
+ press('Escape',{isComposing:true});
+ press('Escape',{defaultPrevented:true});
+ assert.equal(prevented,0);
+ assert.equal(dialog.open,true);
+ press('Escape');
+ assert.equal(prevented,1);
+ assert.equal(dialog.open,false);
+});
+
 test('picking a spell applies the selected entry once and only in the captured context',async()=>{
  const h=harness();
  const picked=[], button={dataset:{playSearchResult:'0'}};
