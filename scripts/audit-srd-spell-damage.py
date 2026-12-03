@@ -1,4 +1,4 @@
-"""Audit damage evidence for SRD 5.1 spells of levels zero through five.
+"""Audit damage evidence for SRD 5.1 spells of levels zero through six.
 
 The supported descriptions were reviewed in the pinned PDF. Later circles need
 a separate review of conditional damage, alternatives and summoned attacks.
@@ -25,7 +25,7 @@ AMOUNT = r'(?:' + ROLL + r'|\d+)'
 TYPED_DAMAGE = re.compile(r'\b' + AMOUNT + r'\s+(' + TYPE + r')\s+damage\b', re.I)
 TYPE_BEFORE_ROLL = re.compile(r'\b(' + TYPE + r') damage equal to ' + ROLL, re.I)
 ALTERNATIVES = re.compile(
-    r'\b' + ROLL + r'\s+((?:(?:' + TYPE + r'),\s*)+or (?:' + TYPE + r'))\s+damage\b', re.I,
+    r'\b' + ROLL + r'\s+((?:(?:' + TYPE + r'),\s*)*(?:' + TYPE + r'),?\s+or (?:' + TYPE + r'))\s+damage\b', re.I,
 )
 CONTEXTUAL_ATTACK_BONUS = re.compile(
     r'\byour attacks and spells deal an extra ' + ROLL + r'\s+(' + TYPE + r')\s+damage to the target\b', re.I,
@@ -56,7 +56,9 @@ NON_DAMAGE_CLAUSES = re.compile(
     r'\ba sound loud enough to deal thunder damage or deafen a creature\b|'
     r'\bcan still take damage from the heat\b|'
     r'\btakes damage, it makes a new Wisdom saving throw\b|'
-    r'\btakes damage, it is stunned until the end of its next turn\b',
+    r'\btakes damage, it is stunned until the end of its next turn\b|'
+    r'\btakes any damage or if another creature uses its action to shake the sleeper awake\b|'
+    r'\bdeals when it appears increases by 2d6, and the damage from passing through the sheet of frigid air increases by 1d6\b',
     re.I,
 )
 REPEATED_DAMAGE = re.compile(
@@ -93,11 +95,14 @@ CONTEXTS = {
     'shield-variant': re.compile(r'\bfire damage from a warm shield, or 2d8 cold damage from a cold shield\b', re.I),
     'whirlpool-option': re.compile(r'\btakes 2d8 bludgeoning damage and is caught in the vortex\b', re.I),
     'hand-option': re.compile(r'\bthe damage from the clenched fist option increases\b', re.I),
+    'ward-damage-choice': re.compile(r'\bradiant or necrotic damage \(your choice when you cast this spell\)', re.I),
+    'thorn-wall-contact': re.compile(r'\bboth types of damage increase by 1d8\b', re.I),
 }
 SCOPES = {
     0: ('srd51-cantrips', 24), 1: ('srd51-level-one', 49),
     2: ('srd51-level-two', 54), 3: ('srd51-level-three', 42),
     4: ('srd51-level-four', 31), 5: ('srd51-level-five', 37),
+    6: ('srd51-level-six', 31),
 }
 
 
@@ -108,6 +113,7 @@ def normalize(text):
         ('transmutatio n', 'transmutation'), ('at tacks', 'attacks'),
         ('tak es', 'takes'), ('take s', 'takes'),
         ('dam age', 'damage'), ('necromanc y', 'necromancy'), ('slash ing', 'slashing'),
+        ('radian t', 'radiant'),
     ]:
         uniform = re.sub(r'\b' + split + r'\b', word, uniform)
     return uniform
