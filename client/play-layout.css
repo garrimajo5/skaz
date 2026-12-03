@@ -1018,9 +1018,9 @@ body[data-page="play"] .play-layout { display: block; }
 #play-quick-slot[data-collapsed="true"] > #quick-state > :not(.concentration-pending) { display: none; }
 .play-resources:has(#play-quick-slot[data-collapsed="true"]) > .play-rail-heading { display: block; }
 #play-resource-toggle {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   inline-size: 100%;
   padding: 4px 0;
@@ -1031,8 +1031,9 @@ body[data-page="play"] .play-layout { display: block; }
   text-align: start;
 }
 #play-resource-toggle[aria-expanded="true"] .play-resource-chevron { rotate: 180deg; }
-.play-resource-title { display: flex; align-items: center; gap: 8px; }
-.play-resource-title [data-ui-icon] { color: var(--tracker-sand); }
+#play-resource-toggle > [data-ui-icon="play"] { color: var(--tracker-sand); }
+.play-resource-copy { display: grid; gap: 2px; min-inline-size: 0; overflow-wrap: anywhere; }
+.play-resource-caption { display: none; }
 #quick-state .quick-resource-actions {
   grid-column: 1;
   display: flex;
@@ -1208,7 +1209,7 @@ body[data-page="play"] .play-layout { display: block; }
   }
   .play-wallet-balance [data-ui-icon] svg { inline-size: 100%; block-size: 100%; }
   .play-resources > .play-rail-heading { border-block-end: 1px solid var(--line); padding-block-end: 10px; }
-  .play-resource-caption { margin: 2px 0 0; padding-inline-start: 28px; color: var(--muted); font-weight: 400; font-size: var(--ui-small); }
+  .play-resource-caption { display: block; color: var(--muted); font-weight: 400; font-size: var(--ui-small); }
 
   .play-screen .play-actions {
     display: grid;
