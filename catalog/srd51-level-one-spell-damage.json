@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-one",
+  "counts": {
+    "direct": 6,
+    "none": 41,
+    "weapon-modifier": 2
+  },
+  "entries": {
+    "srd51:2014:spell:alarm": {
+      "page": 114,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:animal-friendship": {
+      "page": 115,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:bane": {
+      "page": 120,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:bless": {
+      "page": 122,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:burning-hands": {
+      "page": 123,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:charm-person": {
+      "page": 124,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:color-spray": {
+      "page": 125,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:command": {
+      "page": 125,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:comprehend-languages": {
+      "page": 126,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:create-or-destroy-water": {
+      "page": 132,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:cure-wounds": {
+      "page": 132,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:detect-evil-and-good": {
+      "page": 134,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:detect-magic": {
+      "page": 134,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:detect-poison-and-disease": {
+      "page": 134,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:disguise-self": {
+      "page": 135,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:divine-favor": {
+      "page": 136,
+      "damage": {
+        "kind": "weapon-modifier",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:entangle": {
+      "page": 140,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:expeditious-retreat": {
+      "page": 141,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:faerie-fire": {
+      "page": 141,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:false-life": {
+      "page": 142,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:feather-fall": {
+      "page": 142,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:find-familiar": {
+      "page": 143,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:floating-disk": {
+      "page": 146,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:fog-cloud": {
+      "page": 146,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:goodberry": {
+      "page": 150,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:grease": {
+      "page": 150,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:guiding-bolt": {
+      "page": 151,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:healing-word": {
+      "page": 153,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:hellish-rebuke": {
+      "page": 154,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ],
+        "trigger": "response-to-damage"
+      }
+    },
+    "srd51:2014:spell:heroism": {
+      "page": 154,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:hideous-laughter": {
+      "page": 154,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:hunters-mark": {
+      "page": 155,
+      "damage": {
+        "kind": "weapon-modifier"
+      }
+    },
+    "srd51:2014:spell:identify": {
+      "page": 155,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:illusory-script": {
+      "page": 156,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:inflict-wounds": {
+      "page": 157,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:jump": {
+      "page": 158,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:longstrider": {
+      "page": 160,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mage-armor": {
+      "page": 160,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:magic-missile": {
+      "page": 161,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "srd51:2014:spell:protection-from-evil-and-good": {
+      "page": 173,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:purify-food-and-drink": {
+      "page": 173,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sanctuary": {
+      "page": 176,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:shield": {
+      "page": 179,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:shield-of-faith": {
+      "page": 179,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:silent-image": {
+      "page": 179,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sleep": {
+      "page": 180,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:speak-with-animals": {
+      "page": 181,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:thunderwave": {
+      "page": 187,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "thunder"
+        ]
+      }
+    },
+    "srd51:2014:spell:unseen-servant": {
+      "page": 189,
+      "damage": {
+        "kind": "none"
+      }
+    }
+  }
+}

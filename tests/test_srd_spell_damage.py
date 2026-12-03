@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = runpy.run_path(str(ROOT / 'scripts/audit-srd-cantrip-damage.py'))
+SCRIPT = runpy.run_path(str(ROOT / 'scripts/audit-srd-spell-damage.py'))
 classify = SCRIPT['classify']
 description = SCRIPT['description']
 
@@ -49,3 +49,37 @@ class CantripDamageTests(unittest.TestCase):
                           for key, row in manifest['entries'].items() if row['damage']['kind'] == 'direct'},
                          {name: [damage_type] for name, damage_type in direct.items()})
         self.assertEqual(manifest['entries']['srd51:2014:spell:shillelagh']['damage'], {'kind': 'weapon-modifier'})
+
+    def test_explicit_reaction_and_weapon_additions_keep_distinct_damage_semantics(self):
+        fire = ('1 reaction, which you take in response to being damaged by a creature within 60 feet. '
+                'It takes 2d10 fire damage on a failed save.')
+        self.assertEqual(classify(fire),
+                         {'kind': 'direct', 'types': ['fire'], 'trigger': 'response-to-damage'})
+        self.assertEqual(classify('A dart deals 1d4 + 1 force damage to its target.'),
+                         {'kind': 'direct', 'types': ['force']})
+        self.assertEqual(classify('Your weapon attacks deal an extra 1d4 radiant damage on a hit.'),
+                         {'kind': 'weapon-modifier', 'types': ['radiant']})
+        self.assertEqual(classify('You deal an extra 1d6 damage to the target whenever you hit it with a weapon attack.'),
+                         {'kind': 'weapon-modifier'})
+        for text in ('It takes no falling damage and can land on its feet.',
+                     'It takes damage, the target can make another Wisdom saving throw.',
+                     'The sleeper takes damage, or someone uses an action to wake it.'):
+            with self.subTest(text=text):
+                self.assertEqual(classify(text), {'kind': 'none'})
+
+    def test_manifest_lists_each_first_level_spell_with_its_source_page(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-level-one-spell-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['counts'], {'direct': 6, 'none': 41, 'weapon-modifier': 2})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 1}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        damage = {key.rsplit(':', 1)[1]: row['damage'] for key, row in manifest['entries'].items()}
+        self.assertEqual({name: row['types'] for name, row in damage.items() if row['kind'] == 'direct'},
+                         {'burning-hands': ['fire'], 'guiding-bolt': ['radiant'], 'hellish-rebuke': ['fire'],
+                          'inflict-wounds': ['necrotic'], 'magic-missile': ['force'], 'thunderwave': ['thunder']})
+        self.assertEqual(damage['hellish-rebuke']['trigger'], 'response-to-damage')
+        self.assertEqual(damage['divine-favor'], {'kind': 'weapon-modifier', 'types': ['radiant']})
+        self.assertEqual(damage['hunters-mark'], {'kind': 'weapon-modifier'})
+        for name in ('shield', 'hideous-laughter', 'find-familiar', 'sleep'):
+            self.assertEqual(damage[name], {'kind': 'none'})

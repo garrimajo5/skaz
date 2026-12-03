@@ -11,7 +11,7 @@
 Огонь указан для «Огненного снаряда» и «Сотворения пламени». Последнее наносит урон, если атаковать пламенем. У «Мистического заряда» набор лучей относится к формуле заклинания. Реестр для поиска хранит только тип «силовое поле». Семь заговоров с уже действующим расчётом сводки совпали по типам.
 
 ```sh
-python scripts/audit-srd-cantrip-damage.py data/srd51-source.pdf --check catalog/srd51-cantrip-damage.json
+python scripts/audit-srd-spell-damage.py data/srd51-source.pdf --check catalog/srd51-cantrip-damage.json
 python -m unittest discover -s tests -p 'test_srd_*.py'
 ```
 
