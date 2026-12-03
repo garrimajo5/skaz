@@ -4,10 +4,10 @@
 
 | Существо | Местность |
 | --- | --- |
-| Визгун | Подземье [Карточка издателя](https://www.dndbeyond.com/monsters/17013-shrieker) |
+| Крикун | Подземье [Карточка издателя](https://www.dndbeyond.com/monsters/17013-shrieker) |
 | Фиолетовый гриб | Подземье [Карточка издателя](https://www.dndbeyond.com/monsters/17046-violet-fungus) |
-| Ползучая насыпь | Лес, болота [Карточка издателя](https://www.dndbeyond.com/monsters/17011-shambling-mound) |
-| Трент | Лес [Карточка издателя](https://www.dndbeyond.com/monsters/17037-treant) |
+| Ползающая насыпь | Лес, болота [Карточка издателя](https://www.dndbeyond.com/monsters/17011-shambling-mound) |
+| Энт | Лес [Карточка издателя](https://www.dndbeyond.com/monsters/17037-treant) |
 | Пробуждённый куст | Лес [Карточка издателя](https://www.dndbeyond.com/monsters/16791-awakened-shrub) |
 | Пробуждённое дерево | Лес [Карточка издателя](https://www.dndbeyond.com/monsters/16792-awakened-tree) |
 
@@ -17,4 +17,4 @@
 python scripts/audit-srd51-giant-habitats.py <каталог-снимков-растений> --type plant --check
 ```
 
-Контрольные выдачи для следующего шага #922: тип «Растение» и лес дают четыре результата, Подземье — два гриба, болото и плавание — ползучую насыпь. Подключение к фильтру проходит отдельно.
+Контрольные выдачи для следующего шага #922: тип «Растение» и лес дают четыре результата, Подземье — два гриба, болото и плавание — Ползающую насыпь. Подключение к фильтру проходит отдельно.
