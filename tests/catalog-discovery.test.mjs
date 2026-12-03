@@ -93,8 +93,9 @@ test('habitat filters apply before sorting and pagination across creature types'
   const options = {kind: 'monster', habitat: 'arctic', sort: 'challenge-desc', source: 'System Reference Document 5.1'};
   const all = search(store, options);
   assert.deepEqual(all.entries.map(entry => entry.name.en), [
-    'Ancient White Dragon', 'Adult White Dragon', 'Frost Giant', 'Young White Dragon', 'Werebear',
-    'Troll', 'Ogre', 'Ice Mephit', 'Orc', 'Kobold',
+    'Ancient White Dragon', 'Adult White Dragon', 'Remorhaz', 'Roc', 'Frost Giant',
+    'Young White Dragon', 'Werebear', 'Troll', 'Manticore', 'Winter Wolf', 'Griffon', 'Ogre',
+    'Ice Mephit', 'Orc', 'Kobold',
   ]);
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries.map(entry => entry.name.en),
@@ -103,7 +104,7 @@ test('habitat filters apply before sorting and pagination across creature types'
   assert.deepEqual(search(store, {...options, monsterType:'giant', habitat:'urban'}).entries.map(entry => entry.name.en), ['Oni']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
   assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), [
-    'Dragon Turtle', 'Storm Giant', 'Water Elemental', 'Sea Hag', 'Sahuagin', 'Merfolk',
+    'Kraken', 'Dragon Turtle', 'Storm Giant', 'Water Elemental', 'Merrow', 'Sea Hag', 'Sahuagin', 'Merfolk',
   ]);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
   const fey = {...options, monsterType: 'fey'};
@@ -282,6 +283,21 @@ test('reviewed humanoid habitats preserve exact names, source subsets and moveme
   assert.deepEqual(names({q:'Half-Red Dragon Veteran', habitat:'mountain'}), []);
   assert.deepEqual(names({q:'Archmage'}), ['Archmage']);
   assert.deepEqual(names({q:'Archmage', habitat:'urban'}), []);
+});
+
+test('monstrosity habitats combine with movement and challenge before paging', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'monstrosity', sort:'challenge-desc', limit:'40'};
+  const matches = filters => search(store, {...fields,...filters});
+  const names = filters => matches(filters).entries.map(row => row.name.en);
+  assert.equal(matches({}).total, 39);
+  assert.deepEqual(names({habitat:'urban'}), ['Tarrasque','Doppelganger','Phase Spider','Mimic']);
+  assert.deepEqual(names({habitat:'urban', limit:'2', offset:'1'}), ['Doppelganger','Phase Spider']);
+  assert.deepEqual(names({habitat:'underwater', movement:'swim'}), ['Kraken','Merrow']);
+  assert.deepEqual(names({habitat:'underdark', challengeMin:'5'}), ['Purple Worm','Behir','Spirit Naga','Drider','Chimera','Roper']);
+  assert.deepEqual(names({habitat:'mountain', movement:'fly'}), ['Roc','Chimera','Manticore','Griffon','Harpy','Hippogriff']);
+  assert.deepEqual(names({habitat:'desert', movement:'burrow'}), ['Purple Worm']);
+  assert.deepEqual(names({q:'Tarrasque', habitat:'desert'}), []);
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {

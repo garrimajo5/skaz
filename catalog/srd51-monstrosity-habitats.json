@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Monstrosities",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:ankheg": {
+      "page": 264,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16787-ankheg",
+        "page": 264,
+        "sha256": "69eaf915b5c732e81d565fec0fa3c80e52a6c9616080aeb91e05f443417f121b",
+        "bytes": 363638
+      }
+    },
+    "srd51:2014:monster:basilisk": {
+      "page": 265,
+      "habitats": [
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16801-basilisk",
+        "page": 119,
+        "sha256": "72900a5a7c09bc7b069f45a574890cbbfc93bc6a64bf63bb0f22502a2852713b",
+        "bytes": 366615
+      }
+    },
+    "srd51:2014:monster:behir": {
+      "page": 265,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16804-behir",
+        "page": 265,
+        "sha256": "da83931899b340b6d13119d32d8ba17d02f06af1d47d59e42540888d294dc47c",
+        "bytes": 365657
+      }
+    },
+    "srd51:2014:monster:bulette": {
+      "page": 266,
+      "habitats": [
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16818-bulette",
+        "page": 266,
+        "sha256": "fd6b6e988e5d882a5e26663eb01ea27c32cd116c223ab5133c4f7a71c228fe5e",
+        "bytes": 370076
+      }
+    },
+    "srd51:2014:monster:centaur": {
+      "page": 267,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16821-centaur",
+        "page": 121,
+        "sha256": "05724eec33bf56b68834cc2fb81f7b5d4e592070d3d1ccfdb2075231cf5c3366",
+        "bytes": 362740
+      }
+    },
+    "srd51:2014:monster:chimera": {
+      "page": 267,
+      "habitats": [
+        "grassland",
+        "hill",
+        "mountain",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16823-chimera",
+        "page": 121,
+        "sha256": "49ff9a1e8d74edfd9021d58138e75ffd3c234fc6ec0a52a0b82e24e60337c010",
+        "bytes": 365444
+      }
+    },
+    "srd51:2014:monster:cockatrice": {
+      "page": 268,
+      "habitats": [
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16828-cockatrice",
+        "page": 122,
+        "sha256": "3e52fd8c8f26404804eaff6d20c3d315ead989bbafc36a40c68ea24e3501fd5d",
+        "bytes": 365173
+      }
+    },
+    "srd51:2014:monster:darkmantle": {
+      "page": 269,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16837-darkmantle",
+        "page": 269,
+        "sha256": "632ca19af68930715c45da1f34638f9a037e4a11a95b107322569d98cba9c6a1",
+        "bytes": 369176
+      }
+    },
+    "srd51:2014:monster:doppelganger": {
+      "page": 279,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16843-doppelganger",
+        "page": 124,
+        "sha256": "cf0834bcb34307db6e243cb1f4c4396659a57cca211b4f0e8505ca5b0a1888b4",
+        "bytes": 374534
+      }
+    },
+    "srd51:2014:monster:drider": {
+      "page": 304,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16847-drider",
+        "page": 304,
+        "sha256": "5a195d6648bc9c324669ff5a8909d0b5d48d8cd8e71047a3a72e803d6560fb8e",
+        "bytes": 367820
+      }
+    },
+    "srd51:2014:monster:ettercap": {
+      "page": 308,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16859-ettercap",
+        "page": 308,
+        "sha256": "e99d8fb979381822e4e5873212712c2f696803313ba968f1532fe8b4783b7711",
+        "bytes": 365425
+      }
+    },
+    "srd51:2014:monster:gorgon": {
+      "page": 317,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16908-gorgon",
+        "page": 317,
+        "sha256": "c981370ed9246befecbacbd783e378df8ba921e719e01fc3f7a6451ea6fa1945",
+        "bytes": 365363
+      }
+    },
+    "srd51:2014:monster:grick": {
+      "page": 318,
+      "habitats": [
+        "forest",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16912-grick",
+        "page": 138,
+        "sha256": "7ec2ba15f3d10e040e5536c1c13ac2060281de85cf40847301304deba7785104",
+        "bytes": 362867
+      }
+    },
+    "srd51:2014:monster:griffon": {
+      "page": 318,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16913-griffon",
+        "page": 138,
+        "sha256": "b3c6f895887f088dd5ea14766f2659349907e55df21adad7c7f82f8749110341",
+        "bytes": 366496
+      }
+    },
+    "srd51:2014:monster:harpy": {
+      "page": 321,
+      "habitats": [
+        "coastal",
+        "forest",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16919-harpy",
+        "page": 139,
+        "sha256": "9f172470fa812da9d3b3cfcccfbb4c865f8cd2b10848056f2bd5fce32483561f",
+        "bytes": 366679
+      }
+    },
+    "srd51:2014:monster:hippogriff": {
+      "page": 322,
+      "habitats": [
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16924-hippogriff",
+        "page": 140,
+        "sha256": "236b284e7ae1ed7421b40cb028be929cb9b9c17e03649e834ab7606abcc72f0b",
+        "bytes": 363547
+      }
+    },
+    "srd51:2014:monster:hydra": {
+      "page": 323,
+      "habitats": [
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16929-hydra",
+        "page": 141,
+        "sha256": "2be35c9915a897d22f5c3461029d41187676b8c65868dda83c4b57065b3045a4",
+        "bytes": 367588
+      }
+    },
+    "srd51:2014:monster:kraken": {
+      "page": 324,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16940-kraken",
+        "page": 324,
+        "sha256": "6f047f9d9b77f99b5d3d3c1ea48b80555adf78959ab85f8d0edaef8dbf648e59",
+        "bytes": 373155
+      }
+    },
+    "srd51:2014:monster:lamia": {
+      "page": 325,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16941-lamia",
+        "page": 325,
+        "sha256": "0f832927354b8dcecfa2d9306503d4876b544244f926194b4573d4b08cbe90c2",
+        "bytes": 371892
+      }
+    },
+    "srd51:2014:monster:manticore": {
+      "page": 329,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16951-manticore",
+        "page": 143,
+        "sha256": "7e437a505a72e56d9dbdb5b595b0e8a4ddcb365cdde9bb72583b48d41ecca6bc",
+        "bytes": 368481
+      }
+    },
+    "srd51:2014:monster:medusa": {
+      "page": 330,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16954-medusa",
+        "page": 144,
+        "sha256": "a83413697f800aa57290b779656bcbe080ec346ba882ba64ffd7f6cb5f1f41a2",
+        "bytes": 368470
+      }
+    },
+    "srd51:2014:monster:merrow": {
+      "page": 332,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16956-merrow",
+        "page": 332,
+        "sha256": "6ead556fe94f102c419af942ed844deb0bda651c9001bf51d8b8ecb7b55fc050",
+        "bytes": 365227
+      }
+    },
+    "srd51:2014:monster:mimic": {
+      "page": 332,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16957-mimic",
+        "page": 332,
+        "sha256": "7567a84d56ac57fb26b854c18236bfe0f3149a0c6c26fbdfb14053bdc71294a8",
+        "bytes": 367892
+      }
+    },
+    "srd51:2014:monster:minotaur": {
+      "page": 333,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16958-minotaur",
+        "page": 145,
+        "sha256": "9a7e5a63d84c5760729a0844d0054d80442734b630d5e86d85c1c30d579a52b8",
+        "bytes": 362614
+      }
+    },
+    "srd51:2014:monster:guardian-naga": {
+      "page": 335,
+      "habitats": [
+        "desert",
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16916-guardian-naga",
+        "page": 335,
+        "sha256": "10849bfa0138f96a29eca833ab5a994d59204e52fe57436d0bc67d7d309d7c98",
+        "bytes": 326294
+      }
+    },
+    "srd51:2014:monster:spirit-naga": {
+      "page": 335,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17019-spirit-naga",
+        "page": 335,
+        "sha256": "8942cdfc0fea1c0cacb846e74de2fcd7de8320b9db5324b022c5f38a54343e34",
+        "bytes": 359750
+      }
+    },
+    "srd51:2014:monster:owlbear": {
+      "page": 339,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16975-owlbear",
+        "page": 147,
+        "sha256": "767bbb4a7a02d2f97a8a422bc75daa61b99c5d220c2487d058db00407d1c5a8d",
+        "bytes": 361929
+      }
+    },
+    "srd51:2014:monster:purple-worm": {
+      "page": 340,
+      "habitats": [
+        "desert",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16987-purple-worm",
+        "page": 340,
+        "sha256": "fa0416a88348ed61790e862b90b9db5cfff6da47b3a7116ce70bd0e2fde5312a",
+        "bytes": 365451
+      }
+    },
+    "srd51:2014:monster:remorhaz": {
+      "page": 341,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16995-remorhaz",
+        "page": 341,
+        "sha256": "09a3f91c0658a1ef8482df3316bea3f56070eb5839a804eb5de1ea51917c413d",
+        "bytes": 366892
+      }
+    },
+    "srd51:2014:monster:roc": {
+      "page": 342,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16998-roc",
+        "page": 342,
+        "sha256": "87565e79456e38a23e9bcd639ab1a66f7e38a172c8200bea73a2bbe60054de2a",
+        "bytes": 365916
+      }
+    },
+    "srd51:2014:monster:roper": {
+      "page": 342,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16999-roper",
+        "page": 342,
+        "sha256": "6cc0af2feec62c946f53030cc2640529898a27e04751d74cabc71a484e55720c",
+        "bytes": 370221
+      }
+    },
+    "srd51:2014:monster:rust-monster": {
+      "page": 343,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17001-rust-monster",
+        "page": 343,
+        "sha256": "3908f196c3b097627eeec9a47cc15e35ca562a94e02c85143fb8fde94dd39a30",
+        "bytes": 364511
+      }
+    },
+    "srd51:2014:monster:androsphinx": {
+      "page": 347,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16785-androsphinx",
+        "page": 347,
+        "sha256": "e8833ae4c82ddf66b99cfe2e24e1b5edec63295f447e15bcb0f813475feecc47",
+        "bytes": 376114
+      }
+    },
+    "srd51:2014:monster:gynosphinx": {
+      "page": 348,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16917-gynosphinx",
+        "page": 348,
+        "sha256": "4a8cb8ea839627590fd640ca6dfb5332deb79b9081f6615ef63389546a8f743e",
+        "bytes": 376241
+      }
+    },
+    "srd51:2014:monster:tarrasque": {
+      "page": 350,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17034-tarrasque",
+        "page": 350,
+        "sha256": "253f52783311857a78662389e4f221ceb6a7ffbfad816f19742637631af32b67",
+        "bytes": 368732
+      }
+    },
+    "srd51:2014:monster:death-dog": {
+      "page": 370,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16838-death-dog",
+        "page": 123,
+        "sha256": "ccf9eb836e15ed0316c64c34d68aff53721b08c61a293bd7d02c0d4bad97ce44",
+        "bytes": 364296
+      }
+    },
+    "srd51:2014:monster:phase-spider": {
+      "page": 385,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16978-phase-spider",
+        "page": 148,
+        "sha256": "f7d542f371cdd1b1d034b491cdd150758f6b40a8447fa7aff9dd99a29842b23c",
+        "bytes": 366431
+      }
+    },
+    "srd51:2014:monster:winter-wolf": {
+      "page": 392,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17061-winter-wolf",
+        "page": 159,
+        "sha256": "fe72465080defbe2314c4d8d84b9b7ba07044431182c16e9eff6d2ca7cdd7f5d",
+        "bytes": 364778
+      }
+    },
+    "srd51:2014:monster:worg": {
+      "page": 393,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17063-worg",
+        "page": 160,
+        "sha256": "7a8e08ea0d51d4150c772abf5b4bf93e5b5e0eb4ecdbdaf9d1ba245bd571f436",
+        "bytes": 364177
+      }
+    }
+  }
+}
