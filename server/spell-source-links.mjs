@@ -11,7 +11,8 @@ const eepcPdf = {
   url: 'https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf',
   sha256: 'ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0',
 };
-export const spellSourceLinkSources = Object.freeze([phb, eepc]);
+const xge = Object.freeze({id: 'xge-2017', title: 'Xanathar’s Guide to Everything', ruleset: '5e-2014'});
+export const spellSourceLinkSources = Object.freeze([phb, eepc, xge]);
 const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const linkSearchParameters = new Set([
   'kind', 'q', 'scope', 'level', 'source', 'sort', 'limit', 'offset', 'includeMaterials',
@@ -97,16 +98,52 @@ export function reviewedEepcPublisherLinks(read = readFileSync) {
   return links;
 }
 
+export function reviewedXgePublisherLinks(read = readFileSync) {
+  const digital = readPinned('xge-eepc-spell-locators-2014',
+    '5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17', read);
+  const foldName = name => name.toLowerCase().replaceAll('’', "'");
+  const gap = readPinned('spell-catalog-gap-2014',
+    '015b4424ae1d347e661aa7a941c7ab814d83814bb3aff2b3a5afdbcc88864f28', read);
+  if (gap.ruleset !== xge.ruleset || digital.filters.xge.value !== '27' || digital.records.length !== 95 ||
+      digital.counts.eepcRows !== 43 || digital.counts.sharedDigitalUrls !== 43) {
+    throw new Error('Unexpected XGE index scope');
+  }
+
+  const gapById = new Map(gap.missing.map(row => [row.id, row]));
+  const links = digital.records.filter(row => row.eepcIndexPage === null).map(row => {
+    const match = gapById.get(row.observationId);
+    if (!match || match.openPublisherPdf || match.publisher?.sourceId !== '109' ||
+        foldName(match.en) !== foldName(row.digitalName) || match.publisher.url !== row.cardUrl ||
+        !row.originalSourceIds.includes('109') || !publisherSpellUrl.test(row.cardUrl)) {
+      throw new Error('Unmatched XGE pointer: ' + row.observationId);
+    }
+    return {
+      referenceId: xge.id + '/' + row.observationId,
+      name: {ru: match.ru, en: row.digitalName},
+      level: match.level,
+      ruleset: xge.ruleset,
+      source: {id: xge.id, title: xge.title, url: row.cardUrl},
+    };
+  });
+
+  if (links.length !== 52 || new Set(links.map(link => link.referenceId)).size !== 52 ||
+      new Set(links.map(link => link.source.url)).size !== 52) {
+    throw new Error('Missing or duplicated XGE pointer');
+  }
+  return links;
+}
+
 export function createSourceLinkReader(load = loadReviewedPhbLinks) {
   let available;
-  return () => available ??= load();
+  return () => {
+    try { return available ??= load(); } catch { return null; }
+  };
 }
 
 const publishers = new Map([
   [phb.title, createSourceLinkReader()],
-  [eepc.title, createSourceLinkReader(() => {
-    try { return reviewedEepcPublisherLinks(); } catch { return null; }
-  })],
+  [eepc.title, createSourceLinkReader(reviewedEepcPublisherLinks)],
+  [xge.title, createSourceLinkReader(reviewedXgePublisherLinks)],
 ]);
 
 function readReviewedLinks(source) {

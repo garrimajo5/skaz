@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {reviewedXgePublisherLinks} from '../docs/design/prototypes/xge-publisher-links-77.mjs';
-import {loadReviewedPhbLinks, reviewedEepcPublisherLinks} from '../server/spell-source-links.mjs';
+import {loadReviewedPhbLinks, reviewedEepcPublisherLinks, reviewedXgePublisherLinks} from '../server/spell-source-links.mjs';
 
 test('XGE links resolve all 52 independent publisher pointers without duplicating PHB or EEPC', () => {
   const xge=reviewedXgePublisherLinks();

@@ -150,6 +150,18 @@ test('retry reads a temporarily missing manifest and caches the first approved r
   assert.equal(reads, 2);
 });
 
+test('a publisher reader retries after a pinned source fails and caches only success', () => {
+  let reads = 0;
+  const readLinks = createSourceLinkReader(() => {
+    if (++reads === 1) throw Error('temporary provider failure');
+    return [hex];
+  });
+  assert.equal(readLinks(), null);
+  assert.deepEqual(readLinks(), [hex]);
+  assert.deepEqual(readLinks(), [hex]);
+  assert.equal(reads, 2);
+});
+
 test('the adapter preserves a protected view and refuses revoked access', t => {
   const store = fixture(t);
   const base = store.catalog.lookup(new URLSearchParams({id: 'srd51:2014:spell:shield'})).entry;
@@ -263,7 +275,14 @@ test('HTTP integrates publisher links and coverage behind the current catalog ac
   assert.deepEqual(spellSourceLinkSources, [
     {id: 'phb-2014', title: hex.source.title, ruleset: '5e-2014'},
     {id: 'eepc-pdf-2016', title: 'Elemental Evil Player’s Companion', ruleset: '5e-2014'},
+    {id: 'xge-2017', title: 'Xanathar’s Guide to Everything', ruleset: '5e-2014'},
   ]);
+  const xgeSource=spellSourceLinkSources[2].title;
+  const xge=await get('/api/catalog?'+query({q:'Церемония',level:'1',source:xgeSource}));
+  assert.deepEqual(xge.spellSourceLinks.items.map(link=>[link.source.id,link.source.url]),
+    [['xge-2017','https://www.dndbeyond.com/spells/14760-ceremony']]);
+  const excluded=await get('/api/catalog?'+query({q:'Create Bonfire',level:'0',source:xgeSource}));
+  assert.deepEqual(excluded.spellSourceLinks.items,[]);
   const ee = await get('/api/catalog?'+query({q:'Create Bonfire',level:'0',source:spellSourceLinkSources[1].title}));
   assert.deepEqual(ee.spellSourceLinks.items.map(link=>link.source.url),
     ['https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17']);
