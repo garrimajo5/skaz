@@ -136,7 +136,9 @@ try {
               button.width >= 44 && button.height >= 44), label);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
             const rows = new Set(buttons.map(button => button.y)).size;
-            assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
+            const railIsOnTheRight = width >= 1000 && height >= 600;
+            if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
+            if (width === 1512 && !minimumFont) assert.equal(rows, 1, label);
 
             await page.locator('#' + turnIds[0]).focus();
             for (const id of turnIds.slice(1)) {

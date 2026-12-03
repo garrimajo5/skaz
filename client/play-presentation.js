@@ -211,7 +211,7 @@ const SkazPlayPresentation = (() => {
   }
 
   function resources() {
-    return '<aside class="play-resources" aria-label="Ресурсы героя"><div id="play-quick-slot"></div></aside>';
+    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2>Ресурсы персонажа</h2><p class="play-resource-caption">Ячейки, умения и заряды</p></div><div id="play-quick-slot"></div></aside>';
   }
 
   /** @param {WorkspaceActor} actor */
@@ -303,11 +303,11 @@ const SkazPlayPresentation = (() => {
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButtons)}
       ${actorStrip(actor)}
-      <div class="play-combat-bar">${turnCounters(round,turnCounts)}${summon?'':resources()}</div>
+      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><h2 class="play-rail-heading">Экономика хода</h2>${turnCounters(round,turnCounts)}<p class="play-turn-hint">Нажми на счётчик, чтобы изменить остаток. Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
       <div class="play-layout">
         <div class="play-actions">
           ${switcher}
-          <p class="play-section-caption" aria-hidden="true">Командная панель</p>
+          <p class="play-section-caption" aria-hidden="true">Всё для твоего хода</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
           <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<div class="dialog-actions">'+statBlock+'<button type="button" id="play-remove-active-summon" aria-haspopup="dialog">Убрать призыв</button></div><p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
           <details class="play-character-checks" ${summon?'hidden':''}>

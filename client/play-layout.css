@@ -892,7 +892,11 @@ body[data-theme="polar"] .play-effects {
 #play-actor-next .play-actor-chevron { rotate: -90deg; }
 
 @media (min-width: 1320px) and (min-height: 720px) and (orientation: landscape) {
-  .play-hero-band { min-block-size: 92px; }
+  .play-hero-band {
+    min-block-size: 120px;
+    grid-template-columns: minmax(0, 1.45fr) 13.5% minmax(24px, max-content) minmax(0, 1fr) minmax(96px, max-content);
+  }
+  .play-hero-band .play-gold { justify-self: end; }
 }
 @media (min-width: 1320px) and (min-height: 900px) and (orientation: landscape) {
   .play-actor-tools {
@@ -1103,6 +1107,115 @@ body[data-page="play"] .play-layout { display: block; }
   #play-battle-toggle, #play-next-round { inline-size: 9.5em; padding-inline: 5px; }
   .play-turn-counts button { column-gap: 2px; padding-inline: 2px; }
   .play-turn-counts strong { font-size: var(--ui-small); }
+}
+
+.play-turn-card { display: contents; }
+.play-rail-heading, .play-turn-hint { display: none; }
+
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  body[data-page="play"] .play-screen {
+    --play-rail-width: clamp(272px, 26vw, 340px);
+    --play-rail-gap: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--play-rail-width) + var(--play-rail-gap) + var(--play-gutter));
+    grid-template-areas: "heading heading" "actor actor" "actions rail";
+  }
+  body[data-page="play"] .play-screen > .play-heading { grid-area: heading; }
+  body[data-page="play"] .play-screen > .play-actor-strip { grid-area: actor; }
+  body[data-page="play"] .play-screen > .play-layout {
+    --play-content-start: 24px;
+    grid-area: actions;
+    min-inline-size: 0;
+    padding-inline-end: 0;
+  }
+  body[data-page="play"] .play-screen > .play-combat-bar {
+    grid-area: rail;
+    display: grid;
+    align-self: start;
+    align-content: start;
+    gap: 14px;
+    min-inline-size: 0;
+    margin: 24px var(--play-gutter) 0 var(--play-rail-gap);
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .play-turn-card, .play-screen .play-resources {
+    display: grid;
+    gap: 14px;
+    min-inline-size: 0;
+    padding: 16px;
+    border: 1px solid var(--workspace-play-card-line, var(--line));
+    border-radius: var(--radius-m, 12px);
+    background: var(--workspace-play-card-bg, var(--panel));
+  }
+  .play-turn-card .play-turn-counts button { flex: 1 1 min-content; column-gap: 3px; padding-inline: 3px; background: var(--bg); }
+  .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }
+  .play-turn-card .play-rail-heading {
+    color: var(--accent);
+    font-size: var(--ui-small);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .play-rail-heading h2 { margin: 0; font: inherit; font-weight: 600; }
+  .play-turn-hint { display: block; margin: 0; color: var(--muted); }
+  .play-resource-caption { margin: 2px 0 0; color: var(--muted); font-weight: 400; font-size: var(--ui-small); }
+
+  .play-screen .play-actions {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+  .play-screen .play-actions > .play-actor-tools {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    min-block-size: 0;
+    margin: 0;
+  }
+  .play-screen .play-actions > .play-section-caption { grid-area: 1 / 1; padding-block-start: 0; color: var(--accent); }
+  .play-screen .play-actions > h2 { grid-area: 2 / 1; margin-block-end: 12px; }
+  .play-screen .play-actions > :is(#play-content, .play-character-checks) { grid-column: 1 / -1; min-inline-size: 0; }
+  body[data-page="play"] .play-spell-scopes button[data-play-spell-scope] {
+    border-color: var(--workspace-play-card-line, var(--line));
+    border-radius: var(--radius-s);
+    background: var(--workspace-play-filter-bg, var(--raised));
+  }
+  body[data-page="play"] .play-spell-scopes button[data-play-spell-scope]::before { content: none; }
+  body[data-page="play"] .play-spell-scopes button[data-play-spell-scope][aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--ink);
+  }
+  body[data-page="play"] .play-spells .play-action-heading {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin-block: 14px 8px;
+    clip-path: none;
+    color: var(--muted);
+    font-size: var(--ui-small);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  body[data-page="play"] .play-action-command .play-price-caption { display: none; }
+
+  .play-screen #play-quick-slot > #quick-state { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .play-screen #quick-state .quick-resources,
+  .play-screen #quick-state .quick-tools { grid-column: 1; }
+  .play-screen #quick-state .quick-tools { grid-row: 1; justify-self: end; }
+  .play-screen #quick-state .quick-resources { overflow: visible; padding: 0; }
+  .play-screen #quick-state .resource-controls { display: grid; inline-size: 100%; gap: 6px; }
+  .play-screen #quick-state .quick-resources .resource-group {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--bg);
+  }
+  .play-screen #quick-state .quick-resources .tracker-heading { display: flex; justify-content: space-between; gap: 6px; white-space: normal; }
+  .play-screen #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: inline; }
+  .play-screen #quick-state .quick-resources .resource-dots { flex-wrap: wrap; }
+  .play-screen #quick-state .quick-resources .resource-dots button { background: var(--raised); border-radius: var(--radius-s); }
+  .play-screen #quick-state .quick-resources [data-resource^="slot"] .tracker-mark { border-radius: 50%; }
 }
 
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
