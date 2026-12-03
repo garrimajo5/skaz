@@ -19,6 +19,12 @@ test('small counters expose one command per dot without absolute positions or du
  assert.doesNotMatch(controls(0,0),/<button/);
  assert.equal((controls(2,4,false).match(/ disabled/g)||[]).length,4);
 });
+test('only an exhausted finite resource is eligible for the empty filter',()=>{
+ assert.match(controls(0,4),/data-resource-exhausted/);
+ for(const [current,max] of [[0,0],[1,0],[1,4],[8,7]]){
+  assert.doesNotMatch(controls(current,max),/data-resource-exhausted/);
+ }
+});
 test('large counters retain bounded minus and plus, including read-only access',()=>{
  for(const max of [11,9999]){
   const zero=controls(0,max),full=controls(max,max);
@@ -71,7 +77,7 @@ test('hold recovery emits once on release, suppresses ghost click and cancels sc
 });
 
 test('unlimited class resource is a readable infinity without numeric spending controls',()=>{
- const context=vm.createContext({structuredClone,esc:String,SkazStorage:{sheet:()=>({counters:[]}),unlimitedResources:()=>[{name:'Дикий облик',unlimited:true}],snapshotKey:()=> 'hero:revision',canResource:()=>true}});vm.runInContext(profileRulesSource,context);vm.runInContext(source,context);const html=vm.runInContext('SkazCharacterSheet.controls()',context);assert.match(html,/Дикий облик/);assert.match(html,/aria-label="Неограниченно">∞/);assert.doesNotMatch(html,/<button|data-counter-delta|9999/);
+ const context=vm.createContext({structuredClone,esc:String,SkazStorage:{sheet:()=>({counters:[]}),unlimitedResources:()=>[{name:'Дикий облик',unlimited:true}],snapshotKey:()=> 'hero:revision',canResource:()=>true}});vm.runInContext(profileRulesSource,context);vm.runInContext(source,context);const html=vm.runInContext('SkazCharacterSheet.controls()',context);assert.match(html,/Дикий облик/);assert.match(html,/aria-label="Неограниченно">∞/);assert.doesNotMatch(html,/<button|data-counter-delta|data-resource-exhausted|9999/);
 });
 
 test('confirmed Lore skill panel shows calculated ranks and retains the manual fallback',()=>{

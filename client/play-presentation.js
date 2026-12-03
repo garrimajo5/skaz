@@ -211,7 +211,7 @@ const SkazPlayPresentation = (() => {
   }
 
   function resources() {
-    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2>Ресурсы персонажа</h2><p class="play-resource-caption">Ячейки, умения и заряды</p></div><div id="play-quick-slot"></div></aside>';
+    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list"><span>Ресурсы персонажа</span><span data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2><p class="play-resource-caption">Ячейки, умения и заряды</p></div><div id="play-quick-slot"></div></aside>';
   }
 
   /** @param {WorkspaceActor} actor */

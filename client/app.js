@@ -253,22 +253,48 @@ function editConditions(){
  modal('<form id="conditions-form"><h2>Состояния персонажа</h2><p>Ручные отметки. Их эффекты, включая завершение концентрации и последствия истощения, проверь по правилам: здесь они не применяются автоматически.</p><fieldset class="condition-options"><legend>Отмеченные состояния</legend>'+Object.entries(SkazConditions.labels).map(([id,name])=>'<label><input type="checkbox" name="condition" value="'+id+'" '+(value.active.includes(id)?'checked':'')+'>'+name+'</label>').join('')+'</fieldset><label for="condition-exhaustion">Истощение</label><select id="condition-exhaustion">'+Array.from({length:7},(_,n)=>'<option value="'+n+'" '+(value.exhaustion===n?'selected':'')+'>'+(n?n+' уровень':'Нет')+'</option>').join('')+'</select><p id="conditions-error" role="alert"></p><div class="dialog-actions"><button type="submit" class="primary">Сохранить состояния</button></div></form>');
  $('#conditions-form').onsubmit=event=>{event.preventDefault();try{if(key!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой состояния заново.');if(!canChange())return;const next=SkazConditions.validate({active:[...document.querySelectorAll('#conditions-form input:checked')].map(input=>input.value),exhaustion:Number($('#condition-exhaustion').value)});closeModal();if(JSON.stringify(value)===JSON.stringify(next))return;change('Состояния обновлены',()=>{state.conditions=next;log('Состояния',SkazConditions.names(next).join(', ')||'Отметки сняты');});}catch(error){$('#conditions-error').textContent=error.message;}};
 }
+let quickResourceView;
+function getQuickResourceView(){
+ const context=SkazStorage.contextKey();
+ if(!quickResourceView||quickResourceView.context!==context)quickResourceView={context,collapsed:false,showExhausted:false};
+ return quickResourceView;
+}
+function syncQuickResourceView(){
+ const slot=$('#play-quick-slot'), list=$('#quick-resource-list');
+ if(!slot||!list)return;
+ const {collapsed,showExhausted}=getQuickResourceView();
+ slot.dataset.collapsed=String(collapsed);
+ $('#play-resource-toggle').setAttribute('aria-expanded',String(!collapsed));
+ list.dataset.showExhausted=String(showExhausted);
+ const filter=$('#quick-filter-exhausted');
+ filter.setAttribute('aria-pressed',String(showExhausted));
+ const count=$('#quick-filter-exhausted-count'), label=$('#quick-filter-exhausted-label');
+ const nextCount=String(list.querySelectorAll('[data-resource-exhausted]').length);
+ const nextLabel=showExhausted?'Скрыть пустые':'Показать пустые';
+ if(count.textContent!==nextCount)count.textContent=nextCount;
+ if(label.textContent!==nextLabel)label.textContent=nextLabel;
+}
 function quickPanel(){
  const history=SkazPlay.actorView().historyAvailable
   ?SkazPlayPresentation.historyButton('play-health-history'):'';
  const question=concentrationQuestion();
  const concentration=`<div class="quick-concentration-row ${question?'concentration-pending':''}">${state.concentration?`<span class="quick-concentration" title="Концентрация: ${esc(state.concentration)}"><span data-ui-icon="focus"></span> ${esc(state.concentration)}</span><button id="quick-end-concentration" data-concentration="${esc(state.concentration)}" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-label="Завершить концентрацию: ${esc(state.concentration)}" ${SkazStorage.editable()?'':'disabled'}>Снять</button>`:'<span class="quick-concentration">Без концентрации</span>'}${question}</div>`;
- return `${question?concentration:''}<div class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
- <div id="play-quick-item-charges"></div>
+ return `${question?concentration:''}<div class="quick-resource-actions">
+  <button type="button" id="quick-filter-exhausted" aria-label="Показывать исчерпанные ресурсы" aria-describedby="quick-filter-exhausted-count" aria-pressed="false" aria-controls="quick-resource-list">
+   <span id="quick-filter-exhausted-label">Показать пустые</span><span aria-hidden="true"> · </span><span id="quick-filter-exhausted-count">0</span>
+  </button>
+  <button type="button" id="rest" aria-label="Отдых" title="Отдых"><span data-ui-icon="rest" aria-hidden="true"></span><span class="quick-rest-label">Отдых</span></button>
+ </div>
  <details class="quick-tools"><summary id="quick-tools-toggle" aria-label="Другие действия с ресурсами" title="Другие действия с ресурсами"><span data-ui-icon="more" aria-hidden="true"></span></summary>
   <div class="quick-tools-panel">${history}${question?'':concentration}${conditionChips()}
    <div class="quick-extras">
     <button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button>
-    <button id="rest" class="secondary"><span data-ui-icon="rest"></span> Отдых</button>
     <button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button>
    </div>
   </div>
- </details>`;
+ </details>
+ <div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
+ <div id="play-quick-item-charges"></div>`;
 }
 function revealBottomNavButton(nav, button) {
  if(!button || !nav.clientWidth || nav.scrollWidth <= nav.clientWidth || !button.getClientRects().length) return;
@@ -291,7 +317,7 @@ function paintQuickPanel(quick,markup){
   const key=quickPartKey(draft),current=byKey.get(key);
   const expected=draft.outerHTML;
   const updated=current&&(key==='play-quick-item-charges'||quickPartMarkup.get(current)===expected||
-   key==='quick-resources'&&patchQuickTracker(current,draft)||
+   key==='quick-resource-actions'||key==='quick-resource-list'&&patchQuickTracker(current,draft)||
    key==='quick-concentration-row'&&patchQuickConcentration(current,draft))?current:draft;
   if(key==='quick-tools'&&current&&updated!==current)updated.open=current.open;
   if(updated!==position)quick.insertBefore(updated,position);
@@ -329,6 +355,7 @@ function patchQuickTracker(current,draft){
  }))return false;
  for(const [index,group] of oldGroups.entries()){
   const incoming=newGroups[index];
+  group.toggleAttribute('data-resource-exhausted',incoming.hasAttribute('data-resource-exhausted'));
   const balance=group.querySelector('.tracker-balance');
   const nextBalance=incoming.querySelector('.tracker-balance');
   if(balance&&nextBalance&&balance.innerHTML!==nextBalance.innerHTML)balance.innerHTML=nextBalance.innerHTML;
@@ -445,6 +472,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  }
  const resourceSlot=$('#play-quick-slot');
  if(resourceSlot&&quick.parentElement!==resourceSlot)resourceSlot.append(quick);
+ syncQuickResourceView();
  if(resourceScroll){
   const viewport=quick.querySelector('.quick-resources')||quick;
   viewport.scrollTop=resourceScroll.top;
@@ -960,6 +988,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  const title=key==='inspiration'?'Вдохновение барда · к8':level+' круг';
  if(SkazStorage.resourceDelta&&location.protocol!=='file:'){resourceAction(key==='inspiration'?{kind:'inspiration'}:{kind:'slot',level},delta,title+': '+before+' → '+next);return;}
  change(title+': '+before+' → '+next,()=>{if(key==='inspiration')state.inspiration=next;else state.slots[level]=next;log(title,before+' → '+next,'Ресурс')});return;
+ }
+ if(b.id==='play-resource-toggle'||b.id==='quick-filter-exhausted'){
+  const view=getQuickResourceView();
+  if(b.id==='play-resource-toggle')view.collapsed=!view.collapsed;
+  else view.showExhausted=!view.showExhausted;
+  syncQuickResourceView();
+  scheduleWorkspaceNotice();
+  return;
  }
  if(b.dataset.campaignPeopleShortcut!==undefined){go('campaign','people');return;}
  if(b.id==='workspace-hero-link'){
