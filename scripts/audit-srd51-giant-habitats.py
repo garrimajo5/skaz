@@ -64,6 +64,13 @@ CONSTRUCT_LEGACY_CARDS = {
     'homunculus': '16926-homunculus',
     'shield-guardian': '17012-shield-guardian',
 }
+ABERRATION_LEGACY_CARDS = {
+    'aboleth': '16762-aboleth',
+    'chuul': '16824-chuul',
+    'cloaker': '16826-cloaker',
+    'gibbering-mouther': '16901-gibbering-mouther',
+    'otyugh': '16973-otyugh',
+}
 CARDS_WITHOUT_HABITAT = frozenset((
     'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
     'rug-of-smothering', 'clay-golem', 'flesh-golem', 'iron-golem',
@@ -202,6 +209,10 @@ def audit(folder, creature_type='giant'):
         inventory_file = 'srd51-constructs-inventory.json'
         cards, scope = CONSTRUCT_LEGACY_CARDS, 'srd51Constructs'
         packs = ('srd51-animated-objects', 'srd51-golems', 'srd51-utility-constructs')
+    elif creature_type == 'aberration':
+        inventory_file = 'srd51-aberration-inventory.json'
+        cards, scope = ABERRATION_LEGACY_CARDS, 'srd51Aberrations'
+        packs = ('srd51-aberrations', 'srd51-dungeon-crawlers')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -272,7 +283,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:

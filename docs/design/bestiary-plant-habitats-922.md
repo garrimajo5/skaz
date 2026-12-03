@@ -73,3 +73,20 @@ node --test tests/catalog-discovery.test.mjs tests/catalog-client.test.mjs
 ```
 
 Edge 9/9 в трёх темах, включая браузерный минимум шрифта 24 px. «Город → Конструкт → Опасность 7» возвращает Щитового стража. С опасностью от 8 выдача пуста. Летающий меч остаётся в обычном поиске. Прежняя выдача небожителей при сочетании леса и полёта сохранена. [Результат фильтра](qa/bestiary-construct-habitat-filter-922/urban.png).
+
+## Местность аберраций SRD 5.1
+
+«Подземье» включает все пять аберраций [закреплённого инвентаря SRD 5.1](../../catalog/srd51-aberration-inventory.json). Метки сверены по цифровым карточкам Basic Rules (2014) с отметкой Legacy. Все пять указывают Подземье. Умение плавать служит отдельным фильтром. Дополнительная метка подводной местности для этой группы не подтверждена. [Реестр с хешами и страницами](../../catalog/srd51-aberration-habitats.json)
+
+- [Аболет](https://www.dndbeyond.com/monsters/16762-aboleth)
+- [Чууль](https://www.dndbeyond.com/monsters/16824-chuul)
+- [Плащевик](https://www.dndbeyond.com/monsters/16826-cloaker)
+- [Бормочущий ротовик](https://www.dndbeyond.com/monsters/16901-gibbering-mouther)
+- [Отьюг](https://www.dndbeyond.com/monsters/16973-otyugh)
+
+```sh
+python scripts/audit-srd51-giant-habitats.py <каталог-снимков-аберраций> --type aberration --check
+node --test tests/catalog-discovery.test.mjs tests/catalog-client.test.mjs
+```
+
+Edge 9/9 в трёх темах, включая браузерный минимум 24 px. Проверены все пять карточек, сортировка, совпадение карточек и списка, сочетание с плаванием, пустая выдача для подводной местности и прежняя выдача Щитового стража. Синтетическая SQLite подтвердила сортировку до пагинации и сочетание места с полётом. [Подземье и плавание](qa/bestiary-aberration-habitat-filter-922/underdark-swim.png).
