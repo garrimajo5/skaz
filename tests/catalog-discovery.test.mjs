@@ -88,7 +88,7 @@ test('item facets preserve rarity and attunement and source choices are scoped b
   assert.equal(reader.catalog.search(parameters({kind:'item',source:privateItem.source.title})).total,0);
 });
 
-test('habitats filter reviewed giants, fey and plants before sorting and pagination', t => {
+test('habitat filters apply before sorting and pagination across creature types', t => {
   const store = fixture(t);
   const options = {kind: 'monster', habitat: 'arctic', sort: 'challenge-desc', source: 'System Reference Document 5.1'};
   const all = search(store, options);
@@ -96,7 +96,7 @@ test('habitats filter reviewed giants, fey and plants before sorting and paginat
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries, all.entries.slice(0,2));
   assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
-  assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni']);
+  assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni', 'Couatl']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
   assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Storm Giant', 'Sea Hag']);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
@@ -137,6 +137,22 @@ test('Underdark includes all four reviewed SRD oozes and combines with movement 
   isolated.catalog.importEntries({schemaVersion:1, entries:[...conditions.entries,{...pudding,text:'Личный вариант.'}]}, {apply:true});
   assert.equal(search(isolated, {kind:'monster', monsterType:'ooze', q:'Black Pudding'}).total, 1);
   assert.equal(search(isolated, fields).total, 0);
+});
+
+test('celestial habitat filters use verified publisher labels without assigning locations to angels', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'celestial', sort:'challenge-desc'};
+  const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
+  assert.deepEqual(names({}).sort(), ['Couatl', 'Deva', 'Pegasus', 'Planetar', 'Solar', 'Unicorn']);
+  assert.deepEqual(names({habitat:'forest'}), ['Unicorn', 'Couatl', 'Pegasus']);
+  assert.deepEqual(names({habitat:'forest',movement:'fly'}), ['Couatl', 'Pegasus']);
+  assert.deepEqual(names({habitat:'forest',limit:'1',offset:'1'}), ['Couatl']);
+  assert.deepEqual(names({habitat:'urban'}), ['Couatl']);
+  assert.deepEqual(names({q:'Deva'}), ['Deva']);
+  assert.deepEqual(names({q:'Deva',habitat:'forest'}), []);
+  for (const habitat of store.catalog.coverage().filters.monsterHabitats) {
+    assert.ok(names({habitat}).every(name => ['Couatl','Pegasus','Unicorn'].includes(name)), habitat);
+  }
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {

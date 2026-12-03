@@ -37,6 +37,15 @@ class GiantHabitatEvidenceTest(unittest.TestCase):
     def test_primary_card_environment_ignores_tags_outside_the_habitat_group(self):
         self.assertEqual(SCRIPT['inspect_card'](fixture(), PATH, FROST), (128, ['arctic', 'mountain']))
 
+    def test_missing_habitat_returns_no_labels_only_with_explicit_permission(self):
+        no_habitat = '\n'.join(line for line in fixture().splitlines() if 'class="environment-tags"' not in line)
+        with self.assertRaises(ValueError):
+            SCRIPT['inspect_card'](no_habitat, PATH, FROST)
+        self.assertEqual(SCRIPT['inspect_card'](no_habitat, PATH, FROST, allow_missing_habitat=True), (128, []))
+        with self.assertRaises(ValueError):
+            SCRIPT['inspect_card'](fixture().replace('>Mountain<', '>Unknown Realm<'),
+                                   PATH, FROST, allow_missing_habitat=True)
+
     def test_edition_link_stats_and_habitat_mismatches_fail_closed(self):
         for before, after in [
             ('Basic Rules (2014)', 'Basic Rules (2024)'),

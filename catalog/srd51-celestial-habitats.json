@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Celestials",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:deva": {
+      "page": 261,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16840-deva",
+        "page": 261,
+        "sha256": "8b1fdf3735ebb403d46342a830a57f4d2a1342e298b36f88546d464271337f05",
+        "bytes": 371176
+      }
+    },
+    "srd51:2014:monster:planetar": {
+      "page": 262,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16980-planetar",
+        "page": 262,
+        "sha256": "36d66db1037d12c9f7ae22039def3272f696a167c8e1809273b4f912ca5d17fe",
+        "bytes": 371741
+      }
+    },
+    "srd51:2014:monster:solar": {
+      "page": 262,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17016-solar",
+        "page": 262,
+        "sha256": "d5e6762ea256d4b616af1452e1dcdb1b706e0e1c4abf8c0e057ea186def6caea",
+        "bytes": 373386
+      }
+    },
+    "srd51:2014:monster:couatl": {
+      "page": 269,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16832-couatl",
+        "page": 269,
+        "sha256": "dbee52571ef97872bd3857abdd11b29f51ca55b134f6427d0299ccb73f7b5bbd",
+        "bytes": 372798
+      }
+    },
+    "srd51:2014:monster:pegasus": {
+      "page": 340,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16977-pegasus",
+        "page": 148,
+        "sha256": "68567cbc7a577f1dbd04498c114c225f1490559ac596a91ee623680f2fc1f38c",
+        "bytes": 368280
+      }
+    },
+    "srd51:2014:monster:unicorn": {
+      "page": 351,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17042-unicorn",
+        "page": 351,
+        "sha256": "7f868575aa33daee21c82997934da4d81063ad3323f7926419f9a041b7282dbf",
+        "bytes": 368882
+      }
+    }
+  }
+}

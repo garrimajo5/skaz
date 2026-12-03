@@ -45,6 +45,15 @@ OOZE_LEGACY_CARDS = {
     'gray-ooze': '16909-gray-ooze',
     'ochre-jelly': '16967-ochre-jelly',
 }
+CELESTIAL_LEGACY_CARDS = {
+    'deva': '16840-deva',
+    'planetar': '16980-planetar',
+    'solar': '17016-solar',
+    'couatl': '16832-couatl',
+    'pegasus': '16977-pegasus',
+    'unicorn': '17042-unicorn',
+}
+CELESTIALS_WITHOUT_HABITAT = frozenset(('deva', 'planetar', 'solar'))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
     'page-title': 'title',
@@ -117,7 +126,7 @@ class Card(HTMLParser):
         return matches[0].group(1)
 
 
-def inspect_card(html, path, entry):
+def inspect_card(html, path, entry, *, allow_missing_habitat=False):
     card = Card()
     card.feed(html)
     card.close()
@@ -146,6 +155,9 @@ def inspect_card(html, path, entry):
     if int(card.match('attributes', r'Speed (\d+) ft\..*')) != monster['speed']['walk']:
         raise ValueError(f'Walking speed differs for {name}')
 
+    if allow_missing_habitat and not card.fields['habitatGroup'] and not card.fields['habitats']:
+        return int(source.group(1)), []
+
     if not card.only('habitatGroup')[0].startswith('Habitat:'):
         raise ValueError(f'Publisher habitat heading differs: {path}')
     habitats = [label.lower() for label, _ in card.fields['habitats']]
@@ -168,6 +180,9 @@ def audit(folder, creature_type='giant'):
     elif creature_type == 'ooze':
         inventory_file = 'srd51-oozes.coverage.json'
         cards, packs, scope = OOZE_LEGACY_CARDS, ('srd51-oozes', 'srd51-dungeon-crawlers'), 'srd51Oozes'
+    elif creature_type == 'celestial':
+        inventory_file = 'srd51-celestial-inventory.json'
+        cards, packs, scope = CELESTIAL_LEGACY_CARDS, ('srd51-angels', 'srd51-celestials'), 'srd51Celestials'
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -212,7 +227,10 @@ def audit(folder, creature_type='giant'):
                 capture['requestedUrl'] != url or capture['finalUrl'] != url or
                 capture['bodyFile'] != filename or capture['bytes'] != len(raw) or capture['sha256'] != digest):
             raise ValueError(f'Publisher capture differs from the verified receipt: {filename}')
-        source_page, habitats = inspect_card(raw.decode('utf-8'), path, entry)
+        source_page, habitats = inspect_card(
+            raw.decode('utf-8'), path, entry,
+            allow_missing_habitat=creature_type == 'celestial' and slug in CELESTIALS_WITHOUT_HABITAT,
+        )
         dates.add(capture['capturedAt'][:10])
         results[row['id']] = {
             'page': row['page'],
@@ -235,7 +253,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
