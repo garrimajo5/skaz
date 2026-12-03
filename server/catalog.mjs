@@ -17,6 +17,19 @@ const fiendTypeIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-fiend-inv
 const dragonTypeIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-dragon-inventory.json',import.meta.url),'utf8'));
 const sourceCreatureSections=[...creatureTypeIndex.sections,...constructTypeIndex.sections,{monsterType:'undead',expectedCount:undeadIndex.expectedCount,entries:undeadIndex.entries},...celestialTypeIndex.sections,...giantTypeIndex.sections,...aberrationTypeIndex.sections,...fiendTypeIndex.sections,...dragonTypeIndex.sections];
 const monsterTypes = ['aberration', 'beast', 'celestial', 'construct', 'dragon', 'elemental', 'fey', 'fiend', 'giant', 'humanoid', 'monstrosity', 'ooze', 'plant', 'undead'];
+const alignmentIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-alignments.json', import.meta.url), 'utf8'));
+const alignmentsById = new Map(Object.entries(alignmentIndex.entries));
+const alignmentFilters = new Set([...alignmentsById.values()].flatMap(({alignment}) =>
+  alignment.kind === 'fixed' ? alignment.values : [alignment.kind, ...alignment.values]));
+
+function matchesAlignment(entry, selection) {
+  const indexed = alignmentsById.get(entry.id);
+  if (!indexed || entry.source.url !== alignmentIndex.sourceUrl + '#page=' + indexed.page) return false;
+  const {kind, values} = indexed.alignment;
+  const matches = kind === selection || (kind === 'fixed' || kind === 'weighted') && values.includes(selection);
+  return matches && isReviewedCatalogEntry(entry);
+}
+
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
@@ -259,7 +272,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function search(params = new URLSearchParams(), preferredIds) {
-    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
+    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
     const q = (params.get('q') || '').trim().toLocaleLowerCase('ru');
     const kind = params.get('kind');
     const scope=params.get('scope')??'name';
@@ -288,6 +301,9 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const source = params.has('source') ? params.get('source').trim() : null;
     const spellClass = params.get('spellClass'), spellSubclass = params.get('spellSubclass');
     const component = params.get('component'), castingGroup = params.get('castingGroup'), movement = params.get('movement');
+    const alignment = params.get('alignment');
+    if (alignment !== null && (kind !== 'monster' || !alignmentFilters.has(alignment)))
+      throw new AppError(400, 'Неверное мировоззрение или категория');
     const order = catalogOrder(kind, params.get('sort'));
     if (source !== null && (!source || source.length > 500)) throw new AppError(400, 'Неверный источник');
     if (spellClass !== null && (kind !== 'spell' || !spellsByClass.has(spellClass))) throw new AppError(400, 'Неверный класс или категория');
@@ -328,7 +344,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && (!classSpells || classSpells.has(entry.id) && isReviewedCatalogEntry(entry))
       && components.every(part => entry.spell?.components.includes(part))
       && (castingGroup === null || Casting.castingGroup(entry.spell) === castingGroup)
-      && (movement === null || entry.monster?.speed[movement] > 0));
+      && (movement === null || entry.monster?.speed[movement] > 0)
+      && (alignment === null || matchesAlignment(entry, alignment)));
     if (!q) {
       if (order) eligible.sort(order);
       return { entries: eligible.slice(offset, offset + limit), total: eligible.length, limit, offset };

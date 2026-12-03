@@ -95,12 +95,18 @@ const SkazCatalog = (() => {
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
-  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source'],monster:['challengeMax','monsterType','size','movement','source'],item:['itemType','attunement','source']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source'],monster:['challengeMax','monsterType','size','movement','alignment','source'],item:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
   const classLabels = {bard:'Бард',cleric:'Жрец',druid:'Друид',paladin:'Паладин',ranger:'Следопыт',sorcerer:'Чародей',warlock:'Колдун',wizard:'Волшебник'};
   const castingLabels = {action:'Действие',bonus:'Бонусное действие',reaction:'Реакция',long:'Дольше действия'};
+  const alignmentLabels = {
+    'lawful-good':'Законно-доброе','neutral-good':'Нейтрально-доброе','chaotic-good':'Хаотично-доброе',
+    'lawful-neutral':'Законно-нейтральное',neutral:'Нейтральное','chaotic-neutral':'Хаотично-нейтральное',
+    'lawful-evil':'Законно-злое','neutral-evil':'Нейтрально-злое','chaotic-evil':'Хаотично-злое',
+    any:'Любое',restricted:'Ограниченный выбор',weighted:'Вероятностный выбор',unaligned:'Без мировоззрения',
+  };
   const movementLabels = {walk:'Ходьба',fly:'Полёт',swim:'Плавание',climb:'Лазание',burrow:'Рытьё'};
   const componentLabels = {V:'Вербальный',S:'Соматический',M:'Материальный','V,S':'Вербальный + соматический','V,M':'Вербальный + материальный','S,M':'Соматический + материальный','V,S,M':'Все три компонента'};
   const sorts = {
@@ -162,7 +168,8 @@ const SkazCatalog = (() => {
     const monsters=category==='monster'?select('challengeMax','Опасность до',options,extra.challengeMax)
       +select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)
       +select('size','Размер',Object.entries(monsterSizes),extra.size)
-      +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement):'';
+      +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
+      +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment):'';
     const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
