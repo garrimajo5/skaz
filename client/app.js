@@ -259,9 +259,9 @@ function getQuickResourceView(){
  if(!quickResourceView||quickResourceView.context!==context)quickResourceView={context,collapsed:false,showExhausted:false};
  return quickResourceView;
 }
-function syncQuickResourceView(){
- const slot=$('#play-quick-slot'), list=$('#quick-resource-list');
- if(!slot||!list)return;
+function syncQuickResourceView(slot=$('#play-quick-slot')){
+ const list=slot?.querySelector('#quick-resource-list');
+ if(!list)return;
  const {collapsed,showExhausted}=getQuickResourceView();
  slot.dataset.collapsed=String(collapsed);
  $('#play-resource-toggle').setAttribute('aria-expanded',String(!collapsed));
@@ -472,7 +472,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  }
  const resourceSlot=$('#play-quick-slot');
  if(resourceSlot&&quick.parentElement!==resourceSlot)resourceSlot.append(quick);
- syncQuickResourceView();
+ syncQuickResourceView(resourceSlot);
  if(resourceScroll){
   const viewport=quick.querySelector('.quick-resources')||quick;
   viewport.scrollTop=resourceScroll.top;
