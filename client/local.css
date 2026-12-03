@@ -92,6 +92,8 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 #dialog-content:has(.resource-review)>h2{font-size:26px;margin-block:8px;flex-shrink:0}
 #dialog-content:has(.resource-review)>p{font-size:12px;margin-block:6px;flex-shrink:0}
 .resource-review{min-height:0;flex:1}
+#dialog-content:has(.wallet-review){display:block}
+.wallet-review{min-block-size:max-content}
 #dialog-content:has(.resource-review)>.dialog-actions{flex-shrink:0;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 
 .resource-review thead{position:sticky;top:0;background:var(--panel)}

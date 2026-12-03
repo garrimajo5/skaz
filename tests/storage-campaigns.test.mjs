@@ -28,7 +28,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
-    click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled }) } }),
+    click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     profileRecovery:()=>{context.document.body={dataset:{profileEditors:'disabled'}};},
     advancementEnabled:()=>{context.document.body={dataset:{classAdvancement:'enabled'}};},
@@ -1429,6 +1429,28 @@ test('invalid manual-sheet draft IDs and shapes never restore, and storage failu
  local.setItem=()=>{throw new Error('full');};h.get('#sheet-form').oninput();assert.equal(h.get('#counter-name-0').value,'Keep resource');assert.match(h.get('#sheet-draft-status').textContent,/не сохранён/);
 });
 const editorDraftKeys=(local,kind)=>[...local.values.keys()].filter(k=>k.includes('entity-form')&&local.getItem(k).includes('"entityKind":"'+kind+'"'));
+test('wallet and full resource drafts stay separate for a maximum-length character id',async()=>{
+ const local=memory(),session=memory(),snapshot=payload(0);
+ snapshot.context.characterId='x'.repeat(80);
+ const h=harness(local,session,async()=>response(snapshot));
+ await h.api.boot();
+ await h.click('edit-resources');
+ resourceValues(h,{gold:'24',reason:'Полная форма'});
+ h.get('#resource-form').oninput();
+ await h.click('workspace-wallet');
+ h.get('#resource-gold').value='0';
+ h.get('#resource-reason').value='Кошелёк';
+ h.get('#resource-form').oninput();
+ const drafts=editorDraftKeys(local,'resource').map(key=>JSON.parse(local.getItem(key)));
+ assert.equal(drafts.length,2);
+ assert.ok(drafts.every(draft=>draft.entityId===snapshot.context.characterId));
+ await h.click('workspace-wallet');
+ assert.equal(h.get('#resource-gold').value,'0');
+ assert.equal(h.get('#resource-reason').value,'Кошелёк');
+ await h.click('edit-resources');
+ assert.equal(h.get('#resource-gold').value,'24');
+ assert.equal(h.get('#resource-reason').value,'Полная форма');
+});
 test('statistics draft restores blank and negative strings without applying them and clears after acknowledgement',async()=>{
  const local=memory(),session=memory(),calls=[];let current=payload(0);const transport=async(url,options)=>{if(options.method){calls.push(JSON.parse(options.body));current={...payload(1),characterStats:JSON.parse(options.body).stats};}return response(current);};const h=harness(local,session,transport);await h.api.boot();h.click('edit-stats');statsValues(h,{str:'',initiative:'-3'});h.get('#stats-form').oninput();const key=editorDraftKeys(local,'stats')[0];assert.equal(JSON.parse(local.getItem(key)).values.str,'');assert.equal(h.api.manualStats(),false);
  const next=harness(local,session,transport);await next.api.boot();next.click('edit-stats');assert.equal(next.get('#stats-str').value,'');assert.equal(next.get('#stats-initiative').value,'-3');assert.match(next.get('#stats-draft-status').textContent,/Восстановлен/);statsValues(next);await next.get('#stats-form').onsubmit({preventDefault(){}});assert.equal(calls.length,1);assert.equal(calls[0].formDraftKey,undefined);assert.equal(local.getItem(key),null);assert.equal(next.api.manualStats(),true);

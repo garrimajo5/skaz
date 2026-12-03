@@ -400,8 +400,9 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
+ const actorActionSelector='#workspace-health, #workspace-wallet';
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
-  ?document.activeElement?.closest?.('#main .workspace-actions button[id]')
+  ?document.activeElement?.closest?.('#main .workspace-actions button[id]')||document.activeElement?.closest?.(actorActionSelector)
   :null;
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
@@ -498,7 +499,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  }
  if(actionFocus&&!actionFocus.isConnected&&document.activeElement===document.body){
   const action=document.getElementById(actionFocus.id);
-  if(action?.closest('#main .workspace-actions')&&!action.disabled)action.focus({preventScroll:true});
+  if((action?.closest('#main .workspace-actions')||action?.matches?.(actorActionSelector))&&!action.disabled)action.focus({preventScroll:true});
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
@@ -594,7 +595,7 @@ function restDialog() {
  };
 }
 
-let healthDialogTrigger = null;
+let actorDialogTrigger = null;
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
  if(notification.parentElement!==dialog)return;
@@ -615,8 +616,8 @@ function modal(html,{retainView=false}={}){
  }
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest('#workspace-health');
-  healthDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
+  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet');
+  actorDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
  content.innerHTML=html;SkazStorage.decorate?.(content);
@@ -627,17 +628,17 @@ function modal(html,{retainView=false}={}){
   content.focus({preventScroll:true});
  }
 }
-function restoreHealthDialogFocus() {
+function restoreActorDialogFocus() {
  const dialog = $('#dialog');
  if (dialog.open) return;
- const previous = healthDialogTrigger;
- healthDialogTrigger = null;
+ const previous = actorDialogTrigger;
+ actorDialogTrigger = null;
  // The server can refresh the panel while this dialog is open.
  if (!previous || previous.trigger.isConnected || previous.route !== routeVersion ||
      previous.context !== SkazStorage.contextKey()) return;
  const focused = document.activeElement;
  if (focused !== document.body && !dialog.contains(focused)) return;
- const replacement = $('#workspace-health');
+ const replacement = document.getElementById(previous.trigger.id);
  if (replacement && !replacement.disabled) replacement.focus({preventScroll: true});
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
@@ -702,7 +703,7 @@ function positionWorkspaceNotice(){
  const top=topUndo?(viewport?.offsetTop??0):bounds.top;
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const headingControls=topUndo?'#session-menu-trigger, .play-heading h1, .play-heading button, ':'';
- const controls=$$(headingControls+'#workspace-health, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
+ const controls=$$(headingControls+'#workspace-health, #workspace-wallet, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
@@ -1011,7 +1012,7 @@ if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
-$('#dialog').addEventListener('close', restoreHealthDialogFocus);
+$('#dialog').addEventListener('close', restoreActorDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open)releaseDialogNotice();
 });
