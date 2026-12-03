@@ -293,7 +293,7 @@ const SkazPlayPresentation = (() => {
     const battleButtons=`<div class="play-battle-controls" role="group" aria-label="Бой">
       <button type="button" id="play-battle-end" ${round?'':'hidden'} aria-label="Завершить бой" title="Завершить бой"><span data-ui-icon="close" aria-hidden="true"></span></button>
       <button type="button" id="play-battle-toggle" ${round?'hidden':''}>Начать бой</button>
-      <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span data-ui-icon="add" aria-hidden="true"></span>Раунд <small id="play-round-label">${round}</small></button>
+      <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-copy"><span class="play-round-title"><span data-ui-icon="add" aria-hidden="true"></span>Раунд</span> <small id="play-round-label">${round}</small></span></button>
     </div>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}

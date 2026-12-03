@@ -920,7 +920,9 @@ test('a manual battle switches the controls in the heading without repainting Qu
  assert.equal(start.hidden,true);
  assert.equal(end.hidden,false);
  assert.equal(round.hidden,false);
- assert.match(h.api.view(),/id="play-next-round"[^>]*Текущий раунд 1[^>]*><span data-ui-icon="add"/);
+ const nextRoundMarkup=h.api.view().match(/<button[^>]*id="play-next-round"[^>]*>.*?<\/button>/)?.[0]||'';
+ assert.match(nextRoundMarkup,/aria-label="Следующий раунд\. Текущий раунд 1"/);
+ assert.match(nextRoundMarkup,/<span data-ui-icon="add" aria-hidden="true"><\/span>/);
  await h.click('play-next-round');
  assert.match(round['aria-label'],/Текущий раунд 2/);
  assert.equal(h.get('play-round-label').textContent,'2');
