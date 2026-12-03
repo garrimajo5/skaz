@@ -965,3 +965,19 @@ test('EEPC external links require the reviewed PDF, a bounded page and the corre
   assert.match(html,/Wizards of the Coast, новая вкладка/);
   assert.match(h.view(),/selected>Стихийное зло · PDF<\/option>/);
 });
+
+test('Xanathar entries reuse the protected D&D Beyond link and show their source option once',async()=>{
+  const h=harness();
+  const source={id:'xge-2017',title:'Xanathar’s Guide to Everything',ruleset:'5e-2014'};
+  const link={
+    referenceId:'xge-2017/dndsu:spells:465',name:{ru:'Церемония',en:'Ceremony'},level:1,ruleset:'5e-2014',
+    source:{...source,url:'https://www.dndbeyond.com/spells/14760-ceremony'},
+  };
+  h.submit('Церемония',{kind:'spell',source:source.title,level:'1'});
+  respond(h.requests[0],{entries:[],total:0,spellSourceLinks:{status:'ready',items:[link]}});
+  respond(h.requests[1],{...coverage,filters:{sources:{spell:[source.title]}},spellSourceLinkSources:[source]});
+  await settle();
+  assert.match(h.publisherRegion.innerHTML,/href="https:\/\/www\.dndbeyond\.com\/spells\/14760-ceremony"/);
+  assert.match(h.publisherRegion.innerHTML,/Руководство Занатара обо всём · D&amp;D 2014/);
+  assert.equal([...h.view().matchAll(/Руководство Занатара обо всём<\/option>/g)].length,1);
+});

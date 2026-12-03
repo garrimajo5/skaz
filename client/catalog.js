@@ -88,8 +88,10 @@ const SkazCatalog = (() => {
   const isHome=()=>!query&&!kind&&!detailFilter&&!sort&&!Object.values(extraFilters).some(Boolean)&&typeof SkazStorage.spellbookData==='function';
 
   let detailFilter='', sort='', coverageOwner='';
+  const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const publisherSources = {
-    'phb-2014':{label:'Книга игрока',publisher:'D&D Beyond',url:/^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/},
+    'phb-2014':{label:'Книга игрока',publisher:'D&D Beyond',url:publisherSpellUrl},
+    'xge-2017':{label:'Руководство Занатара обо всём',publisher:'D&D Beyond',url:publisherSpellUrl},
     'eepc-pdf-2016':{label:'Стихийное зло · PDF',publisher:'Wizards of the Coast',url:/^https:\/\/media\.wizards\.com\/2016\/downloads\/DND\/EE-Players-Companion\.pdf#page=(1[5-9]|2[0-4])$/},
   };
   let publisherRequestKey = null, publisherResponse = null;
