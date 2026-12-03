@@ -1,0 +1,656 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "targetPrinting": "future",
+  "inputSha256": {
+    "catalog/eepc-spell-inventory-2014.json": "157c22d98ca38eec8f3139f76f8bb630490163877b61e09ea416847523910a88",
+    "catalog/pota-spell-errata-locators-2014.json": "73c70cf1fc092d1c4f5103af8646c6d24da9c336d0478b957f3c50c6b9baa31a",
+    "catalog/xge-eepc-spell-locators-2014.json": "5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17"
+  },
+  "publisherSources": {
+    "eepc": [
+      {
+        "id": "ee2015",
+        "url": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf",
+        "sha256": "c520bf96adb66923113abe2931fb068fca06f5ac075a6298f8af45c07d4c197c",
+        "pageCount": 25
+      },
+      {
+        "id": "ee2016",
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "pageCount": 25
+      }
+    ],
+    "potaErrata": {
+      "url": "https://media.wizards.com/2016/downloads/DND/PotA-Errata.pdf",
+      "sha256": "bb61b0aa9eb57e35938dba0cb629dd2986f1c7dcef8e956d983631beecca4dd2",
+      "pageCount": 3,
+      "version": "1.5",
+      "appendixPdfPages": [
+        2,
+        3
+      ]
+    }
+  },
+  "records": [
+    {
+      "observationId": "dndsu:spells:412",
+      "observedName": "Abi-Dalzim's horrid wilting",
+      "potaPrintedPage": 233,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2367-abi-dalzims-horrid-wilting",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          15,
+          15
+        ],
+        "ee2016": [
+          15,
+          15
+        ]
+      },
+      "checks": [
+        {
+          "change": "damage",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "plants",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:387",
+      "observedName": "Bones of the earth",
+      "potaPrintedPage": 233,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2371-bones-of-the-earth",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          15,
+          15
+        ],
+        "ee2016": [
+          15,
+          15
+        ]
+      },
+      "checks": [
+        {
+          "change": "clearing-time",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:386",
+      "observedName": "Catapult",
+      "potaPrintedPage": 233,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2372-catapult",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          15,
+          15
+        ],
+        "ee2016": [
+          15,
+          15
+        ]
+      },
+      "checks": [
+        {
+          "change": "range",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:373",
+      "observedName": "Control winds",
+      "potaPrintedPage": 234,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2375-control-winds",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          16,
+          17
+        ],
+        "ee2016": [
+          16,
+          17
+        ]
+      },
+      "checks": [
+        {
+          "change": "weapon-attack-disadvantage",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:410",
+      "observedName": "Create bonfire",
+      "potaPrintedPage": 235,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2373-create-bonfire",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 1
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          16,
+          16
+        ],
+        "ee2016": [
+          17,
+          17
+        ]
+      },
+      "checks": [
+        {
+          "change": "entry-trigger",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "ignition",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:406",
+      "observedName": "Dust devil",
+      "potaPrintedPage": 235,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2376-dust-devil",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 2
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          17,
+          17
+        ],
+        "ee2016": [
+          17,
+          17
+        ]
+      },
+      "checks": [
+        {
+          "change": "failed-save-damage-and-push",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:413",
+      "observedName": "Earthbind",
+      "potaPrintedPage": 235,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2377-earthbind",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 2
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          17,
+          17
+        ],
+        "ee2016": [
+          17,
+          17
+        ]
+      },
+      "checks": [
+        {
+          "change": "safe-descent",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:379",
+      "observedName": "Earth tremor",
+      "potaPrintedPage": 236,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2378-earth-tremor",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 2
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          17,
+          17
+        ],
+        "ee2016": [
+          17,
+          17
+        ]
+      },
+      "checks": [
+        {
+          "change": "range",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "clearing-time",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:388",
+      "observedName": "Ice knife",
+      "potaPrintedPage": 237,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2384-ice-knife",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 2
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          19,
+          19
+        ],
+        "ee2016": [
+          19,
+          19
+        ]
+      },
+      "checks": [
+        {
+          "change": "burst-targets",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:385",
+      "observedName": "Immolation",
+      "potaPrintedPage": 237,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2385-immolation",
+        "eepcIndexPage": 1,
+        "xgeIndexPage": 2
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          19,
+          19
+        ],
+        "ee2016": [
+          19,
+          19
+        ]
+      },
+      "checks": [
+        {
+          "change": "initial-damage",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "subsequent-damage",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "ash",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:393",
+      "observedName": "Investiture of stone",
+      "potaPrintedPage": 237,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2388-investiture-of-stone",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 3
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          19,
+          20
+        ],
+        "ee2016": [
+          19,
+          20
+        ]
+      },
+      "checks": [
+        {
+          "change": "resistance",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:378",
+      "observedName": "Magic stone",
+      "potaPrintedPage": 238,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2391-magic-stone",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 3
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          20,
+          20
+        ],
+        "ee2016": [
+          20,
+          20
+        ]
+      },
+      "checks": [
+        {
+          "change": "recast-ends-previous",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:400",
+      "observedName": "Pyrotechnics",
+      "potaPrintedPage": 239,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2396-pyrotechnics",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 4
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          21,
+          21
+        ],
+        "ee2016": [
+          21,
+          21
+        ]
+      },
+      "checks": [
+        {
+          "change": "flame-size",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:407",
+      "observedName": "Thunderclap",
+      "potaPrintedPage": 240,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2401-thunderclap",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 5
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          22,
+          22
+        ],
+        "ee2016": [
+          22,
+          22
+        ]
+      },
+      "checks": [
+        {
+          "change": "range",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "affected-creatures",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:403",
+      "observedName": "Tidal wave",
+      "potaPrintedPage": 240,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2402-tidal-wave",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 5
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          22,
+          22
+        ],
+        "ee2016": [
+          22,
+          22
+        ]
+      },
+      "checks": [
+        {
+          "change": "water-disappears",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:402",
+      "observedName": "Transmute rock",
+      "potaPrintedPage": 240,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2403-transmute-rock",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 5
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          22,
+          23
+        ],
+        "ee2016": [
+          22,
+          23
+        ]
+      },
+      "checks": [
+        {
+          "change": "duration",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "save-and-breaking",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:380",
+      "observedName": "Vitriolic sphere",
+      "potaPrintedPage": 241,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2404-vitriolic-sphere",
+        "eepcIndexPage": 2,
+        "xgeIndexPage": 5
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          23,
+          23
+        ],
+        "ee2016": [
+          23,
+          23
+        ]
+      },
+      "checks": [
+        {
+          "change": "burst-shape",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "failed-save-damage",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:377",
+      "observedName": "Watery sphere",
+      "potaPrintedPage": 241,
+      "digitalLocator": {
+        "cardUrl": "https://www.dndbeyond.com/spells/2408-watery-sphere",
+        "eepcIndexPage": 3,
+        "xgeIndexPage": 5
+      },
+      "eepcPageRanges": {
+        "ee2015": [
+          23,
+          23
+        ],
+        "ee2016": [
+          23,
+          23
+        ]
+      },
+      "checks": [
+        {
+          "change": "radius",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "initial-saves",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "repeat-save",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "over-capacity-prefix",
+          "matches": {
+            "ee2015": true,
+            "ee2016": true
+          }
+        },
+        {
+          "change": "per-turn-limit-removed",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        },
+        {
+          "change": "water-disappears",
+          "matches": {
+            "ee2015": false,
+            "ee2016": false
+          }
+        }
+      ]
+    }
+  ],
+  "directPotaAppendixRead": false,
+  "directXgePrintRead": false,
+  "automaticRulesPatch": false,
+  "textReusePermission": "not-established",
+  "approvedDenominator": null
+}
