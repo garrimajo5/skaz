@@ -1580,12 +1580,14 @@ test('queue reconciliation preserves the active queue when the final server snap
 
   current = payload(1);
   await h.click('resource-review');
-  current = {...current, characterStats:{abilities:{str:'unknown'}}};
-  await h.get('#resource-review-accept').onclick();
-  assert.equal(h.api.pendingCount(), 1);
-  assert.equal(h.api.resourceConflictInContext(), true);
-  assert.ok(![...local.values.keys()].some(key => key.includes(':archive:')));
-  assert.match(h.dialog(), /Сверить очередь/);
+  for (const change of [{characterStats:{abilities:{str:'unknown'}}}, {state:{}}, {state:{...seed,hp:3}}]){
+    current = {...payload(1), ...change};
+    await h.get('#resource-review-accept').onclick();
+    assert.equal(h.api.pendingCount(), 1);
+    assert.equal(h.api.resourceConflictInContext(), true);
+    assert.ok(![...local.values.keys()].some(key => key.includes(':archive:')));
+    assert.match(h.dialog(), /Сверить очередь/);
+  }
 
   current = payload(1);
   await h.get('#resource-review-accept').onclick();

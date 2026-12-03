@@ -168,7 +168,11 @@ const SkazStorage = (() => {
       try{
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
         const fresh=await request('/api/workspace');
-        if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||JSON.stringify(fresh.context)!==JSON.stringify(remote.context))throw new Error('Игра изменилась. Открой сверку заново');
+        validateReviewSnapshot(fresh);
+        if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||
+          JSON.stringify(fresh.context)!==JSON.stringify(remote.context)||JSON.stringify(fresh.state)!==JSON.stringify(remote.state)){
+          throw new Error('Игра изменилась. Открой сверку заново');
+        }
         validateReviewSnapshot(fresh);
         resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
         apply(fresh,{fromResourceReview:true});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
