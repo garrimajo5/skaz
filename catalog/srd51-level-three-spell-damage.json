@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-three",
+  "counts": {
+    "attack-modifier": 1,
+    "direct": 7,
+    "none": 33,
+    "self-hazard": 1
+  },
+  "entries": {
+    "srd51:2014:spell:animate-dead": {
+      "page": 115,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:beacon-of-hope": {
+      "page": 121,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:bestow-curse": {
+      "page": 121,
+      "damage": {
+        "kind": "attack-modifier",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:blink": {
+      "page": 122,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:call-lightning": {
+      "page": 123,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "lightning"
+        ]
+      }
+    },
+    "srd51:2014:spell:clairvoyance": {
+      "page": 124,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:conjure-animals": {
+      "page": 127,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:counterspell": {
+      "page": 131,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:create-food-and-water": {
+      "page": 131,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:daylight": {
+      "page": 133,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:dispel-magic": {
+      "page": 136,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:fear": {
+      "page": 142,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:fireball": {
+      "page": 144,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:fly": {
+      "page": 146,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:gaseous-form": {
+      "page": 148,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:glyph-of-warding": {
+      "page": 149,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ],
+        "typeSelection": "chosen-runes"
+      }
+    },
+    "srd51:2014:spell:haste": {
+      "page": 153,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:hypnotic-pattern": {
+      "page": 155,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:lightning-bolt": {
+      "page": 159,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "lightning"
+        ]
+      }
+    },
+    "srd51:2014:spell:magic-circle": {
+      "page": 160,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:major-image": {
+      "page": 162,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mass-healing-word": {
+      "page": 163,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:meld-into-stone": {
+      "page": 163,
+      "damage": {
+        "kind": "self-hazard",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "srd51:2014:spell:nondetection": {
+      "page": 167,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:phantom-steed": {
+      "page": 167,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:plant-growth": {
+      "page": 169,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:protection-from-energy": {
+      "page": 173,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:remove-curse": {
+      "page": 174,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:revivify": {
+      "page": 175,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sending": {
+      "page": 177,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sleet-storm": {
+      "page": 180,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:slow": {
+      "page": 180,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:speak-with-dead": {
+      "page": 181,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:speak-with-plants": {
+      "page": 181,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:spirit-guardians": {
+      "page": 182,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic",
+          "radiant"
+        ],
+        "typeSelection": "caster-alignment"
+      }
+    },
+    "srd51:2014:spell:stinking-cloud": {
+      "page": 182,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:tiny-hut": {
+      "page": 187,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:tongues": {
+      "page": 187,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:vampiric-touch": {
+      "page": 189,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:water-breathing": {
+      "page": 191,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:water-walk": {
+      "page": 191,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:wind-wall": {
+      "page": 192,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    }
+  }
+}
