@@ -218,7 +218,7 @@ const SkazPlayPresentation = (() => {
     const amount = view.wallet ? coinGold(view.wallet.totalCopper) : `${view.gold} зм`;
     const count = view.wallet?.present.length ?? 0;
     const types = count === 1 ? 'вид монет' : count < 5 ? 'вида монет' : 'видов монет';
-    const balance = `<strong>${escape(amount)}</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
+    const balance = `<strong class="play-wallet-balance"><span data-ui-icon="coin" aria-hidden="true"></span>${escape(amount)}</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
     if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${balance}</div>`;
     const label = view.wallet ? `${amount} в пересчёте, ${count} ${types}. ${view.coinEditing?'Изменить остатки':'Изменить золото'}` : `${amount}. Изменить`;
     return `<button id="workspace-wallet" type="button" class="play-gold" aria-haspopup="dialog" aria-label="Кошелёк: ${escape(label)}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${balance}</button>`;
@@ -322,7 +322,7 @@ const SkazPlayPresentation = (() => {
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButtons)}
       ${actorStrip(actor)}
-      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><h2 class="play-rail-heading">Экономика хода</h2>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою можно менять остаток. Новый раунд восстанавливает действия.</p></section>${summon?'':resources()}</div>
+      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><h2 class="play-rail-heading">Экономика хода</h2>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик, чтобы изменить остаток. Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
       <div class="play-layout">
         <div class="play-actions">
           ${switcher}
