@@ -843,6 +843,12 @@ const SkazPlay = (()=>{
   updateSearchViewport();
   const field=document.getElementById('play-search-query');
   field.focus({preventScroll:true});
+  field.onkeydown=event=>{
+   if(event.key!=='Escape'||event.isComposing||event.defaultPrevented)return;
+   // The native search field consumes Escape to clear its text before the dialog can close.
+   event.preventDefault();
+   closeModal();
+  };
   const list=document.getElementById('play-search-results');
   const status=document.getElementById('play-search-status');
   const clearResults=message=>{
