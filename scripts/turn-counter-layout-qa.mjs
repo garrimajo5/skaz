@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {writeFile} from 'node:fs/promises';
+import {dirname, join, resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [playwrightPackage, reportPath, previousCss] = process.argv.slice(2);
+if (!playwrightPackage || !reportPath) {
+  throw new Error('Usage: node scripts/turn-counter-layout-qa.mjs PLAYWRIGHT_PACKAGE REPORT_JSON [PREVIOUS_PLAY_LAYOUT_CSS]');
+}
+
+const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
+const origin = 'http://127.0.0.1:4337';
+const sizes = [[320, 568], [390, 844], [700, 212], [820, 1180], [1180, 820], [1512, 982]];
+const themes = ['polar', 'coal', 'atlas'];
+const fixture = createQuickAccessFixture();
+const turnIds = ['attack', 'action', 'bonus', 'reaction'].map(kind => 'play-turn-' + kind);
+
+async function measure(page) {
+  return page.locator('.play-turn-counts button').evaluateAll(buttons => buttons.map(button => {
+    const box = button.getBoundingClientRect();
+    const items = [...button.querySelectorAll('.play-turn-caption, strong')].map(node => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect();
+      return text.left >= box.left - 0.1 && text.right <= box.right + 0.1;
+    });
+    return {id: button.id, x: box.x, y: box.y + scrollY, width: box.width, height: box.height,
+      captionFits: items[0], countFits: items[1]};
+  }));
+}
+
+async function startBattle(page, theme) {
+  await page.addInitScript(value => localStorage.setItem('skaz-theme', value), theme);
+  await page.goto(origin + '/?qa=turn-counter-layout-252#play');
+  await page.locator('#play-battle-toggle').press('Enter');
+  await page.locator('#play-next-round').waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+async function snapshot(page, name) {
+  await page.locator('.play-turn-counts').evaluate(element => element.scrollIntoView({block: 'center'}));
+  await page.screenshot({path: join(dirname(resolve(reportPath)), name + '.png')});
+}
+
+const results = [];
+let baseline;
+try {
+  await new Promise((resolve, reject) => {
+    fixture.server.once('error', reject);
+    fixture.server.listen(4337, '127.0.0.1', resolve);
+  });
+  for (const minimumFont of [null, 24]) {
+    const browser = await chromium.launch({
+      channel: 'msedge',
+      args: minimumFont ? ['--blink-settings=minimumFontSize=' + minimumFont] : [],
+    });
+    try {
+      if (minimumFont && previousCss) {
+        const page = await browser.newPage({viewport: {width: 320, height: 568}, hasTouch: true});
+        try {
+          await page.route('**/play-layout.css', route => route.fulfill({path: previousCss, contentType: 'text/css'}));
+          await startBattle(page, 'polar');
+          baseline = await measure(page);
+          assert.equal(baseline.filter(button => !button.captionFits).length, 4);
+          await snapshot(page, 'turn-counter-before');
+        } finally {
+          await page.close();
+        }
+      }
+      for (const [width, height] of sizes) {
+        for (const theme of themes) {
+          const page = await browser.newPage({viewport: {width, height}, hasTouch: true});
+          page.setDefaultTimeout(7500);
+          try {
+            await startBattle(page, theme);
+            const buttons = await measure(page);
+            const label = width + '×' + height + ' ' + theme + ' ' + (minimumFont ?? 'default');
+            assert.deepEqual(buttons.map(button => button.id), turnIds, label);
+            assert.ok(buttons.every(button => button.captionFits && button.countFits &&
+              button.width >= 44 && button.height >= 44), label);
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
+            const rows = new Set(buttons.map(button => button.y)).size;
+            assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
+
+            await page.locator('#' + turnIds[0]).focus();
+            for (const id of turnIds.slice(1)) {
+              await page.keyboard.press('Tab');
+              assert.equal(await page.evaluate(() => document.activeElement.id), id, label);
+            }
+            const attack = page.locator('#' + turnIds[0]);
+            if (width === 390 || width === 1180) await attack.tap();
+            else await attack.press('Enter');
+            const editor = page.locator('#play-turn-form');
+            await editor.locator('input[name=remaining]').fill('9999');
+            await editor.locator('input[name=maximum]').fill('0');
+            await editor.locator('button[type=submit]').click();
+            await editor.waitFor({state: 'hidden'});
+            assert.equal(await attack.locator('strong').textContent(), '9999', label);
+            assert.equal(await page.evaluate(() => document.activeElement.id), turnIds[0], label);
+            assert.deepEqual(await measure(page), buttons, label);
+            await page.locator('#play-next-round').press('Enter');
+            assert.equal(await attack.locator('strong').textContent(), '0', label);
+            assert.deepEqual(await measure(page), buttons, label);
+            if (minimumFont && width === 320 && theme === 'polar') await snapshot(page, 'turn-counter-after');
+
+            results.push({width, height, theme, minimumFont, rows, buttons, input: width === 390 || width === 1180 ? 'touch' : 'keyboard'});
+            console.log(label + ' · ' + rows + ' row(s)');
+          } finally {
+            await page.close();
+          }
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  }
+  await writeFile(reportPath, JSON.stringify({baseline, results}, null, 2) + '\n');
+} finally {
+  await fixture.stop();
+}

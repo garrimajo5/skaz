@@ -948,13 +948,14 @@ body[data-page="play"] .play-layout { display: block; }
   border-block-end: 1px solid var(--line);
 }
 .play-turn-counts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 3px;
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 .play-turn-counts button {
+  flex: 0 1 auto;
   display: grid;
   grid-template-columns: auto auto;
   align-content: center;
@@ -962,7 +963,7 @@ body[data-page="play"] .play-layout { display: block; }
   justify-items: center;
   gap: 2px 4px;
   min-block-size: var(--touch, 44px);
-  min-inline-size: 0;
+  min-inline-size: var(--touch, 44px);
   padding: 3px 4px;
   border-radius: var(--radius-control, 8px);
   background: transparent;
@@ -971,7 +972,7 @@ body[data-page="play"] .play-layout { display: block; }
 .play-turn-counts button [data-ui-icon] { grid-column: 1; grid-row: 1; color: var(--accent); }
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
-.play-turn-counts strong { grid-column: 2; grid-row: 1; font-variant-numeric: tabular-nums; }
+.play-turn-counts strong { grid-column: 2; grid-row: 1; min-inline-size: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
 .play-turn-caption { grid-column: 1 / -1; color: var(--muted); font-size: var(--ui-small); }
 .play-resources {
   position: static;
@@ -1086,12 +1087,13 @@ body[data-page="play"] .play-layout { display: block; }
 #quick-state .quick-tools-panel #play-health-history { min-block-size: var(--touch, 44px); }
 #quick-state .quick-tools-panel #play-health-history svg { width: 16px; height: 16px; }
 @media (max-width: 700px) {
-  .play-turn-counts { inline-size: min(100%, 24rem); }
   .play-resources { flex-basis: 100%; }
 }
 @media (max-width: 380px) {
   #play-battle-toggle, #play-next-round { inline-size: 8.5em; }
   #play-round-label { min-inline-size: 2ch; }
+  .play-turn-counts button { column-gap: 2px; padding-inline: 2px; }
+  .play-turn-counts strong { font-size: var(--ui-small); }
 }
 
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
