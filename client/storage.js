@@ -323,9 +323,9 @@ const SkazStorage = (() => {
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
-    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||
+    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
-      !payload.replayed&&payload.revision===revision+1;
+      (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
     const refreshResources=sameContext&&(refreshAfterWrite||fromResourceReview&&destination==='library');
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
@@ -376,7 +376,7 @@ const SkazStorage = (() => {
     if(pending?.permissionDenied)throw new Error('Сервер отклонил этот черновик по правам. Скачай его и загрузи актуальную игру.');
     status = 'saving'; message = ''; paint();
     try {
-      const { operation, formDraftKey, permissionDenied, personConflict, campaignFileHash, ...body } = pending;
+      const { operation, formDraftKey, permissionDenied, personConflict, campaignFileHash, walletOnly, ...body } = pending;
       if(operation==='campaign-person'){body.operation=body.personOperation;delete body.personOperation;}
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
@@ -396,14 +396,14 @@ const SkazStorage = (() => {
       throw error;
     }
   }
-  async function commit(next, label, formDraftKey) {
+  async function commit(next, label, formDraftKey, {walletOnly=false}={}) {
     if (demo) {
       localStorage.setItem('skaz-v1', JSON.stringify(next));
       return;
     }
     if (status !== 'ready') throw new Error('Сначала заверши сохранение или восстанови соединение');
     requirePermission('character');
-    pending = { mutationId: crypto.randomUUID(), expectedRevision: revision, label, state: clean(next), ...(formDraftKey?{formDraftKey}:{}) };
+    pending = { mutationId: crypto.randomUUID(), expectedRevision: revision, label, state: clean(next), ...(formDraftKey?{formDraftKey}:{}), ...(walletOnly?{walletOnly}:{}) };
     rememberDraft();
     return sendPending();
   }
@@ -1145,34 +1145,47 @@ const SkazStorage = (() => {
     if(original?.ruleAcknowledgements?.length)$('#stats-agreements').onclick=()=>$('#stats-form').onsubmit({preventDefault(){}},true);
     if(original)$('#stats-template').onclick=()=>{draft.save();modal('<h2>Вернуть шаблон?</h2><p>Ручные характеристики будут заменены исходными значениями барда 5 уровня. Ресурсы, предметы и записи сохранятся.</p><button id="stats-reset-confirm" class="primary">Подтвердить возврат</button>');$('#stats-reset-confirm').onclick=()=>submit(null);};
   }
-  function editResources(){
+  function editResources(walletOnly=false){
     if(demo||!can('character')||!activeContext)return toast('Ресурсы доступны после подключения с правом изменения персонажа');
     const key=snapshotKey(),before=clean(state);
-    const fields=[['hp','Текущие хиты',0,999],['maxHp','Максимум хитов',1,999],['gold','Золото, зм',0,1000000000],['inspiration','Бардовское вдохновение',0,4],['slot1','Ячейки 1 круга',0,4],['slot2','Ячейки 2 круга',0,3],['slot3','Ячейки 3 круга',0,2]].filter(([id])=>!characterSheet||['hp','maxHp','gold'].includes(id));
+    const fields=[['hp','Текущие хиты',0,999],['maxHp','Максимум хитов',1,999],['gold','Золото, зм',0,1000000000],['inspiration','Бардовское вдохновение',0,4],['slot1','Ячейки 1 круга',0,4],['slot2','Ячейки 2 круга',0,3],['slot3','Ячейки 3 круга',0,2]].filter(([id])=>walletOnly?id==='gold':!characterSheet||['hp','maxHp','gold'].includes(id));
     const original={hp:before.hp,maxHp:before.maxHp,gold:before.gold,inspiration:before.inspiration,slot1:before.slots[1],slot2:before.slots[2],slot3:before.slots[3]};
     const current=()=>key===snapshotKey()&&can('character');let busy=false;
-    const changed=()=>toast('Игра или права изменились. Открой ресурсы заново.');
+    const changed=()=>toast(walletOnly?'Игра или права изменились. Открой кошелёк заново.':'Игра или права изменились. Открой ресурсы заново.');
+    const editorId=walletOnly?activeContext.characterId+'-wallet':activeContext.characterId;
+    const editorTitle=walletOnly?'Кошелёк':'Ресурсы персонажа';
+    const description=walletOnly?'Укажи новый остаток золота после расчёта за столом.':'Укажи новые остатки после расчёта за столом. Это полные значения, не прибавка или списание.';
+    const resourceHint=walletOnly?'':characterSheet?'Счётчики собственного класса доступны в редакторе «Свой класс».':'Ячейки и вдохновение ограничены шаблоном барда 5 уровня: 4/3/2 ячейки и 4 вдохновения.';
     function form(values=original,reason=''){
       if(!current())return changed();
-      modal(`<h2>Ресурсы персонажа</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. Укажи новые остатки после расчёта за столом. Это полные значения, не прибавка или списание.</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form"><div class="entity-fields"><div class="resource-fields">${fields.map(([id,title,min,max])=>`<label for="resource-${id}">${title}<input id="resource-${id}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" required value="${values[id]}"></label>`).join('')}</div><label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}"><p>${characterSheet?'Счётчики собственного класса доступны в редакторе «Свой класс».':'Ячейки и вдохновение ограничены шаблоном барда 5 уровня: 4/3/2 ячейки и 4 вдохновения.'} Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p></div><div class="dialog-actions"><button class="primary" type="submit">Проверить изменения</button></div></form>`);
-      const draft=entityFormDraft('resource',{id:activeContext.characterId},activeContext.characterId,()=>Object.fromEntries([...fields.map(([id])=>[id,$('#resource-'+id).value]),['reason',$('#resource-reason').value]]),raw=>{for(const [id]of fields)$('#resource-'+id).value=raw[id];$('#resource-reason').value=raw.reason;},raw=>validEditorDraft(raw,[...fields.map(([id])=>[id,16]),['reason',100]]));
+      modal(`<h2>${editorTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. ${description}</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form"><div class="entity-fields"><div class="resource-fields">${fields.map(([id,title,min,max])=>`<label for="resource-${id}">${title}<input id="resource-${id}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" required value="${values[id]}"></label>`).join('')}</div><label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}"><p>${resourceHint?resourceHint+' ':''}Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p></div><div class="dialog-actions"><button class="primary" type="submit">Проверить изменения</button></div></form>`);
+      const draft=entityFormDraft('resource',{id:editorId},editorId,()=>Object.fromEntries([...fields.map(([id])=>[id,$('#resource-'+id).value]),['reason',$('#resource-reason').value]]),raw=>{for(const [id]of fields)$('#resource-'+id).value=raw[id];$('#resource-reason').value=raw.reason;},raw=>validEditorDraft(raw,[...fields.map(([id])=>[id,16]),['reason',100]]));
       $('#resource-form').onsubmit=event=>{
         event.preventDefault();if(!current())return changed();draft.save();
         const values={};for(const [id,title,min,max]of fields){const raw=$('#resource-'+id).value.trim(),number=Number(raw);if(!/^\d+$/.test(raw)||!Number.isSafeInteger(number)||number<min||number>max)return toast(title+': целое число от '+min+' до '+max);values[id]=number;}
-        if(values.hp>values.maxHp)return toast('Текущие хиты не могут превышать максимум. Укажи оба значения явно.');
+        if(!walletOnly&&values.hp>values.maxHp)return toast('Текущие хиты не могут превышать максимум. Укажи оба значения явно.');
         const reason=$('#resource-reason').value.trim();if(reason.length>100)return toast('Причина: не более 100 символов');
         review(values,reason,draft.key);
       };
     }
     function review(values,reason,formDraftKey){
       const differences=fields.filter(([id])=>values[id]!==original[id]);
-      if(!differences.length)return toast('Ресурсы уже имеют эти значения');
-      modal(`<h2>Проверить ресурсы</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review" role="region" aria-label="Сравнение ресурсов" tabindex="0"><table><thead><tr><th scope="col">Ресурс</th><th scope="col">Сейчас</th><th scope="col">Будет</th></tr></thead><tbody>${differences.map(([id,title])=>`<tr><th scope="row">${title}</th><td>${original[id]}</td><td>${values[id]}</td></tr>`).join('')}</tbody></table></div>${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
+      if(!differences.length)return toast(walletOnly?'Остаток золота уже имеет это значение':'Ресурсы уже имеют эти значения');
+      modal(`<h2>${walletOnly?'Проверить остаток золота':'Проверить ресурсы'}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0"><table><thead><tr><th scope="col">Ресурс</th><th scope="col">Сейчас</th><th scope="col">Будет</th></tr></thead><tbody>${differences.map(([id,title])=>`<tr><th scope="row">${title}</th><td>${original[id]}</td><td>${values[id]}</td></tr>`).join('')}</tbody></table></div>${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
       $('#resource-back').onclick=()=>form(values,reason);
       $('#resource-confirm').onclick=async()=>{
         if(busy)return;if(!current())return changed();busy=true;
-        const next={...before,hp:values.hp,maxHp:values.maxHp,gold:values.gold,inspiration:values.inspiration??before.inspiration,slots:characterSheet?before.slots:{1:values.slot1,2:values.slot2,3:values.slot3}};
-        closeModal();try{await commit(next,'Ручная корректировка ресурсов'+(reason?' · '+reason:''),formDraftKey);toast('Ресурсы сохранены');}catch(error){toast(error.message);}finally{busy=false;}
+        const next={...before,gold:values.gold};
+        if(!walletOnly){
+          next.hp=values.hp;
+          next.maxHp=values.maxHp;
+          if(!characterSheet){
+            next.inspiration=values.inspiration;
+            next.slots={1:values.slot1,2:values.slot2,3:values.slot3};
+          }
+        }
+        const label=walletOnly?'Ручная корректировка золота':'Ручная корректировка ресурсов';
+        closeModal();try{await commit(next,label+(reason?' · '+reason:''),formDraftKey,{walletOnly});toast(walletOnly?'Кошелёк сохранён':'Ресурсы сохранены');}catch(error){toast(error.message);}finally{busy=false;}
       };
     }
     form();
@@ -1516,6 +1529,10 @@ const SkazStorage = (() => {
     if (id === 'edit-sheet'||id === 'edit-sheet-resources') SkazCharacterSheet.edit();
     if (id === 'edit-stats') editStats();
     if (id === 'edit-resources') editResources();
+    if (id === 'workspace-wallet') {
+      event.target.closest('button').focus({preventScroll:true});
+      editResources(true);
+    }
     if (id === 'session-settings') sessions();
     if (id === 'campaign-settings') campaigns();
     if(id==='sync-history-chip'||id==='play-history'||id==='play-health-history')try{await showResourceHistory();}catch(error){toast(error.message);}

@@ -16,6 +16,7 @@
  * @property {string | null | undefined} concentration
  * @property {string[]} conditions
  * @property {number | undefined} gold
+ * @property {boolean} [goldEditable]
  * @property {boolean} historyAvailable
  * @property {boolean} [isSummon]
  */
@@ -201,8 +202,16 @@ const SkazPlayPresentation = (() => {
         <div class="play-effects"><small>Состояния и эффекты</small>
           <div>${effects.join('') || '<span>Без отмеченных эффектов</span>'}</div>
         </div>
-        ${typeof view.gold === 'number' ? `<div class="play-gold"><small>Кошелёк</small><strong>${escape(view.gold)} зм</strong></div>` : ''}
+        ${wallet(view)}
       </div>`;
+  }
+
+  /** @param {WorkspaceActor} view */
+  function wallet(view) {
+    if (typeof view.gold !== 'number') return '';
+    const amount = `<strong>${escape(view.gold)} зм</strong>`;
+    if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${amount}</div>`;
+    return `<button id="workspace-wallet" type="button" class="play-gold" aria-haspopup="dialog" aria-label="Кошелёк: ${escape(view.gold)} зм. Изменить"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${amount}</button>`;
   }
 
   /** @param {string} [id] */

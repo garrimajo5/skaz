@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../client/app.js',import.meta.url),'utf8');
-const modal=source.slice(source.indexOf('let healthDialogTrigger = null;'),source.indexOf('function closeModal('));
+const modal=source.slice(source.indexOf('let actorDialogTrigger = null;'),source.indexOf('function closeModal('));
 test('replacing an open long dialog resets reading position and returns keyboard focus to its content',()=>{
  let opened=0,focused=0;const menu={open:true};const dialog={open:true,showModal(){opened++;this.open=true;}};
  const content={innerHTML:'Old card',scrollTop:750,scrollLeft:50,focus(options){focused++;assert.deepEqual({...options},{preventScroll:true});}};
@@ -13,12 +13,12 @@ test('replacing an open long dialog resets reading position and returns keyboard
  dialog.open=false;content.scrollTop=400;vm.runInContext('modal("New form")',context);assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,2);
 });
 
-test('health dialog returns focus to a refreshed button only on the same screen and game', () => {
- const original = {isConnected: true};
+for(const id of ['workspace-health','workspace-wallet']) test(id+' dialog restores focus only on the same screen and game', () => {
+ const original = {id,isConnected:true};
  const newerFocus = {};
  const body = {};
  const dialog = {open: false, showModal() {this.open = true;}, contains: element => element === content};
- const document = {body, activeElement: body, getElementById() {return null;}};
+ const document = {body, activeElement: body, getElementById: key => key===id?replacement:null};
  const content = {focus() {}};
  const focusOptions = [];
  const replacement = {focus(options) {focusOptions.push({...options});}};
@@ -26,10 +26,10 @@ test('health dialog returns focus to a refreshed button only on the same screen 
   document,
   page: 'spells', routeVersion: 0,
   SkazStorage: {contextKey: () => 'campaign A'},
-  $: id => ({'#dialog':dialog,'#dialog-content':content,'#workspace-health':replacement,'#toast':{}})[id]
+  $: id => ({'#dialog':dialog,'#dialog-content':content,'#toast':{}})[id]
  });
  vm.runInContext(modal, context);
- const openHealth = () => {
+ const openActorDialog = () => {
   original.isConnected = true;
   document.activeElement = {closest: () => original};
   vm.runInContext('modal("health")', context);
@@ -37,33 +37,33 @@ test('health dialog returns focus to a refreshed button only on the same screen 
   dialog.open = false;
   document.activeElement = body;
  };
- openHealth();
- vm.runInContext('restoreHealthDialogFocus()', context);
+ openActorDialog();
+ vm.runInContext('restoreActorDialogFocus()', context);
  assert.deepEqual(focusOptions, [{preventScroll: true}]);
 
- openHealth();
+ openActorDialog();
  document.activeElement = content;
- vm.runInContext('restoreHealthDialogFocus()', context);
+ vm.runInContext('restoreActorDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
- openHealth();
+ openActorDialog();
  document.activeElement = newerFocus;
- vm.runInContext('restoreHealthDialogFocus()', context);
+ vm.runInContext('restoreActorDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
- openHealth();
+ openActorDialog();
  context.routeVersion++;
- vm.runInContext('restoreHealthDialogFocus()', context);
+ vm.runInContext('restoreActorDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
- openHealth();
+ openActorDialog();
  context.SkazStorage.contextKey = () => 'campaign B';
- vm.runInContext('restoreHealthDialogFocus()', context);
+ vm.runInContext('restoreActorDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 });
 
 test('campaign return keeps the shortcut when visible and falls back to the visible campaign entry after rotation', () => {
- const body=source.slice(source.indexOf('function returnFromCampaign(){'),source.indexOf('let healthDialogTrigger = null;'));
+ const body=source.slice(source.indexOf('function returnFromCampaign(){'),source.indexOf('let actorDialogTrigger = null;'));
  const focused=[], pages=[];
  let wide=true;
  const option=(name,shown)=>({
