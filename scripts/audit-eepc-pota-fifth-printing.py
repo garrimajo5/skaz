@@ -17,10 +17,15 @@ DIGITAL = "catalog/xge-eepc-spell-locators-2014.json"
 OUTPUT = ROOT / "catalog/eepc-pota-fifth-printing-comparison-2014.json"
 
 
-def fifth_printing_clauses(pages):
-    text = " ".join(" ".join(pages).split()).replace("fu - ture printing", "future printing")
+def description_clauses(pages, target_printing):
+    # The folio is extracted before the first-page title and across a page break.
+    raw = "\n".join(line for page in pages for line in page.splitlines()
+                    if not line.startswith("Version 1.5 @2017"))
+    text = " ".join(raw.split()).replace("fu - ture printing", "future printing")
+    if not any(page.startswith("Version 1.5 @2017") for page in pages):
+        raise ValueError("Missing PotA errata version folio")
     halves = text.split("Appendix B")
-    if len(halves) != 2 or "Version 1.5" not in halves[0]:
+    if len(halves) != 2:
         raise ValueError("Expected the pinned PotA 1.5 Appendix B")
     appendix = halves[1]
     matches = list(POTA["HEADING"].finditer(appendix))
@@ -32,13 +37,17 @@ def fifth_printing_clauses(pages):
         passage = appendix[heading.end():stop]
         start = 0
         for printing in POTA["PRINTING"].finditer(passage):
-            if printing[1] == "5th":
+            if printing[1] == target_printing:
                 key = EEPC["name_key"](title)
                 if key in clauses:
-                    raise ValueError("Ambiguous fifth-printing clause: " + title)
+                    raise ValueError("Ambiguous description clause for printing: " + title)
                 clauses[key] = passage[start:printing.start()].strip()
             start = printing.end()
     return clauses
+
+
+def fifth_printing_clauses(pages):
+    return description_clauses(pages, "5th")
 
 
 def has_corrected_clause(name, body, notice):

@@ -8,7 +8,7 @@ implementation = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scrip
 class FifthPrintingComparisonTest(unittest.TestCase):
     def test_only_fifth_printing_replacement_counts(self):
         clauses = implementation["fifth_printing_clauses"]([
-            "Version 1.5 Appendix B Example Spell (p. 10). X (future printing)"
+            "Version 1.5 @2017\nAppendix B Example Spell (p. 10). X (future printing)"
             " The \u201cold part\u201d now reads \u201cnew part.\u201d (5th printing)"
         ])
         self.assertTrue(implementation["has_corrected_clause"]("example spell", "New part.", clauses["example spell"]))
