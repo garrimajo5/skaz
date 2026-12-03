@@ -86,6 +86,7 @@ const SkazStorage = (() => {
   let inventoryCache=null;
   let resourceQueue=null,resourceFailure='',resourceSending=false,resourceGeneration=0;
   const resourceContextMatches=()=>!resourceQueue?.length||activeContext&&['campaignId','characterId','sessionId'].every(k=>resourceQueue.head.context[k]===activeContext[k]);
+  const resourceConflictInContext = () => status === 'resource-conflict' && Boolean(resourceQueue?.length) && resourceContextMatches();
   function canResource(){return !demo&&loaded&&!pending&&resourceQueue&&!resourceFailure.startsWith('Повреждена')&&resourceContextMatches()&&['ready','resource-pending','stale'].includes(status)&&(permissions?permissions.character:!individual());}
   function projectResources(){if(resourceQueue?.length&&resourceContextMatches()){const value=resourceQueue.snapshot;state={...value.state,theme:state.theme};characterSheet=value.characterSheet??null;}}
   function hydrateResources(payload){
@@ -160,8 +161,8 @@ const SkazStorage = (() => {
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
         const fresh=await request('/api/workspace');
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||JSON.stringify(fresh.context)!==JSON.stringify(remote.context))throw new Error('Игра изменилась. Открой сверку заново');
-        adoptPermissions(fresh);resourceQueue.archiveAndReset(remote,resourceQueue.key+':archive:'+crypto.randomUUID());
-        apply(remote);closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
+        adoptPermissions(fresh);resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
+        apply(fresh,{fromResourceReview:true});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
   }
@@ -294,7 +295,7 @@ const SkazStorage = (() => {
     return Boolean(command?.formDraftKey) &&
       ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
   }
-  function apply(payload) {
+  function apply(payload,{fromResourceReview=false}={}) {
     if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     if((pending?.operation==='character-stats'||pending?.operation==='import-active'&&pending.file?.schemaVersion>=8)&&!Object.hasOwn(payload,'characterStats'))throw new Error('Сервер не подтвердил характеристики');
@@ -309,10 +310,11 @@ const SkazStorage = (() => {
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
-    const refreshResources=(browseAfterForm||spellbookAfterForm||
+    const sameContext=['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
+    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
-      !payload.replayed&&payload.revision===revision+1&&
-      ['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
+      !payload.replayed&&payload.revision===revision+1;
+    const refreshResources=sameContext&&(refreshAfterWrite||fromResourceReview&&destination==='library');
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
     adoptPermissions(payload);characterStats=nextStats;characterSheet=nextSheet;loaded=true;
@@ -1536,5 +1538,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { historyAvailable, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:load, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { historyAvailable, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:load, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();
