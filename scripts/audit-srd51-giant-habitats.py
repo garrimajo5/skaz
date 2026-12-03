@@ -91,12 +91,64 @@ UNDEAD_LEGACY_CARDS = {
     'zombie': '17077-zombie',
     'ogre-zombie': '16970-ogre-zombie',
 }
-PUBLISHER_NAMES = {'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp"}
-PUBLISHER_MONSTER_TYPES = {'srd51:2014:monster:vampire': 'undead (shapechanger)'}
+FIEND_LEGACY_CARDS = {
+    'balor': '16797-balor',
+    'dretch': '16846-dretch',
+    'glabrezu': '16902-glabrezu',
+    'hezrou': '16922-hezrou',
+    'marilith': '16952-marilith',
+    'nalfeshnee': '16963-nalfeshnee',
+    'quasit': '16988-quasit',
+    'vrock': '17047-vrock',
+    'barbed-devil': '16800-barbed-devil',
+    'bearded-devil': '16803-bearded-devil',
+    'bone-devil': '16813-bone-devil',
+    'chain-devil': '16822-chain-devil',
+    'erinyes': '16858-erinyes',
+    'horned-devil': '16927-horned-devil',
+    'ice-devil': '16931-ice-devil',
+    'imp': '16933-imp',
+    'lemure': '16942-lemure',
+    'pit-fiend': '16979-pit-fiend',
+    'night-hag': '16965-night-hag',
+    'hell-hound': '16921-hell-hound',
+    'nightmare': '16964-nightmare',
+    'rakshasa': '16990-rakshasa',
+    'succubus-incubus': '17027-succubus',
+}
+PUBLISHER_NAMES = {
+    'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
+    'srd51:2014:monster:succubus-incubus': 'Succubus',
+}
+PUBLISHER_MONSTER_TYPES = {
+    'srd51:2014:monster:vampire': 'undead (shapechanger)',
+    'srd51:2014:monster:balor': 'fiend (demon)',
+    'srd51:2014:monster:dretch': 'fiend (demon)',
+    'srd51:2014:monster:glabrezu': 'fiend (demon)',
+    'srd51:2014:monster:hezrou': 'fiend (demon)',
+    'srd51:2014:monster:marilith': 'fiend (demon)',
+    'srd51:2014:monster:nalfeshnee': 'fiend (demon)',
+    'srd51:2014:monster:quasit': 'fiend (demon, shapechanger)',
+    'srd51:2014:monster:vrock': 'fiend (demon)',
+    'srd51:2014:monster:barbed-devil': 'fiend (devil)',
+    'srd51:2014:monster:bearded-devil': 'fiend (devil)',
+    'srd51:2014:monster:bone-devil': 'fiend (devil)',
+    'srd51:2014:monster:chain-devil': 'fiend (devil)',
+    'srd51:2014:monster:erinyes': 'fiend (devil)',
+    'srd51:2014:monster:horned-devil': 'fiend (devil)',
+    'srd51:2014:monster:ice-devil': 'fiend (devil)',
+    'srd51:2014:monster:imp': 'fiend (devil)',
+    'srd51:2014:monster:lemure': 'fiend (devil)',
+    'srd51:2014:monster:pit-fiend': 'fiend (devil)',
+    'srd51:2014:monster:succubus-incubus': 'fiend (shapechanger)',
+}
 CARDS_WITHOUT_HABITAT = frozenset((
     'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
     'rug-of-smothering', 'clay-golem', 'flesh-golem', 'iron-golem',
     'stone-golem', 'homunculus', 'lich', 'ogre-zombie', 'warhorse-skeleton',
+    'balor', 'dretch', 'glabrezu', 'hezrou', 'marilith', 'nalfeshnee', 'quasit', 'vrock',
+    'barbed-devil', 'bearded-devil', 'bone-devil', 'chain-devil', 'erinyes', 'horned-devil',
+    'ice-devil', 'imp', 'lemure', 'pit-fiend', 'night-hag', 'nightmare',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -185,7 +237,7 @@ def inspect_card(html, path, entry, *, allow_missing_habitat=False):
         raise ValueError(f'Expected the 2014 Basic Rules source: {path}')
     monster = entry['monster']
     publisher_type = PUBLISHER_MONSTER_TYPES.get(entry['id'], monster['type'])
-    if card.only('meta')[0].split(',', 1)[0].lower() != f"{monster['size']} {publisher_type}":
+    if card.only('meta')[0].rsplit(',', 1)[0].lower() != f"{monster['size']} {publisher_type}":
         raise ValueError(f'Type or size differs: {path}')
     fields = {
         'armorClass': ('attributes', r'Armor Class (\d+).*'),
@@ -243,6 +295,13 @@ def audit(folder, creature_type='giant'):
         packs = ('srd51-created-undead', 'srd51-encounter-monsters', 'srd51-monsters',
                  'srd51-shadow-undead', 'srd51-spirits', 'srd51-undead-elites',
                  'srd51-undead-rulers', 'srd51-undead-variants')
+    elif creature_type == 'fiend':
+        inventory_file = 'srd51-fiend-inventory.json'
+        cards, scope = FIEND_LEGACY_CARDS, 'srd51Fiends'
+        packs = ('srd51-demon-casters', 'srd51-demon-commanders', 'srd51-demon-horrors',
+                 'srd51-devil-enforcers', 'srd51-devil-guards', 'srd51-devil-warriors',
+                 'srd51-dungeon-encounters', 'srd51-fiend-intrigues', 'srd51-lesser-fiends',
+                 'srd51-night-fiends', 'srd51-pit-fiend')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -315,7 +374,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:

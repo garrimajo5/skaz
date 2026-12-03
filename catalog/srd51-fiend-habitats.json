@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Fiends",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:balor": {
+      "page": 270,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16797-balor",
+        "page": 270,
+        "sha256": "27a707182ba0488a56e6c39a63435be4117d716a4ba91a1b634e115902815abf",
+        "bytes": 372726
+      }
+    },
+    "srd51:2014:monster:dretch": {
+      "page": 270,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16846-dretch",
+        "page": 270,
+        "sha256": "12b67890ab25b9fcd1b969c473199ce81b3a021a136c50741e2aeea8b812274e",
+        "bytes": 365893
+      }
+    },
+    "srd51:2014:monster:glabrezu": {
+      "page": 271,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16902-glabrezu",
+        "page": 271,
+        "sha256": "3b4ee57bb7166489b9dea0d5017b1102108ba3e97b94a27644d40fef47ee6224",
+        "bytes": 368667
+      }
+    },
+    "srd51:2014:monster:hezrou": {
+      "page": 271,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16922-hezrou",
+        "page": 271,
+        "sha256": "a7fe9ac340c5dce8a1d98e0379fcf2ededee4e66624319fdc6a3e637fb1da051",
+        "bytes": 362685
+      }
+    },
+    "srd51:2014:monster:marilith": {
+      "page": 272,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16952-marilith",
+        "page": 272,
+        "sha256": "cdd8d5e5a545a3e55d2a22a0660e1cc9f4ea0104234d4ff80d005bc7533d240e",
+        "bytes": 366410
+      }
+    },
+    "srd51:2014:monster:nalfeshnee": {
+      "page": 272,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16963-nalfeshnee",
+        "page": 272,
+        "sha256": "e122fc7e8fc071a61eb2b8cefcd42aa2d2585c5f34d275b9722ba0958454ae05",
+        "bytes": 367641
+      }
+    },
+    "srd51:2014:monster:quasit": {
+      "page": 273,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16988-quasit",
+        "page": 273,
+        "sha256": "77e32df73c71b4b8dc41def80fac492eafba0642ecd350e00e9a070cae444acc",
+        "bytes": 379076
+      }
+    },
+    "srd51:2014:monster:vrock": {
+      "page": 273,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17047-vrock",
+        "page": 273,
+        "sha256": "a726d034b550d22b8ed0f10bf5ca8114896704a92c328fc2738f7a9f8098ac79",
+        "bytes": 361607
+      }
+    },
+    "srd51:2014:monster:barbed-devil": {
+      "page": 274,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16800-barbed-devil",
+        "page": 274,
+        "sha256": "c6d3cd49ddac7fbed82baa094ef0af97b03fc48551bd8778a51785df13d577e8",
+        "bytes": 367502
+      }
+    },
+    "srd51:2014:monster:bearded-devil": {
+      "page": 274,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16803-bearded-devil",
+        "page": 274,
+        "sha256": "1b7d8892f2f930e689863b511063b08deb02c64a45de3cd38fd11d55c665c87a",
+        "bytes": 368848
+      }
+    },
+    "srd51:2014:monster:bone-devil": {
+      "page": 275,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16813-bone-devil",
+        "page": 275,
+        "sha256": "fbb5e5ed8e2f40e78aa228bdecf0b13e297513678fa320d2f9130977fe94f6c5",
+        "bytes": 368602
+      }
+    },
+    "srd51:2014:monster:chain-devil": {
+      "page": 275,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16822-chain-devil",
+        "page": 275,
+        "sha256": "7eb953e6d3184a7a686fe5621a1f3ac469ba18d4429640ab7f9193bb335bd650",
+        "bytes": 368486
+      }
+    },
+    "srd51:2014:monster:erinyes": {
+      "page": 276,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16858-erinyes",
+        "page": 276,
+        "sha256": "e8e0fb6dd96bce30b81541769108696c587bfb1efbea9ba8e270ee091752d053",
+        "bytes": 372038
+      }
+    },
+    "srd51:2014:monster:horned-devil": {
+      "page": 276,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16927-horned-devil",
+        "page": 276,
+        "sha256": "9f2808e271877f9eaefc59ff1a6ebe8824945d1398cac0da6c0702fa05ac4882",
+        "bytes": 369104
+      }
+    },
+    "srd51:2014:monster:ice-devil": {
+      "page": 277,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16931-ice-devil",
+        "page": 277,
+        "sha256": "03901ae9e6748cc91fc8f6b822d5acbc9ffff705f40ab9b5d60b49f028bff078",
+        "bytes": 366849
+      }
+    },
+    "srd51:2014:monster:imp": {
+      "page": 277,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16933-imp",
+        "page": 277,
+        "sha256": "6b126671c76d0df0cb8ea57f18b97d42f3fc607db75ed8817332e831ca678da0",
+        "bytes": 369264
+      }
+    },
+    "srd51:2014:monster:lemure": {
+      "page": 278,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16942-lemure",
+        "page": 278,
+        "sha256": "7741b2814fcb76495f8badd55a93a70f08f32d0bb77294c31ae97920cf49bda7",
+        "bytes": 369411
+      }
+    },
+    "srd51:2014:monster:pit-fiend": {
+      "page": 278,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16979-pit-fiend",
+        "page": 278,
+        "sha256": "0aad2d31d3613f758706c929be40c35b69bf736c9a65013e162586d3bd6800e2",
+        "bytes": 369575
+      }
+    },
+    "srd51:2014:monster:night-hag": {
+      "page": 319,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16965-night-hag",
+        "page": 319,
+        "sha256": "b706a72f59d59710d561d01e004775d3510e79d279d31d8d65f06c4937c45355",
+        "bytes": 372180
+      }
+    },
+    "srd51:2014:monster:hell-hound": {
+      "page": 321,
+      "habitats": [
+        "mountain",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16921-hell-hound",
+        "page": 139,
+        "sha256": "c177a13a047d1dfa4953eee70917b0db502a7ef948aecbf611c3fce5dbf9e9c6",
+        "bytes": 365378
+      }
+    },
+    "srd51:2014:monster:nightmare": {
+      "page": 336,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16964-nightmare",
+        "page": 336,
+        "sha256": "fb1dee07a66eb926784a6b95f788eac51cc85a48ed4a35b3fc4bef2c2934dd6a",
+        "bytes": 360980
+      }
+    },
+    "srd51:2014:monster:rakshasa": {
+      "page": 341,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16990-rakshasa",
+        "page": 341,
+        "sha256": "6614c0063fc7620486a3e61d70a137df7109caf66714afb5cb15aeb4dfe64f13",
+        "bytes": 374796
+      }
+    },
+    "srd51:2014:monster:succubus-incubus": {
+      "page": 349,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17027-succubus",
+        "page": 349,
+        "sha256": "ebcaea9dc9e2f313847f929f889dce59a4c1d7303d8389d1aedd6643717c0603",
+        "bytes": 372341
+      }
+    }
+  }
+}

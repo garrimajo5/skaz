@@ -46,6 +46,17 @@ class GiantHabitatEvidenceTest(unittest.TestCase):
             SCRIPT['inspect_card'](fixture().replace('>Mountain<', '>Unknown Realm<'),
                                    PATH, FROST, allow_missing_habitat=True)
 
+    def test_comma_in_exact_subtype_is_distinct_from_the_alignment_delimiter(self):
+        entry = {
+            **FROST,
+            'id': 'srd51:2014:monster:quasit',
+            'monster': {**FROST['monster'], 'type': 'fiend'},
+        }
+        html = fixture().replace('Huge Giant, Neutral Evil', 'Huge Fiend (Demon, Shapechanger), Neutral Evil')
+        self.assertEqual(SCRIPT['inspect_card'](html, PATH, entry), (128, ['arctic', 'mountain']))
+        with self.assertRaises(ValueError):
+            SCRIPT['inspect_card'](html.replace('Demon, Shapechanger', 'Demon, Devil'), PATH, entry)
+
     def test_edition_link_stats_and_habitat_mismatches_fail_closed(self):
         for before, after in [
             ('Basic Rules (2014)', 'Basic Rules (2024)'),

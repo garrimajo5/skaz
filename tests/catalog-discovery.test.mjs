@@ -196,6 +196,22 @@ test('undead habitat filters use verified publisher locations, including a zero 
   assert.deepEqual(names({q:'Warhorse Skeleton',habitat:'underdark'}), []);
 });
 
+test('fiend habitat filters use verified locations without assigning planar creatures a place', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'fiend', sort:'challenge-desc', limit:'40'};
+  const matches = filters => search(store, {...fields,...filters});
+  const names = filters => matches(filters).entries.map(row => row.name.en);
+  assert.equal(matches({}).total, 23);
+  assert.deepEqual(names({habitat:'mountain',challengeMin:'3'}), ['Hell Hound']);
+  assert.deepEqual(names({habitat:'underdark'}), ['Hell Hound']);
+  assert.deepEqual(names({habitat:'urban'}), ['Rakshasa','Succubus/Incubus']);
+  assert.deepEqual(names({habitat:'urban',movement:'fly'}), ['Succubus/Incubus']);
+  assert.deepEqual(names({habitat:'urban',limit:'1',offset:'1'}), ['Succubus/Incubus']);
+  assert.deepEqual(names({q:'Ice Devil'}), ['Ice Devil']);
+  assert.deepEqual(names({q:'Ice Devil',habitat:'arctic'}), []);
+  assert.deepEqual(names({q:'Balor',habitat:'underdark'}), []);
+});
+
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {
   const store = fixture(t);
   const sample = search(store, {kind: 'monster', q: 'frost giant'}).entries.find(entry => entry.id === 'srd51:2014:monster:frost-giant');
