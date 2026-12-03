@@ -1,8 +1,9 @@
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createSearchRank} from './catalog-search.mjs';
 import {catalogWithMaterialReferences} from './spell-material-references.mjs';
 import {AppError} from './state.mjs';
+import {readPinnedCatalogJson as readPinned} from './catalog-evidence.mjs';
+import {additionalSpellSources, reviewedAdditionalSpellLinks} from './additional-spell-source-links.mjs';
 
 const phb = Object.freeze({id: 'phb-2014', title: "Player's Handbook", ruleset: '5e-2014'});
 const phbPublisherSourceId = '102';
@@ -12,18 +13,11 @@ const eepcPdf = {
   sha256: 'ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0',
 };
 const xge = Object.freeze({id: 'xge-2017', title: 'Xanathar’s Guide to Everything', ruleset: '5e-2014'});
-export const spellSourceLinkSources = Object.freeze([phb, eepc, xge]);
+export const spellSourceLinkSources = Object.freeze([phb, eepc, xge, ...additionalSpellSources]);
 const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const linkSearchParameters = new Set([
   'kind', 'q', 'scope', 'level', 'source', 'sort', 'limit', 'offset', 'includeMaterials',
 ]);
-
-function readPinned(name, sha256, read) {
-  const path = new URL('../catalog/' + name + '.json', import.meta.url);
-  const text = read(path, 'utf8').replaceAll('\r\n', '\n');
-  if (createHash('sha256').update(text).digest('hex') !== sha256) throw Error('Unreviewed source');
-  return JSON.parse(text);
-}
 
 export function loadReviewedPhbLinks(read = readFileSync) {
   try {
@@ -144,12 +138,24 @@ const publishers = new Map([
   [phb.title, createSourceLinkReader()],
   [eepc.title, createSourceLinkReader(reviewedEepcPublisherLinks)],
   [xge.title, createSourceLinkReader(reviewedXgePublisherLinks)],
+  ...additionalSpellSources.map(source => [source.title, createSourceLinkReader(() => reviewedAdditionalSpellLinks(source.id))]),
 ]);
 
 function readReviewedLinks(source) {
   const sources = source ? [publishers.get(source)] : [...publishers.values()];
   const groups = sources.map(read => read());
   return groups.every(Boolean) ? groups.flat() : null;
+}
+
+const observedNameAliases = new Map([
+  ['acquisitions-incorporated/dndsu:spells:2340', 'Jims Glowing Coin'],
+  ['acquisitions-incorporated/dndsu:spells:2341', 'Jims Magic Missile'],
+  ['spelljammer/dndsu:spells:4761', 'Creating spelljamming helm'],
+]);
+
+function rankPublisherLink(link, rank) {
+  const alternate = observedNameAliases.get(link.referenceId);
+  return alternate ? Math.min(rank(link), rank({name: {...link.name, en: alternate}})) : rank(link);
 }
 
 function orderMatches(matches, sort) {
@@ -176,7 +182,7 @@ function linkGroup(query, readLinks) {
   const level = query.get('level');
   const rank = createSearchRank(q);
   const matches = links.filter(link => level === null || link.level === Number(level))
-    .map(link => ({link, rank: rank(link)}))
+    .map(link => ({link, rank: rankPublisherLink(link, rank)}))
     .filter(match => Number.isFinite(match.rank));
   return {status: 'ready', items: structuredClone(orderMatches(matches, query.get('sort')).map(match => match.link))};
 }

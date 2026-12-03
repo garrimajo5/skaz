@@ -981,3 +981,24 @@ test('Xanathar entries reuse the protected D&D Beyond link and show their source
   assert.match(h.publisherRegion.innerHTML,/Руководство Занатара обо всём · D&amp;D 2014/);
   assert.equal([...h.view().matchAll(/Руководство Занатара обо всём<\/option>/g)].length,1);
 });
+
+test('publisher rows and source options support a reviewed additional digital title with the same safe link contract',async()=>{
+  const h=harness();
+  const source={id:'tashas-cauldron',title:'Tasha’s Cauldron of Everything',ruleset:'5e-2014'};
+  const valid={
+    referenceId:'tashas-cauldron/dndsu:spells:1864',name:{ru:'Расщепление разума',en:'Mind Sliver'},level:0,ruleset:'5e-2014',
+    source:{...source,url:'https://www.dndbeyond.com/spells/718568-mind-sliver'},
+  };
+  h.submit('Mind Sliver',{kind:'spell',source:source.title,level:'0'});
+  respond(h.requests[0],{entries:[],total:0,spellSourceLinks:{status:'ready',items:[
+    valid,
+    {...valid,source:{...valid.source,url:'https://www.dndbeyond.com.evil.invalid/spells/718568-mind-sliver'}},
+    {...valid,source:{...valid.source,id:'__proto__'}},
+  ]}});
+  respond(h.requests[1],{...coverage,filters:{sources:{spell:[source.title]}},spellSourceLinkSources:[source]});
+  await settle();
+  assert.equal([...h.publisherRegion.innerHTML.matchAll(/href=/g)].length,1);
+  assert.match(h.publisherRegion.innerHTML,/Tasha’s Cauldron of Everything · D&amp;D 2014/);
+  assert.match(h.publisherRegion.innerHTML,/Расщепление разума, D&amp;D Beyond, новая вкладка/);
+  assert.equal([...h.view().matchAll(/Tasha’s Cauldron of Everything<\/option>/g)].length,1);
+});

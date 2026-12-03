@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {additionalSpellSources, reviewedAdditionalSpellLinks} from '../docs/design/prototypes/additional-spell-publisher-links-77.mjs';
+import {additionalSpellSources, reviewedAdditionalSpellLinks} from '../server/additional-spell-source-links.mjs';
 import {loadReviewedPhbLinks, reviewedEepcPublisherLinks, reviewedXgePublisherLinks} from '../server/spell-source-links.mjs';
 
 test('205 missing indexed spells have exactly one preferred publisher reference across the four batches', () => {

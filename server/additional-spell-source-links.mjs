@@ -1,5 +1,5 @@
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {readPinnedCatalogJson as readPinned} from './catalog-evidence.mjs';
 
 const ruleset = '5e-2014';
 const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -34,12 +34,6 @@ const books = [
 }));
 
 export const additionalSpellSources = Object.freeze(books.map(book => book.source));
-
-function readPinned(name, sha256, read) {
-  const raw = read(new URL('../../../catalog/' + name + '.json', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-  if (createHash('sha256').update(raw).digest('hex') !== sha256) throw Error('Unreviewed source: ' + name);
-  return JSON.parse(raw);
-}
 
 const foldName = name => name.trim().toLowerCase().replace(/['’]/g, '');
 
