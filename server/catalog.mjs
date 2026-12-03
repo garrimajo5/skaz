@@ -35,13 +35,19 @@ function matchesAlignment(entry, selection) {
   return matches && matchesReviewedPage(entry, alignmentIndex.sourceUrl, indexed.page);
 }
 
-const habitatIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-giant-habitats.json', import.meta.url), 'utf8'));
-const habitatsById = new Map(Object.entries(habitatIndex.entries));
+const habitatsById = new Map();
+for (const type of ['giant', 'fey']) {
+  const index = JSON.parse(readFileSync(new URL(`../catalog/srd51-${type}-habitats.json`, import.meta.url), 'utf8'));
+  for (const [id, {page, habitats}] of Object.entries(index.entries)) {
+    if (habitatsById.has(id)) throw new Error(`Duplicate habitat record: ${id}`);
+    habitatsById.set(id, {page, habitats, sourceUrl: index.sourceUrl});
+  }
+}
 const habitatFilters = new Set([...habitatsById.values()].flatMap(row => row.habitats));
 
 function matchesHabitat(entry, selection) {
   const row = habitatsById.get(entry.id);
-  return row?.habitats.includes(selection) && matchesReviewedPage(entry, habitatIndex.sourceUrl, row.page);
+  return row?.habitats.includes(selection) && matchesReviewedPage(entry, row.sourceUrl, row.page);
 }
 
 const languageIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-languages.json', import.meta.url), 'utf8'));
