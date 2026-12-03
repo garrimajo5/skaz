@@ -50,3 +50,31 @@ node --test tests/eepc-spell-inventory.test.mjs
 У Catapult и Create Bonfire в пределах одного заголовка есть поправки с разными пометками тиража. [Постраничный реестр](../catalog/pota-spell-errata-locators-2014.json) сохраняет обе пометки, исходный ID и страницу книги. Исправления относятся к PotA. При выборе версии EEPC или XGE требуются сведения именно о ней. Пометка о будущем тираже не устанавливает, в каком тираже изменение фактически появилось.
 
 Для воспроизведения выполнить `python scripts/audit-pota-spell-errata.py <PotA-Errata.pdf>`. Вход проверяется по SHA-256. Аудит восстанавливает переносы в словах «future» и «conjuration» в конкретных фрагментах извлечения. В отчёт входят заголовки, локаторы и пометки о тиражах. Полные формулировки и права остаются открытыми.
+
+### Пятый тираж PotA и два PDF EEPC
+
+Для шести правок описаний с пометкой пятого тиража проверена
+формулировка ожидаемого изменения. В первом PDF она не найдена
+ни у одного заклинания. Во втором найдены два совпадения: порог
+усиления Erupting Earth и видимая точка у Whirlwind. Формулировки
+правок к Catapult, Control Flames, Create Bonfire и Maximilian’s
+Earthen Grasp не найдены в обоих PDF. Сверка Catapult и Create Bonfire
+здесь относится только к части пятого тиража.
+[Официальная эррата v1.5, с. 2–3](https://media.wizards.com/2016/downloads/DND/PotA-Errata.pdf#page=2)
+
+В обоих PDF на с. 13 в списке чародея нет Absorb Elements первого
+круга, Tidal Wave третьего и Whirlwind седьмого. На с. 14 в списке
+волшебника нет Warding Wind второго круга.
+[Первый PDF, с. 13–14](https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=13) ·
+[Второй PDF, с. 13–14](https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=13)
+
+[Отчёт](../catalog/eepc-pota-fifth-printing-comparison-2014.json)
+привязывает шесть описаний и четыре добавления к девяти исходным ID.
+Для каждого сохранён адрес карточки из открытых индексов XGE и EEPC.
+Печатные XGE и PotA, применимость примечаний о будущем тираже и право
+публикации остаются открытыми.
+
+Для воспроизведения запустить python scripts/audit-eepc-pota-fifth-printing.py
+с аргументами --original, --alternate и --errata для трёх указанных PDF.
+Все три файла проверяются по SHA-256. В отчёт входят страницы, результаты
+проверок и ссылки.
