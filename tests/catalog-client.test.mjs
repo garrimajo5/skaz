@@ -27,7 +27,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { factsCalls,publisherRegion,readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
+  return { factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
     click: (id,dataset={}) => handlers.click({target:{closest:()=>({id,dataset,hasAttribute:()=>false})}}), close:()=>{isOpen=false;closeHandlers.splice(0).forEach(fn=>fn());}, otherModal:()=>{isOpen=true;dialog='<h2>Other</h2>'},
     submit: (q,filters={}) => handlers.submit({ target: { id: 'catalog-search', q,...filters }, preventDefault() {} }),
     inventorySubmit:(q,status,level='')=>handlers.submit({target:{id:'spell-inventory-search',q,status,level},preventDefault(){}}),
@@ -917,4 +917,24 @@ test('legacy API compatibility does not repeat a search superseded while awaitin
   assert.equal(h.requests.length,4);
   assert.match(h.region.innerHTML,/Найдено: 1/);
   assert.equal(h.publisherRegion.innerHTML,'');
+});
+
+test('returning to the catalog restarts compatibility search cancelled on another page',async()=>{
+  const h=harness();
+  h.submit('Hex',{kind:'spell',level:'1'});
+  h.requests[0].resolve({ok:false,status:400});
+  h.setPage('map');
+  respond(h.requests[1],coverage);
+  await settle();
+  assert.equal(h.requests.length,2);
+  h.setPage('library');
+  h.view();
+  assert.equal(h.tasks.length,1);
+  h.tasks.shift()();
+  assert.match(h.requests[2].url,/q=Hex.*level=1/);
+  respond(h.requests[2],{entries:[entry],total:1});
+  respond(h.requests[3],publisherCoverage);
+  await settle();
+  assert.match(h.region.innerHTML,/Найдено: 1/);
+  assert.equal(h.region['aria-busy'],'false');
 });
