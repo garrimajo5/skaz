@@ -39,6 +39,12 @@ PLANT_LEGACY_CARDS = {
     'awakened-shrub': '16791-awakened-shrub',
     'awakened-tree': '16792-awakened-tree',
 }
+OOZE_LEGACY_CARDS = {
+    'black-pudding': '16808-black-pudding',
+    'gelatinous-cube': '16869-gelatinous-cube',
+    'gray-ooze': '16909-gray-ooze',
+    'ochre-jelly': '16967-ochre-jelly',
+}
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
     'page-title': 'title',
@@ -159,13 +165,20 @@ def audit(folder, creature_type='giant'):
             'plant': (PLANT_LEGACY_CARDS, 'srd51Plants',
                       ('srd51-forest', 'srd51-elementals', 'srd51-encounter-threats')),
         }[creature_type]
+    elif creature_type == 'ooze':
+        inventory_file = 'srd51-oozes.coverage.json'
+        cards, packs, scope = OOZE_LEGACY_CARDS, ('srd51-oozes', 'srd51-dungeon-crawlers'), 'srd51Oozes'
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
     inventory = json.loads((CATALOG / inventory_file).read_bytes())
-    section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
-    indexed = section['entries']
-    if (len(indexed) != section['expectedCount'] or len(indexed) != len(cards) or
+    if creature_type == 'ooze':
+        indexed = [dict(row, page=row['pages'][0]) for row in inventory['entries']]
+        expected_count = inventory['expectedSubsetCount']
+    else:
+        section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
+        indexed, expected_count = section['entries'], section['expectedCount']
+    if (len(indexed) != expected_count or len(indexed) != len(cards) or
             {row['id'].rsplit(':', 1)[1] for row in indexed} != set(cards)):
         raise ValueError(f'The evidence must cover the exact {creature_type} inventory')
     ids = {row['id'] for row in indexed}
@@ -222,7 +235,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:

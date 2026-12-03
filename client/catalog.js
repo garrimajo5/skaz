@@ -157,7 +157,7 @@ const SkazCatalog = (() => {
     return types.filter(type => Object.hasOwn(spellDamageLabels,type))
       .map(type => [type,spellDamageLabels[type]]).sort((a,b) => a[1].localeCompare(b[1], 'ru'));
   }
-  const habitatScope = 'великаны, феи и растения SRD 5.1';
+  const habitatScope = 'великаны, феи, растения и слизи SRD 5.1';
   const habitatLabels = {
     arctic:'Арктика', coastal:'Побережье', desert:'Пустыня', forest:'Лес', grassland:'Равнины',
     hill:'Холмы', mountain:'Горы', swamp:'Болота', underdark:'Подземье', underwater:'Подводная местность', urban:'Город',
