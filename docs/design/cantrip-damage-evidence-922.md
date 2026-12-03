@@ -15,4 +15,4 @@ python scripts/audit-srd-spell-damage.py data/srd51-source.pdf --check catalog/s
 python -m unittest discover -s tests -p 'test_srd_*.py'
 ```
 
-Следующий шаг #922 — сверить 1-й круг. Понадобятся отдельные критерии для выбора типа, косвенного урона, урона в ответ и защиты от урона. При подключении фильтра сверять версию и страницу карточки и применять выбор до пагинации. [Запрос и критерии #922](https://github.com/garrimajo5/skaz/issues/922)
+В [первом](level-one-spell-damage-evidence-922.md) и [втором круге](level-two-spell-damage-evidence-922.md) отдельно сверены ответный урон, добавки и перенос урона. При подключении фильтра сверять версию и страницу карточки и применять выбор до пагинации. [Запрос и критерии #922](https://github.com/garrimajo5/skaz/issues/922)

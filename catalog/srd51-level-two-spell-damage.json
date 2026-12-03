@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-two",
+  "counts": {
+    "direct": 10,
+    "none": 39,
+    "transferred": 1,
+    "weapon-modifier": 4
+  },
+  "entries": {
+    "srd51:2014:spell:acid-arrow": {
+      "page": 114,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid"
+        ]
+      }
+    },
+    "srd51:2014:spell:aid": {
+      "page": 114,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:alter-self": {
+      "page": 114,
+      "damage": {
+        "kind": "weapon-modifier",
+        "types": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
+        "typeSelection": "natural-weapon"
+      }
+    },
+    "srd51:2014:spell:animal-messenger": {
+      "page": 115,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:arcane-lock": {
+      "page": 118,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:arcanists-magic-aura": {
+      "page": 119,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:augury": {
+      "page": 120,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:barkskin": {
+      "page": 121,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:blindness-deafness": {
+      "page": 122,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:blur": {
+      "page": 123,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:branding-smite": {
+      "page": 123,
+      "damage": {
+        "kind": "weapon-modifier",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:calm-emotions": {
+      "page": 123,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:continual-flame": {
+      "page": 130,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:darkness": {
+      "page": 133,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:darkvision": {
+      "page": 133,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:detect-thoughts": {
+      "page": 135,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:enhance-ability": {
+      "page": 139,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:enlarge-reduce": {
+      "page": 140,
+      "damage": {
+        "kind": "weapon-modifier"
+      }
+    },
+    "srd51:2014:spell:enthrall": {
+      "page": 140,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:find-steed": {
+      "page": 143,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:find-traps": {
+      "page": 144,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:flame-blade": {
+      "page": 145,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:flaming-sphere": {
+      "page": 145,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:gentle-repose": {
+      "page": 148,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:gust-of-wind": {
+      "page": 152,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:heat-metal": {
+      "page": 153,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:hold-person": {
+      "page": 154,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:invisibility": {
+      "page": 157,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:knock": {
+      "page": 158,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:lesser-restoration": {
+      "page": 158,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:levitate": {
+      "page": 158,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:locate-animals-or-plants": {
+      "page": 159,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:locate-object": {
+      "page": 159,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:magic-mouth": {
+      "page": 161,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:magic-weapon": {
+      "page": 161,
+      "damage": {
+        "kind": "weapon-modifier"
+      }
+    },
+    "srd51:2014:spell:mirror-image": {
+      "page": 165,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:misty-step": {
+      "page": 165,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:moonbeam": {
+      "page": 166,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:pass-without-trace": {
+      "page": 167,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:prayer-of-healing": {
+      "page": 170,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:protection-from-poison": {
+      "page": 173,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:ray-of-enfeeblement": {
+      "page": 174,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:rope-trick": {
+      "page": 176,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:scorching-ray": {
+      "page": 176,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "srd51:2014:spell:see-invisibility": {
+      "page": 177,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:shatter": {
+      "page": 178,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "thunder"
+        ]
+      }
+    },
+    "srd51:2014:spell:silence": {
+      "page": 179,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:spider-climb": {
+      "page": 182,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:spike-growth": {
+      "page": 182,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "piercing"
+        ],
+        "trigger": "movement-in-area"
+      }
+    },
+    "srd51:2014:spell:spiritual-weapon": {
+      "page": 182,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "srd51:2014:spell:suggestion": {
+      "page": 183,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:warding-bond": {
+      "page": 191,
+      "damage": {
+        "kind": "transferred"
+      }
+    },
+    "srd51:2014:spell:web": {
+      "page": 192,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ],
+        "trigger": "ignited-web"
+      }
+    },
+    "srd51:2014:spell:zone-of-truth": {
+      "page": 193,
+      "damage": {
+        "kind": "none"
+      }
+    }
+  }
+}

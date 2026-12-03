@@ -1,4 +1,4 @@
-"""Audit damage evidence for SRD 5.1 cantrips and first-level spells.
+"""Audit damage evidence for SRD 5.1 spells of levels zero through two.
 
 The supported descriptions were reviewed in the pinned PDF. Later circles need
 a separate review of conditional damage, alternatives and summoned attacks.
@@ -22,28 +22,47 @@ DAMAGE_TYPES = (
 ROLL = r'\d+d\d+(?:\s*\+\s*\d+)?'
 TYPE = '|'.join(DAMAGE_TYPES)
 TYPED_DAMAGE = re.compile(r'\b' + ROLL + r'\s+(' + TYPE + r')\s+damage\b', re.I)
-UNTYPED_CLAUSE = re.compile(r'\b(?:takes?|deals?)\s[^.!?]*\bdamage\b', re.I)
+TYPE_BEFORE_ROLL = re.compile(r'\b(' + TYPE + r') damage equal to ' + ROLL, re.I)
+UNTYPED_CLAUSE = re.compile(r'\b(?:takes?|deals?)\s[^.!?]*\bdamage\b[^.!?]*', re.I)
 NON_DAMAGE_CLAUSES = re.compile(
     r'\btakes? no (?:falling )?damage\b|'
-    r'\btakes? damage, (?:the target can make|or someone uses)\b',
+    r'\btakes? damage, (?:the target can make|or someone uses)\b|'
+    r"\bdoesn't take damage from falling 20 feet or less\b|"
+    r'\bdeals only half damage with weapon attacks that use Strength\b',
     re.I,
 )
-HALF_DAMAGE = re.compile(r'\btakes? half as much damage\b', re.I)
-WEAPON_DIE = re.compile(r"\bweapon's damage die becomes a d8\b", re.I)
+REPEATED_DAMAGE = re.compile(r'\btakes? (?:half as much|the) damage\b', re.I)
+WEAPON_CHANGE = re.compile(
+    r"\bweapon's damage die becomes a d8\b|"
+    r'\battacks with them deal 1d4 (?:extra|less) damage\b|'
+    r'\bweapon becomes a magic weapon with a \+1 bonus to attack rolls and damage rolls\b',
+    re.I,
+)
+NATURAL_WEAPON = re.compile(
+    r'\bunarmed strikes deal 1d6 bludgeoning, piercing, or slashing damage\b', re.I,
+)
+TRANSFERRED_DAMAGE = re.compile(r'\bit takes damage, you take the same amount of damage\b', re.I)
 WEAPON_ADDITION = re.compile(
     r'\b(?:your weapon attacks deal|you deal) an extra ' + ROLL
     + r'(?:\s+(' + TYPE + r'))?\s+damage'
-    + r'\s+(?:on a hit\b|to the target whenever you hit it with a weapon attack\b)',
+    + r'\s+(?:on a hit\b|to the target whenever you hit it with a weapon attack\b)|'
+    r'\bthe attack deals an extra ' + ROLL + r'\s+(' + TYPE + r') damage to the target\b',
     re.I,
 )
-QUALIFYING_REACTION = re.compile(r'^1 reaction, which you take in response to being damaged by a creature\b', re.I)
-SCOPES = {0: ('srd51-cantrips', 24), 1: ('srd51-level-one', 49)}
+DAMAGE_TRIGGERS = {
+    'response-to-damage': re.compile(r'^1 reaction, which you take in response to being damaged by a creature\b', re.I),
+    'ignited-web': re.compile(r'\bwebs exposed to fire burns away in 1 round\b', re.I),
+    'movement-in-area': re.compile(r'\bmoves into or within the area, it takes 2d4 piercing damage\b', re.I),
+}
+SCOPES = {0: ('srd51-cantrips', 24), 1: ('srd51-level-one', 49), 2: ('srd51-level-two', 54)}
 
 
 def normalize(text):
     text = re.sub(r'System\s+Reference\s+Document\s+5\.1\s+\d+', ' ', text)
     uniform = re.sub(r'\s+', ' ', text).replace('’', "'").strip()
-    return re.sub(r'\btransmutatio n\b', 'transmutation', uniform)
+    for split, word in [('transmutatio n', 'transmutation'), ('at tacks', 'attacks'), ('tak es', 'takes')]:
+        uniform = re.sub(r'\b' + split + r'\b', word, uniform)
+    return uniform
 
 
 def spell_header(row):
@@ -62,6 +81,8 @@ def description(text, row, following):
     start = spell_header(row).search(text)
     if start is None:
         raise ValueError(f"Missing spell header: {row['nameEn']}")
+    if following is None:
+        return text[start.end():].strip()
     next_start = spell_header(following).search(text, start.end())
     if next_start is None:
         raise ValueError(f"Missing following spell header: {following['nameEn']}")
@@ -70,22 +91,40 @@ def description(text, row, following):
 
 def classify(text):
     weapon_bonus = WEAPON_ADDITION.search(text)
-    direct_text = WEAPON_ADDITION.sub('', text)
-    types = sorted({match.lower() for match in TYPED_DAMAGE.findall(direct_text)})
+    weapon_change = WEAPON_CHANGE.search(text)
+    natural_weapon = NATURAL_WEAPON.search(text)
+    transfer = TRANSFERRED_DAMAGE.search(text)
+    direct_text = text
+    for pattern in (WEAPON_ADDITION, WEAPON_CHANGE, NATURAL_WEAPON, TRANSFERRED_DAMAGE):
+        direct_text = pattern.sub('', direct_text)
+    types = sorted({match.lower() for pattern in (TYPED_DAMAGE, TYPE_BEFORE_ROLL)
+                    for match in pattern.findall(direct_text)})
     candidates = NON_DAMAGE_CLAUSES.sub('', direct_text)
     if types:
-        candidates = HALF_DAMAGE.sub('', candidates)
-    if any(not TYPED_DAMAGE.search(clause) for clause in UNTYPED_CLAUSE.findall(candidates)):
+        candidates = REPEATED_DAMAGE.sub('', candidates)
+    if any(not (TYPED_DAMAGE.search(clause) or TYPE_BEFORE_ROLL.search(clause))
+           for clause in UNTYPED_CLAUSE.findall(candidates)):
         raise ValueError('Damage clause needs source review')
-    if weapon_bonus or WEAPON_DIE.search(text):
+    if weapon_bonus or weapon_change or natural_weapon:
+        if types or transfer:
+            raise ValueError('Mixed weapon and other damage needs source review')
+        damage = {'kind': 'weapon-modifier'}
+        if natural_weapon:
+            damage.update(types=['bludgeoning', 'piercing', 'slashing'], typeSelection='natural-weapon')
+        elif weapon_bonus:
+            weapon_type = weapon_bonus.group(1) or weapon_bonus.group(2)
+            if weapon_type:
+                damage['types'] = [weapon_type.lower()]
+        return damage
+    if transfer:
         if types:
-            raise ValueError('Mixed weapon and direct damage needs source review')
-        weapon_type = weapon_bonus.group(1) if weapon_bonus else None
-        return {'kind': 'weapon-modifier', 'types': [weapon_type.lower()]} if weapon_type else {'kind': 'weapon-modifier'}
+            raise ValueError('Mixed transferred and direct damage needs source review')
+        return {'kind': 'transferred'}
     if types:
         damage = {'kind': 'direct', 'types': types}
-        if QUALIFYING_REACTION.match(text):
-            damage['trigger'] = 'response-to-damage'
+        trigger = next((name for name, pattern in DAMAGE_TRIGGERS.items() if pattern.search(text)), None)
+        if trigger:
+            damage['trigger'] = trigger
         return damage
     return {'kind': 'none'}
 
@@ -107,11 +146,16 @@ def audit(pdf, level):
 
     entries = {}
     spells = index['entries']
-    for row, following in zip(spells, spells[1:]):
+    for i, row in enumerate(spells):
         if row['level'] != level:
             continue
         page = row['page']
-        text = ' '.join(page_text(n) for n in range(page, following['page'] + 1))
+        following = spells[i + 1] if i + 1 < len(spells) else None
+        if following is None and (row['id'] != 'srd51:2014:spell:zone-of-truth' or page != 193):
+            raise ValueError('Unexpected final spell in the pinned PDF')
+        # Zone of Truth ends on page 194. Page 195 starts the traps chapter.
+        stop_page = following['page'] if following else 194
+        text = ' '.join(page_text(n) for n in range(page, stop_page + 1))
         try:
             damage = classify(description(text, row, following))
         except ValueError as error:
