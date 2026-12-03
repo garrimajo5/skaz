@@ -257,6 +257,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
       }
       let content = await readFile(path.join(clientRoot, filename));
       if(!profileEditors&&filename==='index.html')content=content.toString('utf8').replace('<body ','<body data-profile-editors="disabled" ');
+      if(store.coinWalletEnabled&&filename==='index.html')content=content.toString('utf8').replace('<body ','<body data-coin-wallet="enabled" ');
       if(store.profileWriteFormat===14&&filename==='index.html')content=content.toString('utf8').replace('<body ','<body data-profile-write-format="14" ');
       if(store.campaignPeopleEnabled&&filename==='index.html')content=content.toString('utf8').replace('<body ','<body data-campaign-people="enabled" ');
       if(classAdvancement&&filename==='index.html')content=content.toString('utf8').replace('<body ','<body data-class-advancement="enabled" ');

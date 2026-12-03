@@ -24,13 +24,22 @@ const SkazCoinWallet = (() => {
     return extraKinds.some(kind => (before?.[kind] ?? 0) !== (after?.[kind] ?? 0));
   }
 
+  function requireImportEnabled(coins, enabled) {
+    if (coins === undefined) return;
+    const balances = validateExtra(coins);
+    if (extraChanged(undefined, balances) && !enabled) {
+      throw new Error('Импорт остатков по номиналам будет доступен после включения редактора кошелька');
+    }
+    return balances;
+  }
+
   function balance(gold, coins) {
     const counts = {gp: gold, cp: 0, sp: 0, ep: 0, pp: 0, ...coins};
     const present = Object.keys(copperValue).filter(kind => counts[kind] > 0);
     return {counts, present, totalCopper: present.reduce((sum, kind) => sum + counts[kind] * copperValue[kind], 0)};
   }
 
-  return {extraKinds, maximum, validateExtra, extraChanged, balance};
+  return {extraKinds, maximum, validateExtra, extraChanged, requireImportEnabled, balance};
 })();
 
 if (typeof module !== 'undefined') module.exports = SkazCoinWallet;

@@ -62,6 +62,7 @@ const SkazStorage = (() => {
   function can(action='character'){return ['ready','demo'].includes(status) && !resourceQueue?.length && permissionKeys.includes(action) && (permissions?permissions[action]:action!=='members'&&!individual());}
   function requirePermission(action){if(!can(action))throw new Error('Это действие недоступно с текущими правами. Обнови игру или обратись к мастеру.');}
   const profileEditorsAvailable=()=>document.body?.dataset?.profileEditors!=='disabled';
+  const coinWalletEnabled=()=>document.body?.dataset?.coinWallet==='enabled';
   const transferVersionLimit=()=>document.body?.dataset?.profileWriteFormat==='14'?14:16;
   const activeTransferVersion=()=>state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
   const coinNames=Object.freeze({cp:'Медные монеты',sp:'Серебряные монеты',ep:'Электрумовые монеты',gp:'Золотые монеты',pp:'Платиновые монеты'});
@@ -238,7 +239,7 @@ const SkazStorage = (() => {
   const advancementEnabled=()=>!demo&&document.body?.dataset?.classAdvancement==='enabled'&&Boolean(activeContext);
   function advancementAvailable(){return advancementEnabled()&&(can('character')||canResource());}
   function advancementScope(){if(!advancementEnabled()||!can('character'))return null;return {identity:individual()?SkazAccount.userId:null,viewId:tabId,characterId:activeContext.characterId,sessionId:activeContext.sessionId};}
-  function personalTransferScope(){const s=personalArtReadScope();return s&&can('export')?{...s,allowImport:can('import')&&can('newCampaign')}:null;}
+  function personalTransferScope(){const s=personalArtReadScope();return s&&can('export')?{...s,allowImport:can('import')&&can('newCampaign'),coinWalletEnabled:coinWalletEnabled()}:null;}
   async function reloadAfterArtTransfer(){closeModal();await load();}
   function personalArtScope(){if(demo||document.body.dataset.personalArt!=='enabled'||!individual()||!can('character')||!activeContext)return null;return {identity:SkazAccount.userId,characterId:activeContext.characterId,viewId:tabId,name:state.profile.name};}
   function paint() {
@@ -604,7 +605,7 @@ const SkazStorage = (() => {
     let walletPreview='';
     if(file.state&&Object.hasOwn(file.state,'coins')){
       if(file.schemaVersion<16)throw new Error('Остатки монет требуют формат v16');
-      const coins=SkazCoinWallet.validateExtra(file.state.coins);
+      const coins=SkazCoinWallet.requireImportEnabled(file.state.coins,coinWalletEnabled());
       if(!Number.isSafeInteger(file.state.gold)||file.state.gold<0||file.state.gold>SkazCoinWallet.maximum)throw new Error('Некорректный остаток золота');
       const {counts,present}=SkazCoinWallet.balance(file.state.gold,coins);
       walletPreview='<p>Кошелёк: '+esc(present.map(kind=>coinNames[kind]+' '+counts[kind]).join(' · ')||'пусто')+'.</p>';
@@ -733,6 +734,10 @@ const SkazStorage = (() => {
     reconcile:reconcileCampaignPerson,
     draft:entityFormDraft,
     savePackage:async scope=>{requirePermission('export');download(await campaignRead('/api/export/campaign-memory',scope,60000),'skaz-campaign-memory.json');},
+    checkImport:file=>{
+      const coins=file?.game?.state?.coins;
+      if(coins!==undefined&&pending?.operation!=='campaign-import')SkazCoinWallet.requireImportEnabled(coins,coinWalletEnabled());
+    },
     importPackage:importCampaignPackage,
     needsTransferFile:()=>pending?.operation==='campaign-import'&&!pending.file,
     historyScreen:showResourceHistory,

@@ -549,7 +549,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   }
   const root = createView();
   let authentication,personalArtAccess;
-  return { ...root, profileWriteFormat, campaignPeopleEnabled:campaignPeople, access, authentication: () => authentication ??= createAuthentication(db), forUser: (userId, viewId, { write = false, guard = () => {}, personalArt=false } = {}) => {
+  return { ...root, profileWriteFormat, coinWalletEnabled:coinWalletWrites&&profileWriteFormat===15, campaignPeopleEnabled:campaignPeople, access, authentication: () => authentication ??= createAuthentication(db), forUser: (userId, viewId, { write = false, guard = () => {}, personalArt=false } = {}) => {
     if (typeof write !== 'boolean') throw new AppError(422, 'Режим записи должен быть логическим значением');
     if (typeof guard !== 'function') throw new AppError(422,'Нужна доверенная проверка сессии');
     if(typeof personalArt!=='boolean')throw new AppError(422,'Неверный режим личных изображений');

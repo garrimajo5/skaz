@@ -20,7 +20,7 @@ const SkazGameArtTransfer=(()=>{
   }
   return {conditions,name:game.state.profile.name,campaign:game.state.profile.campaign,images:art.entries.length,imageBytes:bytes,items:game.inventory.length,spells:game.spellbook.length};
  }
- function create({identity,viewId,request=(...args)=>fetch(...args),newId=()=>crypto.randomUUID()}){
+ function create({identity,viewId,coinWalletEnabled=false,request=(...args)=>fetch(...args),newId=()=>crypto.randomUUID()}){
   if(![identity,viewId].every(v=>typeof v==='string'&&v.length))throw Error('Нужны пользователь и окно игры.');
   let closed=false,busy=false,prepared=null,pending=false;const abort=new AbortController();
   const check=()=>{if(closed)throw Error('Перенос закрыт.');};
@@ -43,7 +43,9 @@ const SkazGameArtTransfer=(()=>{
     prepared=null;
     if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>maxBytes)throw Error('Пакет должен быть JSON не больше 64 МиБ.');
     const text=await file.text();check();if(new Blob([text]).size>maxBytes)throw Error('Слишком большой пакет.');
-    const value=JSON.parse(text),summary=preview(value),current=state(await call('/api/workspace'));check();
+    const value=JSON.parse(text),summary=preview(value);
+    if(value.game.state.coins!==undefined)SkazCoinWallet.requireImportEnabled(value.game.state.coins,coinWalletEnabled);
+    const current=state(await call('/api/workspace'));check();
     prepared={file:value,expectedRevision:current.revision};return {...summary,targetCharacterId:current.context.characterId};
    });},
    importPrepared(){return exclusive(async()=>{if(!prepared)throw Error('Сначала выбери и проверь пакет.');if(pending)throw Error('Повтори предыдущий импорт.');pending=true;return applied(await commands.submit({...prepared,destination:'new-campaign'}));});},

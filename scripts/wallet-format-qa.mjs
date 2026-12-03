@@ -33,6 +33,38 @@ async function downloadGame(page, version) {
   return file;
 }
 
+async function checkDisabledImport(file) {
+  const recovery=openStore(':memory:');
+  const fallback=createApp(recovery);
+  const page=await browser.newPage({viewport:{width:1180,height:820}});
+  page.setDefaultTimeout(7500);
+  let imports=0;
+  fallback.on('request',request=>{
+    if(request.url==='/api/import/active'&&request.method==='POST')imports++;
+  });
+  try {
+    await new Promise((resolve,reject)=>{
+      fallback.once('error',reject);
+      fallback.listen(4337,'127.0.0.1',resolve);
+    });
+    const before=recovery.read();
+    await page.goto(origin+'/?qa=coin-wallet-compatibility#play');
+    await page.locator('#sync-status[data-state=ready]').waitFor();
+    await openSettings(page);
+    await page.locator('#import-state').setInputFiles({name:'skaz-wallet-qa.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+    await page.getByText('Импорт остатков по номиналам будет доступен после включения редактора кошелька',{exact:true}).waitFor();
+    assert.equal(await page.locator('#confirm-active-import').count(),0);
+    assert.equal(await page.locator('#sync-status').getAttribute('data-state'),'ready');
+    assert.equal(imports,0);
+    assert.deepEqual(recovery.read(),before);
+    console.log('Edge: compatible runtime refuses a new wallet import without queuing a write');
+  } finally {
+    await page.close();
+    if(fallback.listening)await new Promise(resolve=>{fallback.close(resolve);fallback.closeAllConnections();});
+    recovery.close();
+  }
+}
+
 try {
   await new Promise((resolve,reject) => {
     app.once('error',reject);
@@ -73,6 +105,9 @@ try {
   assert.equal(store.campaigns().some(campaign=>campaign.id===current.context.campaignId),true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   console.log(`Edge ${browser.version()}: v12 for old games, visible v16 export and v16 import into a new character, desktop and narrow phone`);
+  await page.close();
+  await new Promise(resolve => {app.close(resolve);app.closeAllConnections();});
+  await checkDisabledImport(exported);
 } finally {
   if (browser) await browser.close();
   if (app.listening) await new Promise(resolve => {app.close(resolve);app.closeAllConnections();});
