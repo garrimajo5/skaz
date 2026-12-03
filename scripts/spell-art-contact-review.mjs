@@ -32,19 +32,19 @@ const surfaces = Object.fromEntries(backgrounds.slice(0, 3).map(([theme]) => {
   return [theme, match[1]];
 }));
 
-function samples(spell) {
+function samples(illustration) {
   const sizes = [32, 40];
-  return '<figure data-spell-id="' + escape(spell.id) + '"><section class="samples">'
+  return '<figure data-art-id="' + escape(illustration.id) + '"><section class="samples">'
     + backgrounds.map(([theme, title]) => '<div class="sample ' + theme + '" aria-label="' + title + '">'
-      + sizes.map(size => '<span class="frame"><img src="' + spell.thumbnail + '" width="' + size
+      + sizes.map(size => '<span class="frame"><img src="' + illustration.thumbnail + '" width="' + size
         + '" height="' + size + '" alt=""></span>').join('') + '</div>').join('')
-    + '</section><figcaption>' + escape(spell.name.ru) + '<small>' + escape(spell.name.en)
+    + '</section><figcaption>' + escape(illustration.name.ru) + '<small>' + escape(illustration.name.en)
     + '</small></figcaption></figure>';
 }
 
 function page(contents, linkTargets, heading) {
   return '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-    + '<title>Иконки заклинаний · СКАЗ</title><style>'
+    + '<title>Листы иллюстраций · СКАЗ</title><style>'
     + 'body{margin:18px;background:#141a20;color:#e1e9ed;font:15px system-ui}'
     + 'h1{font-size:22px;margin:12px 0}nav{display:flex;gap:7px;flex-wrap:wrap}'
     + 'a{color:inherit;border:1px solid #6b797e;border-radius:6px;min-height:44px;padding:0 10px;display:inline-grid;place-items:center}'
@@ -57,7 +57,7 @@ function page(contents, linkTargets, heading) {
     + '.polar{background:' + surfaces.polar + '}.coal{background:' + surfaces.coal + '}.atlas{background:' + surfaces.atlas + '}'
     + '.gray{background:#374049}.gray .frame{border-radius:50%;overflow:hidden;background:#657078}.gray img{filter:grayscale(1)}'
     + 'figcaption{font-size:13px;margin:4px 2px 0}small{font-size:11px;display:block;color:#aab8c0}'
-    + '</style><nav aria-label="Листы заклинаний">' + linkTargets.join('') + '</nav><h1>' + escape(heading)
+    + '</style><nav aria-label="Листы иллюстраций">' + linkTargets.join('') + '</nav><h1>' + escape(heading)
     + '</h1><p>На каждой подложке слева 32 px, справа 40 px. Подложки сверху Полярис и Уголь, снизу Атлас и серый круг.</p>'
     + '<main>' + contents.map(samples).join('') + '</main></html>';
 }
@@ -66,7 +66,7 @@ export function createSpellArtReviewServer() {
   const load = url => JSON.parse(readFileSync(new URL(url, import.meta.url), 'utf8'));
   const library = createArtLibrary(load('../catalog/art-manifest.json'), {base});
   const illustrations = new Map(library.index().entries.map(entry => [entry.id, entry]));
-  const names = new Map(bundledCatalog().bundle.entries.filter(entry => entry.kind === 'spell')
+  const names = new Map(bundledCatalog().bundle.entries
     .map(entry => [entry.id, entry.name]));
   const index = load('../catalog/srd51-spells.index.json').entries.map(({id, level}) => {
     const name = names.get(id);
@@ -74,7 +74,13 @@ export function createSpellArtReviewServer() {
     if (!name || !thumbnail) throw new Error('Need accepted spell art and name for ' + id);
     return {id, level, name, thumbnail};
   });
-  const imageUrls = new Set(index.map(entry => entry.thumbnail));
+  const pilot = load('../docs/design/pilot-v1/candidates.json').entries.map(({id}) => {
+    const name = names.get(id);
+    const thumbnail = illustrations.get(id)?.files.thumbnail.url;
+    if (!name || !thumbnail) throw new Error('Need accepted pilot art and name for ' + id);
+    return {id, name, thumbnail};
+  });
+  const imageUrls = new Set([...index, ...pilot].map(entry => entry.thumbnail));
   const spellById = new Map(index.map(entry => [entry.id, entry]));
   const sheets = new Map();
   for (let level = 0; level <= 9; level++) {
@@ -93,6 +99,7 @@ export function createSpellArtReviewServer() {
     return entry;
   });
   sheets.set('compare', {title: 'Сходные эффекты', short: 'Сравнить', part: 0, entries: comparisonEntries});
+  sheets.set('pilot', {title: 'Принятые иллюстрации пилота', short: 'Пилот', part: 0, entries: pilot});
 
   return createServer((request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1:4337');
