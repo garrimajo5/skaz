@@ -1272,6 +1272,11 @@ body[data-page="play"] .play-layout { display: block; }
   body[data-page="play"] :is(.play-spell-action, .play-consumables .play-item) {
     border-inline-start: 2px solid var(--play-action-tone, var(--line));
   }
+  .play-layout :is(.play-casting-controls, .play-consumables .play-item) > .play-action-command {
+    padding-inline: 6px;
+    text-align: center;
+  }
+  .play-layout .play-spell-action .play-casting-controls > .play-action-command { width: clamp(124px, 16cqw, 150px); }
   .play-layout .play-action-command > .play-cost { color: var(--muted); font-weight: 400; }
 
   .play-screen #play-quick-slot > #quick-state { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
