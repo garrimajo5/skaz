@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {once} from 'node:events';
 import test from 'node:test';
-import {createPhbLinkReader, loadReviewedPhbLinks, catalogWithSpellSourceLinks} from '../server/spell-source-links.mjs';
+import {createSourceLinkReader, loadReviewedPhbLinks, catalogWithSpellSourceLinks} from '../server/spell-source-links.mjs';
 import {validateCatalog} from '../server/catalog.mjs';
 import {createApp} from '../server/app.mjs';
 import {openStore} from '../server/store.mjs';
@@ -140,7 +140,7 @@ test('unavailable link evidence does not take down normal catalog search', t => 
 test('retry reads a temporarily missing manifest and caches the first approved result', t => {
   const store = fixture(t);
   let reads = 0;
-  const readLinks = createPhbLinkReader(() => ++reads === 1 ? null : loadReviewedPhbLinks());
+  const readLinks = createSourceLinkReader(() => ++reads === 1 ? null : loadReviewedPhbLinks());
   const options = {readLinks};
   assert.deepEqual(search(store, {q: ''}, options).spellSourceLinks, {status: 'ready', items: []});
   assert.equal(reads, 0);
@@ -260,7 +260,18 @@ test('HTTP integrates publisher links and coverage behind the current catalog ac
   assert.ok(!JSON.stringify(unmodified).includes(privateCard.text));
 
   const {spellSourceLinkSources, ...coverage} = await get(coverageRoute);
-  assert.deepEqual(spellSourceLinkSources, [{id: 'phb-2014', title: hex.source.title, ruleset: '5e-2014'}]);
+  assert.deepEqual(spellSourceLinkSources, [
+    {id: 'phb-2014', title: hex.source.title, ruleset: '5e-2014'},
+    {id: 'eepc-pdf-2016', title: 'Elemental Evil Player’s Companion', ruleset: '5e-2014'},
+  ]);
+  const ee = await get('/api/catalog?'+query({q:'Create Bonfire',level:'0',source:spellSourceLinkSources[1].title}));
+  assert.deepEqual(ee.spellSourceLinks.items.map(link=>link.source.url),
+    ['https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17']);
+  const mixed = await get('/api/catalog?'+query({q:'ward'}));
+  assert.deepEqual(new Set(mixed.spellSourceLinks.items.map(link=>link.source.id)),new Set(['phb-2014','eepc-pdf-2016']));
+  const phbMatch = await get('/api/catalog?'+query({q:'ward',source:hex.source.title}));
+  assert.ok(phbMatch.spellSourceLinks.items.length);
+  assert.ok(phbMatch.spellSourceLinks.items.every(link=>link.source.id==='phb-2014'));
   assert.deepEqual(coverage, store.forUser(userId, 'primary-view').catalog.coverage());
   await get(source + '&includeSpellSourceLinks=0', 400);
   await get(augmented + '&includeSpellSourceLinks=1', 400);

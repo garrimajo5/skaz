@@ -88,8 +88,10 @@ const SkazCatalog = (() => {
   const isHome=()=>!query&&!kind&&!detailFilter&&!sort&&!Object.values(extraFilters).some(Boolean)&&typeof SkazStorage.spellbookData==='function';
 
   let detailFilter='', sort='', coverageOwner='';
-  const publisherSourceNames = {'phb-2014':'Книга игрока'};
-  const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const publisherSources = {
+    'phb-2014':{label:'Книга игрока',publisher:'D&D Beyond',url:/^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/},
+    'eepc-pdf-2016':{label:'Стихийное зло · PDF',publisher:'Wizards of the Coast',url:/^https:\/\/media\.wizards\.com\/2016\/downloads\/DND\/EE-Players-Companion\.pdf#page=(1[5-9]|2[0-4])$/},
+  };
   let publisherRequestKey = null, publisherResponse = null;
   let extraFilters={}, searchDraft=null;
   const queryPending=()=>searchDraft!==null&&searchDraft.q.trim()!==query;
@@ -169,8 +171,8 @@ const SkazCatalog = (() => {
     if(category==='spell'){
       const sources=coverage?.spellSourceLinkSources;
       for(const source of Array.isArray(sources)?sources:[]){
-        if(source?.ruleset==='5e-2014'&&Object.hasOwn(publisherSourceNames,source.id)&&typeof source.title==='string'){
-          choices.set(source.title,publisherSourceNames[source.id]);
+        if(source?.ruleset==='5e-2014'&&Object.hasOwn(publisherSources,source.id)&&typeof source.title==='string'){
+          choices.set(source.title,publisherSources[source.id].label);
         }
       }
     }
@@ -318,9 +320,9 @@ const SkazCatalog = (() => {
     const rows=group.items.map(({name,level,source})=>{
       const circle=level===0?'Заговор':level+' круг';
       return `<li class="catalog-publisher-row"><div><strong>${escape(name.ru)}</strong> · ${escape(name.en)}
-        <small>${escape(circle)} · ${escape(publisherSourceNames[source.id])} · D&amp;D 2014</small></div>
+        <small>${escape(circle)} · ${escape(publisherSources[source.id].label)} · D&amp;D 2014</small></div>
         <a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer"
-          aria-label="Открыть у издателя: ${escape(name.ru)}, D&amp;D Beyond, новая вкладка">Открыть у издателя <span class="ui-inline-icon" data-ui-icon="external"></span></a></li>`;
+          aria-label="Открыть у издателя: ${escape(name.ru)}, ${escape(publisherSources[source.id].publisher)}, новая вкладка">Открыть у издателя <span class="ui-inline-icon" data-ui-icon="external"></span></a></li>`;
     }).join('');
     return `<section class="catalog-publisher-group" aria-labelledby="catalog-publisher-title">
       <h2 id="catalog-publisher-title">Ссылки на правила 2014</h2>
@@ -331,7 +333,7 @@ const SkazCatalog = (() => {
     if(group?.status==='unavailable')return {status:'unavailable'};
     if(group?.status!=='ready'||!Array.isArray(group.items))return null;
     return {status:'ready',items:group.items.filter(item=>item?.ruleset==='5e-2014'&&
-      Object.hasOwn(publisherSourceNames,item.source?.id)&&typeof item.source.url==='string'&&publisherSpellUrl.test(item.source.url)&&
+      Object.hasOwn(publisherSources,item.source?.id)&&typeof item.source.url==='string'&&publisherSources[item.source.id].url.test(item.source.url)&&
       typeof item.name?.ru==='string'&&typeof item.name.en==='string'&&Number.isInteger(item.level)&&item.level>=0&&item.level<=9)};
   }
 

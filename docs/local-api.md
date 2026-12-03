@@ -609,12 +609,12 @@ targetMutationId. Обратное фактическое приращение �
 
 `GET /api/catalog?kind=spell&q=...&includeSpellSourceLinks=1` добавляет
 группу `spellSourceLinks: {status, items}` к обычным карточкам. Единственное
-допустимое значение параметра — `1`. Первый реестр содержит 42 внешние
-ссылки PHB 2014. Каждая содержит `referenceId`, `name`, `level`,
+допустимое значение параметра — `1`. Реестры содержат 42 внешние ссылки
+PHB 2014 и 43 ссылки на страницы открытого PDF Elemental Evil Player’s Companion. Каждая содержит `referenceId`, `name`, `level`,
 `ruleset` и `source`. Статус `unavailable` сохраняет основной ответ
 и позволяет повторить поиск. Ссылки не меняют пагинацию, книгу или экспорт.
 В ответе `GET /api/catalog/coverage` поле `spellSourceLinkSources` содержит
-отдельный источник `phb-2014` с названием и редакцией. [Полный контракт](design/spell-source-links-api-77.md).
+источники `phb-2014` и `eepc-pdf-2016` с названием и редакцией. [Полный контракт](design/spell-source-links-api-77.md).
 
 ### Персональный порядок поиска и стартовый экран (08.11.2026)
 

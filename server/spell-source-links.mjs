@@ -6,7 +6,12 @@ import {AppError} from './state.mjs';
 
 const phb = Object.freeze({id: 'phb-2014', title: "Player's Handbook", ruleset: '5e-2014'});
 const phbPublisherSourceId = '102';
-export const spellSourceLinkSources = Object.freeze([phb]);
+const eepc = Object.freeze({id: 'eepc-pdf-2016', title: 'Elemental Evil Player’s Companion', ruleset: '5e-2014'});
+const eepcPdf = {
+  url: 'https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf',
+  sha256: 'ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0',
+};
+export const spellSourceLinkSources = Object.freeze([phb, eepc]);
 const publisherSpellUrl = /^https:\/\/www\.dndbeyond\.com\/spells\/[1-9]\d*-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const linkSearchParameters = new Set([
   'kind', 'q', 'scope', 'level', 'source', 'sort', 'limit', 'offset', 'includeMaterials',
@@ -50,12 +55,65 @@ export function loadReviewedPhbLinks(read = readFileSync) {
   }
 }
 
-export function createPhbLinkReader(load = loadReviewedPhbLinks) {
+export function reviewedEepcPublisherLinks(read = readFileSync) {
+  const inventory = readPinned('eepc-spell-inventory-2014',
+    '157c22d98ca38eec8f3139f76f8bb630490163877b61e09ea416847523910a88', read);
+  const digital = readPinned('xge-eepc-spell-locators-2014',
+    '5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17', read);
+  const gap = readPinned('spell-catalog-gap-2014',
+    '015b4424ae1d347e661aa7a941c7ab814d83814bb3aff2b3a5afdbcc88864f28', read);
+  const edition = inventory.publisherSources.find(row => row.id === 'ee2016');
+  const previous = inventory.publisherSources.find(row => row.id === 'ee2015');
+  const indexed = digital.records.filter(row => Number.isInteger(row.eepcIndexPage));
+  const open = gap.missing.filter(row => typeof row.openPublisherPdf === 'string');
+  if (inventory.ruleset !== eepc.ruleset || gap.ruleset !== eepc.ruleset ||
+      edition?.url !== eepcPdf.url || edition?.sha256 !== eepcPdf.sha256 ||
+      inventory.records.length !== 43 || indexed.length !== 43 || open.length !== 43) {
+    throw new Error('Unexpected public source scope');
+  }
+
+  const gapById = new Map(open.map(row => [row.id, row]));
+  const digitalById = new Map(indexed.map(row => [row.observationId, row]));
+  const links = inventory.records.map(spell => {
+    const id = spell.observationId;
+    const sourceRow = gapById.get(id);
+    const digitalRow = digitalById.get(id);
+    const page = spell.pdfPages.ee2016;
+    if (!sourceRow || !digitalRow || sourceRow.en !== spell.observedName || sourceRow.level !== spell.level ||
+        sourceRow.publisher?.url !== digitalRow.cardUrl || sourceRow.publisher?.sourceId !== '109' ||
+        sourceRow.openPublisherPdf !== previous.url + '#page=' + spell.pdfPages.ee2015 ||
+        !Number.isInteger(page) || page < 15 || page > 24) {
+      throw new Error('Unmatched publisher record: ' + id);
+    }
+    return {
+      referenceId: eepc.id + '/' + id,
+      name: {ru: sourceRow.ru, en: spell.observedName},
+      level: spell.level,
+      ruleset: eepc.ruleset,
+      source: {id: eepc.id, title: eepc.title, url: eepcPdf.url + '#page=' + page},
+    };
+  });
+  if (new Set(links.map(link => link.referenceId)).size !== 43) throw new Error('Duplicate spell reference');
+  return links;
+}
+
+export function createSourceLinkReader(load = loadReviewedPhbLinks) {
   let available;
   return () => available ??= load();
 }
 
-const readReviewedLinks = createPhbLinkReader();
+const publishers = new Map([
+  [phb.title, createSourceLinkReader()],
+  [eepc.title, createSourceLinkReader(() => {
+    try { return reviewedEepcPublisherLinks(); } catch { return null; }
+  })],
+]);
+
+function readReviewedLinks(source) {
+  const sources = source ? [publishers.get(source)] : [...publishers.values()];
+  const groups = sources.map(read => read());
+  return groups.every(Boolean) ? groups.flat() : null;
+}
 
 function orderMatches(matches, sort) {
   const desc = sort?.endsWith('-desc');
@@ -74,9 +132,9 @@ function orderMatches(matches, sort) {
 function linkGroup(query, readLinks) {
   const q = (query.get('q') ?? '').trim();
   const source = query.get('source')?.trim();
-  if (query.get('kind') !== 'spell' || !q || (source && source !== phb.title) ||
+  if (query.get('kind') !== 'spell' || !q || (source && !publishers.has(source)) ||
       [...query.keys()].some(key => !linkSearchParameters.has(key))) return {status: 'ready', items: []};
-  const links = readLinks();
+  const links = readLinks(source);
   if (!links) return {status: 'unavailable', items: []};
   const level = query.get('level');
   const rank = createSearchRank(q);

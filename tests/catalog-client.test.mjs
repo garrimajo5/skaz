@@ -938,3 +938,30 @@ test('returning to the catalog restarts compatibility search cancelled on anothe
   assert.match(h.region.innerHTML,/Найдено: 1/);
   assert.equal(h.region['aria-busy'],'false');
 });
+
+test('EEPC external links require the reviewed PDF, a bounded page and the correct source id',async()=>{
+  const h=harness();
+  const url='https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17';
+  const title='Elemental Evil Player’s Companion';
+  const allowed={
+    referenceId:'eepc-pdf-2016/dndsu:spells:410', name:{ru:'Сотворение костра',en:'Create Bonfire'},
+    level:0,ruleset:'5e-2014',source:{id:'eepc-pdf-2016',title,url},
+  };
+  h.submit('Create Bonfire',{kind:'spell',level:'0',source:title});
+  respond(h.requests[0],{entries:[],total:0,spellSourceLinks:{
+    status:'ready',items:[
+      allowed,
+      {...allowed,source:{...allowed.source,url:url.replace('#page=17','#page=25')}},
+      {...allowed,source:{...allowed.source,url:url.replace('.pdf#','.pdf?download=1#')}},
+      {...allowed,source:{...allowed.source,id:'phb-2014'}},
+    ],
+  }});
+  respond(h.requests[1],{...coverage,spellSourceLinkSources:[{id:allowed.source.id,title,ruleset:'5e-2014'}]});
+  await settle();
+  const html=h.publisherRegion.innerHTML;
+  assert.equal([...html.matchAll(/href=/g)].length,1);
+  assert.match(html,/EE-Players-Companion\.pdf#page=17/);
+  assert.match(html,/Заговор · Стихийное зло · PDF · D&amp;D 2014/);
+  assert.match(html,/Wizards of the Coast, новая вкладка/);
+  assert.match(h.view(),/selected>Стихийное зло · PDF<\/option>/);
+});
