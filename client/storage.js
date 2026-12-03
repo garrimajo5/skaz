@@ -1191,15 +1191,19 @@ const SkazStorage = (() => {
         allCoins&&validEditorDraft(raw,[['gold',16],['reason',100]]),
         allCoins?'wallet-denominations':walletOnly?'wallet':undefined,allCoins?'wallet':undefined);
       const editor=$('#resource-form');
+      const parseFields=()=>{
+        const values={};
+        for(const [id,title,min,max]of fields){
+          const input=$('#resource-'+id), raw=input.value.trim(), value=Number(raw);
+          if(!/^\d+$/.test(raw)||!Number.isSafeInteger(value)||value<min||value>max)return {invalid:{id,title,min,max,input}};
+          values[id]=value;
+        }
+        return {values};
+      };
       if(allCoins){
         const refreshTotal=()=>{
-          const parsed={};
-          for(const [id]of fields){
-            const input=$('#resource-'+id);
-            if(!input.validity.valid){$('#wallet-total').textContent='—';return;}
-            parsed[id]=Number(input.value);
-          }
-          $('#wallet-total').textContent=walletTotal(parsed);
+          const {values}=parseFields();
+          $('#wallet-total').textContent=values?walletTotal(values):'—';
         };
         editor.addEventListener('input',refreshTotal);
         editor.addEventListener('invalid',event=>{
@@ -1209,7 +1213,12 @@ const SkazStorage = (() => {
       }
       editor.onsubmit=event=>{
         event.preventDefault();if(!current())return changed();draft.save();
-        const values={};for(const [id,title,min,max]of fields){const raw=$('#resource-'+id).value.trim(),number=Number(raw);if(!/^\d+$/.test(raw)||!Number.isSafeInteger(number)||number<min||number>max)return toast(title+': целое число от '+min+' до '+max);values[id]=number;}
+        const {values,invalid}=parseFields();
+        if(invalid){
+          if(allCoins&&invalid.id==='ep')$('#resource-electrum').open=true;
+          if(allCoins)invalid.input.focus();
+          return toast(invalid.title+': целое число от '+invalid.min+' до '+invalid.max);
+        }
         if(!walletOnly&&values.hp>values.maxHp)return toast('Текущие хиты не могут превышать максимум. Укажи оба значения явно.');
         const reason=$('#resource-reason').value.trim();if(reason.length>100)return toast('Причина: не более 100 символов');
         review(values,reason,draft.key);

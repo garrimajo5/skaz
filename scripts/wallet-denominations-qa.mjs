@@ -69,6 +69,13 @@ async function check(browser,profile) {
     await scope.getByRole('button',{name:'Проверить изменения'}).click();
     assert.equal(await ep.isVisible(),true);
     assert.equal(await ep.evaluate(input=>input.validity.valid),false);
+    await ep.fill('1e2');
+    assert.equal(await ep.evaluate(input=>input.validity.valid),true);
+    assert.equal(await page.locator('#wallet-total').textContent(),'—');
+    await page.getByText('Электрум',{exact:true}).click();
+    await scope.getByRole('button',{name:'Проверить изменения'}).click();
+    assert.equal(await ep.isVisible(),true);
+    assert.equal(await ep.evaluate(node=>node===document.activeElement),true);
     await ep.fill('1');
     if(width===1512&&screenshot) await page.screenshot({path:screenshot});
     await scope.getByRole('button',{name:'Проверить изменения'}).click();
