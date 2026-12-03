@@ -1202,9 +1202,11 @@ body[data-page="play"] .play-layout { display: block; }
     inset-block-start: 50%;
     translate: 0 -50%;
     display: flex;
+    inline-size: 13px;
+    block-size: 13px;
     color: var(--warn);
   }
-  .play-wallet-balance [data-ui-icon] svg { width: 13px; height: 13px; }
+  .play-wallet-balance [data-ui-icon] svg { inline-size: 100%; block-size: 100%; }
   .play-resources > .play-rail-heading { border-block-end: 1px solid var(--line); padding-block-end: 10px; }
   .play-resource-caption { margin: 2px 0 0; padding-inline-start: 28px; color: var(--muted); font-weight: 400; font-size: var(--ui-small); }
 
