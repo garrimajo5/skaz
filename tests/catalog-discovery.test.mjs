@@ -180,3 +180,54 @@ test('bestiary language filters cannot attribute reviewed languages to an altere
     }
   }
 });
+test('direct spell damage uses reviewed types and returns the same filtered order across pages', t => {
+  const store = fixture(t);
+  const spells = fields => search(store,{kind:'spell',...fields});
+  const names = fields => spells(fields).entries.map(row => row.name.en);
+  assert.deepEqual(names({level:'3',damageType:'fire'}).sort(), ['Fireball','Glyph of Warding']);
+  assert.deepEqual(names({level:'3',damageType:'lightning'}).sort(),
+    ['Call Lightning','Glyph of Warding','Lightning Bolt']);
+  assert.deepEqual(names({level:'3',damageType:'acid'}), ['Glyph of Warding']);
+  assert.deepEqual(names({level:'3',damageType:'radiant'}), ['Spirit Guardians']);
+  assert.deepEqual(names({level:'3',damageType:'necrotic'}).sort(), ['Spirit Guardians','Vampiric Touch']);
+  assert.deepEqual(names({level:'3',damageType:'bludgeoning'}), ['Wind Wall']);
+  assert.deepEqual(names({q:'web',damageType:'fire'}), ['Web']);
+  assert.deepEqual(names({q:'hellish rebuke',damageType:'fire'}), ['Hellish Rebuke']);
+  assert.deepEqual(names({q:'protection from energy',damageType:'fire'}), []);
+  assert.deepEqual(names({q:'wall of fire',damageType:'fire'}), []);
+  assert.deepEqual(names({q:'wall of fire'}), ['Wall of Fire']);
+  assert.deepEqual(names({q:'fireball',level:'3',spellClass:'wizard',component:'V,S,M',damageType:'fire'}), ['Fireball']);
+
+  const fields = {damageType:'fire',source:'System Reference Document 5.1',sort:'level-desc'};
+  const all = spells(fields);
+  assert.equal(all.total,11);
+  const pages = [0,4,8].flatMap(offset => spells({...fields,limit:'4',offset:String(offset)}).entries);
+  assert.deepEqual(pages,all.entries);
+  assert.deepEqual(store.catalog.coverage().filters.spellDamageTypes,
+    ['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','thunder']);
+  for (const fields of [{kind:'item',damageType:'fire'},{damageType:'fire'}, {kind:'spell',damageType:'unknown'}]) {
+    assert.throws(() => search(store,fields),{status:400});
+  }
+  assert.throws(() => store.catalog.search(new URLSearchParams('kind=spell&damageType=fire&damageType=cold')),{status:400});
+});
+
+test('direct spell damage excludes local edits and mismatched source pages', t => {
+  const official = fixture(t);
+  const searchFireball = {kind:'spell',q:'fireball'};
+  const [entry] = search(official,{...searchFireball,damageType:'fire'}).entries;
+  const variants = [
+    {...entry,text:'Вместо огня заклинание выпускает снежинки.'},
+    {...entry,source:{...entry.source,url:entry.source.url.replace(/#page=\d+$/,'#page=145')}},
+    {...entry,source:{...entry.source,version:'local test revision'}},
+  ];
+  for (const card of variants) {
+    const store = openStore(':memory:');
+    try {
+      store.catalog.importEntries({schemaVersion:1,entries:[card]},{apply:true});
+      assert.equal(search(store,searchFireball).total,1);
+      assert.equal(search(store,{...searchFireball,damageType:'fire'}).total,0);
+    } finally {
+      store.close();
+    }
+  }
+});
