@@ -5,6 +5,21 @@ from pathlib import Path
 implementation = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/audit-eepc-spell-inventory.py"))
 extract_headings = implementation["extract_headings"]
 join_observations = implementation["join_observations"]
+extract_bodies = implementation["extract_bodies"]
+compare_bodies = implementation["compare_bodies"]
+
+
+def synthetic_spell_pages(part):
+    pages = ["" for _ in range(25)]
+    for page in range(15, 25):
+        pages[page - 1] = f"{page}\nChapter 2 | Spells"
+    pages[14] += (
+        "\nSpell Descriptions\nExample\nTransmutation cantrip\nCasting Time: 1 action"
+        "\nRange: Touch\nComponents: V, S\nDuration: 1 minute\nThe test continues"
+    )
+    pages[15] += f"\n{part}"
+    pages[24] = "25\nPromotion only"
+    return pages
 
 
 class EepcSpellInventoryTest(unittest.TestCase):
@@ -41,6 +56,38 @@ class EepcSpellInventoryTest(unittest.TestCase):
         second["gust"]["level"] = 1
         with self.assertRaisesRegex(ValueError, "Publisher metadata differs"):
             join_observations(observations, first, second)
+
+
+class EepcDescriptionComparisonTest(unittest.TestCase):
+    def test_description_spans_pages_without_including_folios_or_promotions(self):
+        result = extract_bodies(synthetic_spell_pages("for 2 rounds."), {"example": 15})
+        body = result["example"]
+        self.assertEqual(body["pageRange"], [15, 16])
+        self.assertTrue(body["text"].endswith("The test continues for 2 rounds."))
+        self.assertNotIn("Chapter 2", body["text"])
+        self.assertNotIn("Promotion only", body["text"])
+
+    def test_wrong_heading_and_missing_fields_are_rejected(self):
+        pages = synthetic_spell_pages("for 2 rounds.")
+        with self.assertRaisesRegex(ValueError, "Unexpected spell body heading or page"):
+            extract_bodies(pages, {"example": 16})
+        pages[14] = pages[14].replace("Duration: 1 minute", "Duration missing")
+        with self.assertRaisesRegex(ValueError, "Incomplete or misordered spell body"):
+            extract_bodies(pages, {"example": 15})
+
+    def test_whitespace_changes_and_rule_changes_are_distinct(self):
+        input_body = {"pageRange": [15, 16], "text": "The save DC is 12."}
+        for text, relation in [
+            ("The  save DC is 12.", "same-after-whitespace-collapse"),
+            ("T he save DC is 12.", "differs-only-in-whitespace"),
+            ("The save DC is 13.", "differs-beyond-whitespace"),
+        ]:
+            with self.subTest(text=text):
+                result = compare_bodies(input_body, {"pageRange": [15, 15], "text": text})
+                self.assertEqual(result["relation"], relation)
+                self.assertEqual(result["ee2015"]["pageRange"], [15, 16])
+                self.assertEqual(result["ee2016"]["pageRange"], [15, 15])
+                self.assertNotIn("text", result["ee2016"])
 
 
 if __name__ == "__main__":

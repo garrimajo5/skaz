@@ -1,0 +1,934 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "inputSha256": {
+    "catalog/eepc-spell-inventory-2014.json": "157c22d98ca38eec8f3139f76f8bb630490163877b61e09ea416847523910a88"
+  },
+  "publisherSources": [
+    {
+      "id": "ee2015",
+      "url": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf",
+      "sha256": "c520bf96adb66923113abe2931fb068fca06f5ac075a6298f8af45c07d4c197c",
+      "pageCount": 25
+    },
+    {
+      "id": "ee2016",
+      "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+      "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+      "pageCount": 25
+    }
+  ],
+  "pdfDescriptionPages": [
+    15,
+    24
+  ],
+  "records": [
+    {
+      "observationId": "dndsu:spells:412",
+      "observedName": "Abi-Dalzim's horrid wilting",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "bec033ecb22124d247234e8d0ea60a786c469fc175eca7ead18eb819437da789",
+        "withoutWhitespaceSha256": "d4bfc15ce71d7681077b2b8c499fdda86e330370d11b6de8573731d32a415881"
+      },
+      "ee2016": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "bec033ecb22124d247234e8d0ea60a786c469fc175eca7ead18eb819437da789",
+        "withoutWhitespaceSha256": "d4bfc15ce71d7681077b2b8c499fdda86e330370d11b6de8573731d32a415881"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:401",
+      "observedName": "Absorb elements",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "e7920fd75c36c035df23737e9c63e581b78fda261f58879512d7800d4e02a595",
+        "withoutWhitespaceSha256": "ad5deb4d5cff2cbfcc23d5251ae66e95babd99f7f1e488602763d207e4e85cf8"
+      },
+      "ee2016": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "07759fcb6eea1672f8a53aa913bd202833f3fe3226263becbb795dd35f52a2a7",
+        "withoutWhitespaceSha256": "ad5deb4d5cff2cbfcc23d5251ae66e95babd99f7f1e488602763d207e4e85cf8"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:397",
+      "observedName": "Aganazzar's scorcher",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "6e39b5d47fc9fe70abce4b363fb0128b09638b5d1538c34683cf3acad8bc3583",
+        "withoutWhitespaceSha256": "e113106b56492f4d4da5c778038e6157ac7064fa23aecba7561e5a11ea0c5ee9"
+      },
+      "ee2016": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "eb22df949a649a1660e6452413897804b560586afcd366a2c759095cd365a5e6",
+        "withoutWhitespaceSha256": "e113106b56492f4d4da5c778038e6157ac7064fa23aecba7561e5a11ea0c5ee9"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:382",
+      "observedName": "Beast bond",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "bff851617c1863c6371952ea941a7c76db9db7b1abaec66fa208f5646625217b",
+        "withoutWhitespaceSha256": "9877c03e76e01345281b5c8f201dfd3ab9c391dbfe5c7274ce896b9a755c551c"
+      },
+      "ee2016": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "bff851617c1863c6371952ea941a7c76db9db7b1abaec66fa208f5646625217b",
+        "withoutWhitespaceSha256": "9877c03e76e01345281b5c8f201dfd3ab9c391dbfe5c7274ce896b9a755c551c"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:387",
+      "observedName": "Bones of the earth",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "255cab123e7afb14314c00882c26d8576952e7f7025a06cc7ae7a58a22fe3aaf",
+        "withoutWhitespaceSha256": "c80ed198a5435a3351749f7f3b1384de6d0b5dc216dbea0006ece0aec0e5ee61"
+      },
+      "ee2016": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "6206fd285015cc731dfb180a68cf8e7cc0128ffbab9631d670070eba6a37261a",
+        "withoutWhitespaceSha256": "c80ed198a5435a3351749f7f3b1384de6d0b5dc216dbea0006ece0aec0e5ee61"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:386",
+      "observedName": "Catapult",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "e4d57db8505982029dd675064d0b00fd0b3b4968f76a0d4217d6a12fb6926fec",
+        "withoutWhitespaceSha256": "447a7fe9687aa09b61582b1374a2c136ad5f991db988c5e15301918635571283"
+      },
+      "ee2016": {
+        "pageRange": [
+          15,
+          15
+        ],
+        "collapsedWhitespaceSha256": "d004b2146a581139dafe3416694645e829e10d2a3da8f1006b138372d630d735",
+        "withoutWhitespaceSha256": "447a7fe9687aa09b61582b1374a2c136ad5f991db988c5e15301918635571283"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:374",
+      "observedName": "Control flames",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          16,
+          16
+        ],
+        "collapsedWhitespaceSha256": "a745f31bec0e6a19d166df641758a1e3d2ce24a516a0efbb712aa5ad9a6d17ca",
+        "withoutWhitespaceSha256": "750f7255b788eda66cf85821ace6c54df2d54946480f9c6b2606d19a9a7f4efd"
+      },
+      "ee2016": {
+        "pageRange": [
+          16,
+          16
+        ],
+        "collapsedWhitespaceSha256": "46b8808da55f63da8eb676cc84c268de7c796ea50079c449f31e42a09d29c7cb",
+        "withoutWhitespaceSha256": "750f7255b788eda66cf85821ace6c54df2d54946480f9c6b2606d19a9a7f4efd"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:373",
+      "observedName": "Control winds",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          16,
+          17
+        ],
+        "collapsedWhitespaceSha256": "981292ab6872983067d5e860e909242a8f8cd8397cdea19052f8bf600010346c",
+        "withoutWhitespaceSha256": "f785f6f2eb3ac6359f8f5207ffd202136cfba0e602dc4fa5246ad9e30229e6c0"
+      },
+      "ee2016": {
+        "pageRange": [
+          16,
+          17
+        ],
+        "collapsedWhitespaceSha256": "b61a81940adc800bb79c0fc48c2045f1d1258799e45056764de5dad682d5d346",
+        "withoutWhitespaceSha256": "f785f6f2eb3ac6359f8f5207ffd202136cfba0e602dc4fa5246ad9e30229e6c0"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:410",
+      "observedName": "Create bonfire",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          16,
+          16
+        ],
+        "collapsedWhitespaceSha256": "d965fd2e9a4c37c178585947f0db78799ba5e726aa1cb1ffafe35cfab95848ff",
+        "withoutWhitespaceSha256": "9bca59856be8ce740e9b490b981d2d9652ed7a687caee22306212402a002120a"
+      },
+      "ee2016": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "bbc1aba08d5777bfda223b1b01362d493e60a5ea204e1c001dc4296865a41820",
+        "withoutWhitespaceSha256": "9bca59856be8ce740e9b490b981d2d9652ed7a687caee22306212402a002120a"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:406",
+      "observedName": "Dust devil",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "0a8909c676971bef7ae114ced678c26eade4181a3737984cc6dbad80a94d3c6c",
+        "withoutWhitespaceSha256": "e446d16465501ecba1b6619600a77babaad291370ae7003c216ac752f1a7e965"
+      },
+      "ee2016": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "a1852a7617601696fafae863cf49fb2b01087c56a34ce597f51d19b29c71e44c",
+        "withoutWhitespaceSha256": "e446d16465501ecba1b6619600a77babaad291370ae7003c216ac752f1a7e965"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:379",
+      "observedName": "Earth tremor",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "4edd5a559b7ab0af24509f2c35870ee02b90c480462650f3904fe16280caf0f2",
+        "withoutWhitespaceSha256": "63dddd4b7658c57f0dc5aaaee3730313f596a766e84af23aba93ceccaa05792e"
+      },
+      "ee2016": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "a13b0c5048553a44767018dd2e0ddd3461ea996d11558832ce4ddcb293dbe1fe",
+        "withoutWhitespaceSha256": "63dddd4b7658c57f0dc5aaaee3730313f596a766e84af23aba93ceccaa05792e"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:413",
+      "observedName": "Earthbind",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "0f58825ea0445e8aed98d5d4668dc746cbd4fc7aabd852605d13b5e270145437",
+        "withoutWhitespaceSha256": "045a0a449a98d38f14aacf37afb2eec6c6a0060b45189f064ee80a943b5449e4"
+      },
+      "ee2016": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "0f58825ea0445e8aed98d5d4668dc746cbd4fc7aabd852605d13b5e270145437",
+        "withoutWhitespaceSha256": "045a0a449a98d38f14aacf37afb2eec6c6a0060b45189f064ee80a943b5449e4"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:404",
+      "observedName": "Elemental Bane",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "94d6f75067e310069ddc1bb10ccdd70766bdeadaf2b1d6d769d0a9c097c9ab2f",
+        "withoutWhitespaceSha256": "70d0921c71bdccae30d6931a48ac8bc6acf170e48db1b36e64258767e7de5446"
+      },
+      "ee2016": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "ca48a3611019c8a8a11f0c913d0269fb40a175eedfce6a92015aa246046b78db",
+        "withoutWhitespaceSha256": "70d0921c71bdccae30d6931a48ac8bc6acf170e48db1b36e64258767e7de5446"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:384",
+      "observedName": "Erupting earth",
+      "relation": "differs-beyond-whitespace",
+      "ee2015": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "5d84b8bc3c2031362996cf9017510d0ae972ca3417549312b5ae241bf8127f15",
+        "withoutWhitespaceSha256": "4b47b4b76e84d8f2790055f140532ead96660a4a2151d005f40e2070cf877560"
+      },
+      "ee2016": {
+        "pageRange": [
+          17,
+          17
+        ],
+        "collapsedWhitespaceSha256": "f3a1610c83e9c194ef37bca742d6a211b47a2759fc7ba5133a08a44625b960db",
+        "withoutWhitespaceSha256": "f2476d0fa0db624920de542c06b9d8735ebc00159da72fb6f2160093712e854c"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:405",
+      "observedName": "Flame arrows",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          18,
+          18
+        ],
+        "collapsedWhitespaceSha256": "8976460c53fd024284454e4715201c52d8968b2fb82e78888c07a82bbe3c1298",
+        "withoutWhitespaceSha256": "ada6c007e040690676bc92b9e05c5761f4ab54206814b2bde974eb71aeb17eb4"
+      },
+      "ee2016": {
+        "pageRange": [
+          18,
+          18
+        ],
+        "collapsedWhitespaceSha256": "094a15da3c87a9af677b8b266a013ae270dd742a2469873249c836a532b4145b",
+        "withoutWhitespaceSha256": "ada6c007e040690676bc92b9e05c5761f4ab54206814b2bde974eb71aeb17eb4"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:396",
+      "observedName": "Frostbite",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          18,
+          18
+        ],
+        "collapsedWhitespaceSha256": "51a74903fcda52d46a97e1b3c8c70c92a0df95b0793ad6702328933ad38e0b1a",
+        "withoutWhitespaceSha256": "2b74ea9577b7c083f6a5f0e81b9ecf63dd3c21f4208e1e16499834b058068faf"
+      },
+      "ee2016": {
+        "pageRange": [
+          18,
+          18
+        ],
+        "collapsedWhitespaceSha256": "5b6565e9ce68c3de29fa3600091c862bd7bde6c4cc8c5de8b23ddbbfeb341524",
+        "withoutWhitespaceSha256": "2b74ea9577b7c083f6a5f0e81b9ecf63dd3c21f4208e1e16499834b058068faf"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:415",
+      "observedName": "Gust",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "3e2f2f27d4c2a99836b218ffe5f31b953384cd5b4e531d50226ae1dbcaa9aab5",
+        "withoutWhitespaceSha256": "b673178bd432a197644250bbba62213b555dd0bd1680710df467be399dac3f6e"
+      },
+      "ee2016": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "4be6811943464e4dd9f3c7f5393b896799b733011b43193479504467f55ee62f",
+        "withoutWhitespaceSha256": "b673178bd432a197644250bbba62213b555dd0bd1680710df467be399dac3f6e"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:388",
+      "observedName": "Ice knife",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "394c00238ae0104200679591e6450dfe8ce27b31fde6926b8a2c51aa48a44342",
+        "withoutWhitespaceSha256": "fc46c570d6219b5ce58260e3b377234206d0f5dc9ccd05a58ed6c29abdb928a7"
+      },
+      "ee2016": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "2338243479ad1aa5fc534fd224a6ade1c8750d633f9c9d92f3f42195102eea2a",
+        "withoutWhitespaceSha256": "fc46c570d6219b5ce58260e3b377234206d0f5dc9ccd05a58ed6c29abdb928a7"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:385",
+      "observedName": "Immolation",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "d5f08b4f4f6adcc35212f67da04ce6ec0fbf96e00165a01b6a3668d074f40c91",
+        "withoutWhitespaceSha256": "c5d84a8c27a3d9d384fc078152deaaab787362a62f7b4a57a41869667ada2cad"
+      },
+      "ee2016": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "06b67d4904d9594985eddab5805fffdf1d9dba0ae6421dc4f00d61bc1348d609",
+        "withoutWhitespaceSha256": "c5d84a8c27a3d9d384fc078152deaaab787362a62f7b4a57a41869667ada2cad"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:395",
+      "observedName": "Investiture of flame",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "6ec1632aa6f7d7a6e0ac3d507eae0350304a71dcf9e9eef4b2aa35bfb151e4d3",
+        "withoutWhitespaceSha256": "9df1a34eb093b2fe29ac81f4ca009a247e304a3f55f85bed00b37d9927c5ba16"
+      },
+      "ee2016": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "6e28e403877f07c584f1a6d5e88a0de3e3364d6bb5c94244dcd60af6302583b4",
+        "withoutWhitespaceSha256": "9df1a34eb093b2fe29ac81f4ca009a247e304a3f55f85bed00b37d9927c5ba16"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:394",
+      "observedName": "Investiture of ice",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "8d25bf01c72af6dcaa2019ce9b17f6671ee4f99926124037839d2d2cde8e645d",
+        "withoutWhitespaceSha256": "13b973185eb2fc2ac6f5a6efec7d21817e775bff4cb2ee31462449c3d6eabf3e"
+      },
+      "ee2016": {
+        "pageRange": [
+          19,
+          19
+        ],
+        "collapsedWhitespaceSha256": "dd60368b8aa62c813923e55c35119604b418717cea2ebbfd4e78fed036c06080",
+        "withoutWhitespaceSha256": "13b973185eb2fc2ac6f5a6efec7d21817e775bff4cb2ee31462449c3d6eabf3e"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:393",
+      "observedName": "Investiture of stone",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          19,
+          20
+        ],
+        "collapsedWhitespaceSha256": "12cf190fe3bb2a1f6423d2862c61c5373dc48b76027ee07c26733275c14f8cbd",
+        "withoutWhitespaceSha256": "b13747bf7b9d274ad6ae237ba33c1ca620397c132ad09530eb598ebdfbd71147"
+      },
+      "ee2016": {
+        "pageRange": [
+          19,
+          20
+        ],
+        "collapsedWhitespaceSha256": "cd3ce18dae14979a47a06a3145499c21f2395d398de70359f60e3e35fa01a65b",
+        "withoutWhitespaceSha256": "b13747bf7b9d274ad6ae237ba33c1ca620397c132ad09530eb598ebdfbd71147"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:392",
+      "observedName": "Investiture of wind",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "a3783dd4c3f753b93ae69f315bd519f14301dc4f846f13d34be3d67f061408ac",
+        "withoutWhitespaceSha256": "6ad0d3b9ab2ab32e7c7bb7fb0b9d0b4444cb8093b0dbedb8ca378dc6e72e0f84"
+      },
+      "ee2016": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "15acfa9a7e9ad8b1b4c19b7ccd080ee9df92ed209340711481f9a3fcd96b9c50",
+        "withoutWhitespaceSha256": "6ad0d3b9ab2ab32e7c7bb7fb0b9d0b4444cb8093b0dbedb8ca378dc6e72e0f84"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:375",
+      "observedName": "Maelstrom",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "6991fc851da9ee2c0a96ab857828530e24c88cd6f3b056f92ff41fa9841295b8",
+        "withoutWhitespaceSha256": "0b0b8e587c593a35b652a8153174fa65d6bae2dbecc3de75ee2458e6f43151fa"
+      },
+      "ee2016": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "6991fc851da9ee2c0a96ab857828530e24c88cd6f3b056f92ff41fa9841295b8",
+        "withoutWhitespaceSha256": "0b0b8e587c593a35b652a8153174fa65d6bae2dbecc3de75ee2458e6f43151fa"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:378",
+      "observedName": "Magic stone",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "11e06cb06dd691a0d076cbfb2f0be47f64f266e57823349c7edfc9312bca9a57",
+        "withoutWhitespaceSha256": "fcaaaf55a01b52716703f2a0de1860146fbdc76cb73786c88cf4d532fa140175"
+      },
+      "ee2016": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "080c5760fe21828a343cb824e083267fe9b1a9759397692c36bf110d868361aa",
+        "withoutWhitespaceSha256": "fcaaaf55a01b52716703f2a0de1860146fbdc76cb73786c88cf4d532fa140175"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:383",
+      "observedName": "Maximilian's earthen grasp",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "7b9804058f575f985dedc00f95b17e738948a80312593147abaac9403ebf19f2",
+        "withoutWhitespaceSha256": "2098542058618e30ad8e8f1a19e5d97e6c26da1a18bd526a0d76fe9c4322c191"
+      },
+      "ee2016": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "aab2707049b636303419eae6d179dca93d39db518d5f7bd9b7f49bf513b090da",
+        "withoutWhitespaceSha256": "2098542058618e30ad8e8f1a19e5d97e6c26da1a18bd526a0d76fe9c4322c191"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:390",
+      "observedName": "Melf's minute meteors",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "84c4d672974591beb5fb4e0af94fccd275b6007dbee9e8222fb3d72000eabca2",
+        "withoutWhitespaceSha256": "95cbd0866ec003bad309d723cc1050b70e9c78906cbdc01e9b21c73363abffd4"
+      },
+      "ee2016": {
+        "pageRange": [
+          20,
+          20
+        ],
+        "collapsedWhitespaceSha256": "4d9a9f718b21a56c0c4fef4b4d6f2ce424b353fa8d29d8b99c7b555027187e5b",
+        "withoutWhitespaceSha256": "95cbd0866ec003bad309d723cc1050b70e9c78906cbdc01e9b21c73363abffd4"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:389",
+      "observedName": "Mold earth",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "ffa24e1c3f13687fb37aa6e7b645beab1854559e46950da33d988a75bc1c975e",
+        "withoutWhitespaceSha256": "288d2a4fce52bdb75bc63d7c2f6f9d8010e89e52bd9b718c1007274bbdb7a7d6"
+      },
+      "ee2016": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "6e11dcd291df72955343927d503435d9dfcb748ebec571dbe790bbd879349f06",
+        "withoutWhitespaceSha256": "288d2a4fce52bdb75bc63d7c2f6f9d8010e89e52bd9b718c1007274bbdb7a7d6"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:398",
+      "observedName": "Primordial ward",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "f1dbe8e9038062682af17e503f46292049ea50071b0f0341909f8d5ebb5cd6a8",
+        "withoutWhitespaceSha256": "2dec22eec23beb0e08878efde0bbedcb4b9eaf666ddeab7dd3a9b9eaab6d2a3d"
+      },
+      "ee2016": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "53f8dfe67dca6974d9b74a8ab45e5662f137ac383e27b9af77477bacacb130cf",
+        "withoutWhitespaceSha256": "2dec22eec23beb0e08878efde0bbedcb4b9eaf666ddeab7dd3a9b9eaab6d2a3d"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:400",
+      "observedName": "Pyrotechnics",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "ba5b5005762b5e6cee5ccbd252d88171d13513db4c1e13bc2f4b2dc16af01a99",
+        "withoutWhitespaceSha256": "37aa64c24537394cf73a84e522371a0d24e6dcae4a9e494c2fd3856d55539b7c"
+      },
+      "ee2016": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "3f3aa66a5046f5e6279e6a243e745e02c49ce9c1622172eadf58ab18fc6c826f",
+        "withoutWhitespaceSha256": "37aa64c24537394cf73a84e522371a0d24e6dcae4a9e494c2fd3856d55539b7c"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:414",
+      "observedName": "Shape water",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "3cd6f2125f16746a215289463575aa217a8e5c0f36005257b44d8cd4bdc00aac",
+        "withoutWhitespaceSha256": "d72603bb683a62897014b6bac6ff1ff7189eb6479e78a16d5ffe14d3a8d070bd"
+      },
+      "ee2016": {
+        "pageRange": [
+          21,
+          21
+        ],
+        "collapsedWhitespaceSha256": "4a0fd1dac45c351eced3594761e0fc2ad552aff2a39af8762ca76086a0a314e3",
+        "withoutWhitespaceSha256": "d72603bb683a62897014b6bac6ff1ff7189eb6479e78a16d5ffe14d3a8d070bd"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:391",
+      "observedName": "Skywrite",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "839a8216547ed875c7e9d0534e98894ed93500f90262f44ddea184e7b614952d",
+        "withoutWhitespaceSha256": "b825910c196bbd63d80bb234a5cb060b2246485ef96934f2c5f5196742294ca9"
+      },
+      "ee2016": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "839a8216547ed875c7e9d0534e98894ed93500f90262f44ddea184e7b614952d",
+        "withoutWhitespaceSha256": "b825910c196bbd63d80bb234a5cb060b2246485ef96934f2c5f5196742294ca9"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:409",
+      "observedName": "Snilloc's snowball swarm",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "cff74955c9666016208de06d1735d963875619e94d044693ac1b97ab7d90d368",
+        "withoutWhitespaceSha256": "a05d993375c89711fbd9c187bec8030950606f81ee3abcea1d5de4f540de3b30"
+      },
+      "ee2016": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "276caf889d71e10768d19b840c7b2dc2d86c52db251ad67a1c7a21e48f00f4f2",
+        "withoutWhitespaceSha256": "a05d993375c89711fbd9c187bec8030950606f81ee3abcea1d5de4f540de3b30"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:411",
+      "observedName": "Storm sphere",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "ed299576a5619e7936cc687f35aad17183eedbb57473af9bb6bc9df2fb79bb57",
+        "withoutWhitespaceSha256": "cca0af9edcd84231c5d3db4bf5761cdfcfa14b0521b23115ffd924095d0c0575"
+      },
+      "ee2016": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "f0df537fec020de777be488252396ef8c172ed22ccfc021ac756e56aa5ae737f",
+        "withoutWhitespaceSha256": "cca0af9edcd84231c5d3db4bf5761cdfcfa14b0521b23115ffd924095d0c0575"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:407",
+      "observedName": "Thunderclap",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "db17ec7ca93bc24e250eab83731266521b2b10ebae015875e8f86e0d25f52209",
+        "withoutWhitespaceSha256": "3eb69b73f0cdb745128ecca62641a870bcf1efa609a6b0103aca0a6078b25568"
+      },
+      "ee2016": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "5687b87f17330bcc863702aaf56fe88a604ed0bc7858cb08751289222a30a948",
+        "withoutWhitespaceSha256": "3eb69b73f0cdb745128ecca62641a870bcf1efa609a6b0103aca0a6078b25568"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:403",
+      "observedName": "Tidal wave",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "111f2e7ff8247a95ebadcc02493a2ce79c0b0f8e10329a4f66adcba890e06f63",
+        "withoutWhitespaceSha256": "ccc98312940f55513075a68ee34e35459880f68d05f21479e36bbec6926a80f1"
+      },
+      "ee2016": {
+        "pageRange": [
+          22,
+          22
+        ],
+        "collapsedWhitespaceSha256": "111f2e7ff8247a95ebadcc02493a2ce79c0b0f8e10329a4f66adcba890e06f63",
+        "withoutWhitespaceSha256": "ccc98312940f55513075a68ee34e35459880f68d05f21479e36bbec6926a80f1"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:402",
+      "observedName": "Transmute rock",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          22,
+          23
+        ],
+        "collapsedWhitespaceSha256": "f994d77159df47f998c527c34cbcdd21ec74f7106a3e56691de1cb4414497c3c",
+        "withoutWhitespaceSha256": "b6b80b8f6d135e88e62b6335d94d4eb5056713b5beea6b126cca55e42f35ef86"
+      },
+      "ee2016": {
+        "pageRange": [
+          22,
+          23
+        ],
+        "collapsedWhitespaceSha256": "b62ea078bf34863da18f0b48fc8da7e0a587ebaad760bfdb2046d0616b90e05a",
+        "withoutWhitespaceSha256": "b6b80b8f6d135e88e62b6335d94d4eb5056713b5beea6b126cca55e42f35ef86"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:380",
+      "observedName": "Vitriolic sphere",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "e938508205bfd4b5dbf196ff9fde6fa7a1ee48eeb1103d456b1aeb7e3b18d85a",
+        "withoutWhitespaceSha256": "48edea5041c13ae7cb305e104963185ddd020094f8aec638094d01f69b4a296a"
+      },
+      "ee2016": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "43fdba0088d926a65a2dd34efe609c0f2c5dc57bf4d64354d5b316f1a9535354",
+        "withoutWhitespaceSha256": "48edea5041c13ae7cb305e104963185ddd020094f8aec638094d01f69b4a296a"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:399",
+      "observedName": "Wall of sand",
+      "relation": "same-after-whitespace-collapse",
+      "ee2015": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "8b354d37f8a008fd6767209401d93bc5b377ff766d51a4103fa08ff0bffc2ed2",
+        "withoutWhitespaceSha256": "f6e9334dd844142e210b211524d9471042f63462e17efcccd8ac4ab7f9084649"
+      },
+      "ee2016": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "8b354d37f8a008fd6767209401d93bc5b377ff766d51a4103fa08ff0bffc2ed2",
+        "withoutWhitespaceSha256": "f6e9334dd844142e210b211524d9471042f63462e17efcccd8ac4ab7f9084649"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:376",
+      "observedName": "Wall of water",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "a6e29e331a10adb781b5ef4ecc789b80beb25a6d247663d823885d0f4fe31a31",
+        "withoutWhitespaceSha256": "4474ce86ba65fe2094df9c1ff4c844c59be084eebad4162f9894845548b35813"
+      },
+      "ee2016": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "7511506443a3729523aa887a378c2e49edc08834e1f712e04262e6ea5feb2498",
+        "withoutWhitespaceSha256": "4474ce86ba65fe2094df9c1ff4c844c59be084eebad4162f9894845548b35813"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:381",
+      "observedName": "Warding wind",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "b908e0ce53511526769f7ad877875408cec38072a4324cb82a307ef72c7db34c",
+        "withoutWhitespaceSha256": "1304a02150ee739a3ff9190c8c2e0c2afd489b46b13ae4c19717d476fec5395a"
+      },
+      "ee2016": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "4bbd00bf987de515a726b1f4516fe8f8a6f2cc83979c9f8fd674cba16af7577a",
+        "withoutWhitespaceSha256": "1304a02150ee739a3ff9190c8c2e0c2afd489b46b13ae4c19717d476fec5395a"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:377",
+      "observedName": "Watery sphere",
+      "relation": "differs-only-in-whitespace",
+      "ee2015": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "52b4ed47d7e1b67e6cd4e6b962df6368cac089c75be668e61e2ec91da5ee59da",
+        "withoutWhitespaceSha256": "5a0a30209f9b736d67f3ecfa5c8352cdbec4685f6f5510e654189bc63d66ecce"
+      },
+      "ee2016": {
+        "pageRange": [
+          23,
+          23
+        ],
+        "collapsedWhitespaceSha256": "58995fe325bb3fa5c5b36ef463fd69c11347770c59741efe01eafa48482e8b24",
+        "withoutWhitespaceSha256": "5a0a30209f9b736d67f3ecfa5c8352cdbec4685f6f5510e654189bc63d66ecce"
+      }
+    },
+    {
+      "observationId": "dndsu:spells:408",
+      "observedName": "Whirlwind",
+      "relation": "differs-beyond-whitespace",
+      "ee2015": {
+        "pageRange": [
+          24,
+          24
+        ],
+        "collapsedWhitespaceSha256": "2d5bc02ab66ad1d44893de18650acc5b024194d8678c0ca301156339e77e910b",
+        "withoutWhitespaceSha256": "7b8eb804eaec7787a383c6d5d60e876ff0b8f1285f6814ae03831706bc2a3df9"
+      },
+      "ee2016": {
+        "pageRange": [
+          24,
+          24
+        ],
+        "collapsedWhitespaceSha256": "b4f3526ddcfd570de92684c8ae156866948c2fd082c0f9b2efcce93d83078187",
+        "withoutWhitespaceSha256": "6fcef8410fff39809342eba6f552d542cb4160fbfd25d77e5a088ebdb0048afd"
+      }
+    }
+  ],
+  "directPotaAppendixRead": false,
+  "directXgePrintRead": false,
+  "textReusePermission": "not-established",
+  "approvedDenominator": null
+}
