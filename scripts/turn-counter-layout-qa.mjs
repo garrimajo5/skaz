@@ -30,12 +30,47 @@ async function measure(page) {
   }));
 }
 
-async function startBattle(page, theme) {
+async function openGame(page, theme) {
   await page.addInitScript(value => localStorage.setItem('skaz-theme', value), theme);
   await page.goto(origin + '/?qa=turn-counter-layout-252#play');
-  await page.locator('#play-battle-toggle').press('Enter');
-  await page.locator('#play-next-round').waitFor();
+  await page.getByRole('button', {name: 'Начать бой', exact: true}).waitFor();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+async function battleBox(button) {
+  return button.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const heading = node.closest('.play-heading').getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const fits = [...range.getClientRects()].every(part =>
+      part.left >= box.left - 0.1 && part.right <= box.right + 0.1);
+    return {x: box.x - heading.x, y: box.y - heading.y, width: box.width, height: box.height, headingHeight: heading.height, fits};
+  });
+}
+
+async function verifyRoundTransitions(page, startBox, label) {
+  const next = page.locator('#play-next-round');
+  for (const previous of [9, 99, 9998]) {
+    await page.evaluate(round => {
+      const key = Object.keys(sessionStorage).find(key => key.startsWith('skaz-play-battle-v1:'));
+      const battle = JSON.parse(sessionStorage.getItem(key));
+      battle.round = round;
+      sessionStorage.setItem(key, JSON.stringify(battle));
+    }, previous);
+    await page.reload();
+    await next.waitFor();
+    await page.locator('#sync-status[data-state=ready]').waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    assert.equal(await next.locator('#play-round-label').textContent(), String(previous), label);
+    assert.deepEqual(await battleBox(next), startBox, label);
+    await next.press('Enter');
+    assert.equal(await next.locator('#play-round-label').textContent(), String(previous + 1), label);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'play-next-round', label);
+    assert.deepEqual(await battleBox(next), startBox, label);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
+  }
 }
 
 async function snapshot(page, name) {
@@ -60,7 +95,8 @@ try {
         const page = await browser.newPage({viewport: {width: 320, height: 568}, hasTouch: true});
         try {
           await page.route('**/play-layout.css', route => route.fulfill({path: previousCss, contentType: 'text/css'}));
-          await startBattle(page, 'polar');
+          await openGame(page, 'polar');
+          await page.locator('#play-battle-toggle').press('Enter');
           baseline = await measure(page);
           assert.equal(baseline.filter(button => !button.captionFits).length, 4);
           await snapshot(page, 'turn-counter-before');
@@ -73,9 +109,28 @@ try {
           const page = await browser.newPage({viewport: {width, height}, hasTouch: true});
           page.setDefaultTimeout(7500);
           try {
-            await startBattle(page, theme);
-            const buttons = await measure(page);
             const label = width + '×' + height + ' ' + theme + ' ' + (minimumFont ?? 'default');
+            await openGame(page, theme);
+            const start = page.getByRole('button', {name: 'Начать бой', exact: true});
+            const next = page.getByRole('button', {name: /^Следующий раунд/});
+            const end = page.getByRole('button', {name: 'Завершить бой', exact: true});
+            assert.equal(await next.count(), 0, label);
+            assert.equal(await end.count(), 0, label);
+            const startBox = await battleBox(start);
+            if (width === 320) {
+              assert.equal(await page.locator('.play-heading h1').evaluate(title => {
+                const range = document.createRange();
+                range.selectNodeContents(title);
+                return range.getClientRects().length;
+              }), 1, label);
+            }
+            assert.ok(startBox.fits && startBox.height >= 44 && startBox.width >= 44, label);
+            await start.press('Enter');
+            await next.waitFor();
+            assert.equal(await start.count(), 0, label);
+            assert.equal(await page.evaluate(() => document.activeElement.id), 'play-next-round', label);
+            assert.deepEqual(await battleBox(next), startBox, label);
+            const buttons = await measure(page);
             assert.deepEqual(buttons.map(button => button.id), turnIds, label);
             assert.ok(buttons.every(button => button.captionFits && button.countFits &&
               button.width >= 44 && button.height >= 44), label);
@@ -104,7 +159,22 @@ try {
             assert.deepEqual(await measure(page), buttons, label);
             if (minimumFont && width === 320 && theme === 'polar') await snapshot(page, 'turn-counter-after');
 
-            results.push({width, height, theme, minimumFont, rows, buttons, input: width === 390 || width === 1180 ? 'touch' : 'keyboard'});
+            await verifyRoundTransitions(page, startBox, label);
+            if (minimumFont && width === 320 && theme === 'polar') {
+              await page.screenshot({path: join(dirname(resolve(reportPath)), 'round-button-after.png')});
+            }
+            const stopBox = await battleBox(end);
+            assert.ok(stopBox.fits && stopBox.width >= 44 && stopBox.height >= 44 &&
+              stopBox.x + stopBox.width <= startBox.x, label);
+            if (width === 390 || width === 1180) await end.tap();
+            else await end.press('Enter');
+            assert.equal(await next.count(), 0, label);
+            assert.equal(await page.evaluate(() => document.activeElement.id), 'play-battle-toggle', label);
+            assert.deepEqual(await battleBox(start), startBox, label);
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
+
+            results.push({width, height, theme, minimumFont, rows, buttons, startBox, roundTransitions: [10, 100, 9999],
+              input: width === 390 || width === 1180 ? 'touch' : 'keyboard'});
             console.log(label + ' · ' + rows + ' row(s)');
           } finally {
             await page.close();

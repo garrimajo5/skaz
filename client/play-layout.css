@@ -922,6 +922,12 @@ body[data-theme="polar"] .play-effects {
   grid-column: 2;
   grid-row: 1;
   inline-size: 10em;
+  align-self: stretch;
+}
+/* Reserve the same grid cell in both battle states. */
+.play-battle-controls :is(#play-battle-toggle, #play-next-round)[hidden] {
+  display: inline-flex;
+  visibility: hidden;
 }
 #play-battle-end {
   grid-column: 1;
@@ -934,7 +940,9 @@ body[data-theme="polar"] .play-effects {
   border-color: color-mix(in srgb, var(--red) 68%, var(--line));
   background: color-mix(in srgb, var(--red) 12%, var(--workspace-heading-bg, var(--panel)));
 }
-#play-round-label { min-inline-size: 4ch; text-align: center; }
+.play-round-copy { min-inline-size: 0; overflow-wrap: anywhere; text-align: center; }
+.play-round-title { display: inline-flex; align-items: center; gap: 4px; max-inline-size: 100%; }
+#play-round-label { display: inline-block; inline-size: 4ch; white-space: nowrap; }
 
 body[data-page="play"] .play-layout { display: block; }
 .play-combat-bar {
@@ -1090,8 +1098,9 @@ body[data-page="play"] .play-layout { display: block; }
   .play-resources { flex-basis: 100%; }
 }
 @media (max-width: 380px) {
-  #play-battle-toggle, #play-next-round { inline-size: 8.5em; }
-  #play-round-label { min-inline-size: 2ch; }
+  body[data-page="play"] .play-heading > div:first-child { flex-basis: 100%; }
+  .play-battle-controls { margin-inline-start: auto; }
+  #play-battle-toggle, #play-next-round { inline-size: 9.5em; padding-inline: 5px; }
   .play-turn-counts button { column-gap: 2px; padding-inline: 2px; }
   .play-turn-counts strong { font-size: var(--ui-small); }
 }
