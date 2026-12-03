@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Undead",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:ghost": {
+      "page": 311,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16871-ghost",
+        "page": 129,
+        "sha256": "5f2bdf9d402d4f6a1f537256ff8b5f7471da80ba6911ff5f5e8c4ba06a673e9e",
+        "bytes": 374965
+      }
+    },
+    "srd51:2014:monster:ghast": {
+      "page": 311,
+      "habitats": [
+        "swamp",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16870-ghast",
+        "page": 311,
+        "sha256": "71fe1981988b545c3e3b274fdebf007ce8adf0cca388393d804f3c4a61e1a9cc",
+        "bytes": 364505
+      }
+    },
+    "srd51:2014:monster:ghoul": {
+      "page": 312,
+      "habitats": [
+        "swamp",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16872-ghoul",
+        "page": 130,
+        "sha256": "6a312ac1344010255df01df420e31f13068e091dbcdd55d41dabcb32e49d572a",
+        "bytes": 369788
+      }
+    },
+    "srd51:2014:monster:lich": {
+      "page": 325,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16943-lich",
+        "page": 325,
+        "sha256": "c5938e6878e4f6c9f39a5a21431faf0d5639ff011016141bb99a8442349a9a2c",
+        "bytes": 373377
+      }
+    },
+    "srd51:2014:monster:mummy": {
+      "page": 333,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16961-mummy",
+        "page": 145,
+        "sha256": "98e71521672ca0bffa78e49aebf4bbfd59c39509cee1222388525569e1bb9258",
+        "bytes": 372561
+      }
+    },
+    "srd51:2014:monster:mummy-lord": {
+      "page": 334,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16962-mummy-lord",
+        "page": 334,
+        "sha256": "8294aefb883a1d4ff4f83e3fbd0f34ed8a998bd150a2724cb091a9c3fa8f2cf9",
+        "bytes": 377750
+      }
+    },
+    "srd51:2014:monster:shadow": {
+      "page": 344,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17010-shadow",
+        "page": 344,
+        "sha256": "6dabf5895224b0dbb5f35561c90f4f8a989bcd61da78134f73d92fdffede7a79",
+        "bytes": 367530
+      }
+    },
+    "srd51:2014:monster:skeleton": {
+      "page": 346,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17015-skeleton",
+        "page": 152,
+        "sha256": "36bf07cbffbf860bad82a412a10e844b3bff8413fee82072316ce82ac9907598",
+        "bytes": 372432
+      }
+    },
+    "srd51:2014:monster:minotaur-skeleton": {
+      "page": 346,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16959-minotaur-skeleton",
+        "page": 346,
+        "sha256": "5d2dbd6b2539cb00dd974087a6098aee47a52034518872cb95a2662e86670564",
+        "bytes": 371039
+      }
+    },
+    "srd51:2014:monster:warhorse-skeleton": {
+      "page": 346,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17050-warhorse-skeleton",
+        "page": 346,
+        "sha256": "7da1b2fe725a67b98be75d1b7f071767728324b160cdd2465fdf4dd1a9eace37",
+        "bytes": 362657
+      }
+    },
+    "srd51:2014:monster:specter": {
+      "page": 346,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17017-specter",
+        "page": 346,
+        "sha256": "58d22152ff210024789a0bb836602081931ec4e05383f9f0bfae69f861d1da09",
+        "bytes": 369722
+      }
+    },
+    "srd51:2014:monster:vampire": {
+      "page": 352,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17043-vampire",
+        "page": 352,
+        "sha256": "20489d5850c83ba6a3de9ef3b04a15f4d49586f3bfb8399b38e5e46a66373379",
+        "bytes": 375639
+      }
+    },
+    "srd51:2014:monster:vampire-spawn": {
+      "page": 354,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17044-vampire-spawn",
+        "page": 354,
+        "sha256": "33a11fbb6ea90653d448b60adaa9269a78b4e3915150ebfb0dd4d23ea76a6cd9",
+        "bytes": 376322
+      }
+    },
+    "srd51:2014:monster:wight": {
+      "page": 354,
+      "habitats": [
+        "desert",
+        "swamp",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17059-wight",
+        "page": 159,
+        "sha256": "cf2e6528b2f85f954d04aab7da5aefb4d5d8c884dbbe8cc1daeb6b260c9adb80",
+        "bytes": 371210
+      }
+    },
+    "srd51:2014:monster:will-o-wisp": {
+      "page": 355,
+      "habitats": [
+        "forest",
+        "swamp",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17060-will-o-wisp",
+        "page": 355,
+        "sha256": "ed8d04b18ec769a7dee2b40e1c5b8ad7d2d67283c6bc36f32e36a75ed0ec185c",
+        "bytes": 366837
+      }
+    },
+    "srd51:2014:monster:wraith": {
+      "page": 355,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17064-wraith",
+        "page": 355,
+        "sha256": "eb989903267bdd41bf8c9f481dd3fa495c53cfb4e035edcd3665b1048974ebe7",
+        "bytes": 367822
+      }
+    },
+    "srd51:2014:monster:zombie": {
+      "page": 356,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17077-zombie",
+        "page": 161,
+        "sha256": "b693c3d34fa8d1ec4d1854bc1cb2633695aa979d4aad1f5c0401285570455072",
+        "bytes": 364140
+      }
+    },
+    "srd51:2014:monster:ogre-zombie": {
+      "page": 357,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16970-ogre-zombie",
+        "page": 357,
+        "sha256": "c92bb590d35d2f9c3051f7091eab65c02f34706e03034fdfd043d376a3a0773c",
+        "bytes": 362440
+      }
+    }
+  }
+}

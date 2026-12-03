@@ -36,7 +36,7 @@ function matchesAlignment(entry, selection) {
 }
 
 const habitatsById = new Map();
-for (const type of ['giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration']) {
+for (const type of ['giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead']) {
   const index = JSON.parse(readFileSync(new URL(`../catalog/srd51-${type}-habitats.json`, import.meta.url), 'utf8'));
   for (const [id, {page, habitats}] of Object.entries(index.entries)) {
     if (habitatsById.has(id)) throw new Error(`Duplicate habitat record: ${id}`);

@@ -96,7 +96,7 @@ test('habitat filters apply before sorting and pagination across creature types'
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries, all.entries.slice(0,2));
   assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
-  assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni', 'Shield Guardian', 'Couatl']);
+  assert.deepEqual(search(store, {...options, monsterType:'giant', habitat:'urban'}).entries.map(entry => entry.name.en), ['Oni']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
   assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Storm Giant', 'Sea Hag']);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
@@ -179,6 +179,21 @@ test('the five verified aberrations filter by Underdark and combine with movemen
   assert.deepEqual(names({movement:'swim'}), ['Aboleth','Chuul','Gibbering Mouther']);
   assert.deepEqual(names({movement:'fly'}), ['Cloaker']);
   assert.deepEqual(names({habitat:'underwater', movement:'swim'}), []);
+});
+
+test('undead habitat filters use verified publisher locations, including a zero walking speed', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'undead', sort:'challenge-desc'};
+  const matches = filters => search(store, {...fields,...filters});
+  const names = filters => matches(filters).entries.map(row => row.name.en);
+  assert.equal(matches({}).total, 18);
+  assert.deepEqual(names({habitat:'desert'}).sort(), ['Mummy','Mummy Lord','Wight']);
+  assert.deepEqual(names({habitat:'underdark',movement:'fly'}), ['Wraith','Ghost','Specter']);
+  assert.deepEqual(matches({habitat:'forest'}).entries.map(row => row.id), ['srd51:2014:monster:will-o-wisp']);
+  assert.deepEqual(names({habitat:'desert',limit:'1',offset:'0'}), ['Mummy Lord']);
+  assert.deepEqual(names({q:'Lich'}), ['Lich']);
+  assert.deepEqual(names({q:'Lich',habitat:'urban'}), []);
+  assert.deepEqual(names({q:'Warhorse Skeleton',habitat:'underdark'}), []);
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {

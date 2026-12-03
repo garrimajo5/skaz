@@ -51,6 +51,7 @@ class GiantHabitatEvidenceTest(unittest.TestCase):
             ('Basic Rules (2014)', 'Basic Rules (2024)'),
             (f'href="{PATH}"', 'href="/monsters/5195001-frost-giant"'),
             ('Hit Points 138', 'Hit Points 149'),
+            ('Huge Giant,', 'Huge Giant (Shapechanger),'),
             ('id="legacy-badge"', 'id="other"'),
             ('Habitat:', 'Other metadata:'),
             ('>Mountain<', '>Unknown Realm<'),
