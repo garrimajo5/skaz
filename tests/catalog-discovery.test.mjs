@@ -96,7 +96,7 @@ test('habitat filters apply before sorting and pagination across creature types'
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries, all.entries.slice(0,2));
   assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
-  assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni', 'Couatl']);
+  assert.deepEqual(search(store, {...options, habitat: 'urban'}).entries.map(entry => entry.name.en), ['Oni', 'Shield Guardian', 'Couatl']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
   assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Storm Giant', 'Sea Hag']);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
@@ -152,6 +152,21 @@ test('celestial habitat filters use verified publisher labels without assigning 
   assert.deepEqual(names({q:'Deva',habitat:'forest'}), []);
   for (const habitat of store.catalog.coverage().filters.monsterHabitats) {
     assert.ok(names({habitat}).every(name => ['Couatl','Pegasus','Unicorn'].includes(name)), habitat);
+  }
+});
+
+test('constructs expose the single verified habitat and retain ordinary search for untagged cards', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'construct'};
+  const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
+  assert.equal(names({}).length, 9);
+  assert.deepEqual(names({habitat:'urban'}), ['Shield Guardian']);
+  assert.deepEqual(names({habitat:'urban',challengeMin:'7',challengeMax:'7'}), ['Shield Guardian']);
+  assert.deepEqual(names({habitat:'urban',challengeMin:'8'}), []);
+  assert.deepEqual(names({q:'Flying Sword'}), ['Flying Sword']);
+  assert.deepEqual(names({q:'Flying Sword',habitat:'urban'}), []);
+  for (const habitat of store.catalog.coverage().filters.monsterHabitats) {
+    if (habitat !== 'urban') assert.deepEqual(names({habitat}), [], habitat);
   }
 });
 

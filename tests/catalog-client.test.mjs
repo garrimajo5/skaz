@@ -794,9 +794,9 @@ test('habitat uses the verified giant, fey and plant scope and leaves other cate
  respond(h.requests[0],{entries:[],total:0});
  respond(h.requests[1],{...coverage,filters:{monsterHabitats:['arctic','urban','unknown']}});
  await settle();
- assert.match(h.view(),/Местность · великаны, феи, растения, слизи и небожители SRD 5\.1<select name="habitat">/);
+ assert.match(h.view(),/Местность · великаны, феи, растения, слизи, небожители и конструкты SRD 5\.1<select name="habitat">/);
  assert.match(h.view(),/value="arctic" selected>Арктика/);
- assert.match(h.view(),/Охват фильтра — великаны, феи, растения, слизи и небожители SRD 5\.1/);
+ assert.match(h.view(),/Охват фильтра — великаны, феи, растения, слизи, небожители и конструкты SRD 5\.1/);
  assert.doesNotMatch(h.view(),/value="unknown"/);
  h.changeKind('spell');
  assert.doesNotMatch(h.view(),/name="habitat"/);
