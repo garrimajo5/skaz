@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Fey",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:dryad": {
+      "page": 304,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16849-dryad",
+        "page": 304,
+        "sha256": "4b35569ba798ea2f2232fa916d17d5cfcc25694db8afcf124c7a90f6575d9ef9",
+        "bytes": 370753
+      }
+    },
+    "srd51:2014:monster:green-hag": {
+      "page": 319,
+      "habitats": [
+        "forest",
+        "hill",
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16911-green-hag",
+        "page": 319,
+        "sha256": "69e5403de07fd3a8645497affac3756af49d673a1b03dc050ec8d55fe92d27f4",
+        "bytes": 369519
+      }
+    },
+    "srd51:2014:monster:sea-hag": {
+      "page": 320,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17008-sea-hag",
+        "page": 320,
+        "sha256": "5610f602a6b8f6fcae4fef3e5408ba0621f69ae8ac0834405a6ce62361d4787d",
+        "bytes": 366272
+      }
+    },
+    "srd51:2014:monster:satyr": {
+      "page": 344,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17005-satyr",
+        "page": 152,
+        "sha256": "3792c943fc4f23b62781f20c82ad085a6c5fbfbc1ea9bdac227a5375c4336c7f",
+        "bytes": 368639
+      }
+    },
+    "srd51:2014:monster:sprite": {
+      "page": 348,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17020-sprite",
+        "page": 348,
+        "sha256": "376f9da53ea5c093e149b2fe21931f7afd306937ef376597b154cbe45af40f8a",
+        "bytes": 367193
+      }
+    },
+    "srd51:2014:monster:blink-dog": {
+      "page": 368,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16809-blink-dog",
+        "page": 119,
+        "sha256": "7481417b82750b7f2f5c160ddd728b68cabe63a64ad327363576ce04f9cb5821",
+        "bytes": 364127
+      }
+    }
+  }
+}
