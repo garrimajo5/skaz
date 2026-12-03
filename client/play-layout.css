@@ -1092,7 +1092,7 @@ body[data-page="play"] .play-layout { display: block; }
   border: 0;
 }
 #quick-state .quick-resources .resource-dots button:focus-visible { outline-offset: -2px; }
-#quick-state .quick-resources .resource-dots button:not(:disabled):hover { background: var(--raised); }
+#quick-state .quick-resources .resource-dots button:not(:disabled):hover { background-color: var(--raised); }
 #quick-state .quick-resources .tracker-mark {
   inline-size: 14px;
   block-size: 14px;
@@ -1277,7 +1277,12 @@ body[data-page="play"] .play-layout { display: block; }
   .play-screen #quick-state .quick-resources .tracker-heading { display: flex; justify-content: space-between; gap: 6px; white-space: normal; }
   .play-screen #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: inline; }
   .play-screen #quick-state .quick-resources .resource-dots { flex-wrap: wrap; }
-  .play-screen #quick-state .quick-resources .resource-dots button { background: var(--raised); border-radius: var(--radius-s); }
+  .play-screen #quick-state .quick-resources .resource-dots button {
+    padding: 4px;
+    background-color: var(--raised);
+    background-clip: content-box;
+    border-radius: var(--radius-s);
+  }
   body[data-theme="polar"] { --play-slot-tone: #aeb8ff; }
   body[data-theme="coal"] { --play-slot-tone: #c3b9f4; }
   body[data-theme="atlas"] { --play-slot-tone: #544477; }
