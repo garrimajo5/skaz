@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Dragons",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:ancient-black-dragon": {
+      "page": 280,
+      "habitats": [
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16775-ancient-black-dragon",
+        "page": 280,
+        "sha256": "b2c26ed33ae58bea2aebf62ef1bfcd3599fe7455fc7325aad06b1a37ac0e4695",
+        "bytes": 370678
+      }
+    },
+    "srd51:2014:monster:adult-black-dragon": {
+      "page": 281,
+      "habitats": [
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16764-adult-black-dragon",
+        "page": 281,
+        "sha256": "e17873bc2e6815d36ad1e7c400242cb95c1a18650291a54477d863d5c009d570",
+        "bytes": 374206
+      }
+    },
+    "srd51:2014:monster:young-black-dragon": {
+      "page": 281,
+      "habitats": [
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17067-young-black-dragon",
+        "page": 281,
+        "sha256": "df38c54ba232ebbe63821cf57bb6cd958989c988373259feefd05b1625a32bba",
+        "bytes": 368641
+      }
+    },
+    "srd51:2014:monster:black-dragon-wyrmling": {
+      "page": 282,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16807-black-dragon-wyrmling",
+        "page": 282,
+        "sha256": "bb740c9edbd26e9bd8d876ccb2b263a0bff5b409d68e4377199c1bf67aa9611d",
+        "bytes": 361800
+      }
+    },
+    "srd51:2014:monster:ancient-blue-dragon": {
+      "page": 282,
+      "habitats": [
+        "coastal",
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16776-ancient-blue-dragon",
+        "page": 282,
+        "sha256": "7d2c7cef64dd59acc801e593ad76717e5be363e6c8fc9cc5ba1d5099d2323fca",
+        "bytes": 372891
+      }
+    },
+    "srd51:2014:monster:adult-blue-dragon": {
+      "page": 283,
+      "habitats": [
+        "coastal",
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16765-adult-blue-dragon",
+        "page": 283,
+        "sha256": "ed2e08ce81c035387f91b2f65247ee64fbf4e272ff97dd332293f53df947bd07",
+        "bytes": 371802
+      }
+    },
+    "srd51:2014:monster:young-blue-dragon": {
+      "page": 283,
+      "habitats": [
+        "coastal",
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17068-young-blue-dragon",
+        "page": 283,
+        "sha256": "4d3bba40e2976a303e359d81165036c30da2519121f3639569fd358d8d864383",
+        "bytes": 362152
+      }
+    },
+    "srd51:2014:monster:blue-dragon-wyrmling": {
+      "page": 284,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16811-blue-dragon-wyrmling",
+        "page": 284,
+        "sha256": "6ed2743cdec19dfb59387996af16ca5d29c7faa1b60fbc1906c3ad53c287215f",
+        "bytes": 363113
+      }
+    },
+    "srd51:2014:monster:ancient-green-dragon": {
+      "page": 284,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16781-ancient-green-dragon",
+        "page": 284,
+        "sha256": "c7f8c251c358d885fcc48de2fc7e807cea75a624de951c4e422fff99a1af79c4",
+        "bytes": 374214
+      }
+    },
+    "srd51:2014:monster:adult-green-dragon": {
+      "page": 285,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16770-adult-green-dragon",
+        "page": 285,
+        "sha256": "813cefbf527e2378def6dbf29338f6558bad1cb084f9fc36be86ad25f8eab3f3",
+        "bytes": 379628
+      }
+    },
+    "srd51:2014:monster:young-green-dragon": {
+      "page": 285,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17073-young-green-dragon",
+        "page": 161,
+        "sha256": "c97135a1caa7dfc7a4ad1c5e0d3e798530a04a95cc8817f80cd3ef7e9837b9c4",
+        "bytes": 369324
+      }
+    },
+    "srd51:2014:monster:green-dragon-wyrmling": {
+      "page": 286,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16910-green-dragon-wyrmling",
+        "page": 286,
+        "sha256": "710eeeb9bcc3efc50d509a78709435540d2cf2e5f236a57b0c1e2e4b2b35a0f2",
+        "bytes": 362749
+      }
+    },
+    "srd51:2014:monster:ancient-red-dragon": {
+      "page": 286,
+      "habitats": [
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16782-ancient-red-dragon",
+        "page": 286,
+        "sha256": "2c0f22ed2565e7f499537d28fa706be0b90c226e6cfd71850e3767a56d00e106",
+        "bytes": 374310
+      }
+    },
+    "srd51:2014:monster:adult-red-dragon": {
+      "page": 287,
+      "habitats": [
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16771-adult-red-dragon",
+        "page": 115,
+        "sha256": "9d533c3e2179bea738cec872cb31f1da649a36168a648a236fcc39f7724a4c0c",
+        "bytes": 372830
+      }
+    },
+    "srd51:2014:monster:young-red-dragon": {
+      "page": 288,
+      "habitats": [
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17074-young-red-dragon",
+        "page": 288,
+        "sha256": "1be8c3a084ff3cd07efb51156c712bf3d914c4fd69b2184ae566268d1c861afb",
+        "bytes": 364464
+      }
+    },
+    "srd51:2014:monster:red-dragon-wyrmling": {
+      "page": 288,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16993-red-dragon-wyrmling",
+        "page": 288,
+        "sha256": "07f46a8369959480ac9fd500b6beca5f7a04ef63b26a5e15dd93ddffdba96210",
+        "bytes": 366315
+      }
+    },
+    "srd51:2014:monster:ancient-white-dragon": {
+      "page": 288,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16784-ancient-white-dragon",
+        "page": 288,
+        "sha256": "94d449e0992bef4c665dc801cbe68fc9dbf36c5676a3b0c797623c45bcf48f62",
+        "bytes": 370871
+      }
+    },
+    "srd51:2014:monster:adult-white-dragon": {
+      "page": 289,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16773-adult-white-dragon",
+        "page": 289,
+        "sha256": "fdb489a73b5de9df9e6800f1cc42c5666bebc1b30b1b279711b10d776ef19a79",
+        "bytes": 371886
+      }
+    },
+    "srd51:2014:monster:young-white-dragon": {
+      "page": 290,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17076-young-white-dragon",
+        "page": 290,
+        "sha256": "6f9c5ff3059ba50a223a503fc0d2dcf9867e52c88cd1641e16ca912a3e947b93",
+        "bytes": 372053
+      }
+    },
+    "srd51:2014:monster:white-dragon-wyrmling": {
+      "page": 290,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17058-white-dragon-wyrmling",
+        "page": 290,
+        "sha256": "64648a7872c8ea000b0b2f3408f65faa7bebb5875110c4a7f9021941e5c632db",
+        "bytes": 366347
+      }
+    },
+    "srd51:2014:monster:ancient-brass-dragon": {
+      "page": 290,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16777-ancient-brass-dragon",
+        "page": 290,
+        "sha256": "2ddb47e3198bb69f4bf36703da0e3719c9aa526a2a2d307701f0d86646b20588",
+        "bytes": 377114
+      }
+    },
+    "srd51:2014:monster:adult-brass-dragon": {
+      "page": 291,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16766-adult-brass-dragon",
+        "page": 291,
+        "sha256": "f544650ae240d1d5ea082688266397417d8b42f342e638a71393cb8d24f12e7c",
+        "bytes": 332961
+      }
+    },
+    "srd51:2014:monster:young-brass-dragon": {
+      "page": 292,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17069-young-brass-dragon",
+        "page": 292,
+        "sha256": "ba6eeaac85d86c4c14ec2d4968c0b9aa5bf73ba95a1a3797a10c4672e41f18d9",
+        "bytes": 289013
+      }
+    },
+    "srd51:2014:monster:brass-dragon-wyrmling": {
+      "page": 292,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16814-brass-dragon-wyrmling",
+        "page": 292,
+        "sha256": "1516671371a8fac54d7f7527dd0a08a2ae0a1c5d5251b77bc800a8bbb6e74107",
+        "bytes": 367417
+      }
+    },
+    "srd51:2014:monster:ancient-bronze-dragon": {
+      "page": 293,
+      "habitats": [
+        "coastal"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16778-ancient-bronze-dragon",
+        "page": 293,
+        "sha256": "034b78582b6824565b7c8adf4514268beb3bb263514c28c785d4e78c52d1859a",
+        "bytes": 350153
+      }
+    },
+    "srd51:2014:monster:adult-bronze-dragon": {
+      "page": 294,
+      "habitats": [
+        "coastal"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16767-adult-bronze-dragon",
+        "page": 294,
+        "sha256": "76c7adbe4353587000116f3d8bb1f7ce09e1ca4f7643b894e75f30dd0fb30171",
+        "bytes": 342387
+      }
+    },
+    "srd51:2014:monster:young-bronze-dragon": {
+      "page": 295,
+      "habitats": [
+        "coastal"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17070-young-bronze-dragon",
+        "page": 295,
+        "sha256": "9b1360e670c73a8d38e8aaa9ecac1ed636af9527bfb4b708e3e05adc858bd901",
+        "bytes": 354623
+      }
+    },
+    "srd51:2014:monster:bronze-dragon-wyrmling": {
+      "page": 295,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16815-bronze-dragon-wyrmling",
+        "page": 295,
+        "sha256": "97f330a7dd1f8020827c732d155c631577795896b3ee4c1e207d0b5d7a81e25c",
+        "bytes": 364402
+      }
+    },
+    "srd51:2014:monster:ancient-copper-dragon": {
+      "page": 295,
+      "habitats": [
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16779-ancient-copper-dragon",
+        "page": 295,
+        "sha256": "7fb80c5803370f5a6a6521ef90a512aa5b254e2c139ab50e2a91f250c31f0510",
+        "bytes": 345203
+      }
+    },
+    "srd51:2014:monster:adult-copper-dragon": {
+      "page": 296,
+      "habitats": [
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16768-adult-copper-dragon",
+        "page": 296,
+        "sha256": "5a3d349779d8aecc7644bf75e95141bb82d21d30824325a524931ee226b784c2",
+        "bytes": 374395
+      }
+    },
+    "srd51:2014:monster:young-copper-dragon": {
+      "page": 297,
+      "habitats": [
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17071-young-copper-dragon",
+        "page": 297,
+        "sha256": "e2c272f8ad5577b28cc3ca4e2881d5139cd1af7159ffa4ab3e1b02e5305fd0e3",
+        "bytes": 344035
+      }
+    },
+    "srd51:2014:monster:copper-dragon-wyrmling": {
+      "page": 298,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16831-copper-dragon-wyrmling",
+        "page": 298,
+        "sha256": "88e00e756b09d974af1638bceb7bf5e4e04d9ecba90e8912b77c416819b829e8",
+        "bytes": 349100
+      }
+    },
+    "srd51:2014:monster:ancient-gold-dragon": {
+      "page": 298,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16780-ancient-gold-dragon",
+        "page": 298,
+        "sha256": "a07cf581e13b7d1ab35747bd90b7c018e44b81f132fd5441a96862ebea1cbbad",
+        "bytes": 373815
+      }
+    },
+    "srd51:2014:monster:adult-gold-dragon": {
+      "page": 299,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16769-adult-gold-dragon",
+        "page": 299,
+        "sha256": "3008e4a87603a76169d31f092279342d0f40bd9088ea5d8af4b000e46bc015d7",
+        "bytes": 370852
+      }
+    },
+    "srd51:2014:monster:young-gold-dragon": {
+      "page": 300,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17072-young-gold-dragon",
+        "page": 300,
+        "sha256": "b1d90d9270d663d43655135ae117ce3c1203565cf99fb80342dc174f55521993",
+        "bytes": 365015
+      }
+    },
+    "srd51:2014:monster:gold-dragon-wyrmling": {
+      "page": 300,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17098-gold-dragon-wyrmling",
+        "page": 300,
+        "sha256": "ebfc26a6bbdcbe935d5e0bd94410bfb24ccd71fa621a157b3b4fa498203eee0d",
+        "bytes": 369122
+      }
+    },
+    "srd51:2014:monster:ancient-silver-dragon": {
+      "page": 301,
+      "habitats": [
+        "mountain",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16783-ancient-silver-dragon",
+        "page": 301,
+        "sha256": "236e5e25a0e3e55a2ef407a3932108a838d29e305fce76a181af5535c59f0b76",
+        "bytes": 371064
+      }
+    },
+    "srd51:2014:monster:adult-silver-dragon": {
+      "page": 302,
+      "habitats": [
+        "mountain",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16772-adult-silver-dragon",
+        "page": 302,
+        "sha256": "1401db28c71631084690e217192a034c00dc3bb26b444c701a079e332b6ea30f",
+        "bytes": 373382
+      }
+    },
+    "srd51:2014:monster:young-silver-dragon": {
+      "page": 303,
+      "habitats": [
+        "mountain",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17075-young-silver-dragon",
+        "page": 303,
+        "sha256": "23780bbf474911fd5d79c86c42fccec412a697fbf9bef6a52be535e96772afb0",
+        "bytes": 363291
+      }
+    },
+    "srd51:2014:monster:silver-dragon-wyrmling": {
+      "page": 303,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17014-silver-dragon-wyrmling",
+        "page": 303,
+        "sha256": "e59fb044d5d969e7b9f8239b835c70491f837e0f1cd6bbd31aba39a57ad8783a",
+        "bytes": 288463
+      }
+    },
+    "srd51:2014:monster:dragon-turtle": {
+      "page": 303,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16845-dragon-turtle",
+        "page": 303,
+        "sha256": "84f59fd532810b8cceccd4697581a04e96e037b6ea23278f39c7efe0bcbde05f",
+        "bytes": 365314
+      }
+    },
+    "srd51:2014:monster:pseudodragon": {
+      "page": 340,
+      "habitats": [
+        "coastal",
+        "desert",
+        "forest",
+        "hill",
+        "mountain",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16986-pseudodragon",
+        "page": 340,
+        "sha256": "dd609cdafd9b9e4070096364ac27bcb45866255290f336bade1dfaa0925ccec4",
+        "bytes": 368236
+      }
+    },
+    "srd51:2014:monster:wyvern": {
+      "page": 356,
+      "habitats": [
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17065-wyvern",
+        "page": 160,
+        "sha256": "b6245a0e6e2a399d2dd40aa429882e45c547241ee519ee761cde2942d79d5bad",
+        "bytes": 360840
+      }
+    }
+  }
+}

@@ -101,7 +101,7 @@ test('habitat filters apply before sorting and pagination across creature types'
   assert.equal(search(store, {...options, monsterType: 'beast'}).total, 0);
   assert.deepEqual(search(store, {...options, monsterType:'giant', habitat:'urban'}).entries.map(entry => entry.name.en), ['Oni']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
-  assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Storm Giant', 'Sea Hag']);
+  assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), ['Dragon Turtle', 'Storm Giant', 'Sea Hag']);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
   const fey = {...options, monsterType: 'fey'};
   assert.deepEqual(search(store, {...fey, habitat: 'swamp'}).entries.map(entry => entry.name.en), ['Green Hag']);
@@ -221,15 +221,29 @@ test('chromatic dragon habitats distinguish age groups and combine with movement
   const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
   const ages = color => ['Ancient', 'Adult', 'Young'].map(age => age + ' ' + color + ' Dragon');
   assert.deepEqual(names({habitat:'swamp', movement:'swim'}), ages('Black'));
-  assert.deepEqual(names({habitat:'desert', movement:'burrow'}), ages('Blue'));
-  assert.deepEqual(names({habitat:'coastal'}), ages('Blue'));
-  assert.deepEqual(names({habitat:'forest'}), ages('Green'));
-  assert.deepEqual(names({habitat:'hill'}), ages('Red'));
-  assert.deepEqual(names({habitat:'mountain', limit:'1', offset:'2'}), [ages('Red')[2]]);
+  assert.deepEqual(names({habitat:'desert', movement:'burrow', q:'Blue Dragon'}), ages('Blue'));
+  assert.deepEqual(names({habitat:'coastal', q:'Blue Dragon'}), ages('Blue'));
+  assert.deepEqual(names({habitat:'forest', q:'Green Dragon'}), ages('Green'));
+  assert.deepEqual(names({habitat:'hill', q:'Red Dragon'}), ages('Red'));
+  assert.deepEqual(names({habitat:'mountain', limit:'1', offset:'2', q:'Red Dragon'}), [ages('Red')[2]]);
   assert.deepEqual(names({habitat:'arctic', challengeMin:'13'}), ages('White').slice(0,2));
   assert.deepEqual(names({q:'White Dragon Wyrmling'}), ['White Dragon Wyrmling']);
   assert.deepEqual(names({q:'White Dragon Wyrmling', habitat:'arctic'}), []);
-  assert.deepEqual(names({q:'Adult Brass Dragon', habitat:'desert'}), []);
+});
+
+test('the full SRD dragon filter includes metallic dragons and the three remaining cards', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'dragon', sort:'challenge-desc', limit:'40'};
+  const matches = filters => search(store, {...fields,...filters});
+  const names = filters => matches(filters).entries.map(row => row.name.en);
+  assert.equal(matches({}).total, 43);
+  assert.deepEqual(names({habitat:'urban'}), ['Ancient Silver Dragon','Adult Silver Dragon','Young Silver Dragon','Pseudodragon']);
+  assert.deepEqual(names({habitat:'underwater', movement:'swim'}), ['Dragon Turtle']);
+  assert.deepEqual(names({habitat:'coastal', movement:'swim'}), ['Ancient Bronze Dragon','Dragon Turtle','Adult Bronze Dragon','Young Bronze Dragon']);
+  assert.deepEqual(names({habitat:'desert', q:'Adult Brass Dragon'}), ['Adult Brass Dragon']);
+  assert.deepEqual(names({habitat:'grassland', q:'Gold Dragon Wyrmling'}), ['Gold Dragon Wyrmling']);
+  assert.deepEqual(names({habitat:'urban', q:'Silver Dragon Wyrmling'}), []);
+  assert.deepEqual(names({habitat:'hill', q:'Wyvern'}), ['Wyvern']);
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {

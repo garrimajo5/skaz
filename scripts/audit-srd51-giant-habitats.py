@@ -116,7 +116,7 @@ FIEND_LEGACY_CARDS = {
     'rakshasa': '16990-rakshasa',
     'succubus-incubus': '17027-succubus',
 }
-CHROMATIC_LEGACY_CARDS = {
+DRAGON_LEGACY_CARDS = {
     'ancient-black-dragon': '16775-ancient-black-dragon',
     'adult-black-dragon': '16764-adult-black-dragon',
     'young-black-dragon': '17067-young-black-dragon',
@@ -137,6 +137,29 @@ CHROMATIC_LEGACY_CARDS = {
     'adult-white-dragon': '16773-adult-white-dragon',
     'young-white-dragon': '17076-young-white-dragon',
     'white-dragon-wyrmling': '17058-white-dragon-wyrmling',
+    'ancient-brass-dragon': '16777-ancient-brass-dragon',
+    'adult-brass-dragon': '16766-adult-brass-dragon',
+    'young-brass-dragon': '17069-young-brass-dragon',
+    'brass-dragon-wyrmling': '16814-brass-dragon-wyrmling',
+    'ancient-bronze-dragon': '16778-ancient-bronze-dragon',
+    'adult-bronze-dragon': '16767-adult-bronze-dragon',
+    'young-bronze-dragon': '17070-young-bronze-dragon',
+    'bronze-dragon-wyrmling': '16815-bronze-dragon-wyrmling',
+    'ancient-copper-dragon': '16779-ancient-copper-dragon',
+    'adult-copper-dragon': '16768-adult-copper-dragon',
+    'young-copper-dragon': '17071-young-copper-dragon',
+    'copper-dragon-wyrmling': '16831-copper-dragon-wyrmling',
+    'ancient-gold-dragon': '16780-ancient-gold-dragon',
+    'adult-gold-dragon': '16769-adult-gold-dragon',
+    'young-gold-dragon': '17072-young-gold-dragon',
+    'gold-dragon-wyrmling': '17098-gold-dragon-wyrmling',
+    'ancient-silver-dragon': '16783-ancient-silver-dragon',
+    'adult-silver-dragon': '16772-adult-silver-dragon',
+    'young-silver-dragon': '17075-young-silver-dragon',
+    'silver-dragon-wyrmling': '17014-silver-dragon-wyrmling',
+    'dragon-turtle': '16845-dragon-turtle',
+    'pseudodragon': '16986-pseudodragon',
+    'wyvern': '17065-wyvern',
 }
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
@@ -173,6 +196,7 @@ CARDS_WITHOUT_HABITAT = frozenset((
     'ice-devil', 'imp', 'lemure', 'pit-fiend', 'night-hag', 'nightmare',
     'black-dragon-wyrmling', 'blue-dragon-wyrmling', 'green-dragon-wyrmling',
     'red-dragon-wyrmling', 'white-dragon-wyrmling',
+    'brass-dragon-wyrmling', 'bronze-dragon-wyrmling', 'copper-dragon-wyrmling', 'silver-dragon-wyrmling',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -289,7 +313,6 @@ def inspect_card(html, path, entry, *, allow_missing_habitat=False):
 
 
 def audit(folder, creature_type='giant'):
-    statblock_type = 'dragon' if creature_type == 'chromatic' else creature_type
     if creature_type == 'giant':
         inventory_file = 'srd51-giant-inventory.json'
         cards, packs, scope = LEGACY_CARDS, PACKS, 'srd51Giants'
@@ -327,10 +350,11 @@ def audit(folder, creature_type='giant'):
                  'srd51-devil-enforcers', 'srd51-devil-guards', 'srd51-devil-warriors',
                  'srd51-dungeon-encounters', 'srd51-fiend-intrigues', 'srd51-lesser-fiends',
                  'srd51-night-fiends', 'srd51-pit-fiend')
-    elif creature_type == 'chromatic':
+    elif creature_type == 'dragon':
         inventory_file = 'srd51-dragon-inventory.json'
-        cards, scope = CHROMATIC_LEGACY_CARDS, 'srd51ChromaticDragons'
-        packs = ('srd51-chromatic-adults', 'srd51-chromatic-ancients', 'srd51-chromatic-young')
+        cards, scope = DRAGON_LEGACY_CARDS, 'srd51Dragons'
+        packs = ('srd51-chromatic-adults', 'srd51-chromatic-ancients', 'srd51-chromatic-young',
+                 'srd51-metallic-adults', 'srd51-metallic-ancients', 'srd51-metallic-young', 'srd51-dragon-kin')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -340,12 +364,6 @@ def audit(folder, creature_type='giant'):
         expected_count = inventory['expectedSubsetCount']
     elif creature_type == 'undead':
         indexed, expected_count = inventory['entries'], inventory['expectedCount']
-    elif creature_type == 'chromatic':
-        section = next(row for row in inventory['sections'] if row['monsterType'] == statblock_type)
-        names = re.compile(r'(?:Ancient|Adult|Young) (Black|Blue|Green|Red|White) Dragon|'
-                           r'(Black|Blue|Green|Red|White) Dragon Wyrmling')
-        indexed = [row for row in section['entries'] if names.fullmatch(row['nameEn'])]
-        expected_count = 20
     else:
         section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
         indexed, expected_count = section['entries'], section['expectedCount']
@@ -369,7 +387,7 @@ def audit(folder, creature_type='giant'):
     for row in indexed:
         entry = entries[row['id']]
         if (entry['ruleset'] != '5e-2014' or entry['name']['en'] != row['nameEn'] or
-                entry['monster']['type'] != statblock_type or
+                entry['monster']['type'] != creature_type or
                 entry['source']['url'] != f"{inventory['sourceUrl']}#page={row['page']}"):
             raise ValueError(f"Unexpected SRD card provenance: {row['id']}")
         slug = row['id'].rsplit(':', 1)[1]
@@ -409,7 +427,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'chromatic'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
