@@ -220,7 +220,7 @@ const SkazPlayPresentation = (() => {
   }
 
   function resources() {
-    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list"><span>Ресурсы персонажа</span><span data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2><p class="play-resource-caption">Ячейки, умения и заряды</p></div><div id="play-quick-slot"></div></aside>';
+    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list"><span class="play-resource-title"><span data-ui-icon="play" aria-hidden="true"></span>Ресурсы персонажа</span><span class="play-resource-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2><p class="play-resource-caption">Ячейки, умения и заряды</p></div><div id="play-quick-slot"></div></aside>';
   }
 
   /** @param {WorkspaceActor} actor */
@@ -318,6 +318,7 @@ const SkazPlayPresentation = (() => {
           ${switcher}
           <p class="play-section-caption" aria-hidden="true">Всё для твоего хода</p>
           <h2>${summon?'Призванное существо':'Быстрые действия'}</h2>
+          ${summon?'':'<p class="play-action-guide">Название открывает описание. Кнопка справа применяет действие.</p>'}
           <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<div class="dialog-actions">'+statBlock+'<button type="button" id="play-remove-active-summon" aria-haspopup="dialog">Убрать призыв</button></div><p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
           <details class="play-character-checks" ${summon?'hidden':''}>
             <summary>Характеристики и проверки</summary>

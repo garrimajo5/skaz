@@ -148,6 +148,31 @@ async function collapseWithConcentration(page) {
   await list.waitFor();
 }
 
+async function checkActionLayout(page, wide) {
+  const guide = page.locator('.play-action-guide');
+  assert.equal(await guide.isVisible(), wide);
+  if (!wide) return;
+  const row = page.locator('.play-spell-action[data-play-action-kind=action]').first();
+  const read = row.locator('.play-spell-row');
+  const command = row.locator('.play-action-command');
+  const [guideBounds, readBounds, commandBounds] = await Promise.all([
+    guide.boundingBox(), read.boundingBox(), command.boundingBox(),
+  ]);
+  assert.ok(guideBounds.y + guideBounds.height < readBounds.y);
+  assert.ok(readBounds.x + readBounds.width <= commandBounds.x);
+  assert.ok(commandBounds.height >= 44);
+  assert.equal(await row.evaluate(node => getComputedStyle(node).borderInlineStartWidth), '2px');
+  const circle = page.locator('#quick-resource-list .tracker-mark.circle').first();
+  const diamond = page.locator('#quick-resource-list .tracker-mark.diamond').first();
+  const circleStyle = await circle.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {shape:style.borderRadius, color:style.color};
+  });
+  assert.equal(circleStyle.shape, '50%');
+  assert.notEqual(circleStyle.color, await diamond.evaluate(node => getComputedStyle(node).color));
+  assert.equal(await diamond.evaluate(node => getComputedStyle(node).rotate), '45deg');
+}
+
 async function checkResourceTabOrder(page, wide) {
   const expected = wide ? ['quick-filter-exhausted', 'rest', 'quick-tools-toggle', 'quick-resource-list'] :
     ['rest', 'quick-tools-toggle', 'quick-resource-list'];
@@ -184,6 +209,7 @@ try {
       await page.goto(origin + '/?qa=figma-288-resource-controls-252#play');
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
+      await checkActionLayout(page, wide);
       await useRest(page, wide);
       await checkResourceTabOrder(page, wide);
       assert.equal(await page.locator('#play-quick-slot>#quick-state').count(), 1);
