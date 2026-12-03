@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "scope": "srd51-level-six",
+  "counts": {
+    "direct": 10,
+    "none": 21
+  },
+  "entries": {
+    "srd51:2014:spell:blade-barrier": {
+      "page": 122,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "slashing"
+        ]
+      }
+    },
+    "srd51:2014:spell:chain-lightning": {
+      "page": 124,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "lightning"
+        ]
+      }
+    },
+    "srd51:2014:spell:circle-of-death": {
+      "page": 124,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:conjure-fey": {
+      "page": 128,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:contingency": {
+      "page": 130,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:create-undead": {
+      "page": 132,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:disintegrate": {
+      "page": 135,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "srd51:2014:spell:eyebite": {
+      "page": 141,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:find-the-path": {
+      "page": 143,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:flesh-to-stone": {
+      "page": 145,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:forbiddance": {
+      "page": 146,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic",
+          "radiant"
+        ],
+        "typeSelection": "ward-damage-choice"
+      }
+    },
+    "srd51:2014:spell:freezing-sphere": {
+      "page": 147,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "srd51:2014:spell:globe-of-invulnerability": {
+      "page": 149,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:guards-and-wards": {
+      "page": 151,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:harm": {
+      "page": 153,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "srd51:2014:spell:heal": {
+      "page": 153,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:heroes-feast": {
+      "page": 154,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:instant-summons": {
+      "page": 157,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:irresistible-dance": {
+      "page": 158,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:magic-jar": {
+      "page": 160,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:mass-suggestion": {
+      "page": 163,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:move-earth": {
+      "page": 166,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:planar-ally": {
+      "page": 168,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:programmed-illusion": {
+      "page": 172,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:sunbeam": {
+      "page": 184,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "srd51:2014:spell:transport-via-plants": {
+      "page": 188,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:true-seeing": {
+      "page": 189,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:wall-of-ice": {
+      "page": 190,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "srd51:2014:spell:wall-of-thorns": {
+      "page": 191,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "piercing",
+          "slashing"
+        ],
+        "typeSelection": "thorn-wall-contact"
+      }
+    },
+    "srd51:2014:spell:wind-walk": {
+      "page": 192,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "srd51:2014:spell:word-of-recall": {
+      "page": 193,
+      "damage": {
+        "kind": "none"
+      }
+    }
+  }
+}

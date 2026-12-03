@@ -223,3 +223,35 @@ class SpellDamageTests(unittest.TestCase):
         self.assertEqual(damage['geas']['trigger'], 'disobeys-instructions')
         for name in ('conjure-elemental', 'hallow', 'contagion', 'wall-of-force'):
             self.assertEqual(damage[name], {'kind': 'none'})
+
+    def test_sixth_circle_distinguishes_selectable_damage_from_vulnerability_and_waking(self):
+        ward = ('The creature takes 5d10 radiant or necrotic damage '
+                '(your choice when you cast this spell).')
+        self.assertEqual(classify(ward),
+                         {'kind': 'direct', 'types': ['necrotic', 'radiant'],
+                          'typeSelection': 'ward-damage-choice'})
+        wall = ('The creature takes 10d6 cold damage. It is vulnerable to fire damage. '
+                'At Higher Levels, the damage the wall deals when it appears increases by 2d6, '
+                'and the damage from passing through the sheet of frigid air increases by 1d6.')
+        self.assertEqual(classify(wall), {'kind': 'direct', 'types': ['cold']})
+        waking = ('It wakes if it takes any damage or if another creature uses its action '
+                  'to shake the sleeper awake.')
+        self.assertEqual(classify(waking), {'kind': 'none'})
+
+    def test_sixth_circle_manifest_covers_all_ids_and_preserves_distinct_wall_types(self):
+        index = json.loads((ROOT / 'catalog/srd51-spells.index.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'catalog/srd51-level-six-spell-damage.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'], index['sourceSha256'])
+        self.assertEqual(manifest['counts'], {'direct': 10, 'none': 21})
+        expected = {spell['id']: spell['page'] for spell in index['entries'] if spell['level'] == 6}
+        self.assertEqual({key: record['page'] for key, record in manifest['entries'].items()}, expected)
+        damage = {key.rsplit(':', 1)[1]: row['damage'] for key, row in manifest['entries'].items()}
+        self.assertEqual({name: row['types'] for name, row in damage.items() if row['kind'] == 'direct'},
+                         {'blade-barrier': ['slashing'], 'chain-lightning': ['lightning'],
+                          'circle-of-death': ['necrotic'], 'disintegrate': ['force'],
+                          'forbiddance': ['necrotic', 'radiant'], 'freezing-sphere': ['cold'],
+                          'harm': ['necrotic'], 'sunbeam': ['radiant'], 'wall-of-ice': ['cold'],
+                          'wall-of-thorns': ['piercing', 'slashing']})
+        self.assertEqual(damage['wall-of-thorns']['typeSelection'], 'thorn-wall-contact')
+        for name in ('conjure-fey', 'create-undead', 'eyebite', 'guards-and-wards', 'magic-jar'):
+            self.assertEqual(damage[name], {'kind': 'none'})
