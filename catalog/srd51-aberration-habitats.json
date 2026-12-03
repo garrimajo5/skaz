@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Aberrations",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:aboleth": {
+      "page": 261,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16762-aboleth",
+        "page": 261,
+        "sha256": "cf8ff30fa22d109faa32103e35c5777209ac5772bc1978bf0275bc28063a8780",
+        "bytes": 371216
+      }
+    },
+    "srd51:2014:monster:chuul": {
+      "page": 267,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16824-chuul",
+        "page": 267,
+        "sha256": "0645a94c70287b93c61c8f3586e0addf2d04fa2f7f3ac0b7fe1e1b7d864ab526",
+        "bytes": 364448
+      }
+    },
+    "srd51:2014:monster:cloaker": {
+      "page": 268,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16826-cloaker",
+        "page": 268,
+        "sha256": "ce0f24b089b96a7fd9c079793b641c43b73b913b424c35a37843dd2a84b98128",
+        "bytes": 369235
+      }
+    },
+    "srd51:2014:monster:gibbering-mouther": {
+      "page": 314,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16901-gibbering-mouther",
+        "page": 314,
+        "sha256": "ec0ce9574acef6b9d2d61b990d5e01bd230cad9245d2183d6487c7247d24de5c",
+        "bytes": 366433
+      }
+    },
+    "srd51:2014:monster:otyugh": {
+      "page": 339,
+      "habitats": [
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16973-otyugh",
+        "page": 339,
+        "sha256": "ab57bb39760fafef94b50a314a2dbf67ceb2ff9bde3e75ed11afb94b3e09021f",
+        "bytes": 363450
+      }
+    }
+  }
+}

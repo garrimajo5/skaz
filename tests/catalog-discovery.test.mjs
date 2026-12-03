@@ -170,6 +170,17 @@ test('constructs expose the single verified habitat and retain ordinary search f
   }
 });
 
+test('the five verified aberrations filter by Underdark and combine with movement and pages', t => {
+  const store = fixture(t);
+  const fields = {kind:'monster', monsterType:'aberration', habitat:'underdark',sort:'challenge-desc'};
+  const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
+  assert.deepEqual(names({}), ['Aboleth','Cloaker','Otyugh','Chuul','Gibbering Mouther']);
+  assert.deepEqual(names({limit:'2',offset:'2'}), ['Otyugh','Chuul']);
+  assert.deepEqual(names({movement:'swim'}), ['Aboleth','Chuul','Gibbering Mouther']);
+  assert.deepEqual(names({movement:'fly'}), ['Cloaker']);
+  assert.deepEqual(names({habitat:'underwater', movement:'swim'}), []);
+});
+
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {
   const store = fixture(t);
   const sample = search(store, {kind: 'monster', q: 'frost giant'}).entries.find(entry => entry.id === 'srd51:2014:monster:frost-giant');
