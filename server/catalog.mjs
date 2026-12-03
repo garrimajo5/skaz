@@ -61,6 +61,8 @@ const damageSources = [
   'srd51-cantrip-damage', 'srd51-level-one-spell-damage',
   'srd51-level-two-spell-damage', 'srd51-level-three-spell-damage',
   'srd51-level-four-spell-damage', 'srd51-level-five-spell-damage',
+  'srd51-level-six-spell-damage', 'srd51-level-seven-spell-damage',
+  'srd51-level-eight-spell-damage', 'srd51-level-nine-spell-damage',
 ];
 const spellsByDamageType = new Map();
 
