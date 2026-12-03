@@ -1316,6 +1316,20 @@ body[data-page="play"] .play-layout { display: block; }
   .play-screen #quick-state .quick-resources .tracker-mark.diamond { rotate: 45deg; }
 }
 
+@media (min-width: 1320px) and (min-height: 600px) and (orientation: landscape) {
+  .play-screen .play-action-guide { margin-block-end: 27px; }
+  body[data-page="play"] .play-spell-scopes { gap: 6px; }
+  body[data-page="play"] .play-spell-scopes button {
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+  body[data-page="play"] .play-spells .play-action-heading {
+    margin-block-start: 30px;
+    font-family: inherit;
+    font-weight: 600;
+  }
+}
+
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
 .play-summon-list button {
   max-inline-size: 100%;
