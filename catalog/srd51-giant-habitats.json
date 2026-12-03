@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Giants",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:ettin": {
+      "page": 308,
+      "habitats": [
+        "hill",
+        "mountain",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16860-ettin",
+        "page": 308,
+        "sha256": "ae0fb8b783c2eb3097f0f367344299b302359792bb64e24ca3a9dfb6b23ac2b9",
+        "bytes": 369043
+      }
+    },
+    "srd51:2014:monster:cloud-giant": {
+      "page": 312,
+      "habitats": [
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16827-cloud-giant",
+        "page": 312,
+        "sha256": "9d09707e0c4c942fa62c899e402ce62bf191dda231719c479c79833c7f313aad",
+        "bytes": 364826
+      }
+    },
+    "srd51:2014:monster:fire-giant": {
+      "page": 312,
+      "habitats": [
+        "mountain",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16862-fire-giant",
+        "page": 126,
+        "sha256": "80a0b505dc0330ca7245e83bae8745a0d7eb715e2b2977ceed3a9603213ea004",
+        "bytes": 364679
+      }
+    },
+    "srd51:2014:monster:frost-giant": {
+      "page": 313,
+      "habitats": [
+        "arctic",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16867-frost-giant",
+        "page": 128,
+        "sha256": "35d53af9295832c5907fc32222750d4d44f45d1aa9b543bbfde9310bcb680cd0",
+        "bytes": 367071
+      }
+    },
+    "srd51:2014:monster:hill-giant": {
+      "page": 313,
+      "habitats": [
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16923-hill-giant",
+        "page": 140,
+        "sha256": "4eb8e599b3f814bf022bdb97bf08081a31822f7621b9f871c899595e3f46f6a3",
+        "bytes": 366603
+      }
+    },
+    "srd51:2014:monster:stone-giant": {
+      "page": 313,
+      "habitats": [
+        "hill",
+        "mountain",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17024-stone-giant",
+        "page": 313,
+        "sha256": "d0231d53131e248ee9480677237b3b534d58fe8692650b13fd549d576d325518",
+        "bytes": 363692
+      }
+    },
+    "srd51:2014:monster:storm-giant": {
+      "page": 313,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17026-storm-giant",
+        "page": 313,
+        "sha256": "f0c39992804b5a44d0306257e9ca57f1c5cd74dd206727e3d60aac2f50c43389",
+        "bytes": 364091
+      }
+    },
+    "srd51:2014:monster:ogre": {
+      "page": 336,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16969-ogre",
+        "page": 147,
+        "sha256": "22399e7a7ed9e77d83eb979a66e2a612a549bd148a58fa71e9a0b63d79dc3cee",
+        "bytes": 366017
+      }
+    },
+    "srd51:2014:monster:oni": {
+      "page": 336,
+      "habitats": [
+        "forest",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16971-oni",
+        "page": 336,
+        "sha256": "d8fc26358d8db1457d4fc73276d80ee5fb542841b550f5ae5e122d2c6df10b1c",
+        "bytes": 371668
+      }
+    },
+    "srd51:2014:monster:troll": {
+      "page": 351,
+      "habitats": [
+        "arctic",
+        "forest",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17040-troll",
+        "page": 156,
+        "sha256": "83e2588549313c42e0665ff4e8a2a23c64ec7ae3fef00c213cc6d51fc679c434",
+        "bytes": 378110
+      }
+    }
+  }
+}
