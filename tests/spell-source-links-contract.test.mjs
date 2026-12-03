@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {once} from 'node:events';
 import test from 'node:test';
-import {createPhbLinkReader, loadReviewedPhbLinks, previewSpellSourceLinkSearch} from '../docs/design/prototypes/spell-source-links-77.mjs';
+import {createPhbLinkReader, loadReviewedPhbLinks, catalogWithSpellSourceLinks} from '../server/spell-source-links.mjs';
 import {validateCatalog} from '../server/catalog.mjs';
+import {createApp} from '../server/app.mjs';
 import {openStore} from '../server/store.mjs';
 
 const hex = {
@@ -26,7 +28,7 @@ function query(extra = {}) {
 }
 
 function search(store, extra = {}, options) {
-  return previewSpellSourceLinkSearch(store.catalog, query(extra), options);
+  return catalogWithSpellSourceLinks(store.catalog, query(extra), options);
 }
 
 test('the first group contains exactly the pinned 42 publisher links', () => {
@@ -63,7 +65,7 @@ test('both languages and the first circle return Hex only in the opt-in group', 
     assert.deepEqual(spellSourceLinks, {status: 'ready', items: [hex]});
   }
   const ordinary = new URLSearchParams({kind: 'spell', q: 'Сглаз'});
-  assert.deepEqual(previewSpellSourceLinkSearch(store.catalog, ordinary), store.catalog.search(ordinary));
+  assert.deepEqual(catalogWithSpellSourceLinks(store.catalog, ordinary), store.catalog.search(ordinary));
   assert.equal(store.catalog.coverage().scopes.srd51Spells.installed, 319);
 });
 
@@ -71,12 +73,12 @@ test('catalog results and material references retain their existing envelope and
   const store = fixture(t);
   for (const offset of ['0', '1', '9999']) {
     const params = query({q: 'smite', sort: 'level-desc', limit: '1', offset, includeMaterials: '1'});
-    const {spellSourceLinks, ...result} = previewSpellSourceLinkSearch(store.catalog, params);
+    const {spellSourceLinks, ...result} = catalogWithSpellSourceLinks(store.catalog, params);
     assert.deepEqual(spellSourceLinks.items.map(link => link.level), [5, 4, 3, 1, 1, 1]);
     assert.ok(Object.hasOwn(result, 'materialReferences'));
     assert.equal(result.offset, Number(offset));
     params.delete('includeSpellSourceLinks');
-    assert.deepEqual(result, previewSpellSourceLinkSearch(store.catalog, params));
+    assert.deepEqual(result, catalogWithSpellSourceLinks(store.catalog, params));
   }
   const fireball = search(store, {q: 'Огненный шар'});
   assert.ok(fireball.entries.some(entry => entry.id === 'srd51:2014:spell:fireball'));
@@ -120,14 +122,14 @@ test('invalid inputs keep the catalog error semantics, including duplicates', t 
     'includeSpellSourceLinks=1&unknown=1',
     'includeSpellSourceLinks=1&limit=0',
     'includeSpellSourceLinks=1&includeMaterials=0',
-  ]) assert.throws(() => previewSpellSourceLinkSearch(store.catalog, new URLSearchParams(suffix)), {status: 400}, suffix);
+  ]) assert.throws(() => catalogWithSpellSourceLinks(store.catalog, new URLSearchParams(suffix)), {status: 400}, suffix);
 });
 
 test('unavailable link evidence does not take down normal catalog search', t => {
   const store = fixture(t);
   const params = query({q: 'Fireball'});
-  const normal = previewSpellSourceLinkSearch(store.catalog, params);
-  const {spellSourceLinks, ...base} = previewSpellSourceLinkSearch(store.catalog, params, {readLinks: () => null});
+  const normal = catalogWithSpellSourceLinks(store.catalog, params);
+  const {spellSourceLinks, ...base} = catalogWithSpellSourceLinks(store.catalog, params, {readLinks: () => null});
   assert.deepEqual(base.entries, normal.entries);
   assert.ok(base.entries.some(entry => entry.id === 'srd51:2014:spell:fireball'));
   assert.equal(base.total, normal.total);
@@ -158,12 +160,12 @@ test('the adapter preserves a protected view and refuses revoked access', t => {
   store.access.apply({action: 'bootstrap-owner', userId, displayName: 'Вымышленный игрок', campaignId, characterId});
   const reader = store.forUser(userId, 'source-link-test');
   assert.equal(search(store).entries.some(entry => entry.id === hidden.id), true);
-  const result = previewSpellSourceLinkSearch(reader.catalog, query());
+  const result = catalogWithSpellSourceLinks(reader.catalog, query());
   assert.ok(result.entries.every(entry => entry.id !== hidden.id));
   assert.doesNotMatch(JSON.stringify(result), /SYNTHETIC_PRIVATE_HEX/);
   assert.deepEqual(result.spellSourceLinks.items, [hex]);
   store.access.apply({action: 'revoke-character', userId, campaignId, characterId});
-  assert.throws(() => previewSpellSourceLinkSearch(reader.catalog, query()), {status: 404});
+  assert.throws(() => catalogWithSpellSourceLinks(reader.catalog, query()), {status: 404});
 });
 
 test('a publisher link cannot be used as a catalog entry or recorded in the spellbook', t => {
@@ -208,4 +210,67 @@ test('a personal same-name spell remains preparable even when its ID matches the
   });
   assert.equal(saved.revision, before.revision + 1);
   assert.equal(saved.spellbook.find(row => row.catalogId === personal.id).status, 'prepared');
+});
+
+test('HTTP integrates publisher links and coverage behind the current catalog access checks', async t => {
+  const store = fixture(t);
+  const {campaignId, characterId} = store.read().context;
+  const userId = 'synthetic-source-link-route';
+  store.access.apply({action: 'bootstrap-owner', userId, displayName: 'Вымышленный игрок', campaignId, characterId});
+  const server = createApp(store, {authenticate: request => request.headers['x-test-user'] === userId ? userId : null});
+  t.after(() => new Promise(resolve => {
+    server.close(resolve);
+    server.closeAllConnections();
+  }));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const signedIn = {'x-test-user': userId};
+  const source = '/api/catalog?kind=spell&q=Hex&includeMaterials=1';
+  const augmented = source + '&includeSpellSourceLinks=1';
+  const coverageRoute = '/api/catalog/coverage';
+  for (const route of [augmented, coverageRoute]) {
+    const guest = await fetch(base + route);
+    assert.equal(guest.status, 401);
+    assert.doesNotMatch(await guest.text(), /spellSourceLinks|spellSourceLinkSources/);
+    const foreign = await fetch(base + route, {headers: {...signedIn, Origin: 'https://foreign.invalid'}});
+    assert.equal(foreign.status, 403);
+    await foreign.body.cancel();
+  }
+
+  const get = async (route, status = 200) => {
+    const response = await fetch(base + route, {headers: signedIn});
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    return response.json();
+  };
+  const privateCard = {
+    ...store.catalog.lookup(new URLSearchParams({id: 'srd51:2014:spell:shield'})).entry,
+    id: 'personal:private-search-http',
+    name: hex.name,
+    text: 'SYNTHETIC_PROTECTED_HEX',
+  };
+  store.catalog.importEntries({schemaVersion: 1, entries: [privateCard]}, {apply: true});
+  const plain = await get(source);
+  const {spellSourceLinks, ...unmodified} = await get(augmented);
+  assert.deepEqual(spellSourceLinks, {status: 'ready', items: [hex]});
+  assert.deepEqual(unmodified, plain);
+  assert.deepEqual(plain.entries, []);
+  assert.deepEqual(plain.materialReferences, []);
+  assert.ok(!JSON.stringify(unmodified).includes(privateCard.text));
+
+  const {spellSourceLinkSources, ...coverage} = await get(coverageRoute);
+  assert.deepEqual(spellSourceLinkSources, [{id: 'phb-2014', title: hex.source.title, ruleset: '5e-2014'}]);
+  assert.deepEqual(coverage, store.forUser(userId, 'primary-view').catalog.coverage());
+  await get(source + '&includeSpellSourceLinks=0', 400);
+  await get(augmented + '&includeSpellSourceLinks=1', 400);
+  const shield = await get('/api/catalog/entry?id=srd51%3A2014%3Aspell%3Ashield');
+  assert.equal(Object.hasOwn(shield, 'spellSourceLinks'), false);
+  assert.ok(!JSON.stringify(await get('/api/spellbook')).includes(hex.referenceId));
+
+  store.access.apply({action: 'revoke-character', userId, campaignId, characterId});
+  for (const route of [augmented, coverageRoute]) {
+    const result = await get(route, 404);
+    assert.ok(!JSON.stringify(result).includes(hex.referenceId));
+  }
 });
