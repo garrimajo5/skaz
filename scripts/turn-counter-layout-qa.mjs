@@ -11,7 +11,7 @@ if (!playwrightPackage || !reportPath) {
 
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
 const origin = 'http://127.0.0.1:4337';
-const sizes = [[320, 568], [390, 844], [700, 212], [820, 1180], [1180, 820], [1512, 982]];
+const sizes = [[320, 568], [390, 844], [700, 212], [820, 1180], [1000, 600], [1180, 820], [1512, 982]];
 const themes = ['polar', 'coal', 'atlas'];
 const fixture = createQuickAccessFixture();
 const turnIds = ['attack', 'action', 'bonus', 'reaction'].map(kind => 'play-turn-' + kind);
@@ -149,7 +149,17 @@ try {
               }), label + ' wallet mark');
             }
             if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
-            if (width === 1512 && !minimumFont) assert.equal(rows, 1, label);
+            if (railIsOnTheRight) {
+              assert.ok(buttons.every(button => button.height >= 60), label + ' turn tile height');
+              if (!minimumFont) assert.equal(rows, 1, label);
+              if (width === 1512 && !minimumFont) {
+                const countSize = await page.locator('#play-turn-attack strong').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+                assert.ok(countSize >= 19.5, label + ' turn count prominence');
+                if (theme === 'polar') {
+                  await page.screenshot({path: join(dirname(resolve(reportPath)), 'wide-turn-tiles.png')});
+                }
+              }
+            }
 
             await page.locator('#' + turnIds[0]).focus();
             for (const id of turnIds.slice(1)) {

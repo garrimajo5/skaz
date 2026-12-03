@@ -322,7 +322,7 @@ const SkazPlayPresentation = (() => {
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButtons)}
       ${actorStrip(actor)}
-      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><h2 class="play-rail-heading">Экономика хода</h2>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик, чтобы изменить остаток. Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
+      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><h2 class="play-rail-heading">Экономика хода</h2>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик для правки.<br>Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
       <div class="play-layout">
         <div class="play-actions">
           ${switcher}
