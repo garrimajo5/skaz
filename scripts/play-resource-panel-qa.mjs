@@ -1,0 +1,207 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {dirname, join, resolve} from 'node:path';
+import {writeFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [playwrightPackage, resultPath] = process.argv.slice(2);
+if (!playwrightPackage || !resultPath) {
+  throw new Error('Usage: node scripts/play-resource-panel-qa.mjs PLAYWRIGHT_PACKAGE REPORT_JSON');
+}
+
+const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
+const origin = 'http://127.0.0.1:4337';
+const profiles = [
+  {width: 1512, height: 982, theme: 'polar'},
+  {width: 1180, height: 820, theme: 'coal'},
+  {width: 1000, height: 600, theme: 'atlas'},
+  {width: 820, height: 1180, theme: 'atlas'},
+  {width: 700, height: 212, theme: 'coal'},
+  {width: 390, height: 844, theme: 'polar'},
+];
+const workspace = async () => (await fetch(origin + '/api/workspace')).json();
+const saveResponse = response => new URL(response.url()).pathname === '/api/resources/change' &&
+  response.request().method() === 'POST';
+
+async function apply(page, action) {
+  const [response] = await Promise.all([page.waitForResponse(saveResponse), action()]);
+  assert.equal(response.status(), 200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+}
+
+async function start(fixture) {
+  await new Promise((resolve, reject) => {
+    fixture.server.once('error', reject);
+    fixture.server.listen(4337, '127.0.0.1', resolve);
+  });
+}
+
+async function useRest(page, wide) {
+  const before = await workspace();
+  const rest = page.getByRole('button', {name: 'Отдых', exact: true});
+  assert.equal(await rest.count(), 1);
+  if (wide) await rest.press('Enter');
+  else await rest.tap();
+  await page.locator('#rest-title').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('dialog').waitFor({state: 'hidden'});
+  assert.equal(await rest.evaluate(node => node === document.activeElement), true);
+  assert.equal((await workspace()).revision, before.revision);
+  if (!wide) return;
+
+  await rest.press('Enter');
+  await page.locator('#short-rest').waitFor();
+  const [response] = await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/api/workspace' &&
+      response.request().method() === 'PUT'),
+    page.locator('#short-rest').press('Enter'),
+  ]);
+  assert.equal(response.status(), 200);
+  const after = await workspace();
+  assert.equal(after.revision, before.revision + 1);
+  assert.deepEqual(after.state.slots, before.state.slots);
+  assert.equal(after.state.inspiration, 4);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.equal(await rest.evaluate(node => node === document.activeElement), true);
+}
+
+async function filterAndRestore(page) {
+  const slot = page.locator('[data-resource-key=slot3]');
+  const spend = slot.locator('button[data-delta="-1"]').last();
+  await apply(page, () => spend.press('Enter'));
+
+  const seen = Promise.withResolvers();
+  const gate = Promise.withResolvers();
+  await page.route('**/api/resources/change', async route => {
+    seen.resolve(true);
+    await gate.promise;
+    await route.continue();
+  }, {times: 1});
+  const response = page.waitForResponse(saveResponse);
+  try {
+    await spend.press('Enter');
+    assert.equal(await Promise.race([seen.promise, delay(5500, false, {ref: false})]), true);
+    await slot.locator('.tracker-pending').waitFor();
+    assert.equal(await slot.getAttribute('data-resource-exhausted'), '');
+    assert.equal(await slot.isVisible(), true);
+  } finally {
+    gate.resolve();
+  }
+  assert.equal((await response).status(), 200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.equal((await workspace()).state.slots[3], 0);
+  assert.equal(await slot.evaluate(node => node.contains(document.activeElement)), true);
+  const filter = page.getByRole('button', {name: 'Показывать исчерпанные ресурсы'});
+  const count = filter.locator('#quick-filter-exhausted-count');
+  assert.equal(await count.textContent(), '1');
+  await filter.focus();
+  await slot.waitFor({state: 'hidden'});
+  assert.equal(await filter.getAttribute('aria-pressed'), 'false');
+  await filter.press('Enter');
+  assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+  await slot.waitFor();
+  await apply(page, () => slot.locator('button[data-delta="1"]').first().press('Enter'));
+  assert.equal((await workspace()).state.slots[3], 1);
+  assert.equal(await count.textContent(), '0');
+  await page.locator('#toast.show #undo').waitFor();
+  await apply(page, () => page.locator('#undo').press('Enter'));
+  assert.equal((await workspace()).state.slots[3], 0);
+  assert.equal(await count.textContent(), '1');
+  assert.equal(await slot.isVisible(), true);
+}
+
+async function collapseWithConcentration(page) {
+  const toggle = page.getByRole('button', {name: 'Ресурсы персонажа'});
+  const list = page.locator('#quick-resource-list');
+  const before = await workspace();
+  await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await toggle.evaluate(node => node === document.activeElement), true);
+  await list.waitFor({state: 'hidden'});
+  assert.equal((await workspace()).revision, before.revision);
+  await page.evaluate(() => location.hash = 'map');
+  await page.locator('body[data-page="map"]').waitFor();
+  await page.evaluate(() => location.hash = 'play');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await toggle.press('Enter');
+  await list.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+
+  const cast = page.locator('[data-play-cast="srd51:2014:spell:invisibility"]');
+  await apply(page, () => cast.press('Enter'));
+  assert.ok((await workspace()).state.concentration);
+  await toggle.press('Enter');
+  await list.waitFor({state: 'hidden'});
+  await page.locator('#workspace-health').press('Enter');
+  await page.locator('#hp-value').fill('4');
+  await apply(page, () => page.locator('#apply-hp').press('Enter'));
+  const check = page.locator('.concentration-pending');
+  await check.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await list.isVisible(), false);
+  assert.equal(await check.getByRole('button', {name: 'Прошёл', exact: true}).isVisible(), true);
+  await apply(page, () => check.getByRole('button', {name: 'Прошёл', exact: true}).press('Enter'));
+  await check.waitFor({state: 'hidden'});
+  await toggle.press('Enter');
+  await list.waitFor();
+}
+
+async function resizeWhileCollapsed(page) {
+  const toggle = page.getByRole('button', {name: 'Ресурсы персонажа'});
+  await toggle.press('Enter');
+  await page.setViewportSize({width: 390, height: 844});
+  await toggle.waitFor();
+  await page.locator('#quick-resource-list').waitFor({state: 'hidden'});
+  await toggle.press('Enter');
+  await page.locator('#quick-resource-list').waitFor();
+  assert.equal(await page.locator('#rest .quick-rest-label').isVisible(), false);
+}
+
+const results = [];
+const browser = await chromium.launch({channel: 'msedge'});
+try {
+  for (const profile of profiles) {
+    const wide = profile.width >= 1000 && profile.height >= 600;
+    const fixture = createQuickAccessFixture();
+    const page = await browser.newPage({viewport: {width: profile.width, height: profile.height}, hasTouch: !wide});
+    page.setDefaultTimeout(7500);
+    try {
+      await start(fixture);
+      await page.addInitScript(theme => localStorage.setItem('skaz-theme', theme), profile.theme);
+      await page.goto(origin + '/?qa=figma-288-resource-controls-252#play');
+      await page.locator('#sync-status[data-state=ready]').waitFor();
+      await page.locator('.play-spell-action').first().waitFor();
+      await useRest(page, wide);
+      assert.equal(await page.locator('#play-quick-slot>#quick-state').count(), 1);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (wide) {
+        await filterAndRestore(page);
+        await collapseWithConcentration(page);
+        assert.equal(await page.locator('#rest .quick-rest-label').isVisible(), true);
+        if (profile.width === 1512) {
+          await resizeWhileCollapsed(page);
+          await page.setViewportSize({width: profile.width, height: profile.height});
+          await page.reload();
+          await page.locator('.play-spell-action').first().waitFor();
+          await page.locator('#quick-filter-exhausted-count').getByText('1', {exact: true}).waitFor();
+          await page.screenshot({path: join(dirname(resolve(resultPath)), 'figma-288-resource-controls.png')});
+        }
+      } else {
+        assert.equal(await page.getByRole('button', {name: 'Показывать исчерпанные ресурсы'}).count(), 0);
+      }
+      results.push({...profile, wide, directRest: true, concentrationWhileCollapsed: wide, filterAndRestore: wide});
+      console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' passed');
+    } finally {
+      try {
+        await page.close();
+      } finally {
+        if (fixture.server.listening) await fixture.stop();
+      }
+    }
+  }
+  await writeFile(resultPath, JSON.stringify({browser: browser.version(), results}, null, 2) + '\n');
+} finally {
+  await browser.close();
+}
