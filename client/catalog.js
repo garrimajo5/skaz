@@ -85,9 +85,9 @@ const SkazCatalog = (() => {
   const recentKey=()=> 'skaz-catalog-recent-v1:'+owner();
   function recentIds(){try{const ids=JSON.parse(localStorage.getItem(recentKey())||'[]');return Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='string'&&id.length>0&&id.length<=200))].slice(0,12):[];}catch{return [];}}
   function rememberEntry(entry){if(!entry.id||referenceReturn)return;homeDirty=true;try{localStorage.setItem(recentKey(),JSON.stringify([entry.id,...recentIds().filter(id=>id!==entry.id)].slice(0,12)));}catch{}}
-  const isHome=()=>!query&&!kind&&!detailFilter&&!Object.values(extraFilters).some(Boolean)&&typeof SkazStorage.spellbookData==='function';
+  const isHome=()=>!query&&!kind&&!detailFilter&&!sort&&!Object.values(extraFilters).some(Boolean)&&typeof SkazStorage.spellbookData==='function';
 
-  let detailFilter='';
+  let detailFilter='', sort='', coverageOwner='';
   let extraFilters={}, searchDraft=null;
   const queryPending=()=>searchDraft!==null&&searchDraft.q.trim()!==query;
   const schools={abjuration:'Ограждение',conjuration:'Вызов',divination:'Прорицание',enchantment:'Очарование',evocation:'Воплощение',illusion:'Иллюзия',necromancy:'Некромантия',transmutation:'Преобразование'};
@@ -95,18 +95,79 @@ const SkazCatalog = (() => {
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
-  const extraKeys={spell:['school','ritual','concentration'],monster:['challengeMax','monsterType','size'],item:['itemType','attunement']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source'],monster:['challengeMax','monsterType','size','movement','source'],item:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
+  const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
+  const classLabels = {bard:'Бард',cleric:'Жрец',druid:'Друид',paladin:'Паладин',ranger:'Следопыт',sorcerer:'Чародей',warlock:'Колдун',wizard:'Волшебник'};
+  const castingLabels = {action:'Действие',bonus:'Бонусное действие',reaction:'Реакция',long:'Дольше действия'};
+  const movementLabels = {walk:'Ходьба',fly:'Полёт',swim:'Плавание',climb:'Лазание',burrow:'Рытьё'};
+  const componentLabels = {V:'Вербальный',S:'Соматический',M:'Материальный','V,S':'Вербальный + соматический','V,M':'Вербальный + материальный','S,M':'Соматический + материальный','V,S,M':'Все три компонента'};
+  const sorts = {
+    spell:[['level','Круг ↑'],['level-desc','Круг ↓'],['school','Школа']],
+    monster:[['challenge','Опасность ↑'],['challenge-desc','Опасность ↓']],
+    item:[['rarity','Редкость ↑'],['rarity-desc','Редкость ↓'],['item-type','Тип предмета']],
+  };
+  const draftValues = () => searchDraft || {q:query,scope:searchScope,kind,sort,[filterKeys[kind]]:detailFilter,...extraFilters};
+  const sourceChoices = category => (coverage?.filters?.sources?.[category] || []).map(title => [title,title]);
+  const subclassChoices = classId => (coverage?.filters?.spellSubclasses || [])
+    .filter(option => !classId || option.classId === classId).map(option => [option.id,option.name]);
+  function optionsMarkup(choices,current,all='Все') {
+    return [['',all], ...choices].map(([value,label]) =>
+      `<option value="${escape(value)}"${value&&current===value?' selected':''}>${escape(label)}</option>`).join('');
+  }
+  function selectFilter(name,label,choices,current) {
+    return `<label>${label}<select name="${name}">${optionsMarkup(choices,current)}</select></label>`;
+  }
+  function sortControl(category,current) {
+    const choices=[['name','Название А–Я'],['name-desc','Название Я–А'],...(sorts[category]||[])];
+    return `<label class="catalog-sort-label" for="catalog-sort">Сортировка
+      <select id="catalog-sort" name="sort" form="catalog-search">${optionsMarkup(choices,current,'По умолчанию')}</select></label>`;
+  }
+  function checkCoverageOwner() {
+    const current=owner();
+    if(coverageOwner && coverageOwner!==current){
+      coverage=null;
+      coverageOwner='';
+      delete extraFilters.source;
+      if(searchDraft)delete searchDraft.source;
+      syncSourceFilters();
+    }
+  }
+  function syncSourceFilters() {
+    const draft=draftValues();
+    const update=(name,choices,selected)=>{
+      const field=document.querySelector('#catalog-specific select[name="'+name+'"]');
+      if(!field?.options)return;
+      const data=[['','Все'],...choices];
+      const same=field.options.length===data.length && data.every(([value,label],i)=>field.options[i].value===value && field.options[i].textContent===label);
+      if(!same)field.innerHTML=optionsMarkup(choices,selected);
+      if(field.value!==(selected||''))field.value=selected||'';
+    };
+    update('source',sourceChoices(draft.kind),draft.source);
+    update('spellSubclass',subclassChoices(draft.spellClass),draft.spellSubclass);
+  }
   function filterControl(category,value='',extra={}) {
     const key=filterKeys[category];if(!key)return '';
     const label={spell:'Уровень заклинания',monster:'Опасность от',item:'Редкость предмета',mechanic:'Раздел механик'}[category];
     const options=category==='spell'?Array.from({length:10},(_,i)=>[String(i),i===0?'Заговор':i+' уровень']):category==='monster'?['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))].map(v=>[v,v]):category==='mechanic'?Object.entries(mechanicCategories):Object.entries(rarityLabels);
-    const select=(name,label,choices,current)=>`<label>${label}<select name="${name}"><option value="">Все</option>${choices.map(([v,text])=>`<option value="${v}" ${current===v?'selected':''}>${text}</option>`).join('')}</select></label>`;
-    const spells=category==='spell'?select('school','Школа',Object.entries(schools),extra.school)+select('ritual','Ритуальное накладывание',[['true','Есть'],['false','Нет']],extra.ritual)+select('concentration','Концентрация',[['true','Нужна'],['false','Не нужна']],extra.concentration):'';
-    const monsters=category==='monster'?select('challengeMax','Опасность до',options,extra.challengeMax)+select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)+select('size','Размер',Object.entries(monsterSizes),extra.size):'';
-    const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)+select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
-    return select(key,label,options,value)+spells+monsters+items+(category==='monster'?'<p>Для точного значения выбери одинаковые границы. Пустая — без ограничения. Сложность боя не рассчитывается.</p>':'<p>При выборе характеристики записи без неё не показываются.</p>');
+    const select=selectFilter;
+    const spells=category==='spell'?select('school','Школа',Object.entries(schools),extra.school)
+      +select('spellClass','Класс · SRD 5.1',Object.entries(classLabels),extra.spellClass)
+      +select('spellSubclass','Подкласс · дополнительные списки',subclassChoices(extra.spellClass),extra.spellSubclass)
+      +select('castingGroup','Время накладывания',Object.entries(castingLabels),extra.castingGroup)
+      +select('component','Содержит компоненты',Object.entries(componentLabels),extra.component)
+      +select('ritual','Ритуальное накладывание',[['true','Есть'],['false','Нет']],extra.ritual)
+      +select('concentration','Концентрация',[['true','Нужна'],['false','Не нужна']],extra.concentration):'';
+    const monsters=category==='monster'?select('challengeMax','Опасность до',options,extra.challengeMax)
+      +select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)
+      +select('size','Размер',Object.entries(monsterSizes),extra.size)
+      +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement):'';
+    const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
+      +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
+    const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category),extra.source):'';
+    return select(key,label,options,value)+spells+monsters+items+source
+      +(category==='monster'?'<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p>':'');
   }
 
   let detailSerial=0, currentEntry=null, trail=[], returnToInventory=false, referenceReturn=null;
@@ -131,20 +192,21 @@ const SkazCatalog = (() => {
     if(homeDirty&&isHome()){homeDirty=false;status='idle';}
     const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';++serial;++detailSerial;relatedCache.clear();}
     if (status === 'idle'){status='loading';const scheduled=serial;queueMicrotask(() => {if(serial===scheduled)load();});}
-    const draft=searchDraft||{q:query,scope:searchScope,kind,[filterKeys[kind]]:detailFilter,...extraFilters};
+    checkCoverageOwner();
+    const draft=draftValues();
     return `<section class="catalog" aria-label="Каталог D&D 2014">
       <div id="catalog-creature-coverage">${creatureCoverage()}</div>
       <form id="catalog-search" class="catalog-search" role="search" aria-label="Поиск по справочнику">${showTitle?'<h1>Справочник</h1>':''}<label>Название или ключевые слова<input name="q" type="search" maxlength="200" placeholder="Например, Spellcasting" value="${escape(draft.q)}"></label><input type="hidden" name="kind" value="${escape(draft.kind)}"><details class="catalog-about"><summary>О каталоге 2014</summary><div class="notice"><b>Каталог пополняется</b><p>${coverage ? `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}.` : 'Полнота базы пока не подтверждена.'} Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}</p></div>
       <div class="catalog-tools" aria-label="Наполнение каталога"><button type="button" id="catalog-bundled">Проверенная подборка 2014</button><button type="button" id="catalog-help">Личный импорт</button><button type="button" id="catalog-inventory">Охват заклинаний SRD</button></div>
       </details><details class="catalog-filters"><summary>Фильтры</summary><label class="catalog-text-toggle"><input type="checkbox" name="scope" value="text" ${draft.scope==='text'?'checked':''}>И в описаниях</label><div id="catalog-specific" class="catalog-specific">${filterControl(draft.kind,draft[filterKeys[draft.kind]]||'',draft)}</div></details><div class="catalog-search-actions"><button type="submit" class="primary">Найти</button><button type="button" id="catalog-reset">Сбросить фильтры</button></div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
-      ${layoutControl()}<div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
+      <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div><div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
       <div class="catalog-footer"><p>В разделе «Персонаж → Магия» доступны личная книга и демонстрационные заклинания.</p><button data-page="spells">К моей книге <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
     </section>`;
   }
 
   function openBestiary(){
     clearTimeout(searchTimer);
-    query=''; searchScope='name'; kind='monster'; detailFilter=''; extraFilters={}; searchDraft=null; offset=0;
+    query=''; searchScope='name'; kind='monster'; detailFilter=''; sort=''; extraFilters={}; searchDraft=null; offset=0;
     status='idle'; ++serial;
     go('library');
     document.querySelector('#catalog-search input[name=q]')?.focus({preventScroll:true});
@@ -173,7 +235,7 @@ const SkazCatalog = (() => {
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Проверь, что локальный сервер запущен. Поиск сохранён — можно повторить запрос.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
-    if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или все категории.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
+    if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;
     return `${bookNotice}<p class="catalog-count" id="catalog-result-heading" tabindex="-1">Найдено: ${result.total} · ${offset + 1}–${offset + result.entries.length}</p><div class="catalog-grid catalog-view-${cardLayout}">${result.entries.map((entry,index)=>row(entry,index)).join('')}</div>${result.total>limit?pages(true):''}`;
@@ -195,8 +257,7 @@ const SkazCatalog = (() => {
     }else if(entry.monster){const m=entry.monster;
       subtitle=[monsterSizes[m.size]||m.size,monsterTypes[m.type]||m.type].filter(present).join(' · ')||'Существо';
       add('Опасность',m.challenge);add('Класс доспеха',m.armorClass);add('Хиты (базовые)',m.hitPoints);
-      const movement={walk:'Ходьба',fly:'Полёт',swim:'Плавание',climb:'Лазание',burrow:'Рытьё'};
-      add('Скорость',Object.entries(movement).filter(([key])=>present(m.speed?.[key])).map(([key,label])=>label+' '+m.speed[key]+' фт').join(' · '));
+      add('Скорость',Object.entries(movementLabels).filter(([key])=>present(m.speed?.[key])).map(([key,label])=>label+' '+m.speed[key]+' фт').join(' · '));
     }else if(entry.item||entry.artifact){const i=entry.item||entry.artifact;
       subtitle=(entry.kind==='artifact'?'Артефакт · ':'')+(itemTypes[i.type]||i.type||'Предмет');
       if(entry.kind!=='artifact')add('Редкость',rarityLabels[i.rarity]||i.rarity);
@@ -250,6 +311,7 @@ const SkazCatalog = (() => {
     return true;
   }
   async function load({focusResults=false,retainResults=false}={}) {
+    checkCoverageOwner();
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
     const retain=retainResults&&(status==='ready'||holdingResults);
     holdingResults=retain;
@@ -260,6 +322,7 @@ const SkazCatalog = (() => {
     const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset), includeMaterials:'1' });
     if (kind) params.set('kind', kind);
     if(searchScope==='text')params.set('scope','text');
+    if(sort)params.set('sort',sort);
     if(detailFilter && filterKeys[kind])params.set(filterKeys[kind],detailFilter);
     for(const key of extraKeys[kind]||[])if(extraFilters[key])params.set(key,extraFilters[key]);
     try {
@@ -268,7 +331,7 @@ const SkazCatalog = (() => {
         if(requestId!==serial||requestedOwner!==snapshot())return;
         cardBook=new Map(book.entries.map(item=>[item.catalogId,item]));cardBookState='ready';
         homeGroups=[{title:'Недавно открытые',entries:recent.filter(Boolean),empty:'Здесь появятся открытые карточки.'},{title:book.entries.length>20?'Мои заклинания · первые 20':'Мои заклинания',entries:book.entries.map(item=>item.entry).sort((a,b)=>(a.spell?.level??99)-(b.spell?.level??99)||a.name.ru.localeCompare(b.name.ru,'ru')).slice(0,20),empty:'Книга пока пуста. Найди заклинание и добавь его из карточки.'}];
-        result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};coverage=covered;status='ready';holdingResults=false;refresh();return;
+        result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};coverage=covered;coverageOwner=owner();status='ready';holdingResults=false;refresh();return;
       }
       const values = await Promise.all(['/api/catalog?' + params, '/api/catalog/coverage'].map(async url => {
         const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
@@ -276,7 +339,7 @@ const SkazCatalog = (() => {
         return acceptCatalogReferences(await response.json());
       }));
       if (requestId !== serial||requestedOwner!==snapshot()) return;
-      [result, coverage] = values;acceptCatalogReferences(result);
+      [result, coverage] = values;coverageOwner=owner();acceptCatalogReferences(result);
       if(result.entries.some(entry=>entry.kind==='spell')&&typeof SkazStorage.spellbookData==='function'){
         cardBookState='loading';
         const book=loadCardBook(requestId,requestedOwner,{refreshAfter:!retain});
@@ -306,6 +369,7 @@ const SkazCatalog = (() => {
   function refresh() {
     if (typeof page !== 'undefined' && page === 'library') {
       refreshResults();
+      syncSourceFilters();
       const notice = document.querySelector('.catalog-about .notice p');
       if (notice && coverage) notice.textContent = `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}. Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}`;
       const typeRegion=document.getElementById('catalog-creature-coverage');
@@ -490,23 +554,27 @@ const SkazCatalog = (() => {
     const data = new FormData(event.target);
     const rank=value=>{const [n,d=1]=String(value).split('/').map(Number);return n/d;};
     if(data.get('kind')==='monster'&&data.get('challengeMin')&&data.get('challengeMax')&&rank(data.get('challengeMin'))>rank(data.get('challengeMax')))return toast('Опасность «от» должна быть не больше «до». Исправь границы.');
-    searchDraft=null; query = String(data.get('q')).trim(); searchScope=data.get('scope')==='text'?'text':'name'; kind = String(data.get('kind')); detailFilter=filterKeys[kind]?String(data.get(filterKeys[kind])||''):''; extraFilters=Object.fromEntries((extraKeys[kind]||[]).map(key=>[key,String(data.get(key)||'')])); offset = 0; load();
+    searchDraft=null; query = String(data.get('q')).trim(); searchScope=data.get('scope')==='text'?'text':'name'; kind = String(data.get('kind')); sort=String(data.get('sort')||''); detailFilter=filterKeys[kind]?String(data.get(filterKeys[kind])||''):''; extraFilters=Object.fromEntries((extraKeys[kind]||[]).map(key=>[key,String(data.get(key)||'')])); offset = 0; load();
   });
   let searchTimer;
   function rememberSearch(event){
     const field=event.target;
-    if(field.form?.id!=='catalog-search'||!['q','scope','kind','level','school','ritual','concentration','challengeMin','challengeMax','monsterType','size','rarity','itemType','attunement','mechanicCategory'].includes(field.name))return;
+    if(field.form?.id!=='catalog-search'||!['q','scope','kind','sort',...filterFields].includes(field.name))return;
     const wasPending=queryPending();
-    searchDraft={...(searchDraft||{q:query,scope:searchScope,kind,[filterKeys[kind]]:detailFilter,...extraFilters}),[field.name]:field.name==='scope'?(field.checked?'text':'name'):field.value};
+    searchDraft={...draftValues(),[field.name]:field.name==='scope'?(field.checked?'text':'name'):field.value};
     if(field.name==='q'){
       clearTimeout(searchTimer);
       const pending=queryPending();
       if(pending!==wasPending)refreshResults();
       if(pending)searchTimer=setTimeout(()=>{if(document.getElementById('catalog-search')!==field.form)return;field.form.requestSubmit();},200);
     }
-    if(field.name==='scope'&&event.type==='change')field.form.requestSubmit?.();
+    if(['scope','sort'].includes(field.name)&&event.type==='change')field.form.requestSubmit?.();
+    if(field.name==='spellClass'&&event.type==='change'){
+      if(!subclassChoices(field.value).some(([id])=>id===searchDraft.spellSubclass))searchDraft.spellSubclass='';
+      syncSourceFilters();
+    }
     if(field.name==='kind'){
-      for(const key of ['level','school','ritual','concentration','challengeMin','challengeMax','monsterType','size','rarity','itemType','attunement','mechanicCategory'])delete searchDraft[key];
+      for(const key of filterFields)delete searchDraft[key];
       const region=document.getElementById('catalog-specific');if(region)region.innerHTML=filterControl(field.value);
     }
   }
@@ -515,7 +583,7 @@ const SkazCatalog = (() => {
   document.addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button) return;
     if(['cards','list'].includes(button.dataset.catalogLayout)){cardLayout=button.dataset.catalogLayout;refreshResults();document.querySelectorAll('[data-catalog-layout]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.catalogLayout===cardLayout)));return;}
-    if(Object.hasOwn(button.dataset,'catalogKind')){clearTimeout(searchTimer);const next=button.dataset.catalogKind;if(next&&!Object.hasOwn(names,next))return;kind=next;query=(searchDraft?.q??query).trim();searchScope=searchDraft?.scope??searchScope;detailFilter='';extraFilters={};searchDraft=null;offset=0;render();load();return;}
+    if(Object.hasOwn(button.dataset,'catalogKind')){clearTimeout(searchTimer);const next=button.dataset.catalogKind;if(next&&!Object.hasOwn(names,next))return;kind=next;query=(searchDraft?.q??query).trim();searchScope=searchDraft?.scope??searchScope;sort=['name','name-desc'].includes(sort)?sort:'';detailFilter='';extraFilters={};searchDraft=null;offset=0;render();load();return;}
     if (button.hasAttribute('data-catalog-entry')) details(Number(button.dataset.catalogEntry));
     if(button.dataset.catalogRelated)openRelated(button.dataset.catalogRelated);
     if(button.dataset.catalogSection && detailVisible(detailSerial)){
@@ -555,7 +623,7 @@ const SkazCatalog = (() => {
       if((next&&offset+limit>=result.total)||(!next&&offset===0))return;
       offset=Math.max(0,offset+(next?limit:-limit));load({focusResults:true});
     }
-    if (button.id === 'catalog-reset') { clearTimeout(searchTimer); query = ''; searchScope='name'; kind = ''; detailFilter=''; extraFilters={}; searchDraft=null; offset = 0; render(); load(); }
+    if (button.id === 'catalog-reset') { clearTimeout(searchTimer); query = ''; searchScope='name'; kind = ''; detailFilter=''; sort=''; extraFilters={}; searchDraft=null; offset = 0; render(); load(); }
     if(button.id==='catalog-inventory')openInventory();
     if(button.id==='catalog-creature-inventory')openInventory('creature');
     if(button.dataset.inventoryRead)readInventoryEntry(button.dataset.inventoryRead);

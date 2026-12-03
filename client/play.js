@@ -385,14 +385,7 @@ const SkazPlay = (()=>{
    }},
   });
  }
- function castingGroup(spell){
-  const time=String(spell?.castingTime||'').trim().toLowerCase();
-  if(/^1\s+(?:бонусное действие|bonus action)(?:$|[,.;\s])/.test(time))return 'bonus';
-  if(/^1\s+(?:реакция|reaction)(?:$|[,.;\s])/.test(time))return 'reaction';
-  if(/^1\s+(?:действие|action)(?:$|[,.;\s])/.test(time))return 'action';
-  if(/^\d+\s+(?:минут\S*|час\S*|minute\S*|hour\S*)(?:$|[,.;\s])/.test(time))return 'long';
-  return 'other';
- }
+ const castingGroup=SkazCasting.castingGroup;
  function inSpellScope(spell,scope){
   const group=castingGroup(spell);
   if(scope==='all')return true;

@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {openStore} from '../server/store.mjs';
+
+function fixture(t) {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  store.catalog.installBundled({version: store.catalog.previewBundled().version});
+  return store;
+}
+
+const parameters = fields => new URLSearchParams(fields);
+const search = (store, fields) => store.catalog.search(parameters(fields));
+
+test('spell filters combine the published class or subclass list with casting time, components and source', t => {
+  const store = fixture(t);
+  const title = 'System Reference Document 5.1';
+  const base = {kind: 'spell', q: 'fireball', level: '3', spellClass: 'wizard', castingGroup: 'action', component: 'V,S,M', source: title};
+  assert.deepEqual(search(store, base).entries.map(row => row.name.en), ['Fireball']);
+  assert.equal(search(store, {...base, spellClass: 'cleric'}).total, 0);
+  assert.equal(search(store, {...base, castingGroup: 'reaction'}).total, 0);
+  assert.equal(search(store, {...base, source: 'Another book'}).total, 0);
+  const expanded = search(store, {kind: 'spell', q: 'fireball', level: '3', spellClass: 'warlock', spellSubclass: 'warlock-fiend'});
+  assert.deepEqual(expanded.entries.map(row => row.name.en), ['Fireball']);
+  assert.equal(search(store, {kind: 'spell', q: 'fireball', level: '3', spellClass: 'warlock'}).total, 0);
+  assert.throws(() => search(store, {...base, spellSubclass: 'cleric-life'}), {status: 400});
+  assert.throws(() => search(store, {...base, component: 'S,S'}), {status: 400});
+  assert.throws(() => search(store, {kind:'item', castingGroup:'reaction'}), {status: 400});
+});
+
+test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
+  const store = fixture(t);
+  const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
+  const all = search(store, movement);
+  assert.ok(all.total > 20);
+  assert.ok(all.entries.every(row => row.monster.speed.fly > 0));
+  const challenge = row => { const [whole, divisor = 1] = row.monster.challenge.split('/').map(Number);return whole / divisor; };
+  const rating = all.entries.map(challenge);
+  assert.deepEqual(rating, [...rating].sort((a,b) => a-b));
+  assert.deepEqual(search(store, {...movement, limit: '20', offset: '20'}).entries, all.entries.slice(20,40));
+  assert.ok(challenge(search(store, {...movement, sort:'challenge-desc', limit:'1'}).entries[0]) >= rating.at(-1));
+  assert.notEqual(search(store, {...movement, movement:'swim'}).total, all.total);
+  assert.throws(() => search(store, {...movement, sort:'rarity'}), {status:400});
+
+  const spells = {kind:'spell', spellClass:'wizard', sort:'level-desc', limit:'37'};
+  const first = search(store, spells), second = search(store, {...spells, offset:'37'});
+  assert.ok(first.total > 74);
+  const firstAndSecond = [...first.entries,...second.entries];
+  assert.deepEqual(firstAndSecond.map(row=>row.spell.level), firstAndSecond.map(row=>row.spell.level).sort((a,b)=>b-a));
+  assert.equal(new Set(firstAndSecond.map(row=>row.id)).size, firstAndSecond.length);
+});
+
+test('item facets preserve rarity and attunement and source choices are scoped before listing', t => {
+  const store = fixture(t);
+  const options = {kind:'item', itemType:'ring', attunement:'true', sort:'rarity-desc', source:'System Reference Document 5.1'};
+  const all = search(store, options);
+  assert.ok(all.total > 10);
+  assert.ok(all.entries.every(row => row.item.type === 'ring' && row.item.attunement));
+  assert.equal(all.entries[0].item.rarity, 'legendary');
+  const names = search(store, {...options, rarity:'rare', sort:'name-desc'}).entries.map(row=>row.name.ru);
+  assert.ok(names.length > 1);
+  assert.deepEqual(names, [...names].sort((a,b)=>b.localeCompare(a,'ru')));
+
+  const first = store.read().context;
+  store.access.apply({action:'bootstrap-owner',userId:'synthetic-catalog-filters',displayName:'Тестовый игрок',
+    campaignId:first.campaignId,characterId:first.characterId});
+  const sample = all.entries[0], privateItem = {...sample,id:'personal:fixture-source-filter',
+    source:{...sample.source,title:'Private fixture source'},links:[]};
+  store.catalog.importEntries({schemaVersion:1,entries:[privateItem]},{apply:true});
+  assert.ok(store.catalog.coverage().filters.sources.item.includes(privateItem.source.title));
+  const reader = store.forUser('synthetic-catalog-filters','catalog-filter-scope');
+  assert.ok(!reader.catalog.coverage().filters.sources.item.includes(privateItem.source.title));
+  assert.equal(reader.catalog.search(parameters({kind:'item',source:privateItem.source.title})).total,0);
+});

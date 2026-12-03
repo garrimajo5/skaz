@@ -1,4 +1,5 @@
 import {createSearchRank} from './catalog-search.mjs';
+import Casting from '../client/casting.js';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import { bundledCatalog, validateBundledInstall } from './bundled-catalog.mjs';
@@ -19,6 +20,54 @@ const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
+const classLists = JSON.parse(readFileSync(new URL('../catalog/srd51-class-spells.json', import.meta.url), 'utf8')).classes;
+const subclassReference = JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json', import.meta.url), 'utf8'));
+const spellsByClass = new Map(Object.entries(classLists).map(([id, spells]) => [id, new Set(spells.map(row => row.spellId))]));
+const subclassLists = subclassReference.subclasses.flatMap(({id, classId, name, spellTables = []}) =>
+  spellTables.map(table => ({
+    id: spellTables.length === 1 ? id : id + ':' + table.sourceHeading.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    classId, name: spellTables.length === 1 ? name : name + ' · ' + table.name,
+    spells: new Set(table.rows.flatMap(row => row.spellIds)),
+  })));
+const spellsBySubclass = new Map(subclassLists.map(row => [row.id, row]));
+const rarityOrder = {common:0, uncommon:1, rare:2, 'very-rare':3, legendary:4};
+const movementModes = ['walk','fly','swim','climb','burrow'];
+const castingGroups = ['action','bonus','reaction','long'];
+const challengeNumber = value => {
+  const [whole, divisor = 1] = value.split('/').map(Number);
+  return whole / divisor;
+};
+const compareNames = (a,b) => a.name.ru.localeCompare(b.name.ru, 'ru') || a.id.localeCompare(b.id);
+const schoolNames = {
+  abjuration:'Ограждение', conjuration:'Вызов', divination:'Прорицание', enchantment:'Очарование',
+  evocation:'Воплощение', illusion:'Иллюзия', necromancy:'Некромантия', transmutation:'Преобразование',
+};
+const sortFields = {
+  name: {value: entry => entry.name.ru},
+  level: {kind: 'spell', value: entry => entry.spell?.level},
+  school: {kind: 'spell', value: entry => schoolNames[entry.spell?.school]},
+  challenge: {kind: 'monster', value: entry => entry.monster ? challengeNumber(entry.monster.challenge) : undefined},
+  rarity: {kind: 'item', value: entry => rarityOrder[entry.item?.rarity]},
+  'item-type': {kind: 'item', value: entry => entry.item?.type},
+};
+
+function catalogOrder(kind, sort) {
+  if (sort === null) return null;
+  const descending = sort.endsWith('-desc');
+  const field = descending ? sort.slice(0, -5) : sort;
+  if (!Object.hasOwn(sortFields, field) || sortFields[field].kind && sortFields[field].kind !== kind)
+    throw new AppError(400, 'Неверная сортировка для категории');
+  const {value} = sortFields[field];
+  return (a,b) => {
+    const first = value(a), second = value(b);
+    if (first === undefined || second === undefined) {
+      return Number(first === undefined) - Number(second === undefined) || compareNames(a,b);
+    }
+    const compared = typeof first === 'number' ? first - second : first.localeCompare(second, 'ru');
+    return (descending ? -compared : compared) || compareNames(a,b);
+  };
+}
+
 const fingerprint=entry=>createHash('sha256').update(JSON.stringify(entry)).digest('hex');
 export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().upgrades) {
   return previous?.id===next?.id && upgrades.some(rule=>rule.id===next.id&&rule.fromSha256===fingerprint(previous)&&rule.toSha256===fingerprint(next));
@@ -199,7 +248,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function search(params = new URLSearchParams(), preferredIds) {
-    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
+    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
     const q = (params.get('q') || '').trim().toLocaleLowerCase('ru');
     const kind = params.get('kind');
     const scope=params.get('scope')??'name';
@@ -213,7 +262,6 @@ export function createCatalog(db, { visible, preferred } = {}) {
     if (challenge!==null && (kind!=='monster' || !['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))].includes(challenge))) throw new AppError(400,'Неверный показатель опасности или категория');
     const challengeMin=params.get('challengeMin'),challengeMax=params.get('challengeMax');
     const challenges=['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))];
-    const challengeNumber=value=>{const [n,d=1]=value.split('/').map(Number);return n/d;};
     for(const bound of [challengeMin,challengeMax])if(bound!==null&&(kind!=='monster'||!challenges.includes(bound)))throw new AppError(400,'Неверная граница опасности или категория');
     if(challenge!==null&&(challengeMin!==null||challengeMax!==null))throw new AppError(400,'Выбери точную опасность или диапазон');
     if(challengeMin!==null&&challengeMax!==null&&challengeNumber(challengeMin)>challengeNumber(challengeMax))throw new AppError(400,'Минимальная опасность больше максимальной');
@@ -226,6 +274,23 @@ export function createCatalog(db, { visible, preferred } = {}) {
     if(attunement!==null && (kind!=='item' || !['true','false'].includes(attunement)))throw new AppError(400,'Настройка предметов принимает true или false');
     const mechanicCategory=params.get('mechanicCategory');
     if(mechanicCategory!==null && (kind!=='mechanic' || !mechanicCategories.includes(mechanicCategory)))throw new AppError(400,'Неверный раздел механик или категория');
+    const source = params.has('source') ? params.get('source').trim() : null;
+    const spellClass = params.get('spellClass'), spellSubclass = params.get('spellSubclass');
+    const component = params.get('component'), castingGroup = params.get('castingGroup'), movement = params.get('movement');
+    const order = catalogOrder(kind, params.get('sort'));
+    if (source !== null && (!source || source.length > 500)) throw new AppError(400, 'Неверный источник');
+    if (spellClass !== null && (kind !== 'spell' || !spellsByClass.has(spellClass))) throw new AppError(400, 'Неверный класс или категория');
+    const subclass = spellsBySubclass.get(spellSubclass);
+    if (spellSubclass !== null && (kind !== 'spell' || !subclass || spellClass !== null && subclass.classId !== spellClass))
+      throw new AppError(400, 'Неверный подкласс или класс');
+    const components = component?.split(',') ?? [];
+    if (component !== null && (kind !== 'spell' || components.some(part => !['V','S','M'].includes(part)) ||
+      new Set(components).size !== components.length)) throw new AppError(400, 'Неверные компоненты или категория');
+    if (castingGroup !== null && (kind !== 'spell' || !castingGroups.includes(castingGroup)))
+      throw new AppError(400, 'Неверное время накладывания или категория');
+    if (movement !== null && (kind !== 'monster' || !movementModes.includes(movement)))
+      throw new AppError(400, 'Неверный способ передвижения или категория');
+    const classSpells = subclass?.spells ?? spellsByClass.get(spellClass);
     const number = (key, fallback, max) => {
       const value = params.get(key);
       if (value === null) return fallback;
@@ -234,14 +299,35 @@ export function createCatalog(db, { visible, preferred } = {}) {
     };
     const limit = number('limit', 50, 100), offset = number('offset', 0, Number.MAX_SAFE_INTEGER);
     if (!limit) throw new AppError(400, 'Лимит должен быть больше нуля');
-    const eligible = all().filter(entry => (!kind || entry.kind === kind) && (level===null || entry.spell?.level===Number(level)) && (school===null || entry.spell?.school===school) && (ritual===null || entry.spell?.ritual===(ritual==='true')) && (concentration===null || entry.spell?.concentration===(concentration==='true')) && (challenge===null || entry.monster?.challenge===challenge) && (challengeMin===null || entry.monster!==undefined&&challengeNumber(entry.monster.challenge)>=challengeNumber(challengeMin)) && (challengeMax===null || entry.monster!==undefined&&challengeNumber(entry.monster.challenge)<=challengeNumber(challengeMax)) && (monsterType===null || entry.monster?.type===monsterType) && (size===null || entry.monster?.size===size) && (rarity===null || entry.item?.rarity===rarity) && (itemType===null || entry.item?.type===itemType) && (attunement===null || entry.item?.attunement===(attunement==='true')) && (mechanicCategory===null || entry.mechanic?.category===mechanicCategory));
-    if (!q) return { entries: eligible.slice(offset, offset + limit), total: eligible.length, limit, offset };
+    const eligible = all().filter(entry => (!kind || entry.kind === kind)
+      && (level === null || entry.spell?.level === Number(level))
+      && (school === null || entry.spell?.school === school)
+      && (ritual === null || entry.spell?.ritual === (ritual === 'true'))
+      && (concentration === null || entry.spell?.concentration === (concentration === 'true'))
+      && (challenge === null || entry.monster?.challenge === challenge)
+      && (challengeMin === null || entry.monster && challengeNumber(entry.monster.challenge) >= challengeNumber(challengeMin))
+      && (challengeMax === null || entry.monster && challengeNumber(entry.monster.challenge) <= challengeNumber(challengeMax))
+      && (monsterType === null || entry.monster?.type === monsterType)
+      && (size === null || entry.monster?.size === size)
+      && (rarity === null || entry.item?.rarity === rarity)
+      && (itemType === null || entry.item?.type === itemType)
+      && (attunement === null || entry.item?.attunement === (attunement === 'true'))
+      && (mechanicCategory === null || entry.mechanic?.category === mechanicCategory)
+      && (source === null || entry.source.title === source)
+      && (!classSpells || entry.spell && classSpells.has(entry.id))
+      && components.every(part => entry.spell?.components.includes(part))
+      && (castingGroup === null || Casting.castingGroup(entry.spell) === castingGroup)
+      && (movement === null || entry.monster?.speed[movement] > 0));
+    if (!q) {
+      if (order) eligible.sort(order);
+      return { entries: eligible.slice(offset, offset + limit), total: eligible.length, limit, offset };
+    }
 
     const personal = preferredIds ?? preferred?.() ?? new Set();
     const rank = createSearchRank(q, scope === 'text');
     const matches = eligible.map(entry => ({ entry, rank: rank(entry) }))
       .filter(match => Number.isFinite(match.rank));
-    matches.sort(({entry:a,rank:rankA},{entry:b,rank:rankB}) => rankA - rankB
+    matches.sort(({entry:a,rank:rankA},{entry:b,rank:rankB}) => order ? order(a,b) : rankA - rankB
       || Number(personal.has(b.id)) - Number(personal.has(a.id))
       || (a.spell?.level ?? 99) - (b.spell?.level ?? 99)
       || a.name.ru.localeCompare(b.name.ru, 'ru') || a.id.localeCompare(b.id));
@@ -316,7 +402,13 @@ export function createCatalog(db, { visible, preferred } = {}) {
       const ready=validated.filter(e=>e.kind==='monster'&&e.monster?.type===section.monsterType&&ids.has(e.id));
       return [section.monsterType,{expected:section.expectedCount,prepared:ready.length,installed:ready.filter(e=>JSON.stringify(installed.get(e.id))===JSON.stringify(e)).length,sourceUrl:creatureTypeIndex.sourceUrl}];
     }));
-    return { ruleset: '5e-2014', complete: false, expectedTotal: null, total: entries.length, scopes:{srd51Spells,srd51CreatureTypes},
+    const filters = {
+      sources: Object.fromEntries(['spell','monster','item'].map(kind => [kind,
+        [...new Set(entries.filter(entry => entry.kind === kind).map(entry => entry.source.title))]
+          .sort((a,b) => a.localeCompare(b, 'ru'))])),
+      spellSubclasses: subclassLists.map(({id,classId,name}) => ({id,classId,name})),
+    };
+    return { ruleset: '5e-2014', complete: false, expectedTotal: null, total: entries.length, scopes:{srd51Spells,srd51CreatureTypes}, filters,
       categories: Object.fromEntries(kinds.map(kind => [kind, entries.filter(entry => entry.kind === kind).length])),
       referenceOnly: entries.filter(entry => entry.source.usage === 'reference-only').length,
       personal: entries.filter(entry => entry.source.usage === 'personal').length,

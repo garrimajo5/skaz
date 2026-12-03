@@ -142,6 +142,14 @@ const SkazCasting = (() => {
   const c=command.cost;
   return !!c&&(c.kind==='slot'&&resource.kind==='slot'&&c.level===resource.level||c.kind==='counter'&&resource.kind==='counter'&&c.counterId===resource.counterId);
  }
- return {prepare,project,restore,touches,balance,choices,manualAgreement,readManualNote,confirmsManualNote};
+ function castingGroup(spell){
+  const time=String(spell?.castingTime||'').trim().toLowerCase();
+  if(/^1\s+(?:бонусное действие|bonus action)(?:$|[,.;\s])/.test(time))return 'bonus';
+  if(/^1\s+(?:реакция|reaction)(?:$|[,.;\s])/.test(time))return 'reaction';
+  if(/^1\s+(?:действие|action)(?:$|[,.;\s])/.test(time))return 'action';
+  if(/^\d+\s+(?:минут\S*|час\S*|minute\S*|hour\S*)(?:$|[,.;\s])/.test(time))return 'long';
+  return 'other';
+ }
+ return {castingGroup,prepare,project,restore,touches,balance,choices,manualAgreement,readManualNote,confirmsManualNote};
 })();
 if(typeof module!=='undefined')module.exports=SkazCasting;
