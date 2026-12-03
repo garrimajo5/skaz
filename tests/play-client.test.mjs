@@ -606,7 +606,7 @@ test('play preserves metadata, reading and actions when same-ID personal text ha
 test('quick access has one resource mount and keeps actor identity in its status band',()=>{
  const h=harness(),html=h.api.view();
  assert.match(html,/<h1>Быстрый доступ<\/h1>/);
- assert.match(html,/<p class="play-section-caption" aria-hidden="true">Командная панель<\/p>\s*<h2>Быстрые действия<\/h2>/);
+ assert.match(html,/<p class="play-section-caption" aria-hidden="true">Всё для твоего хода<\/p>\s*<h2>Быстрые действия<\/h2>/);
  assert.match(html,/<div class="play-combat-bar">[\s\S]*aria-label="Ресурсы героя"[\s\S]*<div class="play-layout">/);
  assert.match(html,/aria-label="Состояние активного персонажа"[\s\S]*<strong>Hero<\/strong>/);
  assert.match(html,/<strong><span class="play-hp-current" style="--play-hp-number-width:2ch">20<\/span><span> \/ 38<\/span>/);
