@@ -194,6 +194,72 @@ test('catalog sharing is exact bundled content, not a license flag; private impo
   assert.throws(()=>reader.exportActive(),{status:403});
 });
 
+test('individual catalog keeps a reviewed predecessor visible and usable until the bundled upgrade', t => {
+  const {store, second} = setup(t);
+  const old = previousCounterspell();
+  store.catalog.importEntries({schemaVersion: 1, entries: [old]}, {apply: true});
+  const player = store.forUser(userB, 'reviewed-catalog-predecessor', {write: true});
+  const lookup = () => player.catalog.lookup(new URLSearchParams({id: old.id})).entry;
+  const inventoryStatus = () => player.catalog.spellInventory().entries.find(entry => entry.id === old.id).status;
+
+  assert.deepEqual(lookup(), old);
+  assert.deepEqual(player.catalog.search(new URLSearchParams({q: 'Counterspell'})).entries, [old]);
+  assert.equal(player.catalog.coverage().total, 1);
+  assert.equal(player.catalog.coverage().scopes.srd51Spells.upgradable, 1);
+  assert.equal(inventoryStatus(), 'update-available');
+  assert.throws(() => player.catalog.installBundled({}), {status: 403});
+
+  player.setSpell(command(player, {characterId: second.characterId, catalogId: old.id, status: 'prepared'}));
+  const saved = player.read();
+  const history = player.history();
+  const file = player.exportActive(15);
+  assert.deepEqual(file.catalog.entries.find(entry => entry.id === old.id), old);
+
+  const preview = store.catalog.previewBundled();
+  assert.equal(preview.updated, 1);
+  store.catalog.installBundled({version: preview.version});
+  assert.equal(inventoryStatus(), 'installed');
+  assert.match(lookup().spell.castingTime, /в пределах 60 футов от тебя/u);
+  assert.deepEqual(player.read(), saved);
+  assert.deepEqual(player.history(), history);
+  assert.equal(player.spellbook().entries.find(entry => entry.catalogId === old.id).status, 'prepared');
+
+  const request = command(player, {destination: 'new-campaign', file});
+  const imported = player.importActive(request);
+  assert.notEqual(imported.context.characterId, second.characterId);
+  assert.equal(player.importActive(request).replayed, true);
+  assert.match(lookup().spell.castingTime, /в пределах 60 футов от тебя/u);
+  assert.deepEqual(player.spellbook().entries.find(entry => entry.catalogId === old.id).entry, old);
+});
+
+test('a same-ID edit of a reviewed predecessor stays private in individual catalog and transfers', t => {
+  const {store, b, second} = setup(t);
+  const old = previousCounterspell();
+  const personal = {...old, text: old.text + ' Private handwritten note.'};
+  store.catalog.importEntries({schemaVersion: 1, entries: [personal]}, {apply: true});
+  const player = store.forUser(userB, 'unreviewed-catalog-predecessor', {write: true});
+  const before = player.read();
+
+  assert.equal(player.catalog.coverage().total, 0);
+  assert.equal(player.catalog.coverage().scopes.srd51Spells.upgradable, 0);
+  assert.equal(player.catalog.search(new URLSearchParams({q: 'Counterspell'})).total, 0);
+  assert.throws(() => player.catalog.lookup(new URLSearchParams({id: old.id})), {status: 404});
+  assert.throws(() => player.setSpell(command(player, {
+    characterId: second.characterId, catalogId: old.id, status: 'prepared',
+  })), {status: 404});
+  assert.deepEqual(player.read(), before);
+
+  b.setSpell(command(b, {characterId: second.characterId, catalogId: old.id, status: 'prepared'}));
+  const file = b.exportActive(15);
+  assert.throws(() => player.exportActive(15), {status: 403});
+  assert.throws(() => player.importActive(command(player, {destination: 'new-campaign', file})), {status: 403});
+});
+
+function previousCounterspell() {
+  const file = new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url);
+  return JSON.parse(readFileSync(file, 'utf8')).entries.find(entry => entry.id === 'srd51:2014:spell:counterspell');
+}
+
 test('challenge ranges never count or return a private monster retained under an open license',t=>{
  const {store}=setup(t),p=store.catalog.previewBundled();store.catalog.installBundled({version:p.version});const base=JSON.parse(readFileSync(new URL('../catalog/srd51-forest.json',import.meta.url),'utf8')).entries.find(e=>e.name.en==='Sprite'),privateCard={...structuredClone(base),id:'personal:hidden-range-monster',name:{ru:'Личный монстр диапазона',en:'HIDDEN_RANGE_MONSTER'},links:[]};store.catalog.importEntries({schemaVersion:1,entries:[privateCard]},{apply:true});const reader=store.forUser(userB,'private-range-window'),params=new URLSearchParams({kind:'monster',challengeMin:'0',challengeMax:'30',limit:'100'}),raw=store.catalog.search(params),scoped=reader.catalog.search(params);
  assert.deepEqual(Object.values(reader.catalog.coverage().scopes.srd51CreatureTypes).map(s=>s.installed),[6,6,9,18,6,10,5,23,43]);assert.equal(raw.total,MONSTER_TOTAL+1);assert.equal(scoped.total,MONSTER_TOTAL);assert.equal(scoped.entries.some(e=>e.id===privateCard.id),false);assert.equal(reader.catalog.search(new URLSearchParams({kind:'monster',challengeMin:'1/8',challengeMax:'1/2',q:'HIDDEN_RANGE_MONSTER'})).total,0);assert.equal(store.catalog.search(new URLSearchParams({kind:'monster',challengeMin:'1/8',challengeMax:'1/2',q:'HIDDEN_RANGE_MONSTER'})).total,1);
