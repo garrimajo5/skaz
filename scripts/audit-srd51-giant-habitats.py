@@ -71,10 +71,32 @@ ABERRATION_LEGACY_CARDS = {
     'gibbering-mouther': '16901-gibbering-mouther',
     'otyugh': '16973-otyugh',
 }
+UNDEAD_LEGACY_CARDS = {
+    'ghost': '16871-ghost',
+    'ghast': '16870-ghast',
+    'ghoul': '16872-ghoul',
+    'lich': '16943-lich',
+    'mummy': '16961-mummy',
+    'mummy-lord': '16962-mummy-lord',
+    'shadow': '17010-shadow',
+    'skeleton': '17015-skeleton',
+    'minotaur-skeleton': '16959-minotaur-skeleton',
+    'warhorse-skeleton': '17050-warhorse-skeleton',
+    'specter': '17017-specter',
+    'vampire': '17043-vampire',
+    'vampire-spawn': '17044-vampire-spawn',
+    'wight': '17059-wight',
+    'will-o-wisp': '17060-will-o-wisp',
+    'wraith': '17064-wraith',
+    'zombie': '17077-zombie',
+    'ogre-zombie': '16970-ogre-zombie',
+}
+PUBLISHER_NAMES = {'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp"}
+PUBLISHER_MONSTER_TYPES = {'srd51:2014:monster:vampire': 'undead (shapechanger)'}
 CARDS_WITHOUT_HABITAT = frozenset((
     'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
     'rug-of-smothering', 'clay-golem', 'flesh-golem', 'iron-golem',
-    'stone-golem', 'homunculus',
+    'stone-golem', 'homunculus', 'lich', 'ogre-zombie', 'warhorse-skeleton',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -155,13 +177,15 @@ def inspect_card(html, path, entry, *, allow_missing_habitat=False):
     if card.active or card.only('legacy')[0] != 'Legacy':
         raise ValueError(f'Incomplete card or missing legacy badge: {path}')
     name = entry['name']['en']
-    if card.only('title')[0] != name or card.only('card') != (name, path):
+    publisher_name = PUBLISHER_NAMES.get(entry['id'], name)
+    if card.only('title')[0] != publisher_name or card.only('card') != (publisher_name, path):
         raise ValueError(f'Publisher title or identity differs: {path}')
     source = re.fullmatch(r'Basic Rules \(2014\), pg\. (\d+)', card.only('source')[0])
     if not source:
         raise ValueError(f'Expected the 2014 Basic Rules source: {path}')
     monster = entry['monster']
-    if card.only('meta')[0].split(',', 1)[0].lower() != f"{monster['size']} {monster['type']}":
+    publisher_type = PUBLISHER_MONSTER_TYPES.get(entry['id'], monster['type'])
+    if card.only('meta')[0].split(',', 1)[0].lower() != f"{monster['size']} {publisher_type}":
         raise ValueError(f'Type or size differs: {path}')
     fields = {
         'armorClass': ('attributes', r'Armor Class (\d+).*'),
@@ -213,6 +237,12 @@ def audit(folder, creature_type='giant'):
         inventory_file = 'srd51-aberration-inventory.json'
         cards, scope = ABERRATION_LEGACY_CARDS, 'srd51Aberrations'
         packs = ('srd51-aberrations', 'srd51-dungeon-crawlers')
+    elif creature_type == 'undead':
+        inventory_file = 'srd51-undead-inventory.json'
+        cards, scope = UNDEAD_LEGACY_CARDS, 'srd51Undead'
+        packs = ('srd51-created-undead', 'srd51-encounter-monsters', 'srd51-monsters',
+                 'srd51-shadow-undead', 'srd51-spirits', 'srd51-undead-elites',
+                 'srd51-undead-rulers', 'srd51-undead-variants')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -220,6 +250,8 @@ def audit(folder, creature_type='giant'):
     if creature_type == 'ooze':
         indexed = [dict(row, page=row['pages'][0]) for row in inventory['entries']]
         expected_count = inventory['expectedSubsetCount']
+    elif creature_type == 'undead':
+        indexed, expected_count = inventory['entries'], inventory['expectedCount']
     else:
         section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
         indexed, expected_count = section['entries'], section['expectedCount']
@@ -283,7 +315,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
