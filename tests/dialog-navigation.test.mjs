@@ -4,22 +4,40 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../client/app.js',import.meta.url),'utf8');
 const modal=source.slice(source.indexOf('let actorDialogTrigger = null;'),source.indexOf('function closeModal('));
-test('replacing an open long dialog resets reading position and returns keyboard focus to its content',()=>{
- let opened=0,focused=0;const menu={open:true};const dialog={open:true,showModal(){opened++;this.open=true;}};
- const content={innerHTML:'Old card',scrollTop:750,scrollLeft:50,focus(options){focused++;assert.deepEqual({...options},{preventScroll:true});}};
+test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
+ let opened=0,focused=0;
+ let title={id:'related-card-title'};
+ const names=new Map();
+ const menu={open:true};
+ const dialog={
+  open:true,showModal(){opened++;this.open=true;},
+  setAttribute(name,value){names.set(name,value);},removeAttribute(name){names.delete(name);}
+ };
+ const content={
+  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:()=>title,
+  focus(options){focused++;assert.deepEqual({...options},{preventScroll:true});}
+ };
  const context=vm.createContext({document:{getElementById:id=>id==='session-menu'?menu:null},SkazStorage:{decorate(){}},$:id=>id==='#dialog'?dialog:content});vm.runInContext(modal,context);
  vm.runInContext('modal("New related card")',context);
+ assert.equal(names.get('aria-labelledby'),'related-card-title');
  assert.equal(opened,0);assert.equal(menu.open,false);assert.equal(content.innerHTML,'New related card');assert.equal(content.scrollTop,0);assert.equal(content.scrollLeft,0);assert.equal(focused,1);
- dialog.open=false;content.scrollTop=400;vm.runInContext('modal("New form")',context);assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,2);
+ title={id:''};
+ vm.runInContext('modal("Review, same dialog")',context);
+ assert.equal(title.id,'workspace-dialog-title');
+ assert.equal(names.get('aria-labelledby'),title.id);
+ title=null;dialog.open=false;content.scrollTop=400;
+ vm.runInContext('modal("New form, no heading")',context);
+ assert.equal(names.has('aria-labelledby'),false);
+ assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,3);
 });
 
 for(const id of ['workspace-health','workspace-wallet']) test(id+' dialog restores focus only on the same screen and game', () => {
  const original = {id,isConnected:true};
  const newerFocus = {};
  const body = {};
- const dialog = {open: false, showModal() {this.open = true;}, contains: element => element === content};
+ const dialog = {open: false, showModal() {this.open = true;}, contains: element => element === content, removeAttribute() {}};
  const document = {body, activeElement: body, getElementById: key => key===id?replacement:null};
- const content = {focus() {}};
+ const content = {focus() {},querySelector:()=>null};
  const focusOptions = [];
  const replacement = {focus(options) {focusOptions.push({...options});}};
  const context = vm.createContext({
