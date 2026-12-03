@@ -1,0 +1,2832 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "usage": "cc-by-4.0",
+  "counts": {
+    "any": 16,
+    "fixed": 170,
+    "restricted": 8,
+    "unaligned": 127,
+    "weighted": 1
+  },
+  "entries": {
+    "srd51:2014:monster:aboleth": {
+      "page": 261,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:acolyte": {
+      "page": 395,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-black-dragon": {
+      "page": 281,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-blue-dragon": {
+      "page": 283,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-brass-dragon": {
+      "page": 291,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-bronze-dragon": {
+      "page": 294,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-copper-dragon": {
+      "page": 296,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-gold-dragon": {
+      "page": 299,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-green-dragon": {
+      "page": 285,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-red-dragon": {
+      "page": 287,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-silver-dragon": {
+      "page": 302,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:adult-white-dragon": {
+      "page": 289,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:air-elemental": {
+      "page": 305,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-black-dragon": {
+      "page": 280,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-blue-dragon": {
+      "page": 282,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-brass-dragon": {
+      "page": 290,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-bronze-dragon": {
+      "page": 293,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-copper-dragon": {
+      "page": 295,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-gold-dragon": {
+      "page": 298,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-green-dragon": {
+      "page": 284,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-red-dragon": {
+      "page": 286,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-silver-dragon": {
+      "page": 301,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:ancient-white-dragon": {
+      "page": 288,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:androsphinx": {
+      "page": 347,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:animated-armor": {
+      "page": 263,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:ankheg": {
+      "page": 264,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:ape": {
+      "page": 366,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:archmage": {
+      "page": 395,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:assassin": {
+      "page": 396,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:awakened-shrub": {
+      "page": 366,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:awakened-tree": {
+      "page": 366,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:axe-beak": {
+      "page": 366,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:azer": {
+      "page": 265,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:baboon": {
+      "page": 367,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:badger": {
+      "page": 367,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:balor": {
+      "page": 270,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:bandit": {
+      "page": 396,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "neutral-good",
+          "chaotic-good",
+          "neutral",
+          "chaotic-neutral",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:bandit-captain": {
+      "page": 397,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "neutral-good",
+          "chaotic-good",
+          "neutral",
+          "chaotic-neutral",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:barbed-devil": {
+      "page": 274,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:basilisk": {
+      "page": 265,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:bat": {
+      "page": 367,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:bearded-devil": {
+      "page": 274,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:behir": {
+      "page": 265,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:berserker": {
+      "page": 397,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "chaotic-good",
+          "chaotic-neutral",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:black-bear": {
+      "page": 367,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:black-dragon-wyrmling": {
+      "page": 282,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:black-pudding": {
+      "page": 337,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:blink-dog": {
+      "page": 368,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:blood-hawk": {
+      "page": 368,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:blue-dragon-wyrmling": {
+      "page": 284,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:boar": {
+      "page": 368,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:bone-devil": {
+      "page": 275,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:brass-dragon-wyrmling": {
+      "page": 292,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:bronze-dragon-wyrmling": {
+      "page": 295,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:brown-bear": {
+      "page": 369,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:bugbear": {
+      "page": 266,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:bulette": {
+      "page": 266,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:camel": {
+      "page": 369,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:cat": {
+      "page": 369,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:centaur": {
+      "page": 267,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:chain-devil": {
+      "page": 275,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:chimera": {
+      "page": 267,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:chuul": {
+      "page": 267,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:clay-golem": {
+      "page": 315,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:cloaker": {
+      "page": 268,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:cloud-giant": {
+      "page": 312,
+      "alignment": {
+        "kind": "weighted",
+        "values": [
+          "neutral-good",
+          "neutral-evil"
+        ],
+        "percentages": [
+          50,
+          50
+        ]
+      }
+    },
+    "srd51:2014:monster:cockatrice": {
+      "page": 268,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:commoner": {
+      "page": 398,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:constrictor-snake": {
+      "page": 369,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:copper-dragon-wyrmling": {
+      "page": 298,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:couatl": {
+      "page": 269,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:crab": {
+      "page": 370,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:crocodile": {
+      "page": 370,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:cult-fanatic": {
+      "page": 398,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:cultist": {
+      "page": 398,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:darkmantle": {
+      "page": 269,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:death-dog": {
+      "page": 370,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:deep-gnome": {
+      "page": 315,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:deer": {
+      "page": 370,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:deva": {
+      "page": 261,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:dire-wolf": {
+      "page": 371,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:diseased-giant-rat": {
+      "page": 378,
+      "inheritedFrom": "srd51:2014:monster:giant-rat",
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:djinni": {
+      "page": 310,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:doppelganger": {
+      "page": 279,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:draft-horse": {
+      "page": 371,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:dragon-turtle": {
+      "page": 303,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:dretch": {
+      "page": 270,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:drider": {
+      "page": 304,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:drow": {
+      "page": 307,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:druid": {
+      "page": 398,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:dryad": {
+      "page": 304,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:duergar": {
+      "page": 305,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:dust-mephit": {
+      "page": 330,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:eagle": {
+      "page": 371,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:earth-elemental": {
+      "page": 306,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:efreeti": {
+      "page": 310,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:elephant": {
+      "page": 371,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:elk": {
+      "page": 372,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:erinyes": {
+      "page": 276,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ettercap": {
+      "page": 308,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ettin": {
+      "page": 308,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:fire-elemental": {
+      "page": 306,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:fire-giant": {
+      "page": 312,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:flesh-golem": {
+      "page": 316,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:flying-snake": {
+      "page": 372,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:flying-sword": {
+      "page": 264,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:frog": {
+      "page": 372,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:frost-giant": {
+      "page": 313,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:gargoyle": {
+      "page": 309,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:gelatinous-cube": {
+      "page": 337,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:ghast": {
+      "page": 311,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ghost": {
+      "page": 311,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ghoul": {
+      "page": 312,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:giant-ape": {
+      "page": 373,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-badger": {
+      "page": 373,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-bat": {
+      "page": 373,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-boar": {
+      "page": 373,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-centipede": {
+      "page": 374,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-constrictor-snake": {
+      "page": 374,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-crab": {
+      "page": 374,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-crocodile": {
+      "page": 374,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-eagle": {
+      "page": 375,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:giant-elk": {
+      "page": 375,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-fire-beetle": {
+      "page": 375,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-frog": {
+      "page": 376,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-goat": {
+      "page": 376,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-hyena": {
+      "page": 376,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-lizard": {
+      "page": 377,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-octopus": {
+      "page": 377,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-owl": {
+      "page": 377,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:giant-poisonous-snake": {
+      "page": 378,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-rat": {
+      "page": 378,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-scorpion": {
+      "page": 378,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-sea-horse": {
+      "page": 378,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-shark": {
+      "page": 379,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-spider": {
+      "page": 379,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-toad": {
+      "page": 380,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-vulture": {
+      "page": 380,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:giant-wasp": {
+      "page": 380,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-weasel": {
+      "page": 381,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:giant-wolf-spider": {
+      "page": 381,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:gibbering-mouther": {
+      "page": 314,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:glabrezu": {
+      "page": 271,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:gladiator": {
+      "page": 399,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:gnoll": {
+      "page": 314,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:goat": {
+      "page": 381,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:goblin": {
+      "page": 315,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:gold-dragon-wyrmling": {
+      "page": 300,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:gorgon": {
+      "page": 317,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:gray-ooze": {
+      "page": 338,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:green-dragon-wyrmling": {
+      "page": 286,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:green-hag": {
+      "page": 319,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:grick": {
+      "page": 318,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:griffon": {
+      "page": 318,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:grimlock": {
+      "page": 318,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:guard": {
+      "page": 399,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:guardian-naga": {
+      "page": 335,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:gynosphinx": {
+      "page": 348,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:half-red-dragon-veteran": {
+      "page": 321,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:harpy": {
+      "page": 321,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:hawk": {
+      "page": 382,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:hell-hound": {
+      "page": 321,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:hezrou": {
+      "page": 271,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:hill-giant": {
+      "page": 313,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:hippogriff": {
+      "page": 322,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:hobgoblin": {
+      "page": 322,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:homunculus": {
+      "page": 322,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:horned-devil": {
+      "page": 276,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:hunter-shark": {
+      "page": 382,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:hydra": {
+      "page": 323,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:hyena": {
+      "page": 382,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:ice-devil": {
+      "page": 277,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ice-mephit": {
+      "page": 331,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:imp": {
+      "page": 277,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:invisible-stalker": {
+      "page": 323,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:iron-golem": {
+      "page": 317,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:jackal": {
+      "page": 382,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:killer-whale": {
+      "page": 383,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:knight": {
+      "page": 400,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:kobold": {
+      "page": 324,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:kraken": {
+      "page": 324,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:lamia": {
+      "page": 325,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:lemure": {
+      "page": 278,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:lich": {
+      "page": 325,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:lion": {
+      "page": 383,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:lizard": {
+      "page": 383,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:lizardfolk": {
+      "page": 326,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:mage": {
+      "page": 400,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:magma-mephit": {
+      "page": 331,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:magmin": {
+      "page": 329,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:mammoth": {
+      "page": 384,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:manticore": {
+      "page": 329,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:marilith": {
+      "page": 272,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:mastiff": {
+      "page": 384,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:medusa": {
+      "page": 330,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:merfolk": {
+      "page": 332,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:merrow": {
+      "page": 332,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:mimic": {
+      "page": 332,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:minotaur": {
+      "page": 333,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:minotaur-skeleton": {
+      "page": 346,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:mule": {
+      "page": 384,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:mummy": {
+      "page": 333,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:mummy-lord": {
+      "page": 334,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:nalfeshnee": {
+      "page": 272,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:night-hag": {
+      "page": 319,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:nightmare": {
+      "page": 336,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:noble": {
+      "page": 401,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ochre-jelly": {
+      "page": 338,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:octopus": {
+      "page": 384,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:ogre": {
+      "page": 336,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:ogre-zombie": {
+      "page": 357,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:oni": {
+      "page": 336,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:orc": {
+      "page": 339,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:otyugh": {
+      "page": 339,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:owl": {
+      "page": 385,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:owlbear": {
+      "page": 339,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:panther": {
+      "page": 385,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:pegasus": {
+      "page": 340,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:phase-spider": {
+      "page": 385,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:pit-fiend": {
+      "page": 278,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:planetar": {
+      "page": 262,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:plesiosaurus": {
+      "page": 279,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:poisonous-snake": {
+      "page": 386,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:polar-bear": {
+      "page": 386,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:pony": {
+      "page": 386,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:priest": {
+      "page": 401,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:pseudodragon": {
+      "page": 340,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:purple-worm": {
+      "page": 340,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:quasit": {
+      "page": 273,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:quipper": {
+      "page": 387,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:rakshasa": {
+      "page": 341,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:rat": {
+      "page": 387,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:raven": {
+      "page": 387,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:red-dragon-wyrmling": {
+      "page": 288,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:reef-shark": {
+      "page": 387,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:remorhaz": {
+      "page": 341,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:rhinoceros": {
+      "page": 388,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:riding-horse": {
+      "page": 388,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:roc": {
+      "page": 342,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:roper": {
+      "page": 342,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:rug-of-smothering": {
+      "page": 264,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:rust-monster": {
+      "page": 343,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:saber-toothed-tiger": {
+      "page": 388,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:sahuagin": {
+      "page": 343,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:salamander": {
+      "page": 344,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:satyr": {
+      "page": 344,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:scorpion": {
+      "page": 388,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:scout": {
+      "page": 401,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:sea-hag": {
+      "page": 320,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:sea-horse": {
+      "page": 389,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:shadow": {
+      "page": 344,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:shambling-mound": {
+      "page": 345,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:shield-guardian": {
+      "page": 345,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:shrieker": {
+      "page": 309,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:silver-dragon-wyrmling": {
+      "page": 303,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:skeleton": {
+      "page": 346,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:solar": {
+      "page": 262,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:specter": {
+      "page": 346,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:spider": {
+      "page": 389,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:spirit-naga": {
+      "page": 335,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:sprite": {
+      "page": 348,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:spy": {
+      "page": 402,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:steam-mephit": {
+      "page": 331,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:stirge": {
+      "page": 349,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:stone-giant": {
+      "page": 313,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:stone-golem": {
+      "page": 317,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:storm-giant": {
+      "page": 313,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:succubus-incubus": {
+      "page": 349,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:swarm-of-bats": {
+      "page": 389,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-insects": {
+      "page": 389,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-insects-beetles": {
+      "page": 391,
+      "inheritedFrom": "srd51:2014:monster:swarm-of-insects",
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-insects-centipedes": {
+      "page": 391,
+      "inheritedFrom": "srd51:2014:monster:swarm-of-insects",
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-insects-spiders": {
+      "page": 391,
+      "inheritedFrom": "srd51:2014:monster:swarm-of-insects",
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-insects-wasps": {
+      "page": 391,
+      "inheritedFrom": "srd51:2014:monster:swarm-of-insects",
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-poisonous-snakes": {
+      "page": 390,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-quippers": {
+      "page": 390,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-rats": {
+      "page": 390,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:swarm-of-ravens": {
+      "page": 391,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:tarrasque": {
+      "page": 350,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:thug": {
+      "page": 402,
+      "alignment": {
+        "kind": "restricted",
+        "values": [
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:tiger": {
+      "page": 391,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:treant": {
+      "page": 351,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:tribal-warrior": {
+      "page": 402,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:triceratops": {
+      "page": 279,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:troll": {
+      "page": 351,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:tyrannosaurus-rex": {
+      "page": 279,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:unicorn": {
+      "page": 351,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:vampire": {
+      "page": 352,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:vampire-spawn": {
+      "page": 354,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:veteran": {
+      "page": 403,
+      "alignment": {
+        "kind": "any",
+        "values": [
+          "lawful-good",
+          "neutral-good",
+          "chaotic-good",
+          "lawful-neutral",
+          "neutral",
+          "chaotic-neutral",
+          "lawful-evil",
+          "neutral-evil",
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:violet-fungus": {
+      "page": 309,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:vrock": {
+      "page": 273,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:vulture": {
+      "page": 392,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:warhorse": {
+      "page": 392,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:warhorse-skeleton": {
+      "page": 346,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:water-elemental": {
+      "page": 307,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:weasel": {
+      "page": 392,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:werebear": {
+      "page": 326,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:wereboar": {
+      "page": 327,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:wererat": {
+      "page": 327,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:weretiger": {
+      "page": 328,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:werewolf": {
+      "page": 328,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:white-dragon-wyrmling": {
+      "page": 290,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:wight": {
+      "page": 354,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:will-o-wisp": {
+      "page": 355,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:winter-wolf": {
+      "page": 392,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:wolf": {
+      "page": 393,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:worg": {
+      "page": 393,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:wraith": {
+      "page": 355,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:wyvern": {
+      "page": 356,
+      "alignment": {
+        "kind": "unaligned",
+        "values": []
+      }
+    },
+    "srd51:2014:monster:xorn": {
+      "page": 356,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-black-dragon": {
+      "page": 281,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-blue-dragon": {
+      "page": 283,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-brass-dragon": {
+      "page": 292,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-bronze-dragon": {
+      "page": 295,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-copper-dragon": {
+      "page": 297,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-gold-dragon": {
+      "page": 300,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-green-dragon": {
+      "page": 285,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-red-dragon": {
+      "page": 288,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-silver-dragon": {
+      "page": 303,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "lawful-good"
+        ]
+      }
+    },
+    "srd51:2014:monster:young-white-dragon": {
+      "page": 290,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "chaotic-evil"
+        ]
+      }
+    },
+    "srd51:2014:monster:zombie": {
+      "page": 356,
+      "alignment": {
+        "kind": "fixed",
+        "values": [
+          "neutral-evil"
+        ]
+      }
+    }
+  }
+}
