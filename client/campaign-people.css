@@ -5,6 +5,7 @@
 
 .campaign-screen {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -96,6 +97,15 @@ body[data-page="campaign"]:not(:has(.concentration-question))
 .campaign-encounter-preview { display: grid; gap: 4px; }
 .campaign-encounter-preview small { color: var(--muted); }
 .campaign-encounter-preview p { margin: 0; }
+.campaign-transfer .file-label {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.campaign-transfer input[type="file"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
 .campaign-transfer > summary {
   min-block-size: var(--touch);
   padding-block: 10px;
@@ -240,5 +250,10 @@ details.campaign-record > summary {
   .campaign-sections {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campaign-sections button {
+    padding-inline: clamp(4px, 1.3vw, 12px);
+    overflow-wrap: anywhere;
   }
 }
