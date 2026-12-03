@@ -554,7 +554,18 @@ const SkazCatalog = (() => {
     const data = new FormData(event.target);
     const rank=value=>{const [n,d=1]=String(value).split('/').map(Number);return n/d;};
     if(data.get('kind')==='monster'&&data.get('challengeMin')&&data.get('challengeMax')&&rank(data.get('challengeMin'))>rank(data.get('challengeMax')))return toast('Опасность «от» должна быть не больше «до». Исправь границы.');
-    searchDraft=null; query = String(data.get('q')).trim(); searchScope=data.get('scope')==='text'?'text':'name'; kind = String(data.get('kind')); sort=String(data.get('sort')||''); detailFilter=filterKeys[kind]?String(data.get(filterKeys[kind])||''):''; extraFilters=Object.fromEntries((extraKeys[kind]||[]).map(key=>[key,String(data.get(key)||'')])); offset = 0; load();
+    const nextQuery = String(data.get('q')).trim();
+    const nextKind = String(data.get('kind'));
+    const retainResults = nextQuery === query && nextKind === kind && ownerKey === snapshot() && !homeMode;
+    searchDraft = null;
+    query = nextQuery;
+    kind = nextKind;
+    searchScope = data.get('scope') === 'text' ? 'text' : 'name';
+    sort = String(data.get('sort') || '');
+    detailFilter = filterKeys[kind] ? String(data.get(filterKeys[kind]) || '') : '';
+    extraFilters = Object.fromEntries((extraKeys[kind] || []).map(key => [key, String(data.get(key) || '')]));
+    offset = 0;
+    load({retainResults});
   });
   let searchTimer;
   function rememberSearch(event){

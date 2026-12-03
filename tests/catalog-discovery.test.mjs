@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import {openStore} from '../server/store.mjs';
 
 function fixture(t) {
@@ -26,6 +27,20 @@ test('spell filters combine the published class or subclass list with casting ti
   assert.throws(() => search(store, {...base, spellSubclass: 'cleric-life'}), {status: 400});
   assert.throws(() => search(store, {...base, component: 'S,S'}), {status: 400});
   assert.throws(() => search(store, {kind:'item', castingGroup:'reaction'}), {status: 400});
+});
+
+test('class filters accept reviewed predecessors and reject a differently named or edited card with the same ID', t => {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  const prior = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url))).entries;
+  const counterspell = prior.find(row => row.id === 'srd51:2014:spell:counterspell');
+  const fireball = prior.find(row => row.id === 'srd51:2014:spell:fireball');
+  const unreviewed = {...fireball, name:{ru:'Вымышленная вспышка',en:'Synthetic Flash'}, text:'Личное описание.', links:[]};
+  store.catalog.importEntries({schemaVersion:1, entries:[counterspell,unreviewed]},{apply:true});
+  assert.equal(search(store,{kind:'spell',q:'synthetic flash'}).total,1);
+  assert.equal(search(store,{kind:'spell',q:'synthetic flash',spellClass:'wizard'}).total,0);
+  assert.equal(search(store,{kind:'spell',q:'synthetic flash',spellSubclass:'warlock-fiend'}).total,0);
+  assert.equal(search(store,{kind:'spell',q:'counterspell',spellClass:'wizard'}).entries[0]?.id,counterspell.id);
 });
 
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {

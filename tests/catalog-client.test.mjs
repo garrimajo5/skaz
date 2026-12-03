@@ -704,6 +704,35 @@ test('catalog resource refresh keeps equal result markup and replaces changed re
  assert.match(h.view(),/Загружаем каталог/);
 });
 
+test('sorting and filtering in place retains cards while the latest request settles',async()=>{
+ const h=harness('http:',true);
+ h.submit('fixture',{kind:'mechanic'});
+ respond(h.requests[0],{entries:[entry],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ const displayed=h.region.innerHTML;
+ assert.match(displayed,/data-catalog-entry=/);
+
+ h.submit('fixture',{kind:'mechanic',sort:'name-desc'});
+ assert.match(h.requests[2].url,/sort=name-desc/);
+ assert.equal(h.region['aria-busy'],'true');
+ assert.equal(h.region.innerHTML,displayed);
+ h.detail();
+ assert.equal(h.dialog(),'');
+
+ h.submit('fixture',{kind:'mechanic',mechanicCategory:'rest',sort:'name'});
+ assert.match(h.requests[4].url,/sort=name&mechanicCategory=rest/);
+ respond(h.requests[2],{entries:[],total:0});
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.equal(h.region.innerHTML,displayed);
+ respond(h.requests[4],{entries:[{...entry,name:{ru:'Отдых',en:'Rest'}}],total:1});
+ respond(h.requests[5],coverage);
+ await settle();
+ assert.equal(h.region['aria-busy'],'false');
+ assert.match(h.region.innerHTML,/Отдых/);
+});
+
 test('retained catalog restores its import controls only if the current role allows it',async()=>{
  const h=harness('http:',true);
  h.submit('fixture',{kind:'mechanic'});

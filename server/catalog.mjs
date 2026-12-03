@@ -1,6 +1,7 @@
 import {createSearchRank} from './catalog-search.mjs';
 import Casting from '../client/casting.js';
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {readFileSync} from 'node:fs';
 import { bundledCatalog, validateBundledInstall } from './bundled-catalog.mjs';
 import { AppError } from './state.mjs';
@@ -72,6 +73,16 @@ const fingerprint=entry=>createHash('sha256').update(JSON.stringify(entry)).dige
 export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().upgrades) {
   return previous?.id===next?.id && upgrades.some(rule=>rule.id===next.id&&rule.fromSha256===fingerprint(previous)&&rule.toSha256===fingerprint(next));
 }
+let reviewedBundle;
+export function isReviewedCatalogEntry(entry) {
+  if (!reviewedBundle) {
+    const {bundle, upgrades} = bundledCatalog();
+    reviewedBundle = {byId: new Map(validateCatalog(bundle).map(card => [card.id, card])), upgrades};
+  }
+  const current = reviewedBundle.byId.get(entry?.id);
+  return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, reviewedBundle.upgrades)));
+}
+
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
 const reviewedWhelmEntrySha256 = '3b4cba2b1fef1afc0b87c0c594fe1b4acab465c8222eb667d4bb79a5b7a49212';
 const whelmErrataUrl = 'https://media.wizards.com/2018/dnd/downloads/MM-Errata.pdf#page=2';
@@ -314,7 +325,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && (attunement === null || entry.item?.attunement === (attunement === 'true'))
       && (mechanicCategory === null || entry.mechanic?.category === mechanicCategory)
       && (source === null || entry.source.title === source)
-      && (!classSpells || entry.spell && classSpells.has(entry.id))
+      && (!classSpells || classSpells.has(entry.id) && isReviewedCatalogEntry(entry))
       && components.every(part => entry.spell?.components.includes(part))
       && (castingGroup === null || Casting.castingGroup(entry.spell) === castingGroup)
       && (movement === null || entry.monster?.speed[movement] > 0));

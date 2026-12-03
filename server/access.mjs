@@ -2,8 +2,7 @@ import {historyDetail} from './resource-history.mjs';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError } from './state.mjs';
-import { bundledCatalog } from './bundled-catalog.mjs';
-import { createCatalog, isKnownBundledUpgrade, validateCatalog } from './catalog.mjs';
+import { createCatalog, isReviewedCatalogEntry } from './catalog.mjs';
 import { splitState } from './entities.mjs';
 import { createMemberManagement } from './members.mjs';
 import { campaignMemoryApp } from './campaign-memory-transfer.mjs';
@@ -168,21 +167,12 @@ export function createAccess(db) {
   return { apply, user, membership, character, context, bindView, hasPlayableCharacter, management };
 }
 
-function sharedCatalogVisibility() {
-  const {bundle, upgrades} = bundledCatalog();
-  const byId = new Map(validateCatalog(bundle).map(entry => [entry.id, entry]));
-  return entry => {
-    const current = byId.get(entry?.id);
-    return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
-  };
-}
-
 // Read-only first stage. The trusted caller supplies an authenticated user ID;
 // this facade is deliberately NOT wired to the existing shared-password HTTP API.
 export function createUserReader(db, access, userId, clientViewId, createView, guard=()=>{}) {
   guard();
   const viewId=access.bindView(userId,clientViewId), view=createView(viewId,()=>active());
-  const visible=sharedCatalogVisibility();
+  const visible=isReviewedCatalogEntry;
   const catalog=createCatalog(db,{ visible, preferred:()=>new Set(view.spellbook().entries.map(item=>item.catalogId)) });
   function active() {
     guard();
@@ -231,7 +221,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
 export function createUserWriter(db, access, userId, clientViewId, createView, guard=()=>{}) {
   const reader=createUserReader(db,access,userId,clientViewId,createView,guard);
   const viewId=access.bindView(userId,clientViewId);
-  const visible=sharedCatalogVisibility();
+  const visible=isReviewedCatalogEntry;
   function current() {
     guard();
     const ids=db.prepare('SELECT campaign_id AS campaignId,character_id AS characterId,session_id AS sessionId FROM browser_contexts WHERE view_id=?').get(viewId);
