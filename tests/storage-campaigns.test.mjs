@@ -1523,6 +1523,78 @@ test('explicit queue reconciliation archives exact commands, checks intervening 
  h.api.settings();h.get('#saved-drafts').onclick();assert.match(h.dialog(),/Архив очереди/);
 });
 
+test('queue reconciliation retains the catalog only in the same game context', async () => {
+  for (const otherGame of [false, true]) {
+    let current = payload(0);
+    const renders = [];
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (options.method === 'POST') return {ok:false,status:409,json:async()=>({error:'Conflict'})};
+      return response(current);
+    }, undefined, undefined, true);
+    h.document.body = {dataset:{page:'library'}};
+    h.setRender((...args) => renders.push(args));
+    await h.api.boot();
+    h.api.resourceDelta({kind:'hp'}, -2, h.api.snapshotKey());
+    await tick();
+    assert.equal(h.api.resourceConflictInContext(), true);
+    assert.equal(h.api.canResource(), false);
+
+    current = {...payload(2, otherGame ? 'other' : 'first'), state:{...seed,hp:17}};
+    await h.click('resource-review');
+    await h.get('#resource-review-accept').onclick();
+    assert.equal(h.api.resourceConflictInContext(), false);
+    assert.equal(h.state().hp, 17);
+    assert.deepEqual(structuredClone(renders.at(-1)), otherGame ? [] : ['resources', {resourceSettled:true,removedItemId:undefined}]);
+  }
+});
+
+test('queue reconciliation applies permissions from the final server read', async () => {
+  let current = {...payload(0), permissions:permissionFixture()};
+  const h = harness(memory(), memory(), async (url, options) => {
+    if (options.method === 'POST') return {ok:false,status:409,json:async()=>({error:'Conflict'})};
+    return response(current);
+  }, undefined, undefined, true);
+  await h.api.boot();
+  h.api.resourceDelta({kind:'hp'}, -2, h.api.snapshotKey());
+  await tick();
+
+  current = {...current, revision:1};
+  await h.click('resource-review');
+  current = {...current, permissions:permissionFixture('player', false)};
+  await h.get('#resource-review-accept').onclick();
+  assert.equal(h.api.pendingCount(), 0);
+  assert.equal(h.api.editable(), false);
+  assert.equal(h.api.canResource(), false);
+});
+
+test('queue reconciliation preserves the active queue when the final server snapshot is invalid', async () => {
+  const local = memory();
+  let current = payload(0);
+  const h = harness(local, memory(), async (url, options) => {
+    if (options.method === 'POST') return {ok:false,status:409,json:async()=>({error:'Conflict'})};
+    return response(current);
+  }, undefined, undefined, true);
+  await h.api.boot();
+  h.api.resourceDelta({kind:'hp'}, -2, h.api.snapshotKey());
+  await tick();
+
+  current = payload(1);
+  await h.click('resource-review');
+  for (const change of [{characterStats:{abilities:{str:'unknown'}}}, {state:{}}, {state:{...seed,hp:3}}]){
+    current = {...payload(1), ...change};
+    await h.get('#resource-review-accept').onclick();
+    assert.equal(h.api.pendingCount(), 1);
+    assert.equal(h.api.resourceConflictInContext(), true);
+    assert.ok(![...local.values.keys()].some(key => key.includes(':archive:')));
+    assert.match(h.dialog(), /Сверить очередь/);
+  }
+
+  current = payload(1);
+  await h.get('#resource-review-accept').onclick();
+  assert.equal(h.api.pendingCount(), 0);
+  assert.equal(h.dialog(), '');
+});
+
 test('queue review restores menu focus without overriding an unrelated focus or reused dialog',async()=>{
  const h=harness(memory(),memory(),async(url,options)=>{
   if(options.method)throw new Error('offline');
