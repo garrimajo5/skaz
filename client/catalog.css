@@ -114,3 +114,30 @@ dialog:has(#spell-inventory){max-width:760px}
 .catalog-display-controls .catalog-layout{margin:0}
 .catalog-sort-label{display:grid;gap:4px;min-width:0;max-width:100%;font-size:12px;color:var(--muted)}
 .catalog-sort-label select{min-height:44px;width:100%;min-width:0}
+
+.catalog-publisher-group { margin-block: 20px; }
+.catalog-publisher-group > h2 { font-size: 16px; margin-block-end: 4px; }
+.catalog-publisher-group > p { margin-block-end: 8px; color: var(--muted); font-size: var(--ui-small); }
+.catalog-publisher-group > ul { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.catalog-publisher-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.catalog-publisher-row small { display: block; color: var(--muted); }
+.catalog-publisher-row a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  width: fit-content;
+}
+@media (max-width: 650px) {
+  .catalog-publisher-row { grid-template-columns: minmax(0, 1fr); }
+}
