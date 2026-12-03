@@ -230,7 +230,7 @@ const SkazPlayPresentation = (() => {
   }
 
   function resources() {
-    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list"><span class="play-resource-title"><span data-ui-icon="play" aria-hidden="true"></span>Ресурсы персонажа</span><span class="play-resource-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2><p class="play-resource-caption">Ячейки, умения и заряды</p></div><div id="play-quick-slot"></div></aside>';
+    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list" aria-labelledby="play-resource-label" aria-describedby="play-resource-caption"><span data-ui-icon="play" aria-hidden="true"></span><span class="play-resource-copy"><span id="play-resource-label" class="play-resource-title">Ресурсы персонажа</span><span id="play-resource-caption" class="play-resource-caption">Ячейки, умения и заряды</span></span><span class="play-resource-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2></div><div id="play-quick-slot"></div></aside>';
   }
 
   /** @param {WorkspaceActor} actor */
