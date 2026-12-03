@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Constructs",
+  "checkedOn": "2026-12-03",
+  "entries": {
+    "srd51:2014:monster:animated-armor": {
+      "page": 263,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16786-animated-armor",
+        "page": 116,
+        "sha256": "6e30397a3c8e3112b74374919a292e992b1e4e5905ddc91e63810fbf28a66f39",
+        "bytes": 366919
+      }
+    },
+    "srd51:2014:monster:flying-sword": {
+      "page": 264,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16865-flying-sword",
+        "page": 128,
+        "sha256": "f9e90c0001ade21487ab4dd04bd36c17b3ea53abd998c0035cf98960e7a0ad05",
+        "bytes": 369902
+      }
+    },
+    "srd51:2014:monster:rug-of-smothering": {
+      "page": 264,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17000-rug-of-smothering",
+        "page": 264,
+        "sha256": "332850a2619d11beb84d211c638fd4c5536a78289f2b5c54bc161348901f46dd",
+        "bytes": 368489
+      }
+    },
+    "srd51:2014:monster:clay-golem": {
+      "page": 315,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16825-clay-golem",
+        "page": 315,
+        "sha256": "24b55ea86e5cb6bfc80e5848f0ef2c90932f2e71340bd2f275318b83e7804e00",
+        "bytes": 369278
+      }
+    },
+    "srd51:2014:monster:flesh-golem": {
+      "page": 316,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16863-flesh-golem",
+        "page": 127,
+        "sha256": "dafa0833a6902db94291db8d3b46d20f89a07c2a7f7817e4784b6a556bad4903",
+        "bytes": 365817
+      }
+    },
+    "srd51:2014:monster:iron-golem": {
+      "page": 317,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16935-iron-golem",
+        "page": 317,
+        "sha256": "8bca9a5343a97faab26d02aeb91788a70ac51dacce49aaf8947b54dd94889fc8",
+        "bytes": 366917
+      }
+    },
+    "srd51:2014:monster:stone-golem": {
+      "page": 317,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17025-stone-golem",
+        "page": 154,
+        "sha256": "afa394fa010ec261d549bfec726420c296c9bce8f32768f7d30426d3998296e5",
+        "bytes": 365501
+      }
+    },
+    "srd51:2014:monster:homunculus": {
+      "page": 322,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16926-homunculus",
+        "page": 322,
+        "sha256": "d5768bab19a85e15483f06457d58da1c22cd3385db164a4f322a6ca37faea252",
+        "bytes": 364926
+      }
+    },
+    "srd51:2014:monster:shield-guardian": {
+      "page": 345,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17012-shield-guardian",
+        "page": 345,
+        "sha256": "dccb1447f0bf647b4151558557bc4810313ad16de6d48642aed64cc916a0a21e",
+        "bytes": 370024
+      }
+    }
+  }
+}

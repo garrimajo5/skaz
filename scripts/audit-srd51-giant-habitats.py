@@ -53,7 +53,22 @@ CELESTIAL_LEGACY_CARDS = {
     'pegasus': '16977-pegasus',
     'unicorn': '17042-unicorn',
 }
-CELESTIALS_WITHOUT_HABITAT = frozenset(('deva', 'planetar', 'solar'))
+CONSTRUCT_LEGACY_CARDS = {
+    'animated-armor': '16786-animated-armor',
+    'flying-sword': '16865-flying-sword',
+    'rug-of-smothering': '17000-rug-of-smothering',
+    'clay-golem': '16825-clay-golem',
+    'flesh-golem': '16863-flesh-golem',
+    'iron-golem': '16935-iron-golem',
+    'stone-golem': '17025-stone-golem',
+    'homunculus': '16926-homunculus',
+    'shield-guardian': '17012-shield-guardian',
+}
+CARDS_WITHOUT_HABITAT = frozenset((
+    'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
+    'rug-of-smothering', 'clay-golem', 'flesh-golem', 'iron-golem',
+    'stone-golem', 'homunculus',
+))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
     'page-title': 'title',
@@ -183,6 +198,10 @@ def audit(folder, creature_type='giant'):
     elif creature_type == 'celestial':
         inventory_file = 'srd51-celestial-inventory.json'
         cards, packs, scope = CELESTIAL_LEGACY_CARDS, ('srd51-angels', 'srd51-celestials'), 'srd51Celestials'
+    elif creature_type == 'construct':
+        inventory_file = 'srd51-constructs-inventory.json'
+        cards, scope = CONSTRUCT_LEGACY_CARDS, 'srd51Constructs'
+        packs = ('srd51-animated-objects', 'srd51-golems', 'srd51-utility-constructs')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -229,7 +248,7 @@ def audit(folder, creature_type='giant'):
             raise ValueError(f'Publisher capture differs from the verified receipt: {filename}')
         source_page, habitats = inspect_card(
             raw.decode('utf-8'), path, entry,
-            allow_missing_habitat=creature_type == 'celestial' and slug in CELESTIALS_WITHOUT_HABITAT,
+            allow_missing_habitat=slug in CARDS_WITHOUT_HABITAT,
         )
         dates.add(capture['capturedAt'][:10])
         results[row['id']] = {
@@ -253,7 +272,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
