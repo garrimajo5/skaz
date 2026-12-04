@@ -81,9 +81,17 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 #dialog-content:has(.resource-review)>p{font-size:12px;margin-block:6px;flex-shrink:0}
 .resource-review{min-height:0;flex:1}
 #dialog-content:has(.wallet-review),
-#dialog-content:has(#resource-form.wallet-editor) { display: block; }
+#dialog-content:has(#resource-form.wallet-editor) {
+  display: block;
+  scroll-padding-block: 8px;
+}
 #resource-form.wallet-editor { display: block; }
 .wallet-editor .entity-fields { overflow: visible; scrollbar-gutter: auto; }
+@media (max-height: 300px) {
+  #dialog-content:has(#resource-form.wallet-editor) {
+    padding-inline-end: calc(var(--touch, 44px) + 32px);
+  }
+}
 .wallet-review{min-block-size:max-content}
 .wallet-review-label { display: none; }
 .wallet-review th, .wallet-review-label { overflow-wrap: normal; }
