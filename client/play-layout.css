@@ -1757,7 +1757,7 @@ body[data-page="play"] .play-layout { display: block; }
 }
 
 /* Inventory preparation uses the same workspace and theme tokens as the character sheet. */
-#inventory-page .inventory-quick-filters {
+:is(#inventory-page,#inventory-picker) .inventory-quick-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1814,4 +1814,29 @@ body[data-page="play"] .play-layout { display: block; }
 @media (min-width: 380px) and (max-width: 700px) {
   #inventory-page .inventory-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #inventory-page .inventory-search .dialog-actions { grid-column: 1 / -1; }
+}
+
+#inventory-picker { min-inline-size: 0; }
+.inventory-picker-search { display: grid; gap: 6px; margin-block: 12px; }
+.inventory-picker-search label { margin: 0; }
+.inventory-picker-search input { inline-size: 100%; min-inline-size: 0; min-block-size: var(--touch); margin: 0; }
+#inventory-picker-status { min-block-size: 1.4em; color: var(--muted); }
+#inventory-picker-results { display: grid; gap: 6px; }
+.inventory-picker-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+.inventory-picker-row > button { min-block-size: var(--touch); }
+.inventory-picker-pages { display: flex; justify-content: space-between; gap: 8px; margin-block-start: 12px; }
+.inventory-picker-pages[hidden] { display: none; }
+.inventory-picker-pages > button, #inventory-picker-retry { min-block-size: var(--touch); }
+@media (max-width: 430px) {
+  .inventory-picker-row { grid-template-columns: minmax(0, 1fr); }
+  .inventory-picker-row > .primary { justify-self: start; }
 }

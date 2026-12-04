@@ -88,3 +88,26 @@ test('item type and attunement false are exact, combinable with rarity, and excl
  assert.deepEqual(s.read(),before);
  }finally{s.close();}
 });
+
+
+test('inventory search shares paging across items and artifacts and excludes other kinds',()=>{
+ const store=openStore(':memory:');
+ try{
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  const search=query=>store.catalog.search(new URLSearchParams(query));
+  const before=store.read();
+  const totals=['item','artifact'].map(kind=>search({kind,limit:'1'}).total);
+  const first=search({kind:'inventory',limit:'8'});
+  const next=search({kind:'inventory',limit:'8',offset:'8'});
+  assert.ok(totals.every(total=>total>0));
+  assert.equal(first.total,totals[0]+totals[1]);
+  assert.equal(next.total,first.total);
+  assert.ok([...first.entries,...next.entries].every(entry=>['item','artifact'].includes(entry.kind)));
+  assert.equal(new Set([...first.entries,...next.entries].map(entry=>entry.id)).size,16);
+  assert.equal(search({kind:'inventory',q:'Orb of Dragonkind'}).entries[0]?.kind,'artifact');
+  assert.equal(search({kind:'inventory',q:'Potion of Healing'}).entries[0]?.kind,'item');
+  assert.equal(search({kind:'inventory',q:'Acid Splash'}).total,0);
+  assert.throws(()=>search({kind:'inventory',itemType:'potion'}),{status:400});
+  assert.deepEqual(store.read(),before);
+ }finally{store.close();}
+});

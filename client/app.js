@@ -209,10 +209,16 @@ function mapPage(){
 }
 function demoMapPage(){return heading('ПОБЕРЕЖЬЕ ТУМАНОВ','Мир, который вы открыли','Карта знаний партии. Выбери место, чтобы увидеть зацепки.')+`<div class="map-layout"><div class="map"><svg viewBox="0 0 700 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width=".5"/></pattern><pattern id="trees" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 5l-8 15h16z" fill="none" stroke="var(--wash)" opacity=".3"/></pattern></defs><rect width="700" height="600" fill="var(--panel)"/><rect width="700" height="600" fill="url(#grid)"/><path d="M-20 0H535Q480 60 520 115T470 220Q570 260 440 360T390 600H0Z" fill="var(--raised)" stroke="var(--wash)" stroke-width="2"/><path d="M540 0Q480 80 535 125T490 220Q590 260 460 375T415 600" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M50 90Q180 40 300 130L320 310 100 370Z" fill="url(#trees)"/><path d="M270 400Q310 340 355 315T455 150" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 8"/><g fill="none" stroke="var(--wash)" opacity=".4"><path d="M40 490l35-60 35 60-12-10-23-37-24 39zM95 495l40-80 40 80M140 515l38-65 38 65"/><path d="M590 410h45m-30-15h45m-70 30h40M560 300h45m-10-15h35"/></g><text x="550" y="355" fill="var(--muted)" opacity=".5" font-family="Georgia" font-size="18" transform="rotate(-65 550 355)">МОРЕ ТУМАНОВ</text><g transform="translate(620 85)" fill="none" stroke="var(--accent)" opacity=".7"><path d="M0-25V25M-25 0H25M0-25l-5 10h10Z"/><circle r="18"/></g></svg><div class="map-caption">Северное побережье</div>${Object.entries(places).map(([id,p])=>`<button class="map-point ${place===id?'selected':''}" data-map-place="${id}" style="left:${p.x}%;top:${p.y}%">${id==='town'?'<span data-ui-icon="focus"></span>':'<span data-ui-icon="map"></span>'} ${p.title}</button>`).join('')}<div class="map-legend"><span data-ui-icon="focus"></span> Вы здесь &nbsp; <span data-ui-icon="map"></span> Известное место · Схематическая демо-карта</div></div><aside class="panel" id="place-details">${placeDetails()}</aside></div>`}
 function placeDetails(){let p=places[place];return `<div class="overline">${p.type}</div><h2>${p.title}</h2><span class="tag accent">${p.status}</span><p class="map-note" style="margin-top:23px">${p.text}</p>${place==='lighthouse'?'<button class="text-button" data-page="quests">Связано: Свет на мысе <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>':''}<div class="map-notes">${state.mapNotes.filter(n=>n.place===place).map(n=>`<div class="notice">${esc(n.text)}</div>`).join('')}</div><button class="secondary" id="map-note" style="width:100%;margin-top:20px"><span class="ui-inline-icon" data-ui-icon="add"></span> Заметка о месте</button>`}
+function updateInventoryPageResources(screen){
+ if(!SkazStorage.updateInventoryResources(screen.querySelector('#inventory-page')))return false;
+ const add=screen.querySelector('#inventory-add-item');
+ if(add)add.disabled=!SkazStorage.can('character');
+ return true;
+}
 const preparationResourceUpdates={
  hero:updateHeroResources,
  spells:updateSpellbookResources,
- inventory:screen=>SkazStorage.updateInventoryResources(screen.querySelector('#inventory-page')),
+ inventory:updateInventoryPageResources,
  library:screen=>SkazCatalog.updateResources(screen.querySelector('.catalog')),
  quests:(screen,settled)=>SkazQuests.updateResources(screen,settled),
  journal:updateJournalResources,
@@ -234,9 +240,10 @@ function library(){
  });
 }
 function inventoryPage(){
+ const canAdd=SkazStorage.can('character'),showAdd=location.protocol!=='file:'&&(canAdd||SkazStorage.canResource?.());
  return renderPreparation({
   title:'Инвентарь',
-  actions:'<button id="inventory-catalog" class="primary" data-page="library">Найти предмет в справочнике</button>',
+  actions:`${showAdd?`<button type="button" id="inventory-add-item" class="primary" ${canAdd?'':'disabled'}><span class="ui-inline-icon" data-ui-icon="add"></span> Добавить предмет</button>`:''}<button type="button" id="inventory-catalog" data-page="library">Открыть справочник</button>`,
   content:'<section id="inventory-page" tabindex="-1" aria-label="Сохранённые предметы"><p role="status">Загружаем предметы…</p></section>',
  });
 }
