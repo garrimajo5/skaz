@@ -309,7 +309,7 @@ const SkazCatalog = (() => {
     const limit=8;
     let group='all',query='',offset=0;
 
-    function show(){
+    function show(returnFocus){
       if(!current())return;
       modal(`<section id="inventory-picker" aria-labelledby="inventory-picker-title">
         <h2 id="inventory-picker-title">Добавить предмет</h2>
@@ -341,11 +341,11 @@ const SkazCatalog = (() => {
         for(const button of panel.querySelectorAll('#inventory-picker-results button, .inventory-picker-pages button'))button.disabled=true;
       };
 
-      async function load(){
+      async function load(focus){
         clearTimeout(timer);
         if(!visible()||!current())return;
         const token=++serial;
-        const kind=group==='artifact'?'artifact':'item';
+        const kind=group==='all'?'inventory':group==='artifact'?'artifact':'item';
         const params=new URLSearchParams({kind,q:query,limit:String(limit),offset:String(offset)});
         if(group!=='all'&&group!=='artifact')params.set('itemType',group);
         wait();
@@ -356,7 +356,7 @@ const SkazCatalog = (() => {
           if(!visible()||token!==serial)return;
           if(!current()){status.textContent='Игра изменилась. Открой выбор предмета заново.';return;}
           if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total))throw Error();
-          const entries=data.entries.filter(entry=>entry.kind===kind);
+          const entries=data.entries.filter(entry=>kind==='inventory'?['item','artifact'].includes(entry.kind):entry.kind===kind);
           total=data.total;
           results.innerHTML=entries.map((entry,index)=>{
             const name=escape(entry.name.ru),info=entry.item;
@@ -374,17 +374,29 @@ const SkazCatalog = (() => {
               if(!visible()||!current()||token!==serial)return;
               const selected=entries[Number(button.dataset.pickEntry??button.dataset.pickAdd)];
               if(button.hasAttribute('data-pick-add'))SkazStorage.addInventory(selected);
-              else readSnapshot(selected,show,current,'К выбору предмета');
+              else{
+                const scrollTop=document.getElementById('dialog-content').scrollTop;
+                readSnapshot(selected,()=>show({id:selected.id,scrollTop}),current,'К выбору предмета');
+              }
             };
           }
           status.textContent=entries.length?`${offset+1}–${offset+entries.length} из ${total}`:'Предметы не найдены';
           pages.hidden=total<=limit;
           previous.disabled=offset===0;
           next.disabled=offset+limit>=total;
+          if(focus&&document.activeElement===field){
+            const index=entries.findIndex(entry=>entry.id===focus.id);
+            const control=results.querySelector('[data-pick-entry="'+index+'"]');
+            if(control){
+              document.getElementById('dialog-content').scrollTop=focus.scrollTop;
+              control.focus({preventScroll:true});
+              control.scrollIntoView({block:'nearest'});
+            }
+          }
         }catch{
           if(visible()&&token===serial){
             results.innerHTML='<button type="button" id="inventory-picker-retry">Повторить поиск</button>';
-            results.querySelector('#inventory-picker-retry').onclick=load;
+            results.querySelector('#inventory-picker-retry').onclick=()=>void load();
             pages.hidden=true;
             status.textContent='Поиск недоступен.';
           }
@@ -416,7 +428,7 @@ const SkazCatalog = (() => {
       previous.onclick=()=>{if(offset>0){offset-=limit;void load();}};
       next.onclick=()=>{if(offset+limit<total){offset+=limit;void load();}};
       field.focus({preventScroll:true});
-      void load();
+      void load(returnFocus);
     }
     show();
   }

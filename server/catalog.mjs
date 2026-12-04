@@ -344,7 +344,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const kind = params.get('kind');
     const scope=params.get('scope')??'name';
     if(!['name','text'].includes(scope))throw new AppError(400,'Неверная область поиска');
-    if (q.length > 200 || (kind !== null && !kinds.includes(kind))) throw new AppError(400, 'Неверный поиск');
+    if (q.length > 200 || (kind !== null && kind !== 'inventory' && !kinds.includes(kind))) throw new AppError(400, 'Неверный поиск');
     const level=params.get('level'), challenge=params.get('challenge'), rarity=params.get('rarity');
     if (level!==null && (kind!=='spell' || !/^[0-9]$/.test(level))) throw new AppError(400,'Уровень 0–9 допустим только для заклинаний');
     const school=params.get('school'), ritual=params.get('ritual'), concentration=params.get('concentration');
@@ -404,7 +404,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
     };
     const limit = number('limit', 50, 100), offset = number('offset', 0, Number.MAX_SAFE_INTEGER);
     if (!limit) throw new AppError(400, 'Лимит должен быть больше нуля');
-    const eligible = all().filter(entry => (!kind || entry.kind === kind)
+    const matchesKind = entry => kind === 'inventory' ? ['item','artifact'].includes(entry.kind) : !kind || entry.kind === kind;
+    const eligible = all().filter(entry => matchesKind(entry)
       && (level === null || entry.spell?.level === Number(level))
       && (school === null || entry.spell?.school === school)
       && (ritual === null || entry.spell?.ritual === (ritual === 'true'))
