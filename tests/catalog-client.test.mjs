@@ -13,7 +13,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   const edits=[];
   const busyAction={getAttribute(name){return this[name];},setAttribute(name,value){this[name]=value;},hasAttribute(name){return Object.hasOwn(this,name);},removeAttribute(name){delete this[name];}};
   const movement=[], marks=[], spellControls=Object.fromEntries(['catalog-known','catalog-prepared','catalog-book-status','catalog-add-spell'].map(id=>[id,{}]));
-  const region = { style:{}, parentElement:{open:false}, innerHTML: '', querySelectorAll(selector){return selector.includes('.catalog-pages button')?[busyAction]:[];}, querySelector(selector){return selector==='.catalog-result-caption'&&this.innerHTML.includes('catalog-result-caption')?{}:null;}, setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
+  const region = { style:{}, parentElement:{open:false}, innerHTML: '', querySelectorAll(selector){return selector.includes('.catalog-pages button')?[busyAction]:[];}, querySelector(selector){return selector==='.catalog-result-caption'&&this.innerHTML.includes('catalog-result-caption')?{}:null;}, getAttribute(name){return this[name];}, setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
   const focusTargets=new Map();
   const filterField={closest:()=>filterPanel};
   const filterPanel={hidden:true,dataset:{catalogPanel:'filter'},contains:node=>node===filterField};
@@ -330,6 +330,56 @@ test('linked catalog cards use stable IDs, preserve search and return to the par
  assert.match(h.requests[2].url,/id=test%3Aparent/);respond(h.requests[2],{entry:parent,related:[{id:child.id,name:{ru:'<b>Child',en:'Child'}}]});await settle();assert.match(h.region.innerHTML,/&lt;b&gt;Child/);
  h.click('',{catalogRelated:child.id});respond(h.requests[3],{entry:child,related:[]});await settle();assert.match(h.dialog(),/Child/);assert.match(h.dialog(),/catalog-detail-back/);assert.match(h.view(),/value="parent"/);
  h.click('catalog-detail-back');assert.match(h.dialog(),/&lt;img/);assert.doesNotMatch(h.dialog(),/catalog-detail-back/);
+});
+
+test('a failed linked card keeps the existing actions and can retry the exact ID',async()=>{
+ const h=harness(),parent={...entry,id:'test:parent',links:['test:child']};
+ const child={...entry,id:'test:child',links:[],name:{ru:'Child',en:'Child'}};
+ h.submit('parent');
+ respond(h.requests[0],{entries:[parent],total:1});respond(h.requests[1],coverage);
+ await settle();h.detail();
+ respond(h.requests[2],{entry:parent,related:[child]});await settle();
+ const links=h.region.innerHTML;
+
+ h.click('',{catalogRelated:child.id});
+ assert.equal(h.region.innerHTML,links);
+ assert.equal(h.region['aria-busy'],'true');
+ h.click('',{catalogRelated:child.id});
+ assert.equal(h.requests.length,4);
+
+ h.requests[3].reject(Error('temporarily unavailable'));await settle();
+ assert.equal(h.region.innerHTML,links);
+ assert.equal(h.region['aria-busy'],'false');
+ assert.match(h.region.textContent,/Выбери эту связь ещё раз/);
+ h.click('',{catalogRelated:child.id});
+ assert.equal(h.requests[4].url,h.requests[3].url);
+ respond(h.requests[4],{entry:child,related:[]});await settle();
+ assert.match(h.dialog(),/catalog-detail-back/);
+ assert.match(h.dialog(),/Child/);
+ assert.match(h.view(),/value="parent"/);
+});
+
+test('retry of the linked list requests the parent until links are available',async()=>{
+ const h=harness(),parent={...entry,id:'test:parent',links:['test:child']};
+ h.submit('parent');
+ respond(h.requests[0],{entries:[parent],total:1});respond(h.requests[1],coverage);
+ await settle();h.detail();
+ h.requests[2].reject(Error('temporarily unavailable'));await settle();
+ assert.match(h.region.innerHTML,/id="catalog-related-retry"/);
+ const retryMarkup=h.region.innerHTML;
+ const query=h.region.querySelector;
+ h.region.querySelector=function(selector){return selector==='#catalog-related-retry'&&this.innerHTML===retryMarkup?h.busyAction:query.call(this,selector);};
+ h.click('catalog-related-retry');
+ h.click('catalog-related-retry');
+ assert.equal(h.requests.length,4);
+ assert.equal(h.requests[3].url,h.requests[2].url);
+ h.requests[3].reject(Error('still unavailable'));await settle();
+ assert.equal(h.region.innerHTML,retryMarkup);
+ h.click('catalog-related-retry');
+ assert.equal(h.requests[4].url,h.requests[2].url);
+ respond(h.requests[4],{entry:parent,related:[{id:'test:child',name:{ru:'Child',en:'Child'}}]});
+ await settle();
+ assert.match(h.region.innerHTML,/data-catalog-related="test:child"/);
 });
 
 test('late linked material cannot reopen closed dialog or replace another form',async()=>{

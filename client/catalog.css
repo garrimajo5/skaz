@@ -7,6 +7,7 @@
 @media (max-width:650px), (max-height:500px){.catalog-search .catalog-filter-apply{display:block;width:100%}}
 
 .catalog-related{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}#catalog-related{display:grid;gap:10px}#catalog-related button{white-space:normal;text-align:left;min-height:44px;overflow-wrap:anywhere}#catalog-detail-back{margin-bottom:18px}
+#catalog-related-feedback:empty{margin:0}
 
 .catalog-tools{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.catalog-tools button{min-height:46px;white-space:normal}
 

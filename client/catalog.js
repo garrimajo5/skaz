@@ -805,7 +805,7 @@ const SkazCatalog = (() => {
     if (!entry) return;
     trail=[]; returnToInventory=false; referenceReturn=null; showDetails(entry);
   }
-  function showDetails(entry, related) {
+  function showDetails(entry, related, returnToLink) {
     if(referenceReturn&&!referenceReturn.valid())return;
     const token=++detailSerial; currentEntry=entry;rememberEntry(entry);
     const knownCaster=SkazStorage.spellLearningMode?.()==='known';
@@ -818,9 +818,9 @@ const SkazCatalog = (() => {
     const navigation=referenceReturn
      ? `<div class="catalog-reference-navigation">${readerNav}<button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> ${escape(referenceReturn.label||'К сохранённому предмету')}</button></div><p class="catalog-reference-note">${referenceReturn.label?'Просмотр материала не меняет лист и имущество.':'Актуальная справка из каталога. Сохранённая карточка и имущество не меняются.'}</p>`
      : readerNav;
-    modal(`${navigation}${returnToInventory?`<button id="inventory-return"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К ${inventoryMode==='creature'?'перечню существ':'охвату заклинаний'}</button>`:''}${trail.length?'<button id="catalog-detail-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предыдущему материалу</button>':''}<div class="overline catalog-reader-edition">${names[entry.kind]} · D&D 2014</div><h2 id="catalog-detail-title" tabindex="-1" autofocus>${escape(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p class="catalog-reader-alias">${escape(entry.name.en)}</p>${summonAction?'<button id="catalog-add-summon" class="primary">Добавить как призыв</button>':''}${!referenceReturn&&["item", "artifact"].includes(entry.kind) ? '<button id="catalog-add-inventory" class="primary">В инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>' : ''}${!referenceReturn&&entry.kind === "spell" ? '<div class="catalog-spell-actions"><button id="catalog-known" disabled>'+(knownCaster?'Добавить в известные':'Изучить')+'</button>'+(knownCaster?'':'<button id="catalog-prepared" class="primary" disabled>Подготовить</button>')+'<button id="catalog-add-spell" disabled>Отметка в книге…</button><p id="catalog-book-status" role="status">Проверяем книгу…</p></div>' : ''}${facts(entry)}${materialDetails(entry)}<h3 id="catalog-body-title" tabindex="-1">Описание</h3>${entry.text ? `<div class="catalog-text">${escape(entry.text)}</div>` : '<p>Здесь сохранена справочная ссылка. Текст материала не импортирован.</p>'}${whelmClarificationLink(entry)}${entry.links?.length?'<section class="catalog-related"><h3 id="catalog-links-title" tabindex="-1">Связанные материалы</h3><div id="catalog-related" aria-live="polite">Загружаем связи…</div></section>':''}<details class="catalog-source-details"><summary id="catalog-source-title" tabindex="-1">Источник и версия</summary><dl class="catalog-meta"><dt>Источник</dt><dd>${escape(entry.source.title)}</dd><dt>Версия</dt><dd>${escape(entry.source.version)}</dd><dt>Использование</dt><dd>${usageLabel(entry.source.usage)}</dd><dt>Условия, указанные при импорте</dt><dd>${escape(entry.source.terms)}</dd>${entry.source.attribution ? `<dt>Атрибуция</dt><dd>${escape(entry.source.attribution)}</dd><dt>Изменения</dt><dd>${escape(entry.source.changes)}</dd>` : ''}</dl>${source}</details>`);
+    modal(`${navigation}${returnToInventory?`<button id="inventory-return"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К ${inventoryMode==='creature'?'перечню существ':'охвату заклинаний'}</button>`:''}${trail.length?'<button id="catalog-detail-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предыдущему материалу</button>':''}<div class="overline catalog-reader-edition">${names[entry.kind]} · D&D 2014</div><h2 id="catalog-detail-title" tabindex="-1" autofocus>${escape(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p class="catalog-reader-alias">${escape(entry.name.en)}</p>${summonAction?'<button id="catalog-add-summon" class="primary">Добавить как призыв</button>':''}${!referenceReturn&&["item", "artifact"].includes(entry.kind) ? '<button id="catalog-add-inventory" class="primary">В инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>' : ''}${!referenceReturn&&entry.kind === "spell" ? '<div class="catalog-spell-actions"><button id="catalog-known" disabled>'+(knownCaster?'Добавить в известные':'Изучить')+'</button>'+(knownCaster?'':'<button id="catalog-prepared" class="primary" disabled>Подготовить</button>')+'<button id="catalog-add-spell" disabled>Отметка в книге…</button><p id="catalog-book-status" role="status">Проверяем книгу…</p></div>' : ''}${facts(entry)}${materialDetails(entry)}<h3 id="catalog-body-title" tabindex="-1">Описание</h3>${entry.text ? `<div class="catalog-text">${escape(entry.text)}</div>` : '<p>Здесь сохранена справочная ссылка. Текст материала не импортирован.</p>'}${whelmClarificationLink(entry)}${entry.links?.length?'<section class="catalog-related"><h3 id="catalog-links-title" tabindex="-1">Связанные материалы</h3><div id="catalog-related" aria-live="polite">Загружаем связи…</div><p id="catalog-related-feedback" class="small" role="status"></p></section>':''}<details class="catalog-source-details"><summary id="catalog-source-title" tabindex="-1">Источник и версия</summary><dl class="catalog-meta"><dt>Источник</dt><dd>${escape(entry.source.title)}</dd><dt>Версия</dt><dd>${escape(entry.source.version)}</dd><dt>Использование</dt><dd>${usageLabel(entry.source.usage)}</dd><dt>Условия, указанные при импорте</dt><dd>${escape(entry.source.terms)}</dd>${entry.source.attribution ? `<dt>Атрибуция</dt><dd>${escape(entry.source.attribution)}</dd><dt>Изменения</dt><dd>${escape(entry.source.changes)}</dd>` : ''}</dl>${source}</details>`);
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount(document.getElementById('dialog-content'),entry);
-    if(entry.links?.length)loadRelated(entry,token);
+    if(entry.links?.length)loadRelated(entry,token,returnToLink);
     if(!referenceReturn&&entry.kind==='spell'&&SkazStorage.spellbookData){
       const key=SkazStorage.snapshotKey();
       readCardBook().then(book=>{
@@ -874,25 +874,58 @@ const SkazCatalog = (() => {
     if(!response.ok)throw new Error('Материал недоступен');
     return acceptCatalogReferences(await response.json());
   }
-  async function loadRelated(entry,token) {
+  function relatedFeedback(text){
+    const status=document.getElementById('catalog-related-feedback');
+    if(status)status.textContent=text;
+  }
+  function setRelatedBusy(region,busy){
+    region.setAttribute('aria-busy',String(busy));
+    for(const action of region.querySelectorAll('button'))action.setAttribute('aria-disabled',String(busy));
+  }
+  async function loadRelated(entry,token,returnToLink) {
+    const region=document.getElementById('catalog-related');
+    if(!region||region.getAttribute('aria-busy')==='true')return;
+    const retry=region.querySelector('#catalog-related-retry');
+    const originalFocus=document.activeElement;
+    if(retry){setRelatedBusy(region,true);relatedFeedback('Повторяем загрузку связей…');}
     try {
       let related=relatedCache.get(entry.id);
       if(!related){const value=await getEntry(entry.id);related=value.related;relatedCache.set(entry.id,related);}
       if(!detailVisible(token))return;
-      const region=document.getElementById('catalog-related');
-      if(region)region.innerHTML=related.map(item=>`<button data-catalog-related="${escape(item.id)}">${escape(item.name.ru)} · ${escape(item.name.en)} <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>`).join('');
+      const restoreRetry=retry&&document.activeElement===retry;
+      region.innerHTML=related.map(item=>'<button data-catalog-related="'+escape(item.id)+'">'+escape(item.name.ru)+' · '+
+        escape(item.name.en)+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>').join('');
+      setRelatedBusy(region,false);
+      relatedFeedback('');
+      if(returnToLink&&document.activeElement===originalFocus){
+        const link=[...region.querySelectorAll('[data-catalog-related]')].find(button=>button.dataset.catalogRelated===returnToLink);
+        link?.focus();
+      }else if(restoreRetry){
+        (region.querySelector('[data-catalog-related]')||document.getElementById('catalog-links-title'))?.focus();
+      }
     }catch{
-      if(detailVisible(token)){const region=document.getElementById('catalog-related');if(region)region.innerHTML='<p>Не удалось открыть связи.</p><button id="catalog-related-retry">Повторить</button>';}
+      if(!detailVisible(token))return;
+      if(!retry)region.innerHTML='<button id="catalog-related-retry">Повторить загрузку связей</button>';
+      setRelatedBusy(region,false);
+      relatedFeedback('Не удалось загрузить список связей.');
     }
   }
   async function openRelated(id) {
     if(!detailVisible(detailSerial)||!currentEntry?.links?.includes(id))return;
+    const region=document.getElementById('catalog-related');
+    if(!region||region.getAttribute('aria-busy')==='true')return;
     const previous=currentEntry,token=++detailSerial;
-    const region=document.getElementById('catalog-related');if(region)region.innerHTML='<p>Открываем материал…</p>';
+    setRelatedBusy(region,true);
+    relatedFeedback('Открываем материал…');
     try{
       const value=await getEntry(id);if(!detailVisible(token))return;
-      trail.push(previous);if(trail.length>20)trail.shift();showDetails(value.entry,value.related);
-    }catch{if(detailVisible(token)&&region)region.innerHTML='<p>Материал недоступен. Проверь соединение.</p><button id="catalog-related-retry">Повторить</button>';}
+      trail.push({entry:previous,relatedId:id});if(trail.length>20)trail.shift();
+      showDetails(value.entry,value.related);
+    }catch{
+      if(!detailVisible(token))return;
+      setRelatedBusy(region,false);
+      relatedFeedback('Материал недоступен. Выбери эту связь ещё раз.');
+    }
   }
   async function openReference(id,onBack,valid) {
     if(typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
@@ -1092,7 +1125,9 @@ const SkazCatalog = (() => {
     }
     if(button.id==='catalog-material-load'){void loadMaterialDetails();return;}
     if(button.id==='catalog-related-retry'&&currentEntry)loadRelated(currentEntry,detailSerial);
-    if(button.id==='catalog-detail-back'&&trail.length&&detailVisible(detailSerial))showDetails(trail.pop());
+    if(button.id==='catalog-detail-back'&&trail.length&&detailVisible(detailSerial)){
+      const previous=trail.pop();showDetails(previous.entry,undefined,previous.relatedId);
+    }
     if(button.id==='catalog-reference-back'&&referenceReturn){const previous=referenceReturn;if(!previous.valid())return;++detailSerial;referenceReturn=null;trail=[];previous.onBack();}
     if(button.id==='catalog-artifact-clear'){
       if(kind!=='artifact'||status!=='artifact-filters-unavailable'||ownerKey!==snapshot()||queryPending())return;
