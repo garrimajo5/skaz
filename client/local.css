@@ -82,6 +82,34 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 .resource-review{min-height:0;flex:1}
 #dialog-content:has(.wallet-review){display:block}
 .wallet-review{min-block-size:max-content}
+.wallet-review-label { display: none; }
+.wallet-review th, .wallet-review-label { overflow-wrap: normal; }
+@media (max-width: 480px) {
+  .wallet-review table,
+  .wallet-review tbody { display: block; }
+  .wallet-review { position: relative; }
+  .wallet-review table > thead {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wallet-review tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--line);
+  }
+  .wallet-review tbody :is(th, td) { padding: 0; border: 0; }
+  .wallet-review tbody th { grid-column: 1 / -1; }
+  .wallet-review-label { display: block; color: var(--muted); }
+}
 dialog:has(.wallet-fields){height:auto;width:min(36rem,calc(100% - 24px))}
 dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24px)); }
 #wallet-operations { display: grid; gap: 12px; min-inline-size: 0; }
