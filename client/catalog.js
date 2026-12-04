@@ -110,8 +110,10 @@ const SkazCatalog = (() => {
   const monsterTypes={aberration:'Аберрация',beast:'Зверь',celestial:'Небожитель',construct:'Конструкт',dragon:'Дракон',elemental:'Элементаль',fey:'Фея',fiend:'Исчадие',giant:'Великан',humanoid:'Гуманоид',monstrosity:'Монстр',ooze:'Слизь',plant:'Растение',undead:'Нежить'};
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
+  const artifactTypes={armor:itemTypes.armor,ring:itemTypes.ring,rod:itemTypes.rod,staff:itemTypes.staff,wand:itemTypes.wand,weapon:itemTypes.weapon,wondrous:itemTypes.wondrous,other:'Другое'};
+  const equipmentTypeLabel=type=>itemTypes[type]||artifactTypes[type]||type;
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
-  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
@@ -174,6 +176,7 @@ const SkazCatalog = (() => {
     spell:[['level','Круг ↑'],['level-desc','Круг ↓'],['school','Школа']],
     monster:[['challenge','Опасность ↑'],['challenge-desc','Опасность ↓']],
     item:[['rarity','Редкость ↑'],['rarity-desc','Редкость ↓'],['item-type','Тип предмета']],
+    artifact:[['item-type','Тип артефакта']],
   };
   const draftValues = () => searchDraft || {q:query,scope:searchScope,kind,sort,[filterKeys[kind]]:detailFilter,...extraFilters};
   function sourceChoices(category, selected) {
@@ -253,7 +256,7 @@ const SkazCatalog = (() => {
     update('damageType',spellDamageChoices(),draft.damageType);
   }
   function filterControl(category,value='',extra={}) {
-    const key=filterKeys[category];if(!key)return '';
+    const key=filterKeys[category];if(!key&&!extraKeys[category])return '';
     const label={spell:'Уровень заклинания',monster:'Опасность от',item:'Редкость предмета',mechanic:'Раздел механик'}[category];
     const options=category==='spell'?Array.from({length:10},(_,i)=>[String(i),i===0?'Заговор':i+' уровень']):category==='monster'?['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))].map(v=>[v,v]):category==='mechanic'?Object.entries(mechanicCategories):Object.entries(rarityLabels);
     const select=selectFilter;
@@ -272,11 +275,13 @@ const SkazCatalog = (() => {
       +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
       +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
       +select('habitat','Местность · часть SRD 5.1',habitatChoices(),extra.habitat):'';
-    const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
+    const typeChoices=category==='item'?itemTypes:category==='artifact'?artifactTypes:null;
+    const items=typeChoices?select('itemType',category==='artifact'?'Тип артефакта':'Тип предмета',Object.entries(typeChoices),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
-    const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
+    const source=['spell','monster','item','artifact'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
     const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–9',spellDamageChoices(),extra.damageType):'';
-    return select(key,label,options,value,invalidRange)+spells+monsters+items+source+spellDamage
+    const primary=key?select(key,label,options,value,invalidRange):'';
+    return primary+spells+monsters+items+source+spellDamage
       +(category==='monster'?`<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p><span id="${challengeRangeHint}" class="visually-hidden"${invalidRange?'':' hidden'}>${challengeRangeError}</span>`:'');
   }
 
@@ -398,7 +403,7 @@ const SkazCatalog = (() => {
           results.innerHTML=entries.map((entry,index)=>{
             const name=escape(entry.name.ru),info=entry.item;
             const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
-            const facts=info?[itemTypes[info.type],rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
+            const facts=info?[equipmentTypeLabel(info.type),rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
             return `<article class="inventory-picker-row">
               <button type="button" class="inventory-item-main" data-pick-entry="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-picker-facts-${index}">
                 ${art}<span class="inventory-item-copy"><strong>${name}</strong><small id="inventory-picker-facts-${index}">${escape([entry.name.en,facts].filter(Boolean).join(' · '))}</small></span>
@@ -527,9 +532,11 @@ const SkazCatalog = (() => {
     return `<span class="catalog-ready-caption">${text}</span><span class="catalog-retained-caption" aria-hidden="true">${retainedSearchLabel}</span>`;
   }
 
+  const legacyArtifactFilters=Symbol('legacy artifact filters');
   function results() {
     if(queryPending())return '<p class="empty">Запрос изменён. Результаты обновятся после поиска.</p>';
     if (status === 'loading' || status === 'idle' || status === 'ready' && resultOwner !== owner()) return '<p class="empty">Загружаем каталог…</p>';
+    if(status==='artifact-filters-unavailable')return '<div class="empty"><h2>Фильтры артефактов недоступны</h2><p>Этот выпуск поддерживает поиск артефактов по названию и источнику. Можно снять тип, настройку и сортировку по типу.</p><button id="catalog-artifact-clear">Снять эти фильтры</button></div>';
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Не удалось получить результаты. Запрос и фильтры сохранены. Попробуй повторить поиск.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
@@ -573,7 +580,7 @@ const SkazCatalog = (() => {
       add('Опасность',m.challenge);add('Класс доспеха',m.armorClass);add('Хиты (базовые)',m.hitPoints);
       add('Скорость',Object.entries(movementLabels).filter(([key])=>present(m.speed?.[key])).map(([key,label])=>label+' '+m.speed[key]+' фт').join(' · '));
     }else if(entry.item||entry.artifact){const i=entry.item||entry.artifact;
-      subtitle=(entry.kind==='artifact'?'Артефакт · ':'')+(itemTypes[i.type]||i.type||'Предмет');
+      subtitle=(entry.kind==='artifact'?'Артефакт · ':'')+(equipmentTypeLabel(i.type)||'Предмет');
       if(entry.kind!=='artifact')add('Редкость',rarityLabels[i.rarity]||i.rarity);
       add('Настройка',i.attunement===true?'Требуется':i.attunement===false?'Не требуется':null);
       if(i.attunementRequirement)add('Кем настраивается',i.attunementRequirement);
@@ -603,7 +610,7 @@ const SkazCatalog = (() => {
     if(entry.spell){const s=entry.spell;parts.push(s.level===0?'Заговор':`${s.level} ур`,String(s.castingTime||'').split(',')[0],s.range?.type==='feet'?s.range.feet+' фт':({self:'На себя',touch:'Касание',sight:'Видимость',unlimited:'Не ограничена',special:'Особая'}[s.range?.type]||''));if(s.ritual)parts.push('Ритуал');if(s.concentration)parts.push('Концентрация');}
     if(entry.monster){const m=entry.monster;parts.push(monsterTypes[m.type]||m.type,`Опасность ${m.challenge}`,`КД ${m.armorClass}`,`Хиты ${m.hitPoints}`);}
     const item=entry.item||entry.artifact;
-    if(item){parts.push(itemTypes[item.type]||item.type);if(item.rarity)parts.push(rarityLabels[item.rarity]||item.rarity);parts.push(item.attunement?'Требует настройки':'Без настройки');}
+    if(item){parts.push(equipmentTypeLabel(item.type));if(item.rarity)parts.push(rarityLabels[item.rarity]||item.rarity);parts.push(item.attunement?'Требует настройки':'Без настройки');}
     if(entry.mechanic)parts.push(mechanicCategories[entry.mechanic.category]||entry.mechanic.category);
     return parts.length?`<ul class="catalog-card-summary" aria-label="Краткие характеристики">${parts.filter(Boolean).map(value=>`<li>${escape(value)}</li>`).join('')}</ul>`:'';
   }
@@ -636,6 +643,7 @@ const SkazCatalog = (() => {
     if(detailFilter && filterKeys[kind])params.set(filterKeys[kind],detailFilter);
     for(const key of extraKeys[kind]||[])if(extraFilters[key])params.set(key,extraFilters[key]);
     const includePublisher=kind==='spell'&&Boolean(query);
+    const usesArtifactFilters=kind==='artifact'&&(params.has('itemType')||params.has('attunement')||/^item-type(?:-desc)?$/.test(sort));
     if(includePublisher)params.set('includeSpellSourceLinks','1');
     const publisherQuery=new URLSearchParams(params);
     publisherQuery.delete('offset');
@@ -667,6 +675,9 @@ const SkazCatalog = (() => {
       const catalogRequest=request('/api/catalog?'+params);
       const coverageRequest=request('/api/catalog/coverage').then(read);
       const values=await Promise.all([catalogRequest.then(async response=>{
+        if(response.status===400&&usesArtifactFilters&&!Array.isArray((await coverageRequest).filters?.sources?.artifact)){
+          throw legacyArtifactFilters;
+        }
         if(response.status===400&&includePublisher&&!Object.hasOwn(await coverageRequest,'spellSourceLinkSources')){
           // An already open tab can outlive a rollback to the older API.
           if(requestId!==serial||requestedOwner!==snapshot())return null;
@@ -691,7 +702,11 @@ const SkazCatalog = (() => {
       if(requestId!==serial||requestedOwner!==snapshot())return;
       publisherResponse=includePublisher?{key:requestedPublisherKey,owner:account,group:checkedPublisherGroup(result.spellSourceLinks)}:null;
       status='ready';
-    } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; publisherResponse=null;status = 'error'; }
+    } catch (error) {
+      if(requestId!==serial||requestedOwner!==snapshot())return;
+      publisherResponse=null;
+      status=error===legacyArtifactFilters?'artifact-filters-unavailable':'error';
+    }
     holdingResults=false;
     const shouldFocus=focusResults&&requestedFilterVersion===filterDisclosureVersion&&document.activeElement===focusResults;
     refresh();
@@ -1079,6 +1094,22 @@ const SkazCatalog = (() => {
     if(button.id==='catalog-related-retry'&&currentEntry)loadRelated(currentEntry,detailSerial);
     if(button.id==='catalog-detail-back'&&trail.length&&detailVisible(detailSerial))showDetails(trail.pop());
     if(button.id==='catalog-reference-back'&&referenceReturn){const previous=referenceReturn;if(!previous.valid())return;++detailSerial;referenceReturn=null;trail=[];previous.onBack();}
+    if(button.id==='catalog-artifact-clear'){
+      if(kind!=='artifact'||status!=='artifact-filters-unavailable'||ownerKey!==snapshot()||queryPending())return;
+      delete extraFilters.itemType;
+      delete extraFilters.attunement;
+      if(/^item-type(?:-desc)?$/.test(sort))sort='';
+      if(searchDraft){
+        delete searchDraft.itemType;
+        delete searchDraft.attunement;
+        if(/^item-type(?:-desc)?$/.test(searchDraft.sort))searchDraft.sort='';
+      }
+      offset=0;
+      render();
+      document.getElementById('catalog-results')?.focus({preventScroll:true});
+      void load();
+      return;
+    }
     if (button.id === 'catalog-retry'||button.id==='catalog-publisher-retry') {
       document.getElementById('catalog-results')?.focus({preventScroll:true});
       if(button.id==='catalog-publisher-retry')publisherResponse=null;

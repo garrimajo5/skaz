@@ -361,7 +361,7 @@ test('structured search preserves filters across cards and paging, resets page o
  h.click('catalog-reset');assert.doesNotMatch(h.requests[6].url,/kind=|level=|challenge=|rarity=/);assert.match(h.requests[6].url,/offset=0/);
 });
 test('category change exposes only applicable control without applying or losing draft search',()=>{
- const h=harness();h.changeKind('spell');assert.match(h.region.innerHTML,/name="level"/);assert.match(h.region.innerHTML,/Заговор/);h.changeKind('monster');assert.match(h.region.innerHTML,/1\/8/);assert.doesNotMatch(h.region.innerHTML,/name="level"/);h.changeKind('item');assert.match(h.region.innerHTML,/name="rarity"/);h.changeKind('artifact');assert.equal(h.region.innerHTML,'');assert.equal(h.requests.length,0);
+ const h=harness();h.changeKind('spell');assert.match(h.region.innerHTML,/name="level"/);assert.match(h.region.innerHTML,/Заговор/);h.changeKind('monster');assert.match(h.region.innerHTML,/1\/8/);assert.doesNotMatch(h.region.innerHTML,/name="level"/);h.changeKind('item');assert.match(h.region.innerHTML,/name="rarity"/);h.changeKind('artifact');assert.match(h.region.innerHTML,/Тип артефакта/);assert.doesNotMatch(h.region.innerHTML,/name="rarity"|name="challengeMin"/);assert.equal(h.requests.length,0);
 });
 
 test('monster type and size drafts survive rerender, apply together and clear when leaving bestiary',async()=>{
@@ -379,7 +379,11 @@ test('item filters retain explicit no-attunement through drafts, submit and pagi
  h.submit('',{kind:'item',itemType:'ring',attunement:'false',rarity:'uncommon',size:'medium'});
  assert.match(h.requests[0].url,/itemType=ring/);assert.match(h.requests[0].url,/attunement=false/);assert.doesNotMatch(h.requests[0].url,/size=/);
  respond(h.requests[0],{entries:[entry],total:21});respond(h.requests[1],coverage);await settle();h.click('catalog-next');assert.match(h.requests[2].url,/attunement=false/);
- h.submit('',{kind:'artifact',itemType:'ring',attunement:'false'});assert.doesNotMatch(h.requests[4].url,/itemType=|attunement=/);
+ h.submit('',{kind:'artifact',itemType:'ring',attunement:'false',rarity:'rare',sort:'item-type',source:'SRD'});
+ const artifactParams=new URL(h.requests[4].url,'http://fixture').searchParams;
+ assert.equal(artifactParams.get('itemType'),'ring');assert.equal(artifactParams.get('attunement'),'false');
+ assert.equal(artifactParams.get('source'),'SRD');assert.equal(artifactParams.get('sort'),'item-type');
+ assert.equal(artifactParams.has('rarity'),false);
  h.click('catalog-reset');assert.doesNotMatch(h.view(),/name="itemType"|name="attunement"/);
 });
 
@@ -1201,4 +1205,50 @@ test('failure of an earlier query keeps the mounted cards for the next draft',as
  await settle();
  assert.match(h.region.innerHTML,/Ничего не найдено/);
  assert.equal(h.searchStatus.textContent,'');
+});
+
+test('artifact search reports older APIs and only relaxes filters after an explicit action',async()=>{
+ const h=harness('http:',true);
+ const fields={kind:'artifact',itemType:'wondrous',attunement:'true',source:'SRD',sort:'item-type'};
+ h.submit('Orb',fields);
+ h.requests[0].resolve({ok:false,status:400});
+ respond(h.requests[1],coverage);
+ await settle();
+ assert.match(h.region.innerHTML,/Фильтры артефактов недоступны/);
+ assert.equal(h.requests.length,2);
+ h.click('catalog-artifact-clear');
+ const params=new URL(h.requests[2].url,'http://fixture').searchParams;
+ assert.equal(params.get('q'),'Orb');
+ assert.equal(params.get('kind'),'artifact');
+ assert.equal(params.get('source'),'SRD');
+ assert.equal(params.has('itemType'),false);
+ assert.equal(params.has('attunement'),false);
+ assert.equal(params.has('sort'),false);
+ respond(h.requests[2],{entries:[entry],total:1});
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.match(h.region.innerHTML,/Найдено: 1/);
+});
+
+test('artifact validation errors on a current API are not mistaken for a rollback',async()=>{
+ const h=harness('http:',true);
+ h.submit('Orb',{kind:'artifact',itemType:'invalid'});
+ h.requests[0].resolve({ok:false,status:400});
+ respond(h.requests[1],{...coverage,filters:{sources:{artifact:[]}}});
+ await settle();
+ assert.match(h.region.innerHTML,/Каталог недоступен/);
+ assert.doesNotMatch(h.region.innerHTML,/catalog-artifact-clear/);
+});
+
+test('artifact type labels agree in filters, cards and list results',async()=>{
+ const h=harness();
+ const unknownType={...entry,kind:'artifact',artifact:{type:'other',attunement:false}};
+ h.submit('',{kind:'artifact',itemType:'other'});
+ respond(h.requests[0],{entries:[unknownType],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ assert.match(h.view(),/value="other" selected>Другое/);
+ assert.match(h.region.innerHTML,/Артефакт · Другое/);
+ h.click('',{catalogLayout:'list'});
+ assert.match(h.region.innerHTML,/>Другое</);
 });

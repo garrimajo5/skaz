@@ -285,7 +285,7 @@ POST `/api/characters` с обычными защитными заголовка
 
 ### Дополнительные фильтры бестиария и предметов
 
-GET `/api/catalog` принимает `monsterType` (14 типов из схемы) и `size` (tiny/small/medium/large/huge/gargantuan) только при `kind=monster`; они сочетаются с `challenge`. `itemType` (armor/potion/ring/rod/scroll/staff/wand/weapon/wondrous) и `attunement=true|false` доступны только при `kind=item`, вместе с `rarity`. Неизвестные/пустые значения, повторные параметры и неверная категория возвращают 400. Запись без структурированных полей не совпадает с фильтром, в том числе с false. Пример: `?kind=monster&monsterType=beast&size=medium&challenge=1%2F8`; `?kind=item&itemType=ring&attunement=false`.
+GET `/api/catalog` принимает `monsterType` (14 типов из схемы) и `size` (tiny/small/medium/large/huge/gargantuan) только при `kind=monster`; они сочетаются с `challenge`. При `kind=item` доступны `itemType` (armor/potion/ring/rod/scroll/staff/wand/weapon/wondrous), `attunement=true|false` и `rarity`. При `kind=artifact` доступны `itemType` (armor/ring/rod/staff/wand/weapon/wondrous/other), `attunement=true|false`, `source` и общая сортировка `item-type`. Выборы `filters.sources.artifact` в охвате включают только доступные аккаунту записи. Неизвестные/пустые значения, повторные параметры и неверная категория возвращают 400. Запись без структурированных полей не совпадает с фильтром, в том числе с false. Пример: `?kind=monster&monsterType=beast&size=medium&challenge=1%2F8`; `?kind=item&itemType=ring&attunement=false`.
 
 
 ### Разделы механик
