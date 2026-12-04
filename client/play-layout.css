@@ -1445,7 +1445,7 @@ body[data-page="play"] .play-layout { display: block; }
   .play-screen #quick-state #rest .quick-rest-label { display: inline; }
   .play-screen #quick-state .quick-tools { justify-self: end; }
   .play-screen #quick-state .quick-tools-panel { inset-inline: auto 0; }
-  .play-screen #quick-resource-list[data-show-exhausted="false"] [data-resource-exhausted]:not(:focus-within, :has(.tracker-pending)) { display: none; }
+  .play-screen #quick-resource-list[data-show-exhausted="false"] [data-resource-exhausted]:not(:focus-within, :has(.tracker-pending), [data-resource-undo-focus]) { display: none; }
   .play-screen #quick-state .quick-resources { overflow: visible; padding: 0; }
   .play-screen #quick-state .resource-controls { display: grid; inline-size: 100%; gap: 6px; }
   .play-screen #quick-state .quick-resources .resource-group {

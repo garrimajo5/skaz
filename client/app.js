@@ -666,13 +666,14 @@ function releaseDialogNotice(){
  clearTimeout(toastTimer);
  toastVersion++;
  returnToastFocus=null;
+ resetUndoTabFocus();
  toastFocusEntry=null;
  notification.classList.remove('show');
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
 }
 function closeSessionMenuForAction(){
- const menu=$('#session-menu');
+ const menu=document.getElementById('session-menu');
  if(!menu?.open)return;
  const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
  menu.open=false;
@@ -817,7 +818,11 @@ function scheduleWorkspaceNotice(){
   positionWorkspaceNotice();
  });
 }
-let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry;
+let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry,undoTabFocus;
+function resetUndoTabFocus(){
+ undoTabFocus=null;
+ $('#quick-state [data-resource-undo-focus]')?.removeAttribute('data-resource-undo-focus');
+}
 function rememberToastFocus(event){
  const target=event.relatedTarget;
  if(target?.isConnected&&target!==document.body&&!$('#toast').contains(target)){
@@ -825,10 +830,11 @@ function rememberToastFocus(event){
  }
 }
 $('#toast').addEventListener('focusin',rememberToastFocus);
-function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
+function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  returnToastFocus?.();
+ resetUndoTabFocus();
  toastFocusEntry=null;
  if(inDialog&&dialog.open){
   if(notification.parentElement!==dialog)dialog.append(notification);
@@ -857,6 +863,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  const hide=()=>{
   const target=returnToastFocus();
   returnToastFocus=null;
+  resetUndoTabFocus();
   toastFocusEntry=null;
   notification.classList.remove('show');
   resetWorkspaceNoticeLayout(notification);
@@ -874,6 +881,36 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
  if(page==='campaign')SkazCampaign.scheduleNotice();
  if(undo){
   const action=$('#undo');
+  if(resourceUndo&&resourceFocus&&notification.dataset.position==='top'){
+   let enteredFromResource=false,heldGroup;
+   const releaseGroup=()=>{
+    heldGroup?.removeAttribute('data-resource-undo-focus');
+    heldGroup=null;
+    enteredFromResource=false;
+   };
+   action.addEventListener('blur',()=>queueMicrotask(releaseGroup));
+   undoTabFocus=event=>{
+    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
+      version!==toastVersion||!sameScope())return;
+    const origin=trigger.isConnected&&!trigger.disabled?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
+    if(!origin)return;
+    const active=document.activeElement;
+    if(active===origin&&!event.shiftKey){
+     // An exhausted resource can become hidden as soon as focus leaves its group.
+     heldGroup=origin.closest?.('.resource-group');
+     heldGroup?.setAttribute('data-resource-undo-focus','');
+     action.focus({preventScroll:true});
+     enteredFromResource=document.activeElement===action;
+     if(enteredFromResource)event.preventDefault();
+     else releaseGroup();
+    }else if(active===action&&enteredFromResource){
+     // Continue normal tab order from the original resource after the floating action.
+     enteredFromResource=false;
+     origin.focus({preventScroll:true});
+     if(event.shiftKey&&document.activeElement===origin)event.preventDefault();
+    }
+   };
+  }
   action.onclick=()=>{
    if(used||version!==toastVersion)return;
    used=true;
@@ -934,7 +971,7 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId){
   const after=health?health.hp:resource.kind==='hp'?Math.max(0,Math.min(command.maximum,command.before+delta)):command.before+delta,actual=after-command.before;
   const inverse=health?{kind:'health',operation:'restore',temporaryBefore:health.tempHp,hpAfter:command.before,tempAfter:resource.temporaryBefore,concentrationBefore:health.concentration,concentrationAfter:command.resource.concentrationBefore,checksAfter:command.resource.checksBefore||[],deathAfter:command.resource.deathBefore}:resource;
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,'Отмена: '+label,false,command.mutationId);}:undefined;
-  toast(label+' · записано в очередь',undo);return true;
+  toast(label+' · записано в очередь',undo,{resourceUndo:true});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();
@@ -1199,7 +1236,13 @@ if(typeof ResizeObserver!=='undefined'){
  measure();
 }
 
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.getElementById('dialog')?.open){const menu=document.getElementById('session-menu');if(menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}}});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Tab')undoTabFocus?.(event);
+ if(event.key==='Escape'&&!$('#dialog')?.open){
+  const menu=$('#session-menu');
+  if(menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}
+ }
+});
 document.addEventListener('pointerdown',event=>{
  const menu=$('#session-menu');
  // Undo closes the menu on activation so its button cannot move during a press.
