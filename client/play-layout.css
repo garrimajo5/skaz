@@ -1846,3 +1846,11 @@ body[data-page="play"] .play-layout { display: block; }
   .inventory-picker-row { grid-template-columns: minmax(0, 1fr); }
   .inventory-picker-row > .primary { justify-self: start; }
 }
+
+/* First campaign entry shares the existing section action. */
+.section-first-action {
+  min-block-size: var(--touch);
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -448,7 +448,9 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
  const actorActionSelector='#workspace-health, #workspace-wallet';
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
-  ?document.activeElement?.closest?.('#main .workspace-actions button[id]')||document.activeElement?.closest?.(actorActionSelector)
+  ?document.activeElement?.closest?.('#main .workspace-actions button[id]')||
+   document.activeElement?.closest?.('#main button[data-section-focus-return]')||
+   document.activeElement?.closest?.(actorActionSelector)
   :null;
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
@@ -552,7 +554,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
   $$('.profile-sections a').find(link=>link.hash===sectionFocus.hash)?.focus({preventScroll:true});
  }
  if(actionFocus&&!actionFocus.isConnected&&document.activeElement===document.body){
-  const action=document.getElementById(actionFocus.id);
+  const action=document.getElementById(actionFocus.dataset?.sectionFocusReturn||actionFocus.id);
   if((action?.closest('#main .workspace-actions')||action?.matches?.(actorActionSelector))&&!action.disabled)action.focus({preventScroll:true});
  }
  restoreQuickResourceFocus(quick,resourceFocus);
