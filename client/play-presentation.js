@@ -209,11 +209,16 @@ const SkazPlayPresentation = (() => {
   }
 
   const walletNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+  /** @param {number} amount */
+  function walletNumberText(amount) {
+    return walletNumber.format(amount).replace(/[\u00a0\u202f]/g, ' ');
+  }
+
   /** @param {number} totalCopper */
-  function coinGold(totalCopper) { return walletNumber.format(totalCopper/100) + ' зм'; }
+  function coinGold(totalCopper) { return walletNumberText(totalCopper / 100) + ' зм'; }
 
   /** @param {number} count */
-  function coinCount(count) { return walletNumber.format(count).replace(/[\u00a0\u202f]/g, ' '); }
+  function coinCount(count) { return walletNumberText(count); }
 
   /** @param {WorkspaceActor} view */
   function walletAmount(view) {
