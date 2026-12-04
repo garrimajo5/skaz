@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/spellbook.js',import.meta.url),'utf8');
-function harness(preparedDefault=false){let firstView=true,key='hero:0',queuedBook=null,writeInFlight=false,workspaceMode;const tasks=[],requests=[],edits=[],handlers={};
+function harness(preparedDefault=false,canEdit=true){let firstView=true,key='hero:0',queuedBook=null,writeInFlight=false,workspaceMode;const tasks=[],requests=[],edits=[],handlers={};
  let focusCount = 0;
  const region = {
   id: 'personal-spell-results', innerHTML: '',
@@ -15,7 +15,7 @@ function harness(preparedDefault=false){let firstView=true,key='hero:0',queuedBo
   getElementById:id=>id==='personal-spell-search'?{elements:fields}:region
  };
  const fields=Object.fromEntries(['q','scope','level','ritual','concentration'].map(name=>[name,{value:''}]));let renderCount=0;
- const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{resourceWriteInFlight:()=>writeInFlight,spellLearningMode:()=>workspaceMode,queuedSpellbook:()=>queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
+ const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{can:scope=>scope==='character'&&canEdit,resourceWriteInFlight:()=>writeInFlight,spellLearningMode:()=>workspaceMode,queuedSpellbook:()=>queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
  return{tasks,requests,edits,region,fields,captureFilters:open=>vm.runInContext('SkazSpellbook.captureFilters',context)({querySelector:()=>open===null?null:{open}}),renders:()=>renderCount,focusCount:()=>focusCount,focusBody:()=>{document.activeElement=document.body;},view:()=>{let html=vm.runInContext('SkazSpellbook.view()',context);if(firstView&&!preparedDefault){firstView=false;handlers.click({target:{closest:()=>({dataset:{bookScope:'all'}})}});html=vm.runInContext('SkazSpellbook.view()',context);}return html;},setKey:v=>key=v,setQueuedBook:value=>queuedBook=value,setInFlight:value=>writeInFlight=value,setWorkspaceMode:value=>workspaceMode=value,updateResources:(settled=false)=>vm.runInContext('SkazSpellbook.updateResources('+settled+')',context),draft:(q,scope='all',level='',flags={})=>handlers.change({target:{form:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}}}}),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),search:(q,scope='all',level='',flags={})=>handlers.submit({target:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}},preventDefault(){}})};
 }
 const settle=()=>new Promise(r=>setImmediate(r));
@@ -102,6 +102,15 @@ test('personal ritual and concentration filters intersect and do not treat unkno
  h.tasks.shift()();h.requests[1].resolve({entries:[a,b,unknown]});await settle();assert.match(h.region.innerHTML,/Заклинание 0/);
  h.search('','all','',{ritual:'false'});assert.match(h.region.innerHTML,/Заклинания не найдены/);h.click('personal-spell-reset');assert.doesNotMatch(h.view(),/value="false" selected|value="true" selected/);
  h.setKey('other:0');h.search('stale','prepared','0',{concentration:'true'});assert.doesNotMatch(h.view(),/stale|value="true" selected/);
+});
+
+test('book labels only writable cards as editable',async()=>{
+ for(const canEdit of [false,true]){
+  const h=harness(true,canEdit);h.view();h.tasks.shift()();
+  h.requests[0].resolve({entries:[item(1),{...item(3),status:'prepared',alwaysPrepared:true}]});await settle();
+  assert.match(h.region.innerHTML,canEdit?/aria-label="Описание и отметка: Заклинание 1"/:/aria-label="Описание: Заклинание 1"/);
+  assert.match(h.region.innerHTML,/aria-label="Описание: Заклинание 3"/);
+ }
 });
 
 test('book groups cards by circle and keeps a single accessible reader with short facts',async()=>{

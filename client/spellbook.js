@@ -43,6 +43,7 @@ const SkazSpellbook = (() => {
   function spellCard(item,index){
     const {entry}=item;
     const spell=entry.spell;
+    const editable=!item.alwaysPrepared&&SkazStorage.can('character');
     const mark=item.alwaysPrepared?'Постоянно подготовлено':knownCaster()?'Известно':item.status==='prepared'?'Подготовлено':'Изучено';
     const school=spell?SkazUI.spellSchools[spell.school]||'Школа не указана':'';
     const subtitle=[entry.name.en,school].filter(Boolean).join(' · ');
@@ -53,7 +54,7 @@ const SkazSpellbook = (() => {
     const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
     return `<article class="book-spell-card${spell?.level===0?' is-cantrip':''}">
       <button type="button" class="book-spell-open" data-personal-spell="${escape(item.catalogId)}"
-        aria-label="${item.alwaysPrepared?'Описание':'Описание и отметка'}: ${escape(entry.name.ru)}"
+        aria-label="${editable?'Описание и отметка':'Описание'}: ${escape(entry.name.ru)}"
         aria-describedby="${subtitle?'book-card-subtitle-'+index+' ':''}book-card-mark-${index} book-card-facts-${index}${tags.length?' book-card-tags-'+index:''}">
         <span class="book-spell-main">
           ${art}
