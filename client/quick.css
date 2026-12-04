@@ -34,7 +34,7 @@ main{padding-bottom:var(--bottom-reserve,190px)!important}#toast{bottom:var(--bo
 
 body[data-examples="hide"] .demo-section{display:none}
 body[data-theme="atlas"]{--muted:#52665b;--warn:#805916}
-.action-row small,.campaign span,.source,.timeline-entry time,.book-description summary,.catalog-count{font-size:12px}
+.action-row small,.campaign span,.source,.timeline-entry .timeline-meta,.book-description summary,.catalog-count{font-size:12px}
 .book-description{grid-column:1/-1}.book-description p{white-space:pre-wrap;margin:8px 0}.book-circle{margin:8px 0 0}
 .catalog-spell-actions{display:flex;gap:16px;flex-wrap:wrap}.catalog-spell-actions p{flex-basis:100%;margin:0}
 .counter-actions{gap:16px}.counter-actions button{min-width:48px;min-height:48px}
