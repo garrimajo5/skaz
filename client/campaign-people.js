@@ -306,7 +306,7 @@ const SkazCampaign = (function(){
       <section class="panel campaign-panel"><h3>Текущая сессия</h3>
         <p>${esc(SkazStorage.sessionTitle())}</p><button data-page="journal">Открыть текущий журнал</button></section>
       <section class="panel campaign-panel"><h3>Прошлые сессии</h3>
-        ${data.sessions.filter(row=>row.archived).toReversed().map(row=>reference('session',row.id,null,data,'')).join('')||note('Архивных сессий пока нет.')}
+        ${data.sessions.filter(row=>row.archived).reverse().map(row=>reference('session',row.id,null,data,'')).join('')||note('Архивных сессий пока нет.')}
       </section>`;
   }
   function actionsSection(){

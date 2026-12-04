@@ -40,7 +40,7 @@ const SkazCoinWallet = (() => {
   }
 
   const denominations = Object.keys(copperValue);
-  const descending = denominations.toReversed();
+  const descending = [...denominations].reverse();
 
   function operation(gold, coins, {coin, kind, amount}) {
     if (!Object.hasOwn(copperValue, coin) || !['receive', 'spend'].includes(kind)) {

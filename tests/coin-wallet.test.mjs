@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
+import {runInNewContext} from 'node:vm';
 import Wallet from '../client/coin-wallet.js';
 import {createApp} from '../server/app.mjs';
 import {openStore} from '../server/store.mjs';
@@ -36,6 +37,16 @@ test('all official 2014 denominations compute a whole copper total and preserve 
   }
 });
 
+
+test('the browser wallet starts without Array.prototype.toReversed', async () => {
+  const script = await readFile(new URL('../client/coin-wallet.js',import.meta.url), 'utf8');
+  const result = runInNewContext(`
+    delete Array.prototype.toReversed;
+    ${script}
+    JSON.stringify(SkazCoinWallet.operation(1,{cp:0,sp:2,ep:0,pp:0},{coin:'sp',kind:'spend',amount:3}));
+  `);
+  assert.deepEqual(JSON.parse(result), {counts:{gp:0,...zero,ep:1,sp:4}, totalCopper:90, changeCopper:90});
+});
 
 test('wallet changes preserve exact copper, use the selected coin first and return deterministic change', () => {
   const receive = (coin, amount) => Wallet.operation(7, coins, {coin, kind:'receive', amount});
