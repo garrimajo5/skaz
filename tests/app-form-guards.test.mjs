@@ -1121,3 +1121,18 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
   'positionWorkspaceNotice();return shift;})()');
  assert.equal(shift,'0px 266px');
 });
+
+test('journal uses a type without a separator for untimed entries and escapes imported labels',()=>{
+ const h=harness();
+ const rows=h.run(`
+  state.journal=[{title:'Запись',time:'',kind:'Заметка',at:10,text:''},
+    {title:'Запись с временем',time:'19:24',kind:'Событие',at:11,text:''}];
+  [timelineRows('journal'),demoJournal(),journalRecordMetadata({time:'  ',kind:'<img>'})]
+ `);
+ for(const markup of [rows[0],rows[1]]){
+  assert.match(markup,/<span class="timeline-meta">Заметка<\/span>/);
+  assert.match(markup,/<time>19:24<\/time> · Событие/);
+  assert.doesNotMatch(markup,/> ?· Заметка/);
+ }
+ assert.equal(rows[2],'<span class="timeline-meta">&lt;img&gt;</span>');
+});
