@@ -1,5 +1,6 @@
 const SkazCharacterSheet=(()=>{
  const abilityNames={str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'};
+ const abilityLabels={str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
  const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 function validateLearning(value){if(![null,'known','prepared','spellbook'].includes(value))(()=>{throw new Error('Неверная модель изучения заклинаний');})();return value;}
 function validateSaves(value){if(!Array.isArray(value)||value.length>6||new Set(value).size!==value.length||value.some(id=>!['str','dex','con','int','wis','cha'].includes(id)))throw new Error('Неверные владения спасбросками');return [...value];}
@@ -29,23 +30,93 @@ function validateCasting(value){
   const ids=new Set();return value.counters.every(c=>{if(!exact(c,['id','name','current','max'])||!text(c.id,80)||!/^[a-zA-Z0-9-]{8,80}$/.test(c.id)||ids.has(c.id)||!text(c.name,80)||!text(c.current,16)||!text(c.max,16))return false;ids.add(c.id);return true;});
  }
 
+ const abilityModifier=score=>Math.floor((score-10)/2);
+ const signed=value=>value>=0?'+'+value:String(value);
+ const castingAbilities={int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
+
  function spellStats(stats,sheet){
   const casting=sheet?sheet.spellcasting:{ability:'cha',dcOverride:null,attackOverride:null};
   if(!casting)return null;
-  const proficiency=SkazProfileRules.proficiency(sheet?.level??5),modifier=Math.floor((stats.abilities[casting.ability]-10)/2);
+  const proficiency=SkazProfileRules.proficiency(sheet?.level??5),modifier=abilityModifier(stats.abilities[casting.ability]);
   return {proficiency,modifier,ability:casting.ability,dc:casting.dcOverride??(proficiency===null?null:8+proficiency+modifier),attack:casting.attackOverride??(proficiency===null?null:proficiency+modifier),manualDc:casting.dcOverride!==null,manualAttack:casting.attackOverride!==null};
  }
- function spellTiles(stats,sheet){const c=spellStats(stats,sheet);if(!c)return '';return [['СЛ заклинаний',c.dc??'Укажи вручную',c.manualDc],['Атака заклинанием',c.attack===null?'Укажи вручную':(c.attack>=0?'+':'')+c.attack,c.manualAttack]].map(([label,value,manual])=>'<div class="spell-stat"><span>'+label+'</span><strong>'+value+'</strong>'+(manual?'<small>изменено вручную</small>':'')+'</div>').join('');}
+ function renderSpellTiles(c){
+  if(!c)return '';
+  return [['СЛ заклинаний',c.dc??'Укажи вручную',c.manualDc],['Атака заклинанием',c.attack===null?'Укажи вручную':signed(c.attack),c.manualAttack]].map(([label,value,manual])=>'<div class="spell-stat"><span>'+label+'</span><strong>'+value+'</strong>'+(manual?'<small>изменено вручную</small>':'')+'</div>').join('');
+ }
+ function spellTiles(stats,sheet){return renderSpellTiles(spellStats(stats,sheet));}
 
- function effectiveSaves(sheet){const manual=sheet?(sheet.saveProficiencies||[]):['dex','cha'],granted=typeof SkazStorage!=='undefined'?SkazStorage.classSaveBenefits?.():null;return [...new Set([...manual,...(granted&&sheet&&granted.level===sheet.level?granted.saveProficiencies:[])])];}
- function abilityRow(stats,sheet){const profs=effectiveSaves(sheet);return '<button id="play-checks" class="play-abilities" aria-label="Открыть проверки и навыки">'+Object.entries(abilityNames).map(([id,name])=>{const n=Math.floor((stats.abilities[id]-10)/2);return '<span>'+name+' <b>'+(n>=0?'+':'')+n+'</b>'+(profs.includes(id)?'<span class="save-proficient" data-ui-icon="saved"></span><span class="visually-hidden"> · Владение спасброском</span>':'')+'</span>';}).join('')+'</button>';}
- function checks(){const stats=SkazStorage.stats(),sheet=SkazStorage.sheet();if(SkazProfileRules.proficiency(sheet?.level??5)===null)return modal('<h2>Проверки и навыки</h2><p>Для уровня вне таблицы 2014 бонус мастерства нужно определить вручную. Сохранённый уровень не изменён.</p>');const profs=effectiveSaves(sheet),bonus=2+Math.floor(((sheet?.level||5)-1)/4),signed=n=>(n>=0?'+':'')+n;
- const skills={str:'Атлетика',dex:'Акробатика, Ловкость рук, Скрытность',con:'Навыков нет',int:'Анализ, История, Магия, Природа, Религия',wis:'Внимательность, Выживание, Медицина, Проницательность, Уход за животными',cha:'Выступление, Запугивание, Обман, Убеждение'};
- const saveOrigin=SkazStorage.classSaveBenefits?.(),saveNote=saveOrigin&&sheet&&saveOrigin.level===sheet.level?'<p>'+esc(saveOrigin.origin?.name||'Классовое владение')+': бонус мастерства учтён в спасбросках.'+(saveOrigin.deathSaveProficiency?' В спасбросках от смерти также добавь мастерство +'+bonus+'.':'')+'</p>':'';
- const candidate=SkazStorage.classCheckBenefits?.(),checkBenefit=candidate&&sheet&&candidate.level===sheet.level?candidate:null;
- const checkNote=checkBenefit?'<p>'+esc(checkBenefit.origin.name)+': ниже отдельно показаны проверки без владения. Если к проверке уже добавляется мастерство, этот бонус не применяется. Инициатива на листе остаётся ручным итогом; не прибавляй бонус повторно.</p>':'';
- const trained=SkazStorage.classSkills?.();if(trained){modal('<h2>Проверки и навыки</h2>'+saveNote+'<p>Мастерство +'+bonus+'. В навыках учтены подтверждённые владения, Компетентность'+(trained.jackOfAllTrades?' и половина мастерства от Мастера на все руки.':'.')+' Ситуативные поправки учитывай вручную.</p>'+Object.entries(abilityNames).map(([id,name])=>{const mod=Math.floor((stats.abilities[id]-10)/2);return '<section><h3>'+name+' · проверка без владения '+signed(mod+(trained.jackOfAllTrades?Math.floor(bonus/2):0))+'</h3><p>Спасбросок '+signed(mod+(profs.includes(id)?bonus:0))+(profs.includes(id)?' <span class="save-proficient" data-ui-icon="saved"></span><span class="visually-hidden"> · Владение спасброском</span>':'')+'</p>'+trained.skills.filter(o=>o.ability===id).map(o=>'<p>'+esc(o.name)+' <strong>'+esc(signed(o.modifier))+'</strong> · '+({expertise:'Компетентность',proficient:'владение',untrained:trained.jackOfAllTrades?'Мастер на все руки':'без владения'}[o.rank])+(o.minimumD20===10?' · Надёжный талант: к20 не ниже10, итог от '+signed(10+o.modifier):'')+'</p>').join('')+'</section>';}).join('')+(trained.tools?'<section><h3>Воровские инструменты</h3><p>Бонус владения '+signed(trained.tools.proficiencyBonus)+'. Добавь модификатор характеристики, выбранной для этой проверки.'+(trained.tools.minimumD20===10?' Надёжный талант: результат к20 от1 до9 считается10.':'')+'</p></section>':''));return;}
- modal('<h2>Проверки и навыки</h2>'+saveNote+checkNote+'<p>Мастерство +'+bonus+'. <span class="ui-inline-icon" data-ui-icon="saved"></span> Владение спасброском. Модификатор проверки не включает владение навыком, компетентность и ситуативные поправки: добавь их по своему листу.</p>'+Object.entries(abilityNames).map(([id,name])=>{const mod=Math.floor((stats.abilities[id]-10)/2);return '<section><h3>'+name+' · проверка '+signed(mod)+'</h3>'+(checkBenefit?.untrainedAbilities.includes(id)?'<p>Без владения · '+esc(checkBenefit.origin.name)+': <strong>'+signed(mod+checkBenefit.bonus)+'</strong></p>':'')+'<p>Спасбросок '+signed(mod+(profs.includes(id)?bonus:0))+(profs.includes(id)?' <span class="save-proficient" data-ui-icon="saved"></span><span class="visually-hidden"> · Владение спасброском</span>':'')+'</p><p>'+skills[id]+'</p></section>';}).join(''));
+ function abilityFacts(stats,sheet,granted){
+  const proficiency=SkazProfileRules.proficiency(sheet?.level??5);
+  const manual=sheet?sheet.saveProficiencies??[]:['dex','cha'];
+  const inherited=granted&&sheet&&granted.level===sheet.level?granted.saveProficiencies??[]:[];
+  const proficiencies=new Set([...manual,...inherited]);
+  const abilities=Object.fromEntries(Object.keys(abilityNames).map(id=>{
+   const score=stats.abilities[id];
+   const modifier=abilityModifier(score);
+   const proficient=proficiencies.has(id);
+   const saveBonus=proficient?proficiency:0;
+   const save=saveBonus===null?null:modifier+saveBonus;
+   return [id,{score,modifier,proficient,save}];
+  }));
+  return {proficiency,abilities};
+ }
+ function saveMark(proficient){
+  return proficient?' <span class="save-proficient" data-ui-icon="saved" aria-hidden="true"></span><span class="visually-hidden"> · Владение спасброском</span>':'';
+ }
+ function abilityRow(stats,sheet){
+  const granted=typeof SkazStorage==='undefined'?null:SkazStorage.classSaveBenefits?.();
+  const {abilities}=abilityFacts(stats,sheet,granted);
+  return '<button id="play-checks" class="play-abilities" aria-label="Открыть проверки и навыки">'+Object.entries(abilities).map(([id,fact])=>'<span>'+abilityNames[id]+' <b>'+signed(fact.modifier)+'</b>'+saveMark(fact.proficient)+'</span>').join('')+'</button>';
+ }
+
+ function overview(stats,sheet,granted,note){
+  const {proficiency,abilities}=abilityFacts(stats,sheet,granted);
+  const cast=spellStats(stats,sheet);
+  const vitals=[
+   ['КД',stats.armorClass],['Инициатива',signed(stats.initiative)],['Скорость',stats.speed+' <small>фт</small>'],
+   ['Мастерство',proficiency===null?'—':signed(proficiency)]
+  ];
+  return `<div class="hero-metrics">
+   <section class="panel hero-vitals-panel" aria-label="Боевые показатели">
+    <h2>Бой и подвижность</h2>
+    <dl class="hero-vitals-list">${vitals.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <p class="small">${esc(note)}</p>
+   </section>
+   ${cast?`<section class="panel hero-magic-panel" aria-label="Магические показатели">
+    <div class="hero-magic-heading"><h2>Магия</h2><span>${castingAbilities[cast.ability]}</span></div>
+    <div class="spell-stats">${renderSpellTiles(cast)}</div>
+   </section>`:''}
+  </div>
+  <section class="hero-abilities-section" aria-labelledby="hero-abilities-heading">
+   <div class="panel-title"><h2 id="hero-abilities-heading">Характеристики и спасброски</h2><button type="button" class="secondary" id="hero-checks">Проверки и навыки</button></div>
+   <div class="hero-ability-list">${Object.entries(abilities).map(([id,fact])=>`<div class="hero-ability-card" data-ability="${id}">
+    <abbr class="hero-ability-code" title="${abilityLabels[id]}">${abilityNames[id]}</abbr><strong>${signed(fact.modifier)}</strong><span class="hero-ability-score">${fact.score}</span>
+    <span class="hero-ability-save"><abbr title="Спасбросок">Спас</abbr> <span>${fact.save===null?'—':signed(fact.save)}</span>${saveMark(fact.proficient)}</span>
+   </div>`).join('')}</div>
+  </section>`;
+ }
+ function checks(){
+  const stats=SkazStorage.stats(),sheet=SkazStorage.sheet(),saveOrigin=SkazStorage.classSaveBenefits?.();
+  const {abilities,proficiency:bonus}=abilityFacts(stats,sheet,saveOrigin);
+  if(bonus===null)return modal('<h2>Проверки и навыки</h2><p>Для уровня вне таблицы 2014 бонус мастерства нужно определить вручную. Сохранённый уровень не изменён.</p>');
+  const skills={str:'Атлетика',dex:'Акробатика, Ловкость рук, Скрытность',con:'Навыков нет',int:'Анализ, История, Магия, Природа, Религия',wis:'Внимательность, Выживание, Медицина, Проницательность, Уход за животными',cha:'Выступление, Запугивание, Обман, Убеждение'};
+  const saveNote=saveOrigin&&sheet&&saveOrigin.level===sheet.level?'<p>'+esc(saveOrigin.origin?.name||'Классовое владение')+': бонус мастерства учтён в спасбросках.'+(saveOrigin.deathSaveProficiency?' В спасбросках от смерти также добавь мастерство +'+bonus+'.':'')+'</p>':'';
+  const candidate=SkazStorage.classCheckBenefits?.(),checkBenefit=candidate&&sheet&&candidate.level===sheet.level?candidate:null;
+  const checkNote=checkBenefit?'<p>'+esc(checkBenefit.origin.name)+': ниже отдельно показаны проверки без владения. Если к проверке уже добавляется мастерство, этот бонус не применяется. Инициатива на листе остаётся ручным итогом; не прибавляй бонус повторно.</p>':'';
+  const saveLine=fact=>'<p>Спасбросок '+signed(fact.save)+saveMark(fact.proficient)+'</p>';
+  const trained=SkazStorage.classSkills?.();
+  if(trained){
+   modal('<h2>Проверки и навыки</h2>'+saveNote+'<p>Мастерство +'+bonus+'. В навыках учтены подтверждённые владения, Компетентность'+(trained.jackOfAllTrades?' и половина мастерства от Мастера на все руки.':'.')+' Ситуативные поправки учитывай вручную.</p>'+Object.entries(abilities).map(([id,fact])=>{
+    const check=fact.modifier+(trained.jackOfAllTrades?Math.floor(bonus/2):0);
+    return '<section><h3>'+abilityNames[id]+' · проверка без владения '+signed(check)+'</h3>'+saveLine(fact)+trained.skills.filter(o=>o.ability===id).map(o=>'<p>'+esc(o.name)+' <strong>'+esc(signed(o.modifier))+'</strong> · '+({expertise:'Компетентность',proficient:'владение',untrained:trained.jackOfAllTrades?'Мастер на все руки':'без владения'}[o.rank])+(o.minimumD20===10?' · Надёжный талант: к20 не ниже10, итог от '+signed(10+o.modifier):'')+'</p>').join('')+'</section>';
+   }).join('')+(trained.tools?'<section><h3>Воровские инструменты</h3><p>Бонус владения '+signed(trained.tools.proficiencyBonus)+'. Добавь модификатор характеристики, выбранной для этой проверки.'+(trained.tools.minimumD20===10?' Надёжный талант: результат к20 от1 до9 считается10.':'')+'</p></section>':''));
+   return;
+  }
+  modal('<h2>Проверки и навыки</h2>'+saveNote+checkNote+'<p>Мастерство +'+bonus+'. <span class="ui-inline-icon" data-ui-icon="saved"></span> Владение спасброском. Модификатор проверки не включает владение навыком, компетентность и ситуативные поправки: добавь их по своему листу.</p>'+Object.entries(abilities).map(([id,fact])=>{
+   const benefit=checkBenefit?.untrainedAbilities.includes(id)?'<p>Без владения · '+esc(checkBenefit.origin.name)+': <strong>'+signed(fact.modifier+checkBenefit.bonus)+'</strong></p>':'';
+   return '<section><h3>'+abilityNames[id]+' · проверка '+signed(fact.modifier)+'</h3>'+benefit+saveLine(fact)+'<p>'+skills[id]+'</p></section>';
+  }).join(''));
  }
  function tracker({key,name,label,current,max,attributes,shape='diamond',allowed=true,pending=[],recoveryLabel=''}){
   const attr=delta=>attributes(delta)+' data-tracker="true"';
@@ -98,5 +169,5 @@ function validateCasting(value){
   function review(sheet,raw,draft){const warnings=SkazProfileRules.warnings({sheet});if(!current())return changed();if(!warnings.length&&JSON.stringify(sheet)===JSON.stringify(original))return toast('Ручной лист не изменился');modal(`<h2>${sheet?'Проверить ручной лист':'Вернуть барда 5 уровня?'}</h2><div class="sheet-review">${sheet?`<p>${esc(sheet.ancestry)} · ${esc(sheet.className)} · ${sheet.level} уровень${sheet.subclass?' · '+esc(sheet.subclass):''}</p><p>Заклинания: ${esc(({known:"Известные",prepared:"Подготавливаемые",spellbook:"Книга волшебника"})[sheet.spellLearning]||"Модель не задана")}</p><p>Спасброски с владением: ${sheet.saveProficiencies?.map(id=>abilityNames[id]).join(' · ')||'не заданы'}</p>${spellTiles(SkazStorage.stats(),sheet)}${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>`).join('')}`:'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>'}${SkazProfileRules.render(warnings,true,{sheet})}</div><div class="dialog-actions"><button id="sheet-confirm" class="primary">Подтвердить</button><button id="sheet-back">Исправить</button></div>`);$('#sheet-back').onclick=()=>show(raw,false);$('#sheet-confirm').onclick=async()=>{if(busy)return;if(!current())return changed();if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);busy=true;closeModal();try{await SkazStorage.saveSheet(sheet,key,draft.key);toast('Ручной лист сохранён');}catch(error){toast(error.message);}finally{busy=false;}};}
   show(original||{ruleset:'5e-2014',ancestry:'',className:'',subclass:'',level:'1',counters:[]});
  }
- return {validate,validDraft,edit,view,controls,spellStats,spellTiles,abilityRow,checks,tracker,bindTrackerGestures,suppressTrackerClick};
+ return {validate,validDraft,edit,view,controls,spellStats,spellTiles,abilityFacts,abilityRow,overview,checks,tracker,bindTrackerGestures,suppressTrackerClick};
 })();

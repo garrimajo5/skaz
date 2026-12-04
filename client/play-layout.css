@@ -392,25 +392,124 @@ body[data-theme="polar"] .play-effects {
 }
 .play-layout .play-side .play-empty { height: auto; max-height: none; }
 .play-layout .play-side .play-empty > button { white-space: normal; max-height: none; }
-.abilities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-block-start: 20px;
+.workspace-prepare :is(.hero-identity-card, .hero-vitals-panel, .hero-magic-panel, .hero-ability-card) {
+  border-color: var(--workspace-play-card-line, var(--line));
+  background: var(--workspace-play-card-bg, var(--panel));
 }
-.abilities > .ability {
-  flex: 1 0 0;
-  min-inline-size: min-content;
+.workspace-prepare .hero-identity-card {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-block-size: 109px;
+  margin-block-end: 20px;
+  padding: 16px 18px;
+}
+.workspace-prepare :is(.hero-identity-card, .hero-metrics) h2 {
+  margin: 0;
+  color: var(--muted);
+  font: 600 var(--ui-small)/1.4 Inter, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.hero-identity-card strong { font-size: var(--ui-body); }
+.hero-identity-card p { margin: 0; overflow-wrap: anywhere; }
+.hero-metrics {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 18px;
+}
+.hero-metrics .panel {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 18px;
+}
+.hero-vitals-panel p { margin: 0; }
+.hero-vitals-list,
+.hero-magic-panel .spell-stats {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.hero-vitals-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hero-magic-panel .spell-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hero-magic-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.hero-magic-heading > span { color: var(--muted); font-size: var(--ui-small); }
+.hero-vitals-list > div,
+.hero-magic-panel .spell-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  min-block-size: 94px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--raised);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hero-vitals-list dt, .hero-magic-panel .spell-stat > span { color: var(--muted); font-size: var(--ui-small); }
+.hero-vitals-list dd, .hero-magic-panel .spell-stat strong {
+  margin: 0;
+  font-size: var(--ui-number);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hero-vitals-list dd small { font-size: var(--ui-small); }
+.hero-magic-panel .spell-stat strong { color: var(--accent); }
+.hero-magic-panel .spell-stat small { grid-column: auto; }
+.hero-abilities-section .panel-title { flex-wrap: wrap; gap: 8px 12px; margin-block-end: 12px; }
+.hero-abilities-section .panel-title h2 { margin: 0; }
+.hero-ability-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.hero-ability-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.hero-ability-code { color: var(--muted); font-size: var(--ui-small); letter-spacing: .06em; }
+.hero-ability-card strong { color: var(--accent); font-size: var(--ui-number); line-height: 1.2; }
+.hero-ability-score {
+  padding: 0 7px;
+  border-radius: var(--radius-s);
+  background: var(--raised);
+  color: var(--text);
+  font-size: var(--ui-small);
+}
+.hero-ability-save {
+  align-self: stretch;
+  inline-size: 100%;
+  margin-block-start: 4px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--ui-small);
+}
+.hero-ability-card abbr { text-decoration: none; }
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  .hero-metrics:has(.hero-magic-panel) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .hero-ability-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .hero-vitals-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .hero-inventory .panel-title { flex-wrap: wrap; }
 .hero-inventory .panel-title > button {
   max-inline-size: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-@media (max-width: 650px) {
-  .abilities { gap: 5px; }
-  .abilities > .ability { padding-inline: 2px; }
 }
 .profile-sections {
   display: flex;
@@ -794,8 +893,6 @@ body[data-theme="polar"] .play-effects {
 }
 
 @media (max-width: 420px) {
-  body[data-page="hero"] .statrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body[data-page="hero"] .statrow .stat { padding-inline: 8px; overflow-wrap: anywhere; }
   .play-hero-band:has(.play-gold) .play-effects { grid-column: 1; }
   .play-gold { grid-column: 2 / -1; justify-self: end; }
 }
