@@ -671,13 +671,15 @@ function releaseDialogNotice(){
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
 }
+function closeSessionMenuForAction(){
+ const menu=$('#session-menu');
+ if(!menu?.open)return;
+ const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
+ menu.open=false;
+ if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
+}
 function modal(html,{retainView=false}={}){
- const menu=document.getElementById('session-menu');
- if(menu?.open){
-  const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
-  menu.open=false;
-  if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
- }
+ closeSessionMenuForAction();
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
   const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet');
@@ -877,8 +879,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
    used=true;
    clearTimeout(toastTimer);
    const target=hide();
-   const menu=$('#session-menu');
-   if(menu?.open)menu.open=false;
+   closeSessionMenuForAction();
    action.disabled=true;
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.

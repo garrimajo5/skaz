@@ -279,9 +279,12 @@ test('undo across screens returns to the destination focus only within the same 
   const link=name=>({isConnected:true,focus(options){log.push([name,options.preventScroll]);document.activeElement=this;}});
   const trigger=link('origin');
   const focus=link('destination');
+  const menu=$('#session-menu'),summary=link('menu');
+  menu.querySelector=selector=>selector==='summary'?summary:null;
+  focus.closest=selector=>menu.open&&selector==='#session-menu'?menu:null;
   main.focus=options=>{log.push(['main',options.preventScroll]);document.activeElement=main;};
   note.contains=element=>element===undo;
-  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false,returnTrip=false}={}){
+  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false,returnTrip=false,openMenu=false}={}){
    go('hero');
    context='same';
    focus.isConnected=true;
@@ -290,6 +293,7 @@ test('undo across screens returns to the destination focus only within the same 
    globalThis.SkazMap={view:()=>''};
    go('map');
    if(returnTrip)go('hero');
+   menu.open=openMenu;
    document.activeElement=undo;
    rememberToastFocus({relatedTarget:focus});
    if(disconnect)focus.isConnected=false;
@@ -302,9 +306,10 @@ test('undo across screens returns to the destination focus only within the same 
   undoFromNewScreen({changeGame:true});
   undoFromNewScreen({leaveUndo:true});
   undoFromNewScreen({returnTrip:true});
+  undoFromNewScreen({openMenu:true});
   return JSON.stringify(log);
  })()`));
- assert.deepEqual(results,[['destination',true],['main',true],['destination',true]]);
+ assert.deepEqual(results,[['destination',true],['main',true],['destination',true],['destination',true],['menu',true]]);
 });
 test('undo restores the same counter when settlement replaced its original control',()=>{
  const h=harness({hash:"#play"});
