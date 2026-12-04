@@ -10,8 +10,6 @@
   min-width: 0;
 }
 
-body[data-page="campaign"] .play-heading > div { flex: 1 1 12ch; }
-
 body[data-page="campaign"]:not(:has(.concentration-question))
   #toast.show[data-kind="success"]:not(:has(> span[tabindex])) {
   translate: 0 var(--campaign-notice-shift, 0px);

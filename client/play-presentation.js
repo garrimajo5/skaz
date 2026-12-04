@@ -246,7 +246,7 @@ const SkazPlayPresentation = (() => {
 
   /** @param {PreparationScreen} view */
   function prepare(view) {
-    const back = view.returnToGame ? '<button type="button" data-campaign-action="return-game">Вернуться в игру</button>' : '';
+    const back = view.returnToGame ? '<button type="button" class="workspace-return-action" data-campaign-action="return-game" aria-label="Вернуться в игру" title="Вернуться в игру"><span class="heading-action-icon" data-ui-icon="arrow-left" aria-hidden="true"></span><span class="heading-action-label">Вернуться в игру</span></button>' : '';
     return `<section class="play-screen workspace-prepare${view.sectionNavigation?' workspace-character':''}${view.mapOnly?' workspace-map':''}">
       ${heading(view.title, view.actor.session, back, view.titleId)}
       ${actorStrip(view.actor)}
@@ -317,8 +317,8 @@ const SkazPlayPresentation = (() => {
     const statBlock=summon?.hasStatBlock?'<button id="play-summon-stat-block" aria-haspopup="dialog">Статблок призыва</button>':'';
     const battleButtons=`<div class="play-battle-controls" role="group" aria-label="Бой">
       <button type="button" id="play-battle-end" ${round?'':'hidden'} aria-label="Завершить бой" title="Завершить бой"><span data-ui-icon="close" aria-hidden="true"></span></button>
-      <button type="button" id="play-battle-toggle" ${round?'hidden':''}>Начать бой</button>
-      <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-copy"><span class="play-round-title"><span data-ui-icon="add" aria-hidden="true"></span>Раунд</span> <small id="play-round-label">${round}</small></span></button>
+      <button type="button" id="play-battle-toggle" ${round?'hidden':''} aria-label="Начать бой" title="Начать бой"><span class="heading-action-icon" data-ui-icon="combat-attack" aria-hidden="true"></span><span class="heading-action-label">Начать бой</span></button>
+      <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-copy"><span class="play-round-title"><span data-ui-icon="add" aria-hidden="true"></span><span class="heading-action-label">Раунд</span></span> <small id="play-round-label">${round}</small></span></button>
     </div>`;
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
