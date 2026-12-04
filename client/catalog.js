@@ -103,7 +103,7 @@ const SkazCatalog = (() => {
   let publisherRequestKey = null, publisherResponse = null;
   let extraFilters={}, searchDraft=null;
   const queryPending=()=>searchDraft!==null&&searchDraft.q.trim()!==query;
-  const schools={abjuration:'Ограждение',conjuration:'Вызов',divination:'Прорицание',enchantment:'Очарование',evocation:'Воплощение',illusion:'Иллюзия',necromancy:'Некромантия',transmutation:'Преобразование'};
+  const schools=SkazUI.spellSchools;
   const monsterTypes={aberration:'Аберрация',beast:'Зверь',celestial:'Небожитель',construct:'Конструкт',dragon:'Дракон',elemental:'Элементаль',fey:'Фея',fiend:'Исчадие',giant:'Великан',humanoid:'Гуманоид',monstrosity:'Монстр',ooze:'Слизь',plant:'Растение',undead:'Нежить'};
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
@@ -371,7 +371,7 @@ const SkazCatalog = (() => {
       levelLabel=s.level===0?'Заговор':Number.isInteger(s.level)?s.level+' круг':'Круг не указан';
       subtitle=schools[s.school]||'Школа не указана';
       add('Накладывание',s.castingTime);
-      add('Дистанция',s.range?.type==='feet'&&present(s.range.feet)?s.range.feet+' фт':({self:'На себя',touch:'Касание',sight:'Видимость',unlimited:'Не ограничена',special:'Особая'}[s.range?.type]));
+      add('Дистанция',SkazUI.spellRange(s.range,{sight:'Видимость'}));
       add('Длительность',s.duration);add('Компоненты',Array.isArray(s.components)?s.components.join(', '):null);
       if(Array.isArray(s.components)&&s.components.length){componentNote=s.components.map(code=>({V:'V — голос',S:'S — жесты',M:'M — материалы'}[code]||code)).join(' · ');if(s.components.includes('M'))componentNote+='.'+' Материалы, стоимость и расход — в описании или источнике.';}
       const material=materialInfo(entry);if(material){add('Материалы · стоимость',material.price);tags.push(material.badge);}
@@ -547,7 +547,7 @@ const SkazCatalog = (() => {
     const add=(label,value,primary)=>rows.push(`<div${primary?' class="catalog-fact-primary"':''}><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`);
     const school=schools;
     if(entry.mechanic)add('Раздел',mechanicCategories[entry.mechanic.category]||entry.mechanic.category);
-    if(entry.spell){const x=entry.spell;add('Уровень',x.level===0?'Заговор':x.level);add('Школа',school[x.school]||x.school);add('Накладывание',x.castingTime,true);add('Дистанция',x.range.type==='feet'?x.range.feet+' футов':({self:'На себя',touch:'Касание',sight:'В пределах видимости',unlimited:'Не ограничена',special:'Особая'}[x.range.type]||x.range.type),true);add('Компоненты',x.components.join(', '));add('Длительность',x.duration);add('Концентрация',x.concentration?'Нужна':'Не нужна',true);add('Ритуал',x.ritual?'Да':'Нет');}
+    if(entry.spell){const x=entry.spell;add('Уровень',x.level===0?'Заговор':x.level);add('Школа',school[x.school]||x.school);add('Накладывание',x.castingTime,true);add('Дистанция',SkazUI.spellRange(x.range,{unit:'футов'}),true);add('Компоненты',x.components.join(', '));add('Длительность',x.duration);add('Концентрация',x.concentration?'Нужна':'Не нужна',true);add('Ритуал',x.ritual?'Да':'Нет');}
     if(entry.monster){const x=entry.monster;add('Размер',monsterSizes[x.size]||x.size);add('Тип',monsterTypes[x.type]||x.type);add('Класс доспеха',x.armorClass,true);add('Хиты (базовые)',x.hitPoints,true);add('Опасность',x.challenge,true);add('Опыт',x.xp);for(const [key,n] of Object.entries(x.speed))add({walk:'Скорость',climb:'Лазание',swim:'Плавание',fly:'Полёт',burrow:'Копание'}[key]||key,n+' футов');for(const [key,n] of Object.entries(x.abilities)){const mod=Math.floor((n-10)/2);add({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}[key]||key,`${n} (${mod>=0?'+':''}${mod})`);}}
     const x=entry.item||entry.artifact;
     if(x){add('Тип предмета',({...itemTypes,other:'Другой'})[x.type]||x.type);if(x.rarity)add('Редкость',rarityLabels[x.rarity]||x.rarity);add('Настройка',x.attunement?(x.attunementRequirement||'Требуется'):'Не требуется',true);if(x.healing)add('Лечение',`${x.healing.diceCount}d${x.healing.diceSides}${x.healing.bonus?' + '+x.healing.bonus:''}`,true);if(x.charges){add('Максимум зарядов',x.charges.max,true);add('Восстановление',x.charges.recharge);}}

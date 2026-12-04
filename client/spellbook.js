@@ -8,7 +8,6 @@ const SkazSpellbook = (() => {
   let draft={q:'',scope:'prepared',level:'',ritual:'',concentration:''};
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const flagControl=(name,label)=>`<label>${label}<select name="${name}"><option value="">Все</option><option value="true" ${draft[name]==='true'?'selected':''}>${name==='ritual'?'Есть':'Нужна'}</option><option value="false" ${draft[name]==='false'?'selected':''}>${name==='ritual'?'Нет':'Не нужна'}</option></select></label>`;
-  const rangeText=r=>!r?'':r.type==='feet'?r.feet+' фт':({self:'На себя',touch:'Касание',sight:'В пределах видимости',unlimited:'Не ограничена',special:'Особая'}[r.type]||r.type);
   function view(){
     const current=SkazStorage.snapshotKey();
     if(current!==key){
@@ -41,12 +40,63 @@ const SkazSpellbook = (() => {
     return true;
   }
   function filtered(){const q=query.toLocaleLowerCase('ru');return data.filter(item=>(scope==='all'||(knownCaster()?'known':item.status)===scope)&&(!level||(level==='unknown'?item.entry.spell?.level===undefined:item.entry.spell?.level===Number(level)))&&(!ritual||item.entry.spell?.ritual===(ritual==='true'))&&(!concentration||item.entry.spell?.concentration===(concentration==='true'))&&(item.entry.name.ru+' '+item.entry.name.en).toLocaleLowerCase('ru').includes(q)).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));}
+  function spellCard(item,index){
+    const {entry}=item;
+    const spell=entry.spell;
+    const editable=!item.alwaysPrepared&&(SkazStorage.can('character')||SkazStorage.canResource?.());
+    const mark=item.alwaysPrepared?'Постоянно подготовлено':knownCaster()?'Известно':item.status==='prepared'?'Подготовлено':'Изучено';
+    const school=spell?SkazUI.spellSchools[spell.school]||'Школа не указана':'';
+    const subtitle=[entry.name.en,school].filter(Boolean).join(' · ');
+    const facts=spell?[
+      ['Время',spell.castingTime],['Дистанция',SkazUI.spellRange(spell.range)],['Длительность',spell.duration]
+    ]:[];
+    const tags=[spell?.components?.join(', '),spell?.concentration?'Концентрация':'',spell?.ritual?'Ритуал':''].filter(Boolean);
+    const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
+    return `<article class="book-spell-card${spell?.level===0?' is-cantrip':''}">
+      <button type="button" class="book-spell-open" data-personal-spell="${escape(item.catalogId)}"
+        aria-label="${editable?'Описание и отметка':'Описание'}: ${escape(entry.name.ru)}"
+        aria-describedby="${subtitle?'book-card-subtitle-'+index+' ':''}book-card-mark-${index} book-card-facts-${index}${tags.length?' book-card-tags-'+index:''}">
+        <span class="book-spell-main">
+          ${art}
+          <span class="book-spell-name"><strong>${escape(entry.name.ru)}</strong>
+            ${subtitle?`<small id="book-card-subtitle-${index}">${escape(subtitle)}</small>`:''}
+            <span class="book-spell-mark" id="book-card-mark-${index}">${mark}</span>
+          </span>
+        </span>
+        ${facts.length?`<span class="book-spell-facts" id="book-card-facts-${index}">${facts.map(([label,value])=>`<span><small>${label}</small><span>${escape(value||'Не указано')}</span></span>`).join('')}</span>`:
+          `<span class="book-spell-missing" id="book-card-facts-${index}">Характеристики не указаны</span>`}
+        ${tags.length?`<span class="book-spell-tags" id="book-card-tags-${index}">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</span>`:''}
+      </button>
+    </article>`;
+  }
+  function spellGroups(items){
+    const visible=new Map();
+    items.forEach((item,index)=>{
+      const level=item.entry.spell?.level;
+      const circle=Number.isInteger(level)?level:null;
+      if(!visible.has(circle))visible.set(circle,[]);
+      visible.get(circle).push(spellCard(item,offset+index));
+    });
+    return [...visible].map(([circle,cards])=>{
+      const title=circle===null?'Без уровня':circle===0?'Заговоры':circle+' круг';
+      const key='book-circle-'+(circle??'unknown');
+      return `<section class="book-circle" aria-labelledby="${key}">
+        <h2 id="${key}">${circle===null?'':`<span aria-hidden="true" class="book-circle-badge">${circle}</span>`}${title}<small>${cards.length}</small></h2>
+        <div class="book-spell-grid">${cards.join('')}</div>
+      </section>`;
+    }).join('');
+  }
   function results(){
     if(status==='loading')return '<p class="empty">Открываем книгу заклинаний…</p>';
     if(status==='error')return `<div class="panel"><h2>Книга пока недоступна</h2><p>${escape(error)}</p><button id="personal-spell-retry">Повторить</button></div>`;
-    const matches=filtered();offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
+    const matches=filtered();
+    offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
     if(!matches.length)return `<div class="panel"><h2>${data.length?'Заклинания не найдены':'Твоя книга пока пуста'}</h2><p>${data.length?'Измени название или выбранные фильтры.':'Открой справочник, выбери заклинание и добавь его в свой список.'}</p></div>`;
-    return `<p class="catalog-count">Найдено: ${matches.length}</p><div class="catalog-grid">${matches.slice(offset,offset+limit).map((item,index,items)=>{const x=item.entry.spell;return `${index===0||x?.level!==items[index-1].entry.spell?.level?`<div class="book-circle"><h2>${x?(x.level===0?'Заговоры':x.level+' круг'):'Без уровня'}</h2></div>`:''}${SkazUI.entryRow({entry:item.entry,name:item.entry.name,metadata:x?`${x.concentration?"Конц. · ":""}${x.ritual?"Ритуал · ":""}${escape(x.castingTime)}${x.range?" · "+escape(rangeText(x.range)):""}`:"Характеристики не указаны",badge:item.alwaysPrepared?"Постоянно подготовлено":knownCaster()?"Известно":item.status==="prepared"?"Подготовлено":"Изучено",description:item.entry.text,extra:x?`<p>${escape(x.duration)}</p>`:"",className:"book-row",primary:{attribute:"data-personal-spell",value:item.catalogId},detailsClass:"book-description",actions:`<button data-personal-spell="${escape(item.catalogId)}">${!item.alwaysPrepared&&(SkazStorage.can?.("character")??true)?"Читать и изменить":"Читать"}</button>`})}`;}).join('')}</div><div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="personal-spell-next" ${offset+limit>=matches.length?'disabled':''}>Дальше</button></div>`;
+    return `<p class="catalog-count">Найдено: ${matches.length}</p>
+      ${spellGroups(matches.slice(offset,offset+limit))}
+      <div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button>
+       <span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span>
+       <button id="personal-spell-next" ${offset+limit>=matches.length?'disabled':''}>Дальше</button></div>`;
   }
   function refresh(){
     if(key!==SkazStorage.snapshotKey())return;
