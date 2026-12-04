@@ -18,7 +18,7 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
  const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>handlers[key]=fn},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
-  SkazStorage:{historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
+  SkazStorage:{can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(source,context);
  return {get,writes,block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
@@ -460,13 +460,19 @@ test('profile and inventory render the same escaped hero and single health butto
 });
 
 test('the Inventory reference command stays in the workspace above the asynchronous list',()=>{
- const html=harness().run('inventoryPage()');
+ const h=harness();
+ const html=h.run('inventoryPage()');
  const band=html.indexOf('class="play-hero-band"');
  const actions=html.indexOf('class="workspace-actions"');
  const reference=html.indexOf('id="inventory-catalog"');
  const list=html.indexOf('id="inventory-page"');
  assert.ok(band>=0 && band<actions && actions<reference && reference<list);
- assert.match(html,/<button id="inventory-catalog" class="primary" data-page="library">Найти предмет в справочнике<\/button>/);
+ assert.match(html,/<button type="button" id="inventory-catalog" data-page="library">Открыть справочник<\/button>/);
+ assert.match(html,/<button type="button" id="inventory-add-item" class="primary"/);
+ h.block();
+ const readOnly=h.run('inventoryPage()');
+ assert.doesNotMatch(readOnly,/id="inventory-add-item"/);
+ assert.match(readOnly,/id="inventory-catalog"/);
  assert.equal((html.match(/id="inventory-catalog"/g)||[]).length,1);
 });
 
