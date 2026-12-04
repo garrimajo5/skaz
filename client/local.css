@@ -84,7 +84,7 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 .wallet-review{min-block-size:max-content}
 .wallet-review-label { display: none; }
 .wallet-review th, .wallet-review-label { overflow-wrap: normal; }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .wallet-review table,
   .wallet-review tbody { display: block; }
   .wallet-review { position: relative; }
