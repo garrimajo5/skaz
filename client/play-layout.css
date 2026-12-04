@@ -922,17 +922,27 @@ body[data-theme="polar"] .play-effects {
   .play-layout { display: flex; flex-direction: column; }
   .play-layout > * { width: 100%; }
 }
-@media (max-width: 650px) {
-  .play-heading { gap: 8px; }
-  .play-actor-strip { container: actor-strip / inline-size; }
-  .play-hero-band { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 12px; }
-  .play-effects { grid-column: 1 / 3; }
-  .play-gold { grid-column: 3; }
+/* Move whole groups to the next row before the name or effects become unreadable. */
+@media (max-width: 650px), (max-width: 850px) and (max-height: 599px) {
+  .play-hero-band {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .play-hero-name,
+  .play-effects { flex: 1 0 min(100%, 14ch); }
+  .play-hero-name strong { white-space: normal; }
+  .play-hero-band > .play-gold {
+    flex: 0 1 auto;
+    max-inline-size: min(100%, 18ch);
+  }
+  .play-wallet-balance { overflow-wrap: anywhere; }
 }
 
-@media (max-width: 420px) {
-  .play-hero-band:has(.play-gold) .play-effects { grid-column: 1; }
-  .play-gold { grid-column: 2 / -1; justify-self: end; }
+@media (max-width: 650px) {
+  .play-heading { gap: 8px; }
+  .play-effects { flex-basis: min(100%, max(14ch, 38%)); }
 }
 
 /* Keep the first action in view when the fixed pult takes up a short phone screen. */
@@ -970,28 +980,14 @@ body[data-theme="polar"] .play-effects {
 }
 
 @media (max-width: 350px) and (max-height: 680px) and (orientation: portrait) {
-  .play-hero-band:has(.play-gold) .play-effects {
-    grid-column: 1 / -1;
-  }
-  .play-gold {
-    grid-column: 1 / -1;
-    justify-self: stretch;
+  .play-hero-band > .play-gold {
     display: flex;
+    flex: 0 0 100%;
+    max-inline-size: none;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
   }
-}
-
-/* Measure the narrow layout against the current text size. */
-@container actor-strip (max-width: 24ch) {
-  .play-hero-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .play-hero-band:has(.play-gold) .play-effects,
-  .play-hero-band > :is(.play-hero-name, .play-effects, .play-gold) {
-    grid-column: 1 / -1;
-  }
-  .play-hero-name strong { white-space: normal; }
-  .play-gold { justify-self: stretch; }
 }
 
 .skip-to-content {
