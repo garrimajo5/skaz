@@ -306,10 +306,21 @@ function revealBottomNavButton(nav, button) {
 }
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
+function rememberQuickPart(part,markup=part.outerHTML){
+ quickPartMarkup.set(part,markup);
+ if(quickPartKey(part)==='quick-tools'){
+  for(const control of part.querySelector('.quick-tools-panel').children){
+   if(!quickPartMarkup.has(control))quickPartMarkup.set(control,control.outerHTML);
+  }
+ }
+}
 function paintQuickPanel(quick,markup){
  const template=document.createElement('template');
  template.innerHTML=markup;
- const incoming=[...template.content.children];
+ patchQuickParts(quick,template.content.children);
+}
+function patchQuickParts(quick,drafts){
+ const incoming=[...drafts];
  const mounted=[...quick.children];
  const byKey=new Map(mounted.map(part=>[quickPartKey(part),part]));
  let position=quick.firstElementChild;
@@ -318,15 +329,26 @@ function paintQuickPanel(quick,markup){
   const expected=draft.outerHTML;
   const updated=current&&(key==='play-quick-item-charges'||quickPartMarkup.get(current)===expected||
    key==='quick-resource-actions'||key==='quick-resource-list'&&patchQuickTracker(current,draft)||
-   key==='quick-concentration-row'&&patchQuickConcentration(current,draft))?current:draft;
-  if(key==='quick-tools'&&current&&updated!==current)updated.open=current.open;
+   key==='quick-concentration-row'&&patchQuickConcentration(current,draft)||
+   key==='quick-tools'&&patchQuickTools(current,draft)||
+   key==='quick-extras'&&patchQuickExtras(current,draft))?current:draft;
   if(updated!==position)quick.insertBefore(updated,position);
   if(current&&updated!==current)current.remove();
   byKey.delete(key);
-  quickPartMarkup.set(updated,expected);
+  rememberQuickPart(updated,expected);
   position=updated.nextElementSibling;
  }
  for(const part of byKey.values())part.remove();
+}
+function patchQuickTools(current,draft){
+ const panel=current.querySelector('.quick-tools-panel');
+ const nextPanel=draft.querySelector('.quick-tools-panel');
+ patchQuickParts(panel,nextPanel.children);
+ return true;
+}
+function patchQuickExtras(current,draft){
+ SkazUI.patchButton(current.querySelector('#quick-conditions'),draft.querySelector('#quick-conditions'));
+ return true;
 }
 function patchQuickConcentration(current,draft){
  const end=current.querySelector('#quick-end-concentration'),nextEnd=draft.querySelector('#quick-end-concentration');
@@ -452,7 +474,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
  if(retainQuickPanel&&quick.firstElementChild)paintQuickPanel(quick,quickMarkup);
  else {
   quick.innerHTML=quickMarkup;
-  for(const part of quick.children||[])quickPartMarkup.set(part,part.outerHTML);
+  for(const part of quick.children||[])rememberQuickPart(part);
  }
  if(page==='campaign'){
   const entry=campaignEntry;
