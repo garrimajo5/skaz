@@ -1343,7 +1343,7 @@ const SkazStorage = (() => {
       $('#wallet-operation-total').textContent=SkazPlayPresentation.coinGold(wallet.totalCopper);
       for(const button of tiles){
         const id=button.dataset.walletCoin,count=wallet.counts[id];
-        button.querySelector('strong').textContent=count;
+        button.querySelector('strong').textContent=SkazPlayPresentation.coinCount(count);
         button.setAttribute('aria-label',names[id]+': '+count);
         button.setAttribute('aria-pressed',String(id===coin));
       }
@@ -1358,7 +1358,7 @@ const SkazStorage = (() => {
       try{
         const result=preview();
         const changes=order.filter(value=>wallet.counts[value]!==result.counts[value])
-          .map(value=>`${wallet.counts[value]} → ${result.counts[value]} ${units[value]}`);
+          .map(value=>`${SkazPlayPresentation.coinCount(wallet.counts[value])} → ${SkazPlayPresentation.coinCount(result.counts[value])} ${units[value]}`);
         const change=result.changeCopper?'Сдача: '+SkazPlayPresentation.coinGold(result.changeCopper)+'. ':'';
         feedback.textContent=change+changes.join(' · ')+'. После операции '+SkazPlayPresentation.coinGold(result.totalCopper)+'.';
         submit.setAttribute('aria-disabled','false');
@@ -1480,7 +1480,8 @@ const SkazStorage = (() => {
       const differences=fields.filter(([id])=>values[id]!==original[id]);
       if(!differences.length)return toast(walletOnly?'Остатки кошелька уже имеют эти значения':'Ресурсы уже имеют эти значения');
       const reviewTitle=allCoins?'Проверить кошелёк':walletOnly?'Проверить остаток золота':'Проверить ресурсы';
-      modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0"><table><thead><tr><th scope="col">Ресурс</th><th scope="col">Сейчас</th><th scope="col">Будет</th></tr></thead><tbody>${differences.map(([id,title])=>`<tr><th scope="row">${title}</th><td>${original[id]}</td><td>${values[id]}</td></tr>`).join('')}</tbody></table></div>${allCoins?`<p>В пересчёте на золото ${esc(walletTotal(values))}</p>`:''}${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
+      const displayValue=walletOnly?SkazPlayPresentation.coinCount:String;
+      modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0"><table><thead><tr><th scope="col">Ресурс</th><th scope="col">Сейчас</th><th scope="col">Будет</th></tr></thead><tbody>${differences.map(([id,title])=>`<tr><th scope="row">${title}</th><td>${displayValue(original[id])}</td><td>${displayValue(values[id])}</td></tr>`).join('')}</tbody></table></div>${allCoins?`<p>В пересчёте на золото ${esc(walletTotal(values))}</p>`:''}${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
       $('#resource-back').onclick=()=>form(values,reason);
       $('#resource-confirm').onclick=async()=>{
         if(busy)return;if(!current())return changed();busy=true;
