@@ -428,6 +428,9 @@ const SkazCampaign = (function(){
     if(!scope||!rootActive())return;
     const request=++serial;
     const panel=view.section, selected=view.selectedId, query=view.query;
+    const restoreListFocus=returnFocus&&panel==='people'&&!selected;
+    if(restoreListFocus)returnFocus=false;
+    const navigationFocus=focus||restoreListFocus?document.activeElement:null;
     const last=holdResults?result:null;
     const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
     loading=true;failure='';result=last;historyWaiting=false;draw();
@@ -454,12 +457,14 @@ const SkazCampaign = (function(){
       }
     }
     if(!current(request))return;
+    const focusUnchanged=navigationFocus&&document.activeElement===navigationFocus;
     loading=false;draw();
     if(failure&&focusAnchor&&document.activeElement===focusAnchor){
       el('campaign-notice')?.querySelector('[data-campaign-action="reload"]')?.focus({preventScroll:true});
     }
-    if(returnFocus&&view.section==='people'&&!view.selectedId){
-      returnFocus=false;
+    if(!focusUnchanged||
+      (document.activeElement!==navigationFocus&&document.activeElement!==document.body))return;
+    if(restoreListFocus){
       const opener=Array.from(root.querySelectorAll('[data-campaign-action="person-open"]'))
         .find(item=>item.dataset.target===listTrigger);
       window.scrollTo({top:listScroll,behavior:'instant'});

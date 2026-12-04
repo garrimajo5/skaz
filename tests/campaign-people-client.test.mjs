@@ -6,6 +6,61 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../client/campaign-people.js',import.meta.url),'utf8');
 const renderer=source.slice(source.indexOf('  const renderedMarkup='),source.indexOf('  function draw(){'));
 
+test('campaign navigation restores focus only while its initiating focus still belongs to this request',async()=>{
+ const load=source.slice(source.indexOf('  async function load('),source.indexOf('  function sectionMarkup('));
+ const reads=[], moves=[];
+ const nav={}, query={};
+ const document={activeElement:nav,body:{}};
+ const target=name=>({dataset:{target:'ren'},focus({preventScroll}){
+  assert.equal(preventScroll,true);
+  moves.push(name);
+  document.activeElement=this;
+ }});
+ const heading=target('heading'), opener=target('opener');
+ const ctx=vm.createContext({
+  rootActive:()=>true,root:{querySelectorAll:()=>[opener]},
+  api:()=>({scope:()=>({})}),
+  view:{section:'people',selectedId:null,query:''},
+  serial:0,current:ticket=>ticket===ctx.serial,loading:false,failure:'',result:null,historyWaiting:false,
+  returnFocus:false,listTrigger:'ren',listScroll:120,document,
+  window:{scrollTo:options=>moves.push(options.top)},
+  el:id=>({'campaign-section-heading':heading,'campaign-query':query})[id],
+  draw(){},references:()=>{const read=Promise.withResolvers();reads.push(read);return read.promise;},
+ });
+ vm.runInContext(load,ctx);
+ const start=(flags='')=>vm.runInContext('load('+flags+')',ctx);
+ const finish=async(pending,index)=>{
+  reads[index].resolve({people:[]});
+  await pending;
+ };
+ let pending=start('{focus:true}');
+ await finish(pending,0);
+ assert.deepEqual(moves,['heading']);
+
+ document.activeElement=nav;
+ pending=start('{focus:true}');
+ document.activeElement=query;
+ await finish(pending,1);
+ assert.equal(document.activeElement,query);
+ assert.deepEqual(moves,['heading']);
+
+ document.activeElement=nav;
+ ctx.returnFocus=true;
+ pending=start('{focus:true}');
+ await finish(pending,2);
+ assert.deepEqual(moves,['heading',120,'opener']);
+
+ document.activeElement=nav;
+ ctx.returnFocus=true;
+ const back=start('{focus:true}');
+ document.activeElement=query;
+ const search=start();
+ await finish(search,4);
+ await finish(back,3);
+ assert.equal(document.activeElement,query);
+ assert.deepEqual(moves,['heading',120,'opener']);
+});
+
 test('campaign search keeps mounted results through a background read and clears them on denial',()=>{
  const replacements=[];
  const region={
