@@ -1,0 +1,133 @@
+{
+  "browser": "158.0.4370.45",
+  "fixture": "synthetic SQLite :memory:",
+  "librarySize": 924,
+  "results": [
+    {
+      "width": 1512,
+      "height": 982,
+      "theme": "polar",
+      "font": 0,
+      "coldThumbnails": 5,
+      "firstPageThumbnails": 12,
+      "extraFirstPageOffline": 0,
+      "recoveryRequests": 2,
+      "recoveredBytes": 10535,
+      "imageBounds": [
+        44,
+        44
+      ],
+      "cache": {
+        "files": 24,
+        "bytes": 324766,
+        "limit": 2097152,
+        "maxFiles": 128
+      }
+    },
+    {
+      "width": 1180,
+      "height": 820,
+      "theme": "coal",
+      "font": 0,
+      "coldThumbnails": 5,
+      "firstPageThumbnails": 12,
+      "extraFirstPageOffline": 0,
+      "recoveryRequests": 2,
+      "recoveredBytes": 10535,
+      "imageBounds": [
+        44,
+        44
+      ],
+      "cache": {
+        "files": 22,
+        "bytes": 300028,
+        "limit": 2097152,
+        "maxFiles": 128
+      }
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "font": 0,
+      "coldThumbnails": 7,
+      "firstPageThumbnails": 12,
+      "extraFirstPageOffline": 0,
+      "recoveryRequests": 2,
+      "recoveredBytes": 10535,
+      "imageBounds": [
+        44,
+        44
+      ],
+      "cache": {
+        "files": 24,
+        "bytes": 324766,
+        "limit": 2097152,
+        "maxFiles": 128
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "atlas",
+      "font": 0,
+      "coldThumbnails": 3,
+      "firstPageThumbnails": 12,
+      "extraFirstPageOffline": 0,
+      "recoveryRequests": 2,
+      "recoveredBytes": 10535,
+      "imageBounds": [
+        44,
+        44
+      ],
+      "cache": {
+        "files": 19,
+        "bytes": 246983,
+        "limit": 2097152,
+        "maxFiles": 128
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "theme": "coal",
+      "font": 24,
+      "coldThumbnails": 1,
+      "firstPageThumbnails": 12,
+      "extraFirstPageOffline": 0,
+      "recoveryRequests": 2,
+      "recoveredBytes": 10535,
+      "imageBounds": [
+        44,
+        44
+      ],
+      "cache": {
+        "files": 14,
+        "bytes": 179432,
+        "limit": 2097152,
+        "maxFiles": 128
+      }
+    },
+    {
+      "width": 700,
+      "height": 212,
+      "theme": "polar",
+      "font": 24,
+      "coldThumbnails": 1,
+      "firstPageThumbnails": 12,
+      "extraFirstPageOffline": 0,
+      "recoveryRequests": 2,
+      "recoveredBytes": 10535,
+      "imageBounds": [
+        44,
+        44
+      ],
+      "cache": {
+        "files": 13,
+        "bytes": 164939,
+        "limit": 2097152,
+        "maxFiles": 128
+      }
+    }
+  ]
+}
