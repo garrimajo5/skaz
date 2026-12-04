@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { seed } from '../server/state.mjs';
 const profileRulesSource=await readFile(new URL('../client/profile-rules.js',import.meta.url),'utf8');
+const playPresentationSource=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
 const conditionsSource=await readFile(new URL('../client/conditions.js',import.meta.url),'utf8');
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source = await readFile(new URL('../client/storage.js', import.meta.url), 'utf8');
@@ -14,7 +15,7 @@ const queueSource=(await readFile(new URL('../client/health.js',import.meta.url)
 const sheetSource=await readFile(new URL('../client/character-sheet.js',import.meta.url),'utf8');
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
-  const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='';
+  const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
   const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;} }); return elements.get(id); };
   Object.assign(get('dialog-content'),{scrollTop:0,scrollLeft:0,querySelectorAll:()=>[]});
   get('inventory-page').querySelectorAll=selector=>selector==='[data-inventory-group]'
@@ -24,15 +25,16 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     crypto: { randomUUID }, AbortSignal, structuredClone, URL, Blob, setTimeout,
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
     document: { querySelector:get, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
-    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { addEventListener() {} }, $: get, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:html=>{dialog=html;get('dialog').open=true;get('dialog-content').firstElementChild={};}, closeModal() {dialog='';get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
+    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { addEventListener() {} }, $: get, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:(html, {onCancel=null}={})=>{dialog=html;cancelDialog=onCancel;get('dialog').open=true;get('dialog-content').firstElementChild={};}, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
   });
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
-  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
+  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
+    installPlayPresentation:()=>vm.runInContext(playPresentationSource,context),
     profileRecovery:()=>{context.document.body={dataset:{profileEditors:'disabled'}};},
     advancementEnabled:()=>{context.document.body={dataset:{classAdvancement:'enabled'}};},
     visible: value => {context.document.visibilityState=value;return handlers.visibilitychange();},
@@ -1335,6 +1337,52 @@ test('resource correction previews exact balances and sends one personal update 
  const saved=writes[0].state;assert.equal(saved.hp,0);assert.equal(saved.maxHp,40);assert.equal(saved.gold,0);assert.equal(saved.inspiration,0);assert.deepEqual(saved.slots,{'1':0,'2':0,'3':0});
  for(const key of Object.keys(seed).filter(k=>!['hp','maxHp','gold','inspiration','slots'].includes(k)))assert.deepEqual(saved[key],seed[key],key+' stays unchanged');
  assert.match(writes[0].label,/После расчёта/);assert.equal(h.state().gold,0);
+});
+test('wallet review cancellation restores the manual draft and focuses the check button without a write',async()=>{
+ const writes=[];
+ const local=memory();
+ const h=harness(local,memory(),async(url,options)=>{
+  if(options.method){
+   const command=JSON.parse(options.body);
+   writes.push(command);
+   return response({...payload(1),state:command.state});
+  }
+  return response(payload(0));
+ });
+ h.installPlayPresentation();
+ await h.api.boot();
+ await h.click('workspace-wallet');
+ const form=h.get('#resource-form');
+ const content=h.get('#dialog-content');
+ const focusCalls=[];
+ h.get('#resource-check').focus=()=>focusCalls.push('focus');
+ h.get('#resource-check').scrollIntoView=()=>focusCalls.push('scroll');
+ resourceValues(h,{gold:'0',reason:'Пересчёт'});
+ content.scrollTop=151;
+ const submit=()=>form.onsubmit({preventDefault(){}});
+ const verifyForm=()=>{
+  assert.match(h.dialog(),/id="resource-form"/);
+  assert.equal(h.get('#resource-gold').value,'0');
+  assert.equal(h.get('#resource-reason').value,'Пересчёт');
+  assert.equal(content.scrollTop,151);
+  assert.equal(writes.length,0);
+ };
+ submit();
+ assert.match(h.dialog(),/Проверить остаток золота/);
+ content.scrollTop=0;
+ assert.equal(h.cancelDialog(),true);
+ verifyForm();
+ submit();
+ content.scrollTop=0;
+ assert.equal(h.get('#resource-back').onclick(),true);
+ verifyForm();
+ assert.deepEqual(focusCalls,['focus','scroll','focus','scroll']);
+ submit();
+ await h.get('#resource-confirm').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].state.gold,0);
+ assert.equal(writes[0].state.hp,seed.hp);
+ assert.match(writes[0].label,/Пересчёт/);
 });
 test('resource form rejects invalid numbers, excessive limits, implicit HP clamping and no-op writes',async()=>{
  let writes=0;const h=harness(memory(),memory(),async(url,options)=>{if(options.method)writes++;return response(payload(0));});await h.api.boot();h.click('edit-resources');
