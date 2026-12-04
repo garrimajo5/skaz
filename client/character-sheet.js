@@ -147,7 +147,27 @@ function validateCasting(value){
   document.addEventListener('pointercancel',()=>{gesture=null;});
   document.addEventListener('pointerup',event=>{const g=gesture;gesture=null;if(!g||g.id!==event.pointerId||Date.now()-g.at<500||g.context!==SkazStorage.snapshotKey()||!g.button.isConnected||event.target.closest('button')!==g.button)return;event.preventDefault();suppressed={button:g.button,resource:g.button.dataset.resource||g.button.dataset.counterId,until:Date.now()+1000};const key=g.button.dataset.counterId?'counterDelta':'delta',before=g.button.dataset[key];g.button.dataset[key]='1';try{g.button.click();}finally{g.button.dataset[key]=before;}});
  }
- function view(){const sheet=SkazStorage.sheet();if(!sheet)return '';return `<section class="panel own-sheet"><div class="panel-title"><h2>Ресурсы класса</h2><button id="edit-sheet-resources">Изменить</button></div><p>Итоговые остатки задаются вручную. Отдых и применение заклинаний не меняют их автоматически.</p><div class="resource-controls"><p>Счётчики доступны в общем пульте. Здесь можно изменить их состав.</p></div><div class="action-row"><strong>Инвентарь</strong><button id="open-inventory">Открыть</button></div></section>`;}
+ function view(sheet){
+  const unlimited=SkazStorage.unlimitedResources?.()??[];
+  const items=sheet.counters.map(counter=>`<div><dt>${esc(counter.name)}</dt><dd data-sheet-summary-balance="${esc(counter.id)}"></dd></div>`);
+  for(const resource of unlimited)items.push(`<div><dt>${esc(resource.name)}</dt><dd><span aria-label="Неограниченно">∞</span></dd></div>`);
+  return `<section class="panel own-sheet">
+   <div class="panel-title"><h2>Ресурсы и счётчики</h2><button type="button" id="edit-sheet-resources">Изменить</button></div>
+   <p class="small">Остатки меняются в быстром доступе.</p>
+   ${items.length?`<dl class="sheet-resource-list">${items.join('')}</dl>`:'<p>Счётчики пока не добавлены.</p>'}
+  </section>`;
+ }
+ function refreshBalances(root,sheet){
+  const list=root.querySelector('.sheet-resource-list');
+  if(!list||!sheet)return;
+  const counters=new Map(sheet.counters.map(counter=>[counter.id,counter]));
+  for(const value of list.querySelectorAll('[data-sheet-summary-balance]')){
+   const counter=counters.get(value.dataset.sheetSummaryBalance);
+   if(!counter)continue;
+   const balance=counter.current+' / '+counter.max;
+   if(value.textContent!==balance)value.textContent=balance;
+  }
+ }
  function edit(){
   if(SkazStorage.profileEditorsAvailable?.()===false)return toast('Редакторы профиля временно отключены для восстановления.');
   if(!SkazStorage.editable()||location.protocol==='file:')return toast('Ручной класс доступен после подключения с правом изменения листа');
@@ -169,5 +189,5 @@ function validateCasting(value){
   function review(sheet,raw,draft){const warnings=SkazProfileRules.warnings({sheet});if(!current())return changed();if(!warnings.length&&JSON.stringify(sheet)===JSON.stringify(original))return toast('Ручной лист не изменился');modal(`<h2>${sheet?'Проверить ручной лист':'Вернуть барда 5 уровня?'}</h2><div class="sheet-review">${sheet?`<p>${esc(sheet.ancestry)} · ${esc(sheet.className)} · ${sheet.level} уровень${sheet.subclass?' · '+esc(sheet.subclass):''}</p><p>Заклинания: ${esc(({known:"Известные",prepared:"Подготавливаемые",spellbook:"Книга волшебника"})[sheet.spellLearning]||"Модель не задана")}</p><p>Спасброски с владением: ${sheet.saveProficiencies?.map(id=>abilityNames[id]).join(' · ')||'не заданы'}</p>${spellTiles(SkazStorage.stats(),sheet)}${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>`).join('')}`:'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>'}${SkazProfileRules.render(warnings,true,{sheet})}</div><div class="dialog-actions"><button id="sheet-confirm" class="primary">Подтвердить</button><button id="sheet-back">Исправить</button></div>`);$('#sheet-back').onclick=()=>show(raw,false);$('#sheet-confirm').onclick=async()=>{if(busy)return;if(!current())return changed();if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);busy=true;closeModal();try{await SkazStorage.saveSheet(sheet,key,draft.key);toast('Ручной лист сохранён');}catch(error){toast(error.message);}finally{busy=false;}};}
   show(original||{ruleset:'5e-2014',ancestry:'',className:'',subclass:'',level:'1',counters:[]});
  }
- return {validate,validDraft,edit,view,controls,spellStats,spellTiles,abilityFacts,abilityRow,overview,checks,tracker,bindTrackerGestures,suppressTrackerClick};
+ return {validate,validDraft,edit,view,refreshBalances,controls,spellStats,spellTiles,abilityFacts,abilityRow,overview,checks,tracker,bindTrackerGestures,suppressTrackerClick};
 })();

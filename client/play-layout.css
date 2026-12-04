@@ -505,7 +505,46 @@ body[data-theme="polar"] .play-effects {
 @media (max-width: 540px) {
   .hero-vitals-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.hero-inventory .panel-title { flex-wrap: wrap; }
+.hero-collection {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  margin-block-start: 20px;
+}
+.hero-collection .panel {
+  margin: 0;
+  padding: 16px 18px;
+  border-color: var(--workspace-play-card-line, var(--line));
+  background: var(--workspace-play-card-bg, var(--panel));
+}
+.hero-collection .panel-title { flex-wrap: wrap; margin-block-end: 10px; }
+.hero-collection .panel-title h2 { margin: 0; }
+.hero-collection .panel > p:last-child { margin-block-end: 0; }
+.sheet-resource-list { margin: 0; }
+.sheet-resource-list > div, .hero-gold-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 8px;
+  border-block-start: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.sheet-resource-list dd { margin: 0; color: var(--accent); font-variant-numeric: tabular-nums; }
+.hero-gold-row { margin-block: 12px; }
+.hero-gold-row strong {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.hero-gold-row strong > [data-ui-icon] { inline-size: 1em; block-size: 1em; align-self: center; }
+.hero-demo-panels { margin-block-start: 20px; }
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  .hero-collection:has(.own-sheet) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .hero-inventory .panel-title > button {
   max-inline-size: 100%;
   white-space: normal;
