@@ -8,6 +8,18 @@ function controls(current,max,allowed=true,pending=[]){
  const context=vm.createContext({structuredClone,esc:value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;'),SkazStorage:{sheet:()=>({counters:[{id:'counter-test',name:'<Лёд>',current,max}]}),snapshotKey:()=> 'hero:revision',canResource:()=>allowed,pendingResourceIndices:()=>pending}});
  vm.runInContext(profileRulesSource,context);vm.runInContext(source,context);return vm.runInContext('SkazCharacterSheet.controls()',context);
 }
+test('sheet summary refreshes existing balances by counter ID and keeps manual excess',()=>{
+ const context=vm.createContext({});
+ vm.runInContext(source,context);
+ const refresh=vm.runInContext('SkazCharacterSheet.refreshBalances',context);
+ const value=(id,textContent)=>({dataset:{sheetSummaryBalance:id},textContent});
+ const second=value('counter-second','1 / 4'),first=value('counter-first','0 / 3');
+ const root={querySelector:()=>({querySelectorAll:()=>[second,first]})};
+ refresh(root,{counters:[{id:'counter-first',current:0,max:3},{id:'counter-second',current:8,max:7}]});
+ assert.equal(first.textContent,'0 / 3');
+ assert.equal(second.textContent,'8 / 7');
+});
+
 test('small counters expose one command per dot without absolute positions or duplicate IDs',()=>{
  for(const max of [1,4,10])for(const current of [0,max]){
   const html=controls(current,max);assert.equal((html.match(/<button /g)||[]).length,max);

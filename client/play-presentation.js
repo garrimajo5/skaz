@@ -213,9 +213,15 @@ const SkazPlayPresentation = (() => {
   function coinGold(totalCopper) { return formatGold.format(totalCopper/100) + ' зм'; }
 
   /** @param {WorkspaceActor} view */
-  function wallet(view) {
+  function walletAmount(view) {
     if (typeof view.gold !== 'number') return '';
-    const amount = view.wallet ? coinGold(view.wallet.totalCopper) : `${view.gold} зм`;
+    return view.wallet ? coinGold(view.wallet.totalCopper) : `${view.gold} зм`;
+  }
+
+  /** @param {WorkspaceActor} view */
+  function wallet(view) {
+    const amount = walletAmount(view);
+    if (!amount) return '';
     const count = view.wallet?.present.length ?? 0;
     const types = count === 1 ? 'вид монет' : count < 5 ? 'вида монет' : 'видов монет';
     const balance = `<strong class="play-wallet-balance"><span data-ui-icon="coin" aria-hidden="true"></span>${escape(amount)}</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
@@ -352,5 +358,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, coinGold, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
+  return {castCost, commandCopy, coinGold, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
 })();

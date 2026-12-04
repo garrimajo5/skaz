@@ -72,7 +72,16 @@ function heroView(){
  const statsNote=SkazStorage.manualStats?.()?'Ручные характеристики · КД, инициатива и скорость заданы итоговыми значениями':
   sheet?'Статистики шаблона: настрой их под свой класс':'Характеристики шаблона барда 5 уровня';
  const overview=SkazCharacterSheet.overview(stats,sheet,SkazStorage.classSaveBenefits?.(),statsNote);
- const content=`${recoveryNotice}${warnings}${identity}${overview}<section class="panel hero-inventory"><div class="panel-title"><div><h2>Инвентарь</h2><p>${state.gold} зм · сохранённые предметы персонажа</p></div><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div><p class="small">Расходники и предметы с зарядами — в начале списка.</p></section><div class="two-col" style="margin-top:20px">${sheet?SkazCharacterSheet.view():`<section class="panel demo-example"><div class="panel-title"><h2>Под рукой</h2><span class="tag">Демо действий</span></div><div class="action-row"><div><strong>Рапира</strong><small>Действие · 1к8 + 2 колющего</small></div><button data-roll="rapier" ${SkazStorage.manualStats?.()?'disabled title="Демо-бросок не учитывает ручные характеристики"':''}>+5 <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div><div class="action-row"><div><strong>Злая насмешка</strong><small>Заговор · Мудрость Сл 15 · 2к4</small></div><button data-spell="mockery">Читать</button></div><div class="action-row"><div><strong>Инвентарь</strong><small>Сохранённые предметы</small></div><button id="open-inventory">Открыть</button></div></section>`}<section class="panel session-card demo-example"><div class="panel-title"><h2>Нить приключения</h2><span class="tag accent">Демо сюжета</span></div><div class="overline" style="margin-top:24px">СВЕТ НА МЫСЕ</div><p class="quote">«Если маяк погас, значит, кто-то хотел, чтобы корабль не дошёл».</p><p>Мира, хозяйка трактира · Тихая гавань</p><button class="text-button" data-page="quests">Открыть задание <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button><button class="text-button" data-page="journal">${location.protocol==='file:'?(pending().length?pending().length+' события ждут подтверждения':'Все события разобраны'):'События текущей сессии'} <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section></div>`;
+ const lower=`<div class="hero-collection">
+  ${sheet?SkazCharacterSheet.view(sheet):''}
+  <section class="panel hero-inventory">
+   <div class="panel-title"><h2>Инвентарь и кошелёк</h2><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
+   <div class="hero-gold-row"><span>Кошелёк</span><strong><span data-ui-icon="coin" aria-hidden="true"></span><span id="hero-inventory-balance"></span></strong></div>
+   <p class="small">Расходники и предметы с зарядами — в начале списка.</p>
+  </section>
+ </div>`;
+ const examples=`<div class="two-col hero-demo-panels">${sheet?'':`<section class="panel demo-example"><div class="panel-title"><h2>Под рукой</h2><span class="tag">Демо действий</span></div><div class="action-row"><div><strong>Рапира</strong><small>Действие · 1к8 + 2 колющего</small></div><button data-roll="rapier" ${SkazStorage.manualStats?.()?'disabled title="Демо-бросок не учитывает ручные характеристики"':''}>+5 <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div><div class="action-row"><div><strong>Злая насмешка</strong><small>Заговор · Мудрость Сл 15 · 2к4</small></div><button data-spell="mockery">Читать</button></div><div class="action-row"><div><strong>Инвентарь</strong><small>Сохранённые предметы</small></div><button id="open-inventory">Открыть</button></div></section>`}<section class="panel session-card demo-example"><div class="panel-title"><h2>Нить приключения</h2><span class="tag accent">Демо сюжета</span></div><div class="overline" style="margin-top:24px">СВЕТ НА МЫСЕ</div><p class="quote">«Если маяк погас, значит, кто-то хотел, чтобы корабль не дошёл».</p><p>Мира, хозяйка трактира · Тихая гавань</p><button class="text-button" data-page="quests">Открыть задание <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button><button class="text-button" data-page="journal">${location.protocol==='file:'?(pending().length?pending().length+' события ждут подтверждения':'Все события разобраны'):'События текущей сессии'} <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section></div>`;
+ const content=`${recoveryNotice}${warnings}${identity}${overview}${lower}${examples}`;
  return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions,sectionNavigation:profileSections('hero'),content,canAdvance,advanceLabel};
 }
 function updateHeroResources(screen){
@@ -499,6 +508,14 @@ function render(change,{resourceSettled=false,removedItemId}={}){
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    main.innerHTML=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
+  }
+ }
+ if(page==='hero'){
+  SkazCharacterSheet.refreshBalances(main,SkazStorage.sheet?.());
+  const balance=main.querySelector('#hero-inventory-balance');
+  if(balance){
+   const amount=SkazPlayPresentation.walletAmount(mountedPreparation.actor);
+   if(balance.textContent!==amount)balance.textContent=amount;
   }
  }
  const resourceSlot=$('#play-quick-slot');
