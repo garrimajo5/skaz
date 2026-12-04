@@ -3,8 +3,9 @@ import {createApp} from '../server/app.mjs';
 import {openStore} from '../server/store.mjs';
 import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {gzipSync} from 'node:zlib';
 
-export function createArtLoadFixture({artLibrary}={}){
+export function createArtLoadFixture({artLibrary,staticGzip=false}={}){
  const store=openStore(':memory:');
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId,...fields});
  try{
@@ -18,11 +19,27 @@ export function createArtLoadFixture({artLibrary}={}){
  server.on('request',(req,res)=>{
   if(req.url==='/qa-metrics'){res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');return res.end(JSON.stringify(snapshot()));}
   const group=req.url.startsWith('/art/')?'art':req.url.startsWith('/api/')?'api':'shell';
-  let bytes=0;const write=res.write.bind(res),end=res.end.bind(res);
+  let bytes=0,compress=false;
+  const write=res.write.bind(res),end=res.end.bind(res);
+  if(staticGzip&&req.method==='GET'&&/^\/[a-z0-9-]+\.(js|css)$/.test(req.url)){
+   // Restrict compression to the same static file types as the production proxy.
+   const acceptsGzip=(req.headers['accept-encoding']??'').split(',').some(value=>value.trim()==='gzip');
+   const writeHead=res.writeHead.bind(res);
+   res.writeHead=(status,headers)=>{
+    const type=headers?.['Content-Type']?.split(';')[0];
+    const sharedAsset=status===200&&(type==='text/css'||type==='text/javascript');
+    if(!sharedAsset)return writeHead(status,headers);
+    compress=acceptsGzip;
+    return writeHead(status,{...headers,Vary:'Accept-Encoding',...(compress?{'Content-Encoding':'gzip'}:{})});
+   };
+  }
   const size=(chunk,encoding)=>typeof chunk==='string'?Buffer.byteLength(chunk,typeof encoding==='string'?encoding:'utf8'):chunk?.byteLength||0;
   const count=(chunk,encoding)=>{if(req.method!=='HEAD'&&![204,304].includes(res.statusCode))bytes+=size(chunk,encoding);};
   res.write=(chunk,...args)=>{count(chunk,args[0]);return write(chunk,...args);};
-  res.end=(chunk,...args)=>{count(chunk,args[0]);return end(chunk,...args);};
+  res.end=(chunk,...args)=>{
+   const body=compress?gzipSync(chunk,{level:1}):chunk;
+   count(body,args[0]);return end(body,...args);
+  };
   res.on('finish',()=>{stats.requests++;stats.bodyBytes+=bytes;stats.groups[group].requests++;stats.groups[group].bodyBytes+=bytes;});
   handler(req,res);
  });

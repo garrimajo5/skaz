@@ -6,10 +6,11 @@ import {fileURLToPath} from 'node:url';
 import {createArtLibrary} from '../server/art-library.mjs';
 import {createArtLoadFixture} from './art-load-fixture.mjs';
 
-const [playwrightPackage,output,mode,...extra] = process.argv.slice(2);
-if (!playwrightPackage || !output || (mode !== undefined && mode !== '--constrained') || extra.length) throw new Error(
-  'Usage: node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON [--constrained]');
-const network = mode === '--constrained' ? {
+const [playwrightPackage,output,...modes] = process.argv.slice(2);
+if (!playwrightPackage || !output || modes.some(mode=>!['--constrained','--static-gzip'].includes(mode)) || new Set(modes).size!==modes.length) throw new Error(
+  'Usage: node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON [--constrained] [--static-gzip]');
+const staticGzip=modes.includes('--static-gzip');
+const network = modes.includes('--constrained') ? {
   offline:false,latency:150,downloadThroughput:112500,uploadThroughput:50000,
 } : null;
 const timeoutMs = network ? 45000 : 7500;
@@ -23,7 +24,7 @@ const library = createArtLibrary(manifest, {base});
 const index = library.index();
 const artByUrl = new Map(index.entries.flatMap(entry => Object.entries(entry.files)
   .map(([role, file]) => [file.url, {id:entry.id,role}])));
-const {server,snapshot} = createArtLoadFixture({artLibrary:library});
+const {server,snapshot} = createArtLoadFixture({artLibrary:library,staticGzip});
 const artResponses = [];
 server.on('request', (request,response) => {
   const path = new URL(request.url,origin).pathname;
@@ -129,7 +130,10 @@ async function measure(browser,width,height,theme,repeat) {
     const first = snapshot();
     const startupClock = performance.now();
     const indexResponse = page.waitForResponse(response => new URL(response.url()).pathname==='/api/art');
-    await page.goto(origin+'/?qa=skaz-art-delivery-39#play');
+    const navigation=page.goto(origin+'/?qa=skaz-art-delivery-39#play');
+    const action=page.locator('[data-play-read="spell"][data-id="srd51:2014:spell:fireball"]:enabled');
+    const actionReady=action.waitFor().then(()=>Math.round(performance.now()-startupClock));
+    const [firstActionMs]=await Promise.all([actionReady,navigation]);
     await Promise.all(['srd51:2014:spell:fireball','srd51:2014:item:potion-of-healing']
       .map(id => decoded(artSlot(page,id))));
     const startupMs = Math.round(performance.now()-startupClock);
@@ -137,7 +141,14 @@ async function measure(browser,width,height,theme,repeat) {
     await settleArt();
     const firstEnd = snapshot();
     const indexHeaders = (await indexResponse).headers();
-    const startup = {visibleDecodedMs:startupMs,all:delta(first,firstEnd),art:delta(first,firstEnd,'art'),
+    const assets=await page.evaluate(()=>performance.getEntriesByType('resource').filter(entry=>
+      /^\/[a-z0-9-]+\.(js|css)$/.test(new URL(entry.name).pathname)).reduce((total,entry)=>({
+        count:total.count+1,encoded:total.encoded+entry.encodedBodySize,decoded:total.decoded+entry.decodedBodySize,
+      }),{count:0,encoded:0,decoded:0}));
+    assert.ok(assets.count>0&&assets.encoded>0);
+    if(staticGzip)assert.ok(assets.encoded<assets.decoded,'Browser must receive compressed static bytes');
+    else assert.equal(assets.encoded,assets.decoded);
+    const startup = {firstActionMs,visibleDecodedMs:startupMs,assets,all:delta(first,firstEnd),art:delta(first,firstEnd,'art'),
       index:{encoding:indexHeaders['content-encoding'] ?? 'identity',bytes:Number(indexHeaders['content-length'])}};
     assert.equal(startup.art.requests,2);
     assert.ok(startup.art.bytes<2*32768);
@@ -237,7 +248,7 @@ try {
     for (let repeat=1;repeat<=repeats;repeat++) await measure(browser,width,height,theme,repeat);
   }
   writeFileSync(output,JSON.stringify({browser:browser.version(),fixture:'synthetic SQLite :memory:',
-    librarySize:index.entries.length,origin,network,units:{bytes:'HTTP response bodies',time:'ms to decoded image'},results},null,2)+'\n');
+    librarySize:index.entries.length,origin,network,staticGzip,units:{bytes:'HTTP response bodies',time:'ms'},results},null,2)+'\n');
 } finally {
   await browser?.close();
   server.closeAllConnections();
