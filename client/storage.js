@@ -1283,6 +1283,135 @@ const SkazStorage = (() => {
     if(original?.ruleAcknowledgements?.length)$('#stats-agreements').onclick=()=>$('#stats-form').onsubmit({preventDefault(){}},true);
     if(original)$('#stats-template').onclick=()=>{draft.save();modal('<h2>Вернуть шаблон?</h2><p>Ручные характеристики будут заменены исходными значениями барда 5 уровня. Ресурсы, предметы и записи сохранятся.</p><button id="stats-reset-confirm" class="primary">Подтвердить возврат</button>');$('#stats-reset-confirm').onclick=()=>submit(null);};
   }
+  function openWallet(){
+    if(demo||!can('character')||!activeContext)return toast('Кошелёк доступен после подключения с правом изменения персонажа');
+    const order=['pp','gp','ep','sp','cp'];
+    const names={pp:'Платина',gp:'Золото',ep:'Электрум',sp:'Серебро',cp:'Медь'};
+    const units={pp:'пм',gp:'зм',ep:'эм',sp:'см',cp:'мм'};
+    const context=JSON.stringify(activeContext);
+    let base=clean(state),key=snapshotKey(),coin='gp',kind='receive',busy=false,mutationId=null;
+
+    modal(`<section id="wallet-operations" aria-labelledby="wallet-operations-title">
+      <div class="overline">Кошелёк · D&amp;D 5e</div>
+      <h2 id="wallet-operations-title">Монеты</h2>
+      <div class="wallet-operation-total">Всего в золоте <strong id="wallet-operation-total"></strong></div>
+      <div class="wallet-coin-tiles" role="group" aria-label="Монеты в кошельке. Выбери валюту для операции">
+        ${order.map(value=>`<button type="button" data-wallet-coin="${value}" aria-pressed="false">
+          <strong></strong><span>${units[value]}</span></button>`).join('')}
+      </div>
+      <div class="wallet-operation-actions" role="group" aria-label="Операция">
+        <button type="button" data-wallet-kind="receive" aria-pressed="true">+ Получить</button>
+        <button type="button" data-wallet-kind="spend" aria-pressed="false">− Потратить</button>
+      </div>
+      <form id="wallet-operation-form">
+        <label for="wallet-operation-amount">Количество монет</label>
+        <div class="wallet-amount-controls">
+          <input id="wallet-operation-amount" type="number" inputmode="numeric" min="1" max="${SkazCoinWallet.maximum}" step="1" value="10" required aria-describedby="wallet-operation-preview">
+          <button type="submit" class="primary" id="wallet-operation-submit">Получить</button>
+        </div>
+      </form>
+      <div class="wallet-operation-actions" role="group" aria-label="Быстро выбрать количество">
+        ${[1,5,10,50,100].map(value=>`<button type="button" data-wallet-amount="${value}">${value}</button>`).join('')}
+      </div>
+      <p class="wallet-operation-feedback" id="wallet-operation-preview"></p>
+      <p class="wallet-operation-feedback" id="wallet-operation-status" role="status"></p>
+      <button type="button" id="wallet-operation-retry" hidden>Повторить сохранение</button>
+      <p class="small">Курс: 1 пм = 10 зм · 1 зм = 2 эм = 10 см = 100 мм</p>
+      <button type="button" class="secondary" id="wallet-operation-manual">Указать остатки вручную</button>
+    </section>`);
+
+    const root=$('#wallet-operations'),dialog=$('#dialog'),field=$('#wallet-operation-amount');
+    const submit=$('#wallet-operation-submit'),retry=$('#wallet-operation-retry');
+    const feedback=$('#wallet-operation-preview'),statusLine=$('#wallet-operation-status');
+    const controls=root.querySelectorAll('[data-wallet-coin],[data-wallet-kind],[data-wallet-amount],#wallet-operation-manual');
+    const tiles=root.querySelectorAll('[data-wallet-coin]');
+    const modes=root.querySelectorAll('[data-wallet-kind]');
+    const visible=()=>root.isConnected&&dialog.open;
+    const sameContext=()=>context===JSON.stringify(activeContext);
+    const available=()=>sameContext()&&key===snapshotKey()&&can('character');
+    const allowRetry=()=>sameContext()&&mutationId!==null&&status==='pending'&&mutationId===pending?.mutationId;
+
+    function preview(){
+      const raw=field.value.trim();
+      if(!/^\d+$/.test(raw))throw new Error('Введи целое количество монет');
+      return SkazCoinWallet.operation(base.gold,base.coins,{coin,kind,amount:Number(raw)});
+    }
+    function refresh(){
+      const ready=available()&&!busy;
+      const wallet=SkazCoinWallet.balance(base.gold,base.coins);
+      $('#wallet-operation-total').textContent=SkazPlayPresentation.coinGold(wallet.totalCopper);
+      for(const button of tiles){
+        const id=button.dataset.walletCoin,count=wallet.counts[id];
+        button.querySelector('strong').textContent=count;
+        button.setAttribute('aria-label',names[id]+': '+count);
+        button.setAttribute('aria-pressed',String(id===coin));
+      }
+      for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.walletKind===kind));
+      for(const button of controls)button.setAttribute('aria-disabled',String(!ready));
+      field.readOnly=!ready;
+      retry.hidden=!(allowRetry()||busy&&mutationId!==null);
+      retry.setAttribute('aria-disabled',String(busy));
+      submit.textContent=kind==='receive'?'Получить':'Потратить';
+      submit.setAttribute('aria-disabled','true');
+      if(!ready)return;
+      try{
+        const result=preview();
+        const changes=order.filter(value=>wallet.counts[value]!==result.counts[value])
+          .map(value=>`${wallet.counts[value]} → ${result.counts[value]} ${units[value]}`);
+        const change=result.changeCopper?'Сдача: '+SkazPlayPresentation.coinGold(result.changeCopper)+'. ':'';
+        feedback.textContent=change+changes.join(' · ')+'. После операции '+SkazPlayPresentation.coinGold(result.totalCopper)+'.';
+        submit.setAttribute('aria-disabled','false');
+      }catch(error){feedback.textContent=error.message;}
+    }
+    async function save(send){
+      const retryWasFocused=document.activeElement===retry;
+      busy=true;statusLine.textContent='Сохраняем…';refresh();
+      try{
+        const result=send();
+        mutationId=pending?.mutationId??null;
+        await result;
+        mutationId=null;
+        if(!visible()||!sameContext())return;
+        base=clean(state);key=snapshotKey();
+        statusLine.textContent='Кошелёк сохранён';
+      }catch(error){
+        if(visible())statusLine.textContent=error.message;
+      }finally{
+        busy=false;
+        if(visible()){
+          refresh();
+          if(retryWasFocused&&retry.hidden&&[document.body,retry].includes(document.activeElement))submit.focus({preventScroll:true});
+        }
+      }
+    }
+
+    for(const button of tiles)button.onclick=()=>{
+      if(!available()||busy)return;
+      coin=button.dataset.walletCoin;refresh();
+    };
+    for(const button of modes)button.onclick=()=>{
+      if(!available()||busy)return;
+      kind=button.dataset.walletKind;refresh();
+    };
+    for(const button of root.querySelectorAll('[data-wallet-amount]'))button.onclick=()=>{
+      if(!available()||busy)return;
+      field.value=button.dataset.walletAmount;refresh();
+    };
+    field.oninput=refresh;
+    $('#wallet-operation-manual').onclick=()=>{if(available()&&!busy)editResources(true);};
+    retry.onclick=()=>{if(allowRetry()&&!busy)void save(sendPending);};
+    $('#wallet-operation-form').onsubmit=event=>{
+      event.preventDefault();
+      if(!available()||busy)return;
+      let result;
+      try{result=preview();}catch(error){statusLine.textContent=error.message;return;}
+      const next={...base,gold:result.counts.gp,coins:Object.fromEntries(SkazCoinWallet.extraKinds.map(value=>[value,result.counts[value]]))};
+      const amount=Number(field.value),total=SkazPlayPresentation.coinGold(result.totalCopper);
+      const label=`Кошелёк: ${kind==='receive'?'+':'−'}${amount} ${units[coin]} · итого ${total}`;
+      void save(()=>commit(next,label,undefined,{walletOnly:true}));
+    };
+    refresh();
+  }
   function editResources(walletOnly=false){
     if(demo||!can('character')||!activeContext)return toast('Ресурсы доступны после подключения с правом изменения персонажа');
     const key=snapshotKey(),before=clean(state);
@@ -1714,7 +1843,8 @@ const SkazStorage = (() => {
     if (id === 'edit-resources') editResources();
     if (id === 'workspace-wallet') {
       event.target.closest('button').focus({preventScroll:true});
-      editResources(true);
+      if(document.body?.dataset?.coinWallet==='enabled')openWallet();
+      else editResources(true);
     }
     if (id === 'session-settings') sessions();
     if (id === 'campaign-settings') campaigns();

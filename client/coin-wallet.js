@@ -39,7 +39,54 @@ const SkazCoinWallet = (() => {
     return {counts, present, totalCopper: present.reduce((sum, kind) => sum + counts[kind] * copperValue[kind], 0)};
   }
 
-  return {extraKinds, maximum, validateExtra, extraChanged, requireImportEnabled, balance};
+  const denominations = Object.keys(copperValue);
+  const descending = denominations.toReversed();
+
+  function operation(gold, coins, {coin, kind, amount}) {
+    if (!Object.hasOwn(copperValue, coin) || !['receive', 'spend'].includes(kind)) {
+      throw new Error('Выбери валюту и операцию');
+    }
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > maximum) {
+      throw new Error('Количество монет: целое число от 1 до ' + maximum);
+    }
+
+    if (!Number.isSafeInteger(gold) || gold < 0 || gold > maximum) {
+      throw new Error('В кошельке неверный остаток золота');
+    }
+    const {counts, totalCopper: before} = balance(gold, coins === undefined ? undefined : validateExtra(coins));
+    const value = amount * copperValue[coin];
+    let changeCopper = 0;
+    if (kind === 'receive') {
+      counts[coin] += amount;
+    } else {
+      if (value > before) throw new Error('В кошельке недостаточно монет');
+      const direct = Math.min(amount, counts[coin]);
+      counts[coin] -= direct;
+      let remaining = (amount - direct) * copperValue[coin];
+      for (const other of descending) {
+        const used = Math.min(counts[other], Math.floor(remaining / copperValue[other]));
+        counts[other] -= used;
+        remaining -= used * copperValue[other];
+      }
+      if (remaining > 0) {
+        const broken = denominations.find(other => counts[other] > 0 && copperValue[other] > remaining);
+        counts[broken]--;
+        changeCopper = copperValue[broken] - remaining;
+        let change = changeCopper;
+        for (const other of descending) {
+          const returned = Math.min(maximum - counts[other], Math.floor(change / copperValue[other]));
+          counts[other] += returned;
+          change -= returned * copperValue[other];
+        }
+        if (change) throw new Error('Для сдачи превышен допустимый остаток монет');
+      }
+    }
+    if (counts[coin] > maximum) throw new Error('Остаток монет не может быть больше ' + maximum);
+
+    return {counts, totalCopper: before + (kind === 'receive' ? value : -value), changeCopper};
+  }
+
+  return {extraKinds, maximum, validateExtra, extraChanged, requireImportEnabled, balance, operation};
 })();
 
 if (typeof module !== 'undefined') module.exports = SkazCoinWallet;
