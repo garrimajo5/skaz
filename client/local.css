@@ -88,7 +88,7 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 #resource-form.wallet-editor { display: block; }
 .wallet-editor .entity-fields { overflow: visible; scrollbar-gutter: auto; }
 @media (max-height: 300px) {
-  #dialog-content:has(#resource-form.wallet-editor) {
+  #dialog-content:has(#resource-form.wallet-editor, #wallet-operations) {
     padding-inline-end: calc(var(--touch, 44px) + 32px);
   }
 }
@@ -123,6 +123,8 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 }
 dialog:has(.wallet-fields){height:auto;width:min(36rem,calc(100% - 24px))}
 dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24px)); }
+#dialog-content:has(#wallet-operations) { scroll-padding-block: 8px; }
+#wallet-operations :is(#wallet-operation-submit, #wallet-operation-retry) { scroll-margin-block: 8px; }
 #wallet-operations { display: grid; gap: 12px; min-inline-size: 0; }
 #wallet-operations :is(p, label, h2) { margin: 0; }
 #wallet-operations button { min-block-size: var(--touch, 44px); }
