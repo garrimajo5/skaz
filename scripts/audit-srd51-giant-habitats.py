@@ -241,6 +241,24 @@ MONSTROSITY_LEGACY_CARDS = {
     'winter-wolf': '17061-winter-wolf',
     'worg': '17063-worg',
 }
+BEAST_LEGACY_CARDS = {
+    'plesiosaurus': '16981-plesiosaurus',
+    'triceratops': '17039-triceratops',
+    'tyrannosaurus-rex': '17041-tyrannosaurus-rex',
+    'stirge': '17023-stirge',
+    'ape': '16788-ape',
+    'axe-beak': '16793-axe-beak',
+    'baboon': '16795-baboon',
+    'badger': '16796-badger',
+    'bat': '16802-bat',
+    'black-bear': '16806-black-bear',
+    'blood-hawk': '16810-blood-hawk',
+    'boar': '16812-boar',
+    'brown-bear': '16816-brown-bear',
+    'constrictor-snake': '16830-constrictor-snake',
+    'camel': '16819-camel',
+    'cat': '16820-cat',
+}
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
     'srd51:2014:monster:succubus-incubus': 'Succubus',
@@ -300,7 +318,7 @@ CARDS_WITHOUT_HABITAT = frozenset((
     'black-dragon-wyrmling', 'blue-dragon-wyrmling', 'green-dragon-wyrmling',
     'red-dragon-wyrmling', 'white-dragon-wyrmling',
     'brass-dragon-wyrmling', 'bronze-dragon-wyrmling', 'copper-dragon-wyrmling', 'silver-dragon-wyrmling',
-    'azer', 'magmin', 'half-red-dragon-veteran',
+    'azer', 'magmin', 'half-red-dragon-veteran', 'bat',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -485,6 +503,13 @@ def audit(folder, creature_type='giant'):
                  'srd51-medusa', 'srd51-merrow', 'srd51-owlbear', 'srd51-purple-worm',
                  'srd51-remorhaz', 'srd51-spirit-naga', 'srd51-stone-encounters', 'srd51-tarrasque',
                  'srd51-winter-wolf', 'srd51-worg')
+    elif creature_type == 'beast':
+        inventory_file = 'srd51-beast-inventory.json'
+        cards, scope = BEAST_LEGACY_CARDS, 'srd51Beasts'
+        packs = ('srd51-axe-beak', 'srd51-black-bear', 'srd51-blood-hawk',
+                 'srd51-boar', 'srd51-constrictor-snake', 'srd51-encounter-monsters',
+                 'srd51-familiar-forms', 'srd51-plesiosaurus', 'srd51-small-beasts',
+                 'srd51-steeds', 'srd51-stirge', 'srd51-triceratops', 'srd51-tyrannosaurus-rex')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -497,7 +522,12 @@ def audit(folder, creature_type='giant'):
     else:
         section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
         indexed, expected_count = section['entries'], section['expectedCount']
-    if (len(indexed) != expected_count or len(indexed) != len(cards) or
+    if len(indexed) != expected_count:
+        raise ValueError(f'The {creature_type} inventory count differs')
+    if creature_type == 'beast':
+        # The first verified batch covers all beasts through PDF page 369.
+        indexed = [row for row in indexed if row['page'] <= 369]
+    if (len(indexed) != len(cards) or
             {row['id'].rsplit(':', 1)[1] for row in indexed} != set(cards)):
         raise ValueError(f'The evidence must cover the exact {creature_type} inventory')
     ids = {row['id'] for row in indexed}
@@ -557,7 +587,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid', 'monstrosity'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid', 'monstrosity', 'beast'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
