@@ -2,6 +2,7 @@
 
 .catalog-search .catalog-disclosure-toggle{min-width:44px;min-height:44px;color:var(--text);white-space:nowrap}
 .catalog-filter-panel,.catalog-about{grid-column:1/-1}
+.catalog-specific select[aria-invalid="true"]{border-color:var(--red)}
 .catalog-search .catalog-filter-apply{display:none;margin-block-start:12px}
 @media (max-width:650px), (max-height:500px){.catalog-search .catalog-filter-apply{display:block;width:100%}}
 
