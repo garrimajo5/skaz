@@ -233,22 +233,25 @@ const SkazPlay = (()=>{
   if(!summon)return;
   const captured=battleKey;
   const confirmationId='play-remove-summon-confirmation';
-  modal('<section id="'+confirmationId+'"><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
-   '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
-   '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>');
-  const confirmation=document.getElementById(confirmationId);
+  let confirmation;
   const valid=()=>active()&&activeSummon()===summon&&captured===battleKey&&document.getElementById('dialog').open&&
    document.getElementById(confirmationId)===confirmation;
-  const cancel=document.getElementById('play-cancel-remove-summon');
-  cancel.onclick=()=>{
-   if(!valid())return;
+  const cancelRemoval=()=>{
+   if(!valid())return false;
    if(returnToManager){
     returnToManager();
    }else{
     closeModal();
     document.getElementById('play-remove-active-summon')?.focus({preventScroll:true});
    }
+   return true;
   };
+  modal('<section id="'+confirmationId+'"><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
+   '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
+   '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>',{onCancel:cancelRemoval});
+  confirmation=document.getElementById(confirmationId);
+  const cancel=document.getElementById('play-cancel-remove-summon');
+  cancel.onclick=cancelRemoval;
   cancel.focus({preventScroll:true});
   document.getElementById('play-confirm-remove-summon').onclick=()=>{
    if(!valid())return;
