@@ -1428,12 +1428,13 @@ const SkazStorage = (() => {
     const editorTitle=walletOnly?'Кошелёк':'Ресурсы персонажа';
     const description=allCoins?'Укажи остатки по номиналам после расчёта за столом.':walletOnly?'Укажи новый остаток золота после расчёта за столом.':'Укажи новые остатки после расчёта за столом. Это полные значения, не прибавка или списание.';
     const resourceHint=walletOnly?'':characterSheet?'Счётчики собственного класса доступны в редакторе «Свой класс».':'Ячейки и вдохновение ограничены шаблоном барда 5 уровня: 4/3/2 ячейки и 4 вдохновения.';
-    function form(values=original,reason=''){
-      if(!current())return changed();
+    const content=$('#dialog-content');
+    function form(values=original,reason='',returnView=null){
+      if(!current()){changed();return false;}
       const field=([id,title,min,max])=>`<label for="resource-${id}">${title}<input id="resource-${id}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" required value="${esc(values[id])}"></label>`;
       const fieldsMarkup=fields.map(spec=>spec[0]==='ep'?`<details id="resource-electrum" ${Number(values.ep)>0?'open':''}><summary>Электрум</summary>${field(spec)}</details>`:field(spec)).join('');
       const totalMarkup=allCoins?`<p class="wallet-total">В пересчёте на золото <output id="wallet-total">${esc(walletTotal(values))}</output></p>`:'';
-      modal(`<h2>${editorTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. ${description}</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form"><div class="entity-fields"><div class="resource-fields${allCoins?' wallet-fields':''}">${fieldsMarkup}</div>${totalMarkup}<label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}">${allCoins?'':`<p>${resourceHint?resourceHint+' ':''}Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p>`}</div><div class="dialog-actions"><button class="primary" type="submit">Проверить изменения</button></div></form>`);
+      modal(`<h2>${editorTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. ${description}</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form"${walletOnly?' class="wallet-editor"':''}><div class="entity-fields"><div class="resource-fields${allCoins?' wallet-fields':''}">${fieldsMarkup}</div>${totalMarkup}<label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}">${allCoins?'':`<p>${resourceHint?resourceHint+' ':''}Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p>`}</div><div class="dialog-actions"><button id="resource-check" class="primary" type="submit">Проверить изменения</button></div></form>`);
       const readDraft=()=>Object.fromEntries([...fields.map(([id])=>[id,$('#resource-'+id).value]),['reason',$('#resource-reason').value]]);
       const draft=entityFormDraft('resource',{id:activeContext.characterId},activeContext.characterId,readDraft,raw=>{
         for(const [id]of fields)if(Object.hasOwn(raw,id))$('#resource-'+id).value=raw[id];
@@ -1443,6 +1444,8 @@ const SkazStorage = (() => {
         allCoins&&validEditorDraft(raw,[['gold',16],['reason',100]]),
         allCoins?'wallet-denominations':walletOnly?'wallet':undefined,allCoins?'wallet':undefined);
       const editor=$('#resource-form');
+      const electrum=allCoins?$('#resource-electrum'):null;
+      if(electrum&&returnView)electrum.open=returnView.electrumOpen;
       const parseFields=()=>{
         const values={};
         for(const [id,title,min,max]of fields){
@@ -1459,7 +1462,7 @@ const SkazStorage = (() => {
         };
         editor.addEventListener('input',refreshTotal);
         editor.addEventListener('invalid',event=>{
-          if(event.target.id==='resource-ep')$('#resource-electrum').open=true;
+          if(event.target.id==='resource-ep')electrum.open=true;
         },true);
         refreshTotal();
       }
@@ -1467,16 +1470,24 @@ const SkazStorage = (() => {
         event.preventDefault();if(!current())return changed();draft.save();
         const {values,invalid}=parseFields();
         if(invalid){
-          if(allCoins&&invalid.id==='ep')$('#resource-electrum').open=true;
+          if(electrum&&invalid.id==='ep')electrum.open=true;
           if(allCoins)invalid.input.focus();
           return toast(invalid.title+': целое число от '+invalid.min+' до '+invalid.max);
         }
         if(!walletOnly&&values.hp>values.maxHp)return toast('Текущие хиты не могут превышать максимум. Укажи оба значения явно.');
         const reason=$('#resource-reason').value.trim();if(reason.length>100)return toast('Причина: не более 100 символов');
-        review(values,reason,draft.key);
+        const returnView=walletOnly?{scrollTop:content.scrollTop,electrumOpen:electrum?.open??false}:null;
+        review(values,reason,draft.key,returnView);
       };
+      if(returnView){
+        content.scrollTop=returnView.scrollTop;
+        const check=$('#resource-check');
+        check.focus({preventScroll:true});
+        check.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      }
+      return true;
     }
-    function review(values,reason,formDraftKey){
+    function review(values,reason,formDraftKey,returnView){
       const differences=fields.filter(([id])=>values[id]!==original[id]);
       if(!differences.length)return toast(walletOnly?'Остатки кошелька уже имеют эти значения':'Ресурсы уже имеют эти значения');
       const reviewTitle=allCoins?'Проверить кошелёк':walletOnly?'Проверить остаток золота':'Проверить ресурсы';
@@ -1487,6 +1498,7 @@ const SkazStorage = (() => {
         <th id="review-name-${id}" role="rowheader" scope="row">${title}</th>
         ${cell(id,'current',original[id])}${cell(id,'next',values[id])}
       </tr>`).join('');
+      const back=()=>form(values,reason,returnView);
       modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0">
         <table role="table">
           <thead role="rowgroup"><tr role="row">
@@ -1496,8 +1508,8 @@ const SkazStorage = (() => {
           </tr></thead>
           <tbody role="rowgroup">${rows}</tbody>
         </table>
-      </div>${allCoins?`<p>В пересчёте на золото ${esc(walletTotal(values))}</p>`:''}${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
-      $('#resource-back').onclick=()=>form(values,reason);
+      </div>${allCoins?`<p>В пересчёте на золото ${esc(walletTotal(values))}</p>`:''}${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`,{onCancel:walletOnly?back:null});
+      $('#resource-back').onclick=back;
       $('#resource-confirm').onclick=async()=>{
         if(busy)return;if(!current())return changed();busy=true;
         const next={...before,gold:values.gold};
