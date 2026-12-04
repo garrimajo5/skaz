@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Npcs",
+  "checkedOn": "2026-12-04",
+  "entries": {
+    "srd51:2014:monster:acolyte": {
+      "page": 395,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16763-acolyte",
+        "page": 162,
+        "sha256": "629c23b17d775817010dd66a3dc696fea1bf859b86291d10f306523d9fcc896b",
+        "bytes": 367706
+      }
+    },
+    "srd51:2014:monster:archmage": {
+      "page": 395,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16789-archmage",
+        "page": 395,
+        "sha256": "0717121ccb981153dd41f00189de1f09dd85f05cd23a47c75ac6f57f4339634b",
+        "bytes": 371570
+      }
+    },
+    "srd51:2014:monster:assassin": {
+      "page": 396,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16790-assassin",
+        "page": 396,
+        "sha256": "018f3f9887e3ce1d39e623222be8f6c13f9897653559c0488b30cb7040317263",
+        "bytes": 368156
+      }
+    },
+    "srd51:2014:monster:bandit": {
+      "page": 396,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "hill",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16798-bandit",
+        "page": 162,
+        "sha256": "5a7dde6b924f2142bda182d22a9031148cbdc1f243ae9b92cc4051b7660b46e4",
+        "bytes": 366887
+      }
+    },
+    "srd51:2014:monster:bandit-captain": {
+      "page": 397,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "hill",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16799-bandit-captain",
+        "page": 397,
+        "sha256": "8e001e8241619269433a53edd93da3b650b317b2387adebac1cf640128b5c1c6",
+        "bytes": 369809
+      }
+    },
+    "srd51:2014:monster:berserker": {
+      "page": 397,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16805-berserker",
+        "page": 162,
+        "sha256": "8592992b4b3e81532d2cfd57054df05a5f26c2f675c843ed58461465dfbbb658",
+        "bytes": 368228
+      }
+    },
+    "srd51:2014:monster:commoner": {
+      "page": 398,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16829-commoner",
+        "page": 163,
+        "sha256": "1da5feddf2724410a113e281b594a023634ad25937a46c1633d5aba7dbaf54c0",
+        "bytes": 362231
+      }
+    },
+    "srd51:2014:monster:cultist": {
+      "page": 398,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16835-cultist",
+        "page": 163,
+        "sha256": "a4f199406a7bc44d5ddaffbc0f9a2e4487349f0e9bf9695dd692a13919215d9c",
+        "bytes": 363751
+      }
+    },
+    "srd51:2014:monster:cult-fanatic": {
+      "page": 398,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16836-cult-fanatic",
+        "page": 398,
+        "sha256": "2a9c4e4f9f24b564ea48eb43937b9d51ee33759aa887f61f05fa1df692e36be3",
+        "bytes": 365618
+      }
+    },
+    "srd51:2014:monster:druid": {
+      "page": 398,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16848-druid",
+        "page": 398,
+        "sha256": "ccbceb0663213f275f0d6fe6394840c5f874ee7c0f882e6c6967eb02c09a7991",
+        "bytes": 377023
+      }
+    },
+    "srd51:2014:monster:gladiator": {
+      "page": 399,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16903-gladiator",
+        "page": 399,
+        "sha256": "a5a40169e389c04115e58101196df53275b069c2af2a5d22aca1052165e13dac",
+        "bytes": 376241
+      }
+    },
+    "srd51:2014:monster:guard": {
+      "page": 399,
+      "habitats": [
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16915-guard",
+        "page": 163,
+        "sha256": "3bb7e4de9b44e99bef9f9e381743546afd7893a41cd16b2ea5e613f205be6781",
+        "bytes": 368919
+      }
+    },
+    "srd51:2014:monster:knight": {
+      "page": 400,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16938-knight",
+        "page": 163,
+        "sha256": "ff6545cc5579a8dd98be17718c6803a4e3f7514c82b9d1c215570936a0453ff9",
+        "bytes": 375130
+      }
+    },
+    "srd51:2014:monster:mage": {
+      "page": 400,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16947-mage",
+        "page": 164,
+        "sha256": "63bacf451d8c0cca6b14845bf89d4308765988b811d6e19493ff332d265caa17",
+        "bytes": 366638
+      }
+    },
+    "srd51:2014:monster:noble": {
+      "page": 401,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16966-noble",
+        "page": 401,
+        "sha256": "c9c1d2f57df4455e95d5a54a185d76742abd710b2cde586448ea252b0cf732a9",
+        "bytes": 367221
+      }
+    },
+    "srd51:2014:monster:scout": {
+      "page": 401,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17007-scout",
+        "page": 401,
+        "sha256": "dbc8b398c073097771c0a4716ef34313be7c847c8ff1f4016df95c5ccf8142e3",
+        "bytes": 373968
+      }
+    },
+    "srd51:2014:monster:spy": {
+      "page": 402,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17021-spy",
+        "page": 402,
+        "sha256": "d1dfe6d26278c3d3d964ca654ad32fd3b1e1cd3d195e5e2e28508f6f4c47375a",
+        "bytes": 291720
+      }
+    },
+    "srd51:2014:monster:thug": {
+      "page": 402,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17035-thug",
+        "page": 164,
+        "sha256": "1d0076367420f6192b548027929bc77e5211686c06255c4fb8aebb6428546682",
+        "bytes": 367330
+      }
+    },
+    "srd51:2014:monster:tribal-warrior": {
+      "page": 402,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17038-tribal-warrior",
+        "page": 402,
+        "sha256": "672acf00c40ddd6fa80c3c17a012067deb45664d10933bf193565146017aa779",
+        "bytes": 294264
+      }
+    },
+    "srd51:2014:monster:veteran": {
+      "page": 403,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17045-veteran",
+        "page": 403,
+        "sha256": "fe3b4271b4de15258ffa4278d57429c94544f7633ca9d99c62d8990fa531328a",
+        "bytes": 374928
+      }
+    }
+  }
+}

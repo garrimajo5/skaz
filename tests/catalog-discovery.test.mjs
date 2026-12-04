@@ -94,8 +94,9 @@ test('habitat filters apply before sorting and pagination across creature types'
   const all = search(store, options);
   assert.deepEqual(all.entries.map(entry => entry.name.en), [
     'Ancient White Dragon', 'Adult White Dragon', 'Remorhaz', 'Roc', 'Frost Giant', 'Mammoth',
-    'Young White Dragon', 'Werebear', 'Troll', 'Manticore', 'Winter Wolf', 'Polar Bear', 'Griffon', 'Ogre',
-    'Saber-Toothed Tiger', 'Brown Bear', 'Ice Mephit', 'Orc', 'Giant Owl', 'Kobold', 'Blood Hawk', 'Owl',
+    'Young White Dragon', 'Werebear', 'Troll', 'Veteran', 'Manticore', 'Winter Wolf', 'Polar Bear',
+    'Berserker', 'Griffon', 'Druid', 'Bandit Captain', 'Ogre', 'Saber-Toothed Tiger', 'Brown Bear',
+    'Ice Mephit', 'Orc', 'Scout', 'Giant Owl', 'Kobold', 'Blood Hawk', 'Tribal Warrior', 'Bandit', 'Commoner', 'Owl',
   ]);
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries.map(entry => entry.name.en),
@@ -276,16 +277,25 @@ test('reviewed humanoid habitats preserve exact names, source subsets and moveme
   const fields = {kind:'monster', monsterType:'humanoid', sort:'challenge-desc', limit:'40'};
   const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
   assert.deepEqual(names({habitat:'underdark'}), [
-    'Bugbear', 'Duergar', 'Deep Gnome (Svirfneblin)', 'Orc', 'Hobgoblin', 'Goblin', 'Grimlock', 'Drow', 'Kobold',
+    'Veteran', 'Druid', 'Bugbear', 'Duergar', 'Deep Gnome (Svirfneblin)', 'Orc', 'Scout',
+    'Hobgoblin', 'Goblin', 'Grimlock', 'Drow', 'Kobold', 'Tribal Warrior',
   ]);
-  assert.deepEqual(names({habitat:'underdark', limit:'2', offset:'2'}), ['Deep Gnome (Svirfneblin)', 'Orc']);
-  assert.deepEqual(names({habitat:'urban'}), ['Wererat', 'Kobold']);
+  assert.deepEqual(names({habitat:'underdark', limit:'2', offset:'2'}), ['Bugbear', 'Duergar']);
+  assert.deepEqual(names({habitat:'urban'}), [
+    'Archmage', 'Assassin', 'Mage', 'Gladiator', 'Veteran', 'Knight', 'Wererat', 'Bandit Captain',
+    'Cult Fanatic', 'Spy', 'Thug', 'Acolyte', 'Noble', 'Kobold', 'Cultist', 'Bandit', 'Guard', 'Commoner',
+  ]);
   assert.deepEqual(names({habitat:'coastal', movement:'swim'}), ['Sahuagin', 'Merfolk']);
   assert.deepEqual(names({habitat:'forest', q:'Werewolf'}), ['Werewolf']);
   assert.deepEqual(names({q:'Half-Red Dragon Veteran'}), ['Half-Red Dragon Veteran']);
   assert.deepEqual(names({q:'Half-Red Dragon Veteran', habitat:'mountain'}), []);
   assert.deepEqual(names({q:'Archmage'}), ['Archmage']);
-  assert.deepEqual(names({q:'Archmage', habitat:'urban'}), []);
+  assert.deepEqual(names({q:'Archmage', habitat:'urban'}), ['Archmage']);
+  assert.deepEqual(names({q:'Druid', habitat:'swamp'}), ['Druid']);
+  assert.deepEqual(names({q:'Priest'}), ['Priest']);
+  for(const habitat of ['arctic','coastal','desert','forest','grassland','hill','mountain','swamp','underdark','underwater','urban']){
+    assert.deepEqual(names({q:'Priest', habitat}), [], habitat);
+  }
 });
 
 test('monstrosity habitats combine with movement and challenge before paging', t => {
