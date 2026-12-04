@@ -16,7 +16,7 @@ const SkazCampaign = (function(){
   /** @type {CampaignScreenState} */
   let view={section:'overview',query:'',selectedId:null,scope:null};
   let root=null, serial=0, version=null, writable=null, result=null, failure='', loading=false;
-  let listScroll=0, listTrigger=null, returnFocus=false, subscriptions=null, editor=null;
+  let listScroll=0, listTrigger=null, navigationFocus=null, subscriptions=null, editor=null;
   let history=null, historyWaiting=false;
   const button=(text,action,id='',extra='')=>
     `<button type="button" data-campaign-action="${action}" data-target="${esc(id)}" ${extra}>${esc(text)}</button>`;
@@ -423,11 +423,13 @@ const SkazCampaign = (function(){
       places:places.places,
     };
   }
-  async function load({focus=false,holdResults=false,retry}={}){
+  async function load({holdResults=false,retry}={}){
     const scope=api().scope();
     if(!scope||!rootActive())return;
     const request=++serial;
     const panel=view.section, selected=view.selectedId, query=view.query;
+    if(retry)navigationFocus=null;
+    const requestedFocus=navigationFocus;
     const last=holdResults?result:null;
     const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
     loading=true;failure='';result=last;historyWaiting=false;draw();
@@ -454,17 +456,21 @@ const SkazCampaign = (function(){
       }
     }
     if(!current(request))return;
+    const focusUnchanged=requestedFocus&&navigationFocus===requestedFocus&&
+      document.activeElement===requestedFocus.origin;
+    if(navigationFocus===requestedFocus)navigationFocus=null;
     loading=false;draw();
     if(failure&&focusAnchor&&document.activeElement===focusAnchor){
       el('campaign-notice')?.querySelector('[data-campaign-action="reload"]')?.focus({preventScroll:true});
     }
-    if(returnFocus&&view.section==='people'&&!view.selectedId){
-      returnFocus=false;
+    if(!focusUnchanged||
+      (document.activeElement!==requestedFocus.origin&&document.activeElement!==document.body))return;
+    if(requestedFocus.destination==='list'){
       const opener=Array.from(root.querySelectorAll('[data-campaign-action="person-open"]'))
         .find(item=>item.dataset.target===listTrigger);
       window.scrollTo({top:listScroll,behavior:'instant'});
       (opener||el('campaign-query'))?.focus({preventScroll:true});
-    }else if(focus)(el('campaign-section-heading')||el('campaign-title'))?.focus({preventScroll:true});
+    }else (el('campaign-section-heading')||el('campaign-title'))?.focus({preventScroll:true});
   }
   function sectionMarkup(){
     return `<nav class="campaign-sections" aria-label="Разделы кампании">
@@ -490,7 +496,7 @@ const SkazCampaign = (function(){
     if(replaceScreen){
       moveNotice(el('toast'));
       ++serial; view={section:section||'overview',query:'',selectedId:null,scope}; version=null;writable=null;
-      history=null;historyWaiting=false;listTrigger=null;listScroll=0;returnFocus=false;result=null;failure='';
+      history=null;historyWaiting=false;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
       if(editor){editor=null;closeModal();}
       // Existing fragments are replaced only on entry or a context change.
       subscriptions?.abort();
@@ -535,6 +541,7 @@ const SkazCampaign = (function(){
     ++serial;
     subscriptions?.abort();
     root=null;
+    navigationFocus=null;
     if(noticeFrame)cancelAnimationFrame(noticeFrame);
     noticeFrame=0;
     noticeShift=0;
@@ -549,15 +556,17 @@ const SkazCampaign = (function(){
     if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
     view.section=section;view.selectedId=person;history=null;historyWaiting=false;
   }
-  function navigate(section,person=null,focusAfterLoad=true){
+  function navigate(section,person=null,focusDestination='heading'){
     if(!Object.hasOwn(sections,section))return;
     selectView(section,person);result=null;failure='';
     draw();
-    void load({focus:focusAfterLoad});
+    navigationFocus=focusDestination?{origin:document.activeElement,destination:focusDestination}:null;
+    void load();
   }
   function search(event){
     if(event.target.id!=='campaign-search')return;
     event.preventDefault();
+    navigationFocus=null;
     view.query=el('campaign-query').value.trim();
     void load();
   }
@@ -614,11 +623,12 @@ const SkazCampaign = (function(){
       case 'return-game': return returnFromCampaign();
       case 'reload': return load({holdResults:true,retry:target});
       case 'recover-person': return recoverPerson(target);
-      case 'people-back': returnFocus=true;return navigate('people');
+      case 'people-back': return navigate('people',null,'list');
       case 'person-open':
         listScroll=window.scrollY;listTrigger=id;
         return navigate('people',id);
       case 'search-clear':
+        navigationFocus=null;
         view.query='';el('campaign-query').value='';el('campaign-query').focus();
         return load();
       case 'history-screen': return api().historyScreen().catch(error=>toast(error.message));

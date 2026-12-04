@@ -6,6 +6,64 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../client/campaign-people.js',import.meta.url),'utf8');
 const renderer=source.slice(source.indexOf('  const renderedMarkup='),source.indexOf('  function draw(){'));
 
+test('campaign navigation restores focus only while its initiating focus still belongs to this request',async()=>{
+ const load=source.slice(source.indexOf('  async function load('),source.indexOf('  function sectionMarkup('));
+ const reads=[], moves=[];
+ const nav={}, query={};
+ const document={activeElement:nav,body:{}};
+ const target=name=>({dataset:{target:'ren'},focus({preventScroll}){
+  assert.equal(preventScroll,true);
+  moves.push(name);
+  document.activeElement=this;
+ }});
+ const heading=target('heading'), opener=target('opener');
+ const ctx=vm.createContext({
+  rootActive:()=>true,root:{querySelectorAll:()=>[opener]},
+  api:()=>({scope:()=>({})}),
+  view:{section:'people',selectedId:null,query:''},
+  serial:0,current:ticket=>ticket===ctx.serial,loading:false,failure:'',result:null,historyWaiting:false,
+  navigationFocus:null,listTrigger:'ren',listScroll:120,document,
+  window:{scrollTo:options=>moves.push(options.top)},
+  el:id=>({'campaign-section-heading':heading,'campaign-query':query})[id],
+  draw(){},references:()=>{const read=Promise.withResolvers();reads.push(read);return read.promise;},
+ });
+ vm.runInContext(load,ctx);
+ const start=()=>vm.runInContext('load()',ctx);
+ const navigate=destination=>{
+  document.activeElement=nav;
+  ctx.navigationFocus={origin:nav,destination};
+  return start();
+ };
+ const finish=async(pending,index)=>{
+  reads[index].resolve({people:[]});
+  await pending;
+ };
+ let pending=navigate('heading');
+ await finish(pending,0);
+ assert.deepEqual(moves,['heading']);
+
+ pending=navigate('heading');
+ document.activeElement=query;
+ await finish(pending,1);
+ assert.equal(document.activeElement,query);
+ assert.deepEqual(moves,['heading']);
+
+ const previous=navigate('list');
+ const refresh=vm.runInContext('load({holdResults:false})',ctx);
+ await finish(refresh,3);
+ await finish(previous,2);
+ assert.deepEqual(moves,['heading',120,'opener']);
+
+ const back=navigate('list');
+ document.activeElement=query;
+ ctx.navigationFocus=null;
+ const search=start();
+ await finish(search,5);
+ await finish(back,4);
+ assert.equal(document.activeElement,query);
+ assert.deepEqual(moves,['heading',120,'opener']);
+});
+
 test('campaign search keeps mounted results through a background read and clears them on denial',()=>{
  const replacements=[];
  const region={
@@ -52,7 +110,7 @@ test('campaign route version tracks actual section and person changes within the
  const navigate=source.slice(source.indexOf('  function selectView('),source.indexOf('  function search('));
  const sandbox=vm.createContext({
   sections:{overview:{},people:{}},view:{section:'overview',selectedId:null},routeVersion:0,
-  history:null,historyWaiting:false,result:null,failure:'',draw(){},load(){}
+  history:null,historyWaiting:false,result:null,failure:'',document:{activeElement:null},draw(){},load(){}
  });
  vm.runInContext(navigate,sandbox);
  for(const [call,version] of [
