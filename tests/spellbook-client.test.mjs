@@ -67,7 +67,7 @@ test('book retry keeps focus across a failed repeat and moves to loaded results 
  h.click('personal-spell-retry');
  h.requests[2].resolve({spellLearning:'known',entries:[item(0)]});
  await settle();
- assert.equal(h.renders(),1);
+ assert.equal(h.renders(),0);
  assert.equal(h.focusCount(),1);
  assert.equal(h.activeControl(),'personal-spell-results');
  assert.match(h.region.innerHTML,/Заклинание 0/);
@@ -99,6 +99,22 @@ test('a late change of learning mode does not repaint another screen',async()=>{
  assert.equal(h.activeControl(),'character-stats');
  h.setMounted(true);
  assert.match(h.view(),/Известно/);
+});
+
+
+test('late learning mode updates choices without replacing a focused search and its draft',async()=>{
+ const h=harness(true);h.view();h.tasks.shift()();
+ h.fields.q.value='Огнен';
+ h.draft('Огнен','all');
+ h.focusControl('book-search-draft');
+ h.requests[0].resolve({spellLearning:'known',entries:[item(0)]});
+ await settle();
+ assert.equal(h.renders(),0);
+ assert.equal(h.activeControl(),'book-search-draft');
+ assert.equal(h.fields.q.value,'Огнен');
+ assert.match(h.fields.scope.innerHTML,/<option value="all" selected>Все/);
+ assert.doesNotMatch(h.fields.scope.innerHTML,/value="prepared"/);
+ assert.match(h.view(),/value="Огнен"/);
 });
 
 test('saving a book mark returns focus only in the same character context',async()=>{
