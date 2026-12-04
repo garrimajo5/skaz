@@ -826,6 +826,37 @@ test('zero after resistance cannot submit and concentration preview uses final d
  h.get('#hp-heal').onclick();assert.equal(h.get('#hp-concentration').textContent,'');
 });
 
+test('profile, checks and concentration share saves without doubling or assuming proficiency',()=>{
+ const h=harness();
+ h.run(`let qaLevel=14,qaManualSaves=['con'];
+  state.concentration='Тестовая концентрация';
+  SkazStorage.sheet=()=>({level:qaLevel,saveProficiencies:qaManualSaves,counters:[]});
+  SkazStorage.classSaveBenefits=()=>({level:14,saveProficiencies:['con','wis']});
+ `);
+ const conSave=()=>h.run('hero()').match(/data-ability="con"[\s\S]*?<abbr title="Спасбросок">Спас<\/abbr> <span>([^<]+)/u)?.[1];
+ const preview=()=>{
+  h.run('hpDialog()');
+  h.get('#hp-value').value='12';
+  h.get('#hp-value').oninput();
+  return h.get('#hp-concentration').textContent;
+ };
+ assert.equal(conSave(),'+7');
+ h.click('hero-checks');
+ assert.match(h.get('#dialog-content').innerHTML,/Спасбросок \+7 [^>]+data-ui-icon="saved"/);
+ assert.match(preview(),/твой бонус \+7/);
+ h.run('qaLevel=13;qaManualSaves=[];');
+ assert.equal(conSave(),'+2');
+ h.click('hero-checks');
+ assert.match(h.get('#dialog-content').innerHTML,/ТЕЛ · проверка \+2<\/h3><p>Спасбросок \+2<\/p>/);
+ assert.match(preview(),/твой бонус \+2/);
+ h.run("qaLevel=21;qaManualSaves=['con'];");
+ assert.equal(conSave(),'—');
+ h.click('hero-checks');
+ assert.match(h.get('#dialog-content').innerHTML,/Для уровня вне таблицы 2014/);
+ assert.doesNotMatch(preview(),/твой бонус/);
+ assert.equal(h.writes.length,0);
+});
+
 test('recent health values are bounded, deduplicated and scoped to current game',async()=>{
  const h=harness();for(const n of [2,4,6,8,4]){h.run('hpDialog()');h.get('#hp-value').value=String(n);await h.get('#apply-hp').onclick();}
  h.run('hpDialog()');const html=h.get('#dialog-content').innerHTML;assert.match(html,/data-hp-recent="4".*data-hp-recent="8".*data-hp-recent="6"/);assert.doesNotMatch(html,/data-hp-recent="2"/);
