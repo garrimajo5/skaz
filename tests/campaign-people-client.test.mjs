@@ -274,3 +274,25 @@ test('campaign only moves an obstructed Undo, keeps focus, and restores the orig
  place();
  assert.equal(notice.parentElement,dialog);
 });
+
+test('campaign redraw releases an inline notice only when replacing its content region',()=>{
+ const draw=source.slice(source.indexOf('  function draw(){'),source.indexOf('  async function references('));
+ const message={};
+ const notices=[];
+ let inline=false;
+ const region={contains:node=>inline&&node===message};
+ const alert={innerHTML:''};
+ const sandbox=vm.createContext({
+  rootActive:()=>true,root:{querySelectorAll:()=>[]},
+  view:{section:'overview',selectedId:null},failure:'',result:null,loading:true,
+  el:id=>({'campaign-content':region,'campaign-notice':alert,'toast':message})[id],
+  paintRecovery(){},paintMarkup(){},paintEditorAvailability(){},canWrite:()=>true,scheduleNotice(){},
+  moveNotice:node=>notices.push(node),note:()=>'',esc:s=>s,button:()=>'',
+ });
+ vm.runInContext(draw,sandbox);
+ vm.runInContext('draw()',sandbox);
+ assert.deepEqual(notices,[]);
+ inline=true;
+ vm.runInContext('draw()',sandbox);
+ assert.deepEqual(notices,[message]);
+});

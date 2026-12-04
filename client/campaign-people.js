@@ -390,7 +390,8 @@ const SkazCampaign = (function(){
       if(nav.closest('.campaign-sections'))nav.setAttribute('aria-current',nav.dataset.target===view.section?'page':'false');
     }
     const peopleList=view.section==='people'&&!view.selectedId;
-    if(!peopleList)moveNotice(el('toast'));
+    const message=el('toast');
+    if(!peopleList&&message&&region.contains(message))moveNotice(message);
     if(peopleList){
       if(!el('campaign-search'))paintMarkup(region,peopleSection());
       const actions=el('campaign-people-actions'), showEditors=showEditActions();
