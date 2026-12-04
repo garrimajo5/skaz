@@ -1806,6 +1806,12 @@ body[data-page="play"] .play-layout { display: block; }
 .inventory-item-quantity { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .inventory-item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .inventory-item-actions button { min-block-size: var(--touch); }
+#inventory-page .inventory-count-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--touch); }
+#inventory-page .inventory-count-bar p, #inventory-page .inventory-tools { margin: 0; }
+#inventory-page .inventory-tools button { min-block-size: var(--touch); }
+.inventory-item-stepper { display: flex; gap: 4px; }
+.inventory-item-stepper button { min-inline-size: var(--touch); padding-inline: 8px; }
+.inventory-item-stepper button[aria-disabled="true"] { opacity: .6; cursor: default; }
 @media (max-width: 700px) {
   .inventory-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .inventory-item-actions { grid-column: 1 / -1; }
