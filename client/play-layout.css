@@ -1133,6 +1133,8 @@ body[data-page="play"] .play-layout { display: block; }
   inset-block-start: 100%;
   inset-inline-start: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
   gap: 6px;
   inline-size: min(320px, calc(100vw - 2 * var(--play-gutter) - 48px));
   max-block-size: 50dvh;
@@ -1142,6 +1144,8 @@ body[data-page="play"] .play-layout { display: block; }
   border: 1px solid var(--line);
   border-radius: var(--radius-control, 8px);
 }
+#quick-state .quick-tools-panel > * { grid-area: auto; }
+#quick-state .quick-tools-panel .quick-concentration-row { inline-size: 100%; }
 #quick-state .quick-tools-panel .quick-extras { flex-wrap: wrap; margin: 0; }
 #quick-state .quick-tools-panel #play-health-history { min-block-size: var(--touch, 44px); }
 #quick-state .quick-tools-panel #play-health-history svg { width: 16px; height: 16px; }
