@@ -84,6 +84,48 @@ test('empty play panels have one preparation action and no blank list or pager',
  await h.click('',{playPrepare:'spells'});assert.equal(h.page(),'spells');
 });
 
+test('the consumables shortcut keeps its place through retry and forwards focus into the empty inventory action',async()=>{
+ const h=harness(),root=h.get('play-content'),doc=h.document;
+ h.get('dialog').open=false;
+ const heading=h.get('play-consumables-title'),add=h.get('play-prepare-inventory');
+ const get=doc.getElementById;
+ let markup='';
+ Object.assign(heading,{id:'play-consumables-title',dataset:{},closest:()=>root,focus:()=>{doc.activeElement=heading;}});
+ add.focus=()=>{doc.activeElement=add;};
+ Object.defineProperty(root,'innerHTML',{
+  get:()=>markup,
+  set(value){
+   if(doc.activeElement===heading)doc.activeElement=doc.body;
+   markup=value;
+  }
+ });
+ doc.getElementById=id=>id==='play-consumables-title'?(markup.includes('id="play-consumables-title"')?heading:null):get(id);
+ doc.querySelector=selector=>selector==='.play-screen #play-consumables-title'?doc.getElementById('play-consumables-title'):null;
+
+ h.api.view();await tick();
+ h.requests[0].resolve({entries:[spell('Known spell')]});await tick();
+ assert.doesNotMatch(markup,/id="play-show-consumables"/);
+
+ h.requests[1].reject(Object.assign(Error('temporary'),{status:503}));await tick();
+ assert.match(markup,/id="play-show-consumables"/);
+ await h.click('play-show-consumables');
+ assert.equal(doc.activeElement,heading);
+
+ await h.click('play-retry');await tick();
+ assert.match(markup,/id="play-show-consumables"/);
+ await h.click('play-show-consumables');
+ assert.equal(doc.activeElement,heading);
+ h.requests.at(-1).resolve({entries:[]});await tick();
+ assert.equal((markup.match(/id="play-show-consumables"/g)||[]).length,1);
+ assert.match(markup,/id="play-prepare-inventory"/);
+ assert.doesNotMatch(markup,/id="play-consumables-title"/);
+ assert.equal(doc.activeElement,add);
+ await h.click('play-show-consumables');
+ assert.equal(doc.activeElement,add);
+ await h.click('play-prepare-inventory',{playPrepare:'inventory'});
+ assert.equal(h.page(),'inventory');
+});
+
 test('the first confirmed game list is usable while the other list waits',async()=>{
  const potion={catalogId:'potion',quantity:2,entry:{name:{ru:'Зелье'},item:{type:'potion'}}};
  const supply={book:{entries:[spell('Готовый заговор',0,'known')]},items:{entries:[potion]}};
