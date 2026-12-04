@@ -1328,7 +1328,7 @@ test('resource correction previews exact balances and sends one personal update 
   if(options.method){const command=JSON.parse(options.body);writes.push(command);return response({...payload(1),state:command.state,permissions:permissionFixture('player')});}
   return response({...payload(0),permissions:permissionFixture('player')});
  });await h.api.boot();h.click('edit-resources');resourceValues(h,{hp:'0',maxHp:'40',gold:'0',inspiration:'0',slot1:'0',slot2:'0',slot3:'0',reason:'После расчёта'});
- h.get('#resource-form').onsubmit({preventDefault(){}});assert.equal(writes.length,0);assert.equal(h.state().gold,124);assert.match(h.dialog(),/<td>124<\/td><td>0<\/td>/);
+ h.get('#resource-form').onsubmit({preventDefault(){}});assert.equal(writes.length,0);assert.equal(h.state().gold,124);assert.match(h.dialog(),/headers="review-name-gold review-current">124<\/td><td role="cell" headers="review-name-gold review-next">0<\/td>/);
  h.get('#resource-back').onclick();assert.match(h.dialog(),/value="40"/);assert.match(h.dialog(),/После расчёта/);
  resourceValues(h,{hp:'0',maxHp:'40',gold:'0',inspiration:'0',slot1:'0',slot2:'0',slot3:'0',reason:'После расчёта'});h.get('#resource-form').onsubmit({preventDefault(){}});
  const confirm=h.get('#resource-confirm').onclick;await Promise.all([confirm(),confirm()]);assert.equal(writes.length,1);

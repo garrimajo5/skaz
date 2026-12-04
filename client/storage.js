@@ -1481,7 +1481,22 @@ const SkazStorage = (() => {
       if(!differences.length)return toast(walletOnly?'Остатки кошелька уже имеют эти значения':'Ресурсы уже имеют эти значения');
       const reviewTitle=allCoins?'Проверить кошелёк':walletOnly?'Проверить остаток золота':'Проверить ресурсы';
       const displayValue=walletOnly?SkazPlayPresentation.coinCount:String;
-      modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0"><table><thead><tr><th scope="col">Ресурс</th><th scope="col">Сейчас</th><th scope="col">Будет</th></tr></thead><tbody>${differences.map(([id,title])=>`<tr><th scope="row">${title}</th><td>${displayValue(original[id])}</td><td>${displayValue(values[id])}</td></tr>`).join('')}</tbody></table></div>${allCoins?`<p>В пересчёте на золото ${esc(walletTotal(values))}</p>`:''}${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
+      const columnLabels={current:'Сейчас',next:'Будет'};
+      const cell=(id,column,value)=>`<td role="cell" headers="review-name-${id} review-${column}">${walletOnly?`<span class="wallet-review-label" aria-hidden="true">${columnLabels[column]}</span>`:''}${displayValue(value)}</td>`;
+      const rows=differences.map(([id,title])=>`<tr role="row">
+        <th id="review-name-${id}" role="rowheader" scope="row">${title}</th>
+        ${cell(id,'current',original[id])}${cell(id,'next',values[id])}
+      </tr>`).join('');
+      modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0">
+        <table role="table">
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col">Ресурс</th>
+            <th id="review-current" role="columnheader" scope="col">${columnLabels.current}</th>
+            <th id="review-next" role="columnheader" scope="col">${columnLabels.next}</th>
+          </tr></thead>
+          <tbody role="rowgroup">${rows}</tbody>
+        </table>
+      </div>${allCoins?`<p>В пересчёте на золото ${esc(walletTotal(values))}</p>`:''}${reason?`<p>Причина: ${esc(reason)}</p>`:''}<p>Будет сохранена одна ручная корректировка. Проверь остатки; сервер повторно проверит версию и права.</p><div class="dialog-actions"><button id="resource-confirm" class="primary">Подтвердить</button><button id="resource-back">Исправить</button></div>`);
       $('#resource-back').onclick=()=>form(values,reason);
       $('#resource-confirm').onclick=async()=>{
         if(busy)return;if(!current())return changed();busy=true;
