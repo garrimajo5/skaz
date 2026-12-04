@@ -54,11 +54,11 @@ const SkazSpellbook = (() => {
     return `<article class="book-spell-card${spell?.level===0?' is-cantrip':''}">
       <button type="button" class="book-spell-open" data-personal-spell="${escape(item.catalogId)}"
         aria-label="${item.alwaysPrepared?'Описание':'Описание и отметка'}: ${escape(entry.name.ru)}"
-        aria-describedby="book-card-mark-${index} book-card-facts-${index}${tags.length?' book-card-tags-'+index:''}">
+        aria-describedby="${subtitle?'book-card-subtitle-'+index+' ':''}book-card-mark-${index} book-card-facts-${index}${tags.length?' book-card-tags-'+index:''}">
         <span class="book-spell-main">
           ${art}
           <span class="book-spell-name"><strong>${escape(entry.name.ru)}</strong>
-            ${subtitle?`<small>${escape(subtitle)}</small>`:''}
+            ${subtitle?`<small id="book-card-subtitle-${index}">${escape(subtitle)}</small>`:''}
             <span class="book-spell-mark" id="book-card-mark-${index}">${mark}</span>
           </span>
         </span>
