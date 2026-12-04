@@ -291,6 +291,23 @@ BEAST_LEGACY_CARDS = {
     'giant-sea-horse': '16893-giant-sea-horse',
     'giant-shark': '16894-giant-shark',
     'giant-spider': '16895-giant-spider',
+    'giant-toad': '16896-giant-toad',
+    'giant-vulture': '16897-giant-vulture',
+    'giant-wasp': '16898-giant-wasp',
+    'giant-weasel': '16899-giant-weasel',
+    'giant-wolf-spider': '16900-giant-wolf-spider',
+    'goat': '16906-goat',
+    'hawk': '16920-hawk',
+    'hunter-shark': '16928-hunter-shark',
+    'hyena': '16930-hyena',
+    'jackal': '16936-jackal',
+    'killer-whale': '16937-killer-whale',
+    'lion': '16944-lion',
+    'lizard': '16945-lizard',
+    'mammoth': '16950-mammoth',
+    'mastiff': '16953-mastiff',
+    'mule': '16960-mule',
+    'octopus': '16968-octopus',
 }
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
@@ -351,7 +368,7 @@ CARDS_WITHOUT_HABITAT = frozenset((
     'black-dragon-wyrmling', 'blue-dragon-wyrmling', 'green-dragon-wyrmling',
     'red-dragon-wyrmling', 'white-dragon-wyrmling',
     'brass-dragon-wyrmling', 'bronze-dragon-wyrmling', 'copper-dragon-wyrmling', 'silver-dragon-wyrmling',
-    'azer', 'magmin', 'half-red-dragon-veteran', 'bat', 'frog',
+    'azer', 'magmin', 'half-red-dragon-veteran', 'bat', 'frog', 'hawk', 'lizard',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -549,7 +566,10 @@ def audit(folder, creature_type='giant'):
                  'srd51-giant-goat', 'srd51-giant-hyena', 'srd51-giant-lizard', 'srd51-giant-octopus',
                  'srd51-giant-owl', 'srd51-giant-poisonous-snake', 'srd51-giant-rat',
                  'srd51-giant-sea-horse', 'srd51-giant-shark', 'srd51-plesiosaurus', 'srd51-small-beasts', 'srd51-steeds', 'srd51-stirge',
-                 'srd51-triceratops', 'srd51-tyrannosaurus-rex', 'srd51-wonder')
+                 'srd51-triceratops', 'srd51-tyrannosaurus-rex', 'srd51-wonder',
+                 'srd51-giant-toad', 'srd51-giant-vulture', 'srd51-giant-wasp', 'srd51-giant-weasel',
+                 'srd51-giant-wolf-spider', 'srd51-goat', 'srd51-hunter-shark', 'srd51-hyena',
+                 'srd51-jackal', 'srd51-killer-whale', 'srd51-lion', 'srd51-mammoth', 'srd51-mule')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -565,8 +585,8 @@ def audit(folder, creature_type='giant'):
     if len(indexed) != expected_count:
         raise ValueError(f'The {creature_type} inventory count differs')
     if creature_type == 'beast':
-        # Verified batches cover all beasts through PDF page 379.
-        indexed = [row for row in indexed if row['page'] <= 379]
+        # Verified batches cover all beasts through PDF page 384.
+        indexed = [row for row in indexed if row['page'] <= 384]
     if (len(indexed) != len(cards) or
             {row['id'].rsplit(':', 1)[1] for row in indexed} != set(cards)):
         raise ValueError(f'The evidence must cover the exact {creature_type} inventory')
