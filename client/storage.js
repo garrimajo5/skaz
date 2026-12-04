@@ -325,9 +325,10 @@ const SkazStorage = (() => {
     const inventoryPageWrite=destination==='inventory'&&['inventory-add','inventory-remove','inventory-undo','inventory-charges'].includes(operation);
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
+    const spellAfterWrite=operation==='spell-set'&&destination==='library';
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=['campaignId','characterId','sessionId'].every(k=>payload.context[k]===activeContext?.[k]);
-    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||pending?.walletOnly||
+    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||spellAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
     const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||fromResourceReview&&destination==='library');
