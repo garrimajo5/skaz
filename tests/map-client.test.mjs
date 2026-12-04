@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../client/map.js', import.meta.url), 'utf8');
 function harness() {
-  let key = 'first'; const handlers = {}, tasks = [], requests = [], edits = [];
+  let shared = true; let key = 'first'; const handlers = {}, tasks = [], requests = [], edits = [];
   const region = { innerHTML: '', setAttribute() {}, focus() {}, focus() {}, scrollIntoView() {} };
-  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { snapshotKey: () => key, contextKey: () => key.split(':')[0], placesData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editPlace: p => edits.push(p) } });
+  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared, snapshotKey: () => key, contextKey: () => key.split(':')[0], placesData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editPlace: p => edits.push(p) } });
   vm.runInContext(source, context);
-  return { region, tasks, requests, edits, view: () => vm.runInContext('SkazMap.view()',context), setKey: value => key = value,
+  return { region, tasks, requests, edits, view: () => vm.runInContext('SkazMap.view()',context), setKey: value => key = value, setShared: value => shared = value,
     click: (id, dataset = {}) => handlers.click({ target: { closest: () => ({ id, dataset }) } }),
     search: (q, visited = 'all') => handlers.submit({ target: { id: 'map-search', elements: { q: { value: q }, visited: { value: visited } } }, preventDefault() {} }) };
 }
@@ -35,4 +35,22 @@ test('map offers retry on error and a distinct empty state', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].reject(new Error('offline')); await settle();
   assert.match(h.region.innerHTML, /Карта недоступна/); h.click('map-retry'); h.requests[1].resolve({ places: [] }); await settle();
   assert.match(h.region.innerHTML, /Начни свою карту/); h.click('new-place'); assert.equal(h.edits.length, 1);
+});
+
+test('map first action uses the existing editor only for an empty writable section', async () => {
+  const h=harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({places:[]}); await settle();
+  assert.match(h.region.innerHTML,/Добавить первое место/);
+  h.click('new-place-empty'); assert.deepEqual(h.edits,[undefined]);
+  h.setKey('another'); h.click('new-place-empty'); assert.equal(h.edits.length,1);
+
+  const readOnly=harness(); readOnly.setShared(false);
+  readOnly.view(); readOnly.tasks.shift()(); readOnly.requests[0].resolve({places:[]}); await settle();
+  assert.doesNotMatch(readOnly.region.innerHTML,/Добавить первое место/);
+  readOnly.click('new-place-empty'); assert.equal(readOnly.edits.length,0);
+
+  const filtered=harness();
+  filtered.view(); filtered.tasks.shift()(); filtered.requests[0].resolve({places:[place()]}); await settle();
+  filtered.search('Синтетическое несовпадение');
+  assert.match(filtered.region.innerHTML,/не найдены/);
+  assert.doesNotMatch(filtered.region.innerHTML,/Добавить первое место/);
 });

@@ -15,7 +15,12 @@ const SkazMap = (() => {
     if (status === 'loading') return '<p class="empty">Открываем карту…</p>';
     if (status === 'error') return `<div class="panel"><h3>Карта недоступна</h3><p>${escape(error)}</p><button id="map-retry">Повторить</button></div>`;
     const matches = filtered(), slice = matches.slice(offset,offset+limit);
-    if (!slice.length) return `<div class="panel"><h3>${data.length ? 'Места не найдены' : 'Начни свою карту'}</h3><p>${data.length ? 'Измени название или фильтр посещения.' : 'Добавь поселение, ориентир или опасное место и запиши, что о нём известно.'}</p></div>`;
+    if (!slice.length) {
+      if (data.length) return '<div class="panel"><h3>Места не найдены</h3><p>Измени название или фильтр посещения.</p></div>';
+      const writable=SkazStorage.can?.('shared')??true;
+      const first=SkazStorage.access?.()?.shared===false?'':`<button type="button" class="primary section-first-action" id="new-place-empty" ${writable?'':'disabled'}>Добавить первое место</button>`;
+      return `<div class="panel"><h3>Начни свою карту</h3><p>Добавь поселение, ориентир или опасное место и запиши, что о нём известно.</p>${first}</div>`;
+    }
     const chosen = slice.find(p => p.id === selected);
     return `<div class="personal-map-layout"><div><div class="personal-map" aria-label="Схема мест"><span class="map-north">СЕВЕР <span class="ui-inline-icon" data-ui-icon="arrow-up"></span></span><div class="map-points">${slice.map((p,i) => `<button class="personal-map-point ${p.id === selected ? 'selected' : ''} ${p.visited ? 'visited' : ''}" style="left:${p.x}%;top:${p.y}%" data-map-select="${escape(p.id)}" aria-label="${escape(p.title)}${p.visited ? ', посещено' : ''}" aria-pressed="${p.id === selected}">${offset+i+1}</button>`).join('')}</div></div><p>На схеме показаны места текущей страницы. Номера соответствуют списку.</p></div><div class="map-place-details">${chosen ? `<article class="panel"><h3 id="selected-place-title" tabindex="-1">${escape(chosen.title)}</h3><span class="tag">${chosen.visited ? 'Посещено' : 'Ещё не посещено'}</span><p class="session-text">${escape(chosen.description || 'Заметок пока нет.')}</p>${chosen.importedFrom ? '<p>Перенесено из другой игры. Происхождение сохранено.</p>' : ''}<button data-map-edit="${escape(chosen.id)}">Изменить место</button></article>` : '<div class="panel"><h3>Что здесь известно?</h3><p>Выбери отметку на схеме или место в списке.</p></div>'}</div></div><div class="map-place-list">${slice.map((p,i) => `<button class="map-list-place ${p.id === selected ? 'selected' : ''}" data-map-select="${escape(p.id)}" aria-pressed="${p.id === selected}"><span class="map-list-number">${offset+i+1}</span><span><strong>${escape(p.title)}</strong><small>${p.visited ? 'Посещено' : 'Ещё не посещено'}</small></span><span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>`).join('')}</div><div class="map-pagination"><button id="map-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="map-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
   }
@@ -30,10 +35,12 @@ const SkazMap = (() => {
   }
   function updateResources(screen, settled) {
     if (!screen?.querySelector('#campaign-map') || contextKey !== SkazStorage.contextKey()) return false;
-    if (!settled) return true;
-    if (SkazStorage.can('shared')) for (const button of screen.querySelectorAll('#new-place, [data-map-edit]')) {
-      button.disabled = false; button.removeAttribute('aria-disabled'); button.removeAttribute('title');
+    const writable=SkazStorage.can('shared');
+    for (const button of screen.querySelectorAll('#new-place, #new-place-empty, [data-map-edit]')) {
+      button.disabled=!writable;
+      if(writable){button.removeAttribute('aria-disabled');button.removeAttribute('title');}
     }
+    if (!settled) return true;
     const current = SkazStorage.snapshotKey();
     if (current !== key || status !== 'ready') {
       key = current;
@@ -59,6 +66,10 @@ const SkazMap = (() => {
   document.addEventListener('click', event => {
     const target = event.target.closest('button'); if (!target) return;
     if (target.id === 'new-place') return SkazStorage.editPlace();
+    if (target.id === 'new-place-empty') {
+      if (key===SkazStorage.snapshotKey()&&status==='ready'&&!data.length&&(SkazStorage.can?.('shared')??true)) SkazStorage.editPlace();
+      return;
+    }
     if (target.id === 'map-retry') return load();
     if (key !== SkazStorage.snapshotKey()) return;
     if (target.id === 'map-prev') { offset = Math.max(0,offset-limit); selected = null; refresh(); }

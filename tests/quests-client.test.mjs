@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../client/quests.js', import.meta.url), 'utf8');
 function harness() {
-  let key = 'first', editable = true, inFlight = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
+  let shared = true; let key = 'first', editable = true, inFlight = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
   const region = { innerHTML: '', setAttribute() {}, focus() {} };
-  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
+  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
   vm.runInContext(source, context);
-  return { region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, inFlight: value => inFlight = value,
+  return { region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value,
     update: settled => vm.runInContext('SkazQuests.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),
     click: (id, dataset = {}) => handlers.click({ target: { closest: () => ({ id, dataset }) } }),
     search: (q, status = 'all') => handlers.submit({ target: { id: 'personal-quest-search', elements: { q: { value: q }, status: { value: status } } }, preventDefault() {} }),
@@ -80,4 +80,22 @@ test('quest list waits while entering during a resource write and updates only c
   h.requests[2].resolve({quests:[{...quest(),title:'A revised search'}]});await settle();
   assert.equal(writes,1);assert.match(html,/A revised search/);
   h.setKey('second:1');assert.equal(h.update(true),false);
+});
+
+test('quests first action uses the existing editor only for an empty writable section', async () => {
+  const h=harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({quests:[]}); await settle();
+  assert.match(h.region.innerHTML,/Создать первое задание/);
+  h.click('create-personal-quest-empty'); assert.deepEqual(h.edits,[undefined]);
+  h.setKey('another'); h.click('create-personal-quest-empty'); assert.equal(h.edits.length,1);
+
+  const readOnly=harness(); readOnly.setShared(false);
+  readOnly.view(); readOnly.tasks.shift()(); readOnly.requests[0].resolve({quests:[]}); await settle();
+  assert.doesNotMatch(readOnly.region.innerHTML,/Создать первое задание/);
+  readOnly.click('create-personal-quest-empty'); assert.equal(readOnly.edits.length,0);
+
+  const filtered=harness();
+  filtered.view(); filtered.tasks.shift()(); filtered.requests[0].resolve({quests:[quest()]}); await settle();
+  filtered.search('Синтетическое несовпадение');
+  assert.match(filtered.region.innerHTML,/не найдены/);
+  assert.doesNotMatch(filtered.region.innerHTML,/Создать первое задание/);
 });

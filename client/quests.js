@@ -26,7 +26,12 @@ const SkazQuests = (() => {
     if (status === 'loading') return '<p class="empty">Открываем задания…</p>';
     if (status === 'error') return `<div class="panel"><h3>Задания недоступны</h3><p>${escape(error)}</p><button id="quests-retry">Повторить</button></div>`;
     const matches = filtered(), slice = matches.slice(offset,offset+limit);
-    if (!slice.length) return `<div class="panel"><h3>${data.length ? 'Задания не найдены' : 'Первая нить приключения'}</h3><p>${data.length ? 'Попробуй другой запрос или статус.' : 'Добавь обещание, зацепку или личную цель. Здесь будут только твои записи.'}</p></div>`;
+    if (!slice.length) {
+      if (data.length) return '<div class="panel"><h3>Задания не найдены</h3><p>Попробуй другой запрос или статус.</p></div>';
+      const writable=SkazStorage.can?.('shared')??true;
+      const first=SkazStorage.access?.()?.shared===false?'':`<button type="button" class="primary section-first-action" id="create-personal-quest-empty" ${writable?'':'disabled'}>Создать первое задание</button>`;
+      return `<div class="panel"><h3>Первая нить приключения</h3><p>Добавь обещание, зацепку или личную цель. Здесь будут только твои записи.</p>${first}</div>`;
+    }
     return `<div class="personal-quest-grid">${slice.map(q => `<article class="panel personal-quest-card"><div class="quest-card-top"><span class="tag">${labels[q.status]}</span><span>${q.steps.filter(s => s.done).length}/${q.steps.length} этапов</span></div><h3>${escape(q.title)}</h3>${description(q.description)}<div class="personal-quest-steps">${q.steps.slice(0,3).map(step => stepRow(q,step)).join('')}${q.steps.length > 3 ? `<details><summary>Ещё ${q.steps.length-3} этапов</summary>${q.steps.slice(3).map(step => stepRow(q,step)).join('')}</details>` : ''}</div>${q.importedFrom ? '<p class="quest-origin">Перенесено из другой игры</p>' : ''}<button data-personal-edit="${escape(q.id)}">Изменить задание</button></article>`).join('')}</div><div class="map-pagination"><button id="quests-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="quests-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
   }
   function refresh() {
@@ -40,7 +45,7 @@ const SkazQuests = (() => {
     if (!screen?.querySelector('#personal-quest-search') || contextKey !== SkazStorage.contextKey()) return false;
     key = SkazStorage.snapshotKey();
     const editable = SkazStorage.can?.('shared') ?? SkazStorage.editable();
-    for (const control of screen.querySelectorAll('#create-personal-quest, [data-personal-edit], [data-personal-step]')) {
+    for (const control of screen.querySelectorAll('#create-personal-quest, #create-personal-quest-empty, [data-personal-edit], [data-personal-step]')) {
       control.disabled = !editable;
       if (editable) { control.removeAttribute('aria-disabled'); control.removeAttribute('title'); }
     }
@@ -66,6 +71,10 @@ const SkazQuests = (() => {
   document.addEventListener('click', event => {
     const target = event.target.closest('button'); if (!target) return;
     if (target.id === 'create-personal-quest') return SkazStorage.editQuest();
+    if (target.id === 'create-personal-quest-empty') {
+      if (key===SkazStorage.snapshotKey()&&status==='ready'&&!data.length&&(SkazStorage.can?.('shared')??true)) SkazStorage.editQuest();
+      return;
+    }
     if (target.id === 'quests-retry') return load();
     if (key !== SkazStorage.snapshotKey()) return;
     if (target.id === 'quests-prev') { offset = Math.max(0,offset-limit); refresh(); }
