@@ -31,7 +31,7 @@ const SkazCatalog = (() => {
     return {reference,loaded,description:m?.description||(loaded?'Материальные условия этой версии ещё не проверены.':'Справка материалов для этой записи ещё не загружена.'),
       price:m?.price?.kind==='stated'?m.price.text:m?.price?.kind==='not-stated'?'Цена в правиле не указана.':'Стоимость не уточнена.',
       consumption:m?.consumption?.kind&&m.consumption.kind!=='unknown'?m.consumption.text:'Расход не уточнён.',
-      badge:!loaded?'Уточнить материалы':({retained:'Сохраняется',consumed:'Расходуется',partial:'Частичный расход',conditional:'Расход по условию'}[m?.consumption?.kind]||'Нужно уточнить'),
+      badge:({retained:'Сохраняется',consumed:'Расходуется',partial:'Частичный расход',conditional:'Расход по условию'}[m?.consumption?.kind]||'Нужно уточнить'),
       note:m?.note||'Сверьтесь с описанием и источником. Отсутствие сведений не запрещает действие.'};
   }
   function materialDetails(entry){
