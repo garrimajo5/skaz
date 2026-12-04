@@ -169,3 +169,17 @@ test('campaign person history resumes a failed older page without retaining reco
   assert.equal(sandbox.historyWaiting,false);
  }
 });
+
+test('the campaign journal lists newest archived sessions without Array.prototype.toReversed',()=>{
+ const render=source.slice(source.indexOf('  function journalSection('),source.indexOf('  function actionsSection('));
+ const sandbox=vm.createContext({SkazStorage:{sessionTitle:()=> 'Текущая сессия QA'},esc:value=>value,
+  reference:(_kind,id)=>'<p>'+id+'</p>',note:value=>'<p>'+value+'</p>'});
+ const html=vm.runInContext(`
+  delete Array.prototype.toReversed;
+  ${render}
+  const data={sessions:[{id:'early',archived:true},{id:'later',archived:true},{id:'current',archived:false}]};
+  journalSection(data);
+ `,sandbox);
+ assert.match(html,/<p>later<\/p><p>early<\/p>/);
+ assert.doesNotMatch(html,/<p>current<\/p>/);
+});
