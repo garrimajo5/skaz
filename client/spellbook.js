@@ -43,7 +43,7 @@ const SkazSpellbook = (() => {
   function spellCard(item,index){
     const {entry}=item;
     const spell=entry.spell;
-    const editable=!item.alwaysPrepared&&SkazStorage.can('character');
+    const editable=!item.alwaysPrepared&&(SkazStorage.can('character')||SkazStorage.canResource?.());
     const mark=item.alwaysPrepared?'Постоянно подготовлено':knownCaster()?'Известно':item.status==='prepared'?'Подготовлено':'Изучено';
     const school=spell?SkazUI.spellSchools[spell.school]||'Школа не указана':'';
     const subtitle=[entry.name.en,school].filter(Boolean).join(' · ');

@@ -928,6 +928,20 @@ test('inline spell edit returns to caller only after a confirmed save and reject
  h.api.editSpell(entry,'prepared',()=>completed++);current=payload(2,'new');await h.api.boot();await h.get('#spellbook-form').onsubmit({preventDefault(){}});assert.equal(completed,1);assert.equal(calls.length,1);
 });
 
+test('a spell opens as a read-only card without character editing rights',async()=>{
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options={})=>{
+  if(options.method==='POST')writes.push(url);
+  return response({...payload(0),permissions:permissionFixture('player',false)});
+ });
+ await h.api.boot();
+ h.api.editSpell({id:'test:read-spell',kind:'spell',name:{ru:'Свет'},text:'Описание света',source:{title:'SRD',version:'2014',terms:'CC BY',url:'https://example.com/spell'}},'known');
+ assert.match(h.dialog(),/Описание света/);
+ assert.match(h.dialog(),/Открыть первоисточник/);
+ assert.doesNotMatch(h.dialog(),/spellbook-form|Ручная отметка|Сохранить отметку/);
+ assert.deepEqual(writes,[]);
+});
+
 test('personal spell reading links the original source and rejects active or credential URLs',async()=>{
  const h=harness(memory(),memory(),async()=>response(payload(0)));await h.api.boot();
  const entry={id:'personal:spell',kind:'spell',name:{ru:'Пример'},source:{url:'https://example.com/source#page=1',title:'Source',version:'1',terms:'Personal'}};
