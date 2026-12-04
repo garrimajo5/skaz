@@ -35,12 +35,10 @@ const SkazMap = (() => {
   }
   function updateResources(screen, settled) {
     if (!screen?.querySelector('#campaign-map') || contextKey !== SkazStorage.contextKey()) return false;
-    const writable=SkazStorage.can('shared');
-    for (const button of screen.querySelectorAll('#new-place, #new-place-empty, [data-map-edit]')) {
-      button.disabled=!writable;
-      if(writable){button.removeAttribute('aria-disabled');button.removeAttribute('title');}
-    }
     if (!settled) return true;
+    if (SkazStorage.can('shared')) for (const button of screen.querySelectorAll('#new-place, #new-place-empty, [data-map-edit]')) {
+      button.disabled = false; button.removeAttribute('aria-disabled'); button.removeAttribute('title');
+    }
     const current = SkazStorage.snapshotKey();
     if (current !== key || status !== 'ready') {
       key = current;
