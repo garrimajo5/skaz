@@ -77,6 +77,30 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 #dialog-content:has(.wallet-review){display:block}
 .wallet-review{min-block-size:max-content}
 dialog:has(.wallet-fields){height:auto;width:min(36rem,calc(100% - 24px))}
+dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24px)); }
+#wallet-operations { display: grid; gap: 12px; min-inline-size: 0; }
+#wallet-operations :is(p, label, h2) { margin: 0; }
+#wallet-operations button { min-block-size: var(--touch, 44px); }
+#wallet-operations button[aria-disabled="true"] { opacity: .6; cursor: default; }
+.wallet-operation-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.wallet-operation-total strong { color: var(--accent); overflow-wrap: anywhere; }
+.wallet-coin-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(80px, 100%), 1fr)); gap: 8px; }
+.wallet-coin-tiles button { min-inline-size: 0; display: grid; place-items: center; gap: 2px; padding: 8px; }
+.wallet-coin-tiles strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-inline-size: 100%; }
+.wallet-coin-tiles span { color: var(--muted); }
+.wallet-operation-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#wallet-operations button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--ink); }
+.wallet-coin-tiles button[aria-pressed="true"] span { color: inherit; }
+#wallet-operation-form { display: grid; gap: 6px; }
+.wallet-amount-controls { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; }
+.wallet-amount-controls input { inline-size: 100%; min-inline-size: 0; margin: 0; min-block-size: var(--touch, 44px); }
+.wallet-operation-feedback { overflow-wrap: anywhere; color: var(--muted); }
+#wallet-operation-preview { min-block-size: 2.8em; }
+#wallet-operation-status { min-block-size: 1.4em; }
+#wallet-operation-retry[hidden] { display: none; }
+@media (max-width: 360px) {
+  .wallet-amount-controls { grid-template-columns: minmax(0, 1fr); }
+}
 .wallet-fields #resource-electrum{grid-column:1 / -1}
 .wallet-fields #resource-electrum summary{min-block-size:var(--touch,44px);align-content:center;cursor:pointer}
 #wallet-total{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}

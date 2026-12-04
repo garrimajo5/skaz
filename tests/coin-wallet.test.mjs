@@ -36,6 +36,46 @@ test('all official 2014 denominations compute a whole copper total and preserve 
   }
 });
 
+
+test('wallet changes preserve exact copper, use the selected coin first and return deterministic change', () => {
+  const receive = (coin, amount) => Wallet.operation(7, coins, {coin, kind:'receive', amount});
+  const spend = (gold, extra, coin, amount) => Wallet.operation(gold, extra, {coin, kind:'spend', amount});
+
+  assert.deepEqual(receive('ep', 3), {counts:{gp:7,...coins,ep:4}, totalCopper:2943, changeCopper:0});
+  assert.deepEqual(spend(7, coins, 'sp', 4), {counts:{gp:7,...coins,sp:0}, totalCopper:2753, changeCopper:0});
+  assert.deepEqual(spend(1, {...zero,sp:2}, 'sp', 3),
+    {counts:{gp:0,...zero,ep:1,sp:4}, totalCopper:90, changeCopper:90});
+  assert.deepEqual(spend(0, {...zero,sp:4,cp:20}, 'ep', 1),
+    {counts:{gp:0,...zero,cp:10}, totalCopper:10, changeCopper:0});
+  assert.deepEqual(spend(0, {...zero,pp:1}, 'cp', 1),
+    {counts:{gp:9,...zero,ep:1,sp:4,cp:9}, totalCopper:999, changeCopper:999});
+
+  assert.throws(() => spend(1, zero, 'pp', 1), /недостаточно/);
+  assert.throws(() => receive('gp', 0), /Количество/);
+  assert.throws(() => receive('gp', 1.5), /Количество/);
+  assert.throws(() => receive('__proto__', 1), /валюту/);
+  assert.throws(() => Wallet.operation(Wallet.maximum, zero, {coin:'gp',kind:'receive',amount:1}), /больше/);
+  assert.deepEqual(coins, {cp:3,sp:4,ep:1,pp:2});
+});
+
+test('wallet spending leaves the expected total with varied coin mixes', () => {
+  const values = {cp:1,sp:10,ep:50,gp:100,pp:1000};
+  for (let mask=0;mask<243;mask++) {
+    const counts=Object.fromEntries(Object.keys(values).map((coin,index)=>[coin,Math.floor(mask / 3**index)%3]));
+    const {gp,...extras}=counts;
+    const before=Wallet.balance(gp,extras).totalCopper;
+    for (const [coin,value] of Object.entries(values)) {
+      for (const amount of [1,2,3,7,12]) {
+        if (amount*value>before) continue;
+        const result=Wallet.operation(gp,extras,{coin,kind:'spend',amount});
+        const {gp:afterGold,...afterExtras}=result.counts;
+        assert.equal(Wallet.balance(afterGold,afterExtras).totalCopper,before-amount*value);
+        assert.equal(result.totalCopper,before-amount*value);
+      }
+    }
+  }
+});
+
 test('the compatibility runtime preserves known balances and replays a committed save once', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'skaz-wallet-'));
   t.after(() => rm(dir, {recursive:true, force:true}));
