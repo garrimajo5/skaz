@@ -208,9 +208,12 @@ const SkazPlayPresentation = (() => {
       </div>`;
   }
 
-  const formatGold = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+  const walletNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
   /** @param {number} totalCopper */
-  function coinGold(totalCopper) { return formatGold.format(totalCopper/100) + ' зм'; }
+  function coinGold(totalCopper) { return walletNumber.format(totalCopper/100) + ' зм'; }
+
+  /** @param {number} count */
+  function coinCount(count) { return walletNumber.format(count).replace(/[\u00a0\u202f]/g, ' '); }
 
   /** @param {WorkspaceActor} view */
   function walletAmount(view) {
@@ -358,5 +361,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, coinGold, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
+  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
 })();

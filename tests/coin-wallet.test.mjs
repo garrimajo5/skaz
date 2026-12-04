@@ -48,6 +48,16 @@ test('the browser wallet starts without Array.prototype.toReversed', async () =>
   assert.deepEqual(JSON.parse(result), {counts:{gp:0,...zero,ep:1,sp:4}, totalCopper:90, changeCopper:90});
 });
 
+test('wallet presentation groups whole coins without changing the amount in gold',async()=>{
+  const script=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
+  const presentation=runInNewContext(script+'\nSkazPlayPresentation');
+  assert.equal(presentation.coinCount(0),'0');
+  assert.equal(presentation.coinCount(999),'999');
+  assert.equal(presentation.coinCount(1000),'1 000');
+  assert.equal(presentation.coinCount(999999999),'999 999 999');
+  assert.equal(presentation.coinCount(1000000000),'1 000 000 000');
+  assert.equal(presentation.coinGold(2793),'27,93 зм');
+});
 test('wallet changes preserve exact copper, use the selected coin first and return deterministic change', () => {
   const receive = (coin, amount) => Wallet.operation(7, coins, {coin, kind:'receive', amount});
   const spend = (gold, extra, coin, amount) => Wallet.operation(gold, extra, {coin, kind:'spend', amount});
