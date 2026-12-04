@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
+const ui = await readFile(new URL('../client/ui.js', import.meta.url), 'utf8');
 const source = await readFile(new URL('../client/map.js', import.meta.url), 'utf8');
 function harness() {
   let shared = true; let key = 'first'; const handlers = {}, tasks = [], requests = [], edits = [];
-  const region = { innerHTML: '', setAttribute() {}, focus() {}, focus() {}, scrollIntoView() {} };
+  const region = { querySelector: () => null, innerHTML: '', setAttribute() {}, focus() {}, focus() {}, scrollIntoView() {} };
   const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared, snapshotKey: () => key, contextKey: () => key.split(':')[0], placesData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editPlace: p => edits.push(p) } });
+  vm.runInContext(ui, context);
   vm.runInContext(source, context);
   return { region, tasks, requests, edits, view: () => vm.runInContext('SkazMap.view()',context), setKey: value => key = value, setShared: value => shared = value,
     click: (id, dataset = {}) => handlers.click({ target: { closest: () => ({ id, dataset }) } }),
@@ -33,7 +35,7 @@ test('late map response from another campaign cannot replace new map or edit it'
 
 test('map offers retry on error and a distinct empty state', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].reject(new Error('offline')); await settle();
-  assert.match(h.region.innerHTML, /Карта недоступна/); h.click('map-retry'); h.requests[1].resolve({ places: [] }); await settle();
+  assert.match(h.region.innerHTML, /Карта недоступна/); h.click('map-retry'); h.click('map-retry'); assert.equal(h.requests.length,2); h.requests[1].resolve({ places: [] }); await settle();
   assert.match(h.region.innerHTML, /Начни свою карту/); h.click('new-place'); assert.equal(h.edits.length, 1);
 });
 

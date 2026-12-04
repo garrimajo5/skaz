@@ -3,13 +3,14 @@ import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 
+const ui = await readFile(new URL('../client/ui.js', import.meta.url), 'utf8');
 const source = await readFile(new URL('../client/map.js', import.meta.url), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 test('map keeps its form during a resource save and refreshes results only for its current context', async () => {
   let context = 'one', snapshot = 'confirmed', writable = true, writes = 0, writeInFlight = true;
   const pendingGets = [];
-  const region = { set innerHTML(html) { this.markup = html; writes++; }, setAttribute() {} };
+  const region = { querySelector: () => null, set innerHTML(html) { this.markup = html; writes++; }, setAttribute() {} };
   const add = { disabled: true, removeAttribute() {} };
   const runtime = vm.createContext({
     document: {
@@ -25,6 +26,7 @@ test('map keeps its form during a resource save and refreshes results only for i
       placesData: () => new Promise((resolve, reject) => pendingGets.push({ resolve, reject })),
     },
   });
+  vm.runInContext(ui, runtime);
   vm.runInContext(source, runtime);
   const map = vm.runInContext('SkazMap', runtime);
   const response = { places: [{id:'fixture-map',title:'Northern ferry',description:'Safe landing',x:20,y:30,visited:true}] };
