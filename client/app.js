@@ -666,14 +666,14 @@ function releaseDialogNotice(){
  clearTimeout(toastTimer);
  toastVersion++;
  returnToastFocus=null;
- undoTabFocus=null;
+ resetUndoTabFocus();
  toastFocusEntry=null;
  notification.classList.remove('show');
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
 }
 function closeSessionMenuForAction(){
- const menu=$('#session-menu');
+ const menu=document.getElementById('session-menu');
  if(!menu?.open)return;
  const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
  menu.open=false;
@@ -819,6 +819,10 @@ function scheduleWorkspaceNotice(){
  });
 }
 let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry,undoTabFocus;
+function resetUndoTabFocus(){
+ undoTabFocus=null;
+ $('#quick-state [data-resource-undo-focus]')?.removeAttribute('data-resource-undo-focus');
+}
 function rememberToastFocus(event){
  const target=event.relatedTarget;
  if(target?.isConnected&&target!==document.body&&!$('#toast').contains(target)){
@@ -830,7 +834,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  returnToastFocus?.();
- undoTabFocus=null;
+ resetUndoTabFocus();
  toastFocusEntry=null;
  if(inDialog&&dialog.open){
   if(notification.parentElement!==dialog)dialog.append(notification);
@@ -859,7 +863,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
  const hide=()=>{
   const target=returnToastFocus();
   returnToastFocus=null;
-  undoTabFocus=null;
+  resetUndoTabFocus();
   toastFocusEntry=null;
   notification.classList.remove('show');
   resetWorkspaceNoticeLayout(notification);
@@ -878,8 +882,13 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
  if(undo){
   const action=$('#undo');
   if(resourceUndo&&resourceFocus&&notification.dataset.position==='top'){
-   let enteredFromResource=false;
-   action.addEventListener('blur',()=>{enteredFromResource=false;});
+   let enteredFromResource=false,heldGroup;
+   const releaseGroup=()=>{
+    heldGroup?.removeAttribute('data-resource-undo-focus');
+    heldGroup=null;
+    enteredFromResource=false;
+   };
+   action.addEventListener('blur',()=>queueMicrotask(releaseGroup));
    undoTabFocus=event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
       version!==toastVersion||!sameScope())return;
@@ -887,9 +896,13 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
     if(!origin)return;
     const active=document.activeElement;
     if(active===origin&&!event.shiftKey){
+     // An exhausted resource can become hidden as soon as focus leaves its group.
+     heldGroup=origin.closest?.('.resource-group');
+     heldGroup?.setAttribute('data-resource-undo-focus','');
      action.focus({preventScroll:true});
      enteredFromResource=document.activeElement===action;
      if(enteredFromResource)event.preventDefault();
+     else releaseGroup();
     }else if(active===action&&enteredFromResource){
      // Continue normal tab order from the original resource after the floating action.
      enteredFromResource=false;

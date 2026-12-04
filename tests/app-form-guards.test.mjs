@@ -1171,13 +1171,24 @@ test('workspace undo clears the side navigation without reserving it on compact 
 test('active resource undo is one Tab away only in its original game and route',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`
-  const undo=$('#undo'),quick=$('#quick-state'),source={
+  let held=false,blur;
+  const microtasks=[];
+  queueMicrotask=callback=>microtasks.push(callback);
+  const group={setAttribute(){held=true;},removeAttribute(){held=false;}};
+  const undo=$('#undo'),source={
    isConnected:true,dataset:{resource:'slot1'},
-   closest:()=>source,
+   closest:selector=>selector==='.resource-group'?group:source,
    parentElement:{querySelectorAll:()=>[source]},
-   focus(){document.activeElement=source;},
+   focus(){
+    const leavingUndo=document.activeElement===undo;
+    if(leavingUndo&&!held)return;
+    document.activeElement=source;
+    if(leavingUndo)blur?.();
+   },
   };
-  undo.focus=()=>{document.activeElement=undo;};
+  undo.addEventListener=(type,listener)=>{if(type==='blur')blur=listener;};
+  undo.focus=()=>{if(!held)throw new Error('Resource group hidden');document.activeElement=undo;};
+  $('#quick-state [data-resource-undo-focus]').removeAttribute=()=>group.removeAttribute();
   $('#toast').contains=element=>element===undo;
   const next={};
   let calls=0;
@@ -1186,7 +1197,8 @@ test('active resource undo is one Tab away only in its original game and route',
   const tab=properties=>{
    let prevented=false;
    undoTabFocus?.({...properties,preventDefault:()=>{prevented=true;}});
-   return [document.activeElement===undo?'undo':document.activeElement===source?'resource':'next',prevented];
+   while(microtasks.length)microtasks.shift()();
+   return [document.activeElement===undo?'undo':document.activeElement===source?'resource':'next',prevented,held];
   };
   const path=[
    tab({ctrlKey:true}),tab({}),tab({shiftKey:true}),tab({}),tab({}),
@@ -1211,8 +1223,8 @@ test('active resource undo is one Tab away only in its original game and route',
   JSON.stringify({path,calls});
  `);
  assert.deepEqual(JSON.parse(result),{path:[
-  ['resource',false],['undo',true],['resource',true],['undo',true],['resource',false],
-  ['next',false],['resource',false],['undo',true],['resource',false],['resource',false],['resource',false],['resource',false],
+  ['resource',false,false],['undo',true,true],['resource',true,false],['undo',true,true],['resource',false,false],
+  ['next',false,false],['resource',false,false],['undo',true,true],['resource',false,false],['resource',false,false],['resource',false,false],['resource',false,false],
  ],calls:1});
 });
 test('the open session menu waits for Undo activation before closing',()=>{
