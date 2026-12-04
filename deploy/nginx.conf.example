@@ -47,6 +47,10 @@ server {
     # retain their existing burst=30 policy; authentication stays inherited.
     location ~ ^/(?:[a-z0-9-]+\.(?:js|css)|fonts/[a-z0-9-]+\.woff2)$ {
         limit_req zone=skaz_static burst=160 nodelay;
+        # Shared build files contain the same bytes across accounts.
+        gzip on;
+        gzip_types text/css text/javascript;
+        gzip_vary on;
         proxy_pass http://127.0.0.1:4173;
         proxy_set_header Host 127.0.0.1:4173;
         proxy_set_header Authorization "";
