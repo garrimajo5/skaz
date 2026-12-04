@@ -1206,3 +1206,36 @@ test('failure of an earlier query keeps the mounted cards for the next draft',as
  assert.match(h.region.innerHTML,/Ничего не найдено/);
  assert.equal(h.searchStatus.textContent,'');
 });
+
+test('artifact search reports older APIs and only relaxes filters after an explicit action',async()=>{
+ const h=harness('http:',true);
+ const fields={kind:'artifact',itemType:'wondrous',attunement:'true',source:'SRD',sort:'item-type'};
+ h.submit('Orb',fields);
+ h.requests[0].resolve({ok:false,status:400});
+ respond(h.requests[1],coverage);
+ await settle();
+ assert.match(h.region.innerHTML,/Фильтры артефактов недоступны/);
+ assert.equal(h.requests.length,2);
+ h.click('catalog-artifact-clear');
+ const params=new URL(h.requests[2].url,'http://fixture').searchParams;
+ assert.equal(params.get('q'),'Orb');
+ assert.equal(params.get('kind'),'artifact');
+ assert.equal(params.get('source'),'SRD');
+ assert.equal(params.has('itemType'),false);
+ assert.equal(params.has('attunement'),false);
+ assert.equal(params.has('sort'),false);
+ respond(h.requests[2],{entries:[entry],total:1});
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.match(h.region.innerHTML,/Найдено: 1/);
+});
+
+test('artifact validation errors on a current API are not mistaken for a rollback',async()=>{
+ const h=harness('http:',true);
+ h.submit('Orb',{kind:'artifact',itemType:'invalid'});
+ h.requests[0].resolve({ok:false,status:400});
+ respond(h.requests[1],{...coverage,filters:{sources:{artifact:[]}}});
+ await settle();
+ assert.match(h.region.innerHTML,/Каталог недоступен/);
+ assert.doesNotMatch(h.region.innerHTML,/catalog-artifact-clear/);
+});

@@ -531,9 +531,11 @@ const SkazCatalog = (() => {
     return `<span class="catalog-ready-caption">${text}</span><span class="catalog-retained-caption" aria-hidden="true">${retainedSearchLabel}</span>`;
   }
 
+  const legacyArtifactFilters=Symbol('legacy artifact filters');
   function results() {
     if(queryPending())return '<p class="empty">Запрос изменён. Результаты обновятся после поиска.</p>';
     if (status === 'loading' || status === 'idle' || status === 'ready' && resultOwner !== owner()) return '<p class="empty">Загружаем каталог…</p>';
+    if(status==='artifact-filters-unavailable')return '<div class="empty"><h2>Фильтры артефактов недоступны</h2><p>Этот выпуск поддерживает поиск артефактов по названию и источнику. Можно снять тип, настройку и сортировку по типу.</p><button id="catalog-artifact-clear">Снять эти фильтры</button></div>';
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Не удалось получить результаты. Запрос и фильтры сохранены. Попробуй повторить поиск.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
@@ -640,6 +642,7 @@ const SkazCatalog = (() => {
     if(detailFilter && filterKeys[kind])params.set(filterKeys[kind],detailFilter);
     for(const key of extraKeys[kind]||[])if(extraFilters[key])params.set(key,extraFilters[key]);
     const includePublisher=kind==='spell'&&Boolean(query);
+    const usesArtifactFilters=kind==='artifact'&&(params.has('itemType')||params.has('attunement')||/^item-type(?:-desc)?$/.test(sort));
     if(includePublisher)params.set('includeSpellSourceLinks','1');
     const publisherQuery=new URLSearchParams(params);
     publisherQuery.delete('offset');
@@ -671,6 +674,9 @@ const SkazCatalog = (() => {
       const catalogRequest=request('/api/catalog?'+params);
       const coverageRequest=request('/api/catalog/coverage').then(read);
       const values=await Promise.all([catalogRequest.then(async response=>{
+        if(response.status===400&&usesArtifactFilters&&!Array.isArray((await coverageRequest).filters?.sources?.artifact)){
+          throw legacyArtifactFilters;
+        }
         if(response.status===400&&includePublisher&&!Object.hasOwn(await coverageRequest,'spellSourceLinkSources')){
           // An already open tab can outlive a rollback to the older API.
           if(requestId!==serial||requestedOwner!==snapshot())return null;
@@ -695,7 +701,11 @@ const SkazCatalog = (() => {
       if(requestId!==serial||requestedOwner!==snapshot())return;
       publisherResponse=includePublisher?{key:requestedPublisherKey,owner:account,group:checkedPublisherGroup(result.spellSourceLinks)}:null;
       status='ready';
-    } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; publisherResponse=null;status = 'error'; }
+    } catch (error) {
+      if(requestId!==serial||requestedOwner!==snapshot())return;
+      publisherResponse=null;
+      status=error===legacyArtifactFilters?'artifact-filters-unavailable':'error';
+    }
     holdingResults=false;
     const shouldFocus=focusResults&&requestedFilterVersion===filterDisclosureVersion&&document.activeElement===focusResults;
     refresh();
@@ -1083,6 +1093,22 @@ const SkazCatalog = (() => {
     if(button.id==='catalog-related-retry'&&currentEntry)loadRelated(currentEntry,detailSerial);
     if(button.id==='catalog-detail-back'&&trail.length&&detailVisible(detailSerial))showDetails(trail.pop());
     if(button.id==='catalog-reference-back'&&referenceReturn){const previous=referenceReturn;if(!previous.valid())return;++detailSerial;referenceReturn=null;trail=[];previous.onBack();}
+    if(button.id==='catalog-artifact-clear'){
+      if(kind!=='artifact'||status!=='artifact-filters-unavailable'||ownerKey!==snapshot()||queryPending())return;
+      delete extraFilters.itemType;
+      delete extraFilters.attunement;
+      if(/^item-type(?:-desc)?$/.test(sort))sort='';
+      if(searchDraft){
+        delete searchDraft.itemType;
+        delete searchDraft.attunement;
+        if(/^item-type(?:-desc)?$/.test(searchDraft.sort))searchDraft.sort='';
+      }
+      offset=0;
+      render();
+      document.getElementById('catalog-results')?.focus({preventScroll:true});
+      void load();
+      return;
+    }
     if (button.id === 'catalog-retry'||button.id==='catalog-publisher-retry') {
       document.getElementById('catalog-results')?.focus({preventScroll:true});
       if(button.id==='catalog-publisher-retry')publisherResponse=null;
