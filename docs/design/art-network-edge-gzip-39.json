@@ -8,7 +8,6 @@
     "downloadThroughput": 112500,
     "uploadThroughput": 50000
   },
-  "startupRequests": 66,
   "javascriptAndCssResponses": 53,
   "decodedJavascriptAndCssBytes": 1085780,
   "art": {
@@ -25,6 +24,7 @@
       "height": 820,
       "theme": "polar",
       "repeat": 1,
+      "startupRequests": 66,
       "identity": {
         "firstActionMs": 11681,
         "visibleDecodedMs": 13935,
@@ -43,6 +43,7 @@
       "height": 820,
       "theme": "polar",
       "repeat": 2,
+      "startupRequests": 65,
       "identity": {
         "firstActionMs": 11692,
         "visibleDecodedMs": 13955,
@@ -61,6 +62,7 @@
       "height": 1180,
       "theme": "atlas",
       "repeat": 1,
+      "startupRequests": 65,
       "identity": {
         "firstActionMs": 11627,
         "visibleDecodedMs": 13943,
@@ -79,6 +81,7 @@
       "height": 1180,
       "theme": "atlas",
       "repeat": 2,
+      "startupRequests": 65,
       "identity": {
         "firstActionMs": 11616,
         "visibleDecodedMs": 13934,
@@ -97,6 +100,7 @@
       "height": 844,
       "theme": "coal",
       "repeat": 1,
+      "startupRequests": 65,
       "identity": {
         "firstActionMs": 11705,
         "visibleDecodedMs": 13948,
@@ -115,6 +119,7 @@
       "height": 844,
       "theme": "coal",
       "repeat": 2,
+      "startupRequests": 65,
       "identity": {
         "firstActionMs": 11689,
         "visibleDecodedMs": 13936,
