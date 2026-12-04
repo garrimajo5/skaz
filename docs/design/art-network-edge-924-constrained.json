@@ -1,0 +1,892 @@
+{
+  "browser": "158.0.4370.45",
+  "fixture": "synthetic SQLite :memory:",
+  "librarySize": 924,
+  "origin": "http://127.0.0.1:4337",
+  "network": {
+    "offline": false,
+    "latency": 150,
+    "downloadThroughput": 112500,
+    "uploadThroughput": 50000
+  },
+  "units": {
+    "bytes": "HTTP response bodies",
+    "time": "ms to decoded image"
+  },
+  "results": [
+    {
+      "width": 1180,
+      "height": 820,
+      "theme": "polar",
+      "repeat": 1,
+      "startup": {
+        "visibleDecodedMs": 13944,
+        "all": {
+          "requests": 66,
+          "bytes": 1408520
+        },
+        "art": {
+          "requests": 2,
+          "bytes": 19518
+        },
+        "index": {
+          "encoding": "gzip",
+          "bytes": 118079
+        }
+      },
+      "cold": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 11753,
+            "visibleDecodedMs": 603,
+            "readyMs": 348,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:merfolk"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 166181,
+            "visibleDecodedMs": 1736
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 15206,
+            "visibleDecodedMs": 650,
+            "readyMs": 321,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:werewolf"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 220614,
+            "visibleDecodedMs": 2175
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 6508,
+            "visibleDecodedMs": 654,
+            "readyMs": 323,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:half-red-dragon-veteran"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 93326,
+            "visibleDecodedMs": 1038
+          }
+        }
+      ],
+      "warm": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 406
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 225
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 366
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 217
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 367
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 213
+          }
+        }
+      ],
+      "browse": {
+        "requests": 4,
+        "bytes": 60992,
+        "ids": [
+          "srd51:2014:monster:aboleth",
+          "srd51:2014:monster:acolyte",
+          "srd51:2014:monster:adult-black-dragon",
+          "srd51:2014:monster:adult-blue-dragon"
+        ]
+      },
+      "cached": {
+        "files": 9,
+        "bytes": 113977
+      },
+      "serverCache": {
+        "files": 12,
+        "bytes": 594098,
+        "limit": 8388608
+      }
+    },
+    {
+      "width": 1180,
+      "height": 820,
+      "theme": "polar",
+      "repeat": 2,
+      "startup": {
+        "visibleDecodedMs": 13962,
+        "all": {
+          "requests": 65,
+          "bytes": 1408472
+        },
+        "art": {
+          "requests": 2,
+          "bytes": 19518
+        },
+        "index": {
+          "encoding": "gzip",
+          "bytes": 118079
+        }
+      },
+      "cold": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 11753,
+            "visibleDecodedMs": 602,
+            "readyMs": 348,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:merfolk"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 166181,
+            "visibleDecodedMs": 1699
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 15206,
+            "visibleDecodedMs": 690,
+            "readyMs": 327,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:werewolf"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 220614,
+            "visibleDecodedMs": 2171
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 6508,
+            "visibleDecodedMs": 546,
+            "readyMs": 323,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:half-red-dragon-veteran"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 93326,
+            "visibleDecodedMs": 1036
+          }
+        }
+      ],
+      "warm": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 402
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 225
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 370
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 216
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 367
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 212
+          }
+        }
+      ],
+      "browse": {
+        "requests": 4,
+        "bytes": 60992,
+        "ids": [
+          "srd51:2014:monster:aboleth",
+          "srd51:2014:monster:acolyte",
+          "srd51:2014:monster:adult-black-dragon",
+          "srd51:2014:monster:adult-blue-dragon"
+        ]
+      },
+      "cached": {
+        "files": 9,
+        "bytes": 113977
+      },
+      "serverCache": {
+        "files": 12,
+        "bytes": 594098,
+        "limit": 8388608
+      }
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "repeat": 1,
+      "startup": {
+        "visibleDecodedMs": 13921,
+        "all": {
+          "requests": 65,
+          "bytes": 1408472
+        },
+        "art": {
+          "requests": 2,
+          "bytes": 19518
+        },
+        "index": {
+          "encoding": "gzip",
+          "bytes": 118079
+        }
+      },
+      "cold": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 11753,
+            "visibleDecodedMs": 603,
+            "readyMs": 351,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:merfolk"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 166181,
+            "visibleDecodedMs": 1701
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 15206,
+            "visibleDecodedMs": 652,
+            "readyMs": 322,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:werewolf"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 220614,
+            "visibleDecodedMs": 2197
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 6508,
+            "visibleDecodedMs": 653,
+            "readyMs": 317,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:half-red-dragon-veteran"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 93326,
+            "visibleDecodedMs": 1070
+          }
+        }
+      ],
+      "warm": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 403
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 225
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 369
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 211
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 369
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 214
+          }
+        }
+      ],
+      "browse": {
+        "requests": 6,
+        "bytes": 82832,
+        "ids": [
+          "srd51:2014:monster:aboleth",
+          "srd51:2014:monster:acolyte",
+          "srd51:2014:monster:adult-black-dragon",
+          "srd51:2014:monster:adult-blue-dragon",
+          "srd51:2014:monster:adult-brass-dragon",
+          "srd51:2014:monster:adult-bronze-dragon"
+        ]
+      },
+      "cached": {
+        "files": 11,
+        "bytes": 135817
+      },
+      "serverCache": {
+        "files": 14,
+        "bytes": 615938,
+        "limit": 8388608
+      }
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "repeat": 2,
+      "startup": {
+        "visibleDecodedMs": 13932,
+        "all": {
+          "requests": 65,
+          "bytes": 1408472
+        },
+        "art": {
+          "requests": 2,
+          "bytes": 19518
+        },
+        "index": {
+          "encoding": "gzip",
+          "bytes": 118079
+        }
+      },
+      "cold": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 11753,
+            "visibleDecodedMs": 696,
+            "readyMs": 335,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:merfolk"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 166181,
+            "visibleDecodedMs": 1697
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 15206,
+            "visibleDecodedMs": 654,
+            "readyMs": 323,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:werewolf"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 220614,
+            "visibleDecodedMs": 2178
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 6508,
+            "visibleDecodedMs": 574,
+            "readyMs": 337,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:half-red-dragon-veteran"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 93326,
+            "visibleDecodedMs": 1037
+          }
+        }
+      ],
+      "warm": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 389
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 224
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 375
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 212
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 366
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 216
+          }
+        }
+      ],
+      "browse": {
+        "requests": 6,
+        "bytes": 82832,
+        "ids": [
+          "srd51:2014:monster:aboleth",
+          "srd51:2014:monster:acolyte",
+          "srd51:2014:monster:adult-black-dragon",
+          "srd51:2014:monster:adult-blue-dragon",
+          "srd51:2014:monster:adult-brass-dragon",
+          "srd51:2014:monster:adult-bronze-dragon"
+        ]
+      },
+      "cached": {
+        "files": 11,
+        "bytes": 135817
+      },
+      "serverCache": {
+        "files": 14,
+        "bytes": 615938,
+        "limit": 8388608
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "repeat": 1,
+      "startup": {
+        "visibleDecodedMs": 13938,
+        "all": {
+          "requests": 65,
+          "bytes": 1408472
+        },
+        "art": {
+          "requests": 2,
+          "bytes": 19518
+        },
+        "index": {
+          "encoding": "gzip",
+          "bytes": 118079
+        }
+      },
+      "cold": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 11753,
+            "visibleDecodedMs": 694,
+            "readyMs": 334,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:merfolk"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 166181,
+            "visibleDecodedMs": 1693
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 15206,
+            "visibleDecodedMs": 696,
+            "readyMs": 323,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:werewolf"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 220614,
+            "visibleDecodedMs": 2181
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 6508,
+            "visibleDecodedMs": 543,
+            "readyMs": 321,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:half-red-dragon-veteran"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 93326,
+            "visibleDecodedMs": 1043
+          }
+        }
+      ],
+      "warm": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 399
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 226
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 368
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 212
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 368
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 214
+          }
+        }
+      ],
+      "browse": {
+        "requests": 1,
+        "bytes": 20600,
+        "ids": [
+          "srd51:2014:monster:aboleth"
+        ]
+      },
+      "cached": {
+        "files": 6,
+        "bytes": 73585
+      },
+      "serverCache": {
+        "files": 9,
+        "bytes": 553706,
+        "limit": 8388608
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "repeat": 2,
+      "startup": {
+        "visibleDecodedMs": 13933,
+        "all": {
+          "requests": 65,
+          "bytes": 1408472
+        },
+        "art": {
+          "requests": 2,
+          "bytes": 19518
+        },
+        "index": {
+          "encoding": "gzip",
+          "bytes": 118079
+        }
+      },
+      "cold": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 11753,
+            "visibleDecodedMs": 687,
+            "readyMs": 328,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:merfolk"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 166181,
+            "visibleDecodedMs": 1696
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 15206,
+            "visibleDecodedMs": 665,
+            "readyMs": 338,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:werewolf"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 220614,
+            "visibleDecodedMs": 2178
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 1,
+            "bytes": 6508,
+            "visibleDecodedMs": 548,
+            "readyMs": 330,
+            "sizeChange": 0,
+            "ids": [
+              "srd51:2014:monster:half-red-dragon-veteran"
+            ]
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 93326,
+            "visibleDecodedMs": 1049
+          }
+        }
+      ],
+      "warm": [
+        {
+          "id": "srd51:2014:monster:merfolk",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 398
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 215
+          }
+        },
+        {
+          "id": "srd51:2014:monster:werewolf",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 369
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 213
+          }
+        },
+        {
+          "id": "srd51:2014:monster:half-red-dragon-veteran",
+          "thumbnail": {
+            "requests": 0,
+            "bytes": 0,
+            "visibleDecodedMs": 368
+          },
+          "card": {
+            "requests": 1,
+            "bytes": 0,
+            "statuses": [
+              304
+            ],
+            "visibleDecodedMs": 215
+          }
+        }
+      ],
+      "browse": {
+        "requests": 1,
+        "bytes": 20600,
+        "ids": [
+          "srd51:2014:monster:aboleth"
+        ]
+      },
+      "cached": {
+        "files": 6,
+        "bytes": 73585
+      },
+      "serverCache": {
+        "files": 9,
+        "bytes": 553706,
+        "limit": 8388608
+      }
+    }
+  ]
+}
