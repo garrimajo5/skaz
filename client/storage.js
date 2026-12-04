@@ -1316,7 +1316,7 @@ const SkazStorage = (() => {
         ${[1,5,10,50,100].map(value=>`<button type="button" data-wallet-amount="${value}">${value}</button>`).join('')}
       </div>
       <p class="wallet-operation-feedback" id="wallet-operation-preview"></p>
-      <p class="wallet-operation-feedback" id="wallet-operation-status" role="status"></p>
+      <p class="wallet-operation-feedback" id="wallet-operation-status" role="status" tabindex="-1"></p>
 
       <p class="small">Курс: 1 пм = 10 зм · 1 зм = 2 эм = 10 см = 100 мм</p>
       <button type="button" class="secondary" id="wallet-operation-manual">Указать остатки вручную</button>
@@ -1381,11 +1381,12 @@ const SkazStorage = (() => {
       }finally{
         busy=false;
         if(visible()){
-          const returnToSubmit=document.activeElement===retry||retryWasFocused&&document.activeElement===document.body;
+          const restoreRetryFocus=document.activeElement===retry||retryWasFocused&&document.activeElement===document.body;
           refresh();
-          if(returnToSubmit&&retry.hidden){
-            submit.focus({preventScroll:true});
-            submit.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+          if(restoreRetryFocus&&retry.hidden&&sameContext()){
+            const target=available()?submit:statusLine;
+            target.focus({preventScroll:true});
+            target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
           }
         }
       }

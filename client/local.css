@@ -124,7 +124,10 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 dialog:has(.wallet-fields){height:auto;width:min(36rem,calc(100% - 24px))}
 dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24px)); }
 #dialog-content:has(#wallet-operations) { scroll-padding-block: 8px; }
-#wallet-operations :is(#wallet-operation-submit, #wallet-operation-retry) { scroll-margin-block: 8px; }
+#wallet-operations :is(#wallet-operation-submit, #wallet-operation-retry, #wallet-operation-status) {
+  scroll-margin-block: 8px;
+}
+#wallet-operation-status:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #wallet-operations { display: grid; gap: 12px; min-inline-size: 0; }
 #wallet-operations :is(p, label, h2) { margin: 0; }
 #wallet-operations button { min-block-size: var(--touch, 44px); }
