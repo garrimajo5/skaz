@@ -2,6 +2,7 @@ const SkazCatalog = (() => {
   const names = { mechanic: 'Механики', spell: 'Заклинания', monster: 'Бестиарий', item: 'Предметы', artifact: 'Артефакты' };
   let query = '', searchScope='name', kind = '', offset = 0, result = null, coverage = null, status = 'idle', serial = 0;
   const limit = 20;
+  const retainedSearchLabel = 'Поиск…';
   // References belong to the exact response object, never to a reusable catalog ID.
   const materialReferences=new WeakMap();
   const whelmSources=new WeakMap();
@@ -275,8 +276,8 @@ const SkazCatalog = (() => {
   function view({showTitle=true}={}) {
     if (location.protocol === 'file:') return `<section class="panel"><h2>Каталог доступен с сервером</h2><p>Этот HTML-файл — автономная демонстрация. Открой локальное приложение, чтобы искать импортированные материалы.</p><button data-page="spells">8 демо-заклинаний <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>`;
     if(typeof SkazArt!=='undefined')SkazArt.preloadIndex?.();
-    if(homeDirty&&isHome()){homeDirty=false;status='idle';}
-    const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';++serial;++detailSerial;relatedCache.clear();}
+    if(homeDirty&&isHome()){homeDirty=false;status='idle';holdingResults=false;}
+    const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';holdingResults=false;++serial;++detailSerial;relatedCache.clear();}
     if (status === 'idle'){status='loading';const scheduled=serial;queueMicrotask(() => {if(serial===scheduled)load();});}
     checkCoverageOwner();
     const draft=draftValues();
@@ -293,7 +294,9 @@ const SkazCatalog = (() => {
       <div id="catalog-creature-coverage">${creatureCoverage()}</div>
       <div class="catalog-tools" aria-label="Наполнение каталога"><button type="button" id="catalog-bundled">Проверенная подборка 2014</button><button type="button" id="catalog-help">Личный импорт</button><button type="button" id="catalog-inventory">Охват заклинаний SRD</button></div>
       </div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
-      <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div><div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
+      <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div>
+      <span id="catalog-search-status" class="visually-hidden" role="status">${holdingResults?retainedSearchLabel:''}</span>
+      <div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
       <div id="catalog-publisher-results" aria-live="polite">${publisherMarkup()}</div>
       ${!draft.kind||draft.kind==='spell'?'<div class="catalog-footer"><button data-page="spells">К моей книге <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>':''}
     </section>`;
@@ -303,7 +306,7 @@ const SkazCatalog = (() => {
     clearTimeout(searchTimer);
     disclosures.filter=false;disclosures.about=false;
     query=''; searchScope='name'; kind='monster'; detailFilter=''; sort=''; extraFilters={}; searchDraft=null; offset=0;
-    status='idle'; ++serial;
+    status='idle';holdingResults=false;++serial;
     go('library');
     document.querySelector('#catalog-search input[name=q]')?.focus({preventScroll:true});
   }
@@ -497,10 +500,14 @@ const SkazCatalog = (() => {
       typeof item.name?.ru==='string'&&typeof item.name.en==='string'&&Number.isInteger(item.level)&&item.level>=0&&item.level<=9)};
   }
 
+  function retainedCaption(text) {
+    return `<span class="catalog-ready-caption">${text}</span><span class="catalog-retained-caption" aria-hidden="true">${retainedSearchLabel}</span>`;
+  }
+
   function results() {
     if(queryPending())return '<p class="empty">Запрос изменён. Результаты обновятся после поиска.</p>';
     if (status === 'loading' || status === 'idle') return '<p class="empty">Загружаем каталог…</p>';
-    if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Проверь, что локальный сервер запущен. Поиск сохранён — можно повторить запрос.</p><button id="catalog-retry">Повторить</button></div>';
+    if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Не удалось получить результаты. Запрос и фильтры сохранены. Попробуй повторить поиск.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
     if (!result?.entries.length && visiblePublisherGroup()?.items?.length) return '<div class="empty"><h2>В СКАЗ нет карточки по этому запросу</h2></div>';
@@ -508,7 +515,7 @@ const SkazCatalog = (() => {
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;
-    return `${bookNotice}<p class="catalog-count" id="catalog-result-heading" tabindex="-1">Найдено: ${result.total} · ${offset + 1}–${offset + result.entries.length}</p><div class="catalog-grid catalog-view-${cardLayout}">${result.entries.map((entry,index)=>row(entry,index)).join('')}</div>${result.total>limit?pages(true):''}`;
+    return `${bookNotice}<p class="catalog-count catalog-result-caption" id="catalog-result-heading" tabindex="-1">${retainedCaption(`Найдено: ${result.total} · ${offset + 1}–${offset + result.entries.length}`)}</p><div class="catalog-grid catalog-view-${cardLayout}">${result.entries.map((entry,index)=>row(entry,index)).join('')}</div>${result.total>limit?pages(true):''}`;
   }
   function cardSpellAction(entry,index){
     if(entry.kind!=='spell'||typeof SkazStorage.spellbookData!=='function'||!SkazStorage.can('character'))return '';
@@ -560,7 +567,7 @@ const SkazCatalog = (() => {
     }
     return SkazUI.entryRow({entry,name:entry.name,metadata:cardSummary(entry),description:entry.text,preview:searchExcerpt(entry),className:"catalog-card catalog-row",primary:{attribute:"data-catalog-entry",value:index},actions:`<button data-catalog-entry="${index}" aria-label="Открыть: ${escape(entry.name.ru)}">Читать</button>`});
   }
-  function homeResults(){let index=0;return '<p class="catalog-count">Мои материалы и последние открытия этого персонажа. Для полного списка выбери категорию.</p>'+homeGroups.map(group=>'<section class="catalog-home-group"><h2>'+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+(group.entries.length?group.entries.map(entry=>row(entry,index++)).join(''):'<p class="small">'+group.empty+'</p>')+'</div></section>').join('');}
+  function homeResults(){let index=0;return '<p class="catalog-count catalog-result-caption">'+retainedCaption('Мои материалы и последние открытия этого персонажа. Для полного списка выбери категорию.')+'</p>'+homeGroups.map(group=>'<section class="catalog-home-group"><h2>'+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+(group.entries.length?group.entries.map(entry=>row(entry,index++)).join(''):'<p class="small">'+group.empty+'</p>')+'</div></section>').join('');}
   function searchExcerpt(entry) {
     if(searchScope!=='text'||!query||!entry.text)return '';
     const body=entry.text,match=body.toLocaleLowerCase('ru').indexOf(query.toLocaleLowerCase('ru'));
@@ -594,7 +601,7 @@ const SkazCatalog = (() => {
     }
     return true;
   }
-  async function load({focusResults=false,retainResults=false}={}) {
+  async function load({focusResults=null,retainResults=false}={}) {
     const requestedFilterVersion=filterDisclosureVersion;
     checkCoverageOwner();
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
@@ -611,12 +618,12 @@ const SkazCatalog = (() => {
     publisherQuery.delete('offset');
     publisherRequestKey=includePublisher?publisherQuery.toString():null;
     const requestedPublisherKey=publisherRequestKey;
-    const retain=retainResults&&(status==='ready'||holdingResults);
+    const retain=retainResults&&(holdingResults||status==='ready'&&(homeMode||result?.entries.length>0));
     holdingResults=retain;
     cardBook=null;cardBookState='idle';
     status='loading';
     if(retain){
-      document.getElementById('catalog-results')?.setAttribute('aria-busy','true');
+      syncResultStatus();
       refreshPublisher();
     }else refresh();
     try {
@@ -661,18 +668,30 @@ const SkazCatalog = (() => {
       status='ready';
     } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; publisherResponse=null;status = 'error'; }
     holdingResults=false;
+    const shouldFocus=focusResults&&requestedFilterVersion===filterDisclosureVersion&&document.activeElement===focusResults;
     refresh();
-    const shouldFocus=focusResults===true||focusResults&&requestedFilterVersion===filterDisclosureVersion&&document.activeElement===focusResults;
     if(shouldFocus && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
       const heading=document.getElementById('catalog-result-heading')||document.getElementById('catalog-results');
       if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}
     }
   }
+  function syncResultStatus(region=document.getElementById('catalog-results')) {
+    region?.setAttribute('aria-busy',String(status==='loading'));
+    for(const action of region?.querySelectorAll('[data-catalog-entry], [data-catalog-book], .catalog-pages button')||[]){
+      if(holdingResults&&!action.disabled){
+        if(action.getAttribute('aria-disabled')!=='true')action.setAttribute('aria-disabled','true');
+      }else if(action.hasAttribute('aria-disabled'))action.removeAttribute('aria-disabled');
+    }
+    const live=document.getElementById('catalog-search-status');
+    const message=holdingResults?retainedSearchLabel:'';
+    if(live&&live.textContent!==message)live.textContent=message;
+  }
   function refreshResults() {
     const region=document.getElementById('catalog-results');
     if(!region)return;
-    const html=results();
-    if(resultMarkup.get(region)!==html){
+    const keepMounted=holdingResults&&!queryPending()&&region.querySelector('.catalog-result-caption');
+    const html=keepMounted?null:results();
+    if(html!==null&&resultMarkup.get(region)!==html){
       const focused=document.activeElement;
       const activeSpell=focused?.dataset?.catalogBookId;
       region.innerHTML=html;
@@ -684,7 +703,7 @@ const SkazCatalog = (() => {
       }
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
-    region.setAttribute('aria-busy',String(status==='loading'));
+    syncResultStatus(region);
     refreshPublisher();
   }
   function refreshPublisher(){
@@ -897,7 +916,7 @@ const SkazCatalog = (() => {
     detailFilter = filterKeys[kind] ? String(data.get(filterKeys[kind]) || '') : '';
     extraFilters = Object.fromEntries((extraKeys[kind] || []).map(key => [key, String(data.get(key) || '')]));
     offset = 0;
-    let focusResults=false;
+    let focusResults=null;
     if(event.submitter?.id==='catalog-filter-apply'){
       showDisclosure('filter',false);
       focusResults=document.getElementById('catalog-filter-toggle');
@@ -1015,7 +1034,9 @@ const SkazCatalog = (() => {
       if(status!=='ready'||queryPending()||!result)return;
       const next=button.id.startsWith('catalog-next');
       if((next&&offset+limit>=result.total)||(!next&&offset===0))return;
-      offset=Math.max(0,offset+(next?limit:-limit));load({focusResults:true});
+      offset=Math.max(0,offset+(next?limit:-limit));
+      button.focus({preventScroll:true});
+      load({retainResults:true,focusResults:button});
     }
     if(button.id==='catalog-reset'){
       const restoreFocus=document.activeElement===button;

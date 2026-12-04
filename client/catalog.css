@@ -122,6 +122,12 @@ dialog:has(#spell-inventory){max-width:760px}
 
 .catalog-display-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin:16px 0}
 .catalog-display-controls .catalog-layout{margin:0}
+.catalog-result-caption{display:grid;min-inline-size:0}
+.catalog-result-caption>span{grid-area:1/1}
+.catalog-retained-caption{visibility:hidden;color:var(--text)}
+#catalog-results[aria-busy="true"] .catalog-ready-caption{visibility:hidden}
+#catalog-results[aria-busy="true"] .catalog-retained-caption{visibility:visible}
+#catalog-results[aria-busy="true"] button[aria-disabled="true"]{cursor:wait}
 .catalog-sort-label{display:grid;gap:4px;min-width:0;max-width:100%;font-size:12px;color:var(--muted)}
 .catalog-sort-label select{min-height:44px;width:100%;min-width:0}
 
