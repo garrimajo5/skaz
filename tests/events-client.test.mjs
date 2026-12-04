@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
+const ui=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/events.js',import.meta.url),'utf8');
 function harness(){
- let key='first',inFlight=false;const handlers={},tasks=[],requests=[],reviews=[];const region={innerHTML:'',setAttribute(){}};
+ let key='first',inFlight=false;const handlers={},tasks=[],requests=[],reviews=[];const region={querySelector:()=>null,innerHTML:'',setAttribute(){}};
  const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById:()=>region},SkazStorage:{resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
+ vm.runInContext(ui,context);
  vm.runInContext(source,context);
  return{region,tasks,requests,reviews,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
 }
@@ -25,7 +27,7 @@ test('old session event response cannot replace current events or open a stale r
 });
 test('events offer retry and do not imply microphone or AI processing',async()=>{
  const h=harness();assert.match(h.view(),/ручной ввод/);h.tasks.shift()();h.requests[0].reject(new Error('offline'));await settle();assert.match(h.region.innerHTML,/События недоступны/);
- h.click('proposals-retry');h.requests[1].resolve({proposals:[]});await settle();assert.match(h.region.innerHTML,/Нет событий на проверку/);h.click('new-proposal');assert.deepEqual(h.reviews,['new']);
+ h.click('proposals-retry');h.click('proposals-retry');assert.equal(h.requests.length,2);h.requests[1].resolve({proposals:[]});await settle();assert.match(h.region.innerHTML,/Нет событий на проверку/);h.click('new-proposal');assert.deepEqual(h.reviews,['new']);
 });
 
 

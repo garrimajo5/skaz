@@ -25,3 +25,42 @@ test('description disclosure and mutations are separate keyboard targets, includ
  assert.ok(html.indexOf('</details>')<html.indexOf('data-item="stable-id"'));
  assert.match(html,/Сохранена справочная ссылка; описание не импортировано/);assert.doesNotMatch(html,/undefined|null/);
 });
+
+test('campaign results keep the retry button through waiting and another failure',()=>{
+ const update=vm.runInContext('SkazUI.refreshSectionResults',context);
+ const attributes=new Map();
+ const control={setAttribute:(name,value)=>attributes.set(name,value),removeAttribute:name=>attributes.delete(name)};
+ const message={textContent:'Первая ошибка'};
+ const region={
+  querySelector:selector=>selector==='.section-retry'?control:message,
+  ownerDocument:{activeElement:control},
+  setAttribute:(name,value)=>attributes.set(name,value),
+  set innerHTML(_){assert.fail('retry control was replaced');},
+  focus(){assert.fail('retry control lost focus');}
+ };
+ const render=()=>assert.fail('retry panel was re-rendered');
+ update(region,{failure:'Первая ошибка',busy:true,render});
+ assert.equal(attributes.get('aria-disabled'),'true');
+ assert.equal(attributes.get('aria-busy'),'true');
+ update(region,{failure:'Вторая ошибка',busy:false,render});
+ assert.equal(message.textContent,'Вторая ошибка');
+ assert.equal(attributes.has('aria-disabled'),false);
+ assert.equal(attributes.get('aria-busy'),'false');
+ assert.equal(region.ownerDocument.activeElement,control);
+});
+
+test('recovered campaign results receive focus only if the removed retry owned it',()=>{
+ const update=vm.runInContext('SkazUI.refreshSectionResults',context);
+ const retry={};
+ const search={};
+ for(const previousFocus of [retry,search]){
+  const calls=[];
+  const region={
+   querySelector:()=>retry,ownerDocument:{activeElement:previousFocus},
+   setAttribute(){},set innerHTML(value){calls.push(value);},
+   focus(options){assert.equal(options.preventScroll,true);calls.push('focus');}
+  };
+  update(region,{failure:null,busy:false,render:()=>'results',decorate:()=>calls.push('decorate')});
+  assert.deepEqual(calls,previousFocus===retry?['results','decorate','focus']:['results','decorate']);
+ }
+});

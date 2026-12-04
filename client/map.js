@@ -4,16 +4,18 @@ const SkazMap = (() => {
   let query = '', visited = 'all', offset = 0;
   const limit = 20;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const busy = () => status === 'loading' || status === 'retrying';
+  const failed = () => status === 'error' || status === 'retrying';
   function view() {
     const current = SkazStorage.snapshotKey();
     if (current !== key) { const nextContext = SkazStorage.contextKey(); if (contextKey !== nextContext) { selected = null; offset = 0; } contextKey = nextContext; key = current; status = 'idle'; data = []; ++serial; }
     if (status === 'idle') { status = 'loading'; if (!SkazStorage.resourceWriteInFlight?.()) queueMicrotask(load); }
-    return `<section id="campaign-map" aria-label="Места кампании"><div class="map-toolbar"><div><h2>Места кампании</h2><p>Твоя схема известных мест. Масштаб и расстояния условные.</p></div></div><form id="map-search" class="map-search"><label>Найти место<input name="q" type="search" maxlength="200" value="${escape(query)}" placeholder="Название или заметка"></label><label>Посещение<select name="visited"><option value="all">Все места</option><option value="yes" ${visited === 'yes' ? 'selected' : ''}>Посещённые</option><option value="no" ${visited === 'no' ? 'selected' : ''}>Ещё не посещённые</option></select></label><button type="submit">Найти</button></form><div id="map-results" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div></section>`;
+    return `<section id="campaign-map" aria-label="Места кампании"><div class="map-toolbar"><div><h2>Места кампании</h2><p>Твоя схема известных мест. Масштаб и расстояния условные.</p></div></div><form id="map-search" class="map-search"><label>Найти место<input name="q" type="search" maxlength="200" value="${escape(query)}" placeholder="Название или заметка"></label><label>Посещение<select name="visited"><option value="all">Все места</option><option value="yes" ${visited === 'yes' ? 'selected' : ''}>Посещённые</option><option value="no" ${visited === 'no' ? 'selected' : ''}>Ещё не посещённые</option></select></label><button type="submit">Найти</button></form><div id="map-results" role="group" aria-label="Результаты карты" tabindex="-1" class="section-results" aria-live="polite" aria-busy="${busy()}">${results()}</div></section>`;
   }
   function filtered() { const q = query.toLocaleLowerCase('ru'); return data.filter(p => (visited === 'all' || p.visited === (visited === 'yes')) && (p.title + ' ' + p.description).toLocaleLowerCase('ru').includes(q)); }
   function results() {
     if (status === 'loading') return '<p class="empty">Открываем карту…</p>';
-    if (status === 'error') return `<div class="panel"><h3>Карта недоступна</h3><p>${escape(error)}</p><button id="map-retry">Повторить</button></div>`;
+    if (failed()) return SkazUI.sectionLoadFailure('Карта недоступна',error,'map-retry',busy());
     const matches = filtered(), slice = matches.slice(offset,offset+limit);
     if (!slice.length) {
       if (data.length) return '<div class="panel"><h3>Места не найдены</h3><p>Измени название или фильтр посещения.</p></div>';
@@ -28,9 +30,7 @@ const SkazMap = (() => {
     if (key !== SkazStorage.snapshotKey()) return;
     const region = document.getElementById('map-results');
     if (!region) return;
-    region.innerHTML = results();
-    SkazStorage.decorate?.(region);
-    region.setAttribute('aria-busy',String(status === 'loading'));
+    SkazUI.refreshSectionResults(region,{failure:failed()?error:null,busy:busy(),render:results,decorate:SkazStorage.decorate});
     if (typeof scheduleWorkspaceNotice === 'function') scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
@@ -48,7 +48,7 @@ const SkazMap = (() => {
   }
   async function load(keepResults = false) {
     const requestId = ++serial, requestedKey = SkazStorage.snapshotKey();
-    if (!keepResults) { status = 'loading'; refresh(); }
+    if (!keepResults) { status = failed() ? 'retrying' : 'loading'; refresh(); }
     try {
       const result = await SkazStorage.placesData();
       if (requestId !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
@@ -68,7 +68,10 @@ const SkazMap = (() => {
       if (key===SkazStorage.snapshotKey()&&status==='ready'&&!data.length&&(SkazStorage.can?.('shared')??true)) SkazStorage.editPlace();
       return;
     }
-    if (target.id === 'map-retry') return load();
+    if (target.id === 'map-retry') {
+      if (key === SkazStorage.snapshotKey() && status === 'error') return load();
+      return;
+    }
     if (key !== SkazStorage.snapshotKey()) return;
     if (target.id === 'map-prev') { offset = Math.max(0,offset-limit); selected = null; refresh(); }
     if (target.id === 'map-next') { if (offset+limit < filtered().length) offset += limit; selected = null; refresh(); }

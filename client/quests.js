@@ -4,11 +4,13 @@ const SkazQuests = (() => {
   let key = '', serial = 0, status = 'idle', data = [], error = '', query = '', filter = 'all', offset = 0;
   const limit = 12;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const busy = () => status === 'loading' || status === 'retrying';
+  const failed = () => status === 'error' || status === 'retrying';
   function view() {
     const current = SkazStorage.snapshotKey();
     if (key !== current) { const nextContext = SkazStorage.contextKey(); if (contextKey !== nextContext) { offset = 0; focusStep = null; } contextKey = nextContext; key = current; ++serial; status = 'idle'; data = []; }
     if (status === 'idle') { status = 'loading'; if (!SkazStorage.resourceWriteInFlight?.()) queueMicrotask(load); }
-    return `<section aria-label="Задания кампании"><div class="map-toolbar"><div><h2>Задания кампании</h2><p>Зацепки, обещания и личные цели.</p></div></div><form id="personal-quest-search" class="map-search"><label>Найти задание<input name="q" type="search" maxlength="200" value="${escape(query)}" placeholder="Название, заметка или этап"></label><label>Статус<select name="status"><option value="all">Все задания</option>${Object.entries(labels).map(([value,label]) => `<option value="${value}" ${value === filter ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button type="submit">Найти</button></form><div id="personal-quest-results" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div><p class="quest-help">${(SkazStorage.can?.('shared')??true)?'Отмечай этапы прямо здесь. Статус задания и награды меняются отдельно.':'Общие задания и отметки этапов меняет мастер или владелец.'}</p></section>`;
+    return `<section aria-label="Задания кампании"><div class="map-toolbar"><div><h2>Задания кампании</h2><p>Зацепки, обещания и личные цели.</p></div></div><form id="personal-quest-search" class="map-search"><label>Найти задание<input name="q" type="search" maxlength="200" value="${escape(query)}" placeholder="Название, заметка или этап"></label><label>Статус<select name="status"><option value="all">Все задания</option>${Object.entries(labels).map(([value,label]) => `<option value="${value}" ${value === filter ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button type="submit">Найти</button></form><div id="personal-quest-results" role="group" aria-label="Результаты заданий" tabindex="-1" class="section-results" aria-live="polite" aria-busy="${busy()}">${results()}</div><p class="quest-help">${(SkazStorage.can?.('shared')??true)?'Отмечай этапы прямо здесь. Статус задания и награды меняются отдельно.':'Общие задания и отметки этапов меняет мастер или владелец.'}</p></section>`;
   }
   function filtered() {
     const q = query.toLocaleLowerCase('ru');
@@ -24,7 +26,7 @@ const SkazQuests = (() => {
   }
   function results() {
     if (status === 'loading') return '<p class="empty">Открываем задания…</p>';
-    if (status === 'error') return `<div class="panel"><h3>Задания недоступны</h3><p>${escape(error)}</p><button id="quests-retry">Повторить</button></div>`;
+    if (failed()) return SkazUI.sectionLoadFailure('Задания недоступны',error,'quests-retry',busy());
     const matches = filtered(), slice = matches.slice(offset,offset+limit);
     if (!slice.length) {
       if (data.length) return '<div class="panel"><h3>Задания не найдены</h3><p>Попробуй другой запрос или статус.</p></div>';
@@ -38,7 +40,7 @@ const SkazQuests = (() => {
     if (key !== SkazStorage.snapshotKey()) return;
     const region = document.getElementById('personal-quest-results');
     if (!region) return;
-    region.innerHTML = results(); SkazStorage.decorate?.(region); region.setAttribute('aria-busy',String(status === 'loading'));
+    SkazUI.refreshSectionResults(region,{failure:failed()?error:null,busy:busy(),render:results,decorate:SkazStorage.decorate});
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
@@ -54,7 +56,7 @@ const SkazQuests = (() => {
   }
   async function load(keepResults = false) {
     const requestId = ++serial, requestedKey = SkazStorage.snapshotKey();
-    if (!keepResults) { status = 'loading'; refresh(); }
+    if (!keepResults) { status = failed() ? 'retrying' : 'loading'; refresh(); }
     try {
       const result = await SkazStorage.questsData();
       if (requestId !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
@@ -75,7 +77,10 @@ const SkazQuests = (() => {
       if (key===SkazStorage.snapshotKey()&&status==='ready'&&!data.length&&(SkazStorage.can?.('shared')??true)) SkazStorage.editQuest();
       return;
     }
-    if (target.id === 'quests-retry') return load();
+    if (target.id === 'quests-retry') {
+      if (key === SkazStorage.snapshotKey() && status === 'error') return load();
+      return;
+    }
     if (key !== SkazStorage.snapshotKey()) return;
     if (target.id === 'quests-prev') { offset = Math.max(0,offset-limit); refresh(); }
     if (target.id === 'quests-next') { if (offset+limit < filtered().length) offset += limit; refresh(); }

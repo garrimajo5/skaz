@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
+const ui = await readFile(new URL('../client/ui.js', import.meta.url), 'utf8');
 const source = await readFile(new URL('../client/quests.js', import.meta.url), 'utf8');
 function harness() {
   let shared = true; let key = 'first', editable = true, inFlight = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
-  const region = { innerHTML: '', setAttribute() {}, focus() {} };
+  const region = { querySelector: () => null, innerHTML: '', setAttribute() {}, focus() {} };
   const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
+  vm.runInContext(ui, context);
   vm.runInContext(source, context);
   return { region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value,
     update: settled => vm.runInContext('SkazQuests.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),
@@ -44,7 +46,7 @@ test('quick step uses stored quest and snapshot, does not show failed change as 
 
 test('quest screen offers retry and creation for an empty campaign', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].reject(new Error('offline')); await settle();
-  assert.match(h.region.innerHTML, /Задания недоступны/); h.click('quests-retry'); h.requests[1].resolve({ quests: [] }); await settle();
+  assert.match(h.region.innerHTML, /Задания недоступны/); h.click('quests-retry'); h.click('quests-retry'); assert.equal(h.requests.length,2); h.requests[1].resolve({ quests: [] }); await settle();
   assert.match(h.region.innerHTML, /Первая нить приключения/); h.click('create-personal-quest'); assert.equal(h.edits.length, 1);
 });
 

@@ -22,6 +22,25 @@ const SkazUI = (()=>{
   for(const attr of next.attributes)if(button.getAttribute(attr.name)!==attr.value)button.setAttribute(attr.name,attr.value);
   if(button.innerHTML!==next.innerHTML)button.innerHTML=next.innerHTML;
  }
+ function sectionLoadFailure(title,error,retryId,busy){
+  return `<div class="panel"><h3>${escape(title)}</h3><p data-section-load-error>${escape(error)}</p><button type="button" class="section-retry" id="${escape(retryId)}" ${busy?'aria-disabled="true"':''}><span>Повторить</span><span>Повторяем…</span></button></div>`;
+ }
+ function refreshSectionResults(region,{failure,busy,render,decorate}){
+  const retry=region.querySelector('.section-retry');
+  if(retry&&failure!==null){
+   const message=region.querySelector('[data-section-load-error]');
+   if(message.textContent!==failure)message.textContent=failure;
+   if(busy)retry.setAttribute('aria-disabled','true');
+   else retry.removeAttribute('aria-disabled');
+   region.setAttribute('aria-busy',String(busy));
+   return;
+  }
+  const transferFocus=retry&&region.ownerDocument.activeElement===retry;
+  region.setAttribute('aria-busy',String(busy));
+  region.innerHTML=render();
+  decorate?.(region);
+  if(transferFocus)region.focus({preventScroll:true});
+ }
   function noticePlacement(top,bottom,start,end,obstacles,gap=8){
     const offsets=obstacles.flatMap(rect=>[rect.top-gap-bottom,rect.bottom+gap-top]);
     return offsets.sort((a,b)=>Math.abs(a)-Math.abs(b)).find(offset=>
@@ -49,5 +68,5 @@ const SkazUI = (()=>{
    }
   }
  }
- return {entryRow,spellSchools,spellRange,patchButton,noticePlacement,noticeClearance};
+ return {entryRow,spellSchools,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance};
 })();
