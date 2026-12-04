@@ -305,7 +305,7 @@ const SkazCatalog = (() => {
     if (location.protocol === 'file:') return `<section class="panel"><h2>Каталог доступен с сервером</h2><p>Этот HTML-файл — автономная демонстрация. Открой локальное приложение, чтобы искать импортированные материалы.</p><button data-page="spells">8 демо-заклинаний <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>`;
     if(typeof SkazArt!=='undefined')SkazArt.preloadIndex?.();
     if(homeDirty&&isHome()){homeDirty=false;status='idle';holdingResults=false;}
-    const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;resultOwner='';homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';holdingResults=false;++serial;++detailSerial;relatedCache.clear();}
+    const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;resultOwner='';homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';holdingResults=false;++serial;invalidateDetails();}
     if (status === 'idle'){status='loading';const scheduled=serial;queueMicrotask(() => {if(serial===scheduled)load();});}
     checkCoverageOwner();
     const draft=draftValues();
@@ -625,8 +625,7 @@ const SkazCatalog = (() => {
       }
     }
     if(ownerKey!==snapshot()){
-      ++detailSerial;
-      relatedCache.clear();
+      invalidateDetails();
       void load({retainResults:true});
     }
     return true;
@@ -874,6 +873,17 @@ const SkazCatalog = (() => {
     if(!response.ok)throw new Error('Материал недоступен');
     return acceptCatalogReferences(await response.json());
   }
+  const relatedListRetry='<button id="catalog-related-retry">Повторить загрузку связей</button>';
+  function invalidateDetails(){
+    ++detailSerial;
+    relatedCache.clear();
+    if(!detailVisible(detailSerial))return;
+    const region=document.getElementById('catalog-related');
+    if(region?.getAttribute('aria-busy')!=='true')return;
+    if(!region.querySelector('button'))region.innerHTML=relatedListRetry;
+    setRelatedBusy(region,false);
+    relatedFeedback('Данные игры обновились. Повтори действие.');
+  }
   function relatedFeedback(text){
     const status=document.getElementById('catalog-related-feedback');
     if(status)status.textContent=text;
@@ -887,14 +897,15 @@ const SkazCatalog = (() => {
     if(!region||region.getAttribute('aria-busy')==='true')return;
     const retry=region.querySelector('#catalog-related-retry');
     const originalFocus=document.activeElement;
-    if(retry){setRelatedBusy(region,true);relatedFeedback('Повторяем загрузку связей…');}
+    setRelatedBusy(region,true);
+    if(retry)relatedFeedback('Повторяем загрузку связей…');
     try {
-      let related=relatedCache.get(entry.id);
-      if(!related){const value=await getEntry(entry.id);related=value.related;relatedCache.set(entry.id,related);}
+      const related=relatedCache.get(entry.id)??(await getEntry(entry.id)).related;
       if(!detailVisible(token))return;
       const restoreRetry=retry&&document.activeElement===retry;
       region.innerHTML=related.map(item=>'<button data-catalog-related="'+escape(item.id)+'">'+escape(item.name.ru)+' · '+
         escape(item.name.en)+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>').join('');
+      relatedCache.set(entry.id,related);
       setRelatedBusy(region,false);
       relatedFeedback('');
       if(returnToLink&&document.activeElement===originalFocus){
@@ -905,7 +916,7 @@ const SkazCatalog = (() => {
       }
     }catch{
       if(!detailVisible(token))return;
-      if(!retry)region.innerHTML='<button id="catalog-related-retry">Повторить загрузку связей</button>';
+      if(!retry)region.innerHTML=relatedListRetry;
       setRelatedBusy(region,false);
       relatedFeedback('Не удалось загрузить список связей.');
     }
