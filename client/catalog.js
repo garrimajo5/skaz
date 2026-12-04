@@ -111,6 +111,7 @@ const SkazCatalog = (() => {
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const artifactTypes={armor:itemTypes.armor,ring:itemTypes.ring,rod:itemTypes.rod,staff:itemTypes.staff,wand:itemTypes.wand,weapon:itemTypes.weapon,wondrous:itemTypes.wondrous,other:'Другое'};
+  const equipmentTypeLabel=type=>itemTypes[type]||artifactTypes[type]||type;
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
   const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
@@ -402,7 +403,7 @@ const SkazCatalog = (() => {
           results.innerHTML=entries.map((entry,index)=>{
             const name=escape(entry.name.ru),info=entry.item;
             const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
-            const facts=info?[itemTypes[info.type],rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
+            const facts=info?[equipmentTypeLabel(info.type),rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
             return `<article class="inventory-picker-row">
               <button type="button" class="inventory-item-main" data-pick-entry="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-picker-facts-${index}">
                 ${art}<span class="inventory-item-copy"><strong>${name}</strong><small id="inventory-picker-facts-${index}">${escape([entry.name.en,facts].filter(Boolean).join(' · '))}</small></span>
@@ -579,7 +580,7 @@ const SkazCatalog = (() => {
       add('Опасность',m.challenge);add('Класс доспеха',m.armorClass);add('Хиты (базовые)',m.hitPoints);
       add('Скорость',Object.entries(movementLabels).filter(([key])=>present(m.speed?.[key])).map(([key,label])=>label+' '+m.speed[key]+' фт').join(' · '));
     }else if(entry.item||entry.artifact){const i=entry.item||entry.artifact;
-      subtitle=(entry.kind==='artifact'?'Артефакт · ':'')+(itemTypes[i.type]||i.type||'Предмет');
+      subtitle=(entry.kind==='artifact'?'Артефакт · ':'')+(equipmentTypeLabel(i.type)||'Предмет');
       if(entry.kind!=='artifact')add('Редкость',rarityLabels[i.rarity]||i.rarity);
       add('Настройка',i.attunement===true?'Требуется':i.attunement===false?'Не требуется':null);
       if(i.attunementRequirement)add('Кем настраивается',i.attunementRequirement);
@@ -609,7 +610,7 @@ const SkazCatalog = (() => {
     if(entry.spell){const s=entry.spell;parts.push(s.level===0?'Заговор':`${s.level} ур`,String(s.castingTime||'').split(',')[0],s.range?.type==='feet'?s.range.feet+' фт':({self:'На себя',touch:'Касание',sight:'Видимость',unlimited:'Не ограничена',special:'Особая'}[s.range?.type]||''));if(s.ritual)parts.push('Ритуал');if(s.concentration)parts.push('Концентрация');}
     if(entry.monster){const m=entry.monster;parts.push(monsterTypes[m.type]||m.type,`Опасность ${m.challenge}`,`КД ${m.armorClass}`,`Хиты ${m.hitPoints}`);}
     const item=entry.item||entry.artifact;
-    if(item){parts.push(itemTypes[item.type]||item.type);if(item.rarity)parts.push(rarityLabels[item.rarity]||item.rarity);parts.push(item.attunement?'Требует настройки':'Без настройки');}
+    if(item){parts.push(equipmentTypeLabel(item.type));if(item.rarity)parts.push(rarityLabels[item.rarity]||item.rarity);parts.push(item.attunement?'Требует настройки':'Без настройки');}
     if(entry.mechanic)parts.push(mechanicCategories[entry.mechanic.category]||entry.mechanic.category);
     return parts.length?`<ul class="catalog-card-summary" aria-label="Краткие характеристики">${parts.filter(Boolean).map(value=>`<li>${escape(value)}</li>`).join('')}</ul>`:'';
   }

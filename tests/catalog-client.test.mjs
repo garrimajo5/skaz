@@ -1239,3 +1239,16 @@ test('artifact validation errors on a current API are not mistaken for a rollbac
  assert.match(h.region.innerHTML,/Каталог недоступен/);
  assert.doesNotMatch(h.region.innerHTML,/catalog-artifact-clear/);
 });
+
+test('artifact type labels agree in filters, cards and list results',async()=>{
+ const h=harness();
+ const unknownType={...entry,kind:'artifact',artifact:{type:'other',attunement:false}};
+ h.submit('',{kind:'artifact',itemType:'other'});
+ respond(h.requests[0],{entries:[unknownType],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ assert.match(h.view(),/value="other" selected>Другое/);
+ assert.match(h.region.innerHTML,/Артефакт · Другое/);
+ h.click('',{catalogLayout:'list'});
+ assert.match(h.region.innerHTML,/>Другое</);
+});
