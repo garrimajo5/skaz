@@ -10,7 +10,7 @@
       "font": 0,
       "coldThumbnails": 5,
       "firstPageThumbnails": 12,
-      "extraFirstPageOffline": 0,
+      "extraPngOffline": 0,
       "recoveryRequests": 2,
       "recoveredBytes": 10535,
       "imageBounds": [
@@ -31,7 +31,7 @@
       "font": 0,
       "coldThumbnails": 5,
       "firstPageThumbnails": 12,
-      "extraFirstPageOffline": 0,
+      "extraPngOffline": 0,
       "recoveryRequests": 2,
       "recoveredBytes": 10535,
       "imageBounds": [
@@ -52,7 +52,7 @@
       "font": 0,
       "coldThumbnails": 7,
       "firstPageThumbnails": 12,
-      "extraFirstPageOffline": 0,
+      "extraPngOffline": 0,
       "recoveryRequests": 2,
       "recoveredBytes": 10535,
       "imageBounds": [
@@ -73,7 +73,7 @@
       "font": 0,
       "coldThumbnails": 3,
       "firstPageThumbnails": 12,
-      "extraFirstPageOffline": 0,
+      "extraPngOffline": 0,
       "recoveryRequests": 2,
       "recoveredBytes": 10535,
       "imageBounds": [
@@ -94,7 +94,7 @@
       "font": 24,
       "coldThumbnails": 1,
       "firstPageThumbnails": 12,
-      "extraFirstPageOffline": 0,
+      "extraPngOffline": 0,
       "recoveryRequests": 2,
       "recoveredBytes": 10535,
       "imageBounds": [
@@ -115,7 +115,7 @@
       "font": 24,
       "coldThumbnails": 1,
       "firstPageThumbnails": 12,
-      "extraFirstPageOffline": 0,
+      "extraPngOffline": 0,
       "recoveryRequests": 2,
       "recoveredBytes": 10535,
       "imageBounds": [

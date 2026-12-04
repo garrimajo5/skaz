@@ -125,6 +125,8 @@ try{
       const dialog=page.locator('#dialog');
       await dialog.waitFor();
       assert.ok((await dialog.innerText()).includes(disputed.name.ru));
+      assert.ok(disputed.text);
+      assert.equal(await dialog.locator('.session-text').textContent(),disputed.text);
       await decode(dialog.locator('[data-art-role=card]'));
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
@@ -137,16 +139,20 @@ try{
       assert.deepEqual(await size(affected),layout);
       if(width===390)await page.screenshot({path:join(screenshots,'thumbnail-restored.png')});
       await quiet();
-      const countsBeforeBack=requests.filter(path=>firstIds.includes(roles.get(path).id)).length;
       const prev=page.locator('#personal-spell-prev');
       await prev.focus();
+      await quiet();
+      const countsBeforeBack=requests.filter(path=>firstIds.includes(roles.get(path).id)).length;
+      const pngBeforeBack=requests.length;
+      await page.context().setOffline(true);
+      await page.waitForFunction(()=>!navigator.onLine);
       await page.keyboard.press('Enter');
       assert.equal(await pager(page),'1–12 из 29');
-      await page.context().setOffline(true);
       for(const id of firstIds){const node=slot(page,id);await node.scrollIntoViewIfNeeded();await decode(node);}
       await quiet();
       const countsAfterBack=requests.filter(path=>firstIds.includes(roles.get(path).id)).length;
       assert.equal(countsAfterBack,countsBeforeBack);
+      assert.equal(requests.length,pngBeforeBack);
       assert.equal(requests.filter(path=>path===targetPath).length,2);
       assert.ok(targetedBytes>0&&targetedBytes<=32768);
       const cardImages=requests.filter(path=>roles.get(path).role==='card');
@@ -155,7 +161,7 @@ try{
       assert.equal(store.read().revision,revision);
       const cache=await page.evaluate(()=>SkazArt.cacheStats());
       assert.ok(cache.bytes<=2*1024*1024);
-      result.push({width,height,theme,font,coldThumbnails:cold.length,firstPageThumbnails:countsBeforeBack,extraFirstPageOffline:countsAfterBack-countsBeforeBack,recoveryRequests:2,recoveredBytes:targetedBytes,imageBounds:layout,cache});
+      result.push({width,height,theme,font,coldThumbnails:cold.length,firstPageThumbnails:countsBeforeBack,extraPngOffline:requests.length-pngBeforeBack,recoveryRequests:2,recoveredBytes:targetedBytes,imageBounds:layout,cache});
       console.log(JSON.stringify(result.at(-1)));
     }finally{
       await page.context().setOffline(false).catch(()=>{});
