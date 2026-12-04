@@ -201,3 +201,98 @@ test('the campaign overview finds the latest narrative and archive on older brow
  assert.equal(output.journal,'Старая зацепка,Последнее событие,Другая запись');
  assert.equal(output.sessions,'early,later,current');
 });
+
+test('campaign only moves an obstructed Undo, keeps focus, and restores the original notification on close',()=>{
+ const position=source.slice(source.indexOf('  let noticeShift='),source.indexOf('  function rootActive('));
+ const panel={getBoundingClientRect:()=>({left:8,right:304,top:58,bottom:626})};
+ const document={activeElement:null};
+ const body={append(node){node.parentElement=this;}};
+ document.body=body;
+ const menu={open:true};
+ const dialog={append(node){node.parentElement=this;}};
+ const slot={parentElement:panel,append(node){node.parentElement=this;}};
+ const classes=new Set();
+ const focus=[];
+ let bounds={left:180,right:320,top:8,bottom:52};
+ const undo={
+  getBoundingClientRect:()=>bounds,
+  focus(options){document.activeElement=this;focus.push(options.preventScroll);}
+ };
+ const notice={
+  parentElement:body,
+  matches:()=>true,
+  dataset:{position:'top'},
+  contains:node=>node===undo,
+  querySelector:selector=>selector==='#undo'?undo:null,
+  classList:{add:name=>classes.add(name),toggle(){}},
+  style:{removeProperty(){},setProperty(){}}
+ };
+ document.querySelector=()=>null;
+ document.activeElement=undo;
+ let canFit=true,calls=0;
+ const sandbox=vm.createContext({
+  document,window:{innerWidth:320,innerHeight:680},
+  el:id=>({'toast':notice,'session-menu':menu,'session-menu-notice':slot,'dialog':dialog})[id]??null,
+  resetWorkspaceNoticeLayout:()=>classes.clear(),
+  positionWorkspaceNotice:campaign=>{
+   assert.equal(campaign,true);
+   calls++;
+   return canFit;
+  }
+ });
+ vm.runInContext(position,sandbox);
+ const place=()=>vm.runInContext('positionNotice()',sandbox);
+
+ place();
+ assert.equal(calls,0);
+ assert.equal(notice.parentElement,body);
+
+ bounds={left:100,right:250,top:100,bottom:144};
+ place();
+ assert.equal(calls,1);
+ assert.equal(notice.parentElement,body);
+
+ canFit=false;
+ place();
+ assert.equal(calls,2);
+ assert.equal(notice.parentElement,slot);
+ assert.ok(classes.has('workspace-notice-action-only'));
+
+ place();
+ assert.equal(calls,2);
+ assert.equal(notice.parentElement,slot);
+ assert.deepEqual(focus,[true]);
+
+ menu.open=false;
+ place();
+ assert.equal(notice.parentElement,body);
+ assert.equal(classes.size,0);
+ assert.equal(document.activeElement,undo);
+ assert.deepEqual(focus,[true,true]);
+
+ dialog.append(notice);
+ place();
+ assert.equal(notice.parentElement,dialog);
+});
+
+test('campaign redraw releases an inline notice only when replacing its content region',()=>{
+ const draw=source.slice(source.indexOf('  function draw(){'),source.indexOf('  async function references('));
+ const message={};
+ const notices=[];
+ let inline=false;
+ const region={contains:node=>inline&&node===message};
+ const alert={innerHTML:''};
+ const sandbox=vm.createContext({
+  rootActive:()=>true,root:{querySelectorAll:()=>[]},
+  view:{section:'overview',selectedId:null},failure:'',result:null,loading:true,
+  el:id=>({'campaign-content':region,'campaign-notice':alert,'toast':message})[id],
+  paintRecovery(){},paintMarkup(){},paintEditorAvailability(){},canWrite:()=>true,scheduleNotice(){},
+  moveNotice:node=>notices.push(node),note:()=>'',esc:s=>s,button:()=>'',
+ });
+ vm.runInContext(draw,sandbox);
+ vm.runInContext('draw()',sandbox);
+ assert.deepEqual(notices,[]);
+ inline=true;
+ vm.runInContext('draw()',sandbox);
+ assert.deepEqual(notices,[message]);
+});

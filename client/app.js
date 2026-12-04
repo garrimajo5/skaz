@@ -715,6 +715,7 @@ function restoreActorDialogFocus() {
  if (replacement && !replacement.disabled) replacement.focus({preventScroll: true});
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
+const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
  play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button',
@@ -766,17 +767,18 @@ function revealCharacterTabsAtTop(){
   if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
  });
 }
-function positionWorkspaceNotice(){
+function positionWorkspaceNotice(campaign=false){
  const message=$('#toast');
  resetWorkspaceNoticeLayout(message);
- if(!workspaceNoticeVisible()||$('.concentration-question'))return;
+ if((!campaign&&!workspaceNoticeVisible())||$('.concentration-question'))return false;
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
  const topUndo=message.dataset?.position==='top';
  const top=topUndo?(viewport?.offsetTop??0):bounds.top;
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const headingControls=topUndo?'#session-menu-trigger, .play-heading h1, .play-heading button, ':'';
- const controls=$$(headingControls+'.sidebar, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
+ const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
+ const controls=$$(headingControls+'.sidebar, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
@@ -805,9 +807,10 @@ function positionWorkspaceNotice(){
   }
  }
  if(shift?.some(Boolean))message.style.setProperty('--workspace-notice-shift',shift.map(value=>value+'px').join(' '));
+ return shift!==undefined;
 }
 function scheduleWorkspaceNotice(){
- if(workspaceNoticeFrame)return;
+ if(workspaceNoticeFrame||page==='campaign')return;
  if(!workspaceNoticeVisible()){
   const message=$('#toast');
   if(message?.classList?.contains?.('show'))resetWorkspaceNoticeLayout(message);
@@ -815,7 +818,7 @@ function scheduleWorkspaceNotice(){
  }
  workspaceNoticeFrame=requestAnimationFrame(()=>{
   workspaceNoticeFrame=0;
-  positionWorkspaceNotice();
+  if(page!=='campaign')positionWorkspaceNotice();
  });
 }
 let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry,undoTabFocus;
@@ -1134,7 +1137,8 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
+ if(page==='campaign'&&event.target.id==='session-menu')SkazCampaign.scheduleNotice();
+ else if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);

@@ -75,6 +75,17 @@ const SkazCampaign = (function(){
       window.scrollBy({top:form.bottom-bottom+gap,behavior:'instant'});
     }
   }
+  function positionMenuUndo(message,undo,slot){
+    if(!undo)return;
+    const button=undo.getBoundingClientRect(), panel=slot.parentElement.getBoundingClientRect();
+    if(button.right<=panel.left||button.left>=panel.right||button.bottom<=panel.top||button.top>=panel.bottom)return;
+    moveNotice(message);
+    noticeShift=0;
+    message.style.removeProperty('--campaign-notice-shift');
+    if(positionWorkspaceNotice(true))return;
+    moveNotice(message,slot);
+    message.classList.add('workspace-notice-action-only');
+  }
   function positionNotice(){
     noticeFrame=0;
     const message=el('toast'), search=el('campaign-search'), viewport=window.visualViewport;
@@ -82,7 +93,14 @@ const SkazCampaign = (function(){
       viewportResized=false;
       revealSearchForKeyboard(search,viewport);
     }
-    const relevant=search&&message?.matches(transientNotice)&&!document.querySelector('.concentration-question');
+    if(message?.parentElement===el('dialog'))return;
+    const ordinaryNotice=message?.matches(transientNotice)&&!document.querySelector('.concentration-question');
+    const relevant=search&&ordinaryNotice;
+    const menuSlot=el('session-menu-notice');
+    const menuUndo=ordinaryNotice&&el('session-menu')?.open&&message.dataset.position==='top'&&
+      menuSlot&&message.querySelector('#undo');
+    if(menuUndo&&message.parentElement===menuSlot)return;
+    if(message)resetWorkspaceNoticeLayout(message);
     const viewportHeight=viewport?.height??window.innerHeight;
     const viewportWidth=viewport?.width??window.innerWidth;
     const viewportTop=viewport?.offsetTop??0;
@@ -131,6 +149,7 @@ const SkazCampaign = (function(){
       noticeShift=shift;
       message?.style.setProperty('--campaign-notice-shift',shift+'px');
     }
+    positionMenuUndo(message,menuUndo,menuSlot);
   }
   function scheduleNotice(){
     const message=el('toast');
@@ -371,7 +390,8 @@ const SkazCampaign = (function(){
       if(nav.closest('.campaign-sections'))nav.setAttribute('aria-current',nav.dataset.target===view.section?'page':'false');
     }
     const peopleList=view.section==='people'&&!view.selectedId;
-    if(!peopleList)moveNotice(el('toast'));
+    const message=el('toast');
+    if(!peopleList&&message&&region.contains(message))moveNotice(message);
     if(peopleList){
       if(!el('campaign-search'))paintMarkup(region,peopleSection());
       const actions=el('campaign-people-actions'), showEditors=showEditActions();
@@ -523,6 +543,7 @@ const SkazCampaign = (function(){
     moveNotice(message);
     message?.classList.remove('campaign-notice-compact');
     message?.style.removeProperty('--campaign-notice-shift');
+    if(message)resetWorkspaceNoticeLayout(message);
   }
   function selectView(section,person){
     if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
