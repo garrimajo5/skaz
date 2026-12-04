@@ -200,6 +200,28 @@ HUMANOID_LEGACY_CARDS = {
     'orc': '16972-orc',
     'sahuagin': '17003-sahuagin',
 }
+NPC_LEGACY_CARDS = {
+    'acolyte': '16763-acolyte',
+    'archmage': '16789-archmage',
+    'assassin': '16790-assassin',
+    'bandit': '16798-bandit',
+    'bandit-captain': '16799-bandit-captain',
+    'berserker': '16805-berserker',
+    'commoner': '16829-commoner',
+    'cult-fanatic': '16836-cult-fanatic',
+    'cultist': '16835-cultist',
+    'druid': '16848-druid',
+    'gladiator': '16903-gladiator',
+    'guard': '16915-guard',
+    'knight': '16938-knight',
+    'mage': '16947-mage',
+    'noble': '16966-noble',
+    'scout': '17007-scout',
+    'spy': '17021-spy',
+    'thug': '17035-thug',
+    'tribal-warrior': '17038-tribal-warrior',
+    'veteran': '17045-veteran',
+}
 MONSTROSITY_LEGACY_CARDS = {
     'ankheg': '16787-ankheg',
     'basilisk': '16801-basilisk',
@@ -340,6 +362,7 @@ PUBLISHER_NAMES = {
     'srd51:2014:monster:succubus-incubus': 'Succubus',
 }
 PUBLISHER_MONSTER_TYPES = {
+    **{f'srd51:2014:monster:{kind}': 'humanoid (any race)' for kind in NPC_LEGACY_CARDS},
     'srd51:2014:monster:vampire': 'undead (shapechanger)',
     'srd51:2014:monster:balor': 'fiend (demon)',
     'srd51:2014:monster:dretch': 'fiend (demon)',
@@ -571,6 +594,11 @@ def audit(folder, creature_type='giant'):
                  'srd51-grimlock', 'srd51-half-red-dragon-veteran', 'srd51-humanoid-encounters',
                  'srd51-merfolk', 'srd51-monsters', 'srd51-sahuagin', 'srd51-werebear',
                  'srd51-wereboar', 'srd51-wererat', 'srd51-weretiger', 'srd51-werewolf')
+    elif creature_type == 'npc':
+        inventory_file = 'srd51-npc-inventory.json'
+        cards, scope = NPC_LEGACY_CARDS, 'srd51Npcs'
+        packs = ('srd51-common-npcs', 'srd51-npc-roles', 'srd51-npc-leaders',
+                 'srd51-npc-casters', 'srd51-npc-specialists')
     elif creature_type == 'monstrosity':
         inventory_file = 'srd51-monstrosity-inventory.json'
         cards, scope = MONSTROSITY_LEGACY_CARDS, 'srd51Monstrosities'
@@ -611,13 +639,16 @@ def audit(folder, creature_type='giant'):
     if creature_type == 'ooze':
         indexed = [dict(row, page=row['pages'][0]) for row in inventory['entries']]
         expected_count = inventory['expectedSubsetCount']
-    elif creature_type == 'undead':
+    elif creature_type in ('undead', 'npc'):
         indexed, expected_count = inventory['entries'], inventory['expectedCount']
     else:
         section = next(row for row in inventory['sections'] if row['monsterType'] == creature_type)
         indexed, expected_count = section['entries'], section['expectedCount']
     if len(indexed) != expected_count:
         raise ValueError(f'The {creature_type} inventory count differs')
+    if creature_type == 'npc':
+        # The 2014 digital Priest walks 30 feet, compared with 25 in the pinned PDF.
+        indexed = [row for row in indexed if row['id'] != 'srd51:2014:monster:priest']
     if (len(indexed) != len(cards) or
             {row['id'].rsplit(':', 1)[1] for row in indexed} != set(cards)):
         raise ValueError(f'The evidence must cover the exact {creature_type} inventory')
@@ -635,10 +666,11 @@ def audit(folder, creature_type='giant'):
     captures = json.loads((folder / 'capture.json').read_bytes())
     results = {}
     dates = set()
+    wanted_type = 'humanoid' if creature_type == 'npc' else creature_type
     for row in indexed:
         entry = entries[row['id']]
         if (entry['ruleset'] != '5e-2014' or entry['name']['en'] != row['nameEn'] or
-                entry['monster']['type'] != creature_type or
+                entry['monster']['type'] != wanted_type or
                 entry['source']['url'] != f"{inventory['sourceUrl']}#page={row['page']}"):
             raise ValueError(f"Unexpected SRD card provenance: {row['id']}")
         slug = row['id'].rsplit(':', 1)[1]
@@ -678,7 +710,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid', 'monstrosity', 'beast'), default='giant')
+    parser.add_argument('--type', choices=('giant', 'fey', 'plant', 'ooze', 'celestial', 'construct', 'aberration', 'undead', 'fiend', 'dragon', 'elemental', 'humanoid', 'monstrosity', 'beast', 'npc'), default='giant')
     args = parser.parse_args()
     result = audit(args.evidence, args.type)
     if args.check:
