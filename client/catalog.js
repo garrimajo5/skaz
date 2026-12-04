@@ -110,8 +110,9 @@ const SkazCatalog = (() => {
   const monsterTypes={aberration:'Аберрация',beast:'Зверь',celestial:'Небожитель',construct:'Конструкт',dragon:'Дракон',elemental:'Элементаль',fey:'Фея',fiend:'Исчадие',giant:'Великан',humanoid:'Гуманоид',monstrosity:'Монстр',ooze:'Слизь',plant:'Растение',undead:'Нежить'};
   const monsterSizes={tiny:'Крошечный',small:'Маленький',medium:'Средний',large:'Большой',huge:'Огромный',gargantuan:'Громадный'};
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
+  const artifactTypes={armor:itemTypes.armor,ring:itemTypes.ring,rod:itemTypes.rod,staff:itemTypes.staff,wand:itemTypes.wand,weapon:itemTypes.weapon,wondrous:itemTypes.wondrous,other:'Другое'};
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
-  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
@@ -174,6 +175,7 @@ const SkazCatalog = (() => {
     spell:[['level','Круг ↑'],['level-desc','Круг ↓'],['school','Школа']],
     monster:[['challenge','Опасность ↑'],['challenge-desc','Опасность ↓']],
     item:[['rarity','Редкость ↑'],['rarity-desc','Редкость ↓'],['item-type','Тип предмета']],
+    artifact:[['item-type','Тип артефакта']],
   };
   const draftValues = () => searchDraft || {q:query,scope:searchScope,kind,sort,[filterKeys[kind]]:detailFilter,...extraFilters};
   function sourceChoices(category, selected) {
@@ -253,7 +255,7 @@ const SkazCatalog = (() => {
     update('damageType',spellDamageChoices(),draft.damageType);
   }
   function filterControl(category,value='',extra={}) {
-    const key=filterKeys[category];if(!key)return '';
+    const key=filterKeys[category];if(!key&&!extraKeys[category])return '';
     const label={spell:'Уровень заклинания',monster:'Опасность от',item:'Редкость предмета',mechanic:'Раздел механик'}[category];
     const options=category==='spell'?Array.from({length:10},(_,i)=>[String(i),i===0?'Заговор':i+' уровень']):category==='monster'?['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))].map(v=>[v,v]):category==='mechanic'?Object.entries(mechanicCategories):Object.entries(rarityLabels);
     const select=selectFilter;
@@ -272,11 +274,13 @@ const SkazCatalog = (() => {
       +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
       +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
       +select('habitat','Местность · часть SRD 5.1',habitatChoices(),extra.habitat):'';
-    const items=category==='item'?select('itemType','Тип предмета',Object.entries(itemTypes),extra.itemType)
+    const typeChoices=category==='item'?itemTypes:category==='artifact'?artifactTypes:null;
+    const items=typeChoices?select('itemType',category==='artifact'?'Тип артефакта':'Тип предмета',Object.entries(typeChoices),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
-    const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
+    const source=['spell','monster','item','artifact'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
     const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–9',spellDamageChoices(),extra.damageType):'';
-    return select(key,label,options,value,invalidRange)+spells+monsters+items+source+spellDamage
+    const primary=key?select(key,label,options,value,invalidRange):'';
+    return primary+spells+monsters+items+source+spellDamage
       +(category==='monster'?`<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p><span id="${challengeRangeHint}" class="visually-hidden"${invalidRange?'':' hidden'}>${challengeRangeError}</span>`:'');
   }
 

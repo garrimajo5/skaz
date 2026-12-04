@@ -361,7 +361,7 @@ test('structured search preserves filters across cards and paging, resets page o
  h.click('catalog-reset');assert.doesNotMatch(h.requests[6].url,/kind=|level=|challenge=|rarity=/);assert.match(h.requests[6].url,/offset=0/);
 });
 test('category change exposes only applicable control without applying or losing draft search',()=>{
- const h=harness();h.changeKind('spell');assert.match(h.region.innerHTML,/name="level"/);assert.match(h.region.innerHTML,/Заговор/);h.changeKind('monster');assert.match(h.region.innerHTML,/1\/8/);assert.doesNotMatch(h.region.innerHTML,/name="level"/);h.changeKind('item');assert.match(h.region.innerHTML,/name="rarity"/);h.changeKind('artifact');assert.equal(h.region.innerHTML,'');assert.equal(h.requests.length,0);
+ const h=harness();h.changeKind('spell');assert.match(h.region.innerHTML,/name="level"/);assert.match(h.region.innerHTML,/Заговор/);h.changeKind('monster');assert.match(h.region.innerHTML,/1\/8/);assert.doesNotMatch(h.region.innerHTML,/name="level"/);h.changeKind('item');assert.match(h.region.innerHTML,/name="rarity"/);h.changeKind('artifact');assert.match(h.region.innerHTML,/Тип артефакта/);assert.doesNotMatch(h.region.innerHTML,/name="rarity"|name="challengeMin"/);assert.equal(h.requests.length,0);
 });
 
 test('monster type and size drafts survive rerender, apply together and clear when leaving bestiary',async()=>{
@@ -379,7 +379,11 @@ test('item filters retain explicit no-attunement through drafts, submit and pagi
  h.submit('',{kind:'item',itemType:'ring',attunement:'false',rarity:'uncommon',size:'medium'});
  assert.match(h.requests[0].url,/itemType=ring/);assert.match(h.requests[0].url,/attunement=false/);assert.doesNotMatch(h.requests[0].url,/size=/);
  respond(h.requests[0],{entries:[entry],total:21});respond(h.requests[1],coverage);await settle();h.click('catalog-next');assert.match(h.requests[2].url,/attunement=false/);
- h.submit('',{kind:'artifact',itemType:'ring',attunement:'false'});assert.doesNotMatch(h.requests[4].url,/itemType=|attunement=/);
+ h.submit('',{kind:'artifact',itemType:'ring',attunement:'false',rarity:'rare',sort:'item-type',source:'SRD'});
+ const artifactParams=new URL(h.requests[4].url,'http://fixture').searchParams;
+ assert.equal(artifactParams.get('itemType'),'ring');assert.equal(artifactParams.get('attunement'),'false');
+ assert.equal(artifactParams.get('source'),'SRD');assert.equal(artifactParams.get('sort'),'item-type');
+ assert.equal(artifactParams.has('rarity'),false);
  h.click('catalog-reset');assert.doesNotMatch(h.view(),/name="itemType"|name="attunement"/);
 });
 

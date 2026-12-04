@@ -551,3 +551,45 @@ test('all SRD spell circles combine the thirteen damage types with exact card el
   assert.equal(search(personal,{kind:'spell',q:'meteor swarm'}).total,1);
   assert.equal(search(personal,{kind:'spell',q:'meteor swarm',damageType:'fire'}).total,0);
 });
+
+test('artifact facets use structured type and attunement and hide private source titles', t => {
+  const store = fixture(t);
+  const title = 'System Reference Document 5.1';
+  const base = {kind:'artifact', itemType:'wondrous', attunement:'true', source:title};
+  const [orb] = search(store, base).entries;
+  assert.equal(orb.id, 'srd51:2014:artifact:orb-of-dragonkind');
+  assert.equal(search(store, {...base, attunement:'false'}).total,0);
+
+  const first = store.read().context;
+  store.access.apply({action:'bootstrap-owner',userId:'synthetic-artifact-filters',displayName:'Тестовый игрок',
+    campaignId:first.campaignId,characterId:first.characterId});
+  const privateTitle='Выдуманный источник артефактов';
+  const {artifact, ...reference}=orb;
+  const privateArtifact=(id,type,attunement)=>({...reference,id:'personal:artifact-filter-'+id,
+    name:{ru:'Тестовый артефакт '+id,en:'Test artifact '+id},
+    source:{...orb.source,title:privateTitle},links:[],
+    ...(type?{artifact:{type,attunement}}:{})});
+  store.catalog.importEntries({schemaVersion:1,entries:[
+    privateArtifact('ring','ring',true),
+    privateArtifact('other','other',false),
+    privateArtifact('weapon','weapon',false),
+    privateArtifact('unknown'),
+  ]},{apply:true});
+
+  const filtered={kind:'artifact',attunement:'false',source:privateTitle,sort:'item-type'};
+  const matches=search(store,filtered).entries;
+  assert.deepEqual(matches.map(row=>row.artifact.type),['other','weapon']);
+  assert.deepEqual(search(store,{...filtered,limit:'1',offset:'1'}).entries,matches.slice(1));
+  assert.deepEqual(search(store,{...filtered,sort:'item-type-desc'}).entries,[...matches].reverse());
+  assert.equal(search(store,{kind:'artifact',source:privateTitle}).total,4);
+  assert.throws(()=>search(store,{kind:'artifact',itemType:'potion'}),{status:400});
+  assert.throws(()=>search(store,{kind:'item',itemType:'other'}),{status:400});
+  assert.throws(()=>search(store,{kind:'artifact',rarity:'legendary'}),{status:400});
+  assert.throws(()=>search(store,{kind:'spell',sort:'item-type'}),{status:400});
+
+  const reader=store.forUser('synthetic-artifact-filters','artifact-filter-scope');
+  assert.ok(store.catalog.coverage().filters.sources.artifact.includes(privateTitle));
+  assert.deepEqual(reader.catalog.coverage().filters.sources.artifact,[title]);
+  assert.equal(search(reader,filtered).total,0);
+  assert.equal(search(reader,base).entries[0]?.id,orb.id);
+});

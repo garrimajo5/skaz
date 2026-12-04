@@ -99,6 +99,9 @@ function matchesDamageType(entry, candidates) {
 
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
+const artifactTypes = ['armor', 'ring', 'rod', 'staff', 'wand', 'weapon', 'wondrous', 'other'];
+const equipmentTypes = {item: itemTypes, artifact: artifactTypes};
+const equipmentDetails = entry => entry.item ?? entry.artifact;
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
 const classLists = JSON.parse(readFileSync(new URL('../catalog/srd51-class-spells.json', import.meta.url), 'utf8')).classes;
@@ -125,20 +128,21 @@ const schoolNames = {
 };
 const sortFields = {
   name: {value: entry => entry.name.ru},
-  level: {kind: 'spell', value: entry => entry.spell?.level},
-  school: {kind: 'spell', value: entry => schoolNames[entry.spell?.school]},
-  challenge: {kind: 'monster', value: entry => entry.monster ? challengeNumber(entry.monster.challenge) : undefined},
-  rarity: {kind: 'item', value: entry => rarityOrder[entry.item?.rarity]},
-  'item-type': {kind: 'item', value: entry => entry.item?.type},
+  level: {kinds: ['spell'], value: entry => entry.spell?.level},
+  school: {kinds: ['spell'], value: entry => schoolNames[entry.spell?.school]},
+  challenge: {kinds: ['monster'], value: entry => entry.monster ? challengeNumber(entry.monster.challenge) : undefined},
+  rarity: {kinds: ['item'], value: entry => rarityOrder[entry.item?.rarity]},
+  'item-type': {kinds: Object.keys(equipmentTypes), value: entry => equipmentDetails(entry)?.type},
 };
 
 function catalogOrder(kind, sort) {
   if (sort === null) return null;
   const descending = sort.endsWith('-desc');
   const field = descending ? sort.slice(0, -5) : sort;
-  if (!Object.hasOwn(sortFields, field) || sortFields[field].kind && sortFields[field].kind !== kind)
+  const definition = Object.hasOwn(sortFields, field) ? sortFields[field] : null;
+  if (!definition || definition.kinds && !definition.kinds.includes(kind))
     throw new AppError(400, 'Неверная сортировка для категории');
-  const {value} = sortFields[field];
+  const {value} = definition;
   return (a,b) => {
     const first = value(a), second = value(b);
     if (first === undefined || second === undefined) {
@@ -251,7 +255,7 @@ function chargeDefinition(value) {
 }
 function artifact(value) {
   object(value, ['type', 'attunement', 'charges']);
-  if (!['armor', 'ring', 'rod', 'staff', 'wand', 'weapon', 'wondrous', 'other'].includes(value.type)) fail('Неизвестный тип артефакта');
+  if (!artifactTypes.includes(value.type)) fail('Неизвестный тип артефакта');
   if (typeof value.attunement !== 'boolean') fail('Настройка артефакта должна быть boolean');
   let charges;
   if (value.charges !== undefined) {
@@ -361,8 +365,9 @@ export function createCatalog(db, { visible, preferred } = {}) {
     if(size!==null && (kind!=='monster' || !monsterSizes.includes(size)))throw new AppError(400,'Неверный размер существа или категория');
     if (rarity!==null && (kind!=='item' || !['common','uncommon','rare','very-rare','legendary','varies'].includes(rarity))) throw new AppError(400,'Неверная редкость или категория');
     const itemType=params.get('itemType'),attunement=params.get('attunement');
-    if(itemType!==null && (kind!=='item' || !itemTypes.includes(itemType)))throw new AppError(400,'Неверный тип предмета или категория');
-    if(attunement!==null && (kind!=='item' || !['true','false'].includes(attunement)))throw new AppError(400,'Настройка предметов принимает true или false');
+    const typeChoices = Object.hasOwn(equipmentTypes, kind) ? equipmentTypes[kind] : null;
+    if(itemType!==null && !typeChoices?.includes(itemType))throw new AppError(400,'Неверный тип предмета или категория');
+    if(attunement!==null && (!typeChoices || !['true','false'].includes(attunement)))throw new AppError(400,'Настройка предметов принимает true или false');
     const mechanicCategory=params.get('mechanicCategory');
     if(mechanicCategory!==null && (kind!=='mechanic' || !mechanicCategories.includes(mechanicCategory)))throw new AppError(400,'Неверный раздел механик или категория');
     const source = params.has('source') ? params.get('source').trim() : null;
@@ -416,8 +421,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && (monsterType === null || entry.monster?.type === monsterType)
       && (size === null || entry.monster?.size === size)
       && (rarity === null || entry.item?.rarity === rarity)
-      && (itemType === null || entry.item?.type === itemType)
-      && (attunement === null || entry.item?.attunement === (attunement === 'true'))
+      && (itemType === null || equipmentDetails(entry)?.type === itemType)
+      && (attunement === null || equipmentDetails(entry)?.attunement === (attunement === 'true'))
       && (mechanicCategory === null || entry.mechanic?.category === mechanicCategory)
       && (source === null || entry.source.title === source)
       && (!classSpells || classSpells.has(entry.id) && isReviewedCatalogEntry(entry))
@@ -513,7 +518,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       return [section.monsterType,{expected:section.expectedCount,prepared:ready.length,installed:ready.filter(e=>JSON.stringify(installed.get(e.id))===JSON.stringify(e)).length,sourceUrl:creatureTypeIndex.sourceUrl}];
     }));
     const filters = {
-      sources: Object.fromEntries(['spell','monster','item'].map(kind => [kind,
+      sources: Object.fromEntries(['spell','monster','item','artifact'].map(kind => [kind,
         [...new Set(entries.filter(entry => entry.kind === kind).map(entry => entry.source.title))]
           .sort((a,b) => a.localeCompare(b, 'ru'))])),
       spellSubclasses: subclassLists.map(({id,classId,name}) => ({id,classId,name})),
