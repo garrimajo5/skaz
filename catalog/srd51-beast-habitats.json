@@ -663,6 +663,572 @@
         "sha256": "8202642f8e6f4ad1a6a241ae55102c42bb8abdb4a62456979ee13c663a36094c",
         "bytes": 367624
       }
+    },
+    "srd51:2014:monster:giant-toad": {
+      "page": 380,
+      "habitats": [
+        "coastal",
+        "desert",
+        "forest",
+        "swamp",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16896-giant-toad",
+        "page": 136,
+        "sha256": "4d326a72a41bbb55835efc8252e2408aac9be7a21a9fd9e7f87a1135d97431d5",
+        "bytes": 364052
+      }
+    },
+    "srd51:2014:monster:giant-vulture": {
+      "page": 380,
+      "habitats": [
+        "desert",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16897-giant-vulture",
+        "page": 136,
+        "sha256": "7f6077a5d65efbc53d064923d8dd5d348550eb19fce55f93b8190fce4a2f8310",
+        "bytes": 366717
+      }
+    },
+    "srd51:2014:monster:giant-wasp": {
+      "page": 380,
+      "habitats": [
+        "forest",
+        "grassland",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16898-giant-wasp",
+        "page": 137,
+        "sha256": "da2e8af23fc4bc06d35a74aede6b62d152dbbc33f3eea0f874ce5729fa50d7e1",
+        "bytes": 369515
+      }
+    },
+    "srd51:2014:monster:giant-weasel": {
+      "page": 381,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16899-giant-weasel",
+        "page": 137,
+        "sha256": "fb333fb48c70c735091421c9e0e26c44762ff262b05cb4c42106840c7a8d06cd",
+        "bytes": 363579
+      }
+    },
+    "srd51:2014:monster:giant-wolf-spider": {
+      "page": 381,
+      "habitats": [
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16900-giant-wolf-spider",
+        "page": 137,
+        "sha256": "18992bca1b78bb197a8806efdc2a9eea697ababaa28b959fa29a61bb5d9ecd8b",
+        "bytes": 364756
+      }
+    },
+    "srd51:2014:monster:goat": {
+      "page": 381,
+      "habitats": [
+        "grassland",
+        "hill",
+        "mountain",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16906-goat",
+        "page": 138,
+        "sha256": "ec9390d3956eaf7535c6ff7b8acbb425d847347ebfe4e36fecdf722756489919",
+        "bytes": 355337
+      }
+    },
+    "srd51:2014:monster:hawk": {
+      "page": 382,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16920-hawk",
+        "page": 139,
+        "sha256": "4e6cb345678032fe0872403029b15927a62d0d218587602d93863049026e23a0",
+        "bytes": 366641
+      }
+    },
+    "srd51:2014:monster:hunter-shark": {
+      "page": 382,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16928-hunter-shark",
+        "page": 140,
+        "sha256": "732aeac38dcfd5fc087ff358184dc2700ba7702d6c646b22a7115f68a4f19823",
+        "bytes": 366936
+      }
+    },
+    "srd51:2014:monster:hyena": {
+      "page": 382,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16930-hyena",
+        "page": 141,
+        "sha256": "08713c5dd34df2ae7f4d80ce6ca64086f93c0210319128981883e01c17d02edf",
+        "bytes": 358827
+      }
+    },
+    "srd51:2014:monster:jackal": {
+      "page": 382,
+      "habitats": [
+        "desert",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16936-jackal",
+        "page": 141,
+        "sha256": "f15c1c61366c7327d425955983b5b73da5fe4872db99ce390f9e0edf7e549de0",
+        "bytes": 286350
+      }
+    },
+    "srd51:2014:monster:killer-whale": {
+      "page": 383,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16937-killer-whale",
+        "page": 142,
+        "sha256": "7b9353dd8dd92a53549657319ce725ea7fdf2336655bd1e321308909d680e761",
+        "bytes": 369106
+      }
+    },
+    "srd51:2014:monster:lion": {
+      "page": 383,
+      "habitats": [
+        "desert",
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16944-lion",
+        "page": 142,
+        "sha256": "0c63d4bbe0e50f1a1ab2d13c1b986088b9fc29081e93a41f3bd884de9fa9b228",
+        "bytes": 365645
+      }
+    },
+    "srd51:2014:monster:lizard": {
+      "page": 383,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16945-lizard",
+        "page": 142,
+        "sha256": "4af46fee829d27419bcb2027a81c35b1afe444a5609272fa12ba6d727e9bf8f7",
+        "bytes": 352995
+      }
+    },
+    "srd51:2014:monster:mammoth": {
+      "page": 384,
+      "habitats": [
+        "arctic"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16950-mammoth",
+        "page": 143,
+        "sha256": "ed49fd56fa15cead2ef096027d84e04f6e13ecf1ecabb3b38af584b1cd8a6f0f",
+        "bytes": 364281
+      }
+    },
+    "srd51:2014:monster:mastiff": {
+      "page": 384,
+      "habitats": [
+        "forest",
+        "hill",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16953-mastiff",
+        "page": 144,
+        "sha256": "af5c5ff4eec999fbecd41cb0c44212c7a63c10d4d79114b7cdb303b7a911bc2f",
+        "bytes": 363079
+      }
+    },
+    "srd51:2014:monster:mule": {
+      "page": 384,
+      "habitats": [
+        "desert",
+        "hill",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16960-mule",
+        "page": 145,
+        "sha256": "4aa25c5d5c0455813e21a0894389f05c30a7e8843986c528cdd464e74031f5d3",
+        "bytes": 364590
+      }
+    },
+    "srd51:2014:monster:octopus": {
+      "page": 384,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16968-octopus",
+        "page": 146,
+        "sha256": "1f06d7ffe13ce4f6276593adae3fb2e694e10ce3f6ec3566619df81ae73e2c7c",
+        "bytes": 365712
+      }
+    },
+    "srd51:2014:monster:owl": {
+      "page": 385,
+      "habitats": [
+        "arctic",
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16974-owl",
+        "page": 147,
+        "sha256": "45734e5b5e7b006d2e4afb38f469131da7cacf54763ea107f1eac472443f11ef",
+        "bytes": 371083
+      }
+    },
+    "srd51:2014:monster:panther": {
+      "page": 385,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16976-panther",
+        "page": 148,
+        "sha256": "9aa2cae7d74f02c8062772f5f48b6ad5fdc2834223f5a152e9d6050199bcc1bd",
+        "bytes": 363611
+      }
+    },
+    "srd51:2014:monster:poisonous-snake": {
+      "page": 386,
+      "habitats": [
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16982-poisonous-snake",
+        "page": 149,
+        "sha256": "08477b05947e53ad7b18239f693d9577f7bc83d52d121a7970a91e158d1581b6",
+        "bytes": 364324
+      }
+    },
+    "srd51:2014:monster:polar-bear": {
+      "page": 386,
+      "habitats": [
+        "arctic",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16983-polar-bear",
+        "page": 149,
+        "sha256": "796aa6cc651e3eda75ee4971a4bb1516fcf2671cfb64f73b4806b1ee892e9c6f",
+        "bytes": 361778
+      }
+    },
+    "srd51:2014:monster:pony": {
+      "page": 386,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16984-pony",
+        "page": 149,
+        "sha256": "0b84f31aabaa22de84a75d455e14347293b5109ab8ee3397bb3b55f6c57aac9e",
+        "bytes": 358732
+      }
+    },
+    "srd51:2014:monster:quipper": {
+      "page": 387,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16989-quipper",
+        "page": 150,
+        "sha256": "74541742b0d7d92b64c8873d6a3807ec49844dd1a0ee108d742b93ebc0f90f07",
+        "bytes": 361368
+      }
+    },
+    "srd51:2014:monster:rat": {
+      "page": 387,
+      "habitats": [
+        "swamp",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16991-rat",
+        "page": 150,
+        "sha256": "7b6b1b1f74c46572fa28b106ba4e91a151e2a6f26057ad2974aae252e0e66def",
+        "bytes": 360549
+      }
+    },
+    "srd51:2014:monster:raven": {
+      "page": 387,
+      "habitats": [
+        "hill",
+        "swamp",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16992-raven",
+        "page": 150,
+        "sha256": "a8e7726b653ff784506029d11df10d9e427907e7396f9e47a98bd496e81c5baa",
+        "bytes": 366235
+      }
+    },
+    "srd51:2014:monster:reef-shark": {
+      "page": 387,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16994-reef-shark",
+        "page": 151,
+        "sha256": "e21bcd93d1b460a307520bd31de68190c919504247835c3ee74cd1033a92b5e2",
+        "bytes": 329366
+      }
+    },
+    "srd51:2014:monster:rhinoceros": {
+      "page": 388,
+      "habitats": [
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16996-rhinoceros",
+        "page": 151,
+        "sha256": "78dbf20eed5d17deb136195d596d41a86ddc3420f3f1b7e7d9882053bdb46604",
+        "bytes": 361637
+      }
+    },
+    "srd51:2014:monster:riding-horse": {
+      "page": 388,
+      "habitats": [
+        "grassland",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16997-riding-horse",
+        "page": 151,
+        "sha256": "ac7612f0f285151dd6985cc5364955056b9ccf870ed48b40237c9fc374fe019d",
+        "bytes": 364180
+      }
+    },
+    "srd51:2014:monster:saber-toothed-tiger": {
+      "page": 388,
+      "habitats": [
+        "arctic",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17002-saber-toothed-tiger",
+        "page": 151,
+        "sha256": "a605673b019432e23fd91cba6d904bceb51888b849041a8cbe888c9e94730fa6",
+        "bytes": 366867
+      }
+    },
+    "srd51:2014:monster:scorpion": {
+      "page": 388,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17006-scorpion",
+        "page": 152,
+        "sha256": "8849854ec1456175de56e88daaa596c4f5725aae4b1dc543c068c9cf2753247b",
+        "bytes": 279052
+      }
+    },
+    "srd51:2014:monster:sea-horse": {
+      "page": 389,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17009-sea-horse",
+        "page": 152,
+        "sha256": "d2bdcf2cdecf1b8df5ff26876ce52766721f3b1f52e511bdcf36d135d393aeb6",
+        "bytes": 339421
+      }
+    },
+    "srd51:2014:monster:spider": {
+      "page": 389,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17018-spider",
+        "page": 153,
+        "sha256": "bf0fd7f1e44415a50dd7972b6065655db3b21760ae5d4b396120e47e21f56019",
+        "bytes": 364373
+      }
+    },
+    "srd51:2014:monster:swarm-of-bats": {
+      "page": 389,
+      "habitats": [
+        "hill",
+        "mountain",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17028-swarm-of-bats",
+        "page": 154,
+        "sha256": "cf819fb1348660946889ac985ce3a7d6e7ae8ceba29c7c039edae0ed73de34d6",
+        "bytes": 327228
+      }
+    },
+    "srd51:2014:monster:swarm-of-insects": {
+      "page": 389,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "swamp",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17029-swarm-of-insects",
+        "page": 154,
+        "sha256": "13cdc1784e8f588af8133e9bfb7642d51fa4133007387e485eb70e470b8eaac3",
+        "bytes": 365517
+      }
+    },
+    "srd51:2014:monster:swarm-of-poisonous-snakes": {
+      "page": 390,
+      "habitats": [
+        "forest",
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17030-swarm-of-poisonous-snakes",
+        "page": 155,
+        "sha256": "96dd179d990802b488a0228b9a796008b3428cdc9372ce72246cf28b05384837",
+        "bytes": 324423
+      }
+    },
+    "srd51:2014:monster:swarm-of-quippers": {
+      "page": 390,
+      "habitats": [
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17031-swarm-of-quippers",
+        "page": 155,
+        "sha256": "f7a2acb704d8b560a8fd453b01543d56bb14a1c6f92fb9c2aa7f1ad3a5afadef",
+        "bytes": 368625
+      }
+    },
+    "srd51:2014:monster:swarm-of-rats": {
+      "page": 390,
+      "habitats": [
+        "swamp",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17032-swarm-of-rats",
+        "page": 155,
+        "sha256": "6c1b6b46e98c80b79d523e0dec3c3488bb97b8e85f04ca1287aa85c0c2d6656c",
+        "bytes": 362777
+      }
+    },
+    "srd51:2014:monster:swarm-of-ravens": {
+      "page": 391,
+      "habitats": [
+        "forest",
+        "hill",
+        "swamp",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17033-swarm-of-ravens",
+        "page": 155,
+        "sha256": "dc70e851608599c1692d7da04bfbc270fb5b7ebffd9da75f9d8ab16fe34f4aa8",
+        "bytes": 368833
+      }
+    },
+    "srd51:2014:monster:tiger": {
+      "page": 391,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17036-tiger",
+        "page": 156,
+        "sha256": "aa6d858201716b2f5909d718366294e12bb91696f4a8e069fe55e6a7b2286765",
+        "bytes": 364363
+      }
+    },
+    "srd51:2014:monster:vulture": {
+      "page": 392,
+      "habitats": [
+        "desert",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17048-vulture",
+        "page": 157,
+        "sha256": "016418e0c440ed7e130b15e79cfd30ab474ec29113a802d8fcbafd6852148acc",
+        "bytes": 307446
+      }
+    },
+    "srd51:2014:monster:warhorse": {
+      "page": 392,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17049-warhorse",
+        "page": 157,
+        "sha256": "8787cad33a61f785a40438852b1e539d8110104f485b98dcca28a8d61b2bbb62",
+        "bytes": 366530
+      }
+    },
+    "srd51:2014:monster:weasel": {
+      "page": 392,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17052-weasel",
+        "page": 158,
+        "sha256": "e9d1f272443e567b8691a65a4d02777befab37f2190997292a54da85da6d08ae",
+        "bytes": 364285
+      }
+    },
+    "srd51:2014:monster:wolf": {
+      "page": 393,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17062-wolf",
+        "page": 159,
+        "sha256": "f74ab7dc702062d840b5fab7c86792d301c8c278465c081c48c90f7dcef53578",
+        "bytes": 364271
+      }
     }
   }
 }
