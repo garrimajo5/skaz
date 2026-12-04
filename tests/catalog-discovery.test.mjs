@@ -94,20 +94,20 @@ test('habitat filters apply before sorting and pagination across creature types'
   const all = search(store, options);
   assert.deepEqual(all.entries.map(entry => entry.name.en), [
     'Ancient White Dragon', 'Adult White Dragon', 'Remorhaz', 'Roc', 'Frost Giant', 'Mammoth',
-    'Young White Dragon', 'Werebear', 'Troll', 'Manticore', 'Winter Wolf', 'Griffon', 'Ogre',
-    'Brown Bear', 'Ice Mephit', 'Orc', 'Giant Owl', 'Kobold', 'Blood Hawk',
+    'Young White Dragon', 'Werebear', 'Troll', 'Manticore', 'Winter Wolf', 'Polar Bear', 'Griffon', 'Ogre',
+    'Saber-Toothed Tiger', 'Brown Bear', 'Ice Mephit', 'Orc', 'Giant Owl', 'Kobold', 'Blood Hawk', 'Owl',
   ]);
   assert.deepEqual(search(store, {...options, limit: '1', offset: '1'}).entries, all.entries.slice(1,2));
   assert.deepEqual(search(store, {...options, monsterType: 'giant', challengeMin: '5'}).entries.map(entry => entry.name.en),
     ['Frost Giant', 'Troll']);
   assert.deepEqual(search(store, {...options, monsterType: 'beast'}).entries.map(entry => entry.name.en),
-    ['Mammoth','Brown Bear','Giant Owl','Blood Hawk']);
+    ['Mammoth','Polar Bear','Saber-Toothed Tiger','Brown Bear','Giant Owl','Blood Hawk','Owl']);
   assert.deepEqual(search(store, {...options, monsterType:'giant', habitat:'urban'}).entries.map(entry => entry.name.en), ['Oni']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
   assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), [
     'Kraken', 'Dragon Turtle', 'Storm Giant', 'Water Elemental', 'Giant Shark', 'Killer Whale',
     'Giant Constrictor Snake', 'Merrow', 'Sea Hag', 'Hunter Shark', 'Plesiosaurus', 'Giant Octopus',
-    'Giant Sea Horse', 'Sahuagin', 'Constrictor Snake', 'Merfolk', 'Octopus',
+    'Swarm of Quippers', 'Giant Sea Horse', 'Reef Shark', 'Sahuagin', 'Constrictor Snake', 'Merfolk', 'Octopus', 'Quipper',
   ]);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
   const fey = {...options, monsterType: 'fey'};
@@ -309,23 +309,28 @@ test('reviewed beast habitats combine with movement and paging without inferring
   const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
   assert.deepEqual(names({habitat:'underwater', movement:'swim'}),
     ['Giant Shark','Killer Whale','Giant Constrictor Snake','Hunter Shark','Plesiosaurus','Giant Octopus',
-      'Giant Sea Horse','Constrictor Snake','Octopus']);
+      'Swarm of Quippers','Giant Sea Horse','Reef Shark','Constrictor Snake','Octopus','Quipper']);
   assert.deepEqual(names({habitat:'grassland', challengeMin:'5'}), ['Tyrannosaurus Rex','Triceratops']);
   assert.deepEqual(names({habitat:'grassland', challengeMin:'5', limit:'1', offset:'1'}), ['Triceratops']);
   assert.deepEqual(names({q:'Stirge', habitat:'coastal', movement:'fly'}), ['Stirge']);
   assert.ok(names({movement:'fly'}).includes('Bat'));
-  assert.deepEqual(names({habitat:'underdark', movement:'fly'}), ['Giant Bat','Stirge']);
-  assert.deepEqual(names({habitat:'coastal', movement:'swim'}), ['Plesiosaurus','Giant Toad','Giant Crab','Crab']);
+  assert.deepEqual(names({habitat:'underdark', movement:'fly'}), ['Giant Bat','Swarm of Bats','Stirge']);
+  assert.deepEqual(names({habitat:'coastal', movement:'swim'}), ['Plesiosaurus','Giant Toad','Giant Crab','Poisonous Snake','Crab']);
   assert.ok(names({movement:'swim'}).includes('Frog'));
   assert.ok(!names({habitat:'swamp', movement:'swim'}).includes('Frog'));
   assert.ok(names({habitat:'swamp', movement:'swim'}).includes('Giant Frog'));
   assert.deepEqual(names({habitat:'underdark', movement:'climb', q:'Giant Spider'}), ['Giant Spider']);
   assert.deepEqual(names({habitat:'underwater', movement:'swim', challengeMin:'5'}), ['Giant Shark']);
-  assert.deepEqual(names({habitat:'urban', movement:'fly'}), ['Giant Wasp','Stirge','Flying Snake']);
+  assert.deepEqual(names({habitat:'urban', movement:'fly'}), ['Giant Wasp','Swarm of Ravens','Swarm of Bats','Stirge','Flying Snake','Raven']);
   assert.ok(names({movement:'fly',q:'Hawk'}).includes('Hawk'));
   assert.ok(!names({habitat:'forest',movement:'fly',q:'Hawk'}).includes('Hawk'));
   assert.ok(names({movement:'climb',q:'Lizard'}).includes('Lizard'));
   assert.ok(!names({habitat:'forest',movement:'climb',q:'Lizard'}).includes('Lizard'));
+  assert.ok(names({movement:'swim',q:'Sea Horse'}).includes('Sea Horse'));
+  assert.ok(!names({habitat:'underwater',movement:'swim',q:'Sea Horse'}).includes('Sea Horse'));
+  assert.deepEqual(names({habitat:'grassland',q:'Rhinoceros'}), ['Rhinoceros']);
+  assert.ok(names({q:'Swarm of Insects'}).includes('Swarm of Insects (Spiders)'));
+  assert.ok(!names({habitat:'forest',q:'Swarm of Insects'}).includes('Swarm of Insects (Spiders)'));
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {

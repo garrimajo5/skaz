@@ -308,6 +308,32 @@ BEAST_LEGACY_CARDS = {
     'mastiff': '16953-mastiff',
     'mule': '16960-mule',
     'octopus': '16968-octopus',
+    'owl': '16974-owl',
+    'panther': '16976-panther',
+    'poisonous-snake': '16982-poisonous-snake',
+    'polar-bear': '16983-polar-bear',
+    'pony': '16984-pony',
+    'quipper': '16989-quipper',
+    'rat': '16991-rat',
+    'raven': '16992-raven',
+    'reef-shark': '16994-reef-shark',
+    'rhinoceros': '16996-rhinoceros',
+    'riding-horse': '16997-riding-horse',
+    'saber-toothed-tiger': '17002-saber-toothed-tiger',
+    'scorpion': '17006-scorpion',
+    'sea-horse': '17009-sea-horse',
+    'spider': '17018-spider',
+    'swarm-of-bats': '17028-swarm-of-bats',
+    'swarm-of-insects': '17029-swarm-of-insects',
+    'swarm-of-poisonous-snakes': '17030-swarm-of-poisonous-snakes',
+    'swarm-of-quippers': '17031-swarm-of-quippers',
+    'swarm-of-rats': '17032-swarm-of-rats',
+    'swarm-of-ravens': '17033-swarm-of-ravens',
+    'tiger': '17036-tiger',
+    'vulture': '17048-vulture',
+    'warhorse': '17049-warhorse',
+    'weasel': '17052-weasel',
+    'wolf': '17062-wolf',
 }
 PUBLISHER_NAMES = {
     'srd51:2014:monster:will-o-wisp': "Will-o'-Wisp",
@@ -357,6 +383,8 @@ PUBLISHER_MONSTER_TYPES = {
     'srd51:2014:monster:mimic': 'monstrosity (shapechanger)',
     'srd51:2014:monster:kraken': 'monstrosity (titan)',
     'srd51:2014:monster:tarrasque': 'monstrosity (titan)',
+    **{f'srd51:2014:monster:swarm-of-{kind}': 'swarm of tiny beasts'
+       for kind in ('bats', 'insects', 'poisonous-snakes', 'quippers', 'rats', 'ravens')},
 }
 CARDS_WITHOUT_HABITAT = frozenset((
     'deva', 'planetar', 'solar', 'animated-armor', 'flying-sword',
@@ -368,7 +396,7 @@ CARDS_WITHOUT_HABITAT = frozenset((
     'black-dragon-wyrmling', 'blue-dragon-wyrmling', 'green-dragon-wyrmling',
     'red-dragon-wyrmling', 'white-dragon-wyrmling',
     'brass-dragon-wyrmling', 'bronze-dragon-wyrmling', 'copper-dragon-wyrmling', 'silver-dragon-wyrmling',
-    'azer', 'magmin', 'half-red-dragon-veteran', 'bat', 'frog', 'hawk', 'lizard',
+    'azer', 'magmin', 'half-red-dragon-veteran', 'bat', 'frog', 'hawk', 'lizard', 'sea-horse', 'spider', 'weasel',
 ))
 HABITATS = set('arctic coastal desert forest grassland hill mountain swamp underdark underwater urban'.split())
 FIELDS = {
@@ -450,7 +478,9 @@ def inspect_card(html, path, entry, *, allow_missing_habitat=False):
         raise ValueError(f'Incomplete card or missing legacy badge: {path}')
     name = entry['name']['en']
     publisher_name = PUBLISHER_NAMES.get(entry['id'], name)
-    if card.only('title')[0] != publisher_name or card.only('card') != (publisher_name, path):
+    # Some layouts repeat the same page heading. The stat block link remains unique.
+    if ({text for text, _ in card.fields['title']} != {publisher_name} or
+            card.only('card') != (publisher_name, path)):
         raise ValueError(f'Publisher title or identity differs: {path}')
     source = re.fullmatch(r'Basic Rules \(2014\), pg\. (\d+)', card.only('source')[0])
     if not source:
@@ -569,7 +599,11 @@ def audit(folder, creature_type='giant'):
                  'srd51-triceratops', 'srd51-tyrannosaurus-rex', 'srd51-wonder',
                  'srd51-giant-toad', 'srd51-giant-vulture', 'srd51-giant-wasp', 'srd51-giant-weasel',
                  'srd51-giant-wolf-spider', 'srd51-goat', 'srd51-hunter-shark', 'srd51-hyena',
-                 'srd51-jackal', 'srd51-killer-whale', 'srd51-lion', 'srd51-mammoth', 'srd51-mule')
+                 'srd51-jackal', 'srd51-killer-whale', 'srd51-lion', 'srd51-mammoth', 'srd51-mule',
+                 'srd51-panther', 'srd51-polar-bear', 'srd51-reef-shark', 'srd51-summoned-forms',
+                 'srd51-saber-toothed-tiger', 'srd51-scorpion', 'srd51-swarm-of-bats',
+                 'srd51-swarm-of-insects', 'srd51-swarm-of-poisonous-snakes', 'srd51-swarm-of-quippers',
+                 'srd51-swarm-of-rats', 'srd51-swarm-of-ravens', 'srd51-tiger', 'srd51-vulture')
     else:
         raise ValueError(f'Unsupported creature type: {creature_type}')
 
@@ -584,9 +618,6 @@ def audit(folder, creature_type='giant'):
         indexed, expected_count = section['entries'], section['expectedCount']
     if len(indexed) != expected_count:
         raise ValueError(f'The {creature_type} inventory count differs')
-    if creature_type == 'beast':
-        # Verified batches cover all beasts through PDF page 384.
-        indexed = [row for row in indexed if row['page'] <= 384]
     if (len(indexed) != len(cards) or
             {row['id'].rsplit(':', 1)[1] for row in indexed} != set(cards)):
         raise ValueError(f'The evidence must cover the exact {creature_type} inventory')
