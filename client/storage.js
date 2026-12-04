@@ -844,10 +844,11 @@ const SkazStorage = (() => {
   function inventoryPageRow(item,index,name,chargeAction){
     const art=typeof SkazArt==='undefined'?'':SkazArt.markup(item.entry,'thumbnail');
     const editable=can('character')||canResource();
+    const english=item.entry.name.en||'';
     return `<article class="inventory-item">
-      <button type="button" class="inventory-item-main" data-inventory-read="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-item-facts-${index} inventory-item-amount-${index}">
+      <button type="button" class="inventory-item-main" data-inventory-read="${index}" aria-label="Описание: ${name}" aria-describedby="${english?'inventory-item-name-'+index+' ':''}inventory-item-facts-${index} inventory-item-amount-${index}">
         ${art}<span class="inventory-item-copy">
-          <strong>${name}</strong><small>${esc(item.entry.name.en||'')}</small>
+          <strong>${name}</strong>${english?`<small id="inventory-item-name-${index}">${esc(english)}</small>`:''}
           <small class="inventory-item-facts" id="inventory-item-facts-${index}">${inventoryRowMetadata(item)}</small>
         </span>
       </button>

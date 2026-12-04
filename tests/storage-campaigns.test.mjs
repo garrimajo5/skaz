@@ -1764,7 +1764,8 @@ test('inventory page prioritizes consumables and charges while actions retain or
  assert.equal(h.dialog(),'');assert.match(h.pageHtml(),/<h2 id="inventory-view"/);assert.match(h.pageHtml(),/class="inventory-pages" hidden/);assert.match(h.pageHtml(),/<option value="required"/);
  assert.ok(h.pageHtml().indexOf('Волшебная палочка')<h.pageHtml().indexOf('Зелье лечения'));
  assert.ok(h.pageHtml().indexOf('Зелье лечения')<h.pageHtml().indexOf('Адамантовый доспех'));
- assert.match(h.pageHtml(),/data-inventory-read="2" aria-label="Описание: Волшебная палочка"/);
+ assert.match(h.pageHtml(),/data-inventory-read="2" aria-label="Описание: Волшебная палочка" aria-describedby="inventory-item-name-2 inventory-item-facts-2 inventory-item-amount-2"/);
+ assert.match(h.pageHtml(),/<small id="inventory-item-name-2">wand<\/small>/);
  assert.match(h.pageHtml(),/data-inventory-read="1" aria-label="Описание: Зелье лечения"/);
  assert.match(h.pageHtml(),/data-inventory-remove="1" aria-label="Списать: Зелье лечения"/);
  assert.match(h.pageHtml(),/data-inventory-charges="2" aria-label="Указать заряды: Волшебная палочка"/);
