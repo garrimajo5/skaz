@@ -932,7 +932,7 @@ test('the spell picker uses the visual viewport only while it is reduced without
 test('a manual battle switches the controls in the heading without repainting Quick Access',async()=>{
  const h=harness({environment:{render:()=>assert.fail('The round controls should update without rendering Quick Access')}});
  const start=h.get('play-battle-toggle'),round=h.get('play-next-round'),end=h.get('play-battle-end');
- assert.match(h.api.view(),/id="play-battle-end" hidden[\s\S]*id="play-battle-toggle"[^>]*>Начать бой/);
+ assert.match(h.api.view(),/id="play-battle-end" hidden[\s\S]*id="play-battle-toggle"[^>]*aria-label="Начать бой"/);
  await h.click('play-battle-toggle');
  assert.equal(start.hidden,true);
  assert.equal(end.hidden,false);
@@ -978,7 +978,7 @@ test('manual turn counters retain zero, reset on round and keep values separate 
  h.context('other','hero-b');
  set('0','0');
  assert.equal(h.memory.get(key),before);
- assert.match(h.api.view(),/id="play-battle-toggle"[^>]*>Начать бой/);
+ assert.match(h.api.view(),/id="play-battle-toggle"[^>]*aria-label="Начать бой"/);
  h.context('return','hero-a');
  assert.match(h.api.view(),/aria-label="Реакции: осталось 1"/);
 });

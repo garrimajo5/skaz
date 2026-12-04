@@ -522,7 +522,7 @@ test('workspace headings reserve actions for battle and returning to the game',(
   assert.ok(headingStart>=0&&stripStart>headingStart,route);
   const heading=markup.slice(headingStart,stripStart);
   const headerButtons=[...heading.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
-  assert.deepEqual(headerButtons.map(([,attributes,content])=>attributes.match(/(?:^|\s)id="([^"]+)"/)?.[1]??content),buttons,route);
+  assert.deepEqual(headerButtons.map(([,attributes])=>attributes.match(/(?:^|\s)id="([^"]+)"/)?.[1]??attributes.match(/(?:^|\s)aria-label="([^"]+)"/)?.[1]),buttons,route);
   assert.equal((heading.match(/<button\b/g)||[]).length,buttons.length,route);
   assert.doesNotMatch(heading,/<a\b|<input\b|<select\b|<textarea\b|<summary\b/,route);
  }
