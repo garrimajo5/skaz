@@ -861,12 +861,13 @@ const SkazStorage = (() => {
       const label=inventoryChargeAction(item);
       if(charges.textContent!==label){charges.textContent=label;charges.setAttribute('aria-label',label+': '+item.entry.name.ru);}
     }
-    row.querySelector('[data-inventory-delta="-1"]')?.removeAttribute('aria-disabled');
-    row.querySelector('[data-inventory-delta="1"]')?.setAttribute('aria-disabled',String(item.quantity>=999));
+    const writable=can('character');
+    row.querySelector('[data-inventory-delta="-1"]')?.setAttribute('aria-disabled',String(!writable));
+    row.querySelector('[data-inventory-delta="1"]')?.setAttribute('aria-disabled',String(!writable||item.quantity>=999));
   }
   function inventoryPageRow(item,index,name,chargeAction){
     const art=typeof SkazArt==='undefined'?'':SkazArt.markup(item.entry,'thumbnail');
-    const editable=can('character')||canResource();
+    const writable=can('character'),editable=writable||canResource();
     const english=item.entry.name.en||'';
     return `<article class="inventory-item" data-inventory-index="${index}">
       <button type="button" class="inventory-item-main" data-inventory-read="${index}" aria-label="Описание: ${name}" aria-describedby="${english?'inventory-item-name-'+index+' ':''}inventory-item-facts-${index} inventory-item-amount-${index}">
@@ -877,10 +878,10 @@ const SkazStorage = (() => {
       </button>
       <span class="inventory-item-quantity" id="inventory-item-amount-${index}">${item.quantity} шт.</span>
       ${editable?`<div class="inventory-item-actions">${chargeAction?`<button type="button" data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}
-        ${can('character')?`<div class="inventory-item-stepper" role="group" aria-label="Количество: ${name}">
-          <button type="button" data-inventory-delta="-1" aria-label="Убрать один: ${name}">−</button>
-          <button type="button" data-inventory-delta="1" aria-label="Добавить один: ${name}" aria-disabled="${item.quantity>=999}">+</button>
-        </div>`:''}
+        <div class="inventory-item-stepper" role="group" aria-label="Количество: ${name}">
+          <button type="button" data-inventory-delta="-1" aria-label="Убрать один: ${name}" aria-disabled="${!writable}">−</button>
+          <button type="button" data-inventory-delta="1" aria-label="Добавить один: ${name}" aria-disabled="${!writable||item.quantity>=999}">+</button>
+        </div>
         <button type="button" data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать…</button>
       </div>`:''}
     </article>`;
