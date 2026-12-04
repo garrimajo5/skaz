@@ -12,12 +12,14 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   const handlers = {}, requests = [], tasks = [], additions = [];
   const edits=[];
   const movement=[], marks=[], spellControls=Object.fromEntries(['catalog-known','catalog-prepared','catalog-book-status','catalog-add-spell'].map(id=>[id,{}]));
-  const region = { style:{}, parentElement:{open:false}, innerHTML: '', setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
+  const region = { style:{}, parentElement:{open:false}, innerHTML: '', querySelector(selector){return selector==='.catalog-result-caption'&&this.innerHTML.includes('catalog-result-caption')?{}:null;}, setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
   const focusTargets=new Map();
   const filterField={closest:()=>filterPanel};
   const filterPanel={hidden:true,dataset:{catalogPanel:'filter'},contains:node=>node===filterField};
   const filterToggle={setAttribute(name,value){this[name]=value;},focus(){context.document.activeElement=this;}};
   const publisherRegion={innerHTML:''};
+  const searchStatus={textContent:''};
+  focusTargets.set('catalog-search-status',searchStatus);
   let dialog = '', isOpen=false;const messages=[],typeRegion={innerHTML:'',querySelector:()=>null};
   const closeHandlers=[];
   const context = vm.createContext({
@@ -31,8 +33,11 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
-    click: (id,dataset={}) => handlers.click({target:{closest:()=>({id,dataset,hasAttribute:()=>false})}}), close:()=>{isOpen=false;closeHandlers.splice(0).forEach(fn=>fn());}, otherModal:()=>{isOpen=true;dialog='<h2>Other</h2>'},
+  return { searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
+    click: (id,dataset={}) => {
+      const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
+      return handlers.click({target:{closest:()=>button}});
+    }, close:()=>{isOpen=false;closeHandlers.splice(0).forEach(fn=>fn());}, otherModal:()=>{isOpen=true;dialog='<h2>Other</h2>'},
     submit: (q,filters={},submitter=null) => handlers.submit({ target: { id: 'catalog-search', q,...filters }, submitter, preventDefault() {} }),
     inventorySubmit:(q,status,level='')=>handlers.submit({target:{id:'spell-inventory-search',q,status,level},preventDefault(){}}),
     draft:(name,value)=>handlers.input({target:{name,value,checked:name==='scope'&&value==='text',form:{id:'catalog-search'}}}),
@@ -136,10 +141,13 @@ test('catalog discards actionable results while the draft query differs', async 
 });
 
 test('catalog retry anchors focus before replacing the error with loading and results',async()=>{
- const h=harness();h.submit('rope');
+ const h=harness();h.submit('rope',{kind:'item',rarity:'rare'});
  h.requests[0].reject(new Error('Offline'));respond(h.requests[1],coverage);await settle();
+ assert.match(h.region.innerHTML,/Запрос и фильтры сохранены/);
+ assert.doesNotMatch(h.region.innerHTML,/локальный сервер/);
  assert.match(h.region.innerHTML,/id="catalog-retry"/);
  h.click('catalog-retry');
+ assert.equal(new URL(h.requests[2].url,'http://fixture').searchParams.get('rarity'),'rare');
  assert.equal(h.movement[0][0],'focus');assert.equal(h.movement[0][1].preventScroll,true);
  assert.doesNotMatch(h.region.innerHTML,/id="catalog-retry"/);
  respond(h.requests[2],{entries:[entry],total:1});respond(h.requests[3],coverage);await settle();
@@ -171,15 +179,16 @@ test('bottom pagination preserves search, guards boundaries and duplicate clicks
  const h=harness();h.close();h.submit('flame',{kind:'spell',level:'5'});respond(h.requests[0],{entries:[entry],total:21});respond(h.requests[1],coverage);await settle();
  assert.match(h.region.innerHTML,/catalog-next-bottom/);assert.match(h.region.innerHTML,/1 \/ 2/);
  h.click('catalog-prev-bottom');assert.equal(h.requests.length,2);
- h.click('catalog-next-bottom');h.click('catalog-next-bottom');assert.equal(h.requests.length,4);assert.match(h.requests[2].url,/q=flame/);assert.match(h.requests[2].url,/level=5/);assert.match(h.requests[2].url,/offset=20/);
+ h.click('catalog-next-bottom');h.click('catalog-next-bottom');assert.equal(h.requests.length,4);assert.match(h.region.innerHTML,/1 \/ 2/);assert.equal(h.searchStatus.textContent,'Поиск…');assert.match(h.requests[2].url,/q=flame/);assert.match(h.requests[2].url,/level=5/);assert.match(h.requests[2].url,/offset=20/);
  respond(h.requests[2],{entries:[entry],total:21});respond(h.requests[3],coverage);await settle();assert.match(h.region.innerHTML,/2 \/ 2/);assert.equal(h.movement.length,2);assert.equal(h.movement[0][0],'focus');assert.equal(h.movement[1][0],'scroll');
  h.click('catalog-next-bottom');assert.equal(h.requests.length,4);h.click('catalog-prev-bottom');assert.match(h.requests[4].url,/offset=0/);
 });
 
-test('paging cannot steal focus from an open dialog or from a superseding search',async()=>{
- for(const mode of ['dialog','new-search']){
+test('paging leaves focus with an open dialog, a later control or a superseding search',async()=>{
+ for(const mode of ['dialog','search-focus','new-search']){
  const h=harness();h.submit('');respond(h.requests[0],{entries:[entry],total:21});respond(h.requests[1],coverage);await settle();h.click('catalog-next-bottom');
  if(mode==='dialog')h.otherModal();
+ if(mode==='search-focus')h.focusId('search-field');
  if(mode==='new-search'){h.close();h.submit('new');respond(h.requests[4],{entries:[entry],total:1});respond(h.requests[5],coverage);await settle();}
  respond(h.requests[2],{entries:[entry],total:21});respond(h.requests[3],coverage);await settle();assert.equal(h.movement.length,0);
  }
@@ -819,7 +828,11 @@ test('sorting and filtering in place retains cards while the latest request sett
  h.submit('fixture',{kind:'mechanic',sort:'name-desc'});
  assert.match(h.requests[2].url,/sort=name-desc/);
  assert.equal(h.region['aria-busy'],'true');
+ assert.equal(h.searchStatus.textContent,'Поиск…');
  assert.equal(h.region.innerHTML,displayed);
+ h.click('',{catalogLayout:'list'});
+ assert.equal(h.region.innerHTML,displayed);
+ assert.match(h.view(),/data-catalog-layout="list" aria-pressed="true"/);
  h.detail();
  assert.equal(h.dialog(),'');
 
@@ -829,10 +842,13 @@ test('sorting and filtering in place retains cards while the latest request sett
  respond(h.requests[3],coverage);
  await settle();
  assert.equal(h.region.innerHTML,displayed);
+ assert.equal(h.searchStatus.textContent,'Поиск…');
  respond(h.requests[4],{entries:[{...entry,name:{ru:'Отдых',en:'Rest'}}],total:1});
  respond(h.requests[5],coverage);
  await settle();
  assert.equal(h.region['aria-busy'],'false');
+ assert.equal(h.searchStatus.textContent,'');
+ assert.match(h.region.innerHTML,/catalog-view-list/);
  assert.match(h.region.innerHTML,/Отдых/);
 });
 
