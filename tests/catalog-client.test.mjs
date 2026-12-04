@@ -174,7 +174,15 @@ test('challenge range draft survives rendering and paging, clears on category ch
  const h=harness();h.changeKind('monster');h.draft('challengeMin','1/8');h.draft('challengeMax','2');assert.match(h.view(),/name="challengeMin"/);assert.match(h.view(),/name="challengeMax"/);assert.match(h.view(),/value="1\/8" selected/);assert.match(h.view(),/value="2" selected/);
  h.submit('',{kind:'monster',challengeMin:'1/8',challengeMax:'2',monsterType:'beast'});let params=new URL(h.requests[0].url,'http://local').searchParams;assert.equal(params.get('challengeMin'),'1/8');assert.equal(params.get('challengeMax'),'2');assert.equal(params.has('challenge'),false);respond(h.requests[0],{entries:[entry],total:21});respond(h.requests[1],coverage);await settle();h.click('catalog-next');params=new URL(h.requests[2].url,'http://local').searchParams;assert.equal(params.get('challengeMax'),'2');assert.equal(params.get('offset'),'20');
  h.draft('challengeMin','2');h.draft('challengeMax','1/4');const count=h.requests.length;h.submit('',{kind:'monster',challengeMin:'2',challengeMax:'1/4'});assert.equal(h.requests.length,count);assert.match(h.messages.at(-1),/не больше/);assert.match(h.view(),/value="1\/4" selected/);
- h.changeKind('spell');assert.doesNotMatch(h.view(),/name="challengeMin"|name="challengeMax"/);h.submit('',{kind:'spell',level:'0',challengeMax:'2'});assert.doesNotMatch(h.requests[count].url,/challenge/);h.click('catalog-reset');assert.doesNotMatch(h.view(),/name="challengeMin"|name="challengeMax"/);
+ const invalid=h.view();
+ assert.equal([...invalid.matchAll(/name="challenge(?:Min|Max)" aria-invalid="true" aria-describedby="catalog-challenge-range-error"/g)].length,2);
+ assert.match(invalid,/id="catalog-challenge-range-error" class="visually-hidden">Опасность/);
+ h.draft('challengeMax','2');
+ const corrected=h.view();
+ assert.doesNotMatch(corrected,/aria-invalid="true"/);
+ assert.match(corrected,/id="catalog-challenge-range-error" class="visually-hidden" hidden/);
+ assert.equal(h.requests.length,count);
+ h.changeKind('spell');assert.doesNotMatch(h.view(),/name="challengeMin"|name="challengeMax"|id="catalog-challenge-range-error"/);h.submit('',{kind:'spell',level:'0',challengeMax:'2'});assert.doesNotMatch(h.requests[count].url,/challenge/);h.click('catalog-reset');assert.doesNotMatch(h.view(),/name="challengeMin"|name="challengeMax"/);
 });
 
 test('catalog cards expose useful safe summaries without opening a dialog or applying effects',async()=>{

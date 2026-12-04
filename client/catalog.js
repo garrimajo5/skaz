@@ -196,8 +196,30 @@ const SkazCatalog = (() => {
     return [['',all], ...choices].map(([value,label]) =>
       `<option value="${escape(value)}"${value&&current===value?' selected':''}>${escape(label)}</option>`).join('');
   }
-  function selectFilter(name,label,choices,current) {
-    return `<label>${label}<select name="${name}">${optionsMarkup(choices,current)}</select></label>`;
+  const challengeRangeError='Опасность «от» должна быть не больше «до». Исправь границы.';
+  const challengeRangeHint='catalog-challenge-range-error';
+  function reversedChallengeRange(from,to) {
+    const rank=value=>{const [n,d=1]=String(value).split('/').map(Number);return n/d;};
+    return Boolean(from&&to&&rank(from)>rank(to));
+  }
+  function syncChallengeRange(from,to) {
+    const invalid=reversedChallengeRange(from,to);
+    const hint=document.querySelector('#'+challengeRangeHint);
+    if(hint)hint.hidden=!invalid;
+    for(const field of document.querySelectorAll('#catalog-specific select[name="challengeMin"], #catalog-specific select[name="challengeMax"]')){
+      if(invalid){
+        field.setAttribute('aria-invalid','true');
+        field.setAttribute('aria-describedby',challengeRangeHint);
+      }else{
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
+    }
+    return invalid;
+  }
+  function selectFilter(name,label,choices,current,invalidRange=false) {
+    const validation=invalidRange?` aria-invalid="true" aria-describedby="${challengeRangeHint}"`:'';
+    return `<label>${label}<select name="${name}"${validation}>${optionsMarkup(choices,current)}</select></label>`;
   }
   function sortControl(category,current) {
     const choices=[['name','Название А–Я'],['name-desc','Название Я–А'],...(sorts[category]||[])];
@@ -235,6 +257,7 @@ const SkazCatalog = (() => {
     const label={spell:'Уровень заклинания',monster:'Опасность от',item:'Редкость предмета',mechanic:'Раздел механик'}[category];
     const options=category==='spell'?Array.from({length:10},(_,i)=>[String(i),i===0?'Заговор':i+' уровень']):category==='monster'?['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))].map(v=>[v,v]):category==='mechanic'?Object.entries(mechanicCategories):Object.entries(rarityLabels);
     const select=selectFilter;
+    const invalidRange=category==='monster'&&reversedChallengeRange(value,extra.challengeMax);
     const spells=category==='spell'?select('school','Школа',Object.entries(schools),extra.school)
       +select('spellClass','Класс · SRD 5.1',Object.entries(classLabels),extra.spellClass)
       +select('spellSubclass','Подкласс · дополнительные списки',subclassChoices(extra.spellClass),extra.spellSubclass)
@@ -242,7 +265,7 @@ const SkazCatalog = (() => {
       +select('component','Содержит компоненты',Object.entries(componentLabels),extra.component)
       +select('ritual','Ритуальное накладывание',[['true','Есть'],['false','Нет']],extra.ritual)
       +select('concentration','Концентрация',[['true','Нужна'],['false','Не нужна']],extra.concentration):'';
-    const monsters=category==='monster'?select('challengeMax','Опасность до',options,extra.challengeMax)
+    const monsters=category==='monster'?select('challengeMax','Опасность до',options,extra.challengeMax,invalidRange)
       +select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)
       +select('size','Размер',Object.entries(monsterSizes),extra.size)
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
@@ -253,8 +276,8 @@ const SkazCatalog = (() => {
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
     const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–9',spellDamageChoices(),extra.damageType):'';
-    return select(key,label,options,value)+spells+monsters+items+source+spellDamage
-      +(category==='monster'?'<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p>':'');
+    return select(key,label,options,value,invalidRange)+spells+monsters+items+source+spellDamage
+      +(category==='monster'?`<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p><span id="${challengeRangeHint}" class="visually-hidden"${invalidRange?'':' hidden'}>${challengeRangeError}</span>`:'');
   }
 
   let detailSerial=0, currentEntry=null, trail=[], returnToInventory=false, referenceReturn=null;
@@ -922,8 +945,14 @@ const SkazCatalog = (() => {
     event.preventDefault();
     clearTimeout(searchTimer);
     const data = new FormData(event.target);
-    const rank=value=>{const [n,d=1]=String(value).split('/').map(Number);return n/d;};
-    if(data.get('kind')==='monster'&&data.get('challengeMin')&&data.get('challengeMax')&&rank(data.get('challengeMin'))>rank(data.get('challengeMax')))return toast('Опасность «от» должна быть не больше «до». Исправь границы.');
+    if(data.get('kind')==='monster'&&syncChallengeRange(data.get('challengeMin'),data.get('challengeMax'))){
+      toast(challengeRangeError,undefined,{error:true});
+      if(event.submitter?.type==='submit'){
+        showDisclosure('filter',true);
+        document.querySelector('#catalog-specific select[name="challengeMax"]')?.focus();
+      }
+      return;
+    }
     const nextQuery = String(data.get('q')).trim();
     const nextKind = String(data.get('kind'));
     const retainResults = nextKind === kind && ownerKey === snapshot() && !homeMode;
@@ -956,6 +985,9 @@ const SkazCatalog = (() => {
       if(pending)searchTimer=setTimeout(()=>{if(document.getElementById('catalog-search')!==field.form)return;field.form.requestSubmit();},200);
     }
     if(['scope','sort'].includes(field.name)&&event.type==='change')field.form.requestSubmit?.();
+    if(event.type==='change'&&['challengeMin','challengeMax'].includes(field.name)){
+      syncChallengeRange(searchDraft.challengeMin,searchDraft.challengeMax);
+    }
     if(field.name==='spellClass'&&event.type==='change'){
       if(!subclassChoices(field.value).some(([id])=>id===searchDraft.spellSubclass))searchDraft.spellSubclass='';
       syncFilterOptions();
