@@ -2134,11 +2134,15 @@ test('a resource update retains same inventory markup, binds the confirmed revis
  assert.equal(root.innerHTML,mounted);
  assert.notEqual(h.get('#inventory-search').onsubmit,oldSearch);
 
+ const amount={textContent:'2 шт.'},facts={innerHTML:'Требование настройки не указано'};
+ const retainedRow={dataset:{inventoryIndex:'0'},querySelector:selector=>
+  ({'.inventory-item-quantity':amount,'.inventory-item-facts':facts})[selector]};
+ root.querySelectorAll=selector=>selector==='[data-inventory-index]'?[retainedRow]:[];
  entries=[{...entries[0],quantity:1}];
  assert.equal(h.api.updateInventoryResources(root),true);
  await tick();
- assert.match(root.innerHTML,/1 шт\./);
- assert.doesNotMatch(root.innerHTML,/art already mounted/);
+ assert.equal(amount.textContent,'1 шт.');
+ assert.equal(root.innerHTML,mounted);
  assert.equal(h.api.updateInventoryResources({}),false);
 
  h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());

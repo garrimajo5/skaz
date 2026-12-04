@@ -322,6 +322,7 @@ const SkazStorage = (() => {
     const operation=pending?.operation,removedItemId=operation==='inventory-remove'?pending.catalogId:undefined;
     const destination=document.body?.dataset.page;
     const playInventory=['inventory-charges','inventory-remove'].includes(operation)&&destination==='play';
+    const inventoryPageWrite=destination==='inventory'&&['inventory-add','inventory-remove','inventory-undo','inventory-charges'].includes(operation);
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
@@ -329,7 +330,7 @@ const SkazStorage = (() => {
     const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
-    const refreshResources=sameContext&&(refreshAfterWrite||fromResourceReview&&destination==='library');
+    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||fromResourceReview&&destination==='library');
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
     adoptPermissions(payload);characterStats=nextStats;characterSheet=nextSheet;loaded=true;
@@ -797,7 +798,7 @@ const SkazStorage = (() => {
     void inventory({preserveDialog:true,retain:true});
     return true;
   }
-  const inventoryUndoMarkup=undo=>'<button id="inventory-undo">Отменить: '+esc(undo.label)+'</button>';
+  const inventoryUndoMarkup=(undo,inPage)=>`<button id="inventory-undo" aria-label="Отменить: ${esc(undo.label)}">${inPage?'Отменить':'Отменить: '+esc(undo.label)}</button>`;
   function updateInventoryTools(root,undo){
     const current=root.querySelector('#inventory-undo');
     if(current&&!undo){
@@ -807,9 +808,9 @@ const SkazStorage = (() => {
       current.onclick=null;
     }else if(current){
       current.style.removeProperty('visibility');
-      current.textContent='Отменить: '+undo.label;
+      current.setAttribute('aria-label','Отменить: '+undo.label);
     }else if(undo){
-      root.querySelector('.inventory-tools').insertAdjacentHTML('beforeend',inventoryUndoMarkup(undo));
+      root.querySelector('.inventory-tools').insertAdjacentHTML('beforeend',inventoryUndoMarkup(undo,true));
     }
     for(const button of root.querySelectorAll('[data-inventory-charges],[data-inventory-remove],#inventory-undo')){
       if(button===current&&!undo)continue;
@@ -841,11 +842,34 @@ const SkazStorage = (() => {
     if(info?.charges)parts.push('Заряды: '+Array.from({length:Math.min(item.quantity,3)},(_,i)=>(item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+info.charges.max)).join(' · ')+(item.quantity>3?' · ещё '+(item.quantity-3):''));
     return esc(parts.join(' · '));
   }
+  function inventoryChargeAction(item){
+    const info=item.entry.item||item.entry.artifact;
+    if(!info?.charges)return '';
+    return Array.from({length:item.quantity},(_,i)=>item.chargeCounts?.[i]).some(n=>n==null)?'Указать заряды':'Заряды';
+  }
+  function inventoryCanRetainRows(before,after){
+    return before.length===after.length&&after.every((item,index)=>
+      item.catalogId===before[index].catalogId&&JSON.stringify(item.entry)===JSON.stringify(before[index].entry));
+  }
+  function updateInventoryRow(row,item){
+    const facts=row.querySelector('.inventory-item-facts'),amount=row.querySelector('.inventory-item-quantity');
+    const metadata=inventoryRowMetadata(item),quantity=item.quantity+' шт.';
+    if(facts.innerHTML!==metadata)facts.innerHTML=metadata;
+    if(amount.textContent!==quantity)amount.textContent=quantity;
+    const charges=row.querySelector('[data-inventory-charges]');
+    if(charges){
+      const label=inventoryChargeAction(item);
+      if(charges.textContent!==label){charges.textContent=label;charges.setAttribute('aria-label',label+': '+item.entry.name.ru);}
+    }
+    const writable=can('character');
+    row.querySelector('[data-inventory-delta="-1"]')?.setAttribute('aria-disabled',String(!writable));
+    row.querySelector('[data-inventory-delta="1"]')?.setAttribute('aria-disabled',String(!writable||item.quantity>=999));
+  }
   function inventoryPageRow(item,index,name,chargeAction){
     const art=typeof SkazArt==='undefined'?'':SkazArt.markup(item.entry,'thumbnail');
-    const editable=can('character')||canResource();
+    const writable=can('character'),editable=writable||canResource();
     const english=item.entry.name.en||'';
-    return `<article class="inventory-item">
+    return `<article class="inventory-item" data-inventory-index="${index}">
       <button type="button" class="inventory-item-main" data-inventory-read="${index}" aria-label="Описание: ${name}" aria-describedby="${english?'inventory-item-name-'+index+' ':''}inventory-item-facts-${index} inventory-item-amount-${index}">
         ${art}<span class="inventory-item-copy">
           <strong>${name}</strong>${english?`<small id="inventory-item-name-${index}">${esc(english)}</small>`:''}
@@ -854,6 +878,10 @@ const SkazStorage = (() => {
       </button>
       <span class="inventory-item-quantity" id="inventory-item-amount-${index}">${item.quantity} шт.</span>
       ${editable?`<div class="inventory-item-actions">${chargeAction?`<button type="button" data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}
+        <div class="inventory-item-stepper" role="group" aria-label="Количество: ${name}">
+          <button type="button" data-inventory-delta="-1" aria-label="Убрать один: ${name}" aria-disabled="${!writable}">−</button>
+          <button type="button" data-inventory-delta="1" aria-label="Добавить один: ${name}" aria-disabled="${!writable||item.quantity>=999}">+</button>
+        </div>
         <button type="button" data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать…</button>
       </div>`:''}
     </article>`;
@@ -895,7 +923,13 @@ const SkazStorage = (() => {
         return;
       }
       inventoryCache=structuredClone(data);
-      let reuse=previous&&JSON.stringify(previous.entries)===JSON.stringify(data.entries);
+      let reuse=previous&&inventoryCanRetainRows(previous.entries,data.entries);
+      const oldControl=previous&&document.activeElement?.closest?.('[data-inventory-delta]');
+      const oldRow=oldControl?.closest('[data-inventory-index]');
+      const oldId=oldRow?previous.entries[Number(oldRow.dataset.inventoryIndex)]?.catalogId:null;
+      const oldPosition=oldRow?[...root.querySelectorAll('[data-inventory-index]')].indexOf(oldRow):-1;
+      const filterDraft=previous?['#inventory-query','#inventory-attunement'].map(selector=>[selector,root.querySelector(selector)]):[];
+      const activeFilter=document.activeElement;
       const owner=JSON.stringify([activeContext.campaignId,activeContext.characterId]);
       if(inventoryFilter.owner!==owner)inventoryFilter={owner,q:'',attunement:'',group:'all',offset:0};
       const pageSize=10;
@@ -916,11 +950,12 @@ const SkazStorage = (() => {
         if(reuse){
           reuse=false;
           updateInventoryTools(root,data.undo);
+          for(const row of root.querySelectorAll('[data-inventory-index]'))updateInventoryRow(row,data.entries[Number(row.dataset.inventoryIndex)]);
           layoutChanged();
         }else{
-          paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div id="inventory-catalog-setup"></div><div class="inventory-tools">${inPage?'':'<button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>'}${data.undo?inventoryUndoMarkup(data.undo):''}</div>${inPage?inventoryCategories(data.entries):''}<form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
+          paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><div class="inventory-count-bar"><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div class="inventory-tools">${inPage?'':'<button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>'}${data.undo?inventoryUndoMarkup(data.undo,inPage):''}</div></div><div id="inventory-catalog-setup"></div>${inPage?inventoryCategories(data.entries):''}<form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
           const name=esc(item.entry.name.ru),charges=(item.entry.item||item.entry.artifact)?.charges;
-          const chargeAction=charges?(Array.from({length:item.quantity},(_,i)=>item.chargeCounts?.[i]).some(n=>n==null)?'Указать заряды':'Заряды'):'';
+          const chargeAction=inventoryChargeAction(item);
           const group=inventoryGroup(item);
           const title=position===0||inventoryGroup(shown[position-1].item)!==group
             ?`<h3 class="inventory-group">${group==='quick'?'Под рукой · расходники и заряды':inPage?'Снаряжение и прочее':'Остальные предметы'}</h3>`:'';
@@ -967,15 +1002,46 @@ const SkazStorage = (() => {
           readInventoryItem(item,inPage?undefined:{catalogId:item?.catalogId,context:snapshotKey(),scrollTop:$('#dialog-content').scrollTop});
         });
         $$('[data-inventory-remove]').forEach(button=>button.onclick=()=>{if(current())removeInventory(data.entries[Number(button.dataset.inventoryRemove)]);});
+        if(inPage)for(const button of root.querySelectorAll('[data-inventory-delta]')){
+          button.onclick=async()=>{
+            if(button.getAttribute('aria-disabled')==='true'||!can('character')||!current())return;
+            const row=button.closest('[data-inventory-index]');
+            const item=data.entries[Number(row.dataset.inventoryIndex)];
+            const delta=Number(button.dataset.inventoryDelta);
+            button.setAttribute('aria-disabled','true');
+            try{
+              await campaignCommand(delta>0?'inventory-add':'inventory-remove',
+                {characterId:activeContext.characterId,catalogId:item.catalogId,quantity:1},undefined,{closeDialog:false});
+            }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
+          };
+        }
         if(data.undo)$('#inventory-undo').onclick=async()=>{
           if(!current())return;
-          try{await campaignCommand('inventory-undo',{characterId:activeContext.characterId,targetMutationId:data.undo.mutationId});await inventory();}
+          try{await campaignCommand('inventory-undo',{characterId:activeContext.characterId,targetMutationId:data.undo.mutationId});if(!inPage)await inventory();}
           catch(error){toast(error.message);}
         };
         if(!inPage)$('#inventory-catalog').onclick=()=>{if(!current())return;closeModal();location.hash='library';};
         if(inPage&&refocus)$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`)?.focus({preventScroll:true});
       }
       drawInventory();
+      for(const [selector,oldField] of filterDraft){
+        if(!oldField||oldField.isConnected)continue;
+        const field=root.querySelector(selector);
+        if(!field)continue;
+        field.value=oldField.value;
+        if(oldField===activeFilter){
+          field.focus({preventScroll:true});
+          if(field.type==='search'&&oldField.selectionStart!==null)field.setSelectionRange(oldField.selectionStart,oldField.selectionEnd);
+        }
+      }
+      if(oldId&&!oldControl.isConnected){
+        const index=data.entries.findIndex(item=>item.catalogId===oldId);
+        const row=root.querySelector('[data-inventory-index="'+index+'"]');
+        const rows=root.querySelectorAll('[data-inventory-index]');
+        const nearby=rows[Math.min(oldPosition,rows.length-1)];
+        const next=nearby?.querySelector('[data-inventory-delta="'+oldControl.dataset.inventoryDelta+'"]');
+        (row?.querySelector('[data-inventory-delta="'+oldControl.dataset.inventoryDelta+'"]')||next||$('#inventory-add-item'))?.focus({preventScroll:true});
+      }
       if(!inPage&&returnToRead?.catalogId&&returnToRead.context===snapshotKey()){
         const index=data.entries.findIndex(item=>item.catalogId===returnToRead.catalogId);
         const button=$('[data-inventory-read="'+index+'"]');
@@ -1104,7 +1170,8 @@ const SkazStorage = (() => {
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой карточку заново.');
       const quantity = Number($('#inventory-quantity').value);
       if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999) return toast('Количество: целое от 1 до 999');
-      try { await campaignCommand('inventory-add', { characterId, catalogId: entry.id, quantity }); await inventory(); }
+      const inPage=typeof page!=='undefined'&&page==='inventory';
+      try { await campaignCommand('inventory-add', { characterId, catalogId: entry.id, quantity }); if(!inPage)await inventory(); }
       catch (error) { toast(error.message); }
     };
   }
@@ -1117,7 +1184,8 @@ const SkazStorage = (() => {
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой инвентарь заново.');
       const quantity = Number($('#inventory-remove-quantity').value);
       if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > item.quantity) return toast('Укажи целое количество в пределах остатка');
-      try { await campaignCommand('inventory-remove', { characterId, catalogId: item.catalogId, quantity }); await inventory(); }
+      const inPage=typeof page!=='undefined'&&page==='inventory';
+      try { await campaignCommand('inventory-remove', { characterId, catalogId: item.catalogId, quantity }); if(!inPage)await inventory(); }
       catch (error) { toast(error.message); }
     };
   }
