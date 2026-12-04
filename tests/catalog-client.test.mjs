@@ -33,7 +33,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
   return { filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
     click: (id,dataset={}) => handlers.click({target:{closest:()=>({id,dataset,hasAttribute:()=>false})}}), close:()=>{isOpen=false;closeHandlers.splice(0).forEach(fn=>fn());}, otherModal:()=>{isOpen=true;dialog='<h2>Other</h2>'},
-    submit: (q,filters={}) => handlers.submit({ target: { id: 'catalog-search', q,...filters }, preventDefault() {} }),
+    submit: (q,filters={},submitter=null) => handlers.submit({ target: { id: 'catalog-search', q,...filters }, submitter, preventDefault() {} }),
     inventorySubmit:(q,status,level='')=>handlers.submit({target:{id:'spell-inventory-search',q,status,level},preventDefault(){}}),
     draft:(name,value)=>handlers.input({target:{name,value,checked:name==='scope'&&value==='text',form:{id:'catalog-search'}}}),
     changeKind:value=>handlers.change({target:{name:'kind',value,form:{id:'catalog-search'}}}),
@@ -83,6 +83,25 @@ function respond(request, payload) { request.resolve({ ok: true, json: async () 
 const entry = { kind: 'mechanic', name: { ru: '<img src=x onerror=alert(1)>', en: 'Test' }, source: { title: 'Fixture', usage: 'personal', url: 'javascript:alert(1)', version: '1', terms: '<script>unsafe</script>' }, text: '<b>plain text</b>' };
 const coverage = { total: 1, referenceOnly: 0, personal: 1 };
 
+
+test('applying compact filters moves focus only before another filter disclosure interaction',async()=>{
+  for(const reopen of [false,true]){
+    const h=harness();
+    h.click('catalog-filter-toggle',{catalogDisclosure:'filter'});
+    h.submit('',{kind:'spell',school:'illusion'},{id:'catalog-filter-apply'});
+    assert.equal(h.filterPanel.hidden,true);
+    assert.equal(h.filterRestored(),true);
+    if(reopen){
+      h.click('catalog-filter-toggle',{catalogDisclosure:'filter'});
+      assert.equal(h.filterPanel.hidden,false);
+    }
+    respond(h.requests[0],{entries:[entry],total:1});
+    respond(h.requests[1],coverage);
+    await settle();
+    assert.match(h.region.innerHTML,/id="catalog-result-heading"/);
+    assert.deepEqual(h.movement.map(([action])=>action),reopen?[]:['focus','scroll']);
+  }
+});
 
 test('catalog discards actionable results while the draft query differs', async () => {
  const h=harness();

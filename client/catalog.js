@@ -41,6 +41,7 @@ const SkazCatalog = (() => {
   }
   let cardLayout='cards';
   const disclosures={filter:false,about:false};
+  let filterDisclosureVersion=0;
   const layoutControl=()=>`<div class="catalog-layout" role="group" aria-label="Вид справочника"><button data-catalog-layout="cards" aria-pressed="${cardLayout==='cards'}">Карточки</button><button data-catalog-layout="list" aria-pressed="${cardLayout==='list'}">Список</button></div>`;
   let ownerKey='',homeMode=false,homeGroups=[],homeDirty=false;
   let cardBook=null,cardBookState='idle',bookRequest=null;
@@ -594,6 +595,7 @@ const SkazCatalog = (() => {
     return true;
   }
   async function load({focusResults=false,retainResults=false}={}) {
+    const requestedFilterVersion=filterDisclosureVersion;
     checkCoverageOwner();
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
     const account=owner();
@@ -660,7 +662,8 @@ const SkazCatalog = (() => {
     } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; publisherResponse=null;status = 'error'; }
     holdingResults=false;
     refresh();
-    if((focusResults===true||focusResults&&document.activeElement===focusResults) && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
+    const shouldFocus=focusResults===true||focusResults&&requestedFilterVersion===filterDisclosureVersion&&document.activeElement===focusResults;
+    if(shouldFocus && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
       const heading=document.getElementById('catalog-result-heading')||document.getElementById('catalog-results');
       if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}
     }
@@ -931,6 +934,7 @@ const SkazCatalog = (() => {
     const panel=document.getElementById('catalog-'+name+'-panel');
     if(!toggle||!panel)return;
     const restoreFocus=!expanded&&panel.contains(document.activeElement);
+    if(name==='filter'&&disclosures.filter!==expanded)filterDisclosureVersion++;
     disclosures[name]=expanded;
     toggle.setAttribute('aria-expanded',String(expanded));
     panel.hidden=!expanded;
