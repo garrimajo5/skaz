@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "scope": "srd51Beasts",
+  "checkedOn": "2026-12-04",
+  "entries": {
+    "srd51:2014:monster:plesiosaurus": {
+      "page": 279,
+      "habitats": [
+        "coastal",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16981-plesiosaurus",
+        "page": 149,
+        "sha256": "a2fa1ca070fa8ab4e847ecbe3a6872731738a5b8bac7598925739b57b5105167",
+        "bytes": 366489
+      }
+    },
+    "srd51:2014:monster:triceratops": {
+      "page": 279,
+      "habitats": [
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17039-triceratops",
+        "page": 156,
+        "sha256": "4a6bd7ddb1668001aa220228d83d0d6d17efb3e9ceecea0b07183ee1a5666784",
+        "bytes": 353490
+      }
+    },
+    "srd51:2014:monster:tyrannosaurus-rex": {
+      "page": 279,
+      "habitats": [
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17041-tyrannosaurus-rex",
+        "page": 157,
+        "sha256": "c696eecc99aae94c581d3d18c2cade2f258dabf237616a853227e4aa3e2013e0",
+        "bytes": 362297
+      }
+    },
+    "srd51:2014:monster:stirge": {
+      "page": 349,
+      "habitats": [
+        "coastal",
+        "desert",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain",
+        "swamp",
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/17023-stirge",
+        "page": 153,
+        "sha256": "8fbf9957684f4fff39cb97a3858ef72afa25e8b4d84284104cec927a01f9cbcd",
+        "bytes": 364083
+      }
+    },
+    "srd51:2014:monster:ape": {
+      "page": 366,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16788-ape",
+        "page": 117,
+        "sha256": "8b879769fdf7ca54c162a214a86d522cf3c2e8010b2b6c7af7945b218a28708a",
+        "bytes": 361633
+      }
+    },
+    "srd51:2014:monster:axe-beak": {
+      "page": 366,
+      "habitats": [
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16793-axe-beak",
+        "page": 118,
+        "sha256": "36c51879284b6a1f62a4d26a116d77478c810a2dff7a3691065d5f5a216138ee",
+        "bytes": 362420
+      }
+    },
+    "srd51:2014:monster:baboon": {
+      "page": 367,
+      "habitats": [
+        "forest",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16795-baboon",
+        "page": 118,
+        "sha256": "1c1cb58d91df23e21b86b8b234ef05e447b443ce77b55eb6feb023355e8953a4",
+        "bytes": 362903
+      }
+    },
+    "srd51:2014:monster:badger": {
+      "page": 367,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16796-badger",
+        "page": 118,
+        "sha256": "82ca73a1cf23e429f17e2322b7092e3e0fa17767d55089f37305b009d4eca446",
+        "bytes": 364088
+      }
+    },
+    "srd51:2014:monster:bat": {
+      "page": 367,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16802-bat",
+        "page": 119,
+        "sha256": "56b8da08ff3fb52c7faa1a0a52d48793f8983d822d36b00ea443e468becb2aaf",
+        "bytes": 356488
+      }
+    },
+    "srd51:2014:monster:black-bear": {
+      "page": 367,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16806-black-bear",
+        "page": 119,
+        "sha256": "803f7ed19d88a42e1d3b7ff53cee2ce0df626ac138f003cf3bbc0f9695666a2f",
+        "bytes": 364669
+      }
+    },
+    "srd51:2014:monster:blood-hawk": {
+      "page": 368,
+      "habitats": [
+        "arctic",
+        "coastal",
+        "forest",
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16810-blood-hawk",
+        "page": 120,
+        "sha256": "8c014b4ad8ff1a721e28d4f1cfc1962b25ffcb27361c9d38b937961b845cd628",
+        "bytes": 357467
+      }
+    },
+    "srd51:2014:monster:boar": {
+      "page": 368,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16812-boar",
+        "page": 120,
+        "sha256": "9093bc3f08f1fe5dc927bedc2f81ebcc2207c1207a4a6786762e35b0b3b4d3e5",
+        "bytes": 363005
+      }
+    },
+    "srd51:2014:monster:brown-bear": {
+      "page": 369,
+      "habitats": [
+        "arctic",
+        "forest",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16816-brown-bear",
+        "page": 120,
+        "sha256": "7ce936180356998236445cd1028ce5fc118db053971a9612e9bc35d5abcb31ee",
+        "bytes": 364992
+      }
+    },
+    "srd51:2014:monster:camel": {
+      "page": 369,
+      "habitats": [
+        "desert"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16819-camel",
+        "page": 121,
+        "sha256": "d70bb8bc337aa773bc31dda17ae97ab824bd34d2d6ce5278e8bdbcc41dcf8431",
+        "bytes": 316040
+      }
+    },
+    "srd51:2014:monster:cat": {
+      "page": 369,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16820-cat",
+        "page": 121,
+        "sha256": "aced42fdc0cfdd4f17ca9438669a6b53248e11ec93f815e5832ae160e0a398a6",
+        "bytes": 357144
+      }
+    },
+    "srd51:2014:monster:constrictor-snake": {
+      "page": 369,
+      "habitats": [
+        "desert",
+        "forest",
+        "swamp",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16830-constrictor-snake",
+        "page": 122,
+        "sha256": "1d5c06ba3ea23d032fb2c2a5bebb65ad4438f4b29c420d4a2eda0ae1e3a0a5fc",
+        "bytes": 362318
+      }
+    }
+  }
+}
