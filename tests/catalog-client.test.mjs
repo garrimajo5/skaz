@@ -14,6 +14,9 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   const movement=[], marks=[], spellControls=Object.fromEntries(['catalog-known','catalog-prepared','catalog-book-status','catalog-add-spell'].map(id=>[id,{}]));
   const region = { style:{}, parentElement:{open:false}, innerHTML: '', setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
   const focusTargets=new Map();
+  const filterField={closest:()=>filterPanel};
+  const filterPanel={hidden:true,dataset:{catalogPanel:'filter'},contains:node=>node===filterField};
+  const filterToggle={setAttribute(name,value){this[name]=value;},focus(){context.document.activeElement=this;}};
   const publisherRegion={innerHTML:''};
   let dialog = '', isOpen=false;const messages=[],typeRegion={innerHTML:'',querySelector:()=>null};
   const closeHandlers=[];
@@ -21,14 +24,14 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     localStorage:{getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value)},SkazAccount:{get userId(){return userId;}},setTimeout, clearTimeout, location: { protocol }, page: 'library', URL, URLSearchParams, AbortSignal,
     queueMicrotask: task => tasks.push(task),getComputedStyle:element=>element===readerNav?{position:readerPosition}:element===readerToolbar?{position:'sticky'}:{paddingTop:'48px'},
     fetch: (url,options) => new Promise((resolve, reject) => requests.push({ url, options, resolve, reject })),
-    document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]|| (id==='catalog-creature-coverage'?typeRegion:id==='catalog-publisher-results'?publisherRegion:id==='dialog'?{open:isOpen,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
+    document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]||(id==='catalog-filter-panel'?filterPanel:id==='catalog-filter-toggle'?filterToggle:null)|| (id==='catalog-creature-coverage'?typeRegion:id==='catalog-publisher-results'?publisherRegion:id==='dialog'?{open:isOpen,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
     FormData: class { constructor(form) { this.form = form; } get(key) { return this.form[key] || ''; } },
     toast:message=>messages.push(message),render:()=>{}, modal: html => {isOpen=true;dialog=html;}, SkazStorage: { canResource:()=>resourceAllowed,resourceConflictInContext:()=>resourceConflict, spellLearningMode:()=>spellLearning,access:()=>catalogAccess===null?null:{catalog:catalogAccess},can:action=>action==='character'?characterAllowed:action!=='catalog'||catalogAllowed,setSpell:async(...args)=>marks.push(args), ...(home?{contextKey:()=>snapshotKey.split(':')[0],snapshotKey:()=>snapshotKey,spellbookData:()=>new Promise((resolve,reject)=>requests.push({url:'/api/spellbook',resolve,reject,book:true}))}:{}),addInventory: entry => additions.push(entry), editSpell: (entry,status)=>{additions.push(entry);edits.push(status);} },
   });
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
+  return { filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
     click: (id,dataset={}) => handlers.click({target:{closest:()=>({id,dataset,hasAttribute:()=>false})}}), close:()=>{isOpen=false;closeHandlers.splice(0).forEach(fn=>fn());}, otherModal:()=>{isOpen=true;dialog='<h2>Other</h2>'},
     submit: (q,filters={}) => handlers.submit({ target: { id: 'catalog-search', q,...filters }, preventDefault() {} }),
     inventorySubmit:(q,status,level='')=>handlers.submit({target:{id:'spell-inventory-search',q,status,level},preventDefault(){}}),
@@ -45,6 +48,23 @@ test('embedded catalog delegates the title to the workspace and preserves search
   assert.match(embedded,/id="catalog-search"/);
   assert.match(embedded,/name="q"/);
   assert.match(embedded,/id="catalog-results"[^>]*tabindex="-1" aria-live="polite"/);
+});
+
+test('filter disclosure survives category rendering, closes with Escape and keeps the selected draft',()=>{
+ const h=harness();
+ assert.match(h.view(),/aria-controls="catalog-filter-panel" aria-expanded="false"/);
+ assert.match(h.view(),/class="catalog-filter-panel"[^>]* hidden/);
+ h.click('catalog-filter-toggle',{catalogDisclosure:'filter'});
+ assert.equal(h.filterPanel.hidden,false);
+ assert.equal(h.filterToggle['aria-expanded'],'true');
+ h.click('',{catalogKind:'spell'});
+ h.draft('school','evocation');
+ assert.match(h.view(),/aria-controls="catalog-filter-panel" aria-expanded="true"/);
+ h.escapeFilter();
+ assert.equal(h.filterPanel.hidden,true);
+ assert.equal(h.filterToggle['aria-expanded'],'false');
+ assert.equal(h.filterRestored(),true);
+ assert.match(h.view(),/value="evocation" selected/);
 });
 
 test('the spellbook shortcut belongs to the general catalog and spells',()=>{
@@ -823,7 +843,7 @@ test('bestiary coverage writes only the count list when another coverage respons
  respond(h.requests[0],{entries:[],total:0});
  respond(h.requests[1],counts(5));await settle();
  const original=h.typeRegion.innerHTML;
- assert.match(h.view(),/<details class="catalog-about">[\s\S]*?<div id="catalog-creature-coverage">/);
+ assert.match(h.view(),/<div id="catalog-about-panel" class="catalog-about"[^>]*>[\s\S]*?<div id="catalog-creature-coverage">/);
  assert.match(original,/<button type="button" id="catalog-creature-inventory">/);
  let writes=0;
  const list={_rows:original.split('<ul data-creature-coverage-rows>')[1].split('</ul>')[0],get innerHTML(){return this._rows;},set innerHTML(value){writes++;this._rows=value;}};

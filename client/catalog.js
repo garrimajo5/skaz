@@ -40,6 +40,7 @@ const SkazCatalog = (() => {
     return `<section class="catalog-material-details" id="catalog-material-details" aria-labelledby="catalog-material-title"><h3 id="catalog-material-title" tabindex="-1">Материальные условия</h3><p>${escape(m.description)}</p>${m.loaded?`<dl class="catalog-meta"><dt>Стоимость</dt><dd>${escape(m.price)}</dd><dt>Расход · ${escape(m.badge)}</dt><dd>${escape(m.consumption)}</dd></dl>`:''}<p>${escape(m.note)}</p>${link}${!m.loaded?`<button id="catalog-material-load">Уточнить материалы</button><p id="catalog-material-status" role="status"></p>`:""}<p class="small">Справка не проверяет наличие компонентов и не списывает предметы.</p></section>`;
   }
   let cardLayout='cards';
+  const disclosures={filter:false,about:false};
   const layoutControl=()=>`<div class="catalog-layout" role="group" aria-label="Вид справочника"><button data-catalog-layout="cards" aria-pressed="${cardLayout==='cards'}">Карточки</button><button data-catalog-layout="list" aria-pressed="${cardLayout==='list'}">Список</button></div>`;
   let ownerKey='',homeMode=false,homeGroups=[],homeDirty=false;
   let cardBook=null,cardBookState='idle',bookRequest=null;
@@ -279,10 +280,18 @@ const SkazCatalog = (() => {
     checkCoverageOwner();
     const draft=draftValues();
     return `<section class="catalog" aria-label="Каталог D&D 2014">
-      <form id="catalog-search" class="catalog-search" role="search" aria-label="Поиск по справочнику">${showTitle?'<h1>Справочник</h1>':''}<label>Название или ключевые слова<input name="q" type="search" maxlength="200" placeholder="Например, Spellcasting" value="${escape(draft.q)}"></label><input type="hidden" name="kind" value="${escape(draft.kind)}"><details class="catalog-about"><summary>О каталоге 2014</summary><div class="notice"><b>Каталог пополняется</b><p>${coverage ? `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}.` : 'Полнота базы пока не подтверждена.'} Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}</p></div>
+      <form id="catalog-search" class="catalog-search" role="search" aria-label="Поиск по справочнику">${showTitle?'<h1>Справочник</h1>':''}<label>Название или ключевые слова<input name="q" type="search" maxlength="200" placeholder="Например, Spellcasting" value="${escape(draft.q)}"></label><input type="hidden" name="kind" value="${escape(draft.kind)}"><button type="button" id="catalog-about-toggle" class="text-button catalog-disclosure-toggle" data-catalog-disclosure="about" aria-controls="catalog-about-panel" aria-expanded="${disclosures.about}">О каталоге 2014</button>
+      <button type="button" id="catalog-filter-toggle" class="text-button catalog-disclosure-toggle" data-catalog-disclosure="filter" aria-controls="catalog-filter-panel" aria-expanded="${disclosures.filter}">Фильтры</button>
+      <div class="catalog-search-actions"><button type="submit" class="primary">Найти</button><button type="button" id="catalog-reset">Сбросить фильтры</button></div>
+      <div id="catalog-filter-panel" class="catalog-filter-panel" data-catalog-panel="filter" ${disclosures.filter?'':'hidden'}>
+        <label class="catalog-text-toggle"><input type="checkbox" name="scope" value="text" ${draft.scope==='text'?'checked':''}>И в описаниях</label>
+        <div id="catalog-specific" class="catalog-specific">${filterControl(draft.kind,draft[filterKeys[draft.kind]]||'',draft)}</div>
+        <button id="catalog-filter-apply" class="primary catalog-filter-apply" type="submit">Применить фильтры</button>
+      </div>
+      <div id="catalog-about-panel" class="catalog-about" data-catalog-panel="about" ${disclosures.about?'':'hidden'}><div class="notice"><b>Каталог пополняется</b><p>${coverage ? `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}.` : 'Полнота базы пока не подтверждена.'} Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}</p></div>
       <div id="catalog-creature-coverage">${creatureCoverage()}</div>
       <div class="catalog-tools" aria-label="Наполнение каталога"><button type="button" id="catalog-bundled">Проверенная подборка 2014</button><button type="button" id="catalog-help">Личный импорт</button><button type="button" id="catalog-inventory">Охват заклинаний SRD</button></div>
-      </details><details class="catalog-filters"><summary>Фильтры</summary><label class="catalog-text-toggle"><input type="checkbox" name="scope" value="text" ${draft.scope==='text'?'checked':''}>И в описаниях</label><div id="catalog-specific" class="catalog-specific">${filterControl(draft.kind,draft[filterKeys[draft.kind]]||'',draft)}</div></details><div class="catalog-search-actions"><button type="submit" class="primary">Найти</button><button type="button" id="catalog-reset">Сбросить фильтры</button></div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
+      </div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
       <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div><div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
       <div id="catalog-publisher-results" aria-live="polite">${publisherMarkup()}</div>
       ${!draft.kind||draft.kind==='spell'?'<div class="catalog-footer"><button data-page="spells">К моей книге <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>':''}
@@ -291,6 +300,7 @@ const SkazCatalog = (() => {
 
   function openBestiary(){
     clearTimeout(searchTimer);
+    disclosures.filter=false;disclosures.about=false;
     query=''; searchScope='name'; kind='monster'; detailFilter=''; sort=''; extraFilters={}; searchDraft=null; offset=0;
     status='idle'; ++serial;
     go('library');
@@ -650,8 +660,8 @@ const SkazCatalog = (() => {
     } catch { if (requestId !== serial||requestedOwner!==snapshot()) return; publisherResponse=null;status = 'error'; }
     holdingResults=false;
     refresh();
-    if(focusResults && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
-      const heading=document.getElementById('catalog-result-heading');
+    if((focusResults===true||focusResults&&document.activeElement===focusResults) && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
+      const heading=document.getElementById('catalog-result-heading')||document.getElementById('catalog-results');
       if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}
     }
   }
@@ -884,7 +894,13 @@ const SkazCatalog = (() => {
     detailFilter = filterKeys[kind] ? String(data.get(filterKeys[kind]) || '') : '';
     extraFilters = Object.fromEntries((extraKeys[kind] || []).map(key => [key, String(data.get(key) || '')]));
     offset = 0;
-    load({retainResults});
+    let focusResults=false;
+    if(event.submitter?.id==='catalog-filter-apply'){
+      showDisclosure('filter',false);
+      focusResults=document.getElementById('catalog-filter-toggle');
+      focusResults?.focus({preventScroll:true});
+    }
+    load({retainResults,focusResults});
   });
   let searchTimer;
   function rememberSearch(event){
@@ -910,9 +926,30 @@ const SkazCatalog = (() => {
   }
   document.addEventListener('input',rememberSearch);
   document.addEventListener('change',rememberSearch);
+  function showDisclosure(name,expanded){
+    const toggle=document.getElementById('catalog-'+name+'-toggle');
+    const panel=document.getElementById('catalog-'+name+'-panel');
+    if(!toggle||!panel)return;
+    const restoreFocus=!expanded&&panel.contains(document.activeElement);
+    disclosures[name]=expanded;
+    toggle.setAttribute('aria-expanded',String(expanded));
+    panel.hidden=!expanded;
+    if(restoreFocus)toggle.focus();
+    if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.key!=='Escape')return;
+    const control=event.target.closest?.('[data-catalog-disclosure], [data-catalog-panel]');
+    const name=control?.dataset.catalogDisclosure||control?.dataset.catalogPanel;
+    if(!Object.hasOwn(disclosures,name)||!disclosures[name])return;
+    event.preventDefault();
+    showDisclosure(name,false);
+  });
   document.addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button) return;
     if(button.id==='inventory-add-item'){openInventoryPicker();return;}
+    const disclosure=button.dataset.catalogDisclosure;
+    if(Object.hasOwn(disclosures,disclosure)){showDisclosure(disclosure,!disclosures[disclosure]);return;}
     if(['cards','list'].includes(button.dataset.catalogLayout)){cardLayout=button.dataset.catalogLayout;refreshResults();document.querySelectorAll('[data-catalog-layout]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.catalogLayout===cardLayout)));return;}
     if(Object.hasOwn(button.dataset,'catalogKind')){
       const next=button.dataset.catalogKind;
@@ -976,7 +1013,15 @@ const SkazCatalog = (() => {
       if((next&&offset+limit>=result.total)||(!next&&offset===0))return;
       offset=Math.max(0,offset+(next?limit:-limit));load({focusResults:true});
     }
-    if (button.id === 'catalog-reset') { clearTimeout(searchTimer); query = ''; searchScope='name'; kind = ''; detailFilter=''; sort=''; extraFilters={}; searchDraft=null; offset = 0; render(); load(); }
+    if(button.id==='catalog-reset'){
+      const restoreFocus=document.activeElement===button;
+      clearTimeout(searchTimer);
+      query='';searchScope='name';kind='';detailFilter='';sort='';extraFilters={};searchDraft=null;offset=0;
+      render();
+      if(restoreFocus)document.getElementById('catalog-reset')?.focus({preventScroll:true});
+      load();
+      return;
+    }
     if(button.id==='catalog-inventory')openInventory();
     if(button.id==='catalog-creature-inventory')openInventory('creature');
     if(button.dataset.inventoryRead)readInventoryEntry(button.dataset.inventoryRead);
