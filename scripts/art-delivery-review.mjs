@@ -6,9 +6,15 @@ import {fileURLToPath} from 'node:url';
 import {createArtLibrary} from '../server/art-library.mjs';
 import {createArtLoadFixture} from './art-load-fixture.mjs';
 
-const [playwrightPackage,output] = process.argv.slice(2);
-if (!playwrightPackage || !output) throw new Error(
-  'Usage: node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON');
+const [playwrightPackage,output,mode,...extra] = process.argv.slice(2);
+if (!playwrightPackage || !output || (mode !== undefined && mode !== '--constrained') || extra.length) throw new Error(
+  'Usage: node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON [--constrained]');
+const network = mode === '--constrained' ? {
+  offline:false,latency:150,downloadThroughput:112500,uploadThroughput:50000,
+} : null;
+const timeoutMs = network ? 45000 : 7500;
+const artQuietMs = network ? 450 : 150;
+const repeats = network ? 2 : 3;
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
 const base = fileURLToPath(new URL('../', import.meta.url));
 const origin = 'http://127.0.0.1:4337';
@@ -58,11 +64,17 @@ async function search(page,id,{chooseCategory=false}={}) {
   await query.fill(targetNames[id]);
   const start = performance.now();
   if (chooseCategory) await page.locator('[data-catalog-kind=monster]').click();
-  else await form.locator('button[type=submit]').click();
+  else await form.getByRole('button',{name:'Найти',exact:true}).click();
   const tile = page.getByRole('button',{name:'Открыть: '+targetNames[id],exact:true});
   await tile.waitFor();
+  assert.ok(await tile.isEnabled());
+  const readyMs = Math.round(performance.now()-start);
+  const placeholder = await tile.boundingBox();
   const image = await decoded(tile.locator('[data-art-role=thumbnail]'));
-  return {tile,image,visibleDecodedMs:Math.round(performance.now()-start)};
+  const painted = await tile.boundingBox();
+  const sizeChange = Math.max(Math.abs(placeholder.width-painted.width),Math.abs(placeholder.height-painted.height));
+  if (network) assert.ok(sizeChange<=1,'Decoded art should keep the card size');
+  return {tile,image,readyMs,sizeChange,visibleDecodedMs:Math.round(performance.now()-start)};
 }
 
 async function inspectCard(page,id,tile) {
@@ -80,7 +92,7 @@ async function inspectCard(page,id,tile) {
 async function measure(browser,width,height,theme,repeat) {
   library.clear();
   const page = await browser.newPage({viewport:{width,height},hasTouch:width<900});
-  page.setDefaultTimeout(7500);
+  page.setDefaultTimeout(timeoutMs);
   const cachePaths = new Set();
   const artRequests = [];
   const pending = new Set();
@@ -98,13 +110,17 @@ async function measure(browser,width,height,theme,repeat) {
   page.on('requestfinished', settleRequest);
   page.on('requestfailed', settleRequest);
   const settleArt = async () => {
-    const deadline = performance.now() + 7500;
-    while (pending.size || performance.now() - lastArtChange < 150) {
+    const deadline = performance.now() + timeoutMs;
+    while (pending.size || performance.now() - lastArtChange < artQuietMs) {
       if (performance.now() > deadline) throw new Error('Art requests did not settle');
       await new Promise(resolve => setTimeout(resolve, 25));
     }
   };
   try {
+    if (network) {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Network.emulateNetworkConditions',network);
+    }
     await page.addInitScript(value => localStorage.setItem('skaz-theme',value),theme);
     page.on('response',response => {
       const url = new URL(response.url());
@@ -137,7 +153,7 @@ async function measure(browser,width,height,theme,repeat) {
       assert.ok(entry);
       const before = snapshot();
       const cursor = artRequests.length;
-      const {tile,image,visibleDecodedMs} = await search(page,id,{chooseCategory:cold.length===0});
+      const {tile,image,visibleDecodedMs,readyMs,sizeChange} = await search(page,id,{chooseCategory:cold.length===0});
       await settleArt();
       const afterSearch = snapshot();
       const searchPaths = artRequests.slice(cursor);
@@ -156,7 +172,7 @@ async function measure(browser,width,height,theme,repeat) {
       assert.ok(thumb.bytes>0&&thumb.bytes<=32768);
       assert.equal(large.requests,1);
       assert.ok(large.bytes>0&&large.bytes<=393216);
-      cold.push({id,thumbnail:{...thumb,visibleDecodedMs,ids:searchPaths.map(path=>artByUrl.get(path).id)},
+      cold.push({id,thumbnail:{...thumb,visibleDecodedMs,readyMs,sizeChange,ids:searchPaths.map(path=>artByUrl.get(path).id)},
         card:{...large,visibleDecodedMs:card.visibleDecodedMs}});
     }
 
@@ -218,10 +234,10 @@ try {
   });
   browser = await chromium.launch({channel:'msedge'});
   for (const [width,height,theme] of environments) {
-    for (let repeat=1;repeat<=3;repeat++) await measure(browser,width,height,theme,repeat);
+    for (let repeat=1;repeat<=repeats;repeat++) await measure(browser,width,height,theme,repeat);
   }
   writeFileSync(output,JSON.stringify({browser:browser.version(),fixture:'synthetic SQLite :memory:',
-    librarySize:index.entries.length,origin,units:{bytes:'HTTP response bodies',time:'ms to decoded image'},results},null,2)+'\n');
+    librarySize:index.entries.length,origin,network,units:{bytes:'HTTP response bodies',time:'ms to decoded image'},results},null,2)+'\n');
 } finally {
   await browser?.close();
   server.closeAllConnections();
