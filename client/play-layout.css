@@ -776,11 +776,6 @@ body[data-theme="polar"] .play-effects {
   .play-charge-marks > span { flex: 1; block-size: 5px; border-radius: 3px; background: var(--workspace-charge-empty, var(--line)); }
   .play-charge-marks > span.filled { background: var(--workspace-charge-filled, var(--accent)); }
 }
-/* Match the Figma card rhythm when the desktop viewport has room for it. */
-@media (min-width: 1440px) and (min-height: 960px) and (orientation: landscape) {
-  .play-layout { --play-card-min-block-size: 80px; }
-  .play-layout .play-spell-action { margin-block-end: 9px; }
-}
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
   html:has(body[data-workspace-shell="shared"]) {
     /* On short screens, drop only the extra scroll space below the focus target. */
@@ -1342,6 +1337,18 @@ body[data-page="play"] .play-layout { display: block; }
     font-family: inherit;
     font-weight: 600;
   }
+}
+
+/* Use the reference typography and card spacing on the full desktop layout. */
+@media (min-width: 1440px) and (min-height: 960px) and (orientation: landscape) {
+  .play-screen .play-actions > h2 { font-size: 28px; line-height: 32px; }
+  .play-screen .play-action-guide { margin-block: 8px 19px; }
+  .play-layout { --play-card-min-block-size: 80px; }
+  .play-layout .play-spell-action { margin-block-end: 9px; }
+  .play-layout :is(.play-spell-copy, .play-item-copy) > strong { font-size: var(--ui-body); }
+  .play-layout .play-spell-copy > strong + small,
+  .play-layout .play-consumables .play-item-copy > .play-item-balance { font-size: 14px; }
+  .play-layout .play-action-command > .play-command-label { font-size: 14px; font-weight: 600; }
 }
 
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
