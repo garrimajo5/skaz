@@ -8,10 +8,10 @@ const itemChargesSource=await readFile(new URL('../client/item-charges.js',impor
 const sheetSource=await readFile(new URL('../client/character-sheet.js',import.meta.url),'utf8');
 const presentationSource=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/play.js',import.meta.url),'utf8');
-function harness({spellLearning=null,questRequest=null,dialog=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],memory=new Map();let snapshot='a',owner='hero-a',html='';const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:()=>null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
+function harness({spellLearning=null,questRequest=null,dialog=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:()=>null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,
- document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:value=>{html=value;get('dialog').open=true;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
- SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(source,context);return{factsCalls,document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
+ document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null}={})=>{html=value;nativeCancel=onCancel;get('dialog').open=true;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
+ SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(source,context);return{factsCalls,document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('play art keeps spell circle, stable action IDs and item quantity independent of image loading',async()=>{
@@ -1248,21 +1248,30 @@ test('removing a summon confirms the active ID and ignores an old confirmation a
  const other=JSON.stringify({round:7,selected:'b',summons:[second]});
  h.memory.set(key('hero-b'),other);
  h.context('new-game','hero-b');
+ assert.equal(h.cancelDialog(),false);
  confirmOld();
  assert.equal(h.memory.get(key('hero-b')),other);
  assert.equal(JSON.parse(h.memory.get(key('hero-a'))).summons.length,1);
 });
 
-test('canceling removal from the summon manager restores the unsaved draft',async()=>{
- const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
- const initial=JSON.stringify({round:0,selected:'a',summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]});
- h.memory.set(key,initial);
- await h.click('play-summons');
- const form=h.get('play-summon-form');
- form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
- h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
- form.elements={name:{value:'Искра'},hp:{value:'3'},maximum:{value:'5'}};
- h.get('play-cancel-remove-summon').onclick();
- assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','6']);
- assert.equal(h.memory.get(key),initial);
+test('button and native cancellation restore the same unsaved summon draft',async()=>{
+ for(const useNativeCancel of [false,true]){
+  const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+  const initial=JSON.stringify({round:0,selected:'a',summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]});
+  h.memory.set(key,initial);
+  await h.click('play-summons');
+  const form=h.get('play-summon-form');
+  form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
+  const content=h.get('dialog-content');
+  content.scrollTop=72;
+  h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
+  content.scrollTop=0;
+  form.elements={name:{value:'Искра'},hp:{value:'3'},maximum:{value:'5'}};
+  const cancelled=useNativeCancel?h.cancelDialog():h.get('play-cancel-remove-summon').onclick();
+  assert.equal(cancelled,true);
+  assert.equal(content.scrollTop,72);
+  assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','6']);
+  assert.equal(h.cancelDialog(),undefined,'The restored manager uses native closing again');
+  assert.equal(h.memory.get(key),initial);
+ }
 });

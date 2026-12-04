@@ -660,6 +660,7 @@ function restDialog() {
 }
 
 let actorDialogTrigger = null;
+let modalCancel = null;
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
  if(notification.parentElement!==dialog)return;
@@ -679,8 +680,9 @@ function closeSessionMenuForAction(){
  menu.open=false;
  if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
 }
-function modal(html,{retainView=false}={}){
+function modal(html,{retainView=false,onCancel=null}={}){
  closeSessionMenuForAction();
+ modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
   const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet');
@@ -1128,9 +1130,15 @@ document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilt
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 $('#dialog').addEventListener('close', restoreActorDialogFocus);
 $('#dialog').addEventListener('close', event=>{
- if(!event.currentTarget.open)releaseDialogNotice();
+ if(!event.currentTarget.open){
+  modalCancel=null;
+  releaseDialogNotice();
+ }
 });
-$('#dialog').addEventListener('cancel',event=>{if(typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())event.preventDefault();});
+$('#dialog').addEventListener('cancel',event=>{
+ if(event.defaultPrevented)return;
+ if((typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())||modalCancel?.())event.preventDefault();
+});
 $('#skip-to-content').addEventListener('click',()=>{
  const content=$('#main');
  content.focus({preventScroll:true});
