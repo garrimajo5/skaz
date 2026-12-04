@@ -35,6 +35,7 @@ const SkazIcons=(()=>{
  shapes['combat-bonus']='<path d="m12 5 7 13H5Z"/>';
  shapes['combat-reaction']='<path d="m13 3-7 10h5l-1 8 8-11h-5l1-7Z"/>';
  shapes.coin='<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5h-3.75a1.25 1.25 0 0 0 0 2.5h2.5a1.25 1.25 0 0 1 0 2.5H9.5M12 8v1.5m0 5V16"/>';
+ shapes.campaign='<path d="M3 21h18M5 21V10l3-2 3 2v11M13 21V6l3-3 3 3v15M8 14h0M16 10h0"/><path d="M8 21v-3M16 21v-3"/>';
  shapes.refresh='<path d="M20 7a9 9 0 1 0 1 8M20 2v6h-6"/>';
  shapes.close='<path d="m6 6 12 12M18 6 6 18"/>';
  shapes.more='<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>';

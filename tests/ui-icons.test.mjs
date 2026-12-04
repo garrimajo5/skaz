@@ -17,3 +17,16 @@ test('all shipped radius declarations use tokens or intentional circles and buil
  }
  const html=await readFile(new URL('../client/index.html',import.meta.url),'utf8');assert.ok(html.indexOf('src="icons.js"')<html.indexOf('src="art.js"'));assert.doesNotMatch(html,/[♙✧▣≋⚑◇▤⌕↶☾✎]/);
 });
+
+test('both navigation rails give the campaign a distinct local icon without changing quest icons',async()=>{
+ const html=await readFile(new URL('../client/index.html',import.meta.url),'utf8');
+ for(const [section,symbol] of [['campaign','campaign'],['quests','flag']]){
+  const pattern=new RegExp('<button[^>]+data-page="'+section+'"[^>]*>([\\s\\S]*?)</button>','g');
+  const buttons=[...html.matchAll(pattern)];
+  assert.equal(buttons.length,2);
+  assert.ok(buttons.every(([,content])=>content.includes('data-ui-icon="'+symbol+'"')));
+ }
+ const api=vm.runInNewContext(source+'\nSkazIcons');
+ assert.match(api.markup('campaign'),/#skaz-icon-campaign/);
+ assert.notEqual(api.markup('campaign'),api.markup('flag'));
+});
