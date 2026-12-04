@@ -84,6 +84,35 @@ test('empty play panels have one preparation action and no blank list or pager',
  await h.click('',{playPrepare:'spells'});assert.equal(h.page(),'spells');
 });
 
+test('the consumables shortcut keeps its place through retry and leads to the empty inventory action',async()=>{
+ const h=harness(),root=h.get('play-content'),doc=h.document;
+ h.api.view();await tick();
+ h.requests[0].resolve({entries:[spell('Known spell')]});await tick();
+ assert.doesNotMatch(root.innerHTML,/id="play-show-consumables"/);
+
+ h.requests[1].reject(Object.assign(Error('temporary'),{status:503}));await tick();
+ assert.match(root.innerHTML,/id="play-show-consumables"/);
+ const heading=h.get('play-consumables-title');
+ heading.focus=()=>{doc.activeElement=heading;};
+ await h.click('play-show-consumables');
+ assert.equal(doc.activeElement,heading);
+ doc.activeElement=doc.body;
+
+ await h.click('play-retry');await tick();
+ assert.match(root.innerHTML,/id="play-show-consumables"/);
+ h.requests.at(-1).resolve({entries:[]});await tick();
+ assert.equal((root.innerHTML.match(/id="play-show-consumables"/g)||[]).length,1);
+ assert.match(root.innerHTML,/id="play-prepare-inventory"/);
+ assert.doesNotMatch(root.innerHTML,/id="play-consumables-title"/);
+ const add=h.get('play-prepare-inventory'),get=doc.getElementById;
+ add.focus=()=>{doc.activeElement=add;};
+ doc.getElementById=id=>id==='play-consumables-title'?null:get(id);
+ await h.click('play-show-consumables');
+ assert.equal(doc.activeElement,add);
+ await h.click('play-prepare-inventory',{playPrepare:'inventory'});
+ assert.equal(h.page(),'inventory');
+});
+
 test('the first confirmed game list is usable while the other list waits',async()=>{
  const potion={catalogId:'potion',quantity:2,entry:{name:{ru:'Зелье'},item:{type:'potion'}}};
  const supply={book:{entries:[spell('Готовый заговор',0,'known')]},items:{entries:[potion]}};
