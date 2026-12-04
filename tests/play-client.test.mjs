@@ -1262,10 +1262,14 @@ test('button and native cancellation restore the same unsaved summon draft',asyn
   await h.click('play-summons');
   const form=h.get('play-summon-form');
   form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
+  const content=h.get('dialog-content');
+  content.scrollTop=72;
   h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
+  content.scrollTop=0;
   form.elements={name:{value:'Искра'},hp:{value:'3'},maximum:{value:'5'}};
   const cancelled=useNativeCancel?h.cancelDialog():h.get('play-cancel-remove-summon').onclick();
   assert.equal(cancelled,true);
+  assert.equal(content.scrollTop,72);
   assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','6']);
   assert.equal(h.cancelDialog(),undefined,'The restored manager uses native closing again');
   assert.equal(h.memory.get(key),initial);

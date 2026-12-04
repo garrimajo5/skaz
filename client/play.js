@@ -208,11 +208,16 @@ const SkazPlay = (()=>{
    if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
    if(button.id==='play-remove-summon'&&selected){
     const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
+    const content=document.getElementById('dialog-content');
+    const scrollTop=content.scrollTop;
     confirmRemoveSummon(selected,()=>{
      manageSummons(triggerId);
      const fields=document.getElementById('play-summon-form').elements;
      for(const [field,value] of draft)fields[field].value=value;
-     document.getElementById('play-remove-summon').focus({preventScroll:true});
+     content.scrollTop=scrollTop;
+     const remove=document.getElementById('play-remove-summon');
+     remove.focus({preventScroll:true});
+     remove.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     });
    }
   };
