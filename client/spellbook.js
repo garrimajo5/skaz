@@ -5,9 +5,17 @@ const SkazSpellbook = (() => {
   const validLearning=mode=>['known','prepared','spellbook'].includes(mode)?mode:null;
   const scopes=()=>knownCaster()?[['known','Известно'],['all','Все']]:[['prepared','Подготовлено'],['all','Все'],['known','Изучено']];
   const limit=12;
+  const loading=()=>status==='loading'||status==='retrying';
+  const retryLabel=()=>status==='retrying'?'Повторяем…':'Повторить';
   let draft={q:'',scope:'prepared',level:'',ritual:'',concentration:''};
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const flagControl=(name,label)=>`<label>${label}<select name="${name}"><option value="">Все</option><option value="true" ${draft[name]==='true'?'selected':''}>${name==='ritual'?'Есть':'Нужна'}</option><option value="false" ${draft[name]==='false'?'selected':''}>${name==='ritual'?'Нет':'Не нужна'}</option></select></label>`;
+  const scopeButtons=()=>scopes().map(([value,label])=>`<button data-book-scope="${value}" aria-pressed="${scope===value}">${label}</button>`).join('');
+  const scopeOptions=()=>scopes().map(([value,label])=>`<option value="${value}" ${draft.scope===value?'selected':''}>${label}</option>`).join('');
+  const bookHelp=()=>(
+    knownCaster()?'Известные заклинания добавляются вручную.':
+      'Обычные отметки «Изучено» и «Подготовлено» задаются вручную; постоянную подготовку задаёт умение класса.'
+  )+' Класс, доступные уровни, ячейки и эффекты проверяет игрок.';
   function view(){
     const current=SkazStorage.snapshotKey();
     if(current!==key){
@@ -24,11 +32,11 @@ const SkazSpellbook = (() => {
       status='loading';
       if(!SkazStorage.resourceWriteInFlight?.()||SkazStorage.queuedSpellbook())queueMicrotask(load);
     }
-    return `<section class="personal-book" aria-label="Личные заклинания"><div class="book-toolbar"><div class="book-scopes" aria-label="Отметки заклинаний">${scopes().map(([value,label])=>`<button data-book-scope="${value}" aria-pressed="${scope===value}">${label}</button>`).join('')}</div><details class="book-filters"${filtersOpen?' open':''}><summary>Поиск и фильтры</summary><p class="quest-help">${knownCaster()?'Известные заклинания добавляются вручную.':'Обычные отметки «Изучено» и «Подготовлено» задаются вручную; постоянную подготовку задаёт умение класса.'} Класс, доступные уровни, ячейки и эффекты проверяет игрок.</p><form id="personal-spell-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(draft.q)}" placeholder="Например, Свет"></label><label>Отметка<select name="scope">${scopes().map(([value,label])=>`<option value="${value}" ${draft.scope===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Уровень<select name="level"><option value="">Все уровни</option>${Array.from({length:10},(_,i)=>`<option value="${i}" ${draft.level===String(i)?'selected':''}>${i===0?'Заговор':i+' уровень'}</option>`).join('')}<option value="unknown" ${draft.level==='unknown'?'selected':''}>Не указан</option></select></label>${flagControl('ritual','Ритуал')}${flagControl('concentration','Концентрация')}<div class="personal-spell-actions"><button type="submit">Найти</button><button type="button" id="personal-spell-reset">Сбросить</button></div></form></details><a class="book-cast-link" href="#play">Перейти к сотворению</a></div><div id="spell-catalog-setup"></div><div id="personal-spell-results" role="region" aria-label="Результаты книги заклинаний" tabindex="-1" aria-live="polite" aria-busy="${status==='loading'}">${results()}</div></section>`;
+    return `<section class="personal-book" aria-label="Личные заклинания"><div class="book-toolbar"><div class="book-scopes" id="personal-spell-scopes" aria-label="Отметки заклинаний">${scopeButtons()}</div><details class="book-filters"${filtersOpen?' open':''}><summary>Поиск и фильтры</summary><p class="quest-help" id="personal-spell-mode-help">${bookHelp()}</p><form id="personal-spell-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(draft.q)}" placeholder="Например, Свет"></label><label>Отметка<select name="scope">${scopeOptions()}</select></label><label>Уровень<select name="level"><option value="">Все уровни</option>${Array.from({length:10},(_,i)=>`<option value="${i}" ${draft.level===String(i)?'selected':''}>${i===0?'Заговор':i+' уровень'}</option>`).join('')}<option value="unknown" ${draft.level==='unknown'?'selected':''}>Не указан</option></select></label>${flagControl('ritual','Ритуал')}${flagControl('concentration','Концентрация')}<div class="personal-spell-actions"><button type="submit">Найти</button><button type="button" id="personal-spell-reset">Сбросить</button></div></form></details><a class="book-cast-link" href="#play">Перейти к сотворению</a></div><div id="spell-catalog-setup"></div><div id="personal-spell-results" role="region" aria-label="Результаты книги заклинаний" tabindex="-1" aria-live="polite" aria-busy="${loading()}">${results()}</div></section>`;
   }
   function updateResources(settled=false){
     if(contextKey!==SkazStorage.contextKey())return false;
-    if(status==='loading'){
+    if(loading()){
       key=SkazStorage.snapshotKey();
       if(settled)void load();
       return true;
@@ -88,7 +96,7 @@ const SkazSpellbook = (() => {
   }
   function results(){
     if(status==='loading')return '<p class="empty">Открываем книгу заклинаний…</p>';
-    if(status==='error')return `<div class="panel"><h2>Книга пока недоступна</h2><p>${escape(error)}</p><button id="personal-spell-retry">Повторить</button></div>`;
+    if(status==='error'||status==='retrying')return `<div class="panel"><h2>Книга пока недоступна</h2><p id="personal-spell-load-error">${escape(error)}</p><button type="button" id="personal-spell-retry" aria-disabled="${loading()}">${retryLabel()}</button></div>`;
     const matches=filtered();
     offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
     if(!matches.length)return `<div class="panel"><h2>${data.length?'Заклинания не найдены':'Твоя книга пока пуста'}</h2><p>${data.length?'Измени название или выбранные фильтры.':'Открой справочник, выбери заклинание и добавь его в свой список.'}</p></div>`;
@@ -105,11 +113,30 @@ const SkazSpellbook = (() => {
     }
     const region=document.getElementById('personal-spell-results');
     if(!region)return;
-    region.innerHTML=results();
-    SkazStorage.decorate?.(region);
-    region.setAttribute('aria-busy',String(status==='loading'));
+    const retry=region.querySelector?.('#personal-spell-retry');
+    if(retry&&(status==='error'||status==='retrying')){
+      retry.setAttribute('aria-disabled',String(loading()));
+      retry.textContent=retryLabel();
+      region.querySelector('#personal-spell-load-error').textContent=error;
+    }else{
+      region.innerHTML=results();
+      SkazStorage.decorate?.(region);
+    }
+    region.setAttribute('aria-busy',String(loading()));
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     if(status==='ready'&&typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('spell-catalog-setup');
+  }
+  function refreshLearningFields(){
+    const buttons=document.getElementById('personal-spell-scopes');
+    if(!buttons)return;
+    const activeScope=document.activeElement?.dataset?.bookScope;
+    buttons.innerHTML=scopeButtons();
+    document.getElementById('personal-spell-mode-help').textContent=bookHelp();
+    document.getElementById('personal-spell-search').elements.scope.innerHTML=scopeOptions();
+    if(activeScope){
+      const target=buttons.querySelector('[data-book-scope="'+activeScope+'"]')||buttons.querySelector('[aria-pressed="true"]');
+      target?.focus({preventScroll:true});
+    }
   }
   function refreshFilters(){
     const fields=document.getElementById('personal-spell-search')?.elements;
@@ -122,35 +149,33 @@ const SkazSpellbook = (() => {
   function focusResults() {
     document.getElementById('personal-spell-results')?.focus({preventScroll:true});
   }
-  async function load(focusOnStart = false){
+  async function load(retry = false){
     const token = ++serial;
     const requestedKey = SkazStorage.snapshotKey();
-    status = 'loading';
+    status = retry || status==='retrying' ? 'retrying' : 'loading';
     refresh();
-    if(focusOnStart) focusResults();
     try{
       const value = await SkazStorage.spellbookData();
       if(token !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
       data = value.entries;
       const nextMode = validLearning(value.spellLearning);
-      const changed = nextMode !== learningMode;
-      learningMode = nextMode;
-      if(knownCaster() && scope === 'prepared'){
-        scope = 'known';
-        draft.scope = 'known';
+      const changed=knownCaster()!==(nextMode==='known');
+      learningMode=nextMode;
+      if(knownCaster()){
+        if(scope==='prepared')scope='known';
+        if(draft.scope==='prepared')draft.scope='known';
       }
-      status = 'ready';
-      if(changed){
-        const resultsFocused = document.activeElement?.id === 'personal-spell-results';
-        render();
-        if(resultsFocused) focusResults();
-      }
+      status='ready';
+      const retryFocused=document.activeElement?.id==='personal-spell-retry';
+      if(changed)refreshLearningFields();
+      refresh();
+      if(retryFocused)focusResults();
     }catch(e){
       if(token !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
       status = 'error';
       error = e.message || 'Проверь соединение';
+      refresh();
     }
-    refresh();
   }
   function rememberSearch(event){const form=event.target.form;if(form?.id!=='personal-spell-search'||key!==SkazStorage.snapshotKey())return;draft={q:form.elements.q.value,scope:form.elements.scope.value,level:form.elements.level.value,ritual:form.elements.ritual?.value||'',concentration:form.elements.concentration?.value||''};}
   function captureFilters(root){
@@ -161,7 +186,8 @@ const SkazSpellbook = (() => {
   document.addEventListener('input',rememberSearch);
   document.addEventListener('change',rememberSearch);
   document.addEventListener('submit',event=>{if(event.target.id!=='personal-spell-search')return;event.preventDefault();if(key!==SkazStorage.snapshotKey())return;query=event.target.elements.q.value.trim();scope=event.target.elements.scope.value;level=event.target.elements.level.value;ritual=event.target.elements.ritual?.value||'';concentration=event.target.elements.concentration?.value||'';draft={q:query,scope,level,ritual,concentration};offset=0;refresh();});
-  document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.id==='personal-spell-retry')return load(true);if(key!==SkazStorage.snapshotKey())return;
+  document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(key!==SkazStorage.snapshotKey())return;
+    if(b.id==='personal-spell-retry'){if(status==='error')return load(true);return;}
     if(b.id==='book-add-spell'){
       const owner=SkazStorage.contextKey();
       if(!(SkazStorage.can?.('character')??true))return;
@@ -177,8 +203,17 @@ const SkazSpellbook = (() => {
     }
     if(['prepared','known','all'].includes(b.dataset.bookScope)){scope=b.dataset.bookScope;draft.scope=scope;offset=0;refreshFilters();return;}
     if(b.id==='personal-spell-reset'){query='';scope=knownCaster()?'known':'prepared';level='';ritual='';concentration='';draft={q:'',scope,level:'',ritual:'',concentration:''};offset=0;refreshFilters();}
-    if(b.id==='personal-spell-prev'){offset=Math.max(0,offset-limit);refresh();}
-    if(b.id==='personal-spell-next'){if(offset+limit<filtered().length)offset+=limit;refresh();}
+    if(b.id==='personal-spell-prev'||b.id==='personal-spell-next'){
+      if(status!=='ready'||b.disabled)return;
+      offset=Math.max(0,offset+(b.id==='personal-spell-next'?limit:-limit));
+      refresh();
+      const direction=document.getElementById(b.id);
+      const opposite=document.getElementById(b.id==='personal-spell-next'?'personal-spell-prev':'personal-spell-next');
+      const target=direction&&!direction.disabled?direction:opposite;
+      if(target&&!target.disabled)target.focus();
+      else focusResults();
+      return;
+    }
     if(b.dataset.personalSpell){
       const item = data.find(x => x.catalogId === b.dataset.personalSpell);
       if(!item) return;
