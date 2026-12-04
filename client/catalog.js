@@ -536,7 +536,7 @@ const SkazCatalog = (() => {
   function results() {
     if(queryPending())return '<p class="empty">Запрос изменён. Результаты обновятся после поиска.</p>';
     if (status === 'loading' || status === 'idle' || status === 'ready' && resultOwner !== owner()) return '<p class="empty">Загружаем каталог…</p>';
-    if(status==='artifact-filters-unavailable')return '<div class="empty"><h2>Фильтры артефактов недоступны</h2><p>Название и источник сохранятся. Сбросятся тип, настройка и сортировка по типу.</p><button id="catalog-artifact-clear">Снять эти фильтры</button></div>';
+    if(status==='artifact-filters-unavailable')return '<div class="empty"><h2>Фильтры артефактов недоступны</h2><p>Запрос и источник сохранятся. Сбросятся тип, настройка и сортировка по типу.</p><button id="catalog-artifact-clear">Снять эти фильтры</button></div>';
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Не удалось получить результаты. Запрос и фильтры сохранены. Попробуй повторить поиск.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
