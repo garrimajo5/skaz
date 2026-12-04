@@ -273,9 +273,9 @@ const SkazCampaign = (function(){
       </section>`;
   }
   function overview(data){
-    const narrative=state.journal.findLast(entry=>['Событие сессии','Зацепка'].includes(entry.kind));
+    const narrative=[...state.journal].reverse().find(entry=>['Событие сессии','Зацепка'].includes(entry.kind));
     const goals=SkazCampaignModel.currentGoals(data?.quests||[]);
-    const lastArchive=data?.sessions.findLast(row=>row.archived);
+    const lastArchive=data?.sessions.slice().reverse().find(row=>row.archived);
     const known=data?.people.filter(person=>person.latestEncounter).slice(0,3)||[];
     return `<h2 id="campaign-section-heading" tabindex="-1">Обзор</h2>
       <div class="campaign-layout campaign-overview">

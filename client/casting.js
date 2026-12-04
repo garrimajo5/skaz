@@ -37,7 +37,7 @@ const SkazCasting = (() => {
  function manualAgreement(snapshot,catalogId,level){
   const {levels,counters,basis}=choices(snapshot,level);
   if(!validLevel(level)||levels.length||counters.length)return null;
-  const latest=(snapshot.state.notes||[]).findLast(note=>{
+  const latest=[...(snapshot.state.notes||[])].reverse().find(note=>{
    const item=readManualNote(note);
    return item?.catalogId===catalogId;
   });
