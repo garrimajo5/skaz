@@ -109,7 +109,7 @@ test('applying compact filters moves focus only before another filter disclosure
   }
 });
 
-test('catalog discards actionable results while the draft query differs', async () => {
+test('catalog keeps previous results mounted and inactive while the draft query differs', async () => {
  const h=harness();
  const old={...entry,name:{ru:'Опознание',en:'Identify'}}, fresh={...entry,name:{ru:'Волшебная стрела',en:'Magic Missile'}};
  h.submit('Identify');
@@ -118,21 +118,33 @@ test('catalog discards actionable results while the draft query differs', async 
  await settle();
  assert.match(h.region.innerHTML,/Опознание/);
  h.draft('q',' Magic Missile ');
- assert.match(h.region.innerHTML,/Запрос изменён/);
- assert.doesNotMatch(h.region.innerHTML,/data-catalog-entry|Опознание/);
+ const previous=h.region.innerHTML;
+ assert.match(previous,/Опознание/);
+ assert.equal(h.searchStatus.textContent,'Запрос изменён');
+ assert.equal(h.region['aria-busy'],'false');
+ assert.equal(h.busyAction['aria-disabled'],'true');
+ assert.equal(h.busyAction.tabindex,'-1');
  h.detail(0);
  assert.equal(h.dialog(),'');
  h.draft('q',' Identify ');
- assert.match(h.region.innerHTML,/Опознание/);
+ assert.equal(h.region.innerHTML,previous);
+ assert.equal(h.searchStatus.textContent,'');
+ assert.equal(h.busyAction.hasAttribute('aria-disabled'),false);
+ assert.equal(h.busyAction.hasAttribute('tabindex'),false);
  assert.equal(h.requests.length,2);
  h.submit('Identify');
  h.draft('q','Magic Missile');
  respond(h.requests[2],{entries:[old],total:1});
  respond(h.requests[3],coverage);
  await settle();
- assert.match(h.region.innerHTML,/Запрос изменён/);
- assert.doesNotMatch(h.region.innerHTML,/Опознание/);
+ assert.equal(h.region.innerHTML,previous);
+ assert.equal(h.searchStatus.textContent,'Запрос изменён');
  h.submit('Magic Missile');
+ assert.equal(h.region.innerHTML,previous);
+ assert.equal(h.searchStatus.textContent,'Поиск…');
+ assert.equal(h.region['aria-busy'],'true');
+ h.detail(0);
+ assert.equal(h.dialog(),'');
  respond(h.requests[4],{entries:[fresh],total:1});
  respond(h.requests[5],coverage);
  await settle();
@@ -1112,4 +1124,73 @@ test('publisher rows and source options support a reviewed additional digital ti
   assert.match(h.publisherRegion.innerHTML,/Tasha’s Cauldron of Everything · D&amp;D 2014/);
   assert.match(h.publisherRegion.innerHTML,/Расщепление разума, D&amp;D Beyond, новая вкладка/);
   assert.equal([...h.view().matchAll(/Tasha’s Cauldron of Everything<\/option>/g)].length,1);
+});
+
+test('catalog never retains visible text across a different character or account',async()=>{
+ for(const [nextContext,nextUser] of [['hero-two:0','user-a'],['hero:0','user-b']]){
+  const h=harness('http:',true);
+  const own={...entry,name:{ru:'Личная старая карточка',en:'Previous result'}};
+  h.submit('private',{kind:'mechanic'});
+  respond(h.requests[0],{entries:[own],total:1});
+  respond(h.requests[1],coverage);
+  await settle();
+  h.draft('q','new query');
+  h.submit('new query',{kind:'mechanic'});
+  assert.match(h.region.innerHTML,/Личная старая карточка/);
+  h.setOwner(nextContext,nextUser);
+  h.click('',{catalogLayout:'list'});
+  assert.doesNotMatch(h.region.innerHTML,/Личная старая карточка/);
+  h.updateResources();
+  assert.doesNotMatch(h.region.innerHTML,/Личная старая карточка/);
+  respond(h.requests[2],{entries:[own],total:1});
+  respond(h.requests[3],coverage);
+  await settle();
+  assert.doesNotMatch(h.region.innerHTML,/Личная старая карточка/);
+  assert.equal(h.searchStatus.textContent,'');
+ }
+});
+
+test('catalog home keeps its current cards after a resource revision in the same game',async()=>{
+ const h=harness('http:',true);
+ const spell={...entry,name:{ru:'Заклинание дома',en:'Home spell'}};
+ h.submit('');
+ h.requests[0].resolve({entries:[{entry:spell}]});
+ respond(h.requests[1],coverage);
+ await settle();
+ const initial=h.region.innerHTML;
+ assert.match(initial,/Заклинание дома/);
+ h.setOwner('hero:1');
+ h.updateResources();
+ assert.equal(h.region.innerHTML,initial);
+ assert.equal(h.searchStatus.textContent,'Поиск…');
+ h.requests[2].resolve({entries:[]});
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.doesNotMatch(h.region.innerHTML,/Заклинание дома/);
+});
+
+test('failure of an earlier query keeps the mounted cards for the next draft',async()=>{
+ const h=harness('http:',true);
+ const old={...entry,name:{ru:'Первая карточка',en:'First result'}};
+ h.submit('first',{kind:'mechanic'});
+ respond(h.requests[0],{entries:[old],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ const displayed=h.region.innerHTML;
+ h.submit('second',{kind:'mechanic'});
+ h.draft('q','third');
+ h.requests[2].reject(new Error('Earlier request failed'));
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.equal(h.region.innerHTML,displayed);
+ assert.equal(h.searchStatus.textContent,'Запрос изменён');
+ assert.equal(h.busyAction['aria-disabled'],'true');
+ h.submit('third',{kind:'mechanic'});
+ assert.equal(h.region.innerHTML,displayed);
+ assert.equal(h.searchStatus.textContent,'Поиск…');
+ respond(h.requests[4],{entries:[],total:0});
+ respond(h.requests[5],coverage);
+ await settle();
+ assert.match(h.region.innerHTML,/Ничего не найдено/);
+ assert.equal(h.searchStatus.textContent,'');
 });

@@ -7,7 +7,7 @@ const SkazCatalog = (() => {
   const materialReferences=new WeakMap();
   const whelmSources=new WeakMap();
   const resultMarkup=new WeakMap();
-  let holdingResults=false;
+  let holdingResults=false, resultOwner='';
   function acceptCatalogReferences(value){
     for(const entry of value.entries||[value.entry].filter(Boolean)){
       const reference=value.materialReferences?.find(row=>row.catalogId===entry.id);
@@ -277,7 +277,7 @@ const SkazCatalog = (() => {
     if (location.protocol === 'file:') return `<section class="panel"><h2>Каталог доступен с сервером</h2><p>Этот HTML-файл — автономная демонстрация. Открой локальное приложение, чтобы искать импортированные материалы.</p><button data-page="spells">8 демо-заклинаний <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>`;
     if(typeof SkazArt!=='undefined')SkazArt.preloadIndex?.();
     if(homeDirty&&isHome()){homeDirty=false;status='idle';holdingResults=false;}
-    const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';holdingResults=false;++serial;++detailSerial;relatedCache.clear();}
+    const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;resultOwner='';homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';holdingResults=false;++serial;++detailSerial;relatedCache.clear();}
     if (status === 'idle'){status='loading';const scheduled=serial;queueMicrotask(() => {if(serial===scheduled)load();});}
     checkCoverageOwner();
     const draft=draftValues();
@@ -506,7 +506,7 @@ const SkazCatalog = (() => {
 
   function results() {
     if(queryPending())return '<p class="empty">Запрос изменён. Результаты обновятся после поиска.</p>';
-    if (status === 'loading' || status === 'idle') return '<p class="empty">Загружаем каталог…</p>';
+    if (status === 'loading' || status === 'idle' || status === 'ready' && resultOwner !== owner()) return '<p class="empty">Загружаем каталог…</p>';
     if (status === 'error') return '<div class="empty"><h2>Каталог недоступен</h2><p>Не удалось получить результаты. Запрос и фильтры сохранены. Попробуй повторить поиск.</p><button id="catalog-retry">Повторить</button></div>';
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
@@ -618,7 +618,9 @@ const SkazCatalog = (() => {
     publisherQuery.delete('offset');
     publisherRequestKey=includePublisher?publisherQuery.toString():null;
     const requestedPublisherKey=publisherRequestKey;
-    const retain=retainResults&&(holdingResults||status==='ready'&&(homeMode||result?.entries.length>0));
+    const displayed=document.getElementById('catalog-results')?.querySelector('.catalog-result-caption');
+    const retain=retainResults&&resultOwner===account&&(holdingResults||
+      status==='ready'&&(homeMode||result?.entries.length>0)||status==='error'&&displayed);
     holdingResults=retain;
     cardBook=null;cardBookState='idle';
     status='loading';
@@ -632,7 +634,7 @@ const SkazCatalog = (() => {
         if(requestId!==serial||requestedOwner!==snapshot())return;
         cardBook=new Map(book.entries.map(item=>[item.catalogId,item]));cardBookState='ready';
         homeGroups=[{title:'Недавно открытые',entries:recent.filter(Boolean),empty:'Здесь появятся открытые карточки.'},{title:book.entries.length>20?'Мои заклинания · первые 20':'Мои заклинания',entries:book.entries.map(item=>item.entry).sort((a,b)=>(a.spell?.level??99)-(b.spell?.level??99)||a.name.ru.localeCompare(b.name.ru,'ru')).slice(0,20),empty:'Книга пока пуста. Найди заклинание и добавь его из карточки.'}];
-        result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};coverage=covered;coverageOwner=owner();status='ready';holdingResults=false;refresh();return;
+        result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};resultOwner=account;coverage=covered;coverageOwner=account;status='ready';holdingResults=false;refresh();return;
       }
       const request=url=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
       const read=async response=>{
@@ -657,7 +659,7 @@ const SkazCatalog = (() => {
         return read(response);
       }),coverageRequest]);
       if (!values[0]||requestId!==serial||requestedOwner!==snapshot()) return;
-      [result, coverage] = values;coverageOwner=owner();acceptCatalogReferences(result);
+      [result, coverage] = values;resultOwner=account;coverageOwner=account;acceptCatalogReferences(result);
       if(result.entries.some(entry=>entry.kind==='spell')&&typeof SkazStorage.spellbookData==='function'){
         cardBookState='loading';
         const book=loadCardBook(requestId,requestedOwner,{refreshAfter:!retain});
@@ -675,22 +677,39 @@ const SkazCatalog = (() => {
       if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}
     }
   }
-  function syncResultStatus(region=document.getElementById('catalog-results')) {
+  function previousResultsMessage(region) {
+    if(resultOwner!==owner()||!region?.querySelector('.catalog-result-caption'))return '';
+    if(holdingResults)return retainedSearchLabel;
+    return queryPending()&&!homeMode&&(status==='ready'||status==='error')?'Запрос изменён':'';
+  }
+  function syncResultStatus(region=document.getElementById('catalog-results'),message=previousResultsMessage(region)) {
     region?.setAttribute('aria-busy',String(status==='loading'));
+    region?.setAttribute('data-catalog-previous',String(Boolean(message)));
+    const caption=region?.querySelector('.catalog-retained-caption');
+    if(caption&&message&&caption.textContent!==message)caption.textContent=message;
     for(const action of region?.querySelectorAll('[data-catalog-entry], [data-catalog-book], .catalog-pages button')||[]){
-      if(holdingResults&&!action.disabled){
+      if(message&&!action.disabled){
         if(action.getAttribute('aria-disabled')!=='true')action.setAttribute('aria-disabled','true');
-      }else if(action.hasAttribute('aria-disabled'))action.removeAttribute('aria-disabled');
+        if(!action.hasAttribute('tabindex')){
+          action.setAttribute('tabindex','-1');
+          action.setAttribute('data-catalog-previous-tab','');
+        }
+      }else{
+        if(action.hasAttribute('aria-disabled'))action.removeAttribute('aria-disabled');
+        if(action.hasAttribute('data-catalog-previous-tab')){
+          action.removeAttribute('data-catalog-previous-tab');
+          action.removeAttribute('tabindex');
+        }
+      }
     }
     const live=document.getElementById('catalog-search-status');
-    const message=holdingResults?retainedSearchLabel:'';
     if(live&&live.textContent!==message)live.textContent=message;
   }
   function refreshResults() {
     const region=document.getElementById('catalog-results');
     if(!region)return;
-    const keepMounted=holdingResults&&!queryPending()&&region.querySelector('.catalog-result-caption');
-    const html=keepMounted?null:results();
+    const previousMessage=previousResultsMessage(region);
+    const html=previousMessage?null:results();
     if(html!==null&&resultMarkup.get(region)!==html){
       const focused=document.activeElement;
       const activeSpell=focused?.dataset?.catalogBookId;
@@ -703,7 +722,7 @@ const SkazCatalog = (() => {
       }
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
-    syncResultStatus(region);
+    syncResultStatus(region,previousMessage);
     refreshPublisher();
   }
   function refreshPublisher(){
@@ -907,7 +926,7 @@ const SkazCatalog = (() => {
     if(data.get('kind')==='monster'&&data.get('challengeMin')&&data.get('challengeMax')&&rank(data.get('challengeMin'))>rank(data.get('challengeMax')))return toast('Опасность «от» должна быть не больше «до». Исправь границы.');
     const nextQuery = String(data.get('q')).trim();
     const nextKind = String(data.get('kind'));
-    const retainResults = nextQuery === query && nextKind === kind && ownerKey === snapshot() && !homeMode;
+    const retainResults = nextKind === kind && ownerKey === snapshot() && !homeMode;
     searchDraft = null;
     query = nextQuery;
     kind = nextKind;
@@ -967,6 +986,9 @@ const SkazCatalog = (() => {
     if(!Object.hasOwn(disclosures,name)||!disclosures[name])return;
     event.preventDefault();
     showDisclosure(name,false);
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(event.target.closest?.('#catalog-results[data-catalog-previous="true"] button[aria-disabled="true"]'))event.preventDefault();
   });
   document.addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button) return;
