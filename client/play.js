@@ -329,10 +329,14 @@ const SkazPlay = (()=>{
   }
   if(selector)returnFocus={selector,context:SkazStorage.contextKey()};
  }
+ function consumablesTarget(){
+  return document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
+ }
  function restoreFocus(){
   if(!returnFocus||document.getElementById('dialog')?.open)return;
   if(returnFocus.context===SkazStorage.contextKey()&&(returnFocus.afterModal||document.activeElement===document.body)){
    let target=document.querySelector?.('.play-screen '+returnFocus.selector);
+   if(!target&&returnFocus.selector==='#play-consumables-title')target=consumablesTarget();
    if(!target&&(status==='loading'||status==='retrying'))return;
    if(target?.disabled){
     const row=target.closest('.play-spell-action,.play-item');
@@ -608,7 +612,7 @@ const SkazPlay = (()=>{
     if(!current||!replacement||bookMoved)return false;
     SkazIcons.mount(replacement);
     current.replaceWith(replacement);
-    if(item?.contains(focus))document.getElementById('play-prepare-inventory')?.focus({preventScroll:true});
+    if(current.contains(focus))consumablesTarget()?.focus({preventScroll:true});
    }
   }
   for(const [index,row] of sharedRows.entries()){
@@ -924,8 +928,7 @@ const SkazPlay = (()=>{
  });
  document.addEventListener('click',async event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.playMode){closeModal();go(b.dataset.playMode==='play'?'play':'hero');return;}if(!active())return;if(battleClick(b))return;if(activeSummon())return;if(b.id==='play-checks'){SkazCharacterSheet.checks();return;}if(key!==SkazStorage.snapshotKey())return;if(spellScopes.some(([id])=>id===b.dataset.playSpellScope)){changeSpellScope(b);return;}if(b.id==='play-retry'){void load(b);return;}
   if(b.id==='play-show-consumables'){
-   const target=document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
-   target?.focus();return;
+   consumablesTarget()?.focus();return;
   }
   if(['spells','inventory'].includes(b.dataset.playPrepare)){go(b.dataset.playPrepare);return;}
   if(b.dataset.playCastLevel){if(changeCastLevel(b.dataset.playCastLevel,Number(b.dataset.level),b))b.focus?.({preventScroll:true});return;}
