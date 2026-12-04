@@ -1755,3 +1755,63 @@ body[data-page="play"] .play-layout { display: block; }
     border-radius: var(--radius-m);
   }
 }
+
+/* Inventory preparation uses the same workspace and theme tokens as the character sheet. */
+#inventory-page .inventory-quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.inventory-quick-filters button { min-block-size: var(--touch); padding-inline: 14px; }
+.inventory-quick-filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--ink); }
+.inventory-quick-filters small { font-size: inherit; margin-inline-start: 4px; font-variant-numeric: tabular-nums; }
+#inventory-page .inventory-search {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+#inventory-page .inventory-search :is(input, select, button) { min-block-size: var(--touch); }
+#inventory-page .inventory-search .dialog-actions { min-inline-size: 0; flex-wrap: wrap; gap: 8px; margin: 0; }
+#inventory-page .inventory-search .dialog-actions button { min-inline-size: 0; max-inline-size: 100%; white-space: normal; }
+#inventory-page .inventory-grid { gap: 10px; }
+#inventory-page .inventory-group { margin: 12px 0 0; font-size: var(--ui-heading-small, 22px); }
+.inventory-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 100px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+}
+.inventory-item-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+  min-block-size: var(--touch);
+  padding: 6px;
+  text-align: start;
+  background: transparent;
+  border-color: transparent;
+}
+.inventory-item-main .skaz-art { inline-size: var(--touch); block-size: var(--touch); flex: 0 0 var(--touch); }
+.inventory-item-copy { display: grid; min-inline-size: 0; gap: 2px; overflow-wrap: anywhere; }
+.inventory-item-copy strong { font-size: var(--ui-body); }
+.inventory-item-copy small { color: var(--muted); font-size: var(--ui-secondary); }
+.inventory-item-quantity { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inventory-item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.inventory-item-actions button { min-block-size: var(--touch); }
+@media (max-width: 700px) {
+  .inventory-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .inventory-item-actions { grid-column: 1 / -1; }
+  #inventory-page .inventory-search { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+}
+@media (min-width: 380px) and (max-width: 700px) {
+  #inventory-page .inventory-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #inventory-page .inventory-search .dialog-actions { grid-column: 1 / -1; }
+}

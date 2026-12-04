@@ -818,12 +818,44 @@ const SkazStorage = (() => {
       button.removeAttribute('title');
     }
   }
-  let inventoryFilter={owner:null,q:"",attunement:"",offset:0};
+  const inventoryGroups = [
+    {id:'all', label:'Все'},
+    {id:'quick', label:'Под рукой'},
+    {id:'other', label:'Снаряжение и прочее'},
+  ];
+  let inventoryFilter={owner:null,q:'',attunement:'',group:'all',offset:0};
+  function inventoryGroup(item){
+    const info=item.entry.item||item.entry.artifact;
+    return info?.charges||['potion','scroll'].includes(info?.type)?'quick':'other';
+  }
+  function inventoryCategories(items){
+    const counts={all:items.length,quick:0,other:0};
+    for(const item of items)++counts[inventoryGroup(item)];
+    return `<div class="inventory-quick-filters" role="group" aria-label="Категории инвентаря">
+      ${inventoryGroups.map(({id,label})=>`<button type="button" data-inventory-group="${id}" aria-pressed="${inventoryFilter.group===id}">${label} <small>${counts[id]}</small></button>`).join('')}
+    </div>`;
+  }
   function inventoryRowMetadata(item){
     const info=item.entry.item||item.entry.artifact;
     const parts=[info?.attunement===true?'Требует настройки':info?.attunement===false?'Без настройки':'Требование настройки не указано'];
     if(info?.charges)parts.push('Заряды: '+Array.from({length:Math.min(item.quantity,3)},(_,i)=>(item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+info.charges.max)).join(' · ')+(item.quantity>3?' · ещё '+(item.quantity-3):''));
     return esc(parts.join(' · '));
+  }
+  function inventoryPageRow(item,index,name,chargeAction){
+    const art=typeof SkazArt==='undefined'?'':SkazArt.markup(item.entry,'thumbnail');
+    const editable=can('character')||canResource();
+    return `<article class="inventory-item">
+      <button type="button" class="inventory-item-main" data-inventory-read="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-item-facts-${index} inventory-item-amount-${index}">
+        ${art}<span class="inventory-item-copy">
+          <strong>${name}</strong><small>${esc(item.entry.name.en||'')}</small>
+          <small class="inventory-item-facts" id="inventory-item-facts-${index}">${inventoryRowMetadata(item)}</small>
+        </span>
+      </button>
+      <span class="inventory-item-quantity" id="inventory-item-amount-${index}">${item.quantity} шт.</span>
+      ${editable?`<div class="inventory-item-actions">${chargeAction?`<button type="button" data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}
+        <button type="button" data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать…</button>
+      </div>`:''}
+    </article>`;
   }
   async function inventory({preserveDialog=false,retain=false,returnToRead}={}) {
     const inPage=typeof page!=='undefined' && page==='inventory';
@@ -864,31 +896,35 @@ const SkazStorage = (() => {
       inventoryCache=structuredClone(data);
       let reuse=previous&&JSON.stringify(previous.entries)===JSON.stringify(data.entries);
       const owner=JSON.stringify([activeContext.campaignId,activeContext.characterId]);
-      if(inventoryFilter.owner!==owner)inventoryFilter={owner,q:'',attunement:'',offset:0};
-      const quickRank=item=>{const info=item.entry.item||item.entry.artifact;return info?.charges || ['potion','scroll'].includes(info?.type)?0:1;};
+      if(inventoryFilter.owner!==owner)inventoryFilter={owner,q:'',attunement:'',group:'all',offset:0};
       const pageSize=10;
-      function drawInventory(refocusSearch=false) {
+      function drawInventory(refocus) {
         if(!visible())return;
         const query=inventoryFilter.q.trim().toLocaleLowerCase('ru');
         const matching=data.entries.map((item,index)=>({item,index})).filter(({item})=>{
           const info=item.entry.item||item.entry.artifact;
           return `${item.entry.name.ru} ${item.entry.name.en||''}`.toLocaleLowerCase('ru').includes(query) &&
-            (!inventoryFilter.attunement || info?.attunement===(inventoryFilter.attunement==='required'));
-        }).sort((a,b)=>quickRank(a.item)-quickRank(b.item) || a.item.entry.name.ru.localeCompare(b.item.entry.name.ru,'ru',{numeric:true}) || a.index-b.index);
+            (!inventoryFilter.attunement || info?.attunement===(inventoryFilter.attunement==='required')) &&
+            (!inPage||inventoryFilter.group==='all'||inventoryGroup(item)===inventoryFilter.group);
+        }).sort((a,b)=>Number(inventoryGroup(a.item)==='other')-Number(inventoryGroup(b.item)==='other') || a.item.entry.name.ru.localeCompare(b.item.entry.name.ru,'ru',{numeric:true}) || a.index-b.index);
         const last=Math.max(0,Math.floor((matching.length-1)/pageSize)*pageSize);
         inventoryFilter.offset=Math.min(inventoryFilter.offset,last);
         const start=inventoryFilter.offset,shown=matching.slice(start,start+pageSize);
-        const showSearch=data.entries.length>pageSize||Boolean(inventoryFilter.q||inventoryFilter.attunement);
+        const showSearch=inPage||data.entries.length>pageSize||Boolean(inventoryFilter.q||inventoryFilter.attunement);
         const pages=suffix=>`<nav class="inventory-pages" ${matching.length<=pageSize?'hidden':''} aria-label="Страницы инвентаря${suffix?' внизу':''}"><button id="inventory-prev${suffix}" ${start===0?'disabled':''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${matching.length?start+1:0}–${Math.min(start+pageSize,matching.length)} из ${matching.length}</span><button id="inventory-next${suffix}" ${start+pageSize>=matching.length?'disabled':''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;
         if(reuse){
           reuse=false;
           updateInventoryTools(root,data.undo);
           layoutChanged();
         }else{
-          paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div id="inventory-catalog-setup"></div><div class="inventory-tools">${inPage?'':'<button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>'}${data.undo?inventoryUndoMarkup(data.undo):''}</div><form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
+          paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div id="inventory-catalog-setup"></div><div class="inventory-tools">${inPage?'':'<button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>'}${data.undo?inventoryUndoMarkup(data.undo):''}</div>${inPage?inventoryCategories(data.entries):''}<form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
           const name=esc(item.entry.name.ru),charges=(item.entry.item||item.entry.artifact)?.charges;
           const chargeAction=charges?(Array.from({length:item.quantity},(_,i)=>item.chargeCounts?.[i]).some(n=>n==null)?'Указать заряды':'Заряды'):'';
-          return `${position===0 || quickRank(shown[position-1].item)!==quickRank(item)?`<h3 class="inventory-group">${quickRank(item)===0?'Под рукой · расходники и заряды':'Остальные предметы'}</h3>`:''}${SkazUI.entryRow({entry:item.entry,name:item.entry.name,badge:`× ${item.quantity}`,metadata:inventoryRowMetadata(item),description:item.entry.text,extra:`${charges?`<p class="small">Заряды: ${Array.from({length:Math.min(item.quantity,3)},(_,i)=>`№ ${i+1}: ${item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+charges.max}`).join(' · ')}${item.quantity>3?' · ещё '+(item.quantity-3):''}.</p>`:''}`,actions:`${chargeAction?`<button data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}<button data-inventory-read="${index}" aria-label="Читать: ${name}">Читать</button><button data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать</button>`})}`;
+          const group=inventoryGroup(item);
+          const title=position===0||inventoryGroup(shown[position-1].item)!==group
+            ?`<h3 class="inventory-group">${group==='quick'?'Под рукой · расходники и заряды':inPage?'Снаряжение и прочее':'Остальные предметы'}</h3>`:'';
+          if(inPage)return title+inventoryPageRow(item,index,name,chargeAction);
+          return title+SkazUI.entryRow({entry:item.entry,name:item.entry.name,badge:`× ${item.quantity}`,metadata:inventoryRowMetadata(item),description:item.entry.text,extra:`${charges?`<p class="small">Заряды: ${Array.from({length:Math.min(item.quantity,3)},(_,i)=>`№ ${i+1}: ${item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+charges.max}`).join(' · ')}${item.quantity>3?' · ещё '+(item.quantity-3):''}.</p>`:''}`,actions:`${chargeAction?`<button data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}<button data-inventory-read="${index}" aria-label="Читать: ${name}">Читать</button><button data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать</button>`});
         }).join('') || `<p role="status">${data.entries.length?'По этим условиям ничего не найдено. Сбрось фильтры или измени название.':'Пока пусто. Найди предмет в справочнике и добавь его в инвентарь.'}</p>`}</div>${matching.length>pageSize?pages('-bottom'):''}<p>Здесь только сохранённые предметы. Списание меняет только количество. Настройка, лечение и бонусы не применяются автоматически. Отменить можно последнюю операцию, пока не было других изменений игры.</p>`);
           if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
         }
@@ -901,12 +937,24 @@ const SkazStorage = (() => {
           event.preventDefault();if(!current())return;
           const attunement=$('#inventory-attunement').value;
           if(!['','required','none'].includes(attunement))return;
-          inventoryFilter={owner,q:$('#inventory-query').value.slice(0,200),attunement,offset:0};drawInventory(true);
+          inventoryFilter={...inventoryFilter,q:$('#inventory-query').value.slice(0,200),attunement,offset:0};
+          drawInventory('search');
         };
         $('#inventory-reset').onclick=()=>{
           if(!current())return;
-          inventoryFilter={owner,q:'',attunement:'',offset:0};drawInventory(true);
+          inventoryFilter={owner,q:'',attunement:'',group:'all',offset:0};
+          drawInventory('search');
         };
+        if(inPage)for(const button of root.querySelectorAll('[data-inventory-group]')){
+          button.onclick=()=>{
+            const group=button.dataset.inventoryGroup;
+            if(!current()||group===inventoryFilter.group)return;
+            const attunement=$('#inventory-attunement').value;
+            if(!['','required','none'].includes(attunement))return;
+            inventoryFilter={owner,q:$('#inventory-query').value.slice(0,200),attunement,group,offset:0};
+            drawInventory(group);
+          };
+        }
         for(const suffix of ['',...(matching.length>pageSize?['-bottom']:[])]){
           $('#inventory-prev'+suffix).onclick=()=>{if(!current()||inventoryFilter.offset===0)return;inventoryFilter.offset=Math.max(0,inventoryFilter.offset-pageSize);drawInventory();};
           $('#inventory-next'+suffix).onclick=()=>{if(!current()||inventoryFilter.offset+pageSize>=matching.length)return;inventoryFilter.offset+=pageSize;drawInventory();};
@@ -924,7 +972,7 @@ const SkazStorage = (() => {
           catch(error){toast(error.message);}
         };
         if(!inPage)$('#inventory-catalog').onclick=()=>{if(!current())return;closeModal();location.hash='library';};
-        if(inPage&&refocusSearch)$(showSearch?'#inventory-query':'#inventory-catalog')?.focus({preventScroll:true});
+        if(inPage&&refocus)$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`)?.focus({preventScroll:true});
       }
       drawInventory();
       if(!inPage&&returnToRead?.catalogId&&returnToRead.context===snapshotKey()){
