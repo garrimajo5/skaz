@@ -17,6 +17,9 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='';
   const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;} }); return elements.get(id); };
   Object.assign(get('dialog-content'),{scrollTop:0,scrollLeft:0,querySelectorAll:()=>[]});
+  get('inventory-page').querySelectorAll=selector=>selector==='[data-inventory-group]'
+    ?['all','quick','other'].map(group=>Object.assign(get(`[data-inventory-group="${group}"]`),{dataset:{inventoryGroup:group}}))
+    :[];
   const context = vm.createContext({ SkazIcons:{markup:kind=>kind}, location: { protocol: 'http:' }, localStorage, sessionStorage, fetch, navigator, SkazAccount,
     crypto: { randomUUID }, AbortSignal, structuredClone, URL, Blob, setTimeout,
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
@@ -1761,10 +1764,18 @@ test('inventory page prioritizes consumables and charges while actions retain or
  assert.equal(h.dialog(),'');assert.match(h.pageHtml(),/<h2 id="inventory-view"/);assert.match(h.pageHtml(),/class="inventory-pages" hidden/);assert.match(h.pageHtml(),/<option value="required"/);
  assert.ok(h.pageHtml().indexOf('Волшебная палочка')<h.pageHtml().indexOf('Зелье лечения'));
  assert.ok(h.pageHtml().indexOf('Зелье лечения')<h.pageHtml().indexOf('Адамантовый доспех'));
- assert.match(h.pageHtml(),/data-inventory-read="2" aria-label="Читать: Волшебная палочка"/);
- assert.match(h.pageHtml(),/data-inventory-read="1" aria-label="Читать: Зелье лечения"/);
+ assert.match(h.pageHtml(),/data-inventory-read="2" aria-label="Описание: Волшебная палочка" aria-describedby="inventory-item-name-2 inventory-item-facts-2 inventory-item-amount-2"/);
+ assert.match(h.pageHtml(),/<small id="inventory-item-name-2">wand<\/small>/);
+ assert.match(h.pageHtml(),/data-inventory-read="1" aria-label="Описание: Зелье лечения"/);
  assert.match(h.pageHtml(),/data-inventory-remove="1" aria-label="Списать: Зелье лечения"/);
  assert.match(h.pageHtml(),/data-inventory-charges="2" aria-label="Указать заряды: Волшебная палочка"/);
+ assert.match(h.pageHtml(),/data-inventory-group="quick" aria-pressed="false">Под рукой <small>2/);
+ h.get('[data-inventory-group="other"]').onclick();
+ assert.match(h.pageHtml(),/data-inventory-group="other" aria-pressed="true"/);
+ assert.match(h.pageHtml(),/data-inventory-read="0" aria-label="Описание: Адамантовый доспех"/);
+ assert.doesNotMatch(h.pageHtml(),/data-inventory-read="[12]"/);
+ h.get('#inventory-reset').onclick();
+ assert.match(h.pageHtml(),/data-inventory-group="all" aria-pressed="true"/);
  h.get('inventory-read-button').dataset.inventoryRead='2';h.get('inventory-read-button').onclick();assert.match(h.dialog(),/Волшебная палочка/);
  await h.get('#inventory-read-back').onclick();assert.equal(h.dialog(),'');assert.match(h.pageHtml(),/Под рукой/);
  h.get('inventory-remove-button').dataset.inventoryRemove='1';h.get('inventory-remove-button').onclick();assert.match(h.dialog(),/Списать: Зелье лечения/);
@@ -2126,7 +2137,7 @@ test('a resource update retains same inventory markup, binds the confirmed revis
  entries=[{...entries[0],quantity:1}];
  assert.equal(h.api.updateInventoryResources(root),true);
  await tick();
- assert.match(root.innerHTML,/× 1/);
+ assert.match(root.innerHTML,/1 шт\./);
  assert.doesNotMatch(root.innerHTML,/art already mounted/);
  assert.equal(h.api.updateInventoryResources({}),false);
 
