@@ -220,6 +220,239 @@
         "sha256": "1d5c06ba3ea23d032fb2c2a5bebb65ad4438f4b29c420d4a2eda0ae1e3a0a5fc",
         "bytes": 362318
       }
+    },
+    "srd51:2014:monster:crab": {
+      "page": 370,
+      "habitats": [
+        "coastal"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16833-crab",
+        "page": 122,
+        "sha256": "8bb52aa333b8c3420a515029019f34db512724a3f021e20200befe285798f936",
+        "bytes": 361864
+      }
+    },
+    "srd51:2014:monster:crocodile": {
+      "page": 370,
+      "habitats": [
+        "swamp",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16834-crocodile",
+        "page": 122,
+        "sha256": "dfd653b28caa4f37441a6b136a382c6d1d2bc45842f674bd36a4be4c5fcc13bc",
+        "bytes": 362321
+      }
+    },
+    "srd51:2014:monster:deer": {
+      "page": 370,
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16839-deer",
+        "page": 123,
+        "sha256": "14da9fcb5a123ac120e589d9e07d765c34fd6b8e3dae0a606f6709d27775c0e2",
+        "bytes": 290168
+      }
+    },
+    "srd51:2014:monster:dire-wolf": {
+      "page": 371,
+      "habitats": [
+        "forest",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16841-dire-wolf",
+        "page": 123,
+        "sha256": "21df7ebb3447c65e5e7d2c7c8dab519a127bd017f7e286605bfa9e83466e560a",
+        "bytes": 368922
+      }
+    },
+    "srd51:2014:monster:draft-horse": {
+      "page": 371,
+      "habitats": [
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16844-draft-horse",
+        "page": 124,
+        "sha256": "0b68880f31e5a51c59ecfcaace0c9806ecfc28fb2c23046a7a4a5bafdb8224dc",
+        "bytes": 358612
+      }
+    },
+    "srd51:2014:monster:eagle": {
+      "page": 371,
+      "habitats": [
+        "coastal",
+        "grassland",
+        "hill",
+        "mountain"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16852-eagle",
+        "page": 124,
+        "sha256": "967dc0b1edcafd72a8c2c4500978e7a5a8dcf738d412cb7c3b869ca5c021272e",
+        "bytes": 271018
+      }
+    },
+    "srd51:2014:monster:elephant": {
+      "page": 371,
+      "habitats": [
+        "grassland"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16855-elephant",
+        "page": 125,
+        "sha256": "b01f7f1120575c85115580b27175e09a4725bbbdb3a750f83b80129cf7e3889a",
+        "bytes": 363741
+      }
+    },
+    "srd51:2014:monster:elk": {
+      "page": 372,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16857-elk",
+        "page": 125,
+        "sha256": "819f9cb1546c41cf5e890e0452e6da07051914603fef3604b2432f85ce8189ea",
+        "bytes": 364124
+      }
+    },
+    "srd51:2014:monster:flying-snake": {
+      "page": 372,
+      "habitats": [
+        "desert",
+        "forest",
+        "grassland",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16864-flying-snake",
+        "page": 128,
+        "sha256": "aca3d8568b271642e92822b11c3216ccf051e71e1ef1489e7b7c07eaa52e7f13",
+        "bytes": 362957
+      }
+    },
+    "srd51:2014:monster:frog": {
+      "page": 372,
+      "habitats": [],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16866-frog",
+        "page": 128,
+        "sha256": "15ef6c22981ecee4b4b7ab34f490ad8d3218be57c9757ec734a68cf16239fb0c",
+        "bytes": 357971
+      }
+    },
+    "srd51:2014:monster:giant-ape": {
+      "page": 373,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16873-giant-ape",
+        "page": 130,
+        "sha256": "1875fcf5bb4747ce508347505e12702062d789cd06046b8f3548640a655a7015",
+        "bytes": 361902
+      }
+    },
+    "srd51:2014:monster:giant-badger": {
+      "page": 373,
+      "habitats": [
+        "forest"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16874-giant-badger",
+        "page": 130,
+        "sha256": "8ea5a253c7acf83c96b28430a642114e695b621703e62d0760ca6f9a64801a55",
+        "bytes": 362791
+      }
+    },
+    "srd51:2014:monster:giant-bat": {
+      "page": 373,
+      "habitats": [
+        "forest",
+        "underdark"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16875-giant-bat",
+        "page": 130,
+        "sha256": "81637e971335e522be7f831a7e3da4491b7397a649b3e8b1c593d0b02601e8ed",
+        "bytes": 363963
+      }
+    },
+    "srd51:2014:monster:giant-boar": {
+      "page": 373,
+      "habitats": [
+        "forest",
+        "grassland",
+        "hill"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16876-giant-boar",
+        "page": 131,
+        "sha256": "36d98d1f38bc47ff679aaba11842d5a7a113a0204170765102bfed5b58b28a78",
+        "bytes": 321601
+      }
+    },
+    "srd51:2014:monster:giant-centipede": {
+      "page": 374,
+      "habitats": [
+        "underdark",
+        "urban"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16877-giant-centipede",
+        "page": 131,
+        "sha256": "4fb7687fcd778d0633fe09365fe452f2392bd6955a5e02a8d32c2356b9584482",
+        "bytes": 361990
+      }
+    },
+    "srd51:2014:monster:giant-constrictor-snake": {
+      "page": 374,
+      "habitats": [
+        "desert",
+        "forest",
+        "swamp",
+        "underdark",
+        "underwater"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16878-giant-constrictor-snake",
+        "page": 131,
+        "sha256": "64c6b2e0f01b97d51c0f583de3b5b7b7142ba10850a91db5f447c90e50d36813",
+        "bytes": 362712
+      }
+    },
+    "srd51:2014:monster:giant-crab": {
+      "page": 374,
+      "habitats": [
+        "coastal"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16879-giant-crab",
+        "page": 131,
+        "sha256": "7411d826ac2fdad1dce14df9a00383788e275e30c1b406e1deeeb0798c0b58fb",
+        "bytes": 360650
+      }
+    },
+    "srd51:2014:monster:giant-crocodile": {
+      "page": 374,
+      "habitats": [
+        "swamp"
+      ],
+      "publisher": {
+        "url": "https://www.dndbeyond.com/monsters/16880-giant-crocodile",
+        "page": 132,
+        "sha256": "f41e0cc19eb6f87d6aaff8df0acfbee146d2ecfa838679c549320f0dd6b62a75",
+        "bytes": 369308
+      }
     }
   }
 }

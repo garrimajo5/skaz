@@ -105,7 +105,8 @@ test('habitat filters apply before sorting and pagination across creature types'
   assert.deepEqual(search(store, {...options, monsterType:'giant', habitat:'urban'}).entries.map(entry => entry.name.en), ['Oni']);
   const swimming = {...options, habitat: 'underwater', movement: 'swim'};
   assert.deepEqual(search(store, swimming).entries.map(entry => entry.name.en), [
-    'Kraken', 'Dragon Turtle', 'Storm Giant', 'Water Elemental', 'Merrow', 'Sea Hag', 'Plesiosaurus',
+    'Kraken', 'Dragon Turtle', 'Storm Giant', 'Water Elemental', 'Giant Constrictor Snake',
+    'Merrow', 'Sea Hag', 'Plesiosaurus',
     'Sahuagin', 'Constrictor Snake', 'Merfolk',
   ]);
   assert.deepEqual(search(store, {...swimming, monsterType: 'fey'}).entries.map(entry => entry.name.en), ['Sea Hag']);
@@ -306,12 +307,16 @@ test('reviewed beast habitats combine with movement and paging without inferring
   const store = fixture(t);
   const fields = {kind:'monster', monsterType:'beast', sort:'challenge-desc', limit:'40'};
   const names = filters => search(store, {...fields,...filters}).entries.map(row => row.name.en);
-  assert.deepEqual(names({habitat:'underwater', movement:'swim'}), ['Plesiosaurus','Constrictor Snake']);
+  assert.deepEqual(names({habitat:'underwater', movement:'swim'}),
+    ['Giant Constrictor Snake','Plesiosaurus','Constrictor Snake']);
   assert.deepEqual(names({habitat:'grassland', challengeMin:'5'}), ['Tyrannosaurus Rex','Triceratops']);
   assert.deepEqual(names({habitat:'grassland', challengeMin:'5', limit:'1', offset:'1'}), ['Triceratops']);
   assert.deepEqual(names({q:'Stirge', habitat:'coastal', movement:'fly'}), ['Stirge']);
   assert.ok(names({movement:'fly'}).includes('Bat'));
-  assert.ok(!names({habitat:'underdark', movement:'fly'}).includes('Bat'));
+  assert.deepEqual(names({habitat:'underdark', movement:'fly'}), ['Giant Bat','Stirge']);
+  assert.deepEqual(names({habitat:'coastal', movement:'swim'}), ['Plesiosaurus','Giant Crab','Crab']);
+  assert.ok(names({movement:'swim'}).includes('Frog'));
+  assert.ok(!names({habitat:'swamp', movement:'swim'}).includes('Frog'));
 });
 
 test('a local replacement with a canonical ID or source page gains no habitat metadata', t => {
