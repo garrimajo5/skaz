@@ -333,6 +333,9 @@ function revealBottomNavButton(nav, button) {
  if(target.left < left) nav.scrollLeft += target.left - left;
  else if(target.right > right) nav.scrollLeft += target.right - right;
 }
+$('.bottomnav')?.addEventListener('focusin',event=>{
+ revealBottomNavButton(event.currentTarget,event.target.closest('button'));
+});
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
 function rememberQuickPart(part,markup=part.outerHTML){
