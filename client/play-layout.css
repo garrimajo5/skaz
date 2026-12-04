@@ -1708,11 +1708,15 @@ body[data-page="play"] .play-layout { display: block; }
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
   .sidebar, body[data-page="play"] .sidebar { display: contents; }
   .sidebar > :not(.sync-status) { display: none; }
+  :root {
+    --workspace-brand-top: max(8px, env(safe-area-inset-top, 0px));
+    scroll-padding-block-start: calc(var(--workspace-brand-top) + var(--touch, 44px) + 8px);
+  }
   body { --brand-inset: max(8px, env(safe-area-inset-left, 0px)); }
   .sync-status {
     position: fixed;
     inset-inline-start: var(--brand-inset);
-    inset-block-start: max(8px, env(safe-area-inset-top, 0px));
+    inset-block-start: var(--workspace-brand-top);
     z-index: 22;
   }
   .workspace-brand {
