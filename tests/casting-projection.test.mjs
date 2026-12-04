@@ -103,3 +103,22 @@ test('manual counter excess can cast and restore without negative balance or sta
  const empty=fixture();empty.characterSheet={counters:[{id:'counter-manual',name:'Synthetic',current:0,max:7}]};
  assert.throws(()=>Casting.prepare(empty,'spell:instant',{kind:'counter',counterId:'counter-manual',level:1}));
 });
+
+test('the last manual agreement is read on a browser without Array.prototype.findLast',()=>{
+ const source=readFileSync(new URL('../client/casting.js',import.meta.url),'utf8');
+ const context=vm.createContext({snapshotJson:JSON.stringify(fixture())});
+ const result=vm.runInContext(`
+  delete Array.prototype.findLast;
+  ${source}
+  const snapshot=JSON.parse(snapshotJson);
+  snapshot.state.slots={1:2,2:0,3:0};
+  const first={kind:'manual',id:'manual-legacy-first',at:1700000000000,level:2,agreed:true,reason:'Согласованное исключение'};
+  const older=SkazCasting.project(snapshot,SkazCasting.prepare(snapshot,'spell:focus',first)).snapshot;
+  const second={...first,id:'manual-legacy-second',at:first.at+1,agreed:false,reason:''};
+  const recent=SkazCasting.project(older,SkazCasting.prepare(older,'spell:focus',second)).snapshot;
+  const agreement=SkazCasting.manualAgreement(older,'spell:focus',2);
+  const withdrawn=SkazCasting.manualAgreement(recent,'spell:focus',2);
+  JSON.stringify({agreement:agreement.reason,withdrawn,order:recent.state.notes.map(row=>JSON.parse(row.text).id)});
+ `,context);
+ assert.deepEqual(JSON.parse(result),{agreement:'Согласованное исключение',withdrawn:null,order:['manual-legacy-first','manual-legacy-second']});
+});
