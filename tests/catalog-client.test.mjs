@@ -1149,3 +1149,48 @@ test('catalog never retains visible text across a different character or account
   assert.equal(h.searchStatus.textContent,'');
  }
 });
+
+test('catalog home keeps its current cards after a resource revision in the same game',async()=>{
+ const h=harness('http:',true);
+ const spell={...entry,name:{ru:'Заклинание дома',en:'Home spell'}};
+ h.submit('');
+ h.requests[0].resolve({entries:[{entry:spell}]});
+ respond(h.requests[1],coverage);
+ await settle();
+ const initial=h.region.innerHTML;
+ assert.match(initial,/Заклинание дома/);
+ h.setOwner('hero:1');
+ h.updateResources();
+ assert.equal(h.region.innerHTML,initial);
+ assert.equal(h.searchStatus.textContent,'Поиск…');
+ h.requests[2].resolve({entries:[]});
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.doesNotMatch(h.region.innerHTML,/Заклинание дома/);
+});
+
+test('failure of an earlier query keeps the mounted cards for the next draft',async()=>{
+ const h=harness('http:',true);
+ const old={...entry,name:{ru:'Первая карточка',en:'First result'}};
+ h.submit('first',{kind:'mechanic'});
+ respond(h.requests[0],{entries:[old],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ const displayed=h.region.innerHTML;
+ h.submit('second',{kind:'mechanic'});
+ h.draft('q','third');
+ h.requests[2].reject(new Error('Earlier request failed'));
+ respond(h.requests[3],coverage);
+ await settle();
+ assert.equal(h.region.innerHTML,displayed);
+ assert.equal(h.searchStatus.textContent,'Запрос изменён');
+ assert.equal(h.busyAction['aria-disabled'],'true');
+ h.submit('third',{kind:'mechanic'});
+ assert.equal(h.region.innerHTML,displayed);
+ assert.equal(h.searchStatus.textContent,'Поиск…');
+ respond(h.requests[4],{entries:[],total:0});
+ respond(h.requests[5],coverage);
+ await settle();
+ assert.match(h.region.innerHTML,/Ничего не найдено/);
+ assert.equal(h.searchStatus.textContent,'');
+});

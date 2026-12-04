@@ -618,7 +618,9 @@ const SkazCatalog = (() => {
     publisherQuery.delete('offset');
     publisherRequestKey=includePublisher?publisherQuery.toString():null;
     const requestedPublisherKey=publisherRequestKey;
-    const retain=retainResults&&!homeMode&&resultOwner===account&&(holdingResults||status==='ready'&&result?.entries.length>0);
+    const displayed=document.getElementById('catalog-results')?.querySelector('.catalog-result-caption');
+    const retain=retainResults&&resultOwner===account&&(holdingResults||
+      status==='ready'&&(homeMode||result?.entries.length>0)||status==='error'&&displayed);
     holdingResults=retain;
     cardBook=null;cardBookState='idle';
     status='loading';
@@ -678,7 +680,7 @@ const SkazCatalog = (() => {
   function previousResultsMessage(region) {
     if(resultOwner!==owner()||!region?.querySelector('.catalog-result-caption'))return '';
     if(holdingResults)return retainedSearchLabel;
-    return queryPending()&&status==='ready'&&!homeMode?'Запрос изменён':'';
+    return queryPending()&&!homeMode&&(status==='ready'||status==='error')?'Запрос изменён':'';
   }
   function syncResultStatus(region=document.getElementById('catalog-results'),message=previousResultsMessage(region)) {
     region?.setAttribute('aria-busy',String(status==='loading'));
