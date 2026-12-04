@@ -677,6 +677,11 @@ const SkazCatalog = (() => {
   }
   function syncResultStatus(region=document.getElementById('catalog-results')) {
     region?.setAttribute('aria-busy',String(status==='loading'));
+    for(const action of region?.querySelectorAll('[data-catalog-entry], [data-catalog-book], .catalog-pages button')||[]){
+      if(holdingResults&&!action.disabled){
+        if(action.getAttribute('aria-disabled')!=='true')action.setAttribute('aria-disabled','true');
+      }else if(action.hasAttribute('aria-disabled'))action.removeAttribute('aria-disabled');
+    }
     const live=document.getElementById('catalog-search-status');
     const message=holdingResults?retainedSearchLabel:'';
     if(live&&live.textContent!==message)live.textContent=message;
