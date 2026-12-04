@@ -1168,6 +1168,53 @@ test('workspace undo clears the side navigation without reserving it on compact 
  `);
  assert.deepEqual(JSON.parse(shifts),{wide:'80px 0px',compact:''});
 });
+test('active resource undo is one Tab away only in its original game and route',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`
+  const undo=$('#undo'),quick=$('#quick-state'),source={
+   isConnected:true,dataset:{resource:'slot1'},
+   closest:()=>source,
+   parentElement:{querySelectorAll:()=>[source]},
+   focus(){document.activeElement=source;},
+  };
+  undo.focus=()=>{document.activeElement=undo;};
+  $('#toast').contains=element=>element===undo;
+  const next={};
+  let calls=0;
+  source.focus();
+  toast('Ячейка списана',()=>{calls++;},{resourceUndo:true});
+  const tab=properties=>{
+   let prevented=false;
+   undoTabFocus?.({...properties,preventDefault:()=>{prevented=true;}});
+   return [document.activeElement===undo?'undo':document.activeElement===source?'resource':'next',prevented];
+  };
+  const path=[
+   tab({ctrlKey:true}),tab({}),tab({shiftKey:true}),tab({}),tab({}),
+  ];
+  document.activeElement=next;
+  path.push(tab({}));
+  source.focus();
+  $('#dialog').open=true;
+  path.push(tab({}));
+  $('#dialog').open=false;
+  path.push(tab({}));
+  undo.onclick();undo.onclick();
+  path.push(tab({}));
+  toast('Несвязанное действие',()=>{});
+  path.push(tab({}));
+  toast('Ячейка списана',()=>{},{resourceUndo:true});
+  routeVersion++;
+  path.push(tab({}));
+  routeVersion--;
+  SkazStorage.contextKey=()=> 'other';
+  path.push(tab({}));
+  JSON.stringify({path,calls});
+ `);
+ assert.deepEqual(JSON.parse(result),{path:[
+  ['resource',false],['undo',true],['resource',true],['undo',true],['resource',false],
+  ['next',false],['resource',false],['undo',true],['resource',false],['resource',false],['resource',false],['resource',false],
+ ],calls:1});
+});
 test('the open session menu waits for Undo activation before closing',()=>{
  const h=harness();
  const menu=h.get('#session-menu');
