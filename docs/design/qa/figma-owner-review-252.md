@@ -1,6 +1,6 @@
 # Сверка с владельцем по Figma · #252
 
-Актуальный эталон — [интерактивный СКАЗ 288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3). Перед физическим проходом запишите фактическую версию из [сведений о выпуске](../../deployment.md). Для сверки подойдут [кадры «Быстрого доступа»](figma-288-quick-access-252.md), [кошелька](figma-288-wallet-operations-252.md) и [справочника](figma-288-catalog-book-action-252.md), [фильтров](figma-288-catalog-filter-layout-252.md) и [общей шапки на телефоне](figma-288-narrow-heading-252.md).
+Актуальный эталон — [интерактивный СКАЗ 288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3). Перед физическим проходом запишите фактическую версию из [сведений о выпуске](../../deployment.md). Для сверки подойдут [кадры «Быстрого доступа»](figma-288-quick-access-252.md), [кошелька](figma-288-wallet-operations-252.md) и [справочника](figma-288-catalog-book-action-252.md), [фильтров](figma-288-catalog-filter-layout-252.md), [медленного поиска](figma-288-catalog-request-state-252.md), [общей шапки на телефоне](figma-288-narrow-heading-252.md) и [нижней навигации с крупным шрифтом](figma-288-bottom-nav-text-252.md).
 
 Ниже — исторические кадры Edge на `e24478f` с вымышленной игрой и [макет 3:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=3-3). Позднейшая [проверка справочника при конфликте хитов](catalog-health-conflict-252.md) вошла в `b49869c`. [СКАЗ](https://2.56.179.225/).
 
