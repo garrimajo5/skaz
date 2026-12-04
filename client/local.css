@@ -3,6 +3,7 @@
 .section-retry span{grid-area:1/1}
 .section-retry:not([aria-disabled=true]) span:last-child,.section-retry[aria-disabled=true] span:first-child{visibility:hidden}
 .section-retry[aria-disabled=true]{cursor:wait}
+.section-load-error{margin:8px 0 0}
 .settings-actions{display:grid;gap:10px}.file-label{display:block;border:1px solid var(--line);border-radius:9px;padding:12px;margin:0!important;cursor:pointer}.file-label input{display:block;margin-top:8px;font-size:11px;padding:5px;min-height:30px}.campaign strong{font-weight:500}.sidebar{height:calc(100vh - 190px);min-height:calc(100vh - 190px)}
 .session-text{white-space:pre-wrap;overflow-wrap:anywhere}.settings-actions .panel{overflow-wrap:anywhere}
 

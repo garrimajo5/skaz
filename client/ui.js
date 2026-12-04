@@ -23,7 +23,8 @@ const SkazUI = (()=>{
   if(button.innerHTML!==next.innerHTML)button.innerHTML=next.innerHTML;
  }
  function sectionLoadFailure(title,error,retryId,busy){
-  return `<div class="panel"><h3>${escape(title)}</h3><p data-section-load-error>${escape(error)}</p><button type="button" class="section-retry" id="${escape(retryId)}" ${busy?'aria-disabled="true"':''}><span>Повторить</span><span>Повторяем…</span></button></div>`;
+  const id=escape(retryId);
+  return `<div class="panel"><h3>${escape(title)}</h3><button type="button" class="section-retry" id="${id}" aria-describedby="${id}-message" ${busy?'aria-disabled="true"':''}><span>Повторить</span><span>Повторяем…</span></button><p class="section-load-error" id="${id}-message" data-section-load-error>${escape(error)}</p></div>`;
  }
  function refreshSectionResults(region,{failure,busy,render,decorate}){
   const retry=region.querySelector('.section-retry');

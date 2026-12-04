@@ -26,6 +26,12 @@ test('description disclosure and mutations are separate keyboard targets, includ
  assert.match(html,/Сохранена справочная ссылка; описание не импортировано/);assert.doesNotMatch(html,/undefined|null/);
 });
 
+test('campaign retry stays before changing error text and describes its current reason',()=>{
+ const render=vm.runInContext('SkazUI.sectionLoadFailure',context);
+ const output=render('Карта недоступна','<b>Новый отказ</b>','map-retry',false);
+ assert.match(output,/<button[^>]+aria-describedby="map-retry-message"[^>]*>.*<\/button><p[^>]+id="map-retry-message"[^>]*>&lt;b&gt;Новый отказ&lt;\/b&gt;/);
+});
+
 test('campaign results keep the retry button through waiting and another failure',()=>{
  const update=vm.runInContext('SkazUI.refreshSectionResults',context);
  const attributes=new Map();
