@@ -148,6 +148,11 @@ dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24p
 #wallet-operation-preview { min-block-size: 2.8em; }
 #wallet-operation-status { min-block-size: 1.4em; }
 #wallet-operation-retry[hidden] { display: none; }
+#wallet-operations #wallet-operation-retry[aria-disabled="true"] {
+  opacity: 1;
+  background: var(--panel);
+  color: var(--muted);
+}
 @media (max-width: 360px) {
   .wallet-amount-controls { grid-template-columns: minmax(0, 1fr); }
 }
