@@ -57,6 +57,7 @@ test('wallet presentation groups whole coins without changing the amount in gold
   assert.equal(presentation.coinCount(999999999),'999 999 999');
   assert.equal(presentation.coinCount(1000000000),'1 000 000 000');
   assert.equal(presentation.coinGold(2793),'27,93 зм');
+  assert.equal(presentation.coinGold(1110898792717),'11 108 987 927,17 зм');
 });
 test('wallet changes preserve exact copper, use the selected coin first and return deterministic change', () => {
   const receive = (coin, amount) => Wallet.operation(7, coins, {coin, kind:'receive', amount});
