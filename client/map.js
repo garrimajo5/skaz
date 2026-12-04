@@ -18,7 +18,7 @@ const SkazMap = (() => {
     if (!slice.length) {
       if (data.length) return '<div class="panel"><h3>Места не найдены</h3><p>Измени название или фильтр посещения.</p></div>';
       const writable=SkazStorage.can?.('shared')??true;
-      const first=SkazStorage.access?.()?.shared===false?'':`<button type="button" class="primary section-first-action" id="new-place-empty" ${writable?'':'disabled'}>Добавить первое место</button>`;
+      const first=SkazStorage.access?.()?.shared===false?'':`<button type="button" class="primary section-first-action" id="new-place-empty" data-section-focus-return="new-place" ${writable?'':'disabled'}>Добавить первое место</button>`;
       return `<div class="panel"><h3>Начни свою карту</h3><p>Добавь поселение, ориентир или опасное место и запиши, что о нём известно.</p>${first}</div>`;
     }
     const chosen = slice.find(p => p.id === selected);
