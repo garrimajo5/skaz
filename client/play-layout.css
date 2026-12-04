@@ -1464,8 +1464,103 @@ body[data-page="play"] .play-layout { display: block; }
 #book-add-spell:not([aria-disabled="true"]) .book-add-wait,
 #book-add-spell[aria-disabled="true"] .book-add-label { visibility: hidden; }
 #book-add-spell[aria-disabled="true"] { background: var(--raised); color: var(--muted); cursor: not-allowed; }
-.workspace-prepare .workspace-content :is(.catalog-tile, .book-row) {
+.workspace-prepare .workspace-content .catalog-tile {
   background: var(--workspace-play-card-bg, var(--panel));
+}
+
+.personal-book { container-type: inline-size; }
+.personal-book .book-toolbar { gap: 8px 12px; }
+.personal-book .book-scopes button { padding: 8px 14px; font-size: var(--ui-secondary); }
+.personal-book .book-scopes button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--ink); }
+.personal-book .book-circle { display: block; margin-block: 16px; }
+.personal-book .book-circle h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 8px;
+}
+.book-circle h2 small { margin-inline-start: auto; font: 600 var(--ui-small) Inter, sans-serif; color: var(--muted); }
+.book-circle-badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  padding-inline: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--accent);
+  font: 600 var(--ui-secondary) Inter, sans-serif;
+}
+.book-spell-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@container (min-width: 640px) {
+  .book-spell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 960px) {
+  .book-spell-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.book-spell-card {
+  min-inline-size: 0;
+  border: 1px solid var(--workspace-play-card-line, var(--line));
+  border-inline-start-width: 3px;
+  border-radius: var(--radius-m);
+  background: var(--workspace-play-card-bg, var(--panel));
+}
+.book-spell-card.is-cantrip { border-inline-start-color: var(--accent); }
+.book-spell-open {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 171px;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.book-spell-open:focus-visible { outline-offset: -2px; }
+.book-spell-main {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-block-size: 64px;
+  padding: 8px 10px;
+}
+.book-spell-main:has(.skaz-art) { grid-template-columns: var(--touch) minmax(0, 1fr); }
+.book-spell-main .skaz-art { inline-size: var(--touch); block-size: var(--touch); }
+.book-spell-name { display: grid; min-inline-size: 0; gap: 2px; }
+.book-spell-name strong { font-size: var(--ui-body); }
+.book-spell-name small, .book-spell-mark { color: var(--muted); font-size: var(--ui-small); }
+.book-spell-mark { color: var(--accent); }
+.book-spell-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.book-spell-facts > span { display: grid; align-content: start; gap: 2px; min-inline-size: 0; padding: 6px 8px; }
+.book-spell-facts > span + span { border-inline-start: 1px solid var(--line); }
+.book-spell-facts small { color: var(--muted); font-size: var(--ui-small); }
+.book-spell-missing { padding: 8px 10px; color: var(--muted); }
+.book-spell-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: auto;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: var(--ui-small);
+}
+.book-spell-tags > span {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
 }
 @media (max-width: 700px) {
   body[data-page="play"] .play-heading { flex-wrap: wrap; }

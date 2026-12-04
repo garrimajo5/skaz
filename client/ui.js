@@ -2,6 +2,14 @@
 // only by the caller's trusted templates, never passed through from imported data.
 const SkazUI = (()=>{
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const spellSchools=Object.freeze({
+  abjuration:'Ограждение',conjuration:'Вызов',divination:'Прорицание',enchantment:'Очарование',
+  evocation:'Воплощение',illusion:'Иллюзия',necromancy:'Некромантия',transmutation:'Преобразование'
+ });
+ function spellRange(range,{unit='фт',sight='В пределах видимости'}={}){
+  if(range?.type==='feet'&&range.feet!=null)return range.feet+' '+unit;
+  return {self:'На себя',touch:'Касание',sight,unlimited:'Не ограничена',special:'Особая'}[range?.type]||'';
+ }
  function entryRow({entry,name,metadata='',badge='',description='',extra='',actions='',className='',detailsClass='',primary=null,preview=''}){
   if(primary){
    if(!['data-personal-spell','data-catalog-entry'].includes(primary.attribute))throw new Error('Unsupported row action');
@@ -41,5 +49,5 @@ const SkazUI = (()=>{
    }
   }
  }
- return {entryRow,patchButton,noticePlacement,noticeClearance};
+ return {entryRow,spellSchools,spellRange,patchButton,noticePlacement,noticeClearance};
 })();

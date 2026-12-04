@@ -104,16 +104,25 @@ test('personal ritual and concentration filters intersect and do not treat unkno
  h.setKey('other:0');h.search('stale','prepared','0',{concentration:'true'});assert.doesNotMatch(h.view(),/stale|value="true" selected/);
 });
 
-test('book groups circles before name and keeps inline descriptions escaped',async()=>{
+test('book groups cards by circle and keeps a single accessible reader with short facts',async()=>{
  const h=harness();h.view();h.tasks.shift()();const a=item(2),b=item(1),c=item(0);a.entry.text='<script>unsafe</script>';h.requests[0].resolve({entries:[a,b,c]});await settle();
- const html=h.region.innerHTML;assert.ok(html.indexOf('Заклинание 0')<html.indexOf('Заклинание 1'));assert.ok(html.indexOf('Заклинание 1')<html.indexOf('Заклинание 2'));assert.match(html,/Заговоры/);assert.match(html,/entry-primary/);assert.doesNotMatch(html,/<details|Читать и изменить/);assert.doesNotMatch(html,/<script>|\[object Object\]/);assert.match(html,/60 фт/);
+ const html=h.region.innerHTML;
+ assert.ok(html.indexOf('Заклинание 0')<html.indexOf('Заклинание 1'));
+ assert.ok(html.indexOf('Заклинание 1')<html.indexOf('Заклинание 2'));
+ assert.match(html,/Заговоры/);
+ assert.equal((html.match(/data-personal-spell=/g)||[]).length,3);
+ assert.match(html,/book-spell-open[^>]*data-personal-spell="spell:0"\s+aria-label="Описание и отметка: Заклинание 0"/);
+ assert.match(html,/<small>Время<\/small><span>&lt;action&gt;/);
+ assert.match(html,/<small>Дистанция<\/small><span>60 фт/);
+ assert.match(html,/<small>Длительность<\/small><span>1 минута/);
+ assert.doesNotMatch(html,/<details|Читать и изменить|<script>|\[object Object\]/);
 });
 
 
 test('book starts with prepared spells, explicit scope changes retain query and reset restores prepared',async()=>{
  const h=harness(true);assert.match(h.view(),/data-book-scope="prepared" aria-pressed="true"/);h.tasks.shift()();h.requests[0].resolve({entries:[item(0),item(1),item(2)]});await settle();assert.match(h.region.innerHTML,/Заклинание 1/);assert.doesNotMatch(h.region.innerHTML,/Заклинание 0|Заклинание 2/);
  h.click('',{bookScope:'all'});h.view();h.search('Magic 2','all');assert.match(h.region.innerHTML,/Заклинание 2/);h.click('',{bookScope:'prepared'});h.view();h.search('Magic 2','prepared');assert.match(h.region.innerHTML,/Заклинания не найдены/);
- h.click('personal-spell-reset');assert.match(h.view(),/data-book-scope="prepared" aria-pressed="true"/);assert.match(h.view(),/book-row/);assert.doesNotMatch(h.view(),/catalog-card/);
+ h.click('personal-spell-reset');assert.match(h.view(),/data-book-scope="prepared" aria-pressed="true"/);assert.match(h.view(),/book-spell-card/);assert.doesNotMatch(h.view(),/catalog-card/);
 });
 
 test('scope and reset synchronize the open filter without a full page render',async()=>{
