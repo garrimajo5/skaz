@@ -671,13 +671,15 @@ function releaseDialogNotice(){
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
 }
+function closeSessionMenuForAction(){
+ const menu=$('#session-menu');
+ if(!menu?.open)return;
+ const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
+ menu.open=false;
+ if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
+}
 function modal(html,{retainView=false}={}){
- const menu=document.getElementById('session-menu');
- if(menu?.open){
-  const focusInMenu=document.activeElement?.closest?.('#session-menu')===menu;
-  menu.open=false;
-  if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
- }
+ closeSessionMenuForAction();
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
   const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet');
@@ -773,7 +775,7 @@ function positionWorkspaceNotice(){
  const top=topUndo?(viewport?.offsetTop??0):bounds.top;
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const headingControls=topUndo?'#session-menu-trigger, .play-heading h1, .play-heading button, ':'';
- const controls=$$(headingControls+'#workspace-health, #workspace-wallet, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
+ const controls=$$(headingControls+'.sidebar, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+workspaceNoticeControls[page]).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
@@ -793,7 +795,7 @@ function positionWorkspaceNotice(){
   if(shift===undefined){
    message.classList.add('workspace-notice-icon-only');
    shift=offset();
-   if(shift===undefined&&tightNoticePages.has(page))shift=offset(0);
+   if(shift===undefined&&(tightNoticePages.has(page)||$('#session-menu')?.open))shift=offset(0);
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
     shift=offset();
@@ -877,6 +879,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false}={}){
    used=true;
    clearTimeout(toastTimer);
    const target=hide();
+   closeSessionMenuForAction();
    action.disabled=true;
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.
@@ -1094,7 +1097,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(event.target.matches?.('.book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
+ if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);
@@ -1197,6 +1200,10 @@ if(typeof ResizeObserver!=='undefined'){
 }
 
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.getElementById('dialog')?.open){const menu=document.getElementById('session-menu');if(menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}}});
-document.addEventListener('pointerdown',event=>{const menu=document.getElementById('session-menu');if(menu?.open&&!event.target.closest?.('#session-menu'))menu.open=false;});
+document.addEventListener('pointerdown',event=>{
+ const menu=$('#session-menu');
+ // Undo closes the menu on activation so its button cannot move during a press.
+ if(menu?.open&&!event.target.closest?.('#session-menu, #toast #undo'))menu.open=false;
+});
 
 SkazCharacterSheet.bindTrackerGestures();

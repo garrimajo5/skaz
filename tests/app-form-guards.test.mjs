@@ -14,13 +14,13 @@ const presentationSource=await readFile(new URL('../client/play-presentation.js'
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}={}){
- let editable=true,revision=0;const elements=new Map(),handlers={},writes=[];
+ let editable=true,revision=0;const elements=new Map(),handlers={},writes=[],pointerHandlers=[];
  const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
-  document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>handlers[key]=fn},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
+  document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{if(key==="pointerdown")pointerHandlers.push(fn);else handlers[key]=fn;}},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(source,context);
- return {get,writes,focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
+ return {get,writes,pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
 test('focusing a bottom navigation button reveals it in both scroll directions',()=>{
@@ -279,9 +279,12 @@ test('undo across screens returns to the destination focus only within the same 
   const link=name=>({isConnected:true,focus(options){log.push([name,options.preventScroll]);document.activeElement=this;}});
   const trigger=link('origin');
   const focus=link('destination');
+  const menu=$('#session-menu'),summary=link('menu');
+  menu.querySelector=selector=>selector==='summary'?summary:null;
+  focus.closest=selector=>menu.open&&selector==='#session-menu'?menu:null;
   main.focus=options=>{log.push(['main',options.preventScroll]);document.activeElement=main;};
   note.contains=element=>element===undo;
-  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false,returnTrip=false}={}){
+  function undoFromNewScreen({disconnect=false,changeGame=false,leaveUndo=false,returnTrip=false,openMenu=false}={}){
    go('hero');
    context='same';
    focus.isConnected=true;
@@ -290,6 +293,7 @@ test('undo across screens returns to the destination focus only within the same 
    globalThis.SkazMap={view:()=>''};
    go('map');
    if(returnTrip)go('hero');
+   menu.open=openMenu;
    document.activeElement=undo;
    rememberToastFocus({relatedTarget:focus});
    if(disconnect)focus.isConnected=false;
@@ -302,9 +306,10 @@ test('undo across screens returns to the destination focus only within the same 
   undoFromNewScreen({changeGame:true});
   undoFromNewScreen({leaveUndo:true});
   undoFromNewScreen({returnTrip:true});
+  undoFromNewScreen({openMenu:true});
   return JSON.stringify(log);
  })()`));
- assert.deepEqual(results,[['destination',true],['main',true],['destination',true]]);
+ assert.deepEqual(results,[['destination',true],['main',true],['destination',true],['destination',true],['menu',true]]);
 });
 test('undo restores the same counter when settlement replaced its original control',()=>{
  const h=harness({hash:"#play"});
@@ -1133,6 +1138,49 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
   'let shift="";notice.style={removeProperty(){shift="";},setProperty(name,value){shift=value;}};'+
   'positionWorkspaceNotice();return shift;})()');
  assert.equal(shift,'0px 266px');
+});
+
+test('workspace undo clears the side navigation without reserving it on compact screens',()=>{
+ const h=harness({hash:'#play'});
+ h.run(uiSource);
+ const shifts=h.run(`
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.getBoundingClientRect=()=>({left:150,right:256,top:8,bottom:52,width:106});
+  window.innerWidth=1000;
+  window.innerHeight=650;
+  $('.bottomnav').getBoundingClientRect=()=>({height:0});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const original=document.querySelector;
+  document.querySelector=selector=>selector==='.concentration-question'?null:original(selector);
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible'});
+  let width=222;
+  const sidebar={getBoundingClientRect:()=>({left:0,right:width,top:0,bottom:650,width})};
+  document.querySelectorAll=selector=>selector.includes('.sidebar,')?[sidebar]:[];
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  positionWorkspaceNotice();
+  const wide=shift;
+  width=0;
+  positionWorkspaceNotice();
+  JSON.stringify({wide,compact:shift});
+ `);
+ assert.deepEqual(JSON.parse(shifts),{wide:'80px 0px',compact:''});
+});
+test('the open session menu waits for Undo activation before closing',()=>{
+ const h=harness();
+ const menu=h.get('#session-menu');
+ menu.open=true;
+ h.run("toast('Изменение сохранено',()=>{})");
+ h.pointerDown({closest:selector=>selector.includes('#toast #undo')?h.get('#undo'):null});
+ assert.equal(menu.open,true);
+ h.get('#undo').onclick();
+ assert.equal(menu.open,false);
+
+ menu.open=true;
+ h.pointerDown({closest:()=>null});
+ assert.equal(menu.open,false);
 });
 
 test('journal uses a type without a separator for untimed entries and escapes imported labels',()=>{

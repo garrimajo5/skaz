@@ -598,7 +598,8 @@ body[data-theme="polar"] .play-effects {
     scroll-padding-block-start: calc(var(--workspace-header-height, var(--workspace-heading-height)) + 8px);
   }
   body {
-    --workspace-nav-width: clamp(146px, 14.75vw, 225px);
+    /* Reserve room for sidebar labels when the browser enlarges text. */
+    --workspace-nav-width: max(clamp(146px, 14.75vw, 225px), min(30vw, calc(17ch + 4px)));
     --workspace-quick-width: 300px;
   }
   #toast {
