@@ -1229,7 +1229,39 @@ function revealSectionFormField(){
   field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
 }
+const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
+let workspaceNavFocus=null;
+function rememberWorkspaceNavigationFocus(event){
+ const target=event.target.closest?.(workspaceNavButtons);
+ workspaceNavFocus=target?{
+  target, current:target.getAttribute('aria-current')==='page',
+  route:routeVersion, context:SkazStorage.contextKey(),
+ }:null;
+}
+function clearWorkspaceNavigationFocus(event){
+ // A breakpoint can blur a hidden button without providing another focus target.
+ if(event.target===workspaceNavFocus?.target&&!event.relatedTarget&&event.target.getClientRects().length){
+  workspaceNavFocus=null;
+ }
+}
+function restoreWorkspaceNavigationFocus(){
+ const focus=workspaceNavFocus;
+ if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
+ const {target,current}=focus;
+ if(!target.isConnected||target.getClientRects().length||
+    (document.activeElement!==target&&document.activeElement!==document.body))return;
+ const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
+ const matchingCurrent=current&&visible.find(button=>button.getAttribute('aria-current')==='page');
+ const destination=target.dataset.page??'campaign';
+ const matchingDestination=visible.find(button=>button.dataset.page===destination);
+ const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
+ (matchingCurrent||matchingDestination||compactMap)?.focus({preventScroll:true});
+}
+document.addEventListener('focusin',rememberWorkspaceNavigationFocus);
+document.addEventListener('focusout',clearWorkspaceNavigationFocus);
 function revealWorkspaceAfterResize(){
+ if(page==='campaign')syncWorkspaceNavigation();
+ restoreWorkspaceNavigationFocus();
  revealSectionFormField();
  revealCharacterTabsAtTop();
 }
@@ -1246,7 +1278,6 @@ if(typeof ResizeObserver!=='undefined'){
  let navWidth = 0;
  let navScrollWidth = 0;
  const measure = () => {
-  if(page==='campaign')syncWorkspaceNavigation();
   if(nav && (nav.clientWidth !== navWidth || nav.scrollWidth !== navScrollWidth)){
    navWidth = nav.clientWidth;
    navScrollWidth = nav.scrollWidth;

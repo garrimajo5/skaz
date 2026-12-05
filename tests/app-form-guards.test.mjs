@@ -419,6 +419,44 @@ test('workspace navigation selects the visible destination for people and the ma
   mapDirect:['sidebar-map','compact-map'],
  });
 });
+test('a responsive navigation focus handoff only restores a hidden control in its original view',()=>{
+ const h=harness();
+ const outcomes=h.run(`
+  const log=[];
+  const button=(name,page,current)=>({
+   name,isConnected:true,visible:true,dataset:{page},closest(){return this;},
+   getAttribute:()=>current?'page':'false',getClientRects(){return this.visible?[{}]:[];},
+   focus({preventScroll}){log.push([name,preventScroll]);document.activeElement=this;},
+  });
+  const people=button('people',undefined,true);
+  const library=button('sidebar-library','library',false);
+  const campaign=button('campaign','campaign',true);
+  const compactLibrary=button('bottom-library','library',false);
+  document.querySelectorAll=()=>[campaign,compactLibrary];
+  function resize(origin,{keepVisible=false,leave=false,blur=false,changeRoute=false,changeGame=false}={}){
+   let game='one';
+   SkazStorage.contextKey=()=>game;
+   origin.visible=true;
+   rememberWorkspaceNavigationFocus({target:origin});
+   if(blur)clearWorkspaceNavigationFocus({target:origin,relatedTarget:null});
+   origin.visible=keepVisible;
+   if(!keepVisible)clearWorkspaceNavigationFocus({target:origin,relatedTarget:null});
+   document.activeElement=leave?{tagName:'INPUT'}:document.body;
+   if(changeRoute)routeVersion++;
+   if(changeGame)game='two';
+   restoreWorkspaceNavigationFocus();
+  }
+  resize(people);
+  resize(library);
+  resize(library,{keepVisible:true});
+  resize(library,{leave:true});
+  resize(library,{blur:true});
+  resize(library,{changeRoute:true});
+  resize(library,{changeGame:true});
+  JSON.stringify(log)
+ `);
+ assert.deepEqual(JSON.parse(outcomes),[['campaign',true],['bottom-library',true]]);
+});
 test('map omits combat controls and Quick Access brings them back',()=>{
  const h=harness();
  h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};page='map';render();");
