@@ -1,0 +1,517 @@
+{
+  "dpi": 200,
+  "maxPixels": 12000000,
+  "maxSide": 10000,
+  "pypdf": "6.21.4",
+  "pypdfium2": "5.13.0",
+  "pdfium": "153.0.7999.0",
+  "poppler": "pdftoppm version 26.11.0",
+  "cases": [
+    {
+      "id": "area-at-limit",
+      "sourceSha256": "c651f2dcddd460441e770cb9e174edd4ed1e6214884371041429a65ea2dabc83",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        1440,
+        1080
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        1440,
+        1080
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          1440.0,
+          1080.0
+        ],
+        "plannedRaster": [
+          4000,
+          3000
+        ],
+        "raster": [
+          4000,
+          3000
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "1440",
+          "1080"
+        ],
+        "raster": [
+          4000,
+          3000
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "area-one-row-above",
+      "sourceSha256": "4d410d81e2ba5f63d504e512ab5c0b05ebc1d6832a8a41e944a07cf7089bb200",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        1440,
+        1080.36
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        1440,
+        1080.36
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          1440.0,
+          1080.3599853515625
+        ],
+        "plannedRaster": [
+          4000,
+          3001
+        ],
+        "raster": [
+          4000,
+          3001
+        ],
+        "pixelCount": 12004000,
+        "withinRasterBudget": false
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "1440",
+          "1080.36"
+        ],
+        "raster": [
+          4000,
+          3001
+        ],
+        "pixelCount": 12004000,
+        "withinRasterBudget": false
+      }
+    },
+    {
+      "id": "area-fractional-width",
+      "sourceSha256": "cc7566529bef72af07bc5ca387dae2070e1e5d0e3c2dab7cee5cb12aa8046440",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        691.2,
+        2250
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        691.2,
+        2250
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          691.2000122070312,
+          2250.0
+        ],
+        "plannedRaster": [
+          1921,
+          6250
+        ],
+        "raster": [
+          1921,
+          6250
+        ],
+        "pixelCount": 12006250,
+        "withinRasterBudget": false
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "691.2",
+          "2250"
+        ],
+        "raster": [
+          1920,
+          6250
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "area-fractional-portrait",
+      "sourceSha256": "0eab32f91280acad5e366475b09effabb351e5e68dbb53b8530cdd1df3228d86",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        1382.4,
+        1125
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        1382.4,
+        1125
+      ],
+      "rotation": 90,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          1125.0,
+          1382.4000244140625
+        ],
+        "plannedRaster": [
+          3125,
+          3841
+        ],
+        "raster": [
+          3125,
+          3841
+        ],
+        "pixelCount": 12003125,
+        "withinRasterBudget": false
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "1382.4",
+          "1125"
+        ],
+        "raster": [
+          3125,
+          3840
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "area-fractional-just-below",
+      "sourceSha256": "9589d88fb8fb21e65091d018f77d6e51a92b52b3f8561aea75d4db761610a59d",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        691.19995,
+        2250
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        691.19995,
+        2250
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          691.199951171875,
+          2250.0
+        ],
+        "plannedRaster": [
+          1920,
+          6250
+        ],
+        "raster": [
+          1920,
+          6250
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "691.2",
+          "2250"
+        ],
+        "raster": [
+          1920,
+          6250
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "area-fractional-just-above",
+      "sourceSha256": "e55109ac8e41a22aac891c9f12ec6e4624cea4c5c81d7033b7e154145b95052c",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        691.20005,
+        2250
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        691.20005,
+        2250
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          691.2000732421875,
+          2250.0
+        ],
+        "plannedRaster": [
+          1921,
+          6250
+        ],
+        "raster": [
+          1921,
+          6250
+        ],
+        "pixelCount": 12006250,
+        "withinRasterBudget": false
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "691.2",
+          "2250"
+        ],
+        "raster": [
+          1921,
+          6250
+        ],
+        "pixelCount": 12006250,
+        "withinRasterBudget": false
+      }
+    },
+    {
+      "id": "area-fractional-crop",
+      "sourceSha256": "a058718cfb93269ab009f38747f129e5af1aa7d31ef85fd5d7d4adaf1c227773",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        768,
+        2300
+      ],
+      "cropBoxPt": [
+        40,
+        25,
+        731.2,
+        2275
+      ],
+      "rotation": 270,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          2250.0,
+          691.2000122070312
+        ],
+        "plannedRaster": [
+          6250,
+          1921
+        ],
+        "raster": [
+          6250,
+          1921
+        ],
+        "pixelCount": 12006250,
+        "withinRasterBudget": false
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "691.2",
+          "2250"
+        ],
+        "raster": [
+          6250,
+          1920
+        ],
+        "pixelCount": 12000000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "side-at-limit-after-rotation",
+      "sourceSha256": "13811b8f8957ccd0e2df17ecd5f89a216576973d1e01c0248f89ff5f13eb7213",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        3600,
+        36
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        3600,
+        36
+      ],
+      "rotation": 90,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          36.0,
+          3600.0
+        ],
+        "plannedRaster": [
+          100,
+          10000
+        ],
+        "raster": [
+          100,
+          10000
+        ],
+        "pixelCount": 1000000,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "3600",
+          "36"
+        ],
+        "raster": [
+          100,
+          10000
+        ],
+        "pixelCount": 1000000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "side-just-above-after-rotation",
+      "sourceSha256": "92af8366cf844f4a714420453a1a06a3947354820fd62c62e60539f4ec9e7b9f",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        3600.001,
+        36
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        3600.001,
+        36
+      ],
+      "rotation": 90,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          36.0,
+          3600.0009765625
+        ],
+        "plannedRaster": [
+          100,
+          10001
+        ],
+        "raster": [
+          100,
+          10001
+        ],
+        "pixelCount": 1000100,
+        "withinRasterBudget": false
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "3600",
+          "36"
+        ],
+        "raster": [
+          100,
+          10001
+        ],
+        "pixelCount": 1000100,
+        "withinRasterBudget": false
+      }
+    },
+    {
+      "id": "small-page-default-unit",
+      "sourceSha256": "7ca3463fd7bc3863518a0a99dc2cf290bd3b10b32d14c040a19a73fba5cacde5",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        72,
+        36
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        72,
+        36
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          72.0,
+          36.0
+        ],
+        "plannedRaster": [
+          200,
+          100
+        ],
+        "raster": [
+          200,
+          100
+        ],
+        "pixelCount": 20000,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "72",
+          "36"
+        ],
+        "raster": [
+          200,
+          100
+        ],
+        "pixelCount": 20000,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "small-page-user-unit",
+      "sourceSha256": "200064974a7f548f4455a7c3398477db73056fa64c5358b2b362f437766972b7",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        72,
+        36
+      ],
+      "cropBoxPt": [
+        0.0,
+        0.0,
+        72,
+        36
+      ],
+      "rotation": 0,
+      "userUnit": 2,
+      "pdfium": {
+        "displaySizePt": [
+          72.0,
+          36.0
+        ],
+        "plannedRaster": [
+          200,
+          100
+        ],
+        "raster": [
+          200,
+          100
+        ],
+        "pixelCount": 20000,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "72",
+          "36"
+        ],
+        "raster": [
+          200,
+          100
+        ],
+        "pixelCount": 20000,
+        "withinRasterBudget": true
+      }
+    }
+  ]
+}
