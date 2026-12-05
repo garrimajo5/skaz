@@ -733,7 +733,8 @@ function modal(html,{retainView=false,onCancel=null}={}){
  if(typeof html==='string')content.innerHTML=html;
  else content.replaceChildren(html);
  const picker=content.querySelector('.catalog-picker');
- dialog.toggleAttribute('data-class-advancement',Boolean(content.querySelector('#class-advancement-host')));
+ if(content.querySelector('#class-advancement-host'))dialog.setAttribute('data-class-advancement','');
+ else dialog.removeAttribute('data-class-advancement');
  if(picker)dialog.setAttribute('data-catalog-picker',picker.id);
  else dialog.removeAttribute('data-catalog-picker');
  const title=content.querySelector('h1,h2');
