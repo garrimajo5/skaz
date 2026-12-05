@@ -486,8 +486,9 @@ const SkazCampaign = (function(){
   /**
    * @param {HTMLElement} main
    * @param {{section: string, focus: boolean} | null} entry An explicit section requested by the outer navigation.
+   * @param {string} [returnLabel] Label for the route that the heading returns to.
    */
-  function mount(main, entry=null){
+  function mount(main, entry=null, returnLabel='Вернуться в игру'){
     const scope=api().scope();
     const existing=main.querySelector('#campaign-screen');
     const section=entry&&Object.hasOwn(sections,entry.section)?entry.section:null;
@@ -505,7 +506,7 @@ const SkazCampaign = (function(){
         actor,
         title:'Кампания',
         titleId:'campaign-title',
-        returnToGame:true,
+        returnLabel,
         content:`<section id="campaign-screen" class="campaign-screen">${sectionMarkup()}</section>`
       });
       root=el('campaign-screen');

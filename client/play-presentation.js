@@ -37,7 +37,7 @@
  * @property {string} [titleId] Focus target when a page is mounted in place.
  * @property {string} [sectionNavigation] Shared tab navigation, before page actions.
  * @property {string} [actions] Trusted commands for the section below the actor strip.
- * @property {boolean} [returnToGame] Keep the campaign return in the heading.
+ * @property {string} [returnLabel] Label for the campaign return in the heading.
  * @property {string} content Trusted markup from the current page renderer.
  * @property {boolean} [mapOnly] Maps have a full-width layout without the combat panel.
  */
@@ -254,7 +254,7 @@ const SkazPlayPresentation = (() => {
 
   /** @param {PreparationScreen} view */
   function prepare(view) {
-    const back = view.returnToGame ? '<button type="button" class="workspace-return-action" data-campaign-action="return-game" aria-label="Вернуться в игру" title="Вернуться в игру"><span class="heading-action-icon" data-ui-icon="arrow-left" aria-hidden="true"></span><span class="heading-action-label">Вернуться в игру</span></button>' : '';
+    const back = view.returnLabel ? `<button type="button" class="workspace-return-action" data-campaign-action="return-game" aria-label="${escape(view.returnLabel)}" title="${escape(view.returnLabel)}"><span class="heading-action-icon" data-ui-icon="arrow-left" aria-hidden="true"></span><span class="heading-action-label">${escape(view.returnLabel)}</span></button>` : '';
     return `<section class="play-screen workspace-prepare${view.sectionNavigation?' workspace-character':''}${view.mapOnly?' workspace-map':''}">
       ${heading(view.title, view.actor.session, back, view.titleId)}
       ${actorStrip(view.actor)}
