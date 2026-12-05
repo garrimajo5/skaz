@@ -782,7 +782,7 @@ const workspaceNoticeControls={
   ', .book-toolbar :is(a, button, summary, input, select)'+
   ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button',
  // Keep the visible labels of full-card and full-row buttons clear.
- library:'.catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
+ library:'.workspace-actions button, .catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
 };
 const tightNoticePages=new Set(['map','quests','journal','library','spells']);
 let workspaceNoticeFrame=0;

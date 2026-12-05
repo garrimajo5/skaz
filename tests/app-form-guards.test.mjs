@@ -213,6 +213,7 @@ test('resource notifications clear action controls in workspace lists',()=>{
    ['quests','#personal-quest-results'],
    ['journal','#proposal-results'],
    ['library','.catalog-row .entry-primary .entry-name'],
+   ['library','.workspace-actions button'],
    ['spells','#personal-spell-results :is(button:not(.entry-primary), .entry-name)'],
   ];
   return JSON.stringify(lists.map(([route,region])=>{
@@ -222,7 +223,7 @@ test('resource notifications clear action controls in workspace lists',()=>{
    return shift;
   }));
  })()`));
- assert.deepEqual(shifts,['translate(0px, -79px)','translate(0px, -79px)','translate(0px, -79px)','translate(0px, -79px)']);
+ assert.deepEqual(shifts,Array(5).fill('translate(0px, -79px)'));
 });
 
 test('inventory notice placement ignores a hidden undo that still reserves its space',()=>{
