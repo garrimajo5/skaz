@@ -407,6 +407,26 @@ test('resource focus keeps the same mark when spending changes its direction',()
  assert.deepEqual(JSON.parse(result),[['second',true],['first',true]]);
 });
 
+test('a retained tracker losing access moves focus within its own resource panel',()=>{
+ const h=harness();
+ const calls=h.run(`(()=>{
+  const calls=[];
+  const disabled={disabled:true,dataset:{resource:'slot1'}};
+  const list={focus:({preventScroll})=>calls.push(preventScroll)};
+  const quick={
+   contains:node=>node===disabled,
+   querySelectorAll:()=>[disabled],
+   querySelector:()=>list,
+  };
+  const position={field:'resource',id:'slot1',index:0};
+  document.activeElement=disabled;
+  restoreQuickResourceFocus(quick,position);
+  document.activeElement={disabled:true};
+  restoreQuickResourceFocus(quick,position);
+  return calls;
+ })()`);
+ assert.deepEqual([...calls],[true]);
+});
 test('resource rendering restores a rebuilt quick action in its own panel',()=>{
  const h=harness();
  const result=h.run(`(()=>{

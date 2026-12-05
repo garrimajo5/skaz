@@ -437,7 +437,10 @@ function quickResourceTarget(quick,position){
  return (replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled))||quick.querySelector('.quick-resources');
 }
 function restoreQuickResourceFocus(quick,position){
- if(document.activeElement===document.body)quickResourceTarget(quick,position)?.focus({preventScroll:true});
+ const active=document.activeElement;
+ if(active===document.body||active?.disabled&&quick?.contains(active)){
+  quickResourceTarget(quick,position)?.focus({preventScroll:true});
+ }
 }
 function render(change,{resourceSettled=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
