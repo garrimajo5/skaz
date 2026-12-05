@@ -79,13 +79,26 @@ const SkazUI = (()=>{
    }
   }
  }
- function dialogReturn(panel,trigger,valid,{scrollRegion=null,restoreLayout=null}={}){
+ // A software keyboard can shrink the visible area without resizing the page.
+ function updatePickerViewport(dialog,viewport,layoutHeight){
+  if(!dialog||!viewport)return;
+  const reduced=dialog.open&&dialog.querySelector('.catalog-picker')&&viewport.scale===1&&layoutHeight-viewport.height>48;
+  if(reduced){
+   dialog.setAttribute('data-catalog-picker-viewport',viewport.height<172?'compact':'');
+   dialog.style.setProperty('--catalog-picker-top',Math.ceil(viewport.offsetTop)+'px');
+   dialog.style.setProperty('--catalog-picker-height',Math.floor(viewport.height)+'px');
+  }else if(dialog.hasAttribute('data-catalog-picker-viewport')){
+   dialog.removeAttribute('data-catalog-picker-viewport');
+   dialog.style.removeProperty('--catalog-picker-top');
+   dialog.style.removeProperty('--catalog-picker-height');
+  }
+ }
+ function dialogReturn(panel,trigger,valid,{scrollRegion=null}={}){
   const dialog=document.getElementById('dialog'),content=document.getElementById('dialog-content');
   const offsets=[content,scrollRegion].filter(Boolean).map(region=>[region,region.scrollTop,region.scrollLeft]);
   return ()=>{
    if(!dialog.open||panel.isConnected||!valid())return false;
    modal(panel);
-   restoreLayout?.();
    for(const [region,top,left] of offsets){
     region.scrollTop=top;
     region.scrollLeft=left;
@@ -103,5 +116,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,updatePickerViewport,dialogReturn,revealInlineControl};
 })();

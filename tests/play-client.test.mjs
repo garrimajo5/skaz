@@ -12,7 +12,7 @@ const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8')
 function harness({spellLearning=null,questRequest=null,dialog=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:()=>null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,
  document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null}={})=>{html=value;nativeCancel=onCancel;get('dialog').open=true;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
- SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
+ SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('play art keeps spell circle, stable action IDs and item quantity independent of image loading',async()=>{
@@ -1035,63 +1035,57 @@ test('editing the spell picker query clears displayed results and invalidates a 
  assert.equal(searches().length,3);
 });
 
-test('the spell picker uses the visual viewport only while it is reduced without zoom',async()=>{
- const windowEvents=new Map(),viewportEvents=new Map(),dialogEvents=new Map();
+test('the common picker viewport follows the keyboard area and clears on close or zoom',async()=>{
  const attributes=new Map(),rules=new Map();
  const dialog={
   open:false,
   searchPanel:true,
-  querySelector:selector=>selector==='#play-search-panel'&&dialog.searchPanel?{}:null,
+  querySelector:selector=>selector==='.catalog-picker'&&dialog.searchPanel?{}:null,
   setAttribute:(name,value)=>attributes.set(name,value),
   getAttribute:name=>attributes.get(name)??null,
   hasAttribute:name=>attributes.has(name),
   removeAttribute:name=>attributes.delete(name),
   style:{setProperty:(name,value)=>rules.set(name,value),removeProperty:name=>rules.delete(name)},
-  addEventListener:(name,fn)=>dialogEvents.set(name,fn),
  };
- const visualViewport={
-  height:311.8,offsetTop:138.4,scale:1,
-  addEventListener:(name,fn)=>viewportEvents.set(name,fn),
- };
- const environment={
-  visualViewport,innerHeight:568,
-  addEventListener:(name,fn)=>windowEvents.set(name,fn),
- };
- const h=harness({dialog,environment});
- await loaded(h);
+ const viewport={height:311.8,offsetTop:138.4,scale:1};
+ const h=harness({dialog});
+ const sync=()=>h.ui.updatePickerViewport(dialog,viewport,568);
+ sync();
+ assert.equal(attributes.size,0);
  h.api.findSpell(()=>{});
- assert.ok(attributes.has('data-play-search-viewport'));
- assert.equal(rules.get('--play-search-top'),'139px');
- assert.equal(rules.get('--play-search-height'),'311px');
- visualViewport.offsetTop=49.2;
- viewportEvents.get('scroll')();
- assert.equal(rules.get('--play-search-top'),'50px');
+ sync();
+ assert.equal(attributes.get('data-catalog-picker-viewport'),'');
+ assert.equal(rules.get('--catalog-picker-top'),'139px');
+ assert.equal(rules.get('--catalog-picker-height'),'311px');
+ viewport.offsetTop=49.2;
+ sync();
+ assert.equal(rules.get('--catalog-picker-top'),'50px');
  const field=h.get('play-search-query'),form=h.get('play-search-form');
  field.value='fire';
  h.document.activeElement=field;
  let buttonFocused=false;
  form.querySelector=()=>({focus:()=>{buttonFocused=true;}});
- visualViewport.height=71;
- viewportEvents.get('resize')();
- assert.equal(attributes.get('data-play-search-viewport'),'compact');
+ viewport.height=71;
+ sync();
+ assert.equal(attributes.get('data-catalog-picker-viewport'),'compact');
  const response=form.onsubmit({preventDefault(){}});
  assert.equal(buttonFocused,true);
  h.requests.at(-1).resolve({ok:true,json:async()=>({entries:[]})});
  await response;
- visualViewport.scale=1.5;
- viewportEvents.get('resize')();
+ viewport.scale=1.5;
+ sync();
  assert.equal(attributes.size,0);
  assert.equal(rules.size,0);
- visualViewport.scale=1;
- windowEvents.get('resize')();
- assert.ok(attributes.has('data-play-search-viewport'));
+ viewport.scale=1;
+ sync();
+ assert.ok(attributes.has('data-catalog-picker-viewport'));
  dialog.searchPanel=false;
- viewportEvents.get('resize')();
+ sync();
  assert.equal(attributes.size,0);
  dialog.searchPanel=true;
- viewportEvents.get('resize')();
+ sync();
  dialog.open=false;
- dialogEvents.get('close')();
+ sync();
  assert.equal(rules.size,0);
  assert.equal(attributes.size,0);
 });
