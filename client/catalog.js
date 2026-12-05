@@ -575,7 +575,7 @@ const SkazCatalog = (() => {
     const present=value=>value!==undefined&&value!==null&&value!=='';
     const add=(label,value)=>facts.push([label,present(value)?String(value):'Не указано']);
     if(entry.spell){const s=entry.spell;
-      levelLabel=s.level===0?'Заговор':Number.isInteger(s.level)?s.level+' круг':'Круг не указан';
+      levelLabel=SkazUI.spellCircleLabel(s.level);
       subtitle=schools[s.school]||'Школа не указана';
       add('Накладывание',s.castingTime);
       add('Дистанция',SkazUI.spellRange(s.range,{sight:'Видимость'}));

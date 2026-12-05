@@ -6,6 +6,16 @@ const SkazUI = (()=>{
   abjuration:'Ограждение',conjuration:'Вызов',divination:'Прорицание',enchantment:'Очарование',
   evocation:'Воплощение',illusion:'Иллюзия',necromancy:'Некромантия',transmutation:'Преобразование'
  });
+ function spellCircleLabel(level){
+  if(level===0)return 'Заговор';
+  return Number.isInteger(level)?level+' круг':'Круг не указан';
+ }
+ function spellIdentityMarkup(entry){
+  const level=escape(spellCircleLabel(entry.spell?.level));
+  const circle=Number.isInteger(entry.spell?.level)?`<span class="spell-circle-label">${level}</span>`:level;
+  const school=spellSchools[entry.spell?.school];
+  return [escape(entry.name.en),circle,escape(school)].filter(Boolean).join(' · ');
+ }
  function spellRange(range,{unit='фт',sight='В пределах видимости'}={}){
   if(range?.type==='feet'&&range.feet!=null)return range.feet+' '+unit;
   return {self:'На себя',touch:'Касание',sight,unlimited:'Не ограничена',special:'Особая'}[range?.type]||'';
@@ -77,5 +87,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,revealInlineControl};
 })();

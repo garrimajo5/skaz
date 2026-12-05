@@ -901,7 +901,7 @@ const SkazPlay = (()=>{
   const paintResults=()=>{
    status.className='visually-hidden';
    status.textContent=`Показано результатов: ${results.length}.`;
-   list.innerHTML=results.map((entry,index)=>`<button class="play-row" data-play-search-result="${index}">${escape(entry.name.ru)} · ${escape(entry.name.en)}</button>`).join('');
+   list.innerHTML=results.map((entry,index)=>`<button type="button" class="play-row play-spell-choice" data-play-search-result="${index}"><strong>${escape(entry.name.ru)}</strong> <small>${SkazUI.spellIdentityMarkup(entry)}</small></button>`).join('');
    const buttons=document.querySelectorAll('[data-play-search-result]');
    for(const button of buttons)button.onclick=()=>{
     const index=Number(button.dataset.playSearchResult);
