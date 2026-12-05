@@ -1070,12 +1070,13 @@ body[data-theme="polar"] .play-effects {
   padding: 4px 8px;
   font-size: var(--ui-small);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .play-battle-controls button[hidden] { display: none; }
 #play-battle-toggle, #play-next-round {
   grid-column: 2;
   grid-row: 1;
-  inline-size: 10em;
+  min-inline-size: 10em;
   align-self: stretch;
 }
 /* Reserve the same grid cell in both battle states. */
@@ -1098,7 +1099,23 @@ body[data-theme="polar"] .play-effects {
 .play-round-title { display: inline-flex; align-items: center; gap: 4px; max-inline-size: 100%; }
 #play-round-label { display: inline-block; inline-size: 4ch; white-space: nowrap; }
 .heading-action-icon { display: none; }
-.workspace-return-action { flex: none; }
+.workspace-return-action { flex: none; white-space: nowrap; }
+/* Give the title the same space on every narrow screen, regardless of its actions. */
+@media (max-width: 520px) {
+  .play-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "session action" "title title";
+    grid-template-rows: minmax(var(--touch, 44px), auto) auto;
+    gap: 0 8px;
+    padding-block: 4px;
+  }
+  .play-heading > div:first-child { display: contents; }
+  .play-heading .play-session { grid-area: session; margin-block: 0; }
+  .play-heading h1 { grid-area: title; }
+  .play-heading > :is(.play-battle-controls, .workspace-return-action) { grid-area: action; }
+  .play-heading :is(.play-battle-controls button, .workspace-return-action) { padding-block: 3px; }
+}
 @media (max-width: 440px) {
   .play-round-title .heading-action-label { display: none; }
   .play-round-copy { display: flex; align-items: center; gap: 3px; }
@@ -1106,10 +1123,10 @@ body[data-theme="polar"] .play-effects {
   #play-battle-toggle, #play-next-round { inline-size: auto; min-inline-size: var(--touch, 44px); padding-inline: 5px; }
 }
 @media (max-width: 389px) {
-  .play-heading { gap: 6px; padding-inline-end: 8px; }
+  .play-heading { column-gap: 6px; padding-inline-end: 8px; }
   .play-heading .heading-action-label { display: none; }
   .play-heading .heading-action-icon { display: inline-flex; }
-  .play-round-copy { display: grid; grid-template-rows: 12px auto; place-items: center; gap: 0; line-height: 1; }
+  .play-round-copy { gap: 2px; line-height: 1; }
   .play-battle-controls .play-round-title svg { width: 12px; height: 12px; }
   .workspace-return-action { inline-size: var(--touch, 44px); padding-inline: 0; }
 }
