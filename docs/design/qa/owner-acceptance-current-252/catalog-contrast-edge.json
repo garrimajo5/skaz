@@ -1,0 +1,155 @@
+{
+  "browser": "158.0.4370.61",
+  "results": [
+    {
+      "width": 1512,
+      "height": 982,
+      "theme": "polar",
+      "reload": true,
+      "item": false,
+      "largeType": false,
+      "lockedContrast": 5.16,
+      "noticeContrast": 8.41,
+      "lost": {
+        "count": 20,
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 20,
+        "locked": true,
+        "sameCard": true,
+        "sameImage": true,
+        "status": "resource-pending"
+      },
+      "retry": {
+        "count": 1,
+        "partial": "Книга появится после подтверждения или сверки очереди.",
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 0,
+        "locked": true,
+        "sameCard": false,
+        "sameImage": false,
+        "status": "resource-pending"
+      },
+      "complete": {
+        "count": 21,
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 21,
+        "locked": false,
+        "sameCard": false,
+        "sameImage": false,
+        "status": "ready"
+      },
+      "readTitle": "Брызги кислоты",
+      "focusAfter": "Открыть: Брызги кислоты",
+      "serverWrites": 1
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "reload": true,
+      "item": false,
+      "largeType": false,
+      "lockedContrast": 4.88,
+      "noticeContrast": 5.31,
+      "lost": {
+        "count": 20,
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 20,
+        "locked": true,
+        "sameCard": true,
+        "sameImage": true,
+        "status": "resource-pending"
+      },
+      "retry": {
+        "count": 1,
+        "partial": "Книга появится после подтверждения или сверки очереди.",
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 0,
+        "locked": true,
+        "sameCard": false,
+        "sameImage": false,
+        "status": "resource-pending"
+      },
+      "complete": {
+        "count": 21,
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 21,
+        "locked": false,
+        "sameCard": false,
+        "sameImage": false,
+        "status": "ready"
+      },
+      "readTitle": "Брызги кислоты",
+      "focusAfter": "Открыть: Брызги кислоты",
+      "serverWrites": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "reload": true,
+      "item": false,
+      "largeType": false,
+      "lockedContrast": 5.54,
+      "noticeContrast": 7.9,
+      "lost": {
+        "count": 20,
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 20,
+        "locked": true,
+        "sameCard": true,
+        "sameImage": true,
+        "status": "resource-pending"
+      },
+      "retry": {
+        "count": 1,
+        "partial": "Книга появится после подтверждения или сверки очереди.",
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 0,
+        "locked": true,
+        "sameCard": false,
+        "sameImage": false,
+        "status": "resource-pending"
+      },
+      "complete": {
+        "count": 21,
+        "groups": [
+          "Недавно открытые",
+          "Мои заклинания"
+        ],
+        "books": 21,
+        "locked": false,
+        "sameCard": false,
+        "sameImage": false,
+        "status": "ready"
+      },
+      "readTitle": "Брызги кислоты",
+      "focusAfter": "Открыть: Брызги кислоты",
+      "serverWrites": 1
+    }
+  ]
+}
