@@ -292,6 +292,7 @@ test('campaign only moves an obstructed Undo, keeps focus, and restores the orig
   document,window:{innerWidth:320,innerHeight:680},
   el:id=>({'toast':notice,'session-menu':menu,'session-menu-notice':slot,'dialog':dialog})[id]??null,
   resetWorkspaceNoticeLayout:()=>classes.clear(),
+  isTransientSuccessNotice:message=>message===notice,
   positionWorkspaceNotice:campaign=>{
    assert.equal(campaign,true);
    calls++;

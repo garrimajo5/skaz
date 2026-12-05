@@ -51,7 +51,7 @@ const SkazCampaign = (function(){
       <option value="">${esc(unknown)}</option>${rows.map(row=>`<option value="${esc(row.id)}" ${row.id===selected?'selected':''}>${esc(row.title)}</option>`).join('')}
     </select>`;
   let noticeShift=0, noticeFrame=0, viewportResized=false;
-  const transientNotice='.show[data-kind="success"]:not(:has(> span[tabindex]))';
+
   function moveNotice(message,slot=document.body){
     if(!message||message.parentElement===slot)return;
     const focus=message.contains(document.activeElement)?document.activeElement:null;
@@ -107,7 +107,7 @@ const SkazCampaign = (function(){
       revealSearchForKeyboard(search,viewport);
     }
     if(message?.parentElement===el('dialog'))return;
-    const ordinaryNotice=message?.matches(transientNotice)&&!document.querySelector('.concentration-question');
+    const ordinaryNotice=isTransientSuccessNotice(message)&&!document.querySelector('.concentration-question');
     const relevant=search&&ordinaryNotice;
     const menuSlot=el('session-menu-notice');
     const menuUndo=ordinaryNotice&&el('session-menu')?.open&&message.dataset.position==='top'&&
@@ -168,7 +168,7 @@ const SkazCampaign = (function(){
     const message=el('toast');
     const relocated=message&&message.parentElement!==document.body;
     if(!noticeFrame&&(viewportResized||noticeShift||relocated||
-      message?.classList.contains('campaign-notice-compact')||message?.matches(transientNotice))){
+      message?.classList.contains('campaign-notice-compact')||isTransientSuccessNotice(message))){
       noticeFrame=requestAnimationFrame(positionNotice);
     }
   }

@@ -15,7 +15,7 @@ const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8')
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}={}){
  let editable=true,revision=0;const elements=new Map(),handlers={},writes=[],pointerHandlers=[];
- const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
+ const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',children:[],querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{if(key==="pointerdown")pointerHandlers.push(fn);else handlers[key]=fn;}},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
@@ -152,7 +152,7 @@ test('an opt-in dialog notice keeps the shared toast and clears it on close',()=
 
 test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
  const h=harness({hash:'#play'});
- h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=()=>ordinary;");
+ h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=selector=>{if(selector.includes(':has('))throw Error('Legacy DOM'); return ordinary && $('#toast').dataset.kind==='success';}; $('#toast').dataset.kind='success';");
  assert.equal(h.run('workspaceNoticeVisible()'),false);
  h.run('short=true');
  assert.equal(h.run('workspaceNoticeVisible()'),true);
@@ -160,6 +160,12 @@ test('Quick Access uses notice clearance only for an ordinary success in compact
  assert.equal(h.run('workspaceNoticeVisible()'),false);
  h.run("short=false; ordinary=true; page='library'");
  assert.equal(h.run('workspaceNoticeVisible()'),true);
+ h.run("$('#toast').children=[{localName:'span',hasAttribute:name=>name==='tabindex'}]");
+ assert.equal(h.run('workspaceNoticeVisible()'),false);
+ h.run("$('#toast').children=[{localName:'button',hasAttribute:()=>true}]");
+ assert.equal(h.run('workspaceNoticeVisible()'),true);
+ h.run("$('#toast').dataset.kind='error'");
+ assert.equal(h.run('workspaceNoticeVisible()'),false);
 });
 test('a visible resource notice leaves space for the character tabs on either section',()=>{
  const h=harness();

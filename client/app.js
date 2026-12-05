@@ -749,9 +749,14 @@ const workspaceNoticeControls={
 };
 const tightNoticePages=new Set(['map','quests','journal','library','spells']);
 let workspaceNoticeFrame=0;
+function isTransientSuccessNotice(message){
+ if(!message?.matches?.('.show[data-kind="success"]'))return false;
+ // Chrome 94 cannot evaluate a selector that uses :has().
+ return !Array.from(message.children).some(child=>child.localName==='span'&&child.hasAttribute('tabindex'));
+}
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
-  $('#toast')?.matches?.('.show[data-kind="success"]:not(:has(> span[tabindex]))') &&
+  isTransientSuccessNotice($('#toast')) &&
   (page!=='play'||$('#toast')?.dataset?.position==='top'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
 }
 function resetWorkspaceNoticeLayout(message){
