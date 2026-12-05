@@ -20,7 +20,7 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{if(key==="pointerdown")pointerHandlers.push(fn);else handlers[key]=fn;}},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(uiSource,context);vm.runInContext(source,context);
- return {get,writes,pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
+ return {get,writes,keyDown:event=>handlers.keydown(event),pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
 test('focusing a bottom navigation button reveals it in both scroll directions',()=>{
@@ -484,6 +484,38 @@ test('hidden resource controls return focus to the visible list clear of the bot
   return JSON.stringify(observations);
  })()`);
  assert.deepEqual(JSON.parse(result),[true,{block:'nearest',inline:'nearest',behavior:'instant'},{top:45,behavior:'instant'}]);
+});
+
+test('Escape closes the resource disclosure before the session menu and leaves a dialog alone',()=>{
+ const h=harness({hash:'#play'});
+ const focus=[];
+ const resourceSummary={focus:options=>focus.push(['resources',options]),getClientRects:()=>[]};
+ const sessionSummary={focus:()=>focus.push(['session'])};
+ const resourceMenu={open:true,querySelector:()=>resourceSummary};
+ const sessionMenu=h.get('#session-menu');
+ const dialog=h.get('#dialog');
+ Object.assign(sessionMenu,{open:true,querySelector:()=>sessionSummary});
+ let prevented=0;
+ const fromResources={
+  key:'Escape',target:{closest:()=>resourceMenu.open?resourceMenu:null},
+  preventDefault:()=>{prevented++;},
+ };
+ dialog.open=true;
+ h.keyDown(fromResources);
+ assert.equal(resourceMenu.open,true);
+ assert.equal(sessionMenu.open,true);
+ assert.deepEqual(focus,[]);
+ dialog.open=false;
+ h.keyDown({...fromResources,isComposing:true});
+ assert.equal(resourceMenu.open,true);
+ h.keyDown(fromResources);
+ assert.equal(resourceMenu.open,false);
+ assert.equal(sessionMenu.open,true);
+ assert.equal(prevented,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(focus)),[['resources',{preventScroll:true}]]);
+ h.keyDown(fromResources);
+ assert.equal(sessionMenu.open,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(focus)),[['resources',{preventScroll:true}],['session']]);
 });
 
 test('map omits combat controls and Quick Access brings them back',()=>{
