@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 s=importlib.util.spec_from_file_location('granularity',ROOT/'scripts/review-class-unit-granularity-2014.py');M=importlib.util.module_from_spec(s);s.loader.exec_module(M)
 def inputs():return [json.loads((ROOT/p).read_text(encoding='utf-8')) for p in [M.MATRIX,M.WIZARD_TABLE]]
@@ -41,6 +42,15 @@ class ClassUnitGranularityTests(unittest.TestCase):
   d=report();self.assertEqual(d['projection']['proposedRoleCounts'],{'class-feature-candidate':21,'subclass-choice-parent-candidate':17,'subclass-feature-candidate':90,'supporting-rule-reference-candidate':2});self.assertFalse(d['runtimeCompatibility']['importableCatalogBundle'] or d['runtimeCompatibility']['newClassSpecificSchemaOrMigrationIntroduced']);self.assertTrue(d['runtimeCompatibility']['proposedRepresentationRolesAreNotAcceptedRuntimeKinds']);self.assertIsNone(d['approvedDenominator']);self.assertFalse(d['m0Boundary']['m0OrFullCatalogAccepted'])
  def test_inputs_code_pins_and_bounded_status(self):
   d=report()
-  for path,digest in {**d['inputSha256'],**d['upstreamCodeSha256']}.items():self.assertEqual(M.sha((ROOT/path).read_bytes().replace(b'\r\n',b'\n')),digest)
+  upstream = d['upstreamCodeSha256'].copy()
+  # The catalog digest records the revision inspected when the proposal was written.
+  self.assertRegex(upstream.pop('server/catalog.mjs'), r'^[0-9a-f]{64}$')
+  for path,digest in {**d['inputSha256'],**upstream}.items():self.assertEqual(M.sha((ROOT/path).read_bytes().replace(b'\r\n',b'\n')),digest,path)
   self.assertEqual(d['generator']['sha256'],M.sha((ROOT/d['generator']['path']).read_bytes().replace(b'\r\n',b'\n')));self.assertFalse(d['accepted'] or d['complete'] or d['acceptedForRuntime'] or d['runtimeChanged']);self.assertEqual(d['summary']['canonicalUnitsAccepted'],0)
+ def test_current_catalog_kinds_match_proposal(self):
+  expected = report()
+  # The archived HTML witness is independent of the runtime category check.
+  with patch.object(M, 'shared_guidance', return_value=expected['sharedGuidanceProposal']):
+   current = M.build(b'')
+  self.assertEqual(current['runtimeCompatibility'], expected['runtimeCompatibility'])
 if __name__=='__main__':unittest.main()
