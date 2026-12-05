@@ -119,7 +119,7 @@ const SkazStorage = (() => {
   function resourceDelta(resource,delta,key,targetMutationId){
     if(key!==snapshotKey()||!canResource())throw new Error('Игра или доступ изменились. Открой действие заново');
     if(!resourceQueue.length)resourceQueue.resetBaseline({schemaVersion:1,revision,context:activeContext,state:clean(state),characterSheet,characterStats,spellLearning,unlimitedResources,classSkills,classSaveBenefits,classCheckBenefits,spellSlotCounterIds:[...spellSlotCounterIds],alwaysPreparedSpellIds:[...alwaysPreparedIds],classGrantedSpellIds:[...classGrantedIds],session:sessionInfo,...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.spellbook?{spellbook:resourceQueue.snapshot.spellbook}:{}),...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.inventory?{inventory:resourceQueue.snapshot.inventory}:inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext)?{inventory:inventoryCache.entries}:{}),...(permissions?{permissions}:{})});
-    const command=resourceQueue.enqueue(resource,delta,crypto.randomUUID(),targetMutationId);resourceGeneration++;status='resource-pending';projectResources();render('resources');
+    const command=resourceQueue.enqueue(resource,delta,crypto.randomUUID(),targetMutationId);resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
     void flushResources();return command;
   }
   function resourceSendAvailable(){
@@ -144,7 +144,7 @@ const SkazStorage = (() => {
       if(resourceConflictInContext()&&document.body?.dataset.page==='play'){
         toast('В меню СКАЗ выбери «Сверить очередь».',undefined,{error:true});
       }
-    }finally{resourceSending=false;render('resources',{resourceSettled:true});}
+    }finally{resourceSending=false;render('resources',{resourceSettled:true,resourceQueueChanged:true});}
   }
   function requireWorkspaceSnapshot(payload) {
     if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
@@ -538,7 +538,7 @@ const SkazStorage = (() => {
       try{
         if(key!==snapshotKey()||!canResource()||resourceSending)throw new Error('Игра или очередь изменилась. Обнови историю');
         const focus=document.activeElement===button?historyFocusPoint(button):null;
-        resourceQueue.enqueueUndo(button.dataset.queuedUndo,crypto.randomUUID());resourceGeneration++;status='resource-pending';projectResources();render('resources');
+        resourceQueue.enqueueUndo(button.dataset.queuedUndo,crypto.randomUUID());resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
         void flushResources();await refreshHistory(scope,focus);
       }catch(error){toast(error.message);}
     });
