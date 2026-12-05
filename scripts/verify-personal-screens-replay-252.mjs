@@ -5,17 +5,21 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const [playwright,output,mode,...extra]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['--observe','--large-type'].includes(mode))||extra.length){
- throw new Error('Usage: node scripts/verify-personal-screens-replay-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--observe|--large-type]');
+if(!playwright||!output||(mode&&!['--observe','--large-type','--play'].includes(mode))||extra.length){
+ throw new Error('Usage: node scripts/verify-personal-screens-replay-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--observe|--large-type|--play]');
 }
-const verify=mode!=='--observe',largeType=mode==='--large-type';
+const verify=mode!=='--observe',largeType=mode==='--large-type',playOnly=mode==='--play';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const get=path=>import(pathToFileURL(join(repo,path)).href);
 const {createFieldFixture}=await get('scripts/field-fixture.mjs');
 const {createApp}=await get('server/app.mjs');
 const origin='http://127.0.0.1:4337';
-const profiles=largeType?[
+const profiles=playOnly?[
+ {width:1512,height:982,theme:'polar',route:'play',root:'#play-content',card:'[data-play-read="spell"]'},
+ {width:390,height:844,theme:'atlas',route:'play',root:'#play-content',card:'[data-play-read="spell"]'},
+ {width:820,height:1180,theme:'coal',route:'play',root:'#play-content',card:'[data-play-read="spell"]'},
+]:largeType?[
  {width:700,height:212,theme:'coal',route:'spells',root:'#personal-spell-results',card:'[data-personal-spell]'},
  {width:320,height:568,theme:'atlas',route:'inventory',root:'#inventory-page',card:'[data-inventory-read]'},
 ]:[
@@ -32,7 +36,9 @@ async function inspect(page,profile){
    rows:region?.querySelectorAll(card).length,
    heading:document.querySelector('.play-heading h1')?.textContent,
    info:region?.querySelector('[role=status],.notice,.empty')?.textContent.trim(),
-   retry:!!region?.querySelector('#personal-spell-retry'),
+   retry:!!region?.querySelector('#personal-spell-retry,#play-retry'),
+   round:document.querySelector('#play-round-label')?.textContent,
+   items:region?.querySelectorAll('[data-play-read="item"]').length,
    cardLabel:region?.querySelector(card)?.getAttribute('aria-label')};
  },profile);
 }
@@ -50,6 +56,11 @@ async function scenario(browser,profile){
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),profile.theme);
   await page.goto(origin+'/#'+profile.route);
   await page.locator('#sync-status[data-status=ready]').waitFor();
+  if(playOnly){
+   await page.locator('#play-battle-toggle').press('Enter');
+   await page.locator('#play-next-round').press('Enter');
+   await page.locator('#play-content [data-play-read="item"]').first().waitFor();
+  }
   await page.locator(profile.root+' '+profile.card).first().waitFor();
   const old=store.read(),initial=await inspect(page,profile);
   const first=new Promise(resolve=>{finishFirst=resolve;});
@@ -84,6 +95,7 @@ async function scenario(browser,profile){
   await page.reload();
   await repeated;
   await page.locator('#sync-status[data-status=resource-pending]').waitFor();
+  if(playOnly)await page.locator('#play-content [role=status]').filter({hasText:'Заклинания и расходники появятся'}).waitFor();
   let bookInput;
   if(verify&&profile.route==='spells'){
    await page.locator('.book-filters summary').press('Enter');
@@ -100,6 +112,10 @@ async function scenario(browser,profile){
   let recovered=true;
   try{await page.locator(profile.root+' '+profile.card).first().waitFor({timeout:3000});}
   catch(error){if(verify)throw error;recovered=false;}
+  if(playOnly){
+   await page.locator('#play-content [data-play-read="item"]').first().waitFor();
+   await page.locator('#play-content [data-play-cast]:not([disabled])').first().waitFor();
+  }
   const ready=await inspect(page,profile);
   await page.screenshot({path:join(output,profile.route+'-'+profile.width+'-ready.png'),scale:'css'});
   assert.equal(mutationIds.length,2);
@@ -113,6 +129,13 @@ async function scenario(browser,profile){
    assert.equal(inReplay.retry,false);
    assert.match(inReplay.info,/после подтверждения или сверки очереди/);
    assert.equal(ready.retry,false);
+   if(playOnly){
+    assert.equal(initial.round,'2');
+    assert.equal(inReplay.round,initial.round);
+    assert.equal(ready.round,initial.round);
+    assert.equal(inReplay.items,0);
+    assert.equal(ready.items,initial.items);
+   }
    if(bookInput){
     field=await bookInput.evaluate(input=>({hasFocus:document.activeElement===input,value:input.value,selection:[input.selectionStart,input.selectionEnd]}));
     assert.deepEqual(field,{hasFocus:true,value:'Щит',selection:[1,3]});

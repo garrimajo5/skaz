@@ -1211,7 +1211,8 @@ const SkazStorage = (() => {
     };
   }
   async function inventoryData(){
-    if(canResource()&&resourceQueue?.length&&resourceContextMatches()&&resourceQueue.snapshot.inventory)return {revision,context:activeContext,entries:structuredClone(resourceQueue.snapshot.inventory)};
+    const projected=queuedInventory();
+    if(projected)return {revision,context:activeContext,entries:structuredClone(projected.entries)};
     if(demo || status!=='ready')throw new Error('Сначала сохрани черновик или подключись к серверу');
     const key=snapshotKey(),data=await request('/api/inventory');
     if(key!==snapshotKey()||JSON.stringify(data.context)!==JSON.stringify(activeContext)||data.revision!==revision)throw Object.assign(new Error('Игра изменилась. Открой инвентарь заново.'),{status:409});

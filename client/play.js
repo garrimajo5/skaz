@@ -532,6 +532,7 @@ const SkazPlay = (()=>{
  }
  function content(level){
   if(status==='loading'&&bookState!=='ready'&&inventoryState!=='ready')return '<p role="status">Открываем подготовленные заклинания и инвентарь…</p>';
+  if(status==='waiting-resource')return '<p role="status">Заклинания и расходники появятся после подтверждения или сверки очереди.</p>';
   if(status==='error')return '<div class="panel"><h2>Игровые списки недоступны</h2><p>Проверь соединение или заверши отправку очереди. Хиты и доступные ресурсы остаются в панели.</p><button id="play-retry">Повторить</button></div>';
   const spells=book.filter(x=>SkazStorage.spellLearningMode?.()==='known'||x.status==='prepared'||x.entry.spell?.level===0).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
   const consumables=items.filter(x=>{const info=x.entry.item||x.entry.artifact;return info?.charges||['potion','scroll'].includes(info?.type);}).sort((a,b)=>a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
@@ -648,15 +649,15 @@ const SkazPlay = (()=>{
   SkazPlayPresentation.refreshActor(screen,actorView());
   renderChargeTracker();
   const pendingList=bookState==='pending'?'book':inventoryState==='pending'?'items':null;
-  // Wait for the write to settle before reading from its new snapshot.
-  if(settled&&pendingList&&readKey!==key){
-   if(lists.status==='ready')void load(null,true);
-   else{
-    if(pendingList==='book')bookState='error';
-    else inventoryState='error';
-    status='ready';
-    refresh(pendingList);
-   }
+  // Read missing entries after the write confirms their current revision.
+  if(settled&&lists.status==='ready'&&
+     ((pendingList&&readKey!==key)||bookState==='error'||inventoryState==='error')){
+   void load(null,true);
+  }else if(settled&&pendingList&&readKey!==key){
+   if(pendingList==='book')bookState='error';
+   else inventoryState='error';
+   status='ready';
+   refresh(pendingList);
   }
   return true;
  }
@@ -787,6 +788,13 @@ const SkazPlay = (()=>{
   if(retryButton&&(status==='loading'||status==='retrying'))return;
   const token=++serial,captured=key;
   readKey=captured;
+  const couldReadSnapshot=()=>SkazStorage.playResourceLists({book:true,items:false})||
+    SkazStorage.playResourceLists({book:false,items:true});
+  if(bookState!=='ready'&&inventoryState!=='ready'&&SkazStorage.resourceReadPending?.()&&!couldReadSnapshot()){
+   status='waiting-resource';
+   refresh();
+   return;
+  }
   const partial=keepReady||(status==='ready'&&(bookState==='error'||inventoryState==='error'));
   const retrying=keepReady?status==='retrying':partial;
   const contentRoot=document.getElementById('play-content');
