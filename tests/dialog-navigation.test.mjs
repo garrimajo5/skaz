@@ -81,7 +81,7 @@ for(const id of ['workspace-health','workspace-wallet']) test(id+' dialog restor
 });
 
 test('campaign return keeps the shortcut when visible and falls back to the visible campaign entry after rotation', () => {
- const body=source.slice(source.indexOf('function returnFromCampaign(){'),source.indexOf('let actorDialogTrigger = null;'));
+ const body=source.slice(source.indexOf('function campaignReturnTarget(){'),source.indexOf('let actorDialogTrigger = null;'));
  const focused=[], pages=[];
  let wide=true;
  const option=(name,shown)=>({
@@ -109,7 +109,7 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
 });
 
 test('returning from Campaign restores a captured resource pane only in the same game',()=>{
- const body=source.slice(source.indexOf('function returnFromCampaign(){'),source.indexOf('function restDialog()'));
+ const body=source.slice(source.indexOf('function campaignReturnTarget(){'),source.indexOf('function restDialog()'));
  const order=[],position={scope:'battle-a',positions:[{top:140,left:0}]};
  let current='hero-a';
  const context=vm.createContext({
@@ -130,7 +130,7 @@ test('returning from Campaign restores a captured resource pane only in the same
 
 
 test('switching character tabs preserves requested page scroll without restoring a resource pane',()=>{
- const go=source.slice(source.indexOf('function go(p,'),source.indexOf('function returnFromCampaign(){'));
+ const go=source.slice(source.indexOf('function go(p,'),source.indexOf('function campaignReturnTarget(){'));
  const events=[];
  const context=vm.createContext({
   page:'hero',routeVersion:0,campaignEntry:null,
