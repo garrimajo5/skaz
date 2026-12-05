@@ -10,12 +10,13 @@
 
 Edge подтвердил 9/9 сочетаний трёх разделов, размеров 390×844, 820×1180 и 1180×820 и трёх тем. Ещё 6/6 с крупным шрифтом и принудительными цветами на 320×568 и 700×212. Совпали шесть узлов и их координаты, сохранились фокус, выделение, раскрытие и прокрутка. Попытка урона `40 → 37` отклонена один раз. После сверки сохраняются серверные 39 и прежняя игра. Отдельно 9/9 обычных подтверждений действительно перечитали данные раздела, сохранили те же узлы и дали итог 37 хитов. [Замеры до и после](mounted-campaign-conflict-252/edge.json).
 
-Node 269/269. Проверены локальный фильтр карты при ожидании, готовый список при конфликте той же игры, обновление после подтверждения и пропуск чужого контекста. [Xiaomi Pad 6 #15](https://github.com/garrimajo5/skaz/issues/15) и [Chrome 94 #812](https://github.com/garrimajo5/skaz/issues/812) остаются отдельными проверками.
+Node 270/270. Проверены локальный фильтр карты при конфликте, готовый список при конфликте той же игры, обновление после подтверждения и пропуск чужого контекста. Отдельно в 3/3 Edge воспроизведён ответ 403 для уже открытой карты: старые места убраны, ревизия и хиты сервера прежние. [Xiaomi Pad 6 #15](https://github.com/garrimajo5/skaz/issues/15) и [Chrome 94 #812](https://github.com/garrimajo5/skaz/issues/812) остаются отдельными проверками.
 
 ~~~sh
 node scripts/verify-mounted-campaign-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR
 node scripts/verify-mounted-campaign-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR --large-type
 node scripts/verify-mounted-campaign-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR --success
+node scripts/verify-mounted-campaign-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR --denied
 ~~~
 
 **Рефлексия QA и фронтенда.** Измерять внутренний результат отдельно от общей шапки. Стабильный фокус поля сам по себе не подтверждает, что под ним сохранились выбранное место и раскрытые записи.

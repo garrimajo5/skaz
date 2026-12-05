@@ -18,10 +18,12 @@ function harness() {
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const place = (i = 0) => ({ id: 'place-' + i, title: 'Место ' + i, description: i === 0 ? '<img src=x onerror=alert(1)>' : 'Следопыт', x: 25, y: 70, visited: i % 2 === 0 });
 
-test('an open map filters locally during a conflict and refreshes on confirmed revision',async()=>{
+test('an open map keeps its results during a conflict and refreshes on confirmed revision',async()=>{
  const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({places:[place(0),place(1)]});await settle();
  h.setKey('first:pending');h.setShared(false);
  assert.equal(h.update(false),true);
+ h.setConflict(true);
+ assert.equal(h.update(true),true);
  h.search('Место 1');
  assert.match(h.region.innerHTML,/Место 1/);
  assert.doesNotMatch(h.region.innerHTML,/Место 0/);
@@ -39,6 +41,17 @@ test('an open map filters locally during a conflict and refreshes on confirmed r
  assert.equal(h.update(true),false);
 });
 
+test('map no longer shows cached places when a pending resource receives an access denial',async()=>{
+ const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({places:[place(1)]});await settle();
+ assert.match(h.region.innerHTML,/Место 1/);
+ h.setKey('first:pending');h.setShared(false);
+ assert.equal(h.update(false),true);
+ assert.equal(h.update(true),true);
+ assert.equal(h.requests.length,2);
+ h.requests[1].reject(new Error('Нет доступа'));await settle();
+ assert.doesNotMatch(h.region.innerHTML,/Место 1/);
+ assert.match(h.region.innerHTML,/Нет доступа/);
+});
 test('map filters notes and visited places, paginates and escapes personal text', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({ places: Array.from({ length: 25 }, (_,i) => place(i)) }); await settle();
   assert.match(h.region.innerHTML, /1–20 из 25/); h.click('map-next'); assert.match(h.region.innerHTML, /21–25 из 25/);
