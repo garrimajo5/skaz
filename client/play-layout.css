@@ -1740,7 +1740,7 @@ body[data-page="play"] .play-layout { display: block; }
 .session-menu-content small { display: block; margin-block: 4px; color: var(--muted); }
 .session-menu-content > div { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
 .session-menu-content button { flex: 1 1 min(140px, 100%); min-height: var(--touch); }
-.session-menu-content #resource-send[aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
+.session-menu-content :is(#resource-send, #resource-review)[aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
 #sync-history-chip { inline-size: 100%; min-height: var(--touch); margin-block-start: 6px; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {

@@ -156,8 +156,9 @@ const SkazStorage = (() => {
     normalizedSheet(payload.characterSheet);
     adoptPermissions(payload);
   }
+  const resourceReviewAvailable=()=>Boolean(resourceQueue?.length)&&!resourceSending&&!pending;
   async function reviewResourceQueue(){
-    if(resourceSending||pending||!resourceQueue?.length)return;
+    if(!resourceReviewAvailable())return;
     const captured=JSON.stringify(resourceQueue.data),remote=await request('/api/workspace');
     if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
     validateReviewSnapshot(remote);
@@ -265,7 +266,9 @@ const SkazStorage = (() => {
       stale: 'В другом окне есть изменения', denied: 'Сервер отклонил изменение по правам доступа',
     };
     box.dataset.status = status;
-    labels['resource-pending']=(resourceSending?'Отправляем · ':'Ждёт отправки · ')+(resourceQueue?.length||0)+' изменений';labels['resource-conflict']='Очередь требует сверки';
+    const queueLength=resourceQueue?.length||0;
+    labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`Ждёт отправки · ${queueLength} изменений`;
+    labels['resource-conflict']='Очередь требует сверки';
     const chip=compactStatus();
     box.dataset.state = status==='loading'||chip.kind==='saving' ? 'busy' :
       chip.kind==='saved' ? 'ready' : ['offline','warning'].includes(chip.icon) ? 'problem' : 'neutral';
@@ -287,8 +290,8 @@ const SkazStorage = (() => {
     }
     const menuContent = document.getElementById('session-menu-content');
     const queueActions=resourceQueue?.length?
-      `<button id="resource-send"${resourceSendAvailable()?'':' aria-disabled="true" aria-describedby="session-menu-state"'}>Отправить очередь</button><button id="resource-download">Скачать очередь</button><button id="resource-review">Сверить очередь</button>`:'';
-    const menuMarkup = `<span id="session-menu-state">${labels[status]}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings">Сессии</button><button id="campaign-settings">Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
+      `<button id="resource-send"${resourceSendAvailable()?'':' aria-disabled="true" aria-describedby="session-menu-state"'}>Отправить очередь</button><button id="resource-download">Скачать очередь</button><button id="resource-review"${resourceReviewAvailable()?'':' aria-disabled="true" aria-describedby="session-menu-state"'}>Сверить очередь</button>`:'';
+    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings">Сессии</button><button id="campaign-settings">Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
     if(lastMenuMarkup !== menuMarkup){
       lastMenuMarkup = menuMarkup;
       const focused = document.activeElement;

@@ -1575,6 +1575,36 @@ test('durable resource controls accept ten offline operations and reload without
  offline=false;await h.api.flushResources();assert.equal(h.api.pendingCount(),0);h.api.paint();assert.match(h.get('sync-status-caption').textContent,/Сохранено/);assert.equal(rev,10);assert.equal(ids.size,10);assert.equal(h.state().hp,23);assert.equal(h.api.editable(),true);h.api.paint();assert.match(h.get('session-menu-content').innerHTML,/Последнее подтверждение/);
 });
 
+test('resource review explains the pending response and becomes available on conflict',async()=>{
+ const pendingResponse=Promise.withResolvers();
+ let workspaceReads=0;
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method==='POST')return pendingResponse.promise;
+  if(url==='/api/workspace')workspaceReads++;
+  return response(payload(0));
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'hp'},-1,h.api.snapshotKey());
+ const menu=()=>h.get('session-menu-content').innerHTML;
+ try{
+  assert.match(menu(),/сверка после ответа/);
+  assert.match(menu(),/<button id="resource-review" aria-disabled="true" aria-describedby="session-menu-state">/);
+  assert.match(menu(),/<button id="resource-download">/);
+  await h.click('resource-review');
+  assert.equal(h.dialog(),'');
+  assert.equal(workspaceReads,1);
+ }finally{
+  pendingResponse.resolve({ok:false,status:409,json:async()=>({error:'Версия игры изменилась'})});
+ }
+ await tick();
+ h.api.paint();
+ assert.match(menu(),/<button id="resource-review">/);
+ await h.click('resource-review');
+ assert.match(h.dialog(),/Архив|архив/);
+ assert.equal(workspaceReads,2);
+});
+
+
 test('server denial retains queued resources but disables further changes and never restores cached authority',async()=>{
  const local=memory(),session=memory();let denied=false,writes=0;
  const fetch=async(url,options)=>{
