@@ -433,19 +433,23 @@ const SkazPlay = (()=>{
   return '<div class="play-cast-levels" role="group" aria-label="'+name+'">'+buttons+'</div>'+
    '<span class="play-cast-picker"><select class="play-cast-select" data-play-cast-select="'+id+'" aria-label="'+name+'">'+options+'</select><span class="play-cast-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></span>';
  }
+ const queueReviewHint=()=>SkazStorage.resourceConflictInContext?.()?' · Сначала сверь очередь':'';
  function castControls(item){
   const spell=item.entry.spell,level=spell?.level,snapshot=castingSnapshot(),sheet=snapshot.characterSheet;
   const {levels,counters}=SkazCasting.choices(snapshot,level);
   const manual=level>0&&!levels.length&&!counters.length;
-  const enabled=SkazStorage.canResource?.()&&Number.isInteger(level)&&(manual||state.hp>0&&(level===0||levels.length||counters.length));
+  const reviewHint=queueReviewHint();
+  const canCast=Number.isInteger(level)&&(manual||state.hp>0&&(level===0||levels.length>0||counters.length>0));
+  const enabled=SkazStorage.canResource?.()&&canCast;
   const label=!Number.isInteger(level)?'круг не указан':manual?'Записать вручную':state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
   const warning=!manual&&spell?.concentration&&state.concentration?'Сменит концентрацию «'+state.concentration+'»':'';
   const circle=selectedLevel(item);
   const choices=!sheet&&level>0&&levels.length>1?castLevelControls(item,levels,circle):'';
   const agreement=manual&&SkazCasting.manualAgreement(snapshot,item.catalogId,level);
-  const cost=manual?(agreement?'Согласовано с мастером':sheet?'нет доступного счётчика':'нет ячеек '+level+'+'):SkazPlayPresentation.castCost(enabled,level,!!sheet,circle);
-  const visibleCost=choices?SkazPlayPresentation.castCost(enabled,level,!!sheet,circle,true):cost;
-  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+item.entry.name.ru+(cost?' · '+cost:'')+(warning?' · '+warning:''))+'">'+SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
+  const showCost=enabled||Boolean(reviewHint)&&canCast;
+  const cost=manual?(agreement?'Согласовано с мастером':sheet?'нет доступного счётчика':'нет ячеек '+level+'+'):SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
+  const visibleCost=choices?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
+  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+item.entry.name.ru+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
  }
  function openManualCast(item,captured,snapshot){
   const {catalogId,entry}=item,level=entry.spell.level;
@@ -519,9 +523,10 @@ const SkazPlay = (()=>{
   const details=charges?`<span class="play-balance-full">${full}</span><span class="play-balance-short" aria-hidden="true">${compact}</span>`:balance;
   const name=escape(entry.name.ru),id=escape(catalogId);
   const chargeAction=charges&&Array.from({length:quantity},(_,index)=>chargeCounts?.[index]).some(value=>value==null)?'Указать заряды':'Заряды';
+  const reviewHint=queueReviewHint();
   const action=charges
-   ?`<button class="play-action-command" data-play-charges="${id}" aria-label="${chargeAction}: ${name}">${SkazPlayPresentation.commandCopy(chargeAction)}</button>`
-   :`<button class="play-action-command" data-play-spend="${id}" aria-label="Списать один: ${name}" ${SkazStorage.editable()?'':'disabled'}>${SkazPlayPresentation.commandCopy('Списать','1 предмет','',true)}</button>`;
+   ?`<button class="play-action-command" data-play-charges="${id}" aria-label="${chargeAction}: ${name}${reviewHint}"${reviewHint?' disabled':''}>${SkazPlayPresentation.commandCopy(chargeAction)}</button>`
+   :`<button class="play-action-command" data-play-spend="${id}" aria-label="Списать один: ${name}${reviewHint}" ${SkazStorage.editable()?'':'disabled'}>${SkazPlayPresentation.commandCopy('Списать','1 предмет','',true)}</button>`;
   const art=typeof SkazArt!=='undefined'?SkazArt.markup(entry):'';
   return `<div class="play-item"><button class="play-row" data-play-read="item" data-id="${id}">${art}<span class="play-item-copy"><strong>${name}</strong><span class="play-item-balance">${details}</span></span></button>${action}</div>`;
  }

@@ -1,0 +1,1292 @@
+{
+  "browser": "158.0.4370.61",
+  "baseline": "2c23138",
+  "before": [
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 1512,
+        "height": 982
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 1512,
+        "height": 982
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "castStillVisible": false
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 1512,
+        "height": 982
+      },
+      "castStillVisible": false
+    }
+  ],
+  "after": [
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            195.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "conflictBounds": [
+            195.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            191.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "conflictBounds": [
+            191.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            165.8125,
+            3.5,
+            81.1875,
+            44
+          ],
+          "conflictBounds": [
+            165.8125,
+            3.5,
+            81.1875,
+            44
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 5.973,
+          "priceContrast": 5.973
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            137.453125,
+            54,
+            109.546875,
+            44
+          ],
+          "conflictBounds": [
+            137.453125,
+            54,
+            109.546875,
+            44
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 5.973,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            265.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "conflictBounds": [
+            265.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            261.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "conflictBounds": [
+            261.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            235.8125,
+            3,
+            81.1875,
+            44
+          ],
+          "conflictBounds": [
+            235.8125,
+            3,
+            81.1875,
+            44
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 5.973,
+          "priceContrast": 5.973
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            207.453125,
+            3,
+            109.546875,
+            44
+          ],
+          "conflictBounds": [
+            207.453125,
+            3,
+            109.546875,
+            44
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 5.973,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "conflictBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "conflictBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "conflictBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 5.973,
+          "priceContrast": 5.973
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "conflictBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 5.973,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "polar",
+      "viewport": {
+        "width": 1512,
+        "height": 982
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "conflictBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "conflictBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "conflictBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": 6.137
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "conflictBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 6.137,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            195.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "conflictBounds": [
+            195.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            191.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "conflictBounds": [
+            191.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            165.8125,
+            3.5,
+            81.1875,
+            44
+          ],
+          "conflictBounds": [
+            165.8125,
+            3.5,
+            81.1875,
+            44
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            137.453125,
+            54,
+            109.546875,
+            44
+          ],
+          "conflictBounds": [
+            137.453125,
+            54,
+            109.546875,
+            44
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            265.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "conflictBounds": [
+            265.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            261.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "conflictBounds": [
+            261.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            235.8125,
+            3,
+            81.1875,
+            44
+          ],
+          "conflictBounds": [
+            235.8125,
+            3,
+            81.1875,
+            44
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            207.453125,
+            3,
+            109.546875,
+            44
+          ],
+          "conflictBounds": [
+            207.453125,
+            3,
+            109.546875,
+            44
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "conflictBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "conflictBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "conflictBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "conflictBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "coal",
+      "viewport": {
+        "width": 1512,
+        "height": 982
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "conflictBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "conflictBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "conflictBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": 6.286
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "conflictBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 6.286,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            195.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "conflictBounds": [
+            195.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            191.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "conflictBounds": [
+            191.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            165.8125,
+            3.5,
+            81.1875,
+            44
+          ],
+          "conflictBounds": [
+            165.8125,
+            3.5,
+            81.1875,
+            44
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            137.453125,
+            54,
+            109.546875,
+            44
+          ],
+          "conflictBounds": [
+            137.453125,
+            54,
+            109.546875,
+            44
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            265.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "conflictBounds": [
+            265.359375,
+            1,
+            74.640625,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            261.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "conflictBounds": [
+            261.203125,
+            1,
+            78.796875,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            235.8125,
+            3,
+            81.1875,
+            44
+          ],
+          "conflictBounds": [
+            235.8125,
+            3,
+            81.1875,
+            44
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            207.453125,
+            3,
+            109.546875,
+            44
+          ],
+          "conflictBounds": [
+            207.453125,
+            3,
+            109.546875,
+            44
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 1180,
+        "height": 820
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "conflictBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "conflictBounds": [
+            469.8125,
+            1,
+            124,
+            48
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "conflictBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "conflictBounds": [
+            436.8125,
+            1,
+            132,
+            48
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": null
+        }
+      ]
+    },
+    {
+      "theme": "atlas",
+      "viewport": {
+        "width": 1512,
+        "height": 982
+      },
+      "nodesRetained": {
+        "spell": true,
+        "item": true,
+        "charged": true,
+        "list": true,
+        "scope": true,
+        "art": true
+      },
+      "readingFocusRetained": true,
+      "status": 409,
+      "postCount": 1,
+      "recoveryFocus": "session-menu-trigger",
+      "commands": [
+        {
+          "action": "Сотворить",
+          "price": "1 ячейка",
+          "initialBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "conflictBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "locked": true,
+          "name": "Сотворить: Щит · 1 ячейка · 1 круг · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Применить",
+          "price": "Без ячейки",
+          "initialBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "conflictBounds": [
+            668.609375,
+            1,
+            127.53125,
+            78
+          ],
+          "locked": true,
+          "name": "Применить: Брызги кислоты · Без ячейки · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Списать",
+          "price": "1 предмет",
+          "initialBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "conflictBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "locked": true,
+          "name": "Списать один: Зелье лечения · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": 4.879
+        },
+        {
+          "action": "Указать заряды",
+          "price": "",
+          "initialBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "conflictBounds": [
+            652.65625,
+            1,
+            143.484375,
+            78
+          ],
+          "locked": true,
+          "name": "Указать заряды: Палочка секретов · Сначала сверь очередь",
+          "contrast": 4.879,
+          "priceContrast": null
+        }
+      ]
+    }
+  ]
+}
