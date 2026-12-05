@@ -9,7 +9,7 @@ function harness(fetch,{legacy=false}={}){
  const form={querySelector:()=>submit,addEventListener:(name,fn)=>events[name]=fn};
  const elements={'login-form':form,'login-status':status,'login-password':password,'login-name':name};
  const timers=[];
- const context=vm.createContext({document:{getElementById:id=>elements[id],body:{dataset:{}},addEventListener(){}},localStorage:{getItem:()=>null,setItem:(...args)=>stored.push(args)},crypto:{randomUUID:()=> 'event-id'},location:{replace:url=>navigated.push(url)},fetch,AbortSignal:legacy?class LegacyAbortSignal{}:AbortSignal,AbortController,DOMException,structuredClone:legacy?undefined:structuredClone,setTimeout:(fn,delay)=>timers.push({fn,delay})});
+ const context=vm.createContext({document:{getElementById:id=>elements[id],body:{dataset:{}},addEventListener(){}},localStorage:{getItem:()=>null,setItem:(...args)=>stored.push(args)},crypto:{randomUUID:()=> 'event-id'},location:{replace:url=>navigated.push(url)},fetch,AbortSignal:legacy?{prototype:AbortSignal.prototype}:AbortSignal,AbortController,DOMException,structuredClone:legacy?undefined:structuredClone,setTimeout:(fn,delay)=>timers.push({fn,delay})});
  vm.runInContext(compat,context);
  vm.runInContext(source,context);
  return {submit,status,password,stored,navigated,timers,context,send:()=>events.submit({preventDefault(){}})};
