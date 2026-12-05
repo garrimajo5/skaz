@@ -406,6 +406,13 @@ nav i[hidden]{display:none}
 .spell-circle-label { white-space: nowrap; }
 .play-spell-choice .spell-circle-label { font: inherit; color: inherit; }
 
+#spellbook-save { display: inline-grid; place-items: center; }
+#spellbook-save > span { grid-area: 1 / 1; visibility: hidden; }
+#spellbook-save:not([data-spellbook-save="busy"]):not([data-spellbook-save="retry"]) > .spellbook-save-normal,
+#spellbook-save[data-spellbook-save="busy"] > .spellbook-save-pending,
+#spellbook-save[data-spellbook-save="retry"] > .spellbook-save-retry { visibility: visible; }
+#spellbook-save[aria-disabled="true"] { cursor: default; }
+
 /* Keep the form in place while the previous results have been invalidated. */
 #dialog:not([data-play-search-viewport]) #play-search-feedback {
  min-block-size: var(--play-search-feedback-floor, 0px);
