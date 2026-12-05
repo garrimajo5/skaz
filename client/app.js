@@ -719,6 +719,9 @@ function modal(html,{retainView=false,onCancel=null}={}){
  releaseDialogNotice();
  if(typeof html==='string')content.innerHTML=html;
  else content.replaceChildren(html);
+ const picker=content.querySelector('.catalog-picker');
+ if(picker)dialog.dataset.catalogPicker=picker.id;
+ else dialog.removeAttribute('data-catalog-picker');
  const title=content.querySelector('h1,h2');
  if(title){
   title.id ||= 'workspace-dialog-title';
@@ -1199,6 +1202,7 @@ $('#dialog').addEventListener('close', restoreWorkspaceDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
   modalCancel=null;
+  event.currentTarget.removeAttribute('data-catalog-picker');
   syncPickerViewport();
   releaseDialogNotice();
  }

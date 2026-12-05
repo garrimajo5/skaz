@@ -415,14 +415,21 @@ nav i[hidden]{display:none}
 .catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
 /* Anchor the search controls; only the feedback and results need to scroll. */
-#dialog:has(.catalog-picker) {
- --catalog-picker-offset: clamp(8px, 8dvh, 80px);
- --catalog-picker-height: calc(100dvh - var(--catalog-picker-offset));
+#dialog[data-catalog-picker] {
+ --catalog-picker-viewport-height: 100vh;
+ --catalog-picker-offset: clamp(8px, 8vh, 80px);
+ --catalog-picker-height: calc(var(--catalog-picker-viewport-height) - var(--catalog-picker-offset));
  width: min(800px, calc(100% - 24px));
  max-height: calc(var(--catalog-picker-height) - 8px);
  margin: var(--catalog-picker-offset) auto 0;
 }
-#dialog-content:has(.catalog-picker) {
+@supports (height: 100dvh) {
+ #dialog[data-catalog-picker] {
+  --catalog-picker-viewport-height: 100dvh;
+  --catalog-picker-offset: clamp(8px, 8dvh, 80px);
+ }
+}
+#dialog[data-catalog-picker] > #dialog-content {
  display: flex;
  flex-direction: column;
  max-height: calc(var(--catalog-picker-height) - 10px);
@@ -445,13 +452,13 @@ nav i[hidden]{display:none}
 
 /* Short search dialogs preserve space for the result list. */
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
- #dialog:has(.catalog-picker) {
+ #dialog[data-catalog-picker] {
   --catalog-picker-offset: 8px;
   width: min(560px, calc(100% - 16px));
   border-radius:var(--radius-l);
  }
- #dialog-content:has(.catalog-picker) { padding: 8px 12px; }
- #dialog:has(.catalog-picker) > .dialog-close {
+ #dialog[data-catalog-picker] > #dialog-content { padding: 8px 12px; }
+ #dialog[data-catalog-picker] > .dialog-close {
   inset-block-start: 8px;
   inset-inline-end: 8px;
   width: var(--touch);
@@ -495,17 +502,17 @@ nav i[hidden]{display:none}
 }
 
 /* A software keyboard reduces the visible area without resizing the page. */
-#dialog[data-catalog-picker-viewport]:has(.catalog-picker) {
+#dialog[data-catalog-picker-viewport] {
  position: fixed;
  inset-block-start: calc(var(--catalog-picker-top) + 4px);
  inset-block-end: auto;
  margin-block: 0;
 }
-#dialog[data-catalog-picker-viewport] > #dialog-content:has(.catalog-picker) {
+#dialog[data-catalog-picker-viewport] > #dialog-content {
  padding: 8px 12px;
 }
 
-#dialog[data-catalog-picker-viewport="compact"] > #dialog-content:has(.catalog-picker) {
+#dialog[data-catalog-picker-viewport="compact"] > #dialog-content {
  padding-block: 4px;
 }
 #dialog[data-catalog-picker-viewport="compact"] > .dialog-close {
