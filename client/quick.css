@@ -406,6 +406,11 @@ nav i[hidden]{display:none}
 .spell-circle-label { white-space: nowrap; }
 .play-spell-choice .spell-circle-label { font: inherit; color: inherit; }
 
+/* Keep the form in place while the previous results have been invalidated. */
+#dialog:not([data-play-search-viewport]) #play-search-feedback {
+ min-block-size: var(--play-search-feedback-floor, 0px);
+}
+
 /* Short search dialogs preserve space for the result list. */
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
  #dialog:has(#play-search-panel) {

@@ -10,6 +10,7 @@ const presentationSource=await readFile(new URL('../client/play-presentation.js'
 const source=await readFile(new URL('../client/play.js',import.meta.url),'utf8');
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 function harness({spellLearning=null,questRequest=null,dialog=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:()=>null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
+ Object.assign(get('play-search-feedback'),{getBoundingClientRect:()=>({height:0}),style:{setProperty(){},removeProperty(){}}});
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,
  document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null}={})=>{html=value;nativeCancel=onCancel;get('dialog').open=true;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
  SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
@@ -895,6 +896,37 @@ test('picking a spell applies the selected entry once and only in the captured c
  h.context('another-hero');
  button.onclick();
  assert.deepEqual(picked,[entry]);
+});
+
+test('the spell picker holds the form position through a failed search until new results arrive',async()=>{
+ const h=harness();
+ h.api.findSpell(()=>{});
+ const field=h.get('play-search-query'),list=h.get('play-search-results'),feedback=h.get('play-search-feedback');
+ const floor='--play-search-feedback-floor',styles=new Map();
+ feedback.getBoundingClientRect=()=>({height:126.5});
+ feedback.style={setProperty:(name,value)=>styles.set(name,value),removeProperty:name=>styles.delete(name)};
+ const submit=()=>h.get('play-search-form').onsubmit({preventDefault(){}});
+ const complete=entries=>h.requests.at(-1).resolve({ok:true,json:async()=>({entries})});
+ field.value='рука';
+ const first=submit();
+ complete([{kind:'spell',name:{ru:'Волшебная рука',en:'Mage Hand'}}]);
+ await first;
+ assert.match(list.innerHTML,/Mage Hand/);
+ assert.equal(styles.has(floor),false);
+ field.value='стрела';
+ field.oninput();
+ assert.equal(list.innerHTML,'');
+ assert.equal(styles.get(floor),'126.5px');
+ const denied=submit();
+ h.requests.at(-1).resolve({ok:false,status:503});
+ await denied;
+ assert.equal(styles.get(floor),'126.5px');
+ assert.equal(list.innerHTML,'');
+ const retry=submit();
+ complete([{kind:'spell',name:{ru:'Волшебная стрела',en:'Magic Missile'}}]);
+ await retry;
+ assert.equal(styles.has(floor),false);
+ assert.match(list.innerHTML,/Magic Missile/);
 });
 
 test('the spell picker leaves the input mounted and skips results for a replaced draft',async()=>{

@@ -871,7 +871,7 @@ const SkazPlay = (()=>{
   const searchHint='Введи название заклинания.';
   let request=0,results=[],submittedQuery='';
   const valid=()=>instance===searchSerial&&page===openedPage&&captured===SkazStorage.snapshotKey();
-  modal(`<section id="play-search-panel"><h2>Добавить заклинание</h2><form id="play-search-form"><label for="play-search-query">Название RU / EN</label><input id="play-search-query" type="search" maxlength="200"><button type="submit">Найти</button></form><div class="play-search-feedback"><div id="play-search-status" role="status"></div><div id="play-search-results"></div></div></section>`);
+  modal(`<section id="play-search-panel"><h2>Добавить заклинание</h2><form id="play-search-form"><label for="play-search-query">Название RU / EN</label><input id="play-search-query" type="search" maxlength="200"><button type="submit">Найти</button></form><div id="play-search-feedback" class="play-search-feedback"><div id="play-search-status" role="status"></div><div id="play-search-results"></div></div></section>`);
   updateSearchViewport();
   const panel=document.getElementById('play-search-panel');
   const dialog=document.getElementById('dialog');
@@ -886,7 +886,12 @@ const SkazPlay = (()=>{
   };
   const list=document.getElementById('play-search-results');
   const status=document.getElementById('play-search-status');
+  const feedback=document.getElementById('play-search-feedback');
   const clearResults=message=>{
+   if(results.length){
+    const height=feedback.getBoundingClientRect().height;
+    if(height>0)feedback.style.setProperty('--play-search-feedback-floor',height+'px');
+   }
    results=[];
    list.innerHTML='';
    status.className='';
@@ -956,6 +961,7 @@ const SkazPlay = (()=>{
     return;
    }
    results=found;
+   feedback.style.removeProperty('--play-search-feedback-floor');
    if(results.length)paintResults();
    else status.textContent='Ничего не найдено. Измени название.';
   };
