@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {randomUUID} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const [playwright,output,mode,...extra]=process.argv.slice(2);
+if(!playwright||!output||(mode&&mode!=='--large-type')||extra.length){
+ throw new Error('Usage: node scripts/verify-mounted-book-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+}
+const largeType=mode==='--large-type';
+const repo=fileURLToPath(new URL('../',import.meta.url));
+const require=createRequire(resolve(playwright));
+const {chromium}=require('playwright');
+const imported=async path=>import(pathToFileURL(join(repo,path)).href);
+const {createFieldFixture}=await imported('scripts/field-fixture.mjs');
+const {createApp}=await imported('server/app.mjs');
+const {createArtLibrary}=await imported('server/art-library.mjs');
+const artLibrary=createArtLibrary(JSON.parse(readFileSync(join(repo,'catalog/art-manifest.json'))),{base:repo});
+const origin='http://127.0.0.1:4337';
+const sizes=largeType?[
+ {width:320,height:568,focus:'search'},
+ {width:700,height:212,focus:'add'},
+]:[
+ {width:390,height:844,focus:'search'},
+ {width:820,height:1180,focus:'card'},
+ {width:1180,height:820,focus:'add'},
+ {width:1512,height:982,focus:'search'},
+];
+const profiles=['polar','coal','atlas'].flatMap(theme=>sizes.map(size=>({...size,theme})));
+const selectors={
+ book:'.personal-book',filters:'.personal-book .book-filters',
+ input:'#personal-spell-search input[name=q]',results:'#personal-spell-results',
+ add:'#book-add-spell',card:'#personal-spell-results [data-personal-spell]',
+ title:'.play-heading h1',tab:'.profile-sections a[href="#spells"]',
+};
+const ready=page=>page.locator('#sync-status[data-status=ready]').waitFor();
+const go=(page,dest)=>page.locator(':is(.sidebar nav,.bottomnav) button[data-page="'+dest+'"]:visible').click();
+const turn=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+
+async function state(page,initial,focus){
+ return page.evaluate(({selectors,initial,focus})=>{
+  const nodes=Object.fromEntries(Object.entries(selectors).map(([name,selector])=>[name,document.querySelector(selector)]));
+  nodes.art=nodes.card?.querySelector('img')??null;
+  const {input,filters,add,card}=nodes;
+  const targets={search:input,card,add};
+  if(initial)window.openBookProbe=nodes;
+  const boxes=Object.fromEntries(Object.entries(nodes).map(([name,element])=>{
+   const box=element?.getBoundingClientRect();
+   return [name,box?[box.x,box.y,box.width,box.height]:null];
+  }));
+  return {
+   boxes,identities:Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,node!==null&&window.openBookProbe[key]===node])),
+   focus:targets[focus]===document.activeElement,
+   active:{id:document.activeElement?.id,tag:document.activeElement?.tagName},
+   query:input?.value,selection:input?[input.selectionStart,input.selectionEnd]:null,
+   open:filters?.open,cardLabel:card?.getAttribute('aria-label'),cardId:card?.dataset.personalSpell,
+   addDisabled:add?.getAttribute('aria-disabled'),addLabel:add?.getAttribute('aria-label'),
+   scrollY,artLoaded:Boolean(nodes.art?.naturalWidth)
+  };
+ },{selectors,initial,focus});
+}
+
+async function run(browser,profile){
+ const store=createFieldFixture();
+ const server=createApp(store,{artLibrary});
+ let context,finish;
+ try{
+  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+  context=await browser.newContext({viewport:{width:profile.width,height:profile.height},hasTouch:!largeType&&profile.width<1000,forcedColors:largeType?'active':'none'});
+  const page=await context.newPage();
+  page.setDefaultTimeout(7500);
+  await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),profile.theme);
+  await page.goto(origin+'/#play');
+  await ready(page);
+  await page.locator('#play-battle-toggle').click();
+  await page.locator('button[data-resource=slot1][data-delta="-1"]').last().waitFor();
+  await page.locator('[data-play-cast]').first().waitFor();
+  await page.locator('[data-play-read=item]').first().waitFor();
+  const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/resources/change'));
+  let started;
+  const sent=new Promise(resolve=>{started=resolve;});
+  const barrier=new Promise(resolve=>{finish=resolve;});
+  await page.route('**/api/resources/change',async route=>{
+   const result=await route.fetch();
+   started();
+   await barrier;
+   await route.fulfill({response:result});
+  });
+  const commands=[];
+  const imageRequests=[];
+  page.on('request',req=>{
+   if(req.method()==='POST')commands.push(req.url());
+   if(req.resourceType()==='image')imageRequests.push(req.url());
+  });
+  const original=store.read();
+  store.update({state:{...original.state,hp:original.state.hp-1},label:'Внешнее сохранение вымышленного героя',mutationId:randomUUID(),expectedRevision:original.revision});
+  const slot=page.locator('button[data-resource=slot1][data-delta="-1"]').last();
+  if(!largeType&&profile.width===390)await slot.tap();
+  else await slot.press('Enter');
+  await sent;
+  await go(page,'hero');
+  await page.locator(selectors.tab).click();
+  await page.waitForURL(/#spells$/);
+  const card=page.locator(selectors.card).first();
+  await card.waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForFunction(select=>document.querySelector(select)?.querySelector('img')?.naturalWidth>0,selectors.card);
+  await page.locator(selectors.filters+' summary').click();
+  const input=page.locator(selectors.input);
+  await input.fill('Shield draft');
+  await input.evaluate(el=>el.setSelectionRange(2,7));
+  if(profile.focus==='card')await card.focus();
+  if(profile.focus==='add')await page.locator(selectors.add).focus();
+  await turn(page);
+  const pending=await state(page,true,profile.focus);
+  assert.equal(pending.focus,true);
+  assert.equal(pending.artLoaded,true);
+  assert.equal(pending.addDisabled,'true');
+  await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-pending.png'),scale:'css'});
+  const artBefore=imageRequests.length;
+  finish();
+  assert.equal((await response).status(),409);
+  await page.locator('#sync-status[data-status=resource-conflict]').waitFor();
+  await turn(page);
+  const conflict=await state(page,false,profile.focus);
+  assert.ok(Object.values(conflict.identities).every(Boolean),JSON.stringify(conflict));
+  assert.equal(conflict.focus,true);
+  assert.equal(conflict.query,pending.query);
+  assert.deepEqual(conflict.selection,pending.selection);
+  assert.equal(conflict.open,true);
+  assert.equal(conflict.scrollY,pending.scrollY);
+  assert.deepEqual(conflict.boxes,pending.boxes);
+  assert.equal(conflict.addDisabled,'true');
+  assert.match(conflict.addLabel,/Нужна сверка/);
+  assert.match(conflict.cardLabel,/^Описание:/);
+  await page.locator(selectors.add).evaluate(el=>el.click());
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-conflict.png'),scale:'css'});
+  const artRequestsAfter=imageRequests.length-artBefore;
+  const alwaysOpen=page.locator(selectors.card).first();
+  await alwaysOpen.press('Enter');
+  await page.locator('dialog[open] #catalog-detail-title').waitFor();
+  const dialogReadOnly=await page.locator('dialog[open] :is(#spellbook-form,.catalog-spell-actions)').count()===0;
+  assert.equal(dialogReadOnly,true);
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  assert.equal(await alwaysOpen.evaluate(el=>el===document.activeElement),true);
+  await page.locator('#sync-status').click();
+  await page.locator('#resource-review').click();
+  await page.locator('#resource-review-accept').click();
+  await ready(page);
+  await card.waitFor();
+  assert.equal(await page.locator(selectors.add).getAttribute('aria-disabled'),null);
+  assert.match(await card.getAttribute('aria-label'),/^Описание и отметка:/);
+  const final=store.read();
+  assert.equal(final.revision,original.revision+1);
+  assert.deepEqual(final.context,original.context);
+  assert.equal(final.state.slots[1],original.state.slots[1]);
+  assert.equal(commands.filter(url=>url.endsWith('/api/resources/change')).length,1);
+  return {profile,pending,conflict,artRequestsAfter,dialogReadOnly,revision:final.revision,commands};
+ }finally{
+  finish?.();
+  await context?.close();
+  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
+  store.close();
+ }
+}
+
+mkdirSync(output,{recursive:true});
+const browser=await chromium.launch({channel:'msedge',args:largeType?['--blink-settings=minimumFontSize=24']:[]});
+try{
+ const results=[];
+ for(const profile of profiles){
+  const result=await run(browser,profile);
+  results.push(result);
+  console.log(profile.width,profile.theme,profile.focus,JSON.stringify({identities:result.conflict.identities,focus:result.conflict.focus,active:result.conflict.active,selection:result.conflict.selection,addDisabled:result.conflict.addDisabled,cardLabel:result.conflict.cardLabel,images:result.artRequestsAfter,readOnly:result.dialogReadOnly}));
+ }
+ writeFileSync(join(output,'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+'\n');
+}finally{await browser.close();}

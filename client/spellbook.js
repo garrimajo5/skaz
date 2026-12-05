@@ -42,16 +42,26 @@ const SkazSpellbook = (() => {
       return true;
     }
     if(status!=='ready')return false;
-    const next=SkazStorage.queuedSpellbook();
+    const next=SkazStorage.queuedSpellbook({includeConflict:true});
     if(!next||next.spellLearning!==learningMode||JSON.stringify(next.entries)!==JSON.stringify(data))return false;
     key=SkazStorage.snapshotKey();
+    const region=document.getElementById('personal-spell-results');
+    for(const button of region?.querySelectorAll?.('[data-personal-spell]')||[]){
+      const item=data.find(entry=>entry.catalogId===button.dataset.personalSpell);
+      if(!item)continue;
+      const name=spellCardName(item);
+      if(button.getAttribute('aria-label')!==name)button.setAttribute('aria-label',name);
+    }
     return true;
   }
   function filtered(){const q=query.toLocaleLowerCase('ru');return data.filter(item=>(scope==='all'||(knownCaster()?'known':item.status)===scope)&&(!level||(level==='unknown'?item.entry.spell?.level===undefined:item.entry.spell?.level===Number(level)))&&(!ritual||item.entry.spell?.ritual===(ritual==='true'))&&(!concentration||item.entry.spell?.concentration===(concentration==='true'))&&(item.entry.name.ru+' '+item.entry.name.en).toLocaleLowerCase('ru').includes(q)).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));}
+  function spellCardName(item){
+    const editable=!item.alwaysPrepared&&(SkazStorage.can('character')||SkazStorage.canResource?.());
+    return (editable?'Описание и отметка':'Описание')+': '+item.entry.name.ru;
+  }
   function spellCard(item,index){
     const {entry}=item;
     const spell=entry.spell;
-    const editable=!item.alwaysPrepared&&(SkazStorage.can('character')||SkazStorage.canResource?.());
     const mark=item.alwaysPrepared?'Постоянно подготовлено':knownCaster()?'Известно':item.status==='prepared'?'Подготовлено':'Изучено';
     const school=spell?SkazUI.spellSchools[spell.school]||'Школа не указана':'';
     const subtitle=[entry.name.en,school].filter(Boolean).join(' · ');
@@ -62,7 +72,7 @@ const SkazSpellbook = (() => {
     const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
     return `<article class="book-spell-card${spell?.level===0?' is-cantrip':''}">
       <button type="button" class="book-spell-open" data-personal-spell="${escape(item.catalogId)}"
-        aria-label="${editable?'Описание и отметка':'Описание'}: ${escape(entry.name.ru)}"
+        aria-label="${escape(spellCardName(item))}"
         aria-describedby="${subtitle?'book-card-subtitle-'+index+' ':''}book-card-mark-${index} book-card-facts-${index}${tags.length?' book-card-tags-'+index:''}">
         <span class="book-spell-main">
           ${art}
@@ -217,6 +227,11 @@ const SkazSpellbook = (() => {
     if(b.dataset.personalSpell){
       const item = data.find(x => x.catalogId === b.dataset.personalSpell);
       if(!item) return;
+      if(SkazStorage.resourceConflictInContext?.()){
+        const captured=key;
+        SkazCatalog.readSnapshot(item.entry,closeModal,()=>page==='spells'&&captured===SkazStorage.snapshotKey(),'К книге');
+        return;
+      }
       const openedContext = SkazStorage.contextKey();
       SkazStorage.editSpell(item.entry, item.status, () => {
         const results = document.getElementById('personal-spell-results');

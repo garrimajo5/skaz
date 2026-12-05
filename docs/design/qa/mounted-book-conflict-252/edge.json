@@ -1,0 +1,2288 @@
+{
+  "browser": "158.0.4370.61",
+  "baseline": "fcef1ed",
+  "before": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "focus": "search"
+      },
+      "pending": {
+        "boxes": {
+          "book": [
+            16,
+            330.09375,
+            343,
+            3057
+          ],
+          "filters": [
+            16,
+            378.09375,
+            343,
+            438
+          ],
+          "input": [
+            16,
+            524.09375,
+            343,
+            46
+          ],
+          "results": [
+            16,
+            818.09375,
+            343,
+            2569
+          ],
+          "add": [
+            16,
+            274.09375,
+            154.453125,
+            44
+          ],
+          "card": [
+            19,
+            873.09375,
+            339,
+            173
+          ],
+          "title": [
+            62,
+            48,
+            297,
+            27.59375
+          ],
+          "tab": [
+            83.28125,
+            224.09375,
+            68.875,
+            44
+          ],
+          "art": [
+            29,
+            891.09375,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": true,
+          "filters": true,
+          "input": true,
+          "results": true,
+          "add": true,
+          "card": true,
+          "title": true,
+          "tab": true,
+          "art": true
+        },
+        "focus": true,
+        "active": {
+          "id": "",
+          "tag": "INPUT"
+        },
+        "query": "Shield draft",
+        "selection": [
+          2,
+          7
+        ],
+        "open": true,
+        "cardLabel": "Описание и отметка: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "addDisabled": "true",
+        "addLabel": "Ждём сохранения. Добавить заклинание",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "book": [
+            16,
+            330.09375,
+            343,
+            3057
+          ],
+          "filters": [
+            16,
+            378.09375,
+            343,
+            438
+          ],
+          "input": [
+            16,
+            524.09375,
+            343,
+            46
+          ],
+          "results": [
+            16,
+            818.09375,
+            343,
+            2569
+          ],
+          "add": null,
+          "card": [
+            19,
+            873.09375,
+            339,
+            173
+          ],
+          "title": [
+            62,
+            48,
+            297,
+            27.59375
+          ],
+          "tab": [
+            83.28125,
+            224.09375,
+            68.875,
+            44
+          ],
+          "art": [
+            29,
+            891.09375,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": false,
+          "filters": false,
+          "input": false,
+          "results": false,
+          "add": false,
+          "card": false,
+          "title": false,
+          "tab": false,
+          "art": false
+        },
+        "focus": false,
+        "active": {
+          "id": "",
+          "tag": "BODY"
+        },
+        "query": "Shield draft",
+        "selection": [
+          0,
+          0
+        ],
+        "open": true,
+        "cardLabel": "Описание: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "dialogReadOnly": false
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "focus": "card"
+      },
+      "pending": {
+        "boxes": {
+          "book": [
+            21.3125,
+            287,
+            762.375,
+            2142
+          ],
+          "filters": [
+            21.3125,
+            339,
+            762.375,
+            336
+          ],
+          "input": [
+            21.3125,
+            467,
+            246.125,
+            46
+          ],
+          "results": [
+            21.3125,
+            683,
+            762.375,
+            1746
+          ],
+          "add": [
+            21.3125,
+            231,
+            154.453125,
+            44
+          ],
+          "card": [
+            24.3125,
+            758,
+            372.1875,
+            173
+          ],
+          "title": [
+            62,
+            30,
+            721.6875,
+            29.5
+          ],
+          "tab": [
+            88.59375,
+            171,
+            68.875,
+            44
+          ],
+          "art": [
+            34.3125,
+            776,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": true,
+          "filters": true,
+          "input": true,
+          "results": true,
+          "add": true,
+          "card": true,
+          "title": true,
+          "tab": true,
+          "art": true
+        },
+        "focus": true,
+        "active": {
+          "id": "",
+          "tag": "BUTTON"
+        },
+        "query": "Shield draft",
+        "selection": [
+          2,
+          7
+        ],
+        "open": true,
+        "cardLabel": "Описание и отметка: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "addDisabled": "true",
+        "addLabel": "Ждём сохранения. Добавить заклинание",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "book": [
+            21.3125,
+            287,
+            762.375,
+            2142
+          ],
+          "filters": [
+            21.3125,
+            339,
+            762.375,
+            336
+          ],
+          "input": [
+            21.3125,
+            467,
+            246.125,
+            46
+          ],
+          "results": [
+            21.3125,
+            683,
+            762.375,
+            1746
+          ],
+          "add": null,
+          "card": [
+            24.3125,
+            758,
+            372.1875,
+            173
+          ],
+          "title": [
+            62,
+            30,
+            721.6875,
+            29.5
+          ],
+          "tab": [
+            88.59375,
+            171,
+            68.875,
+            44
+          ],
+          "art": [
+            34.3125,
+            776,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": false,
+          "filters": false,
+          "input": false,
+          "results": false,
+          "add": false,
+          "card": false,
+          "title": false,
+          "tab": false,
+          "art": false
+        },
+        "focus": false,
+        "active": {
+          "id": "",
+          "tag": "BODY"
+        },
+        "query": "Shield draft",
+        "selection": [
+          0,
+          0
+        ],
+        "open": true,
+        "cardLabel": "Описание: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "dialogReadOnly": false
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "focus": "add"
+      },
+      "pending": {
+        "boxes": {
+          "book": [
+            204.71875,
+            298.296875,
+            929.609375,
+            2079
+          ],
+          "filters": [
+            204.71875,
+            350.296875,
+            929.609375,
+            336
+          ],
+          "input": [
+            204.71875,
+            478.296875,
+            301.859375,
+            46
+          ],
+          "results": [
+            204.71875,
+            694.296875,
+            929.609375,
+            1683
+          ],
+          "add": [
+            204.71875,
+            242.296875,
+            154.453125,
+            44
+          ],
+          "card": [
+            207.71875,
+            769.296875,
+            455.796875,
+            173
+          ],
+          "title": [
+            204.71875,
+            30,
+            929.609375,
+            40.796875
+          ],
+          "tab": [
+            272,
+            182.296875,
+            68.875,
+            44
+          ],
+          "art": [
+            217.71875,
+            787.296875,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": true,
+          "filters": true,
+          "input": true,
+          "results": true,
+          "add": true,
+          "card": true,
+          "title": true,
+          "tab": true,
+          "art": true
+        },
+        "focus": true,
+        "active": {
+          "id": "book-add-spell",
+          "tag": "BUTTON"
+        },
+        "query": "Shield draft",
+        "selection": [
+          2,
+          7
+        ],
+        "open": true,
+        "cardLabel": "Описание и отметка: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "addDisabled": "true",
+        "addLabel": "Ждём сохранения. Добавить заклинание",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "book": [
+            204.71875,
+            298.296875,
+            929.609375,
+            2079
+          ],
+          "filters": [
+            204.71875,
+            350.296875,
+            929.609375,
+            336
+          ],
+          "input": [
+            204.71875,
+            478.296875,
+            301.859375,
+            46
+          ],
+          "results": [
+            204.71875,
+            694.296875,
+            929.609375,
+            1683
+          ],
+          "add": null,
+          "card": [
+            207.71875,
+            769.296875,
+            455.796875,
+            173
+          ],
+          "title": [
+            204.71875,
+            30,
+            929.609375,
+            40.796875
+          ],
+          "tab": [
+            272,
+            182.296875,
+            68.875,
+            44
+          ],
+          "art": [
+            217.71875,
+            787.296875,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": false,
+          "filters": false,
+          "input": false,
+          "results": false,
+          "add": false,
+          "card": false,
+          "title": false,
+          "tab": false,
+          "art": false
+        },
+        "focus": false,
+        "active": {
+          "id": "",
+          "tag": "BODY"
+        },
+        "query": "Shield draft",
+        "selection": [
+          0,
+          0
+        ],
+        "open": true,
+        "cardLabel": "Описание: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "dialogReadOnly": false
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "theme": "polar",
+        "focus": "search"
+      },
+      "pending": {
+        "boxes": {
+          "book": [
+            277.4375,
+            330,
+            1165.140625,
+            1957
+          ],
+          "filters": [
+            277.4375,
+            382,
+            1165.140625,
+            336
+          ],
+          "input": [
+            277.4375,
+            510,
+            380.375,
+            46
+          ],
+          "results": [
+            277.4375,
+            726,
+            1165.140625,
+            1561
+          ],
+          "add": [
+            277.4375,
+            274,
+            154.453125,
+            44
+          ],
+          "card": [
+            280.4375,
+            801,
+            377.703125,
+            173
+          ],
+          "title": [
+            277.4375,
+            32.84375,
+            1165.140625,
+            40.796875
+          ],
+          "tab": [
+            344.71875,
+            214,
+            68.875,
+            44
+          ],
+          "art": [
+            290.4375,
+            819,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": true,
+          "filters": true,
+          "input": true,
+          "results": true,
+          "add": true,
+          "card": true,
+          "title": true,
+          "tab": true,
+          "art": true
+        },
+        "focus": true,
+        "active": {
+          "id": "",
+          "tag": "INPUT"
+        },
+        "query": "Shield draft",
+        "selection": [
+          2,
+          7
+        ],
+        "open": true,
+        "cardLabel": "Описание и отметка: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "addDisabled": "true",
+        "addLabel": "Ждём сохранения. Добавить заклинание",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "book": [
+            277.4375,
+            330,
+            1165.140625,
+            1957
+          ],
+          "filters": [
+            277.4375,
+            382,
+            1165.140625,
+            336
+          ],
+          "input": [
+            277.4375,
+            510,
+            380.375,
+            46
+          ],
+          "results": [
+            277.4375,
+            726,
+            1165.140625,
+            1561
+          ],
+          "add": null,
+          "card": [
+            280.4375,
+            801,
+            377.703125,
+            173
+          ],
+          "title": [
+            277.4375,
+            32.84375,
+            1165.140625,
+            40.796875
+          ],
+          "tab": [
+            344.71875,
+            214,
+            68.875,
+            44
+          ],
+          "art": [
+            290.4375,
+            819,
+            44,
+            44
+          ]
+        },
+        "identities": {
+          "book": false,
+          "filters": false,
+          "input": false,
+          "results": false,
+          "add": false,
+          "card": false,
+          "title": false,
+          "tab": false,
+          "art": false
+        },
+        "focus": false,
+        "active": {
+          "id": "",
+          "tag": "BODY"
+        },
+        "query": "Shield draft",
+        "selection": [
+          0,
+          0
+        ],
+        "open": true,
+        "cardLabel": "Описание: Брызги кислоты",
+        "cardId": "srd51:2014:spell:acid-splash",
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "dialogReadOnly": false
+    }
+  ],
+  "after": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "focus": "search",
+        "theme": "polar"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          16,
+          330.09375,
+          343,
+          3057
+        ],
+        "filters": [
+          16,
+          378.09375,
+          343,
+          438
+        ],
+        "input": [
+          16,
+          524.09375,
+          343,
+          46
+        ],
+        "results": [
+          16,
+          818.09375,
+          343,
+          2569
+        ],
+        "add": [
+          16,
+          274.09375,
+          154.453125,
+          44
+        ],
+        "card": [
+          19,
+          873.09375,
+          339,
+          173
+        ],
+        "title": [
+          62,
+          48,
+          297,
+          27.59375
+        ],
+        "tab": [
+          83.28125,
+          224.09375,
+          68.875,
+          44
+        ],
+        "art": [
+          29,
+          891.09375,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "focus": "card",
+        "theme": "polar"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          21.3125,
+          287,
+          762.375,
+          2142
+        ],
+        "filters": [
+          21.3125,
+          339,
+          762.375,
+          336
+        ],
+        "input": [
+          21.3125,
+          467,
+          246.125,
+          46
+        ],
+        "results": [
+          21.3125,
+          683,
+          762.375,
+          1746
+        ],
+        "add": [
+          21.3125,
+          231,
+          154.453125,
+          44
+        ],
+        "card": [
+          24.3125,
+          758,
+          372.1875,
+          173
+        ],
+        "title": [
+          62,
+          30,
+          721.6875,
+          29.5
+        ],
+        "tab": [
+          88.59375,
+          171,
+          68.875,
+          44
+        ],
+        "art": [
+          34.3125,
+          776,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "focus": "add",
+        "theme": "polar"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          204.71875,
+          298.296875,
+          929.609375,
+          2079
+        ],
+        "filters": [
+          204.71875,
+          350.296875,
+          929.609375,
+          336
+        ],
+        "input": [
+          204.71875,
+          478.296875,
+          301.859375,
+          46
+        ],
+        "results": [
+          204.71875,
+          694.296875,
+          929.609375,
+          1683
+        ],
+        "add": [
+          204.71875,
+          242.296875,
+          154.453125,
+          44
+        ],
+        "card": [
+          207.71875,
+          769.296875,
+          455.796875,
+          173
+        ],
+        "title": [
+          204.71875,
+          30,
+          929.609375,
+          40.796875
+        ],
+        "tab": [
+          272,
+          182.296875,
+          68.875,
+          44
+        ],
+        "art": [
+          217.71875,
+          787.296875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "focus": "search",
+        "theme": "polar"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          277.4375,
+          330,
+          1165.140625,
+          1957
+        ],
+        "filters": [
+          277.4375,
+          382,
+          1165.140625,
+          336
+        ],
+        "input": [
+          277.4375,
+          510,
+          380.375,
+          46
+        ],
+        "results": [
+          277.4375,
+          726,
+          1165.140625,
+          1561
+        ],
+        "add": [
+          277.4375,
+          274,
+          154.453125,
+          44
+        ],
+        "card": [
+          280.4375,
+          801,
+          377.703125,
+          173
+        ],
+        "title": [
+          277.4375,
+          32.84375,
+          1165.140625,
+          40.796875
+        ],
+        "tab": [
+          344.71875,
+          214,
+          68.875,
+          44
+        ],
+        "art": [
+          290.4375,
+          819,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "focus": "search",
+        "theme": "coal"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          16,
+          330.09375,
+          343,
+          3057
+        ],
+        "filters": [
+          16,
+          378.09375,
+          343,
+          438
+        ],
+        "input": [
+          16,
+          524.09375,
+          343,
+          46
+        ],
+        "results": [
+          16,
+          818.09375,
+          343,
+          2569
+        ],
+        "add": [
+          16,
+          274.09375,
+          154.453125,
+          44
+        ],
+        "card": [
+          19,
+          873.09375,
+          339,
+          173
+        ],
+        "title": [
+          62,
+          48,
+          297,
+          27.59375
+        ],
+        "tab": [
+          83.28125,
+          224.09375,
+          68.875,
+          44
+        ],
+        "art": [
+          29,
+          891.09375,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "focus": "card",
+        "theme": "coal"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          21.3125,
+          287,
+          762.375,
+          2142
+        ],
+        "filters": [
+          21.3125,
+          339,
+          762.375,
+          336
+        ],
+        "input": [
+          21.3125,
+          467,
+          246.125,
+          46
+        ],
+        "results": [
+          21.3125,
+          683,
+          762.375,
+          1746
+        ],
+        "add": [
+          21.3125,
+          231,
+          154.453125,
+          44
+        ],
+        "card": [
+          24.3125,
+          758,
+          372.1875,
+          173
+        ],
+        "title": [
+          62,
+          30,
+          721.6875,
+          29.5
+        ],
+        "tab": [
+          88.59375,
+          171,
+          68.875,
+          44
+        ],
+        "art": [
+          34.3125,
+          776,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "focus": "add",
+        "theme": "coal"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          204.71875,
+          298.296875,
+          929.609375,
+          2079
+        ],
+        "filters": [
+          204.71875,
+          350.296875,
+          929.609375,
+          336
+        ],
+        "input": [
+          204.71875,
+          478.296875,
+          301.859375,
+          46
+        ],
+        "results": [
+          204.71875,
+          694.296875,
+          929.609375,
+          1683
+        ],
+        "add": [
+          204.71875,
+          242.296875,
+          154.453125,
+          44
+        ],
+        "card": [
+          207.71875,
+          769.296875,
+          455.796875,
+          173
+        ],
+        "title": [
+          204.71875,
+          30,
+          929.609375,
+          40.796875
+        ],
+        "tab": [
+          272,
+          182.296875,
+          68.875,
+          44
+        ],
+        "art": [
+          217.71875,
+          787.296875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "focus": "search",
+        "theme": "coal"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          277.4375,
+          330,
+          1165.140625,
+          1957
+        ],
+        "filters": [
+          277.4375,
+          382,
+          1165.140625,
+          336
+        ],
+        "input": [
+          277.4375,
+          510,
+          380.375,
+          46
+        ],
+        "results": [
+          277.4375,
+          726,
+          1165.140625,
+          1561
+        ],
+        "add": [
+          277.4375,
+          274,
+          154.453125,
+          44
+        ],
+        "card": [
+          280.4375,
+          801,
+          377.703125,
+          173
+        ],
+        "title": [
+          277.4375,
+          32.84375,
+          1165.140625,
+          40.796875
+        ],
+        "tab": [
+          344.71875,
+          214,
+          68.875,
+          44
+        ],
+        "art": [
+          290.4375,
+          819,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "focus": "search",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          16,
+          330.09375,
+          343,
+          3057
+        ],
+        "filters": [
+          16,
+          378.09375,
+          343,
+          438
+        ],
+        "input": [
+          16,
+          524.09375,
+          343,
+          46
+        ],
+        "results": [
+          16,
+          818.09375,
+          343,
+          2569
+        ],
+        "add": [
+          16,
+          274.09375,
+          154.453125,
+          44
+        ],
+        "card": [
+          19,
+          873.09375,
+          339,
+          173
+        ],
+        "title": [
+          62,
+          48,
+          297,
+          27.59375
+        ],
+        "tab": [
+          83.28125,
+          224.09375,
+          68.875,
+          44
+        ],
+        "art": [
+          29,
+          891.09375,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "focus": "card",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          21.3125,
+          287,
+          762.375,
+          2142
+        ],
+        "filters": [
+          21.3125,
+          339,
+          762.375,
+          336
+        ],
+        "input": [
+          21.3125,
+          467,
+          246.125,
+          46
+        ],
+        "results": [
+          21.3125,
+          683,
+          762.375,
+          1746
+        ],
+        "add": [
+          21.3125,
+          231,
+          154.453125,
+          44
+        ],
+        "card": [
+          24.3125,
+          758,
+          372.1875,
+          173
+        ],
+        "title": [
+          62,
+          30,
+          721.6875,
+          29.5
+        ],
+        "tab": [
+          88.59375,
+          171,
+          68.875,
+          44
+        ],
+        "art": [
+          34.3125,
+          776,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "focus": "add",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          204.71875,
+          298.296875,
+          929.609375,
+          2079
+        ],
+        "filters": [
+          204.71875,
+          350.296875,
+          929.609375,
+          336
+        ],
+        "input": [
+          204.71875,
+          478.296875,
+          301.859375,
+          46
+        ],
+        "results": [
+          204.71875,
+          694.296875,
+          929.609375,
+          1683
+        ],
+        "add": [
+          204.71875,
+          242.296875,
+          154.453125,
+          44
+        ],
+        "card": [
+          207.71875,
+          769.296875,
+          455.796875,
+          173
+        ],
+        "title": [
+          204.71875,
+          30,
+          929.609375,
+          40.796875
+        ],
+        "tab": [
+          272,
+          182.296875,
+          68.875,
+          44
+        ],
+        "art": [
+          217.71875,
+          787.296875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "focus": "search",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          277.4375,
+          330,
+          1165.140625,
+          1957
+        ],
+        "filters": [
+          277.4375,
+          382,
+          1165.140625,
+          336
+        ],
+        "input": [
+          277.4375,
+          510,
+          380.375,
+          46
+        ],
+        "results": [
+          277.4375,
+          726,
+          1165.140625,
+          1561
+        ],
+        "add": [
+          277.4375,
+          274,
+          154.453125,
+          44
+        ],
+        "card": [
+          280.4375,
+          801,
+          377.703125,
+          173
+        ],
+        "title": [
+          277.4375,
+          32.84375,
+          1165.140625,
+          40.796875
+        ],
+        "tab": [
+          344.71875,
+          214,
+          68.875,
+          44
+        ],
+        "art": [
+          290.4375,
+          819,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "focus": "search",
+        "theme": "polar"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          16,
+          -19.203125,
+          273,
+          7678
+        ],
+        "filters": [
+          16,
+          86.796875,
+          273,
+          948
+        ],
+        "input": [
+          16,
+          430.796875,
+          273,
+          62
+        ],
+        "results": [
+          16,
+          1036.796875,
+          273,
+          6622
+        ],
+        "add": [
+          16,
+          -117.203125,
+          273,
+          86
+        ],
+        "card": [
+          19,
+          1109.796875,
+          269,
+          452
+        ],
+        "title": [
+          62,
+          -609,
+          235,
+          28.796875
+        ],
+        "tab": [
+          107.046875,
+          -173.203125,
+          99.5,
+          50
+        ],
+        "art": [
+          29,
+          1187.796875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 657,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "focus": "add",
+        "theme": "polar"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          18.1875,
+          126.796875,
+          648.625,
+          4633
+        ],
+        "filters": [
+          18.1875,
+          188.796875,
+          596.625,
+          537
+        ],
+        "input": [
+          18.1875,
+          460.796875,
+          190.875,
+          62
+        ],
+        "results": [
+          18.1875,
+          733.796875,
+          596.625,
+          4026
+        ],
+        "add": [
+          18.1875,
+          64.796875,
+          286.890625,
+          50
+        ],
+        "card": [
+          21.1875,
+          826.796875,
+          592.625,
+          272
+        ],
+        "title": [
+          62,
+          -316,
+          604.8125,
+          28.796875
+        ],
+        "tab": [
+          109.234375,
+          -1.203125,
+          99.5,
+          50
+        ],
+        "art": [
+          31.1875,
+          868.796875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 364,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "focus": "search",
+        "theme": "coal"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          16,
+          -19.203125,
+          273,
+          7678
+        ],
+        "filters": [
+          16,
+          86.796875,
+          273,
+          948
+        ],
+        "input": [
+          16,
+          430.796875,
+          273,
+          62
+        ],
+        "results": [
+          16,
+          1036.796875,
+          273,
+          6622
+        ],
+        "add": [
+          16,
+          -117.203125,
+          273,
+          86
+        ],
+        "card": [
+          19,
+          1109.796875,
+          269,
+          452
+        ],
+        "title": [
+          62,
+          -609,
+          235,
+          28.796875
+        ],
+        "tab": [
+          107.046875,
+          -173.203125,
+          99.5,
+          50
+        ],
+        "art": [
+          29,
+          1187.796875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 657,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "focus": "add",
+        "theme": "coal"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          18.1875,
+          126.796875,
+          648.625,
+          4633
+        ],
+        "filters": [
+          18.1875,
+          188.796875,
+          596.625,
+          537
+        ],
+        "input": [
+          18.1875,
+          460.796875,
+          190.875,
+          62
+        ],
+        "results": [
+          18.1875,
+          733.796875,
+          596.625,
+          4026
+        ],
+        "add": [
+          18.1875,
+          64.796875,
+          286.890625,
+          50
+        ],
+        "card": [
+          21.1875,
+          826.796875,
+          592.625,
+          272
+        ],
+        "title": [
+          62,
+          -316,
+          604.8125,
+          28.796875
+        ],
+        "tab": [
+          109.234375,
+          -1.203125,
+          99.5,
+          50
+        ],
+        "art": [
+          31.1875,
+          868.796875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 364,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "focus": "search",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          16,
+          -19.203125,
+          273,
+          7678
+        ],
+        "filters": [
+          16,
+          86.796875,
+          273,
+          948
+        ],
+        "input": [
+          16,
+          430.796875,
+          273,
+          62
+        ],
+        "results": [
+          16,
+          1036.796875,
+          273,
+          6622
+        ],
+        "add": [
+          16,
+          -117.203125,
+          273,
+          86
+        ],
+        "card": [
+          19,
+          1109.796875,
+          269,
+          452
+        ],
+        "title": [
+          62,
+          -609,
+          235,
+          28.796875
+        ],
+        "tab": [
+          107.046875,
+          -173.203125,
+          99.5,
+          50
+        ],
+        "art": [
+          29,
+          1187.796875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 657,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "focus": "add",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "book": true,
+        "filters": true,
+        "input": true,
+        "results": true,
+        "add": true,
+        "card": true,
+        "title": true,
+        "tab": true,
+        "art": true
+      },
+      "bounds": {
+        "book": [
+          18.1875,
+          126.796875,
+          648.625,
+          4633
+        ],
+        "filters": [
+          18.1875,
+          188.796875,
+          596.625,
+          537
+        ],
+        "input": [
+          18.1875,
+          460.796875,
+          190.875,
+          62
+        ],
+        "results": [
+          18.1875,
+          733.796875,
+          596.625,
+          4026
+        ],
+        "add": [
+          18.1875,
+          64.796875,
+          286.890625,
+          50
+        ],
+        "card": [
+          21.1875,
+          826.796875,
+          592.625,
+          272
+        ],
+        "title": [
+          62,
+          -316,
+          604.8125,
+          28.796875
+        ],
+        "tab": [
+          109.234375,
+          -1.203125,
+          99.5,
+          50
+        ],
+        "art": [
+          31.1875,
+          868.796875,
+          44,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 364,
+      "query": "Shield draft",
+      "selection": [
+        2,
+        7
+      ],
+      "filtersOpen": true,
+      "addDisabled": "true",
+      "cardLabel": "Описание: Брызги кислоты",
+      "imageRequests": 0,
+      "dialogReadOnly": true,
+      "writeAttempts": 1
+    }
+  ]
+}

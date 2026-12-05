@@ -531,6 +531,9 @@ test('the Magic deep link renders the character workspace and saved spellbook',(
  assert.match(html,/<span class="book-add-wait" aria-hidden="true">Ждём сохранения<\/span>/);
  const busy=h.run('SkazStorage.can=()=>false;SkazStorage.canResource=()=>true;spellsPage()');
  assert.match(busy,/id="book-add-spell"[^>]*aria-label="Ждём сохранения\. Добавить заклинание" aria-disabled="true" title="Дождись сохранения ячеек и зарядов\."/);
+ const conflict=h.run('SkazStorage.canResource=()=>false;SkazStorage.resourceConflictInContext=()=>true;spellsPage()');
+ assert.match(conflict,/id="book-add-spell"[^>]*aria-label="Нужна сверка\. Добавить заклинание" aria-disabled="true" title="В меню СКАЗ выбери «Сверить очередь»\."/);
+ assert.match(conflict,/<span class="book-add-wait" aria-hidden="true">Нужна сверка<\/span>/);
  assert.match(html,/id="personal-spell-results"/);
  assert.match(html,/Демонстрационные заклинания/);
  assert.equal(h.writes.length,0);
