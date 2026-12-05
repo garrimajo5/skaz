@@ -1144,15 +1144,16 @@ test('manual turn counters retain zero, reset on round and keep values separate 
  h.memory.set(key,JSON.stringify({round:0,selected:null,summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]}));
  const set=(remaining,maximum)=>h.get('play-turn-form').onsubmit({preventDefault(){},
   target:{elements:{remaining:{value:remaining},maximum:{value:maximum}}}});
+ const openTurn=kind=>h.click('play-turn-'+kind,{}, {id:'play-turn-'+kind,dataset:{playTurnCounter:kind},focus(options){assert.deepEqual({...options},{preventScroll:true});}});
  await h.click('play-battle-toggle');
- await h.click('',{playTurnCounter:'attack'});
+ await openTurn('attack');
  assert.match(h.html(),/Атаки действия «Атака»/);
  set('0','2');
  assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 0"/);
  assert.equal(JSON.parse(h.memory.get(key)).turns[0].remaining.attack,0);
  await h.click('play-actor-next');
  assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 1"/);
- await h.click('',{playTurnCounter:'attack'});
+ await openTurn('attack');
  set('3','1');
  await h.click('play-actor-next');
  assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 0"/);
@@ -1160,7 +1161,7 @@ test('manual turn counters retain zero, reset on round and keep values separate 
  assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 2"/);
  await h.click('play-actor-next');
  assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 1"/);
- await h.click('',{playTurnCounter:'reaction'});
+ await openTurn('reaction');
  const before=h.memory.get(key);
  h.context('other','hero-b');
  set('0','0');
