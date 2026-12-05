@@ -6,10 +6,11 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const [playwright, destination, mode, ...extra] = process.argv.slice(2);
-if (!playwright || !destination || (mode && mode!=='--forced-colors') || extra.length) {
- throw new Error('Usage: node scripts/verify-play-conflict-31.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--forced-colors]');
+if (!playwright || !destination || (mode && !['--forced-colors','--large-type'].includes(mode)) || extra.length) {
+ throw new Error('Usage: node scripts/verify-play-conflict-31.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--forced-colors|--large-type]');
 }
-const forcedColors=mode==='--forced-colors';
+const forcedColors=Boolean(mode);
+const largeType=mode==='--large-type';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require = createRequire(playwright);
 const { chromium } = require('playwright');
@@ -145,6 +146,7 @@ async function run(browser,theme,viewport){
   const toast=page.locator('#toast.show[data-kind=error]');
   await toast.waitFor();
   assert.match(await toast.textContent(),/Сверить очередь/);
+  if(largeType)assert.equal(await toast.locator('span').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'complete notice fits without scrolling');
   assert.equal(await toast.evaluate(el=>getComputedStyle(el).position),'fixed');
   assert.ok(Object.values(signatures).every(Boolean),JSON.stringify(signatures));
   const resourceFocused=await page.locator('#quick-resource-list').evaluate(el=>el===document.activeElement);
@@ -192,10 +194,10 @@ async function run(browser,theme,viewport){
  }
 }
 
-const browser=await chromium.launch({channel:'msedge'});
+const browser=await chromium.launch({channel:'msedge',args:largeType?['--blink-settings=minimumFontSize=24']:[]});
 try{
  const results=[];
- for(const theme of themeNames)for(const viewport of (forcedColors?[sizes[0],sizes.at(-1)]:sizes)){
+ for(const theme of themeNames)for(const viewport of (largeType?[sizes[0],{width:700,height:212}]:forcedColors?[sizes[0],sizes.at(-1)]:sizes)){
   const profile=await run(browser,theme,viewport);
   results.push(profile);
   console.log(profile.theme,profile.viewport.width,profile.initial.label,profile.conflict?.label ?? '<список исчез>',profile.conflict?.labelContrast,profile.conflictCantrip?.labelContrast,profile.recoveryFocus);
