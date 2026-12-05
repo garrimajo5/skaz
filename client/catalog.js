@@ -549,6 +549,8 @@ const SkazCatalog = (() => {
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;
     return `${bookNotice}<p class="catalog-count catalog-result-caption" id="catalog-result-heading" tabindex="-1">${retainedCaption(`Найдено: ${result.total} · ${offset + 1}–${offset + result.entries.length}`)}</p><div class="catalog-grid catalog-view-${cardLayout}">${result.entries.map((entry,index)=>row(entry,index)).join('')}</div>${result.total>limit?pages(true):''}`;
   }
+  const bookWaitsForResources=()=>!SkazStorage.can('character')&&
+    (SkazStorage.canResource?.()||SkazStorage.resourceConflictInContext?.());
   const bookWriteUnavailable='Сначала дождись сохранения или сверь очередь в меню СКАЗ.';
   function cardSpellAction(entry,index){
     if(entry.kind!=='spell'||typeof SkazStorage.spellbookData!=='function')return '';
@@ -604,7 +606,16 @@ const SkazCatalog = (() => {
     }
     return SkazUI.entryRow({entry,name:entry.name,metadata:cardSummary(entry),description:entry.text,preview:searchExcerpt(entry),className:"catalog-card catalog-row",primary:{attribute:"data-catalog-entry",value:index},actions:`<button data-catalog-entry="${index}" aria-label="Открыть: ${escape(entry.name.ru)}">Читать</button>`});
   }
-  function homeResults(){let index=0;return '<p class="catalog-count catalog-result-caption">'+retainedCaption('Мои материалы и последние открытия этого персонажа. Для полного списка выбери категорию.')+'</p>'+homeGroups.map(group=>'<section class="catalog-home-group"><h2>'+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+(group.entries.length?group.entries.map(entry=>row(entry,index++)).join(''):'<p class="small">'+group.empty+'</p>')+'</div></section>').join('');}
+  function homeResults(){
+    let index=0;
+    const groups=homeGroups.map(group=>{
+      const content=group.entries.length
+        ? group.entries.map(entry=>row(entry,index++)).join('')
+        : '<p class="small">'+group.empty+'</p>'+(group.retry?'<button id="catalog-retry">Повторить загрузку книги</button>':'');
+      return '<section class="catalog-home-group"><h2>'+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+content+'</div></section>';
+    });
+    return '<p class="catalog-count catalog-result-caption">'+retainedCaption('Мои материалы и последние открытия этого персонажа. Для полного списка выбери категорию.')+'</p>'+groups.join('');
+  }
   function searchExcerpt(entry) {
     if(searchScope!=='text'||!query||!entry.text)return '';
     const body=entry.text,match=body.toLocaleLowerCase('ru').indexOf(query.toLocaleLowerCase('ru'));
@@ -621,7 +632,7 @@ const SkazCatalog = (() => {
     if(entry.mechanic)parts.push(mechanicCategories[entry.mechanic.category]||entry.mechanic.category);
     return parts.length?`<ul class="catalog-card-summary" aria-label="Краткие характеристики">${parts.filter(Boolean).map(value=>`<li>${escape(value)}</li>`).join('')}</ul>`:'';
   }
-  function updateResources(root,{resourceQueueChanged=false}={}){
+  function updateResources(root,{resourceQueueChanged=false,resourceSettled=false}={}){
     if(!root)return false;
     if(!SkazStorage.canResource?.()&&!SkazStorage.resourceConflictInContext?.()){ownerKey='';return false;}
     if(SkazStorage.can('catalog')){
@@ -631,8 +642,18 @@ const SkazCatalog = (() => {
         button.removeAttribute('title');
       }
     }
-    const nextKey=snapshot();
-    if(resourceQueueChanged&&resultOwner===owner()&&status==='ready'&&cardBookState!=='loading'){
+    const nextKey=snapshot(),sameOwner=resultOwner===owner();
+    const recoverBook=resourceQueueChanged&&resourceSettled&&SkazStorage.can('character')&&
+      (cardBookState==='error'||cardBookState==='loading'||homeMode&&cardBookState!=='ready');
+    if(recoverBook){
+      if(sameOwner){
+        refreshQueuedDetailBook(ownerKey,nextKey);
+        refreshQueuedItem?.();
+      }else invalidateDetails();
+      void load({retainResults:true,recoverBook:true});
+      return true;
+    }
+    if(resourceQueueChanged&&sameOwner&&status==='ready'&&cardBookState!=='loading'){
       // Resource commands change actor values and inventory counts, so the open catalog keeps its entries.
       refreshQueuedDetailBook(ownerKey,nextKey);
       refreshQueuedItem?.();
@@ -646,8 +667,8 @@ const SkazCatalog = (() => {
     }
     return true;
   }
-  async function load({focusResults=null,retainResults=false}={}) {
-    const requestedFilterVersion=filterDisclosureVersion;
+  async function load({focusResults=null,retainResults=false,recoverBook=false}={}) {
+    const requestedFilterVersion=filterDisclosureVersion,displayedEntries=result?.entries;
     checkCoverageOwner();
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
     const account=owner();
@@ -676,11 +697,28 @@ const SkazCatalog = (() => {
     }else refresh();
     try {
       if(homeMode){
-        const [book,covered,recent]=await Promise.all([readCardBook(),fetch('/api/catalog/coverage',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw new Error('Coverage unavailable');return r.json();}),Promise.all(recentIds().map(async id=>{const r=await fetch('/api/catalog/entry?'+new URLSearchParams({id,includeMaterials:'1'}),{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.status===404)return null;if(!r.ok)throw new Error('Recent unavailable');const value=acceptCatalogReferences(await r.json());return value.entry;}))]);
+        const [book,covered,recent]=await Promise.all([
+          readCardBook().catch(()=>null),
+          fetch('/api/catalog/coverage',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw new Error('Coverage unavailable');return r.json();}),
+          Promise.all(recentIds().map(async id=>{const r=await fetch('/api/catalog/entry?'+new URLSearchParams({id,includeMaterials:'1'}),{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.status===404)return null;if(!r.ok)throw new Error('Recent unavailable');const value=acceptCatalogReferences(await r.json());return value.entry;}))
+        ]);
         if(requestId!==serial||requestedOwner!==snapshot())return;
-        cardBook=new Map(book.entries.map(item=>[item.catalogId,item]));cardBookState='ready';
-        homeGroups=[{title:'Недавно открытые',entries:recent.filter(Boolean),empty:'Здесь появятся открытые карточки.'},{title:book.entries.length>20?'Мои заклинания · первые 20':'Мои заклинания',entries:book.entries.map(item=>item.entry).sort((a,b)=>(a.spell?.level??99)-(b.spell?.level??99)||a.name.ru.localeCompare(b.name.ru,'ru')).slice(0,20),empty:'Книга пока пуста. Найди заклинание и добавь его из карточки.'}];
-        result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};resultOwner=account;coverage=covered;coverageOwner=account;status='ready';holdingResults=false;refresh();return;
+        const spells=book?.entries||[],queued=bookWaitsForResources();
+        cardBook=book?new Map(spells.map(item=>[item.catalogId,item])):null;
+        cardBookState=book?'ready':'error';
+        homeGroups=[
+          {title:'Недавно открытые',entries:recent.filter(Boolean),empty:'Здесь появятся открытые карточки.'},
+          {title:spells.length>20?'Мои заклинания · первые 20':'Мои заклинания',
+            entries:spells.map(item=>item.entry).sort((a,b)=>(a.spell?.level??99)-(b.spell?.level??99)||a.name.ru.localeCompare(b.name.ru,'ru')).slice(0,20),
+            empty:book?'Книга пока пуста. Найди заклинание и добавь его из карточки.':
+              queued?'Книга появится после подтверждения или сверки очереди.':'Книга заклинаний не загрузилась.',
+            retry:!book&&!queued}
+        ];
+        result={entries:homeGroups.flatMap(group=>group.entries),total:homeGroups.reduce((sum,group)=>sum+group.entries.length,0)};
+        resultOwner=account;coverage=covered;coverageOwner=account;status='ready';holdingResults=false;
+        if(recoverBook)refreshAfterBookRecovery(requestId,requestedOwner,displayedEntries);
+        else refresh();
+        return;
       }
       const request=url=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
       const read=async response=>{
@@ -724,11 +762,30 @@ const SkazCatalog = (() => {
     }
     holdingResults=false;
     const shouldFocus=focusResults&&requestedFilterVersion===filterDisclosureVersion&&document.activeElement===focusResults;
-    refresh();
+    if(recoverBook)refreshAfterBookRecovery(requestId,requestedOwner,displayedEntries);
+    else refresh();
     if(shouldFocus && typeof page!=='undefined' && page==='library' && !document.getElementById('dialog')?.open){
       const heading=document.getElementById('catalog-result-heading')||document.getElementById('catalog-results');
       if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}
     }
+  }
+  function refreshAfterBookRecovery(requestId,key,displayedEntries){
+    const refreshVisible=()=>{
+      if(requestId!==serial||key!==snapshot()||page!=='library')return;
+      const focused=document.activeElement,index=focused?.dataset?.catalogEntry;
+      const id=index===undefined?null:displayedEntries?.[Number(index)]?.id;
+      refresh();
+      if(id&&!focused.isConnected){
+        const nextIndex=result?.entries.findIndex(entry=>entry.id===id);
+        if(nextIndex>=0)document.querySelector('[data-catalog-entry="'+nextIndex+'"]')?.focus({preventScroll:true});
+      }
+    };
+    refreshQueuedDetailBook(key,key);
+    const dialog=document.getElementById('dialog');
+    if(dialog?.open&&document.getElementById('catalog-detail-title')){
+      syncResultStatus();
+      dialog.addEventListener('close',refreshVisible,{once:true});
+    }else refreshVisible();
   }
   function previousResultsMessage(region) {
     if(resultOwner!==owner()||!region?.querySelector('.catalog-result-caption'))return '';
@@ -898,8 +955,7 @@ const SkazCatalog = (() => {
       if(!detailVisible(token)||scope!==snapshot())return;
       detail.owned=owned;detail.loaded=true;paintDetailBook(detail);
     };
-    const queueLocksBook=!SkazStorage.can('character')&&(SkazStorage.canResource?.()||SkazStorage.resourceConflictInContext?.());
-    if(queueLocksBook&&page==='library'&&status==='ready'&&cardBookState==='ready'&&resultOwner===owner()&&ownerKey===scope){
+    if(bookWaitsForResources()&&page==='library'&&status==='ready'&&cardBookState==='ready'&&resultOwner===owner()&&ownerKey===scope){
       detail.retained=true;
       accept(cardBook?.get(entry.id));
     }else{
@@ -912,7 +968,7 @@ const SkazCatalog = (() => {
     const detail=detailBook;
     if(!detail||detail.scope!==previous||!detailVisible(detail.token))return;
     detail.scope=next;detail.key=SkazStorage.snapshotKey();detail.retained=true;
-    if(!detail.loaded&&cardBookState==='ready'){
+    if(cardBookState==='ready'){
       detail.owned=cardBook?.get(detail.entry.id);detail.loaded=true;
     }
     const focused=document.activeElement;
@@ -1234,7 +1290,7 @@ const SkazCatalog = (() => {
     if (button.id === 'catalog-retry'||button.id==='catalog-publisher-retry') {
       document.getElementById('catalog-results')?.focus({preventScroll:true});
       if(button.id==='catalog-publisher-retry')publisherResponse=null;
-      load({retainResults:button.id==='catalog-publisher-retry'});
+      load({retainResults:button.id==='catalog-publisher-retry'||homeMode});
     }
     if (['catalog-prev','catalog-next','catalog-prev-bottom','catalog-next-bottom'].includes(button.id)) {
       if(status!=='ready'||queryPending()||!result)return;

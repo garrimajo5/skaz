@@ -236,7 +236,7 @@ const preparationResourceUpdates={
  hero:updateHeroResources,
  spells:updateSpellbookResources,
  inventory:updateInventoryPageResources,
- library:(screen,settled,resourceQueueChanged)=>SkazCatalog.updateResources(screen.querySelector('.catalog'),{resourceQueueChanged}),
+ library:(screen,resourceSettled,resourceQueueChanged)=>SkazCatalog.updateResources(screen.querySelector('.catalog'),{resourceQueueChanged,resourceSettled}),
  quests:(screen,settled)=>SkazQuests.updateResources(screen,settled),
  journal:updateJournalResources,
  map:(screen,settled)=>SkazMap.updateResources(screen,settled),
