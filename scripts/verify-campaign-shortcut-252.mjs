@@ -1,0 +1,102 @@
+import {createRequire} from 'node:module';
+import {resolve,join} from 'node:path';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {createFieldFixture} from './field-fixture.mjs';
+import {openStore} from '../server/store.mjs';
+import {createApp} from '../server/app.mjs';
+
+const [playwright,output,mode]=process.argv.slice(2);
+if(!playwright||!output||(mode&&mode!=='observe')){
+ throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe]');
+}
+const {chromium}=createRequire(resolve(playwright))('playwright');
+const source=createFieldFixture(), exported=source.exportActive(15);
+source.close();
+const sizes={wide:{width:1512,height:982},low:{width:1512,height:899},tablet:{width:1180,height:820},phone:{width:390,height:844}};
+const themes=['polar','coal','atlas'];
+const origin='http://127.0.0.1:4337';
+const active=page=>page.evaluate(()=>{
+ const buttons=[...document.querySelectorAll('.sidebar nav button, .bottomnav button')].filter(el=>el.getClientRects().length);
+ const id=el=>el.hasAttribute('data-campaign-people-shortcut')?'people':el.dataset.page;
+ return {current:buttons.filter(el=>el.getAttribute('aria-current')==='page').map(id),
+  visual:buttons.filter(el=>el.classList.contains('active')).map(id),
+  section:document.querySelector('.campaign-sections [aria-current="page"]')?.dataset.target,
+  focus:document.activeElement?.textContent?.trim().slice(0,30)};
+});
+const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+const selector=section=>'.campaign-sections button[data-target="'+section+'"]';
+
+mkdirSync(output,{recursive:true});
+const browser=await chromium.launch({channel:'msedge'});
+const reports=[];
+try{
+ for(const theme of themes){
+  const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true});
+  store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file:exported});
+  const base=store.read(),server=createApp(store);
+  let page;
+  try{
+   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+   page=await browser.newPage({viewport:sizes.wide,hasTouch:true,forcedColors:theme==='atlas'?'active':'none'});
+   page.setDefaultTimeout(7500);
+   const failures=[];
+   page.on('pageerror',error=>failures.push(error.message));
+   await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
+   await page.goto(origin+'/#play');
+   await page.locator('#sync-status[data-status=ready]').waitFor();
+   const setSection=async section=>{
+    await page.locator(selector(section)).press('Enter');
+    await page.locator(selector(section)+'[aria-current="page"]').waitFor();
+    await settle(page);
+   };
+   const rows=[];
+   const check=async(stage,wanted,section)=>{
+    await settle(page);
+    const info=await active(page);
+    rows.push({stage,wanted,...info});
+    if(mode!=='observe'){
+     assert.deepEqual(info.current,[wanted],JSON.stringify({theme,stage,info}));
+     assert.deepEqual(info.visual,[wanted]);
+     if(section)assert.equal(info.section,section);
+    }
+   };
+   await page.locator('.sidebar nav [data-campaign-people-shortcut]').press('Enter');
+   await page.locator('#campaign-query').waitFor();
+   await page.locator(selector('people')+'[aria-current="page"]').waitFor();
+   await check('shortcut','people','people');
+   if(theme==='polar')await page.screenshot({path:join(output,'wide-people.png'),scale:'css'});
+   await setSection('journal');await check('journal','campaign','journal');
+   await setSection('actions');await check('actions','campaign','actions');
+   await setSection('people');await check('people','people','people');
+   for(const name of ['low','tablet','phone','wide']){
+    await page.setViewportSize(sizes[name]);
+    await check(name,name==='wide'?'people':'campaign','people');
+   }
+   await page.locator('.sidebar nav [data-page="campaign"]').press('Enter');
+   if(mode!=='observe')await page.locator(selector('overview')+'[aria-current="page"]').waitFor();
+   await check('campaign-from-people','campaign','overview');
+   await page.locator('.sidebar nav [data-campaign-people-shortcut]').press('Enter');
+   await page.locator(selector('people')+'[aria-current="page"]').waitFor();
+   await check('people-from-overview','people','people');
+   await page.locator('.play-heading [data-campaign-action=return-game]').press('Enter');
+   await check('back','play');
+   assert.match(page.url(),/#play$/);
+   await page.goto(origin+'/#map');
+   await page.locator('#sync-status[data-status=ready]').waitFor();
+   await check('map-wide','map');
+   await page.setViewportSize(sizes.phone);await check('map-phone','campaign');
+   assert.deepEqual(failures,[]);
+   assert.equal(store.read().revision,base.revision);
+   assert.deepEqual(store.read().context,base.context);
+   const result={theme,rows};
+   reports.push(result);console.log(JSON.stringify(result));
+  }finally{
+   await page?.close();
+   if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
+   store.close();
+  }
+ }
+ writeFileSync(join(output,'edge.json'),JSON.stringify({browser:browser.version(),reports},null,2)+String.fromCharCode(10));
+}finally{await browser.close();}
