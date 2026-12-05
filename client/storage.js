@@ -79,8 +79,8 @@ const SkazStorage = (() => {
       control.disabled=demo?!can('character'):!canResource();
       control.setAttribute('aria-disabled',String(control.disabled));
     }
-    const spellSave=root.querySelector?.('#spellbook-save[data-spellbook-save="edit"]');
-    spellSave?.setAttribute('aria-disabled',String(!can('character')));
+    const catalogSave=root.querySelector?.('[data-catalog-save="edit"]');
+    catalogSave?.setAttribute('aria-disabled',String(!can('character')));
     for(const [action,selector]of Object.entries(selectors))for(const control of root.querySelectorAll(selector))if(!can(action)){control.disabled=true;control.setAttribute('aria-disabled','true');control.title=action==='shared'||action==='manageCampaign'?'Доступно мастеру или владельцу':'Недоступно с текущими правами';}
   }
   let activeContext = null;
@@ -653,6 +653,7 @@ const SkazStorage = (() => {
     activeContext = context || null;
   }
   const spellSavedMessage='Список заклинаний сохранён';
+  const inventoryAddedMessage='Предмет добавлен в инвентарь';
   async function campaignCommand(operation, data, formDraftKey, {closeDialog=true}={}) {
     if (demo || status !== 'ready') throw new Error('Сначала сохрани черновик или загрузи актуальные данные');
     const action=operation==='select'?'select':operation==='create'?'newCampaign':['import-active','campaign-import'].includes(operation)?'import':['quest-create','quest-update','place-create','place-update','session','character-create'].includes(operation)?'shared':operation==='proposal-create'&&data.suggestion?.kind==='journal'?'shared':'character';
@@ -664,7 +665,7 @@ const SkazStorage = (() => {
     rememberDraft();
     if(closeDialog)closeModal();
     const payload = await sendPending();
-    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : operation === 'spell-set' ? spellSavedMessage : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? 'Операция инвентаря отменена' : operation === 'inventory-add' ? 'Предмет добавлен в инвентарь' : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
+    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : operation === 'spell-set' ? spellSavedMessage : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? 'Операция инвентаря отменена' : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
     return payload;
   }
   const campaignPeopleAvailable=()=>!demo&&document.body.dataset.campaignPeople==='enabled';
@@ -1200,21 +1201,77 @@ const SkazStorage = (() => {
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
   }
+  function catalogSaveButton(id,label){
+    return `<button type="submit" class="primary" id="${id}" data-catalog-save="edit"><span class="catalog-save-edit">${esc(label)}</span><span class="catalog-save-busy">Сохраняем…</span><span class="catalog-save-retry">Повторить</span></button>`;
+  }
+  function catalogSaveFeedback(id){return `<p id="${id}-feedback" class="catalog-save-feedback" role="status"></p>`;}
+  function bindCatalogSave({formId,fieldId,saveId,back,operation,catalogId,readData,staleMessage,retryMessage,savedMessage,afterSave}){
+    const form=$('#'+formId),field=$('#'+fieldId),save=$('#'+saveId),feedback=$('#'+saveId+'-feedback');
+    const key=contextKey(),version=revision,characterId=activeContext.characterId;
+    const openedPage=typeof page==='undefined'?null:page;
+    let command=null;
+    const visible=()=>document.getElementById('dialog')?.open&&$('#'+formId)===form&&
+      key===contextKey()&&(typeof page==='undefined'||openedPage===page);
+    const setMode=mode=>{
+      save.dataset.catalogSave=mode;
+      save.setAttribute('aria-disabled',String(mode!=='retry'));
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(!visible()||save.getAttribute('aria-disabled')==='true')return;
+      const retrying=save.dataset.catalogSave==='retry';
+      const allowed=retrying?pending===command&&status==='pending':version===revision&&can('character');
+      if(!allowed){feedback.textContent=staleMessage;return;}
+      const data=retrying?null:readData(field.value);
+      if(!retrying&&!data)return;
+      if(document.activeElement===field)save.focus();
+      field.disabled=true;
+      if(back)back.disabled=true;
+      setMode('busy');
+      feedback.textContent='';
+      try{
+        if(retrying)await sendPending();
+        else{
+          const write=campaignCommand(operation,{characterId,catalogId,...data},undefined,{closeDialog:false});
+          command=pending?.operation===operation&&pending.characterId===characterId&&pending.catalogId===catalogId?pending:null;
+          await write;
+        }
+      }catch(error){
+        if(!visible())return;
+        const replay=command&&pending===command&&status==='pending'&&(!error.status||error.status===429||error.status>=500);
+        setMode(replay?'retry':'blocked');
+        feedback.textContent=replay?retryMessage:error.message;
+        if(document.activeElement===save)save.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+        return;
+      }
+      if(!visible())return;
+      closeModal();
+      if(retrying)toast(savedMessage);
+      await afterSave();
+    };
+  }
   function addInventory(entry,{returnToPicker=null}={}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     if (!['item', 'artifact'].includes(entry.kind)) return;
-    const key = JSON.stringify(activeContext), version = revision, characterId = activeContext.characterId;
-    modal(`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div><h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2><p>Добавление имущества. Золото не списывается, бонусы и лечение не применяются. Отмена доступна в инвентаре до следующего изменения игры.</p><form id="inventory-add-form"><label for="inventory-quantity">Сколько добавить</label><input id="inventory-quantity" type="number" min="1" max="999" step="1" value="1" required inputmode="numeric"><div class="dialog-actions"><button type="submit" class="primary">Добавить в инвентарь</button>${returnToPicker?'<button type="button" class="secondary" id="inventory-add-back">К выбору предмета</button>':''}</div></form>`,{onCancel:returnToPicker});
-    if(returnToPicker)$('#inventory-add-back').onclick=()=>{if(!returnToPicker())closeModal();};
-    $('#inventory-add-form').onsubmit = async event => {
-      event.preventDefault();
-      if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой карточку заново.');
-      const quantity = Number($('#inventory-quantity').value);
-      if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999) return toast('Количество: целое от 1 до 999');
-      const inPage=typeof page!=='undefined'&&page==='inventory';
-      try { await campaignCommand('inventory-add', { characterId, catalogId: entry.id, quantity }); if(!inPage)await inventory(); }
-      catch (error) { toast(error.message); }
-    };
+    const backToPicker=returnToPicker?()=>$('#inventory-add-save')?.dataset.catalogSave==='edit'&&returnToPicker():null;
+    modal(`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div><h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2><p>Добавление имущества. Золото не списывается, бонусы и лечение не применяются. Отмена доступна в инвентаре до следующего изменения игры.</p><form id="inventory-add-form"><label for="inventory-quantity">Сколько добавить</label><input id="inventory-quantity" type="number" min="1" max="999" step="1" value="1" required inputmode="numeric"><div class="dialog-actions">${catalogSaveButton('inventory-add-save','Добавить в инвентарь')}${backToPicker?'<button type="button" class="secondary" id="inventory-add-back">К выбору предмета</button>':''}</div>${catalogSaveFeedback('inventory-add-save')}</form>`,{onCancel:backToPicker});
+    const back=backToPicker?$('#inventory-add-back'):null;
+    if(back)back.onclick=()=>{if(!backToPicker())closeModal();};
+    const inPage=typeof page!=='undefined'&&page==='inventory';
+    bindCatalogSave({
+      formId:'inventory-add-form',fieldId:'inventory-quantity',saveId:'inventory-add-save',back,
+      operation:'inventory-add',catalogId:entry.id,
+      readData:value=>{
+        const quantity=Number(value);
+        if(Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=999)return {quantity};
+        toast('Количество: целое от 1 до 999',undefined,{error:true,inDialog:true});
+        return null;
+      },
+      staleMessage:'Игра изменилась. Открой карточку заново.',
+      retryMessage:'Подтверждение не получено. Повтори добавление того же количества.',
+      savedMessage:inventoryAddedMessage,
+      afterSave:()=>{if(!inPage)return inventory();},
+    });
   }
   function removeInventory(item) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
@@ -1282,58 +1339,26 @@ const SkazStorage = (() => {
   function editSpell(entry, selected = null, afterSave = null, {returnToSearch = null} = {}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     if (entry.kind !== 'spell') return;
-    const key = JSON.stringify(activeContext), version = revision, characterId = activeContext.characterId;
     let sourceLink='';
     try{const source=new URL(entry.source.url);if(['https:','http:'].includes(source.protocol)&&!source.username&&!source.password)sourceLink=`<p><a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Открыть первоисточник <span class="ui-inline-icon" data-ui-icon="external"></span></a></p>`;}catch{}
     const alwaysPrepared=alwaysPreparedIds.has(entry.id);
     const editable=!alwaysPrepared&&can('character');
-    let command=null;
-    const backToSearch=returnToSearch?()=>!command&&returnToSearch():null;
-    const openedPage=typeof page==='undefined'?null:page;
+    const backToSearch=returnToSearch?()=>($('#spellbook-save')?.dataset.catalogSave??'edit')==='edit'&&returnToSearch():null;
     const alwaysNote='<p>Постоянно подготовлено умением класса. Не входит в обычный предел подготовки; снять подготовку или удалить нельзя. Применение учитывай по правилам своего умения.</p>';
     const editForm=editable?`<p>Ручная отметка; ячейки и эффекты не меняются. ${classGrantedIds.has(entry.id)?"Заклинание связано с историей класса; удалить его нельзя.":selected?"Удаление убирает запись только из списка персонажа.":"Выбери отметку и добавь заклинание в свою книгу."}</p>
-      <form id="spellbook-form"><label for="spellbook-status">Отметка</label><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${selected&&!classGrantedIds.has(entry.id)?'<option value="remove">Убрать из моего списка</option>':''}</select><button type="submit" class="primary" id="spellbook-save" data-spellbook-save="edit"><span class="spellbook-save-normal">${selected?'Сохранить отметку':'Добавить в книгу'}</span><span class="spellbook-save-pending">Сохраняем…</span><span class="spellbook-save-retry">Повторить</span></button></form>`:'';
+      <form id="spellbook-form"><label for="spellbook-status">Отметка</label><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${selected&&!classGrantedIds.has(entry.id)?'<option value="remove">Убрать из моего списка</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу')}${catalogSaveFeedback('spellbook-save')}</form>`:'';
     modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${returnToSearch?`<p class="small" id="spellbook-search-identity">${SkazUI.spellIdentityMarkup(entry)}</p><button type="button" class="text-button" id="spellbook-search-back">К поиску</button>`:''}${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`,{onCancel:backToSearch});
     const back=returnToSearch?$('#spellbook-search-back'):null;
     if(back)back.onclick=()=>{if(!backToSearch())closeModal();};
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount($('#dialog-content'),entry);
     if(!editable)return;
-    const form=$('#spellbook-form'),mark=$('#spellbook-status'),save=$('#spellbook-save');
-    const visible=()=>document.getElementById('dialog')?.open&&$('#spellbook-form')===form&&
-      key===JSON.stringify(activeContext)&&(typeof page==='undefined'||openedPage===page);
-    const setMode=mode=>{
-      save.dataset.spellbookSave=mode;
-      save.setAttribute('aria-disabled',String(mode!=='retry'));
-    };
-    form.onsubmit=async event=>{
-      event.preventDefault();
-      if(!visible()||save.getAttribute('aria-disabled')==='true')return;
-      const retrying=save.dataset.spellbookSave==='retry';
-      const allowed=retrying?pending===command&&status==='pending':version===revision&&can('character');
-      if(!allowed)return toast('Игра изменилась. Открой список заново.',undefined,{error:true,inDialog:true});
-      const selection=mark.value;
-      mark.disabled=true;
-      if(back)back.disabled=true;
-      setMode('busy');
-      try{
-        if(retrying)await sendPending();
-        else{
-          const write=campaignCommand('spell-set',{characterId,catalogId:entry.id,status:selection},undefined,{closeDialog:false});
-          command=pending?.operation==='spell-set'&&pending.characterId===characterId&&pending.catalogId===entry.id?pending:null;
-          await write;
-        }
-      }catch(error){
-        if(!visible())return;
-        const replay=command&&pending===command&&status==='pending'&&(!error.status||error.status===429||error.status>=500);
-        setMode(replay?'retry':'blocked');
-        toast(replay?'Подтверждение не получено. Повтори отправку той же отметки.':error.message,undefined,{error:true,persistent:true,inDialog:true});
-        return;
-      }
-      if(!visible())return;
-      closeModal();
-      if(retrying)toast(spellSavedMessage);
-      if(afterSave)afterSave();else await spellbook();
-    };
+    bindCatalogSave({
+      formId:'spellbook-form',fieldId:'spellbook-status',saveId:'spellbook-save',back,
+      operation:'spell-set',catalogId:entry.id,readData:status=>({status}),
+      staleMessage:'Игра изменилась. Открой список заново.',
+      retryMessage:'Подтверждение не получено. Повтори отправку той же отметки.',
+      savedMessage:spellSavedMessage,afterSave:afterSave||spellbook,
+    });
   }
   function editStats(){
     if(!profileEditorsAvailable())return toast('Редакторы профиля временно отключены для восстановления.');

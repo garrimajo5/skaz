@@ -573,6 +573,37 @@ test('inventory UI retries the identical command after lost response, reload and
   assert.match(restored.api.contextKey(), /other-hero/);
 });
 
+test('an open inventory form retries its confirmed quantity without making a new command', async () => {
+  const lost=Promise.withResolvers(),calls=[];
+  const h=harness(memory(),memory(),async(url,options)=>{
+    if(url==='/api/workspace')return response(payload(3));
+    calls.push({url,body:JSON.parse(options.body)});
+    return calls.length===1?lost.promise:response(payload(4));
+  });
+  await h.api.boot();
+  h.setPage('inventory');
+  h.api.addInventory(inventoryEntry);
+  const field=h.get('#inventory-quantity'),save=h.get('#inventory-add-save');
+  const submit=()=>h.get('#inventory-add-form').onsubmit({preventDefault(){}});
+  field.value='2';
+  const writing=submit();
+  await submit();
+  assert.match(h.dialog(),/id="inventory-add-form"/);
+  assert.equal(field.disabled,true);
+  assert.equal(save['aria-disabled'],'true');
+  assert.equal(calls.length,1);
+  lost.resolve({ok:false,status:503,json:async()=>({error:'Ответ потерян'})});
+  await writing;
+  assert.equal(save.dataset.catalogSave,'retry');
+  assert.equal(field.value,'2');
+  assert.match(h.get('#inventory-add-save-feedback').textContent,/того же количества/);
+  await submit();
+  assert.deepEqual(calls,[calls[0],calls[0]]);
+  assert.equal(calls[0].body.expectedRevision,3);
+  assert.equal(calls[0].body.quantity,2);
+  assert.equal(h.dialog(),'');
+});
+
 test('inventory form rejects invalid quantity and a changed context without sending a command', async () => {
   let current = payload(0); const calls = [];
   const h = harness(memory(), memory(), async url => { calls.push(url); return response(current); });
@@ -724,9 +755,9 @@ test('an open spell form retries the same command after a lost response and keep
  lost.resolve({ok:false,status:503,json:async()=>({error:'Ответ потерян'})});
  await writing;
  assert.match(h.dialog(),/id="spellbook-form"/);
- assert.equal(button.dataset.spellbookSave,'retry');
+ assert.equal(button.dataset.catalogSave,'retry');
  assert.equal(mark.value,'prepared');
- assert.equal(h.messageOptions.at(-1).inDialog,true);
+ assert.match(h.get('#spellbook-save-feedback').textContent,/Повтори отправку/);
  await submit();
  assert.deepEqual(calls,[calls[0],calls[0]]);
  assert.equal(calls[0].body.expectedRevision,3);
