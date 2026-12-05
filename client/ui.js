@@ -111,7 +111,8 @@ const SkazUI = (()=>{
     region.scrollLeft=left;
    }
    trigger.focus({preventScroll:true});
-   trigger.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   const oversized=scrollRegion?.clientHeight&&trigger.getBoundingClientRect().height>scrollRegion.clientHeight;
+   trigger.scrollIntoView({block:oversized?'start':'nearest',inline:'nearest',behavior:'instant'});
    return true;
   };
  }

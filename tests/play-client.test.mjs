@@ -935,6 +935,22 @@ test('the spell picker restores both scroll containers only for its current dial
  assert.deepEqual([focused,revealed],[1,1]);
 });
 
+test('return from a dialog reveals the heading of a row taller than the result pane',()=>{
+ const h=harness();
+ const panel=h.get('play-search-panel');
+ const scrollRegion=h.get('play-search-feedback');
+ scrollRegion.clientHeight=80;
+ let alignment;
+ const trigger={
+  getBoundingClientRect:()=>({height:120}),
+  focus(){},
+  scrollIntoView(options){alignment=options.block;},
+ };
+ const restore=h.ui.dialogReturn(panel,trigger,()=>true,{scrollRegion});
+ assert.equal(restore(),true);
+ assert.equal(alignment,'start');
+});
+
 test('changing the spell query clears the results and resets their scroll through retry',async()=>{
  const h=harness();
  h.api.findSpell(()=>{});
