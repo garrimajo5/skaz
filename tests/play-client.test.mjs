@@ -376,6 +376,46 @@ test('play cards read saved snapshots and stale controls cannot spend another he
 test('play mode is remembered only in tab storage and preparation remains reachable',async()=>{const h=harness();assert.equal(h.api.mode(),'prepare');h.api.remember('play');assert.equal(h.api.mode(),'play');await h.click('',{playMode:'prepare'});assert.equal(h.page(),'hero');h.api.remember('hero');assert.equal(h.api.mode(),'prepare');});
 test('play search does not show a late private result after context changed',async()=>{const h=harness();await loaded(h);h.api.findSpell(()=>{});h.get('play-search-query').value='Shield';const search=h.get('play-search-form').onsubmit({preventDefault(){}});h.context('other');h.requests.find(r=>r.kind==='search').resolve({ok:true,json:async()=>({entries:[{kind:'spell',name:{ru:'Secret',en:'Secret'}}]})});await search;assert.doesNotMatch(h.get('play-search-results').innerHTML,/Secret/);});
 
+test('returning from a chosen spell restores the same results without reopening a stale search',async()=>{
+ const h=harness();
+ h.setPage('spells');
+ const positions=[];
+ const button={
+  dataset:{playSearchResult:'0'},
+  focus:options=>positions.push(options.preventScroll),
+  scrollIntoView:options=>positions.push(options.block),
+ };
+ h.document.querySelectorAll=selector=>selector==='[data-play-search-result]'?[button]:[];
+ let back;
+ h.api.findSpell((entry,returnToSearch)=>{back=returnToSearch;});
+ const panel=h.get('play-search-panel');
+ const field=h.get('play-search-query');
+ const content=h.get('dialog-content');
+ field.value='рука';
+ const submitted=h.get('play-search-form').onsubmit({preventDefault(){}});
+ h.requests.find(request=>request.kind==='search').resolve({ok:true,json:async()=>({entries:[
+  {kind:'spell',name:{ru:'Волшебная рука',en:'Mage Hand'}},
+ ]})});
+ await submitted;
+ content.scrollTop=80;
+ content.scrollLeft=12;
+ button.onclick();
+ content.scrollTop=0;
+ content.scrollLeft=0;
+ h.setPage('hero');
+ assert.equal(back(),false);
+ h.setPage('spells');
+ h.context('new-snapshot');
+ assert.equal(back(),false);
+ h.context('a','hero-a');
+ assert.equal(back(),true);
+ assert.equal(h.html(),panel);
+ assert.equal(content.scrollTop,80);
+ assert.equal(content.scrollLeft,12);
+ assert.deepEqual(positions,[true,'nearest']);
+ assert.equal(h.requests.length,1);
+});
+
 test('reopening play search invalidates the previous request even in the same character snapshot',async()=>{const h=harness();await loaded(h);h.api.findSpell(()=>{});h.get('play-search-query').value='Old';const first=h.get('play-search-form').onsubmit({preventDefault(){}});h.api.findSpell(()=>{});h.requests.find(r=>r.kind==='search').resolve({ok:true,json:async()=>({entries:[{kind:'spell',name:{ru:'Old result',en:'Old'}}]})});await first;assert.doesNotMatch(h.get('play-search-results').innerHTML,/Old result/);});
 test('leaving a loading play screen permits a new load on return',async()=>{const h=harness();h.api.view();await tick();h.api.remember('hero');h.api.remember('play');h.api.view();await tick();assert.equal(h.requests.length,4);h.requests[0].resolve({entries:[spell('Stale')]});h.requests[1].resolve({entries:[]});h.requests[2].resolve({entries:[spell('Fresh')]});h.requests[3].resolve({entries:[]});await tick();assert.match(h.get('play-content').innerHTML,/Fresh/);assert.doesNotMatch(h.get('play-content').innerHTML,/Stale/);});
 

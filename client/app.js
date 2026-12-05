@@ -716,7 +716,8 @@ function modal(html,{retainView=false,onCancel=null}={}){
   workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
- content.innerHTML=html;
+ if(typeof html==='string')content.innerHTML=html;
+ else content.replaceChildren(html);
  const title=content.querySelector('h1,h2');
  if(title){
   title.id ||= 'workspace-dialog-title';

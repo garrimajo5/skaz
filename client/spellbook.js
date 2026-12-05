@@ -209,13 +209,13 @@ const SkazSpellbook = (() => {
     if(b.id==='book-add-spell'){
       const owner=SkazStorage.contextKey();
       if(!(SkazStorage.can?.('character')??true))return;
-      SkazPlay.findSpell(entry=>{
+      SkazPlay.findSpell((entry,returnToSearch)=>{
         const item=data.find(value=>value.catalogId===entry.id);
         SkazStorage.editSpell(entry,item?.status??null,()=>{
           if(SkazStorage.contextKey()===owner&&document.activeElement===document.body){
             document.getElementById('book-add-spell')?.focus({preventScroll:true});
           }
-        });
+        },{returnToSearch});
       });
       return;
     }
