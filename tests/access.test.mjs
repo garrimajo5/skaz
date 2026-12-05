@@ -470,6 +470,7 @@ test('HTTP individual writes require explicit trusted opt-in and retain per-user
   assert.equal((await api('/api/workspace','PUT',change)).body.replayed,true);
   assert.equal((await api('/api/context/select','POST',{mutationId:randomUUID(),expectedRevision:before.revision+1,context:first})).status,404);
   assert.deepEqual((await api('/api/history')).body.changes.map(x=>x.label),['HTTP own health']);
+  assert.equal((await api('/api/catalog/bundled')).status,403);
   assert.equal((await api('/api/catalog/bundled','POST',{})).status,403);
   store.access.apply({action:'revoke-character',userId:userB,campaignId:second.campaignId,characterId:second.characterId});
   assert.equal((await api('/api/workspace','PUT',change)).status,404);

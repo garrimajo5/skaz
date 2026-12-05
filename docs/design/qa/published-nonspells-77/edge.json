@@ -1,0 +1,38 @@
+{
+  "browser": "158.0.4370.61",
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "added": 344,
+      "updated": 1,
+      "total": 977,
+      "revisionUnchanged": true,
+      "bookUnchanged": true,
+      "repeatDisabled": true
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "added": 344,
+      "updated": 1,
+      "total": 977,
+      "revisionUnchanged": true,
+      "bookUnchanged": true,
+      "repeatDisabled": true
+    },
+    {
+      "width": 1512,
+      "height": 982,
+      "theme": "polar",
+      "added": 344,
+      "updated": 1,
+      "total": 977,
+      "revisionUnchanged": true,
+      "bookUnchanged": true,
+      "repeatDisabled": true
+    }
+  ]
+}
