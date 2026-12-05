@@ -874,8 +874,6 @@ const SkazPlay = (()=>{
   modal(`<section id="play-search-panel"><h2>Добавить заклинание</h2><form id="play-search-form"><label for="play-search-query">Название RU / EN</label><input id="play-search-query" type="search" maxlength="200"><button type="submit">Найти</button></form><div id="play-search-feedback" class="play-search-feedback"><div id="play-search-status" role="status"></div><div id="play-search-results"></div></div></section>`);
   updateSearchViewport();
   const panel=document.getElementById('play-search-panel');
-  const dialog=document.getElementById('dialog');
-  const content=document.getElementById('dialog-content');
   const field=document.getElementById('play-search-query');
   field.focus({preventScroll:true});
   field.onkeydown=event=>{
@@ -910,18 +908,7 @@ const SkazPlay = (()=>{
     const entry=results[index];
     if(!entry||!valid()||field.value.trim()!==submittedQuery)return;
     ++request;
-    const top=content.scrollTop,left=content.scrollLeft,resultsTop=feedback.scrollTop;
-    const returnToSearch=()=>{
-     if(!valid()||!dialog.open||panel.isConnected)return false;
-     modal(panel);
-     updateSearchViewport();
-     content.scrollTop=top;
-     content.scrollLeft=left;
-     feedback.scrollTop=resultsTop;
-     button.focus({preventScroll:true});
-     button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-     return true;
-    };
+    const returnToSearch=SkazUI.dialogReturn(panel,button,valid,{scrollRegion:feedback,restoreLayout:updateSearchViewport});
     chooseSpell(entry,returnToSearch);
     updateSearchViewport();
    };

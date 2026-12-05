@@ -353,150 +353,135 @@ const SkazCatalog = (() => {
     const limit=8;
     let group='all',query='',offset=0;
 
-    function show(returnFocus){
-      if(!current())return;
-      modal(`<section id="inventory-picker" aria-labelledby="inventory-picker-title">
-        <h2 id="inventory-picker-title">Добавить предмет</h2>
-        <form class="inventory-picker-search">
-          <label for="inventory-picker-query">Поиск RU / EN</label>
-          <input id="inventory-picker-query" type="search" maxlength="200" value="${escape(query)}" placeholder="Например, зелье или rope">
-        </form>
-        <div class="inventory-quick-filters inventory-picker-groups" role="group" aria-label="Тип предмета">
-          ${inventoryPickerGroups.map(([value,label])=>`<button type="button" data-pick-group="${value}" aria-pressed="${group===value}">${label}</button>`).join('')}
-        </div>
-        <p id="inventory-picker-status" role="status"></p>
-        <div id="inventory-picker-results" aria-busy="true"></div>
-        <nav class="inventory-picker-pages" aria-label="Страницы выбора предмета" hidden>
-          <button type="button" data-pick-page="-1">Назад</button><button type="button" data-pick-page="1">Далее</button>
-        </nav>
-      </section>`);
-      const panel=document.getElementById('inventory-picker');
-      const field=panel.querySelector('input');
-      const results=panel.querySelector('#inventory-picker-results');
-      const status=panel.querySelector('#inventory-picker-status');
-      const pages=panel.querySelector('nav');
-      const previous=pages.querySelector('[data-pick-page="-1"]');
-      const next=pages.querySelector('[data-pick-page="1"]');
-      const visible=()=>document.getElementById('dialog')?.open&&document.getElementById('inventory-picker')===panel;
-      const pageButtons=[previous,next];
-      let serial=0,timer,total=0,loading=false;
-      const wait=()=>{
-        loading=true;
-        status.textContent='Ищем предметы…';
-        results.setAttribute('aria-busy','true');
-        for(const button of results.querySelectorAll('[data-pick-entry], [data-pick-add]'))button.disabled=true;
-        for(const button of pageButtons)button.setAttribute('aria-disabled','true');
-        results.querySelector('#inventory-picker-retry')?.setAttribute('aria-disabled','true');
-      };
+    modal(`<section id="inventory-picker" aria-labelledby="inventory-picker-title">
+      <h2 id="inventory-picker-title">Добавить предмет</h2>
+      <form class="inventory-picker-search">
+        <label for="inventory-picker-query">Поиск RU / EN</label>
+        <input id="inventory-picker-query" type="search" maxlength="200" value="${escape(query)}" placeholder="Например, зелье или rope">
+      </form>
+      <div class="inventory-quick-filters inventory-picker-groups" role="group" aria-label="Тип предмета">
+        ${inventoryPickerGroups.map(([value,label])=>`<button type="button" data-pick-group="${value}" aria-pressed="${group===value}">${label}</button>`).join('')}
+      </div>
+      <p id="inventory-picker-status" role="status"></p>
+      <div id="inventory-picker-results" aria-busy="true"></div>
+      <nav class="inventory-picker-pages" aria-label="Страницы выбора предмета" hidden>
+        <button type="button" data-pick-page="-1">Назад</button><button type="button" data-pick-page="1">Далее</button>
+      </nav>
+    </section>`);
+    const panel=document.getElementById('inventory-picker');
+    const field=panel.querySelector('input');
+    const results=panel.querySelector('#inventory-picker-results');
+    const status=panel.querySelector('#inventory-picker-status');
+    const pages=panel.querySelector('nav');
+    const previous=pages.querySelector('[data-pick-page="-1"]');
+    const next=pages.querySelector('[data-pick-page="1"]');
+    const visible=()=>document.getElementById('dialog')?.open&&document.getElementById('inventory-picker')===panel;
+    const pageButtons=[previous,next];
+    let serial=0,timer,total=0,loading=false;
+    const wait=()=>{
+      loading=true;
+      status.textContent='Ищем предметы…';
+      results.setAttribute('aria-busy','true');
+      for(const button of results.querySelectorAll('[data-pick-entry], [data-pick-add]'))button.disabled=true;
+      for(const button of pageButtons)button.setAttribute('aria-disabled','true');
+      results.querySelector('#inventory-picker-retry')?.setAttribute('aria-disabled','true');
+    };
 
-      async function load(focus){
-        clearTimeout(timer);
-        if(!visible()||!current())return;
-        const token=++serial;
-        const kind=group==='all'?'inventory':group==='artifact'?'artifact':'item';
-        const params=new URLSearchParams({kind,q:query,limit:String(limit),offset:String(offset)});
-        if(group!=='all'&&group!=='artifact')params.set('itemType',group);
-        wait();
-        try{
-          const response=await fetch('/api/catalog?'+params,{cache:'no-store',signal:AbortSignal.timeout(10000)});
-          if(!response.ok)throw Error();
-          const data=await response.json();
-          if(!visible()||token!==serial)return;
-          if(!current()){status.textContent='Игра изменилась. Открой выбор предмета заново.';return;}
-          if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total))throw Error();
-          const entries=data.entries.filter(entry=>kind==='inventory'?['item','artifact'].includes(entry.kind):entry.kind===kind);
-          const focused=document.activeElement;
-          const retry=results.querySelector('#inventory-picker-retry');
-          total=data.total;
-          results.innerHTML=entries.map((entry,index)=>{
-            const name=escape(entry.name.ru),info=entry.item;
-            const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
-            const facts=info?[equipmentTypeLabel(info.type),rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
-            return `<article class="inventory-picker-row">
-              <button type="button" class="inventory-item-main" data-pick-entry="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-picker-facts-${index}">
-                ${art}<span class="inventory-item-copy"><strong>${name}</strong><small id="inventory-picker-facts-${index}">${escape([entry.name.en,facts].filter(Boolean).join(' · '))}</small></span>
-              </button>
-              <button type="button" class="primary" data-pick-add="${index}" aria-label="Добавить: ${name}">Добавить</button>
-            </article>`;
-          }).join('');
-          for(const button of results.querySelectorAll('button')){
-            button.onclick=()=>{
-              if(!visible()||!current()||token!==serial)return;
-              const selected=entries[Number(button.dataset.pickEntry??button.dataset.pickAdd)];
-              if(button.hasAttribute('data-pick-add'))SkazStorage.addInventory(selected);
-              else{
-                const scrollTop=document.getElementById('dialog-content').scrollTop;
-                readSnapshot(selected,()=>show({id:selected.id,scrollTop}),current,'К выбору предмета');
-              }
-            };
+    async function load(){
+      clearTimeout(timer);
+      if(!visible()||!current())return;
+      const token=++serial;
+      const kind=group==='all'?'inventory':group==='artifact'?'artifact':'item';
+      const params=new URLSearchParams({kind,q:query,limit:String(limit),offset:String(offset)});
+      if(group!=='all'&&group!=='artifact')params.set('itemType',group);
+      wait();
+      try{
+        const response=await fetch('/api/catalog?'+params,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw Error();
+        const data=await response.json();
+        if(!visible()||token!==serial)return;
+        if(!current()){status.textContent='Игра изменилась. Открой выбор предмета заново.';return;}
+        if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total))throw Error();
+        const entries=data.entries.filter(entry=>kind==='inventory'?['item','artifact'].includes(entry.kind):entry.kind===kind);
+        const focused=document.activeElement;
+        const retry=results.querySelector('#inventory-picker-retry');
+        total=data.total;
+        results.innerHTML=entries.map((entry,index)=>{
+          const name=escape(entry.name.ru),info=entry.item;
+          const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
+          const facts=info?[equipmentTypeLabel(info.type),rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
+          return `<article class="inventory-picker-row">
+            <button type="button" class="inventory-item-main" data-pick-entry="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-picker-facts-${index}">
+              ${art}<span class="inventory-item-copy"><strong>${name}</strong><small id="inventory-picker-facts-${index}">${escape([entry.name.en,facts].filter(Boolean).join(' · '))}</small></span>
+            </button>
+            <button type="button" class="primary" data-pick-add="${index}" aria-label="Добавить: ${name}">Добавить</button>
+          </article>`;
+        }).join('');
+        for(const button of results.querySelectorAll('button')){
+          button.onclick=()=>{
+            if(!visible()||!current()||token!==serial)return;
+            const selected=entries[Number(button.dataset.pickEntry??button.dataset.pickAdd)];
+            const restore=SkazUI.dialogReturn(panel,button,current);
+            if(button.hasAttribute('data-pick-add'))SkazStorage.addInventory(selected,{returnToPicker:restore});
+            else readSnapshot(selected,restore,current,'К выбору предмета',{returnOnEscape:true});
+          };
+        }
+        status.textContent=entries.length?`${offset+1}–${offset+entries.length} из ${total}`:'Предметы не найдены';
+        pages.hidden=total<=limit;
+        previous.disabled=offset===0;
+        next.disabled=offset+limit>=total;
+        if(retry&&focused===retry){
+          (results.querySelector('[data-pick-entry]')||field).focus();
+        }else if(pageButtons.includes(focused)&&(pages.hidden||focused.disabled)){
+          (pages.hidden?field:focused===previous?next:previous).focus();
+        }
+      }catch{
+        if(visible()&&token===serial){
+          const pageFocused=pageButtons.includes(document.activeElement);
+          let retry=results.querySelector('#inventory-picker-retry');
+          if(!retry){
+            results.innerHTML='<button type="button" id="inventory-picker-retry" aria-describedby="inventory-picker-status">Повторить поиск</button>';
+            retry=results.querySelector('#inventory-picker-retry');
+            retry.onclick=()=>{if(!loading)void load();};
           }
-          status.textContent=entries.length?`${offset+1}–${offset+entries.length} из ${total}`:'Предметы не найдены';
-          pages.hidden=total<=limit;
-          previous.disabled=offset===0;
-          next.disabled=offset+limit>=total;
-          if(retry&&focused===retry){
-            (results.querySelector('[data-pick-entry]')||field).focus();
-          }else if(pageButtons.includes(focused)&&(pages.hidden||focused.disabled)){
-            (pages.hidden?field:focused===previous?next:previous).focus();
-          }
-          if(focus&&document.activeElement===field){
-            const index=entries.findIndex(entry=>entry.id===focus.id);
-            const control=results.querySelector('[data-pick-entry="'+index+'"]');
-            if(control){
-              document.getElementById('dialog-content').scrollTop=focus.scrollTop;
-              control.focus({preventScroll:true});
-              control.scrollIntoView({block:'nearest'});
-            }
-          }
-        }catch{
-          if(visible()&&token===serial){
-            const pageFocused=pageButtons.includes(document.activeElement);
-            let retry=results.querySelector('#inventory-picker-retry');
-            if(!retry){
-              results.innerHTML='<button type="button" id="inventory-picker-retry" aria-describedby="inventory-picker-status">Повторить поиск</button>';
-              retry=results.querySelector('#inventory-picker-retry');
-              retry.onclick=()=>{if(!loading)void load();};
-            }
-            pages.hidden=true;
-            status.textContent='Поиск недоступен.';
-            if(pageFocused)retry.focus();
-          }
-        }finally{
-          if(visible()&&token===serial){
-            loading=false;
-            results.setAttribute('aria-busy','false');
-            for(const button of pageButtons)button.removeAttribute('aria-disabled');
-            results.querySelector('#inventory-picker-retry')?.removeAttribute('aria-disabled');
-          }
+          pages.hidden=true;
+          status.textContent='Поиск недоступен.';
+          if(pageFocused)retry.focus();
+        }
+      }finally{
+        if(visible()&&token===serial){
+          loading=false;
+          results.setAttribute('aria-busy','false');
+          for(const button of pageButtons)button.removeAttribute('aria-disabled');
+          results.querySelector('#inventory-picker-retry')?.removeAttribute('aria-disabled');
         }
       }
-
-      function search(){
-        query=field.value.trim();
-        offset=0;
-        ++serial;
-        wait();
-      }
-      field.oninput=()=>{clearTimeout(timer);search();timer=setTimeout(load,220);};
-      field.onkeydown=event=>{
-        if(event.key!=='Escape'||event.isComposing||event.defaultPrevented)return;
-        event.preventDefault();
-        closeModal();
-      };
-      field.form.onsubmit=event=>{event.preventDefault();search();void load();};
-      const categories=panel.querySelectorAll('[data-pick-group]');
-      for(const button of categories)button.onclick=()=>{
-        group=button.dataset.pickGroup;
-        for(const choice of categories)choice.setAttribute('aria-pressed',String(choice===button));
-        search();
-        void load();
-      };
-      previous.onclick=()=>{if(!loading&&offset>0){offset-=limit;void load();}};
-      next.onclick=()=>{if(!loading&&offset+limit<total){offset+=limit;void load();}};
-      field.focus({preventScroll:true});
-      void load(returnFocus);
     }
-    show();
+
+    function search(){
+      query=field.value.trim();
+      offset=0;
+      ++serial;
+      wait();
+    }
+    field.oninput=()=>{clearTimeout(timer);search();timer=setTimeout(load,220);};
+    field.onkeydown=event=>{
+      if(event.key!=='Escape'||event.isComposing||event.defaultPrevented)return;
+      event.preventDefault();
+      closeModal();
+    };
+    field.form.onsubmit=event=>{event.preventDefault();search();void load();};
+    const categories=panel.querySelectorAll('[data-pick-group]');
+    for(const button of categories)button.onclick=()=>{
+      group=button.dataset.pickGroup;
+      for(const choice of categories)choice.setAttribute('aria-pressed',String(choice===button));
+      search();
+      void load();
+    };
+    previous.onclick=()=>{if(!loading&&offset>0){offset-=limit;void load();}};
+    next.onclick=()=>{if(!loading&&offset+limit<total){offset+=limit;void load();}};
+    field.focus({preventScroll:true});
+    void load();
   }
 
   function setupHint(){
@@ -905,6 +890,13 @@ const SkazCatalog = (() => {
     if (!entry) return;
     trail=[]; returnToInventory=false; referenceReturn=null; showDetails(entry);
   }
+  function returnFromReference(){
+    const previous=referenceReturn;
+    ++detailSerial;
+    referenceReturn=null;
+    trail=[];
+    return previous?.valid()&&previous.onBack()!==false;
+  }
   function showDetails(entry, related, returnToLink) {
     if(referenceReturn&&!referenceReturn.valid())return;
     const token=++detailSerial; currentEntry=entry;rememberEntry(entry);
@@ -919,7 +911,7 @@ const SkazCatalog = (() => {
     const navigation=referenceReturn
      ? `<div class="catalog-reference-navigation">${readerNav}<button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> ${escape(referenceReturn.label||'К сохранённому предмету')}</button></div><p class="catalog-reference-note">${referenceReturn.label?'Просмотр материала не меняет лист и имущество.':'Актуальная справка из каталога. Сохранённая карточка и имущество не меняются.'}</p>`
      : readerNav;
-    modal(`${navigation}${returnToInventory?`<button id="inventory-return"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К ${inventoryMode==='creature'?'перечню существ':'охвату заклинаний'}</button>`:''}${trail.length?'<button id="catalog-detail-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предыдущему материалу</button>':''}<div class="overline catalog-reader-edition">${names[entry.kind]} · D&D 2014</div><h2 id="catalog-detail-title" tabindex="-1" autofocus>${escape(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p class="catalog-reader-alias">${escape(entry.name.en)}</p>${summonAction?'<button id="catalog-add-summon" class="primary">Добавить как призыв</button>':''}${!referenceReturn&&["item", "artifact"].includes(entry.kind) ? '<button id="catalog-add-inventory" class="primary">В инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>' : ''}${!referenceReturn&&entry.kind === "spell" ? '<div class="catalog-spell-actions"><button id="catalog-known" disabled>'+(knownCaster?'Добавить в известные':'Изучить')+'</button>'+(knownCaster?'':'<button id="catalog-prepared" class="primary" disabled>Подготовить</button>')+'<button id="catalog-add-spell" disabled>Отметка в книге…</button><p id="catalog-book-status" role="status">Проверяем книгу…</p></div>' : ''}${facts(entry)}${materialDetails(entry)}<h3 id="catalog-body-title" tabindex="-1">Описание</h3>${entry.text ? `<div class="catalog-text">${escape(entry.text)}</div>` : '<p>Здесь сохранена справочная ссылка. Текст материала не импортирован.</p>'}${whelmClarificationLink(entry)}${entry.links?.length?'<section class="catalog-related"><h3 id="catalog-links-title" tabindex="-1">Связанные материалы</h3><div id="catalog-related" aria-live="polite">Загружаем связи…</div><p id="catalog-related-feedback" class="small" role="status"></p></section>':''}<details class="catalog-source-details"><summary id="catalog-source-title" tabindex="-1">Источник и версия</summary><dl class="catalog-meta"><dt>Источник</dt><dd>${escape(entry.source.title)}</dd><dt>Версия</dt><dd>${escape(entry.source.version)}</dd><dt>Использование</dt><dd>${usageLabel(entry.source.usage)}</dd><dt>Условия, указанные при импорте</dt><dd>${escape(entry.source.terms)}</dd>${entry.source.attribution ? `<dt>Атрибуция</dt><dd>${escape(entry.source.attribution)}</dd><dt>Изменения</dt><dd>${escape(entry.source.changes)}</dd>` : ''}</dl>${source}</details>`);
+    modal(`${navigation}${returnToInventory?`<button id="inventory-return"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К ${inventoryMode==='creature'?'перечню существ':'охвату заклинаний'}</button>`:''}${trail.length?'<button id="catalog-detail-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предыдущему материалу</button>':''}<div class="overline catalog-reader-edition">${names[entry.kind]} · D&D 2014</div><h2 id="catalog-detail-title" tabindex="-1" autofocus>${escape(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p class="catalog-reader-alias">${escape(entry.name.en)}</p>${summonAction?'<button id="catalog-add-summon" class="primary">Добавить как призыв</button>':''}${!referenceReturn&&["item", "artifact"].includes(entry.kind) ? '<button id="catalog-add-inventory" class="primary">В инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>' : ''}${!referenceReturn&&entry.kind === "spell" ? '<div class="catalog-spell-actions"><button id="catalog-known" disabled>'+(knownCaster?'Добавить в известные':'Изучить')+'</button>'+(knownCaster?'':'<button id="catalog-prepared" class="primary" disabled>Подготовить</button>')+'<button id="catalog-add-spell" disabled>Отметка в книге…</button><p id="catalog-book-status" role="status">Проверяем книгу…</p></div>' : ''}${facts(entry)}${materialDetails(entry)}<h3 id="catalog-body-title" tabindex="-1">Описание</h3>${entry.text ? `<div class="catalog-text">${escape(entry.text)}</div>` : '<p>Здесь сохранена справочная ссылка. Текст материала не импортирован.</p>'}${whelmClarificationLink(entry)}${entry.links?.length?'<section class="catalog-related"><h3 id="catalog-links-title" tabindex="-1">Связанные материалы</h3><div id="catalog-related" aria-live="polite">Загружаем связи…</div><p id="catalog-related-feedback" class="small" role="status"></p></section>':''}<details class="catalog-source-details"><summary id="catalog-source-title" tabindex="-1">Источник и версия</summary><dl class="catalog-meta"><dt>Источник</dt><dd>${escape(entry.source.title)}</dd><dt>Версия</dt><dd>${escape(entry.source.version)}</dd><dt>Использование</dt><dd>${usageLabel(entry.source.usage)}</dd><dt>Условия, указанные при импорте</dt><dd>${escape(entry.source.terms)}</dd>${entry.source.attribution ? `<dt>Атрибуция</dt><dd>${escape(entry.source.attribution)}</dd><dt>Изменения</dt><dd>${escape(entry.source.changes)}</dd>` : ''}</dl>${source}</details>`,{onCancel:referenceReturn?.returnOnEscape?returnFromReference:null});
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount(document.getElementById('dialog-content'),entry);
     if(entry.links?.length)loadRelated(entry,token,returnToLink);
     if(!referenceReturn&&entry.kind==='spell'&&SkazStorage.spellbookData)prepareDetailBook(entry,token,knownCaster);
@@ -1293,12 +1285,7 @@ const SkazCatalog = (() => {
       const previous=trail.pop();showDetails(previous.entry,undefined,previous.relatedId);
     }
     if(button.id==='catalog-reference-back'&&referenceReturn){
-      const previous=referenceReturn,canReturn=previous.valid();
-      ++detailSerial;
-      referenceReturn=null;
-      trail=[];
-      if(canReturn)previous.onBack();
-      else closeModal();
+      if(!returnFromReference())closeModal();
       return;
     }
     if(button.id==='catalog-artifact-clear'){
@@ -1348,6 +1335,12 @@ const SkazCatalog = (() => {
     if(button.id==='bundled-done')closeModal();
     if (button.id === 'catalog-help') SkazCatalogImport.open();
   });
-  function readSnapshot(entry,onBack,valid,label){if(!entry||typeof onBack!=='function'||typeof valid!=='function'||!valid())return;trail=[];returnToInventory=false;referenceReturn={onBack,valid,label};showDetails(entry);}
+  function readSnapshot(entry,onBack,valid,label,{returnOnEscape=false}={}){
+    if(!entry||typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
+    trail=[];
+    returnToInventory=false;
+    referenceReturn={onBack,valid,label,returnOnEscape};
+    showDetails(entry);
+  }
   return { view, updateResources, reload: load, openReference,readSnapshot,offerSetup,openBestiary };
 })();

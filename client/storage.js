@@ -1200,11 +1200,12 @@ const SkazStorage = (() => {
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
   }
-  function addInventory(entry) {
+  function addInventory(entry,{returnToPicker=null}={}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     if (!['item', 'artifact'].includes(entry.kind)) return;
     const key = JSON.stringify(activeContext), version = revision, characterId = activeContext.characterId;
-    modal(`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div><h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2><p>Добавление имущества. Золото не списывается, бонусы и лечение не применяются. Отмена доступна в инвентаре до следующего изменения игры.</p><form id="inventory-add-form"><label for="inventory-quantity">Сколько добавить</label><input id="inventory-quantity" type="number" min="1" max="999" step="1" value="1" required inputmode="numeric"><div class="dialog-actions"><button type="submit" class="primary">Добавить в инвентарь</button></div></form>`);
+    modal(`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div><h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2><p>Добавление имущества. Золото не списывается, бонусы и лечение не применяются. Отмена доступна в инвентаре до следующего изменения игры.</p><form id="inventory-add-form"><label for="inventory-quantity">Сколько добавить</label><input id="inventory-quantity" type="number" min="1" max="999" step="1" value="1" required inputmode="numeric"><div class="dialog-actions"><button type="submit" class="primary">Добавить в инвентарь</button>${returnToPicker?'<button type="button" class="secondary" id="inventory-add-back">К выбору предмета</button>':''}</div></form>`,{onCancel:returnToPicker});
+    if(returnToPicker)$('#inventory-add-back').onclick=()=>{if(!returnToPicker())closeModal();};
     $('#inventory-add-form').onsubmit = async event => {
       event.preventDefault();
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Открой карточку заново.');

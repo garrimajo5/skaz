@@ -79,6 +79,22 @@ const SkazUI = (()=>{
    }
   }
  }
+ function dialogReturn(panel,trigger,valid,{scrollRegion=null,restoreLayout=null}={}){
+  const dialog=document.getElementById('dialog'),content=document.getElementById('dialog-content');
+  const offsets=[content,scrollRegion].filter(Boolean).map(region=>[region,region.scrollTop,region.scrollLeft]);
+  return ()=>{
+   if(!dialog.open||panel.isConnected||!valid())return false;
+   modal(panel);
+   restoreLayout?.();
+   for(const [region,top,left] of offsets){
+    region.scrollTop=top;
+    region.scrollLeft=left;
+   }
+   trigger.focus({preventScroll:true});
+   trigger.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   return true;
+  };
+ }
  function revealInlineControl(container,control){
   if(!control||!container.clientWidth||container.scrollWidth<=container.clientWidth||!control.getClientRects().length)return;
   const left=container.getBoundingClientRect().left+container.clientLeft;
@@ -87,5 +103,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,dialogReturn,revealInlineControl};
 })();
