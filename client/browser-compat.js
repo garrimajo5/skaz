@@ -11,6 +11,36 @@
     });
   }
 
+  if (typeof AbortSignal.any !== 'function') {
+    const isAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted').get;
+    Object.defineProperty(AbortSignal, 'any', {
+      configurable: true,
+      writable: true,
+      value(signals) {
+        const inputs = [...signals];
+        let firstAborted;
+        for (const signal of inputs) {
+          if (isAborted.call(signal) && !firstAborted) firstAborted = signal;
+        }
+
+        const controller = new AbortController();
+        if (firstAborted) {
+          controller.abort(firstAborted.reason);
+          return controller.signal;
+        }
+
+        const propagate = event => {
+          const source = event.currentTarget;
+          if (!isAborted.call(source)) return;
+          for (const signal of inputs) signal.removeEventListener('abort', propagate);
+          controller.abort(source.reason);
+        };
+        for (const signal of inputs) signal.addEventListener('abort', propagate);
+        return controller.signal;
+      },
+    });
+  }
+
   if (typeof globalThis.structuredClone !== 'function') {
     // Character and campaign state contain plain records and arrays from JSON.
     function cloneState(value, seen = new WeakMap()) {
