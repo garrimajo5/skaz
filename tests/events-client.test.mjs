@@ -5,14 +5,25 @@ import {readFile} from 'node:fs/promises';
 const ui=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/events.js',import.meta.url),'utf8');
 function harness(){
- let key='first',inFlight=false;const handlers={},tasks=[],requests=[],reviews=[];const region={querySelector:()=>null,innerHTML:'',setAttribute(){}};
- const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById:()=>region},SkazStorage:{resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
+ let key='first',inFlight=false,conflict=false;const handlers={},tasks=[],requests=[],reviews=[];const region={querySelector:()=>null,innerHTML:'',setAttribute(){}};
+ const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById:()=>region},SkazStorage:{resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
  vm.runInContext(ui,context);
  vm.runInContext(source,context);
- return{region,tasks,requests,reviews,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
+ return{region,tasks,requests,reviews,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const item=(status='pending')=>({id:'proposal-'+status,status,source:{text:'<script>source</script>',speaker:'Master',offsetMs:60000},suggestion:{kind:'journal',title:'<img src=x>',text:'Original'},appliedEntry:status==='accepted'?{title:'Corrected',text:'Corrected text'}:null});
+test('an open event list keeps its readable proposals during a conflict',async()=>{
+ const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({proposals:[item()]});await settle();
+ const current=h.region.innerHTML;
+ h.setKey('first:pending');assert.equal(h.update(false),true);
+ h.setConflict(true);
+ assert.equal(h.update(true),true);
+ assert.equal(h.requests.length,1);
+ assert.equal(h.region.innerHTML,current);
+ assert.equal(h.count(),1);
+ h.setKey('other:1');assert.equal(h.update(true),false);
+});
 test('event review displays escaped source, counts pending only and keeps accepted corrections',async()=>{
  const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({proposals:[{...item(),importedFrom:{proposalId:'original-proposal'}},item('accepted'),item('dismissed')]});await settle();
  assert.equal(h.count(),1);assert.match(h.region.innerHTML,/Перенесено из другой игры/);assert.match(h.region.innerHTML,/&lt;script&gt;source/);assert.doesNotMatch(h.region.innerHTML,/<script>|<img/);

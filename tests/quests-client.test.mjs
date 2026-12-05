@@ -5,18 +5,31 @@ import { readFile } from 'node:fs/promises';
 const ui = await readFile(new URL('../client/ui.js', import.meta.url), 'utf8');
 const source = await readFile(new URL('../client/quests.js', import.meta.url), 'utf8');
 function harness() {
-  let shared = true; let key = 'first', editable = true, inFlight = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
+  let shared = true; let key = 'first', editable = true, inFlight = false, conflict = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
   const region = { querySelector: () => null, innerHTML: '', setAttribute() {}, focus() {} };
-  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
+  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceConflictInContext: () => conflict, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
   vm.runInContext(ui, context);
   vm.runInContext(source, context);
-  return { region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value,
+  return { region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value, setConflict: value => conflict = value,
     update: settled => vm.runInContext('SkazQuests.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),
     click: (id, dataset = {}) => handlers.click({ target: { closest: () => ({ id, dataset }) } }),
     search: (q, status = 'all') => handlers.submit({ target: { id: 'personal-quest-search', elements: { q: { value: q }, status: { value: status } } }, preventDefault() {} }),
     change: input => handlers.change({ target: input }) };
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
+test('an open quest list retains ready results through a same-game conflict',async()=>{
+ const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({quests:[quest(1)]});await settle();
+ const current=h.region.innerHTML;
+ h.setKey('first:pending');h.setShared(false);
+ assert.equal(h.update(false),true);
+ h.setConflict(true);
+ assert.equal(h.update(true),true);
+ assert.equal(h.requests.length,1);
+ assert.equal(h.region.innerHTML,current);
+ h.search('невозможный запрос');
+ assert.doesNotMatch(h.region.innerHTML,/personal-quest-card/);
+ h.setKey('other:1');assert.equal(h.update(true),false);
+});
 const quest = (i = 0) => ({ id: 'quest-' + i, title: 'Задание ' + i, description: '<img src=x onerror=alert(1)>', status: i % 2 ? 'completed' : 'active', steps: [{ id: 'step-' + i, title: 'Найти проводника ' + i, done: false }] });
 
 test('quest screen searches steps, filters status, paginates and escapes text', async () => {

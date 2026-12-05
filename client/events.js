@@ -42,7 +42,7 @@ const SkazEvents = (() => {
       control.disabled = !(SkazStorage.can?.(item.suggestion.kind === 'journal' ? 'shared' : 'character') ?? true);
       if (!control.disabled) control.removeAttribute('title');
     }
-    if (settled) void load(status === 'ready');
+    if (settled && !(status === 'ready' && SkazStorage.resourceConflictInContext?.())) void load(status === 'ready');
     return true;
   }
   async function load(keepResults = false) {
