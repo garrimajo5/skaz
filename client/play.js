@@ -924,6 +924,12 @@ const SkazPlay = (()=>{
    else status.textContent='Ничего не найдено. Измени название.';
   };
  }
+ document.addEventListener('focusin',event=>{
+  const button=event.target;
+  if(button.matches?.('.play-spell-scopes button:focus-visible')){
+   SkazUI.revealInlineControl(button.closest('.play-spell-scopes'),button);
+  }
+ });
  document.addEventListener('scroll',event=>{
   const list=event.target,kind=list.dataset?.playList;
   if(active()&&owner===SkazStorage.contextKey()&&['spells','items','scopes'].includes(kind)){
