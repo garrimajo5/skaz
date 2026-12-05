@@ -290,7 +290,7 @@ const SkazPlay = (()=>{
   const labels=SkazPlayPresentation.turnLabels[kind];
   const turn=selectedTurn(current);
   trigger.focus({preventScroll:true});
-  modal('<form id="play-turn-form"><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
+  modal('<form id="play-turn-form" data-fit-dialog-viewport><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
    '<label>Осталось<input name="remaining" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
    '<label>На новый раунд<input name="maximum" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div></form>');

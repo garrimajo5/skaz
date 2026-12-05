@@ -1051,6 +1051,38 @@ test('editing the spell picker query clears displayed results and invalidates a 
  assert.equal(searches().length,3);
 });
 
+test('the visible area keeps a focused turn field in view and clears after closing',()=>{
+ const h=harness();
+ const attributes=new Map(), properties=new Map(), scroll=[];
+ const field={
+  getBoundingClientRect:()=>({top:260,bottom:306}),
+  scrollIntoView:options=>scroll.push({...options}),
+ };
+ const form={
+  contains:node=>node===field,
+  parentElement:{getBoundingClientRect:()=>({top:18,bottom:198})},
+ };
+ const dialog={
+  open:true,querySelector:selector=>selector==='[data-fit-dialog-viewport]'?form:null,
+  setAttribute:(name,value)=>attributes.set(name,value),
+  hasAttribute:name=>attributes.has(name),
+  removeAttribute:name=>attributes.delete(name),
+  style:{setProperty:(name,value)=>properties.set(name,value),removeProperty:name=>properties.delete(name)},
+ };
+ h.document.activeElement=field;
+ const viewport={height:195.8,offsetTop:14.2,scale:1};
+ h.ui.updateDialogViewport(dialog,viewport,568);
+ assert.equal(attributes.get('data-dialog-viewport'),'form');
+ assert.equal(attributes.has('data-catalog-picker-viewport'),false);
+ assert.equal(properties.get('--dialog-visible-top'),'15px');
+ assert.equal(properties.get('--dialog-visible-height'),'195px');
+ assert.deepEqual(scroll,[{block:'nearest',behavior:'instant'}]);
+ dialog.open=false;
+ h.ui.updateDialogViewport(dialog,viewport,568);
+ assert.equal(attributes.size,0);
+ assert.equal(properties.size,0);
+});
+
 test('the common picker viewport follows the keyboard area and clears on close or zoom',async()=>{
  const attributes=new Map(),rules=new Map();
  const content={getBoundingClientRect:()=>({top:100})};
@@ -1068,18 +1100,19 @@ test('the common picker viewport follows the keyboard area and clears on close o
   style:{setProperty:(name,value)=>rules.set(name,value),removeProperty:name=>rules.delete(name)},
  };
  const viewport={height:311.8,offsetTop:138.4,scale:1};
- const h=harness({dialog,environment:{getComputedStyle:()=>({maxHeight:rules.get('--catalog-picker-height'),paddingBottom:'8px'})}});
- const sync=()=>h.ui.updatePickerViewport(dialog,viewport,568);
+ const h=harness({dialog,environment:{getComputedStyle:()=>({maxHeight:rules.get('--dialog-visible-height'),paddingBottom:'8px'})}});
+ const sync=()=>h.ui.updateDialogViewport(dialog,viewport,568);
  sync();
  assert.equal(attributes.size,0);
  h.api.findSpell(()=>{});
  sync();
  assert.equal(attributes.get('data-catalog-picker-viewport'),'');
- assert.equal(rules.get('--catalog-picker-top'),'139px');
- assert.equal(rules.get('--catalog-picker-height'),'311px');
+ assert.equal(attributes.get('data-dialog-viewport'),'picker');
+ assert.equal(rules.get('--dialog-visible-top'),'139px');
+ assert.equal(rules.get('--dialog-visible-height'),'311px');
  viewport.offsetTop=49.2;
  sync();
- assert.equal(rules.get('--catalog-picker-top'),'50px');
+ assert.equal(rules.get('--dialog-visible-top'),'50px');
  const field=h.get('play-search-query'),form=h.get('play-search-form');
  field.value='fire';
  h.document.activeElement=field;
