@@ -1,0 +1,16 @@
+{"mode":"before","state":"idle","button":"start","pixel":[287,4],"border":[177,118,101],"panel":[241,238,229],"ratio":3.205,"computed":3.205}
+{"mode":"before","state":"hover","button":"start","pixel":[287,4],"border":[191,127,109],"panel":[241,238,229],"ratio":2.797,"computed":2.785}
+{"mode":"before","state":"idle","button":"end","pixel":[188,4],"border":[177,118,101],"panel":[241,238,229],"ratio":3.205,"computed":3.205}
+{"mode":"before","state":"hover","button":"end","pixel":[188,4],"border":[191,127,109],"panel":[241,238,229],"ratio":2.797,"computed":2.785}
+{"mode":"before","state":"idle","button":"round","pixel":[287,4],"border":[213,212,197],"panel":[241,238,229],"ratio":1.288,"computed":1.288}
+{"mode":"before","state":"hover","button":"round","pixel":[287,4],"border":[76,118,91],"panel":[241,238,229],"ratio":4.47,"computed":4.489}
+{"mode":"before","state":"idle","button":"return","pixel":[241,4],"border":[213,212,197],"panel":[241,238,229],"ratio":1.288,"computed":1.288}
+{"mode":"before","state":"hover","button":"return","pixel":[241,4],"border":[76,118,91],"panel":[241,238,229],"ratio":4.47,"computed":4.489}
+{"mode":"after","state":"idle","button":"start","pixel":[287,4],"border":[171,102,84],"panel":[241,238,229],"ratio":3.803,"computed":3.803}
+{"mode":"after","state":"hover","button":"start","pixel":[287,4],"border":[185,110,91],"panel":[241,238,229],"ratio":3.325,"computed":3.326}
+{"mode":"after","state":"idle","button":"end","pixel":[188,4],"border":[171,102,84],"panel":[241,238,229],"ratio":3.803,"computed":3.803}
+{"mode":"after","state":"hover","button":"end","pixel":[188,4],"border":[185,110,91],"panel":[241,238,229],"ratio":3.325,"computed":3.326}
+{"mode":"after","state":"idle","button":"round","pixel":[287,4],"border":[111,126,114],"panel":[241,238,229],"ratio":3.692,"computed":3.692}
+{"mode":"after","state":"hover","button":"round","pixel":[287,4],"border":[76,118,91],"panel":[241,238,229],"ratio":4.47,"computed":4.489}
+{"mode":"after","state":"idle","button":"return","pixel":[241,4],"border":[111,126,114],"panel":[241,238,229],"ratio":3.692,"computed":3.692}
+{"mode":"after","state":"hover","button":"return","pixel":[241,4],"border":[76,118,91],"panel":[241,238,229],"ratio":4.47,"computed":4.489}
