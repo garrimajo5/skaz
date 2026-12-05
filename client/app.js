@@ -815,6 +815,15 @@ function workspaceVerticalBounds(viewport){
  const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
 }
+function revealCatalogSearch(){
+ const field=document.activeElement, viewport=window.visualViewport;
+ if(page!=='library'||!field?.matches?.('#catalog-search input[name=q]')||!SkazUI.keyboardReducesViewport(viewport,window.innerHeight))return;
+ const {top,bottom}=workspaceVerticalBounds(viewport);
+ const bounds=field.getBoundingClientRect();
+ if(bottom>top&&(bounds.top<top||bounds.bottom>bottom)){
+  window.scrollBy({top:Math.round((bounds.top+bounds.bottom-top-bottom)/2),behavior:'instant'});
+ }
+}
 function revealPlayDialogTrigger(target){
  if(page!=='play'||document.activeElement!==target)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
@@ -1343,9 +1352,11 @@ function revealWorkspaceAfterResize(){
  }
  if($('#dialog')?.getAttribute('data-dialog-viewport')!=='form')revealWorkspaceDialogControl();
  revealCharacterTabsAtTop();
+ revealCatalogSearch();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
+window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
 
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');
