@@ -6,6 +6,8 @@ const SkazSpellbook = (() => {
   const scopes=()=>knownCaster()?[['known','Известно'],['all','Все']]:[['prepared','Подготовлено'],['all','Все'],['known','Изучено']];
   const limit=12;
   const loading=()=>status==='loading'||status==='retrying';
+  const busy=()=>loading()||Boolean(status==='waiting-resource'&&SkazStorage.resourceWriteInFlight?.());
+  const waitsForResources=()=>SkazStorage.resourceReadPending?.()&&!SkazStorage.queuedSpellbook();
   const retryLabel=()=>status==='retrying'?'Повторяем…':'Повторить';
   let draft={q:'',scope:'prepared',level:'',ritual:'',concentration:''};
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,16 +31,16 @@ const SkazSpellbook = (() => {
       contextKey=next;key=current;data=[];status='idle';++serial;
     }
     if(status==='idle'){
-      status='loading';
-      if(!SkazStorage.resourceWriteInFlight?.()||SkazStorage.queuedSpellbook())queueMicrotask(load);
+      status=waitsForResources()?'waiting-resource':'loading';
+      if(status==='loading')queueMicrotask(load);
     }
-    return `<section class="personal-book" aria-label="Личные заклинания"><div class="book-toolbar"><div class="book-scopes" id="personal-spell-scopes" aria-label="Отметки заклинаний">${scopeButtons()}</div><details class="book-filters"${filtersOpen?' open':''}><summary>Поиск и фильтры</summary><p class="quest-help" id="personal-spell-mode-help">${bookHelp()}</p><form id="personal-spell-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(draft.q)}" placeholder="Например, Свет"></label><label>Отметка<select name="scope">${scopeOptions()}</select></label><label>Уровень<select name="level"><option value="">Все уровни</option>${Array.from({length:10},(_,i)=>`<option value="${i}" ${draft.level===String(i)?'selected':''}>${i===0?'Заговор':i+' уровень'}</option>`).join('')}<option value="unknown" ${draft.level==='unknown'?'selected':''}>Не указан</option></select></label>${flagControl('ritual','Ритуал')}${flagControl('concentration','Концентрация')}<div class="personal-spell-actions"><button type="submit">Найти</button><button type="button" id="personal-spell-reset">Сбросить</button></div></form></details><a class="book-cast-link" href="#play">Перейти к сотворению</a></div><div id="spell-catalog-setup"></div><div id="personal-spell-results" role="region" aria-label="Результаты книги заклинаний" tabindex="-1" aria-live="polite" aria-busy="${loading()}">${results()}</div></section>`;
+    return `<section class="personal-book" aria-label="Личные заклинания"><div class="book-toolbar"><div class="book-scopes" id="personal-spell-scopes" aria-label="Отметки заклинаний">${scopeButtons()}</div><details class="book-filters"${filtersOpen?' open':''}><summary>Поиск и фильтры</summary><p class="quest-help" id="personal-spell-mode-help">${bookHelp()}</p><form id="personal-spell-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(draft.q)}" placeholder="Например, Свет"></label><label>Отметка<select name="scope">${scopeOptions()}</select></label><label>Уровень<select name="level"><option value="">Все уровни</option>${Array.from({length:10},(_,i)=>`<option value="${i}" ${draft.level===String(i)?'selected':''}>${i===0?'Заговор':i+' уровень'}</option>`).join('')}<option value="unknown" ${draft.level==='unknown'?'selected':''}>Не указан</option></select></label>${flagControl('ritual','Ритуал')}${flagControl('concentration','Концентрация')}<div class="personal-spell-actions"><button type="submit">Найти</button><button type="button" id="personal-spell-reset">Сбросить</button></div></form></details><a class="book-cast-link" href="#play">Перейти к сотворению</a></div><div id="spell-catalog-setup"></div><div id="personal-spell-results" role="region" aria-label="Результаты книги заклинаний" tabindex="-1" aria-live="polite" aria-busy="${busy()}">${results()}</div></section>`;
   }
   function updateResources(settled=false){
     if(contextKey!==SkazStorage.contextKey())return false;
-    if(loading()){
+    if(loading()||status==='waiting-resource'||(settled&&status==='error'&&SkazStorage.can('character'))){
       key=SkazStorage.snapshotKey();
-      if(settled)void load();
+      if(settled)void load(status==='error');
       return true;
     }
     if(status!=='ready')return false;
@@ -106,6 +108,7 @@ const SkazSpellbook = (() => {
   }
   function results(){
     if(status==='loading')return '<p class="empty">Открываем книгу заклинаний…</p>';
+    if(status==='waiting-resource')return '<p class="empty" role="status">Книга появится после подтверждения или сверки очереди.</p>';
     if(status==='error'||status==='retrying')return `<div class="panel"><h2>Книга пока недоступна</h2><p id="personal-spell-load-error">${escape(error)}</p><button type="button" id="personal-spell-retry" aria-disabled="${loading()}">${retryLabel()}</button></div>`;
     const matches=filtered();
     offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
@@ -132,7 +135,7 @@ const SkazSpellbook = (() => {
       region.innerHTML=results();
       SkazStorage.decorate?.(region);
     }
-    region.setAttribute('aria-busy',String(loading()));
+    region.setAttribute('aria-busy',String(busy()));
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     if(status==='ready'&&typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('spell-catalog-setup');
   }
@@ -162,6 +165,11 @@ const SkazSpellbook = (() => {
   async function load(retry = false){
     const token = ++serial;
     const requestedKey = SkazStorage.snapshotKey();
+    if(waitsForResources()){
+      status='waiting-resource';
+      refresh();
+      return;
+    }
     status = retry || status==='retrying' ? 'retrying' : 'loading';
     refresh();
     try{
