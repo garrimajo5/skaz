@@ -1326,7 +1326,9 @@ test('a bestiary summon keeps its complete rules snapshot in the battle context'
  assert.equal(h.api.summonActive(),false);
  h.context('again','hero-a');
  assert.equal(h.api.summonActive(),true);
- await h.click('play-summon-stat-block');
+ let statBlockFocus;
+ await h.click('play-summon-stat-block',{}, {id:'play-summon-stat-block',dataset:{},focus:options=>{statBlockFocus={...options};}});
+ assert.deepEqual(statBlockFocus,{preventScroll:true});
  assert.deepEqual(JSON.parse(JSON.stringify(h.reads[0][0])),entry);
  assert.equal(h.reads[0][2](),true);
 
