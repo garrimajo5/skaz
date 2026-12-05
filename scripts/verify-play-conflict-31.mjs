@@ -5,10 +5,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const [playwright, destination] = process.argv.slice(2);
-if (!playwright || !destination || process.argv.length !== 4) {
- throw new Error('Usage: node scripts/verify-play-conflict-31.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR');
+const [playwright, destination, mode, ...extra] = process.argv.slice(2);
+if (!playwright || !destination || (mode && mode!=='--forced-colors') || extra.length) {
+ throw new Error('Usage: node scripts/verify-play-conflict-31.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--forced-colors]');
 }
+const forcedColors=mode==='--forced-colors';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require = createRequire(playwright);
 const { chromium } = require('playwright');
@@ -67,7 +68,7 @@ async function run(browser,theme,viewport){
  let context,finishRequest;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-  context=await browser.newContext({viewport,hasTouch:viewport.width<1000});
+  context=await browser.newContext({viewport,hasTouch:!forcedColors&&viewport.width<1000,forcedColors:forcedColors?'active':'none'});
   const page=await context.newPage();
   page.setDefaultTimeout(7500);
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),theme);
@@ -121,11 +122,13 @@ async function run(browser,theme,viewport){
   page.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/api/resources/change'))count++;});
   store.update({state:{...start.state,hp:start.state.hp-1},label:'Изменение из другой вкладки вымышленного героя',mutationId:randomUUID(),expectedRevision:start.revision});
   const response=page.waitForResponse(res=>res.request().method()==='POST'&&res.url().endsWith('/api/resources/change'));
-  if(viewport.width<1000)await slot.tap();
+  if(forcedColors)await slot.evaluate(el=>{window.originalSlot=el;});
+  if(!forcedColors&&viewport.width<1000)await slot.tap();
   else await slot.press('Enter');
   await sent;
   const reader=page.locator(selectors.spell);
-  await reader.focus();
+  if(forcedColors)assert.equal(await page.evaluate(()=>window.originalSlot===document.activeElement),true);
+  else await reader.focus();
   const pendingIdentity=await reader.evaluate(el=>el===window.conflictOwnerNodes.spell);
   assert.equal(pendingIdentity,true);
   finishRequest();
@@ -144,13 +147,15 @@ async function run(browser,theme,viewport){
   assert.match(await toast.textContent(),/Сверить очередь/);
   assert.equal(await toast.evaluate(el=>getComputedStyle(el).position),'fixed');
   assert.ok(Object.values(signatures).every(Boolean),JSON.stringify(signatures));
-  assert.equal(focusStayed,true);
+  const resourceFocused=await page.locator('#quick-resource-list').evaluate(el=>el===document.activeElement);
+  assert.equal(forcedColors?resourceFocused:focusStayed,true);
+  if(forcedColors)await reader.focus();
   for(const [action,original] of [[conflict,initial],[conflictCantrip,initialCantrip],[conflictPotion,initialPotion],[conflictCharged,initialCharged]]){
    assert.equal(action.disabled,true);
    assert.equal(action.label,original.label);
    assert.match(action.name,/Сначала сверь очередь/);
    assert.deepEqual([action.x,action.y,action.w,action.h],[original.x,original.y,original.w,original.h],JSON.stringify({theme,viewport,action,original}));
-   assert.ok(action.labelContrast>=4.5,JSON.stringify(action));
+   assert.ok(action.labelContrast>=(forcedColors?3:4.5),JSON.stringify(action));
    assert.equal(action.overflowing,false);
   }
   await reader.press('Enter');
@@ -178,7 +183,7 @@ async function run(browser,theme,viewport){
   assert.equal(count,1);
   const recovered=await observation(cast);
   assert.equal(recovered.label,initial.label);
-  return {theme,viewport,initial,initialCantrip,initialPotion,initialCharged,conflict,conflictCantrip,conflictPotion,conflictCharged,signatures,pendingIdentity,focusStayed,menuText:compact(menuText),recovered,count,recoveryFocus:await page.evaluate(()=>document.activeElement?.id)};
+  return {theme,viewport,initial,initialCantrip,initialPotion,initialCharged,conflict,conflictCantrip,conflictPotion,conflictCharged,signatures,pendingIdentity,focusStayed,resourceFocused,menuText:compact(menuText),recovered,count,recoveryFocus:await page.evaluate(()=>document.activeElement?.id)};
  }finally{
   finishRequest?.();
   await context?.close();
@@ -190,7 +195,7 @@ async function run(browser,theme,viewport){
 const browser=await chromium.launch({channel:'msedge'});
 try{
  const results=[];
- for(const theme of themeNames)for(const viewport of sizes){
+ for(const theme of themeNames)for(const viewport of (forcedColors?[sizes[0],sizes.at(-1)]:sizes)){
   const profile=await run(browser,theme,viewport);
   results.push(profile);
   console.log(profile.theme,profile.viewport.width,profile.initial.label,profile.conflict?.label ?? '<список исчез>',profile.conflict?.labelContrast,profile.conflictCantrip?.labelContrast,profile.recoveryFocus);
