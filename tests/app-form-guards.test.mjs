@@ -59,6 +59,29 @@ test('viewport changes reveal a hidden section field without touching a visible 
  assert.deepEqual(JSON.parse(result),Array(3).fill({block:'nearest',inline:'nearest',behavior:'instant'}));
 });
 
+test('closing a play dialog reveals the focused command only when the dock covers it',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`
+  const calls=[];
+  window.innerHeight=212;
+  $('.bottomnav').getBoundingClientRect=()=>({top:128,height:84});
+  getComputedStyle=()=>({position:'static'});
+  let rect={top:105,bottom:175};
+  const command={getBoundingClientRect:()=>rect,scrollIntoView:options=>calls.push(options)};
+  document.activeElement=command;
+  revealPlayDialogTrigger(command);
+  rect={top:30,bottom:75};
+  revealPlayDialogTrigger(command);
+  rect={top:180,bottom:250};
+  document.activeElement=document.body;
+  revealPlayDialogTrigger(command);
+  document.activeElement=command;
+  page='hero';
+  revealPlayDialogTrigger(command);
+  JSON.stringify(calls)`);
+ assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
+});
+
 test('short landscape reveals obscured character tabs only from the page top',()=>{
  const h=harness({matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`

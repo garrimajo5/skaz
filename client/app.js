@@ -726,7 +726,7 @@ function modal(html,{retainView=false,onCancel=null}={}){
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
@@ -757,13 +757,17 @@ function restoreWorkspaceDialogFocus() {
  // The server can refresh the panel while this dialog is open.
  if (!previous || previous.route !== routeVersion || previous.context !== SkazStorage.contextKey()) return;
  const {trigger}=previous;
- if(trigger.isConnected&&!trigger.disabled)return;
  const focused = document.activeElement;
+ if(trigger.isConnected&&!trigger.disabled){
+  if(trigger===focused)revealPlayDialogTrigger(trigger);
+  return;
+ }
  if (focused !== document.body && !dialog.contains(focused)) return;
  const replacement=document.getElementById(trigger.id);
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
   if(trigger.id==='quick-note')revealQuickControl(replacement);
+  else revealPlayDialogTrigger(replacement);
  }else if(trigger.id==='quick-note'){
   const menu=$('#quick-tools-toggle');
   menu?.focus({preventScroll:true});
@@ -810,6 +814,15 @@ function workspaceVerticalBounds(viewport){
  const nav=$('.bottomnav')?.getBoundingClientRect();
  const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
+}
+function revealPlayDialogTrigger(target){
+ if(page!=='play'||document.activeElement!==target)return;
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const bounds=target.getBoundingClientRect();
+ const center=(bounds.top+bounds.bottom)/2;
+ if(bottom>top&&(center<=top||center>=bottom)){
+  target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ }
 }
 function revealAboveWorkspaceDock(target){
  if(!target)return;
