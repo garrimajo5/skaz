@@ -392,6 +392,20 @@ nav i[hidden]{display:none}
  #dialog-content:has(> #confirm-death) > h2 { margin-inline-end: 0; }
 }
 
+.play-spell-choice {
+ flex-wrap: wrap;
+ justify-content: flex-start;
+ column-gap: 12px;
+ row-gap: 2px;
+}
+.play-spell-choice :is(strong, small) {
+ white-space: normal;
+ overflow-wrap: anywhere;
+}
+.play-spell-choice small { color: var(--muted); }
+.spell-circle-label { white-space: nowrap; }
+.play-spell-choice .spell-circle-label { font: inherit; color: inherit; }
+
 /* Short search dialogs preserve space for the result list. */
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
  #dialog:has(#play-search-panel) {
