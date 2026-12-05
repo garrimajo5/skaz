@@ -964,17 +964,18 @@ test('inventory read button opens saved item without commands and rejects a stal
 });
 
 
-test('routed inventory keeps the list and avoids a new fetch when closing a saved item',async()=>{
-  const calls=[];
+test('routed inventory keeps the list when closing a saved item after the same game advances',async()=>{
+  const calls=[];let version=0;
   const saved={catalogId:'test:saved',quantity:2,entry:{kind:'item',name:{ru:'Saved ring',en:'Ring'},text:'Saved description',source:{title:'Source',version:'1',terms:'Personal'},item:{attunement:false}}};
   const h=harness(memory(),memory(),async url=>{
-    calls.push(url);return response(url==='/api/workspace'?payload(0):{...payload(0),entries:[saved]});
+    calls.push(url);return response(url==='/api/workspace'?payload(version):{...payload(version),entries:[saved]});
   });
   await h.api.boot();h.setPage('inventory');await h.api.inventory();
   const list=h.pageHtml();
   h.get('inventory-read-button').dataset.inventoryRead='0';
   h.get('inventory-read-button').onclick();
   assert.match(h.dialog(),/Saved description/);
+  version=1;await h.api.boot();
   await h.get('#inventory-read-back').onclick();
   assert.equal(h.dialog(),'');assert.equal(h.pageHtml(),list);
   assert.equal(calls.filter(url=>url==='/api/inventory').length,1);
