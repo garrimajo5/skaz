@@ -888,12 +888,9 @@ const SkazPlay = (()=>{
   const status=document.getElementById('play-search-status');
   const feedback=document.getElementById('play-search-feedback');
   const clearResults=message=>{
-   if(results.length){
-    const height=feedback.getBoundingClientRect().height;
-    if(height>0)feedback.style.setProperty('--play-search-feedback-floor',height+'px');
-   }
    results=[];
    list.innerHTML='';
+   feedback.scrollTop=0;
    status.className='';
    status.textContent=message;
   };
@@ -913,13 +910,14 @@ const SkazPlay = (()=>{
     const entry=results[index];
     if(!entry||!valid()||field.value.trim()!==submittedQuery)return;
     ++request;
-    const top=content.scrollTop,left=content.scrollLeft;
+    const top=content.scrollTop,left=content.scrollLeft,resultsTop=feedback.scrollTop;
     const returnToSearch=()=>{
      if(!valid()||!dialog.open||panel.isConnected)return false;
      modal(panel);
      updateSearchViewport();
      content.scrollTop=top;
      content.scrollLeft=left;
+     feedback.scrollTop=resultsTop;
      button.focus({preventScroll:true});
      button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
      return true;
@@ -961,7 +959,6 @@ const SkazPlay = (()=>{
     return;
    }
    results=found;
-   feedback.style.removeProperty('--play-search-feedback-floor');
    if(results.length)paintResults();
    else status.textContent='Ничего не найдено. Измени название.';
   };
