@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&mode!=='observe')){
- throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe]');
+if(!playwright||!output||(mode&&!['observe','focus'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|focus]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -27,6 +27,57 @@ const active=page=>page.evaluate(()=>{
 });
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 const selector=section=>'.campaign-sections button[data-target="'+section+'"]';
+
+async function verifyFocus(page,theme){
+ const rows=[];
+ function button(nav,target){
+  return page.locator(target==='people'?'.sidebar nav [data-campaign-people-shortcut]':
+    nav+' [data-page="'+target+'"]');
+ }
+ const focus=()=>page.evaluate(()=>{
+  const el=document.activeElement;
+  return {tag:el.tagName,id:el.id,target:el.hasAttribute('data-campaign-people-shortcut')?'people':el.dataset.page??null,
+    nav:el.closest('.bottomnav')?'bottom':el.closest('.sidebar nav')?'side':null,visible:el.getClientRects().length>0};
+ });
+ const change=async(name,size,wanted)=>{
+  await page.setViewportSize(size);
+  await settle(page);
+  const actual=await focus();
+  rows.push({name,wanted,actual,selection:await active(page)});
+  assert.deepEqual([actual.nav,actual.target,actual.visible],wanted,JSON.stringify({name,actual}));
+ };
+ await button('.sidebar nav','people').press('Enter');
+ await page.locator('#campaign-query').waitFor();
+ await page.locator('.campaign-sections [aria-current="page"][data-target="people"]').waitFor();
+ await button('.sidebar nav','people').focus();
+ await change('people-hide-height',sizes.low,['side','campaign',true]);
+ await change('sidebar-to-bottom',sizes.phone,['bottom','campaign',true]);
+ await change('bottom-to-people',sizes.wide,['side','people',true]);
+ await button('.sidebar nav','library').focus();
+ await change('library-to-bottom',sizes.phone,['bottom','library',true]);
+ await change('library-to-sidebar',sizes.wide,['side','library',true]);
+ const query=page.locator('#campaign-query');
+ await query.fill('Вымышленный архив');
+ await query.press('Home');
+ await page.keyboard.press('Shift+End');
+ await page.setViewportSize(sizes.phone);
+ await settle(page);
+ assert.equal(await query.evaluate(node=>document.activeElement===node&&node.selectionStart===0&&node.selectionEnd===node.value.length),true);
+ await page.goto(origin+'/#map');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ await page.setViewportSize(sizes.wide);
+ await settle(page);
+ await button('.sidebar nav','map').focus();
+ await change('map-to-group',sizes.phone,['bottom','campaign',true]);
+ await change('group-to-map',sizes.wide,['side','map',true]);
+ if(theme==='polar')await page.screenshot({path:join(output,'wide-map-focus.png'),scale:'css'});
+ await button('.sidebar nav','library').press('Enter');
+ assert.match(page.url(),/#library$/);
+ assert.equal((await focus()).target,'library');
+ await change('open-library-and-resize',{width:320,height:568},['bottom','library',true]);
+ assert.match(page.url(),/#library$/);
+ return rows;
+}
 
 mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({channel:'msedge'});
@@ -46,6 +97,15 @@ try{
    await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
    await page.goto(origin+'/#play');
    await page.locator('#sync-status[data-status=ready]').waitFor();
+   if(mode==='focus'){
+    const rows=await verifyFocus(page,theme);
+    assert.deepEqual(failures,[]);
+    assert.equal(store.read().revision,base.revision);
+    assert.deepEqual(store.read().context,base.context);
+    const result={theme,rows};
+    reports.push(result);console.log(JSON.stringify(result));
+    continue;
+   }
    const setSection=async section=>{
     await page.locator(selector(section)).press('Enter');
     await page.locator(selector(section)+'[aria-current="page"]').waitFor();

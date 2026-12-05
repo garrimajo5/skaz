@@ -1152,8 +1152,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   scheduleWorkspaceNotice();
   return;
  }
- if(b.dataset.campaignPeopleShortcut!==undefined){go('campaign','people');return;}
- if(b.dataset.page==='campaign'&&b.dataset.campaignEntry!==undefined){go('campaign','overview');return;}
  if(b.id==='workspace-hero-link'){
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
@@ -1162,7 +1160,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   if(heading){ heading.tabIndex=-1; heading.focus({preventScroll:true}); }
   return;
  }
- if(b.dataset.page){go(b.dataset.page);return}if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
+ let destination=b.dataset.page, section=null;
+ if(b.dataset.campaignPeopleShortcut!==undefined){
+  destination='campaign';section='people';
+ }else if(destination==='campaign'&&b.dataset.campaignEntry!==undefined)section='overview';
+ if(destination){
+  go(destination,section);
+  if(document.activeElement===b)rememberWorkspaceNavigationFocus({target:b});
+  return;
+ }
+ if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
 if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){case'quick-conditions':editConditions();break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog();break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
@@ -1229,7 +1236,39 @@ function revealSectionFormField(){
   field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
 }
+const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
+let workspaceNavFocus=null;
+function rememberWorkspaceNavigationFocus(event){
+ const target=event.target.closest?.(workspaceNavButtons);
+ workspaceNavFocus=target?{
+  target, current:target.getAttribute('aria-current')==='page',
+  route:routeVersion, context:SkazStorage.contextKey(),
+ }:null;
+}
+function clearWorkspaceNavigationFocus(event){
+ // A breakpoint can blur a hidden button without providing another focus target.
+ if(event.target===workspaceNavFocus?.target&&!event.relatedTarget&&event.target.getClientRects().length){
+  workspaceNavFocus=null;
+ }
+}
+function restoreWorkspaceNavigationFocus(){
+ const focus=workspaceNavFocus;
+ if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
+ const {target,current}=focus;
+ if(!target.isConnected||target.getClientRects().length||
+    (document.activeElement!==target&&document.activeElement!==document.body))return;
+ const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
+ const matchingCurrent=current&&visible.find(button=>button.getAttribute('aria-current')==='page');
+ const destination=target.dataset.page??'campaign';
+ const matchingDestination=visible.find(button=>button.dataset.page===destination);
+ const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
+ (matchingCurrent||matchingDestination||compactMap)?.focus({preventScroll:true});
+}
+document.addEventListener('focusin',rememberWorkspaceNavigationFocus);
+document.addEventListener('focusout',clearWorkspaceNavigationFocus);
 function revealWorkspaceAfterResize(){
+ if(page==='campaign')syncWorkspaceNavigation();
+ restoreWorkspaceNavigationFocus();
  revealSectionFormField();
  revealCharacterTabsAtTop();
 }
@@ -1246,7 +1285,6 @@ if(typeof ResizeObserver!=='undefined'){
  let navWidth = 0;
  let navScrollWidth = 0;
  const measure = () => {
-  if(page==='campaign')syncWorkspaceNavigation();
   if(nav && (nav.clientWidth !== navWidth || nav.scrollWidth !== navScrollWidth)){
    navWidth = nav.clientWidth;
    navScrollWidth = nav.scrollWidth;
