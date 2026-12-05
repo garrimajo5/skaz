@@ -378,11 +378,15 @@ const SkazCatalog = (() => {
       const previous=pages.querySelector('[data-pick-page="-1"]');
       const next=pages.querySelector('[data-pick-page="1"]');
       const visible=()=>document.getElementById('dialog')?.open&&document.getElementById('inventory-picker')===panel;
-      let serial=0,timer,total=0;
+      const pageButtons=[previous,next];
+      let serial=0,timer,total=0,loading=false;
       const wait=()=>{
+        loading=true;
         status.textContent='Ищем предметы…';
         results.setAttribute('aria-busy','true');
-        for(const button of panel.querySelectorAll('#inventory-picker-results button, .inventory-picker-pages button'))button.disabled=true;
+        for(const button of results.querySelectorAll('[data-pick-entry], [data-pick-add]'))button.disabled=true;
+        for(const button of pageButtons)button.setAttribute('aria-disabled','true');
+        results.querySelector('#inventory-picker-retry')?.setAttribute('aria-disabled','true');
       };
 
       async function load(focus){
@@ -401,6 +405,8 @@ const SkazCatalog = (() => {
           if(!current()){status.textContent='Игра изменилась. Открой выбор предмета заново.';return;}
           if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total))throw Error();
           const entries=data.entries.filter(entry=>kind==='inventory'?['item','artifact'].includes(entry.kind):entry.kind===kind);
+          const focused=document.activeElement;
+          const retry=results.querySelector('#inventory-picker-retry');
           total=data.total;
           results.innerHTML=entries.map((entry,index)=>{
             const name=escape(entry.name.ru),info=entry.item;
@@ -428,6 +434,11 @@ const SkazCatalog = (() => {
           pages.hidden=total<=limit;
           previous.disabled=offset===0;
           next.disabled=offset+limit>=total;
+          if(retry&&focused===retry){
+            (results.querySelector('[data-pick-entry]')||field).focus();
+          }else if(pageButtons.includes(focused)&&(pages.hidden||focused.disabled)){
+            (pages.hidden?field:focused===previous?next:previous).focus();
+          }
           if(focus&&document.activeElement===field){
             const index=entries.findIndex(entry=>entry.id===focus.id);
             const control=results.querySelector('[data-pick-entry="'+index+'"]');
@@ -439,13 +450,24 @@ const SkazCatalog = (() => {
           }
         }catch{
           if(visible()&&token===serial){
-            results.innerHTML='<button type="button" id="inventory-picker-retry">Повторить поиск</button>';
-            results.querySelector('#inventory-picker-retry').onclick=()=>void load();
+            const pageFocused=pageButtons.includes(document.activeElement);
+            let retry=results.querySelector('#inventory-picker-retry');
+            if(!retry){
+              results.innerHTML='<button type="button" id="inventory-picker-retry" aria-describedby="inventory-picker-status">Повторить поиск</button>';
+              retry=results.querySelector('#inventory-picker-retry');
+              retry.onclick=()=>{if(!loading)void load();};
+            }
             pages.hidden=true;
             status.textContent='Поиск недоступен.';
+            if(pageFocused)retry.focus();
           }
         }finally{
-          if(visible()&&token===serial)results.setAttribute('aria-busy','false');
+          if(visible()&&token===serial){
+            loading=false;
+            results.setAttribute('aria-busy','false');
+            for(const button of pageButtons)button.removeAttribute('aria-disabled');
+            results.querySelector('#inventory-picker-retry')?.removeAttribute('aria-disabled');
+          }
         }
       }
 
@@ -469,8 +491,8 @@ const SkazCatalog = (() => {
         search();
         void load();
       };
-      previous.onclick=()=>{if(offset>0){offset-=limit;void load();}};
-      next.onclick=()=>{if(offset+limit<total){offset+=limit;void load();}};
+      previous.onclick=()=>{if(!loading&&offset>0){offset-=limit;void load();}};
+      next.onclick=()=>{if(!loading&&offset+limit<total){offset+=limit;void load();}};
       field.focus({preventScroll:true});
       void load(returnFocus);
     }
