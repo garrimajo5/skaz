@@ -695,9 +695,9 @@ function restDialog() {
 
 let workspaceDialogTrigger = null;
 let modalCancel = null;
-function syncPickerViewport(){
+function syncDialogViewport(){
  const viewport=globalThis.visualViewport;
- if(viewport)SkazUI.updatePickerViewport($('#dialog'),viewport,globalThis.innerHeight);
+ if(viewport)SkazUI.updateDialogViewport($('#dialog'),viewport,globalThis.innerHeight);
 }
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
@@ -739,7 +739,7 @@ function modal(html,{retainView=false,onCancel=null}={}){
  }else dialog.removeAttribute('aria-labelledby');
  SkazStorage.decorate?.(content);
  if(!dialog.open)dialog.showModal();
- syncPickerViewport();
+ syncDialogViewport();
  if(!retainView){
   content.scrollTop=0;
   content.scrollLeft=0;
@@ -1209,15 +1209,15 @@ if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
-window.visualViewport?.addEventListener('resize',syncPickerViewport);
-window.visualViewport?.addEventListener('scroll',syncPickerViewport);
-if(window.visualViewport)window.addEventListener('resize',syncPickerViewport);
+window.visualViewport?.addEventListener('resize',syncDialogViewport);
+window.visualViewport?.addEventListener('scroll',syncDialogViewport);
+if(window.visualViewport)window.addEventListener('resize',syncDialogViewport);
 $('#dialog').addEventListener('close', restoreWorkspaceDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
   modalCancel=null;
   event.currentTarget.removeAttribute('data-catalog-picker');
-  syncPickerViewport();
+  syncDialogViewport();
   releaseDialogNotice();
  }
 });

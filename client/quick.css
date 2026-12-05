@@ -502,14 +502,27 @@ nav i[hidden]{display:none}
 }
 
 /* A software keyboard reduces the visible area without resizing the page. */
-#dialog[data-catalog-picker-viewport] {
+#dialog[data-dialog-viewport] {
  position: fixed;
- inset-block-start: calc(var(--catalog-picker-top) + 4px);
+ inset-block-start: calc(var(--dialog-visible-top) + 4px);
  inset-block-end: auto;
  margin-block: 0;
+ max-height: calc(var(--dialog-visible-height) - 8px);
 }
-#dialog[data-catalog-picker-viewport] > #dialog-content {
+#dialog[data-dialog-viewport] > #dialog-content {
  padding: 8px 12px;
+ max-height: calc(var(--dialog-visible-height) - 10px);
+}
+#dialog[data-dialog-viewport="form"] > #dialog-content {
+ padding-inline-end: calc(var(--touch) + 12px);
+ scroll-padding-block: 4px;
+}
+#dialog[data-dialog-viewport="form"] > .dialog-close {
+ inset-block-start: 4px;
+ inset-inline-end: 8px;
+ inline-size: var(--touch);
+ block-size: var(--touch);
+ padding: 0;
 }
 
 #dialog[data-catalog-picker-viewport="compact"] > #dialog-content {

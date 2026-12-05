@@ -80,25 +80,40 @@ const SkazUI = (()=>{
   }
  }
  // A software keyboard can shrink the visible area without resizing the page.
- function updatePickerViewport(dialog,viewport,layoutHeight){
+ function updateDialogViewport(dialog,viewport,layoutHeight){
   if(!dialog||!viewport)return;
   const picker=dialog.open&&dialog.querySelector('.catalog-picker');
-  const reduced=picker&&viewport.scale===1&&layoutHeight-viewport.height>48;
-  if(reduced){
-   dialog.setAttribute('data-catalog-picker-viewport','');
-   dialog.style.setProperty('--catalog-picker-top',Math.ceil(viewport.offsetTop)+'px');
-   dialog.style.setProperty('--catalog-picker-height',Math.floor(viewport.height)+'px');
-   const content=picker.parentElement,results=picker.querySelector('.catalog-picker-results');
-   const {maxHeight,paddingBottom}=getComputedStyle(content);
-   const start=results.getBoundingClientRect().top-content.getBoundingClientRect().top;
-   const height=Number.parseFloat(maxHeight)||viewport.height;
-   const minimumResultHeight=64;
-   if(height-start-Number.parseFloat(paddingBottom)<minimumResultHeight)dialog.setAttribute('data-catalog-picker-viewport','compact');
-  }else if(dialog.hasAttribute('data-catalog-picker-viewport')){
-   dialog.removeAttribute('data-catalog-picker-viewport');
-   dialog.style.removeProperty('--catalog-picker-top');
-   dialog.style.removeProperty('--catalog-picker-height');
+  const editor=dialog.open&&!picker&&dialog.querySelector('[data-fit-dialog-viewport]');
+  const reduced=(picker||editor)&&viewport.scale===1&&layoutHeight-viewport.height>48;
+  if(!reduced){
+   if(dialog.hasAttribute('data-dialog-viewport')){
+    dialog.removeAttribute('data-dialog-viewport');
+    dialog.removeAttribute('data-catalog-picker-viewport');
+    dialog.style.removeProperty('--dialog-visible-top');
+    dialog.style.removeProperty('--dialog-visible-height');
+   }
+   return;
   }
+  dialog.setAttribute('data-dialog-viewport',picker?'picker':'form');
+  dialog.style.setProperty('--dialog-visible-top',Math.ceil(viewport.offsetTop)+'px');
+  dialog.style.setProperty('--dialog-visible-height',Math.floor(viewport.height)+'px');
+  if(editor){
+   dialog.removeAttribute('data-catalog-picker-viewport');
+   const field=document.activeElement;
+   if(editor.contains(field)){
+    const bounds=editor.parentElement.getBoundingClientRect();
+    const focused=field.getBoundingClientRect();
+    if(focused.top<bounds.top||focused.bottom>bounds.bottom)field.scrollIntoView({block:'nearest',behavior:'instant'});
+   }
+   return;
+  }
+  dialog.setAttribute('data-catalog-picker-viewport','');
+  const content=picker.parentElement,results=picker.querySelector('.catalog-picker-results');
+  const {maxHeight,paddingBottom}=getComputedStyle(content);
+  const start=results.getBoundingClientRect().top-content.getBoundingClientRect().top;
+  const height=Number.parseFloat(maxHeight)||viewport.height;
+  const minimumResultHeight=64;
+  if(height-start-Number.parseFloat(paddingBottom)<minimumResultHeight)dialog.setAttribute('data-catalog-picker-viewport','compact');
  }
  function dialogReturn(panel,trigger,valid,{scrollRegion=null}={}){
   const dialog=document.getElementById('dialog'),content=document.getElementById('dialog-content');
@@ -124,5 +139,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,updatePickerViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,updateDialogViewport,dialogReturn,revealInlineControl};
 })();
