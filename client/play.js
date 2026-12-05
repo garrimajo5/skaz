@@ -289,6 +289,7 @@ const SkazPlay = (()=>{
   if(!round||!Object.hasOwn(initialTurn,kind))return;
   const labels=SkazPlayPresentation.turnLabels[kind];
   const turn=selectedTurn(current);
+  trigger.focus({preventScroll:true});
   modal('<form id="play-turn-form"><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
    '<label>Осталось<input name="remaining" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
    '<label>На новый раунд<input name="maximum" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
@@ -307,7 +308,6 @@ const SkazPlay = (()=>{
    saveBattle();
    closeModal();
    SkazPlayPresentation.refreshBattleControls(round,turn.remaining);
-   if(trigger.isConnected)trigger.focus({preventScroll:true});
   };
  }
  function battleClick(button){

@@ -723,7 +723,7 @@ function modal(html,{retainView=false,onCancel=null}={}){
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #play-summon-stat-block');
+  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();

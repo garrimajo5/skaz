@@ -37,7 +37,7 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,3);
 });
 
-for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block']) test(id+' dialog restores focus only on the same screen and game', () => {
+for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action']) test(id+' dialog restores focus only on the same screen and game', () => {
  const original = {id,isConnected:true};
  const newerFocus = {};
  const body = {};
@@ -55,7 +55,8 @@ for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block']
  vm.runInContext(modal, context);
  const openActorDialog = () => {
   original.isConnected = true;
-  document.activeElement = {closest: selector => selector.split(', ').includes('#'+id)?original:null};
+  const triggerSelector = id==='play-turn-action'?'[data-play-turn-counter]':'#'+id;
+  document.activeElement = {closest: selector => selector.split(', ').includes(triggerSelector)?original:null};
   vm.runInContext('modal("health")', context);
   original.isConnected = false;
   dialog.open = false;
