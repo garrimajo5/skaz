@@ -897,6 +897,44 @@ test('picking a spell applies the selected entry once and only in the captured c
  assert.deepEqual(picked,[entry]);
 });
 
+test('the spell picker restores both scroll containers only for its current dialog',async()=>{
+ const h=harness();
+ let restore;
+ const field=h.get('play-search-query'),dialog=h.get('dialog'),panel=h.get('play-search-panel');
+ const content=h.get('dialog-content'),feedback=h.get('play-search-feedback');
+ let focused=0,revealed=0;
+ const button={dataset:{playSearchResult:'0'},focus(){focused++;},scrollIntoView(){revealed++;}};
+ const select=h.document.querySelectorAll;
+ h.document.querySelectorAll=selector=>selector==='[data-play-search-result]'?[button]:select(selector);
+ h.api.findSpell((_entry,back)=>{restore=back;});
+ field.value='fireball';
+ const loading=h.get('play-search-form').onsubmit({preventDefault(){}});
+ h.requests.find(request=>request.kind==='search').resolve({ok:true,json:async()=>({
+  entries:[{kind:'spell',name:{ru:'Огненный шар',en:'Fireball'}}],
+ })});
+ await loading;
+ content.scrollTop=21;
+ content.scrollLeft=7;
+ feedback.scrollTop=144;
+ feedback.scrollLeft=9;
+ button.onclick();
+ panel.isConnected=false;
+ content.scrollTop=content.scrollLeft=feedback.scrollTop=feedback.scrollLeft=0;
+ assert.equal(restore(),true);
+ assert.equal(h.html(),panel);
+ assert.deepEqual([content.scrollTop,content.scrollLeft,feedback.scrollTop,feedback.scrollLeft],[21,7,144,9]);
+ assert.deepEqual([focused,revealed],[1,1]);
+ panel.isConnected=true;
+ assert.equal(restore(),false);
+ panel.isConnected=false;
+ dialog.open=false;
+ assert.equal(restore(),false);
+ dialog.open=true;
+ h.context('a-new-revision','hero-a');
+ assert.equal(restore(),false);
+ assert.deepEqual([focused,revealed],[1,1]);
+});
+
 test('changing the spell query clears the results and resets their scroll through retry',async()=>{
  const h=harness();
  h.api.findSpell(()=>{});
