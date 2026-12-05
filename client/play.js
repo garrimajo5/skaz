@@ -169,7 +169,7 @@ const SkazPlay = (()=>{
   const members=[null,...current.summons.map(s=>s.id)];
   selectSummon(members[(members.indexOf(current.selected)+direction+members.length)%members.length],focusId);
  }
- function manageSummons(triggerId='play-summons',mode='manage'){
+ function manageSummons(triggerId='play-summons',mode='manage',returnToDraft=null){
   const current=battleState(),captured=battleKey;
   const activeMember=activeSummon(),selected=mode==='create'?null:activeMember;
   const healthOnly=mode==='health';
@@ -181,17 +181,37 @@ const SkazPlay = (()=>{
    '<div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>'+
    (location.protocol==='file:'||current.summons.length>=12?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
    (selected&&current.summons.length<12?'<button type="button" class="text-button" id="play-summon-new">Добавить вручную</button>':'');
+  const cancelCreation=()=>{
+   if(!returnToDraft||!valid())return false;
+   returnToDraft();
+   return true;
+  };
   modal('<section id="play-summon-dialog"><h2>'+heading+'</h2>'+actions+
    '<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
    '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
    '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary" '+(!selected&&current.summons.length>=12?'disabled':'')+'>'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
    (selected&&!healthOnly?'<button type="button" id="play-remove-summon" aria-haspopup="dialog">Убрать призыв</button>':'')+
-   '</div></form></section>');
+   (returnToDraft?'<button type="button" id="play-summon-back">Назад к призыву</button>':'')+
+   '</div></form></section>',{onCancel:returnToDraft?cancelCreation:null});
   const dialog=document.getElementById('play-summon-dialog');
   const form=document.getElementById('play-summon-form');
   const valid=()=>active()&&activeSummon()===activeMember&&captured===battleKey&&document.getElementById('dialog').open&&
    document.getElementById('play-summon-dialog')===dialog;
+  const keepDraft=focusId=>{
+   const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
+   const content=document.getElementById('dialog-content');
+   const scrollTop=content.scrollTop;
+   return ()=>{
+    manageSummons(triggerId);
+    const fields=document.getElementById('play-summon-form').elements;
+    for(const [field,value] of draft)fields[field].value=value;
+    content.scrollTop=scrollTop;
+    const target=document.getElementById(focusId);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   };
+  };
   dialog.onclick=event=>{
    const button=event.target.closest('button');
    if(!button||!valid())return;
@@ -201,25 +221,13 @@ const SkazPlay = (()=>{
     return;
    }
    if(button.id==='play-summon-new'){
-    manageSummons(triggerId,'create');
+    manageSummons(triggerId,'create',keepDraft(button.id));
     document.getElementById('play-summon-form').elements.name.focus({preventScroll:true});
     return;
    }
+   if(button.id==='play-summon-back')cancelCreation();
    if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
-   if(button.id==='play-remove-summon'&&selected){
-    const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
-    const content=document.getElementById('dialog-content');
-    const scrollTop=content.scrollTop;
-    confirmRemoveSummon(selected,()=>{
-     manageSummons(triggerId);
-     const fields=document.getElementById('play-summon-form').elements;
-     for(const [field,value] of draft)fields[field].value=value;
-     content.scrollTop=scrollTop;
-     const remove=document.getElementById('play-remove-summon');
-     remove.focus({preventScroll:true});
-     remove.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-    });
-   }
+   if(button.id==='play-remove-summon'&&selected)confirmRemoveSummon(selected,keepDraft(button.id));
   };
   form.onsubmit=event=>{
    event.preventDefault();
