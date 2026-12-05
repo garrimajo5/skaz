@@ -183,6 +183,18 @@ details.campaign-record > summary {
   gap: 8px;
 }
 
+.campaign-search-submit {
+  display: grid;
+  place-items: center;
+}
+.campaign-search-submit > span {
+  grid-area: 1 / 1;
+}
+.campaign-search-submit:not([data-searching]) .campaign-search-progress,
+.campaign-search-submit[data-searching] > span:first-child {
+  visibility: hidden;
+}
+
 .campaign-search input {
   width: 100%;
   box-sizing: border-box;

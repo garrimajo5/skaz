@@ -357,7 +357,7 @@ const SkazCampaign = (function(){
         <form id="campaign-search" class="campaign-search">
           <label for="campaign-query">Имя или сведения
             <input id="campaign-query" name="q" type="search" maxlength="200" value="${esc(view.query)}"></label>
-          <button type="submit">Найти</button>
+          <button type="submit" class="campaign-search-submit" id="campaign-search-submit"><span>Найти</span><span class="campaign-search-progress">Ищем…</span></button>
         </form>
         <div id="campaign-search-feedback"></div>
       </div>
@@ -384,6 +384,8 @@ const SkazCampaign = (function(){
     const region=el('campaign-people-results');
     if(!region)return;
     region.setAttribute('aria-busy',String(loading));
+    el('campaign-search-submit')?.toggleAttribute('data-searching',loading);
+    if(loading&&result&&renderedMarkup.has(region))return;
     let markup='';
     if(result)markup=result.people.length?
       `<div class="campaign-layout">${matchingPeople(result.people,result)}</div>`:
@@ -585,7 +587,7 @@ const SkazCampaign = (function(){
     event.preventDefault();
     navigationFocus=null;
     view.query=el('campaign-query').value.trim();
-    void load();
+    void load({holdResults:Boolean(result)});
   }
   function openReference(kind,id,origin){
     const refs=result;
@@ -647,7 +649,7 @@ const SkazCampaign = (function(){
       case 'search-clear':
         navigationFocus=null;
         view.query='';el('campaign-query').value='';el('campaign-query').focus();
-        return load();
+        return load({holdResults:Boolean(result)});
       case 'history-screen': return api().historyScreen().catch(error=>toast(error.message));
       case 'person-history': return loadHistory(id?Number(id):undefined);
       case 'reference': return openReference(target.dataset.linkKind,id,target);
