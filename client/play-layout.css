@@ -232,6 +232,12 @@ body[data-theme="polar"] .play-effects {
 .play-layout .play-spell-scopes button[aria-pressed="true"] {
   background: var(--workspace-play-filter-active-bg, var(--raised));
 }
+@media (forced-colors: active) {
+  .play-spell-scopes button[aria-pressed="true"] {
+    text-decoration: underline 2px;
+    text-underline-offset: .2em;
+  }
+}
 .play-layout .play-list { max-height: none; overflow: visible; scrollbar-gutter: auto; }
 .play-layout .play-spell-action {
   margin-bottom: 5px;
