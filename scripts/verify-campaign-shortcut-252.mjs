@@ -71,6 +71,11 @@ async function verifyFocus(page,theme){
  await change('map-to-group',sizes.phone,['bottom','campaign',true]);
  await change('group-to-map',sizes.wide,['side','map',true]);
  if(theme==='polar')await page.screenshot({path:join(output,'wide-map-focus.png'),scale:'css'});
+ await button('.sidebar nav','library').press('Enter');
+ assert.match(page.url(),/#library$/);
+ assert.equal((await focus()).target,'library');
+ await change('open-library-and-resize',{width:320,height:568},['bottom','library',true]);
+ assert.match(page.url(),/#library$/);
  return rows;
 }
 
