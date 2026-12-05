@@ -1,0 +1,226 @@
+{
+  "maxSourceBytes": 10485760,
+  "maxPages": 6,
+  "pypdf": "6.21.4",
+  "pillow": "13.0.0",
+  "cases": [
+    {
+      "id": "six-pages-one-file",
+      "sourceCount": 1,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 1021,
+          "pages": 6,
+          "encrypted": false
+        }
+      ],
+      "totalSourceBytes": 1021,
+      "withinByteBudget": true,
+      "countedPages": 6,
+      "withinCountBudget": true
+    },
+    {
+      "id": "six-pages-mixed",
+      "sourceCount": 3,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 783,
+          "pages": 4,
+          "encrypted": false
+        },
+        {
+          "kind": "PNG",
+          "sourceBytes": 177,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        },
+        {
+          "kind": "JPEG",
+          "sourceBytes": 687,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        }
+      ],
+      "totalSourceBytes": 1647,
+      "withinByteBudget": true,
+      "countedPages": 6,
+      "withinCountBudget": true
+    },
+    {
+      "id": "seven-pages-mixed",
+      "sourceCount": 3,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 901,
+          "pages": 5,
+          "encrypted": false
+        },
+        {
+          "kind": "PNG",
+          "sourceBytes": 177,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        },
+        {
+          "kind": "JPEG",
+          "sourceBytes": 687,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        }
+      ],
+      "totalSourceBytes": 1765,
+      "withinByteBudget": true,
+      "countedPages": 7,
+      "withinCountBudget": false
+    },
+    {
+      "id": "bytes-at-limit",
+      "sourceCount": 3,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 783,
+          "pages": 4,
+          "encrypted": false
+        },
+        {
+          "kind": "PNG",
+          "sourceBytes": 10484290,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        },
+        {
+          "kind": "JPEG",
+          "sourceBytes": 687,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        }
+      ],
+      "totalSourceBytes": 10485760,
+      "withinByteBudget": true,
+      "countedPages": 6,
+      "withinCountBudget": true
+    },
+    {
+      "id": "bytes-one-over",
+      "sourceCount": 3,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 783,
+          "pages": 4,
+          "encrypted": false
+        },
+        {
+          "kind": "PNG",
+          "sourceBytes": 10484291,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        },
+        {
+          "kind": "JPEG",
+          "sourceBytes": 687,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        }
+      ],
+      "totalSourceBytes": 10485761,
+      "withinByteBudget": false,
+      "countedPages": 6,
+      "withinCountBudget": true
+    },
+    {
+      "id": "encrypted-and-raster",
+      "sourceCount": 2,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 826,
+          "pages": null,
+          "encrypted": true
+        },
+        {
+          "kind": "PNG",
+          "sourceBytes": 177,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        }
+      ],
+      "totalSourceBytes": 1003,
+      "withinByteBudget": true,
+      "countedPages": null,
+      "withinCountBudget": null
+    },
+    {
+      "id": "zero-pages",
+      "sourceCount": 1,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 311,
+          "pages": 0,
+          "encrypted": false
+        }
+      ],
+      "totalSourceBytes": 311,
+      "withinByteBudget": true,
+      "countedPages": 0,
+      "withinCountBudget": false
+    },
+    {
+      "id": "zero-pages-and-raster",
+      "sourceCount": 2,
+      "sources": [
+        {
+          "kind": "PDF",
+          "sourceBytes": 311,
+          "pages": 0,
+          "encrypted": false
+        },
+        {
+          "kind": "PNG",
+          "sourceBytes": 177,
+          "pages": 1,
+          "raster": [
+            80,
+            48
+          ]
+        }
+      ],
+      "totalSourceBytes": 488,
+      "withinByteBudget": true,
+      "countedPages": 1,
+      "withinCountBudget": true
+    }
+  ]
+}
