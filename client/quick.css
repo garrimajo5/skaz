@@ -415,26 +415,26 @@ nav i[hidden]{display:none}
 .catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
 /* Anchor the search controls; only the feedback and results need to scroll. */
-#dialog:has(#play-search-panel) {
+#dialog:has(.catalog-picker) {
  --play-search-offset: clamp(8px, 8dvh, 80px);
  --play-search-height: calc(100dvh - var(--play-search-offset));
  width: min(800px, calc(100% - 24px));
  max-height: calc(var(--play-search-height) - 8px);
  margin: var(--play-search-offset) auto 0;
 }
-#dialog-content:has(#play-search-panel) {
+#dialog-content:has(.catalog-picker) {
  display: flex;
  flex-direction: column;
  max-height: calc(var(--play-search-height) - 10px);
  scrollbar-gutter: auto;
 }
-#play-search-panel {
+.catalog-picker {
  display: flex;
  flex-direction: column;
  min-height: 0;
 }
-#play-search-panel > :is(h2, form) { flex: none; }
-#play-search-feedback {
+.catalog-picker > :is(h2, form) { flex: none; }
+.catalog-picker-results {
  min-height: 0;
  overflow: auto;
  overscroll-behavior: contain;
@@ -445,20 +445,20 @@ nav i[hidden]{display:none}
 
 /* Short search dialogs preserve space for the result list. */
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
- #dialog:has(#play-search-panel) {
+ #dialog:has(.catalog-picker) {
   --play-search-offset: 8px;
   width: min(560px, calc(100% - 16px));
   border-radius:var(--radius-l);
  }
- #dialog-content:has(#play-search-panel) { padding: 8px 12px; }
- #dialog:has(#play-search-panel) > .dialog-close {
+ #dialog-content:has(.catalog-picker) { padding: 8px 12px; }
+ #dialog:has(.catalog-picker) > .dialog-close {
   inset-block-start: 8px;
   inset-inline-end: 8px;
   width: var(--touch);
   height: var(--touch);
   padding: 0;
  }
- #play-search-panel h2 {
+ .catalog-picker h2 {
   margin: 0 52px 4px 0;
   font-size: 20px;
   line-height: 1.2;
@@ -475,7 +475,7 @@ nav i[hidden]{display:none}
 
 /* Keep a full result readable in a short landscape window with large text. */
 @media (max-height: 280px) and (min-width: 480px) and (orientation: landscape) {
- #play-search-panel h2 {
+ .catalog-picker h2 {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -353,22 +353,25 @@ const SkazCatalog = (() => {
     const limit=8;
     let group='all',query='',offset=0;
 
-    modal(`<section id="inventory-picker" aria-labelledby="inventory-picker-title">
+    modal(`<section id="inventory-picker" class="catalog-picker" aria-labelledby="inventory-picker-title">
       <h2 id="inventory-picker-title">Добавить предмет</h2>
       <form class="inventory-picker-search">
         <label for="inventory-picker-query">Поиск RU / EN</label>
         <input id="inventory-picker-query" type="search" maxlength="200" value="${escape(query)}" placeholder="Например, зелье или rope">
       </form>
-      <div class="inventory-quick-filters inventory-picker-groups" role="group" aria-label="Тип предмета">
-        ${inventoryPickerGroups.map(([value,label])=>`<button type="button" data-pick-group="${value}" aria-pressed="${group===value}">${label}</button>`).join('')}
+      <div class="catalog-picker-results" id="inventory-picker-scroll">
+        <div class="inventory-quick-filters inventory-picker-groups" role="group" aria-label="Тип предмета">
+          ${inventoryPickerGroups.map(([value,label])=>`<button type="button" data-pick-group="${value}" aria-pressed="${group===value}">${label}</button>`).join('')}
+        </div>
+        <p id="inventory-picker-status" role="status"></p>
+        <div id="inventory-picker-results" aria-busy="true"></div>
+        <nav class="inventory-picker-pages" aria-label="Страницы выбора предмета" hidden>
+          <button type="button" data-pick-page="-1">Назад</button><button type="button" data-pick-page="1">Далее</button>
+        </nav>
       </div>
-      <p id="inventory-picker-status" role="status"></p>
-      <div id="inventory-picker-results" aria-busy="true"></div>
-      <nav class="inventory-picker-pages" aria-label="Страницы выбора предмета" hidden>
-        <button type="button" data-pick-page="-1">Назад</button><button type="button" data-pick-page="1">Далее</button>
-      </nav>
     </section>`);
     const panel=document.getElementById('inventory-picker');
+    const scrollRegion=panel.querySelector('#inventory-picker-scroll');
     const field=panel.querySelector('input');
     const results=panel.querySelector('#inventory-picker-results');
     const status=panel.querySelector('#inventory-picker-status');
@@ -421,7 +424,7 @@ const SkazCatalog = (() => {
           button.onclick=()=>{
             if(!visible()||!current()||token!==serial)return;
             const selected=entries[Number(button.dataset.pickEntry??button.dataset.pickAdd)];
-            const restore=SkazUI.dialogReturn(panel,button,current);
+            const restore=SkazUI.dialogReturn(panel,button,current,{scrollRegion});
             if(button.hasAttribute('data-pick-add'))SkazStorage.addInventory(selected,{returnToPicker:restore});
             else readSnapshot(selected,restore,current,'К выбору предмета',{returnOnEscape:true});
           };
@@ -461,6 +464,7 @@ const SkazCatalog = (() => {
     function search(){
       query=field.value.trim();
       offset=0;
+      scrollRegion.scrollTop=0;
       ++serial;
       wait();
     }

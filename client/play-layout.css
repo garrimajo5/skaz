@@ -1890,6 +1890,15 @@ body[data-page="play"] .play-layout { display: block; }
 .inventory-picker-search { display: grid; gap: 6px; margin-block: 12px; }
 .inventory-picker-search label { margin: 0; }
 .inventory-picker-search input { inline-size: 100%; min-inline-size: 0; min-block-size: var(--touch); margin: 0; }
+@media (max-height: 280px) and (min-width: 480px) and (orientation: landscape) {
+  #dialog:has(#inventory-picker) { width: min(660px, calc(100% - 16px)); max-width: none; }
+  #inventory-picker .inventory-item-copy { line-height: 1.2; }
+  .inventory-picker-search {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    margin: 0 52px 0 0;
+  }
+}
 #inventory-picker-status { min-block-size: 1.4em; color: var(--muted); }
 #inventory-picker-results { display: grid; gap: 6px; }
 .inventory-picker-row {
