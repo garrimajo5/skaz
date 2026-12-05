@@ -82,6 +82,35 @@ test('closing a play dialog reveals the focused command only when the dock cover
  assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
 });
 
+test('a reduced keyboard viewport reveals catalog search without moving a visible field',()=>{
+ const h=harness();
+ const result=h.run(`
+  page='library';
+  const calls=[];
+  window.innerHeight=568;
+  window.visualViewport={offsetTop:14,height:195,scale:1};
+  window.scrollBy=options=>calls.push(options);
+  $('.bottomnav').getBoundingClientRect=()=>({top:500,height:68});
+  getComputedStyle=()=>({position:'static'});
+  let rect={top:598,bottom:660};
+  const field={matches:selector=>selector==='#catalog-search input[name=q]',getBoundingClientRect:()=>rect};
+  document.activeElement=field;
+  revealCatalogSearch();
+  rect={top:81,bottom:143};
+  revealCatalogSearch();
+  rect={top:598,bottom:660};
+  window.visualViewport.scale=1.5;
+  revealCatalogSearch();
+  window.visualViewport.scale=1;
+  window.visualViewport.height=568;
+  revealCatalogSearch();
+  page='hero';
+  window.visualViewport.height=195;
+  revealCatalogSearch();
+  JSON.stringify(calls)`);
+ assert.deepEqual(JSON.parse(result),[{top:518,behavior:'instant'}]);
+});
+
 test('short landscape reveals obscured character tabs only from the page top',()=>{
  const h=harness({matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`

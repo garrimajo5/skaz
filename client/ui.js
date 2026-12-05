@@ -80,11 +80,14 @@ const SkazUI = (()=>{
   }
  }
  // A software keyboard can shrink the visible area without resizing the page.
+ function keyboardReducesViewport(viewport,layoutHeight){
+  return viewport?.scale===1&&layoutHeight-viewport.height>48;
+ }
  function updateDialogViewport(dialog,viewport,layoutHeight){
   if(!dialog||!viewport)return;
   const picker=dialog.open&&dialog.querySelector('.catalog-picker');
   const editor=dialog.open&&!picker&&dialog.querySelector('[data-fit-dialog-viewport]');
-  const reduced=(picker||editor)&&viewport.scale===1&&layoutHeight-viewport.height>48;
+  const reduced=(picker||editor)&&keyboardReducesViewport(viewport,layoutHeight);
   if(!reduced){
    if(dialog.hasAttribute('data-dialog-viewport')){
     dialog.removeAttribute('data-dialog-viewport');
@@ -133,5 +136,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();

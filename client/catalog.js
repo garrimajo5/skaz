@@ -339,6 +339,7 @@ const SkazCatalog = (() => {
     status='idle';holdingResults=false;++serial;
     go('library',null,{returnToSummons});
     document.querySelector('#catalog-search input[name=q]')?.focus({preventScroll:true});
+    if(typeof revealCatalogSearch==='function')revealCatalogSearch();
   }
 
   const inventoryPickerGroups=[
@@ -855,6 +856,7 @@ const SkazCatalog = (() => {
         const replacement=actions.find(button=>button.dataset.catalogBook===focused.dataset.catalogBook)||actions[0]||region;
         replacement.focus({preventScroll:true});
       }
+      if(typeof revealCatalogSearch==='function')revealCatalogSearch();
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
     syncResultStatus(region,previousMessage);
