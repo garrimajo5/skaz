@@ -1,0 +1,1832 @@
+{
+  "browser": "158.0.4370.61",
+  "baseline": "79a5f3f9",
+  "before": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": false,
+        "draft": true,
+        "selected": false,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          290.09375,
+          343,
+          415.5
+        ],
+        "view": [
+          16,
+          548.09375,
+          343,
+          157.5
+        ],
+        "item": null,
+        "draft": [
+          16,
+          429.09375,
+          181,
+          47
+        ],
+        "selected": null,
+        "action": [
+          16,
+          234.09375,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": null,
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": false,
+        "draft": true,
+        "selected": false,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          0,
+          805,
+          638.5
+        ],
+        "view": [
+          21.3125,
+          464,
+          762.375,
+          136.5
+        ],
+        "item": null,
+        "draft": [
+          21.3125,
+          345,
+          441.390625,
+          47
+        ],
+        "selected": null,
+        "action": [
+          21.3125,
+          171,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": null,
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": false,
+        "draft": true,
+        "selected": false,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          204.71875,
+          238.296875,
+          929.609375,
+          370.5
+        ],
+        "view": [
+          204.71875,
+          472.296875,
+          929.609375,
+          136.5
+        ],
+        "item": null,
+        "draft": [
+          204.71875,
+          408.296875,
+          320,
+          46
+        ],
+        "selected": null,
+        "action": [
+          470.453125,
+          182.296875,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "pending",
+      "selection": null,
+      "selected": null,
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    }
+  ],
+  "after": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          290.09375,
+          343,
+          2124.5
+        ],
+        "view": [
+          16,
+          548.09375,
+          343,
+          1866.5
+        ],
+        "item": [
+          16,
+          1117.59375,
+          343,
+          73
+        ],
+        "draft": [
+          16,
+          429.09375,
+          181,
+          47
+        ],
+        "selected": [
+          29,
+          947.09375,
+          317,
+          22.5
+        ],
+        "action": [
+          16,
+          234.09375,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          21.3125,
+          204,
+          762.375,
+          2085.5
+        ],
+        "view": [
+          21.3125,
+          441,
+          762.375,
+          1848.5
+        ],
+        "item": [
+          21.3125,
+          992.5,
+          762.375,
+          73
+        ],
+        "draft": [
+          21.3125,
+          322,
+          441.390625,
+          47
+        ],
+        "selected": [
+          34.3125,
+          822,
+          736.375,
+          22.5
+        ],
+        "action": [
+          21.3125,
+          148,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 23,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          204.71875,
+          238.296875,
+          929.609375,
+          1354.046875
+        ],
+        "view": [
+          204.71875,
+          419.296875,
+          929.609375,
+          1173.046875
+        ],
+        "item": [
+          204.71875,
+          876.34375,
+          459.796875,
+          73
+        ],
+        "draft": [
+          204.71875,
+          356.296875,
+          520.015625,
+          47
+        ],
+        "selected": [
+          767.484375,
+          432.296875,
+          353.828125,
+          22.5
+        ],
+        "action": [
+          204.71875,
+          182.296875,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          0,
+          375,
+          3501.09375
+        ],
+        "view": [
+          16,
+          529.09375,
+          343,
+          2916
+        ],
+        "item": [
+          16,
+          529.09375,
+          343,
+          271
+        ],
+        "draft": [
+          16,
+          408.09375,
+          181,
+          47
+        ],
+        "selected": [
+          29,
+          582.09375,
+          317,
+          30
+        ],
+        "action": [
+          16,
+          234.09375,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          0,
+          805,
+          1985
+        ],
+        "view": [
+          21.3125,
+          466,
+          762.375,
+          1481
+        ],
+        "item": [
+          21.3125,
+          466,
+          373.1875,
+          271
+        ],
+        "draft": [
+          21.3125,
+          345,
+          441.390625,
+          47
+        ],
+        "selected": [
+          34.3125,
+          519,
+          347.1875,
+          30
+        ],
+        "action": [
+          21.3125,
+          171,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          174.046875,
+          0,
+          990.953125,
+          1940.296875
+        ],
+        "view": [
+          204.71875,
+          421.296875,
+          929.609375,
+          1481
+        ],
+        "item": [
+          204.71875,
+          421.296875,
+          456.796875,
+          271
+        ],
+        "draft": [
+          204.71875,
+          356.296875,
+          520.015625,
+          47
+        ],
+        "selected": [
+          217.71875,
+          474.296875,
+          430.796875,
+          30
+        ],
+        "action": [
+          204.71875,
+          182.296875,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          322.09375,
+          343,
+          669.5
+        ],
+        "view": [
+          16,
+          592.09375,
+          343,
+          399.5
+        ],
+        "item": [
+          16,
+          592.09375,
+          343,
+          337.5
+        ],
+        "draft": [
+          16,
+          528.09375,
+          320,
+          46
+        ],
+        "selected": [
+          29,
+          710.59375,
+          317,
+          45
+        ],
+        "action": [
+          16,
+          266.09375,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 18,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          21.3125,
+          227,
+          762.375,
+          609.5
+        ],
+        "view": [
+          21.3125,
+          461,
+          762.375,
+          375.5
+        ],
+        "item": [
+          21.3125,
+          461,
+          762.375,
+          313.5
+        ],
+        "draft": [
+          21.3125,
+          397,
+          320,
+          46
+        ],
+        "selected": [
+          34.3125,
+          579.5,
+          736.375,
+          45
+        ],
+        "action": [
+          287.046875,
+          171,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          204.71875,
+          238.296875,
+          929.609375,
+          609.5
+        ],
+        "view": [
+          204.71875,
+          472.296875,
+          929.609375,
+          375.5
+        ],
+        "item": [
+          204.71875,
+          472.296875,
+          929.609375,
+          313.5
+        ],
+        "draft": [
+          204.71875,
+          408.296875,
+          320,
+          46
+        ],
+        "selected": [
+          217.71875,
+          590.796875,
+          903.609375,
+          45
+        ],
+        "action": [
+          470.453125,
+          182.296875,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "theme": "atlas",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          174.796875,
+          273,
+          3829
+        ],
+        "view": [
+          16,
+          578.796875,
+          273,
+          3425
+        ],
+        "item": [
+          16,
+          1391.796875,
+          273,
+          142
+        ],
+        "draft": [
+          16,
+          430.796875,
+          111,
+          62
+        ],
+        "selected": [
+          29,
+          1085.796875,
+          247,
+          72
+        ],
+        "action": [
+          16,
+          112.796875,
+          176.796875,
+          50
+        ]
+      },
+      "focus": true,
+      "scrollY": 381,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "theme": "coal",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          18.1875,
+          -109.203125,
+          648.625,
+          2807
+        ],
+        "view": [
+          18.1875,
+          222.796875,
+          648.625,
+          2475
+        ],
+        "item": [
+          18.1875,
+          891.796875,
+          648.625,
+          106
+        ],
+        "draft": [
+          18.1875,
+          74.796875,
+          374.484375,
+          62
+        ],
+        "selected": [
+          31.1875,
+          657.796875,
+          622.625,
+          36
+        ],
+        "action": [
+          18.1875,
+          -171.203125,
+          176.796875,
+          50
+        ]
+      },
+      "focus": true,
+      "scrollY": 534,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "theme": "atlas",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          -345,
+          305,
+          6393.796875
+        ],
+        "view": [
+          16,
+          580.796875,
+          273,
+          5304
+        ],
+        "item": [
+          16,
+          580.796875,
+          273,
+          507
+        ],
+        "draft": [
+          16,
+          430.796875,
+          111,
+          62
+        ],
+        "selected": [
+          29,
+          687.796875,
+          247,
+          72
+        ],
+        "action": [
+          16,
+          148.796875,
+          202.34375,
+          50
+        ]
+      },
+      "focus": true,
+      "scrollY": 345,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "theme": "coal",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          -498,
+          685,
+          4304.796875
+        ],
+        "view": [
+          18.1875,
+          224.796875,
+          596.625,
+          3490
+        ],
+        "item": [
+          18.1875,
+          224.796875,
+          596.625,
+          327
+        ],
+        "draft": [
+          18.1875,
+          74.796875,
+          343.890625,
+          62
+        ],
+        "selected": [
+          31.1875,
+          295.796875,
+          570.625,
+          36
+        ],
+        "action": [
+          18.1875,
+          -135.203125,
+          202.34375,
+          50
+        ]
+      },
+      "focus": true,
+      "scrollY": 498,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "theme": "atlas",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          -266.203125,
+          281.015625,
+          1336
+        ],
+        "view": [
+          16,
+          314.796875,
+          281.015625,
+          755
+        ],
+        "item": [
+          16,
+          314.796875,
+          281.015625,
+          665
+        ],
+        "draft": [
+          16,
+          239.796875,
+          281.015625,
+          57
+        ],
+        "selected": [
+          29,
+          584.796875,
+          255.015625,
+          96
+        ],
+        "action": [
+          16,
+          -328.203125,
+          246.5625,
+          50
+        ]
+      },
+      "focus": true,
+      "scrollY": 934,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "theme": "coal",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          18.1875,
+          -264.203125,
+          596.625,
+          890
+        ],
+        "view": [
+          18.1875,
+          136.796875,
+          596.625,
+          489
+        ],
+        "item": [
+          18.1875,
+          136.796875,
+          596.625,
+          413
+        ],
+        "draft": [
+          18.1875,
+          61.796875,
+          320,
+          57
+        ],
+        "selected": [
+          31.1875,
+          298.796875,
+          570.625,
+          60
+        ],
+        "action": [
+          18.1875,
+          -326.203125,
+          246.5625,
+          50
+        ]
+      },
+      "focus": true,
+      "scrollY": 745,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": true,
+      "writeAttempts": 1
+    }
+  ],
+  "success": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          290.09375,
+          343,
+          2124.5
+        ],
+        "view": [
+          16,
+          548.09375,
+          343,
+          1866.5
+        ],
+        "item": [
+          16,
+          1117.59375,
+          343,
+          73
+        ],
+        "draft": [
+          16,
+          429.09375,
+          181,
+          47
+        ],
+        "selected": [
+          29,
+          947.09375,
+          317,
+          22.5
+        ],
+        "action": [
+          16,
+          234.09375,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          21.3125,
+          204,
+          762.375,
+          2085.5
+        ],
+        "view": [
+          21.3125,
+          441,
+          762.375,
+          1848.5
+        ],
+        "item": [
+          21.3125,
+          992.5,
+          762.375,
+          73
+        ],
+        "draft": [
+          21.3125,
+          322,
+          441.390625,
+          47
+        ],
+        "selected": [
+          34.3125,
+          822,
+          736.375,
+          22.5
+        ],
+        "action": [
+          21.3125,
+          148,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 23,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "map"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          204.71875,
+          238.296875,
+          929.609375,
+          1354.046875
+        ],
+        "view": [
+          204.71875,
+          419.296875,
+          929.609375,
+          1173.046875
+        ],
+        "item": [
+          204.71875,
+          876.34375,
+          459.796875,
+          73
+        ],
+        "draft": [
+          204.71875,
+          356.296875,
+          520.015625,
+          47
+        ],
+        "selected": [
+          767.484375,
+          432.296875,
+          353.828125,
+          22.5
+        ],
+        "action": [
+          204.71875,
+          182.296875,
+          99.40625,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное место 1",
+      "open": false,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          0,
+          375,
+          3501.09375
+        ],
+        "view": [
+          16,
+          529.09375,
+          343,
+          2916
+        ],
+        "item": [
+          16,
+          529.09375,
+          343,
+          271
+        ],
+        "draft": [
+          16,
+          408.09375,
+          181,
+          47
+        ],
+        "selected": [
+          29,
+          582.09375,
+          317,
+          30
+        ],
+        "action": [
+          16,
+          234.09375,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          0,
+          0,
+          805,
+          1985
+        ],
+        "view": [
+          21.3125,
+          466,
+          762.375,
+          1481
+        ],
+        "item": [
+          21.3125,
+          466,
+          373.1875,
+          271
+        ],
+        "draft": [
+          21.3125,
+          345,
+          441.390625,
+          47
+        ],
+        "selected": [
+          34.3125,
+          519,
+          347.1875,
+          30
+        ],
+        "action": [
+          21.3125,
+          171,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "quests"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          174.046875,
+          0,
+          990.953125,
+          1940.296875
+        ],
+        "view": [
+          204.71875,
+          421.296875,
+          929.609375,
+          1481
+        ],
+        "item": [
+          204.71875,
+          421.296875,
+          456.796875,
+          271
+        ],
+        "draft": [
+          204.71875,
+          356.296875,
+          520.015625,
+          47
+        ],
+        "selected": [
+          217.71875,
+          474.296875,
+          430.796875,
+          30
+        ],
+        "action": [
+          204.71875,
+          182.296875,
+          112.171875,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "Черновик поля",
+      "selection": [
+        2,
+        7
+      ],
+      "selected": "Вымышленное задание 1",
+      "open": false,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          16,
+          322.09375,
+          343,
+          669.5
+        ],
+        "view": [
+          16,
+          592.09375,
+          343,
+          399.5
+        ],
+        "item": [
+          16,
+          592.09375,
+          343,
+          337.5
+        ],
+        "draft": [
+          16,
+          528.09375,
+          320,
+          46
+        ],
+        "selected": [
+          29,
+          710.59375,
+          317,
+          45
+        ],
+        "action": [
+          16,
+          266.09375,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 18,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          21.3125,
+          227,
+          762.375,
+          609.5
+        ],
+        "view": [
+          21.3125,
+          461,
+          762.375,
+          375.5
+        ],
+        "item": [
+          21.3125,
+          461,
+          762.375,
+          313.5
+        ],
+        "draft": [
+          21.3125,
+          397,
+          320,
+          46
+        ],
+        "selected": [
+          34.3125,
+          579.5,
+          736.375,
+          45
+        ],
+        "action": [
+          287.046875,
+          171,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": false,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "journal"
+      },
+      "nodes": {
+        "base": true,
+        "view": true,
+        "item": true,
+        "draft": true,
+        "selected": true,
+        "action": true
+      },
+      "bounds": {
+        "base": [
+          204.71875,
+          238.296875,
+          929.609375,
+          609.5
+        ],
+        "view": [
+          204.71875,
+          472.296875,
+          929.609375,
+          375.5
+        ],
+        "item": [
+          204.71875,
+          472.296875,
+          929.609375,
+          313.5
+        ],
+        "draft": [
+          204.71875,
+          408.296875,
+          320,
+          46
+        ],
+        "selected": [
+          217.71875,
+          590.796875,
+          903.609375,
+          45
+        ],
+        "action": [
+          470.453125,
+          182.296875,
+          134.28125,
+          44
+        ]
+      },
+      "focus": true,
+      "scrollY": 0,
+      "value": "pending",
+      "selection": null,
+      "selected": "Исходная фраза · 1 мин.",
+      "open": true,
+      "locked": false,
+      "writeAttempts": 1
+    }
+  ],
+  "denied": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 1,
+      "revision": 77
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 1,
+      "revision": 77
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 1,
+      "revision": 77
+    }
+  ],
+  "deniedAfterConflict": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 2,
+      "revision": 78
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 2,
+      "revision": 78
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 2,
+      "revision": 78
+    }
+  ]
+}
