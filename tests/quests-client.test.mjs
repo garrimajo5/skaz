@@ -50,11 +50,25 @@ test('quest screen ignores old campaign reads and stale edit clicks', async () =
 
 test('quick step uses stored quest and snapshot, does not show failed change as saved', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({ quests: [quest()] }); await settle();
-  const input = { dataset: { personalStep: 'step-0', personalQuest: 'quest-0' }, checked: true, disabled: false };
+  const before = h.region.innerHTML;
+  const attributes = new Map();
+  const input = {
+    dataset: { personalStep: 'step-0', personalQuest: 'quest-0' }, checked: true, disabled: false,
+    getAttribute: name => attributes.get(name) ?? null,
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name),
+  };
   await h.change(input);
-  assert.equal(input.checked, false); assert.equal(input.disabled, true);
+  assert.equal(input.checked, false);
+  assert.equal(input.disabled, false);
+  assert.equal(input.getAttribute('aria-disabled'), 'true');
   assert.equal(h.toggles[0][0].id, 'quest-0'); assert.equal(h.toggles[0][1], 'step-0'); assert.equal(h.toggles[0][2], true); assert.equal(h.toggles[0][3], 'first');
-  assert.match(h.messages[0], /offline/); assert.match(h.region.innerHTML, /disabled/);
+  assert.match(h.messages[0], /offline/);
+  assert.equal(h.region.innerHTML, before);
+  input.checked = true;
+  await h.change(input);
+  assert.equal(input.checked, false);
+  assert.equal(h.toggles.length, 1);
 });
 
 test('quest screen offers retry and creation for an empty campaign', async () => {
