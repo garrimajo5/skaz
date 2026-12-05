@@ -140,7 +140,7 @@ const SkazStorage = (() => {
       status=[401,403,404].includes(error.status)?'denied':error.status===409?'resource-conflict':'resource-pending';
       resourceFailure=(error.message||'Нет связи с сервером.')+(!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');
       if(resourceConflictInContext()&&document.body?.dataset.page==='play'){
-        toast('Изменение не подтверждено. Открой меню СКАЗ и выбери «Сверить очередь».',undefined,{error:true});
+        toast('В меню СКАЗ выбери «Сверить очередь».',undefined,{error:true});
       }
     }finally{resourceSending=false;render('resources',{resourceSettled:true});}
   }
