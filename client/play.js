@@ -331,7 +331,11 @@ const SkazPlay = (()=>{
    return true;
   }
   if(button.id==='play-summons'){manageSummons();return true;}
-  if(button.id==='play-summon-stat-block'){readSummonStatBlock();return true;}
+  if(button.id==='play-summon-stat-block'){
+   button.focus({preventScroll:true});
+   readSummonStatBlock();
+   return true;
+  }
   if(button.id==='play-remove-active-summon'){confirmRemoveSummon(activeSummon());return true;}
   if(button.id==='play-actor-prev'||button.id==='play-actor-next'){cycleSummon(button.id);return true;}
   return false;
