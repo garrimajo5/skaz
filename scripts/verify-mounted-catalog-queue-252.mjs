@@ -36,13 +36,16 @@ async function inspect(page,remember=false){
    title:nodes.card?.querySelector('.catalog-tile-heading strong')?.textContent,
    picture:nodes.image?.getAttribute('src'),
    detail:dialog?.querySelector('#catalog-detail-title')?.textContent,
-   spellButton:dialog?.querySelector('#catalog-add-spell')?.disabled,spellNotice:dialog?.querySelector('#catalog-book-status')?.textContent,
+   detailButton:dialog?.querySelector('#catalog-add-spell,#catalog-add-inventory')?.disabled,spellNotice:dialog?.querySelector('#catalog-book-status')?.textContent,
    liveStatus:document.querySelector('#sync-status')?.dataset.status
   };
  },{selectors,remember});
 }
 
 async function scenario(browser,{outcome,entryMode,width,height,theme}){
+ const item=entryMode==='item';
+ const detail=entryMode==='detail'||item;
+ const detailControl=item?'#catalog-add-inventory':'#catalog-add-spell';
  const store=createFieldFixture();
  const server=createApp(store,{artLibrary});
  let context,releaseResult;
@@ -56,11 +59,12 @@ async function scenario(browser,{outcome,entryMode,width,height,theme}){
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator(selectors.card).first().waitFor();
   if(entryMode!=='home'){
-   await page.locator('[data-catalog-kind="spell"]').press('Enter');
-   await page.locator(selectors.input).fill('Shield');
-   const search=page.waitForResponse(r=>r.url().includes('/api/catalog?')&&new URL(r.url()).searchParams.get('q')==='Shield');
+   await page.locator(item?'[data-catalog-kind="item"]':'[data-catalog-kind="spell"]').press('Enter');
+   const query=item?'Potion of Healing':'Shield';
+   await page.locator(selectors.input).fill(query);
+   const search=page.waitForResponse(r=>r.url().includes('/api/catalog?')&&new URL(r.url()).searchParams.get('q')===query);
    await page.locator(selectors.input).press('Enter');await search;
-   await page.getByText('Щит',{exact:true}).first().waitFor();
+   await page.getByText(item?'Зелье лечения':'Щит',{exact:true}).first().waitFor();
   }
   await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
   await page.waitForFunction(()=>{const img=document.querySelector('#catalog-results .catalog-tile img');return img?.complete&&img.naturalWidth>0;});
@@ -72,7 +76,8 @@ async function scenario(browser,{outcome,entryMode,width,height,theme}){
   page.on('request',request=>{if(request.method()==='POST'&&request.url().endsWith('/api/resources/change'))resourcePosts++;});
   await page.route('**/api/resources/change',async route=>{
    await barrier;
-   await route.continue();
+   if(outcome==='denied')await route.fulfill({status:403,json:{error:'Вымышленный отказ доступа'}});
+   else await route.continue();
   },{times:1});
   await page.locator('#workspace-health').click();
   await page.locator('#hp-value').fill('3');
@@ -83,7 +88,7 @@ async function scenario(browser,{outcome,entryMode,width,height,theme}){
    page.locator('#apply-hp').press('Enter')
   ]);
   await page.locator('dialog[open]').waitFor({state:'hidden'});
-  if(entryMode==='detail'){
+  if(detail){
    await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
    await page.locator(selectors.action).first().press('Enter');
    await page.locator('dialog[open] #catalog-detail-title').waitFor();
@@ -99,24 +104,28 @@ async function scenario(browser,{outcome,entryMode,width,height,theme}){
   await turn(page);
   const pending=await inspect(page);
   releaseResult();
-  assert.equal((await response).status(),outcome==='conflict'?409:200);
-  const state=outcome==='conflict'?'resource-conflict':'ready';
+  assert.equal((await response).status(),outcome==='conflict'?409:outcome==='denied'?403:200);
+  const state=outcome==='conflict'?'resource-conflict':outcome==='denied'?'denied':'ready';
   await page.locator('#sync-status[data-status='+state+']').waitFor();
   await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
   await turn(page);
   const settled=await inspect(page);
   await page.screenshot({path:join(output,entryMode+'-'+outcome+'-'+width+'.png'),scale:'css'});
   const trace={outcome,entryMode,width,height,theme,first,pending,settled};
-  if(mode!=='--observe'){
+  if(mode!=='--observe'&&outcome==='denied'){
+   assert.equal(settled.same.results,false);
+   assert.equal(settled.detailButton,true);
+  }
+  if(mode!=='--observe'&&outcome!=='denied'){
    for(const stage of [pending,settled]){
     for(const node of ['form','input','results','card','image','book','action'])assert.equal(stage.same[node],true,JSON.stringify(trace));
     assert.equal(stage.count,first.count);
     assert.equal(stage.picture,first.picture);
     assert.equal(stage.draft,first.draft);
-    assert.equal(stage.bookLocked,stage===pending||outcome==='conflict');
-    if(entryMode==='detail'){
+    if(!item)assert.equal(stage.bookLocked,stage===pending||outcome==='conflict');
+    if(detail){
      assert.equal(stage.detail,pending.detail);
-     assert.equal(stage.spellButton,stage===pending||outcome==='conflict');
+     assert.equal(stage.detailButton,stage===pending||outcome==='conflict');
      assert.match(stage.focus,/data-catalog-section="catalog-body-title"/);
     }else if(entryMode==='card'){
      assert.match(stage.focus,/class="catalog-tile-open"/);
@@ -125,30 +134,32 @@ async function scenario(browser,{outcome,entryMode,width,height,theme}){
      if(entryMode==='search')assert.deepEqual(stage.selection,[1,4]);
     }
    }
-   if(outcome==='success'&&entryMode==='detail'){
-    await page.locator('#catalog-add-spell').click();
-    await page.locator('dialog[open] #spellbook-form').waitFor();
+   if(outcome==='success'&&detail){
+    const button=page.locator(detailControl);
+    if(width<1000)await button.tap();
+    else await button.click();
+    await page.locator(item?'dialog[open] #inventory-add-form':'dialog[open] #spellbook-form').waitFor();
     await page.keyboard.press('Escape');
    }
    if(outcome==='conflict'){
-    if(entryMode==='detail'){
-     assert.match(settled.spellNotice,/сверь очередь/);
+    if(detail){
+     if(!item)assert.match(settled.spellNotice,/сверь очередь/);
      await page.keyboard.press('Escape');
     }
     await page.locator(selectors.action).first().press('Enter');
     await page.locator('dialog[open] #catalog-detail-title').waitFor();
-    assert.equal(await page.locator('#catalog-add-spell').isDisabled(),true);
+    assert.equal(await page.locator(detailControl).isDisabled(),true);
     await page.keyboard.press('Escape');
     await page.locator('#sync-status').click();
     await page.locator('#resource-review').click();
     await page.locator('#resource-review-accept').click();
     await page.locator('#sync-status[data-status=ready]').waitFor();
-    await page.waitForFunction(()=>document.querySelector('#catalog-results [data-catalog-book]')?.getAttribute('aria-disabled')!== 'true');
+    if(!item)await page.waitForFunction(()=>document.querySelector('#catalog-results [data-catalog-book]')?.getAttribute('aria-disabled')!== 'true');
     assert.equal(store.read().revision,old.revision+1);
    }
   }
   assert.equal(resourcePosts,1);
-  assert.equal(store.read().state.hp,outcome==='conflict'?39:37);
+  assert.equal(store.read().state.hp,outcome==='conflict'?39:outcome==='denied'?40:37);
   return trace;
  }finally{
   releaseResult?.();
@@ -162,8 +173,8 @@ mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({channel:'msedge'});
 try{
  const results=[];
- for(const [width,height,theme,entryMode] of [[1512,982,'polar','home'],[1180,820,'coal','card'],[820,1180,'coal','search'],[390,844,'atlas','detail']]){
-  for(const outcome of ['conflict','success']){
+ for(const [width,height,theme,entryMode] of [[1512,982,'polar','home'],[1180,820,'coal','card'],[820,1180,'coal','search'],[390,844,'atlas','detail'],[390,844,'polar','item']]){
+  for(const outcome of entryMode==='item'?['conflict','success','denied']:['conflict','success']){
    const trace=await scenario(browser,{width,height,theme,entryMode,outcome});
    results.push(trace);console.log(JSON.stringify(trace));
   }

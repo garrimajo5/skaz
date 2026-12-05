@@ -635,6 +635,7 @@ const SkazCatalog = (() => {
     if(resourceQueueChanged&&resultOwner===owner()&&status==='ready'&&cardBookState!=='loading'){
       // Resource commands change actor values and inventory counts, so the open catalog keeps its entries.
       refreshQueuedDetailBook(ownerKey,nextKey);
+      refreshQueuedItem?.();
       ownerKey=nextKey;
       syncResultStatus();
       return true;
@@ -828,6 +829,7 @@ const SkazCatalog = (() => {
   function showDetails(entry, related, returnToLink) {
     if(referenceReturn&&!referenceReturn.valid())return;
     const token=++detailSerial; currentEntry=entry;rememberEntry(entry);
+    refreshQueuedItem=null;
     const knownCaster=SkazStorage.spellLearningMode?.()==='known';
     if(related)relatedCache.set(entry.id,related);
     // Restrict links again at the rendering boundary, even for previously imported data.
@@ -848,10 +850,20 @@ const SkazCatalog = (() => {
         if(detailVisible(token)&&context===SkazStorage.contextKey())SkazPlay.addCatalogSummon(entry);
       };
     }
-    if (!referenceReturn && ['item', 'artifact'].includes(entry.kind)) document.getElementById('catalog-add-inventory').onclick = () => SkazStorage.addInventory(entry);
+    if(!referenceReturn&&['item','artifact'].includes(entry.kind)){
+      const account=owner(),action=document.getElementById('catalog-add-inventory');
+      const current=()=>detailVisible(token)&&owner()===account;
+      action.onclick=()=>{if(current()&&SkazStorage.can('character'))SkazStorage.addInventory(entry);};
+      refreshQueuedItem=()=>{
+        if(!current())return;
+        action.disabled=!SkazStorage.can('character');
+        action.setAttribute('aria-disabled',String(action.disabled));
+        if(!action.disabled&&action.title==='Недоступно с текущими правами')action.removeAttribute('title');
+      };
+    }
   }
   const detailVisible = token => (!referenceReturn||referenceReturn.valid()) && token===detailSerial && document.getElementById('dialog')?.open && document.getElementById('catalog-detail-title');
-  let detailBook=null;
+  let detailBook=null,refreshQueuedItem=null;
   function paintDetailBook(detail){
     if(!detail.loaded||detail.scope!==snapshot()||!detailVisible(detail.token))return;
     const {entry,knownCaster,owned}=detail,existing=owned?.status,alwaysPrepared=owned?.alwaysPrepared===true;
@@ -911,24 +923,23 @@ const SkazCatalog = (() => {
     }
   }
   async function loadMaterialDetails(){
-    const entry=currentEntry,token=detailSerial,account=owner();
+    const entry=currentEntry,token=detailSerial,key=snapshot();
     if(!entry||!detailVisible(token)||materialReferences.has(entry))return;
-    const current=()=>detailVisible(token)&&account===owner()&&entry===currentEntry;
     const button=document.getElementById('catalog-material-load');if(button)button.disabled=true;
     const notice=document.getElementById('catalog-material-status');if(notice)notice.textContent='Загружаем справку…';
     try{
       const value=await getEntry(entry.id);
-      if(!current())return;
+      if(!detailVisible(token)||key!==snapshot()||entry!==currentEntry)return;
       materialReferences.set(entry,JSON.stringify(entry)===JSON.stringify(value.entry)?materialReferences.get(value.entry)||null:null);
       const searchToken=serial;document.getElementById('dialog')?.addEventListener('close',()=>{
-        if(account!==owner()||searchToken!==serial)return;
+        if(key!==snapshot()||searchToken!==serial)return;
         const focused=document.activeElement?.dataset?.catalogEntry;refresh();
         if(focused!==undefined&&/^\d+$/.test(focused))document.querySelector('[data-catalog-entry="'+focused+'"]')?.focus({preventScroll:true});
       },{once:true});
       const region=document.getElementById('catalog-material-details');
       if(region){region.outerHTML=materialDetails(entry);document.getElementById('catalog-material-title')?.focus({preventScroll:true});}
     }catch{
-      if(!current())return;
+      if(!detailVisible(token)||key!==snapshot()||entry!==currentEntry)return;
       if(button)button.disabled=false;if(notice)notice.textContent='Справка недоступна. Можно повторить; запись и действия остаются доступны.';
     }
   }
