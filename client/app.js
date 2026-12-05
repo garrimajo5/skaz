@@ -688,7 +688,10 @@ function restDialog() {
 
 let workspaceDialogTrigger = null;
 let modalCancel = null;
-function syncPickerViewport(){SkazUI.updatePickerViewport($('#dialog'),window.visualViewport,window.innerHeight);}
+function syncPickerViewport(){
+ const viewport=globalThis.visualViewport;
+ if(viewport)SkazUI.updatePickerViewport($('#dialog'),viewport,globalThis.innerHeight);
+}
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
  if(notification.parentElement!==dialog)return;
@@ -720,7 +723,7 @@ function modal(html,{retainView=false,onCancel=null}={}){
  if(typeof html==='string')content.innerHTML=html;
  else content.replaceChildren(html);
  const picker=content.querySelector('.catalog-picker');
- if(picker)dialog.dataset.catalogPicker=picker.id;
+ if(picker)dialog.setAttribute('data-catalog-picker',picker.id);
  else dialog.removeAttribute('data-catalog-picker');
  const title=content.querySelector('h1,h2');
  if(title){

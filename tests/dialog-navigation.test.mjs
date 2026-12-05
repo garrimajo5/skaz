@@ -9,7 +9,7 @@ assert.ok(dialogStart>=0&&dialogEnd>dialogStart,'dialog fixture source is presen
 const modal=source.slice(dialogStart,dialogEnd);
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
  let opened=0,focused=0;
- let title={id:'related-card-title'};
+ let title={id:'related-card-title'},picker=null;
  const names=new Map();
  const menu={open:true};
  const dialog={
@@ -17,7 +17,7 @@ test('replacing an open dialog updates its accessible name and resets focus and 
   setAttribute(name,value){names.set(name,value);},removeAttribute(name){names.delete(name);}
  };
  const content={
-  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:()=>title,
+  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:selector=>selector==='.catalog-picker'?picker:title,
   focus(options){focused++;assert.deepEqual({...options},{preventScroll:true});}
  };
  const context=vm.createContext({document:{getElementById:id=>id==='session-menu'?menu:null},SkazStorage:{decorate(){}},$:id=>id==='#dialog'?dialog:content});vm.runInContext(modal,context);
@@ -25,12 +25,15 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  assert.equal(names.get('aria-labelledby'),'related-card-title');
  assert.equal(opened,0);assert.equal(menu.open,false);assert.equal(content.innerHTML,'New related card');assert.equal(content.scrollTop,0);assert.equal(content.scrollLeft,0);assert.equal(focused,1);
  title={id:''};
+ picker={id:'inventory-picker'};
  vm.runInContext('modal("Review, same dialog")',context);
+ assert.equal(names.get('data-catalog-picker'),'inventory-picker');
  assert.equal(title.id,'workspace-dialog-title');
  assert.equal(names.get('aria-labelledby'),title.id);
- title=null;dialog.open=false;content.scrollTop=400;
+ title=null;picker=null;dialog.open=false;content.scrollTop=400;
  vm.runInContext('modal("New form, no heading")',context);
  assert.equal(names.has('aria-labelledby'),false);
+ assert.equal(names.has('data-catalog-picker'),false);
  assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,3);
 });
 
