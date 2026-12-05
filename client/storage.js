@@ -136,8 +136,13 @@ const SkazStorage = (() => {
         message='Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleTimeString('ru-RU');
       }
       status='ready';
-    }catch(error){status=[401,403,404].includes(error.status)?'denied':error.status===409?'resource-conflict':'resource-pending';resourceFailure=(error.message||'Нет связи с сервером.')+(!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');}
-    finally{resourceSending=false;render('resources',{resourceSettled:true});}
+    }catch(error){
+      status=[401,403,404].includes(error.status)?'denied':error.status===409?'resource-conflict':'resource-pending';
+      resourceFailure=(error.message||'Нет связи с сервером.')+(!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');
+      if(resourceConflictInContext()&&document.body?.dataset.page==='play'){
+        toast('Изменение не подтверждено. Открой меню СКАЗ и выбери «Сверить очередь».',undefined,{error:true});
+      }
+    }finally{resourceSending=false;render('resources',{resourceSettled:true});}
   }
   function requireWorkspaceSnapshot(payload) {
     if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');
@@ -1207,7 +1212,8 @@ const SkazStorage = (() => {
   }
   /** @param {{book?: boolean, items?: boolean}} [required] */
   function playResourceLists({book=true,items=true}={}){
-    if((!book&&!items)||!canResource()||resourceQueue.data?.baseline?.revision!==revision)return null;
+    // A revision conflict blocks writes while the mounted game can still show its own projected lists.
+    if((!book&&!items)||(!canResource()&&!resourceConflictInContext())||resourceQueue.data?.baseline?.revision!==revision)return null;
     const snapshot=resourceQueue.snapshot;
     if(!snapshot||JSON.stringify(snapshot.context)!==contextKey())return null;
     if((book&&!Array.isArray(snapshot.spellbook))||(items&&!Array.isArray(snapshot.inventory)))return null;
