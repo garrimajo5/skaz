@@ -421,7 +421,7 @@ test('workspace navigation selects the visible destination for people and the ma
 });
 test('a responsive navigation focus handoff only restores a hidden control in its original view',()=>{
  const h=harness();
- const outcomes=h.run(`
+ const outcomes=h.run(`(()=>{
   const log=[];
   const button=(name,page,current)=>({
    name,isConnected:true,visible:true,dataset:{page},closest(){return this;},
@@ -453,7 +453,8 @@ test('a responsive navigation focus handoff only restores a hidden control in it
   resize(library,{blur:true});
   resize(library,{changeRoute:true});
   resize(library,{changeGame:true});
-  JSON.stringify(log)
+  return JSON.stringify(log);
+ })()
  `);
  assert.deepEqual(JSON.parse(outcomes),[['campaign',true],['bottom-library',true]]);
 });
