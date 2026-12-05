@@ -686,7 +686,7 @@ function restDialog() {
  };
 }
 
-let actorDialogTrigger = null;
+let workspaceDialogTrigger = null;
 let modalCancel = null;
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
@@ -712,8 +712,8 @@ function modal(html,{retainView=false,onCancel=null}={}){
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet');
-  actorDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
+  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note');
+  workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
  content.innerHTML=html;
@@ -730,18 +730,26 @@ function modal(html,{retainView=false,onCancel=null}={}){
   content.focus({preventScroll:true});
  }
 }
-function restoreActorDialogFocus() {
+function restoreWorkspaceDialogFocus() {
  const dialog = $('#dialog');
  if (dialog.open) return;
- const previous = actorDialogTrigger;
- actorDialogTrigger = null;
+ const previous = workspaceDialogTrigger;
+ workspaceDialogTrigger = null;
  // The server can refresh the panel while this dialog is open.
- if (!previous || previous.trigger.isConnected || previous.route !== routeVersion ||
-     previous.context !== SkazStorage.contextKey()) return;
+ if (!previous || previous.route !== routeVersion || previous.context !== SkazStorage.contextKey()) return;
+ const {trigger}=previous;
+ if(trigger.isConnected&&!trigger.disabled)return;
  const focused = document.activeElement;
  if (focused !== document.body && !dialog.contains(focused)) return;
- const replacement = document.getElementById(previous.trigger.id);
- if (replacement && !replacement.disabled) replacement.focus({preventScroll: true});
+ const replacement=document.getElementById(trigger.id);
+ if(replacement&&!replacement.disabled){
+  replacement.focus({preventScroll:true});
+  if(trigger.id==='quick-note')revealQuickControl(replacement);
+ }else if(trigger.id==='quick-note'){
+  const menu=$('#quick-tools-toggle');
+  menu?.focus({preventScroll:true});
+  revealQuickControl(menu);
+ }
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
@@ -1181,7 +1189,7 @@ if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
-$('#dialog').addEventListener('close', restoreActorDialogFocus);
+$('#dialog').addEventListener('close', restoreWorkspaceDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
   modalCancel=null;
