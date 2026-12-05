@@ -233,7 +233,7 @@ body[data-theme="polar"] .play-effects {
   background: var(--workspace-play-filter-active-bg, var(--raised));
 }
 @media (forced-colors: active) {
-  :is(.sidebar nav, .bottomnav) button[aria-current="page"],
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button[aria-current="page"],
   .profile-sections a[aria-current="page"],
   .play-spell-scopes button[aria-pressed="true"] {
     text-decoration: underline 2px;

@@ -6,12 +6,13 @@ import {decodeSource} from './art-derivatives.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import assert from 'node:assert/strict';
 
-const [playwrightPackage,out] = process.argv.slice(2);
-if (!playwrightPackage || !out || process.argv.length !== 4) {
-  throw new Error('Usage: node scripts/workspace-selected-navigation-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR');
+const [playwrightPackage,out,option] = process.argv.slice(2);
+if (!playwrightPackage || !out || (option && option !== '--campaign') || process.argv.length > 5) {
+  throw new Error('Usage: node scripts/workspace-selected-navigation-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--campaign]');
 }
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
-const fixture=createQuickAccessFixture();
+const campaign = option === '--campaign';
+const fixture=createQuickAccessFixture({campaignPeople:campaign});
 const origin='http://127.0.0.1:4337';
 const profiles=[
   {width:320,height:568,nav:'.bottomnav'},
@@ -72,17 +73,20 @@ try {
   const results=[];
   for(const {width,height,nav} of profiles) for(const theme of themes) for(const forcedColors of colorModes){
     const viewport={width,height};
-    const page=await browser.newPage({viewport,forcedColors});
+    const page=await browser.newPage({viewport,forcedColors,hasTouch:campaign && width<900});
     page.setDefaultTimeout(7500);
     try{
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),theme);
-      const workspaceHero=page.locator(nav+' button[data-page=hero]');
-      for (const route of [
+      const routes = campaign ? [
+        {scope:'campaign', start:'#campaign', end:'#campaign', current:'.campaign-sections button[data-target=people]',
+          previous:'.campaign-sections button[data-target=overview]', inactive:'false'},
+      ] : [
         {scope:'workspace', start:'#play', end:'#hero', current:nav+' button[data-page=hero]',
           previous:nav+' button[data-page=play]', inactive:'false'},
         {scope:'profile', start:'#hero', end:'#spells', current:'.profile-sections a[href="#spells"]',
           previous:'.profile-sections a[href="#hero"]', inactive:null},
-      ]) {
+      ];
+      for (const route of routes) {
         await page.goto(origin+'/'+route.start);
         const current=page.locator(route.current);
         const previous=page.locator(route.previous);
@@ -94,8 +98,10 @@ try {
         assert.equal(before.spec.current,route.inactive);
         await current.press('Enter');
         await page.waitForURL(origin+'/'+route.end);
+        await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-current') === 'page',route.current);
         assert.equal(await previous.getAttribute('aria-current'),route.inactive);
-        assert.equal(await workspaceHero.getAttribute('aria-current'),'page','Character remains active in both profile sections');
+        const parentRoute = campaign ? 'campaign' : 'hero';
+        assert.equal(await page.locator(nav+' button[data-page='+parentRoute+']').getAttribute('aria-current'),'page');
         await unfocus(page);
         const after=await sample(current,basename?join(out,basename+'-selected.png'):undefined);
         assert.equal(after.spec.current,'page');
@@ -106,7 +112,14 @@ try {
           assert.equal(after.spec.decoration,'underline');
           assert.equal(await previous.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
         }
-        results.push({scope:route.scope,viewport,nav,theme,forcedColors,...comparison});
+        let tappedReturn = false;
+        if (campaign && width<900) {
+          await previous.tap();
+          await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-current') === 'page',route.previous);
+          assert.equal(await current.getAttribute('aria-current'),route.inactive);
+          tappedReturn = true;
+        }
+        results.push({scope:route.scope,viewport,nav,theme,forcedColors,...comparison,...(campaign ? {tappedReturn} : {})});
       }
     }finally{await page.close();}
   }
