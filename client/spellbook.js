@@ -58,7 +58,7 @@ const SkazSpellbook = (() => {
   }
   function filtered(){const q=query.toLocaleLowerCase('ru');return data.filter(item=>(scope==='all'||(knownCaster()?'known':item.status)===scope)&&(!level||(level==='unknown'?item.entry.spell?.level===undefined:item.entry.spell?.level===Number(level)))&&(!ritual||item.entry.spell?.ritual===(ritual==='true'))&&(!concentration||item.entry.spell?.concentration===(concentration==='true'))&&(item.entry.name.ru+' '+item.entry.name.en).toLocaleLowerCase('ru').includes(q)).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));}
   function spellCardName(item){
-    const editable=!item.alwaysPrepared&&(SkazStorage.can('character')||SkazStorage.canResource?.());
+    const editable=!item.alwaysPrepared&&SkazStorage.can('character');
     return (editable?'Описание и отметка':'Описание')+': '+item.entry.name.ru;
   }
   function spellCard(item,index){
@@ -235,9 +235,12 @@ const SkazSpellbook = (() => {
     if(b.dataset.personalSpell){
       const item = data.find(x => x.catalogId === b.dataset.personalSpell);
       if(!item) return;
-      if(SkazStorage.resourceConflictInContext?.()){
-        const captured=key;
-        SkazCatalog.readSnapshot(item.entry,closeModal,()=>page==='spells'&&captured===SkazStorage.snapshotKey(),'К книге');
+      if(SkazStorage.resourceReadPending?.()){
+        if(!SkazStorage.queuedSpellbook({includeConflict:true}))return;
+        const capturedContext=contextKey;
+        const visible=()=>page==='spells'&&capturedContext===SkazStorage.contextKey()&&
+          key===SkazStorage.snapshotKey()&&status==='ready'&&data.includes(item);
+        SkazCatalog.readSnapshot(item.entry,closeModal,visible,'К книге');
         return;
       }
       const openedContext = SkazStorage.contextKey();

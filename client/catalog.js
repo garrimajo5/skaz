@@ -1270,7 +1270,15 @@ const SkazCatalog = (() => {
     if(button.id==='catalog-detail-back'&&trail.length&&detailVisible(detailSerial)){
       const previous=trail.pop();showDetails(previous.entry,undefined,previous.relatedId);
     }
-    if(button.id==='catalog-reference-back'&&referenceReturn){const previous=referenceReturn;if(!previous.valid())return;++detailSerial;referenceReturn=null;trail=[];previous.onBack();}
+    if(button.id==='catalog-reference-back'&&referenceReturn){
+      const previous=referenceReturn,canReturn=previous.valid();
+      ++detailSerial;
+      referenceReturn=null;
+      trail=[];
+      if(canReturn)previous.onBack();
+      else closeModal();
+      return;
+    }
     if(button.id==='catalog-artifact-clear'){
       if(kind!=='artifact'||status!=='artifact-filters-unavailable'||ownerKey!==snapshot()||queryPending())return;
       delete extraFilters.itemType;
