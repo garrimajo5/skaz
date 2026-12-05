@@ -539,7 +539,7 @@ const SkazCampaign = (function(){
       scheduleNotice();
       return;
     }
-    if(section&&!replaceScreen)navigate(section,null,false);
+    if(section&&!replaceScreen&&(view.section!==section||view.selectedId!==null))navigate(section,null,false);
     else {
       const availability=editorAvailability();
       if(editorState!==availability){
@@ -571,6 +571,7 @@ const SkazCampaign = (function(){
   function selectView(section,person){
     if((view.section!==section||view.selectedId!==person)&&typeof routeVersion==='number')routeVersion++;
     view.section=section;view.selectedId=person;history=null;historyWaiting=false;
+    if(typeof syncWorkspaceNavigation==='function')syncWorkspaceNavigation();
   }
   function navigate(section,person=null,focusDestination='heading'){
     if(!Object.hasOwn(sections,section))return;
@@ -1026,5 +1027,5 @@ const SkazCampaign = (function(){
     return true;
   }
 
-  return {mount,unmount,scheduleNotice,allowClose};
+  return {mount,unmount,scheduleNotice,allowClose,currentSection:()=>rootActive()?view.section:null};
 })();

@@ -554,16 +554,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   viewport.scrollTop=resourceScroll.top;
   viewport.scrollLeft=resourceScroll.left;
  }
- $$('[data-page]').forEach(button=>{
-  const nav=button.closest('nav');
-  const selected=button.dataset.page===(nav&&page==='spells'?'hero':page);
-  button.classList.toggle('active',selected);
-  if(nav){
-   const newlySelected = selected && button.getAttribute('aria-current') !== 'page';
-   button.setAttribute('aria-current',selected?'page':'false');
-   if(newlySelected && nav.classList.contains('bottomnav')) SkazUI.revealInlineControl(nav, button);
-  }
- });
+ syncWorkspaceNavigation();
  $$('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===state.theme)));
  const pendingCount=location.protocol==='file:'?pending().length:SkazEvents.pendingCount();
  $('#pending-count').textContent=Number.isInteger(pendingCount)&&pendingCount>0?String(pendingCount):'';
@@ -582,6 +573,27 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(enteringCharacterTabs)revealCharacterTabsAtTop();
  document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));
  scheduleWorkspaceNotice();
+}
+function syncWorkspaceNavigation(){
+ const peopleShortcut=page==='campaign'&&SkazCampaign.currentSection()==='people'
+  ?$('.sidebar nav [data-campaign-people-shortcut]'):null;
+ const peopleNav=peopleShortcut?.closest('nav');
+ const selectedPeople=Boolean(peopleShortcut&&!peopleShortcut.hidden&&peopleShortcut.getClientRects().length);
+ const nestedMap=page==='map'&&SkazStorage.campaignPeopleAvailable?.()===true;
+ $$('[data-page], [data-campaign-people-shortcut]').forEach(button=>{
+  const nav=button.closest('nav');
+  const compact=nav?.classList.contains('bottomnav');
+  const target=nav&&page==='spells'?'hero':compact&&nestedMap?'campaign':page;
+  const sidebarPeople=selectedPeople&&nav===peopleNav;
+  const selected=button===peopleShortcut?selectedPeople:
+   !button.hidden&&button.dataset.page===target&&!(sidebarPeople&&target==='campaign');
+  button.classList.toggle('active',selected);
+  const current=selected?'page':'false';
+  if(nav&&button.getAttribute('aria-current')!==current){
+   button.setAttribute('aria-current',current);
+   if(selected&&compact)SkazUI.revealInlineControl(nav,button);
+  }
+ });
 }
 function go(p, campaignSection=null, {scrollTop=0}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
@@ -1141,6 +1153,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   return;
  }
  if(b.dataset.campaignPeopleShortcut!==undefined){go('campaign','people');return;}
+ if(b.dataset.page==='campaign'&&b.dataset.campaignEntry!==undefined){go('campaign','overview');return;}
  if(b.id==='workspace-hero-link'){
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
@@ -1233,6 +1246,7 @@ if(typeof ResizeObserver!=='undefined'){
  let navWidth = 0;
  let navScrollWidth = 0;
  const measure = () => {
+  if(page==='campaign')syncWorkspaceNavigation();
   if(nav && (nav.clientWidth !== navWidth || nav.scrollWidth !== navScrollWidth)){
    navWidth = nav.clientWidth;
    navScrollWidth = nav.scrollWidth;

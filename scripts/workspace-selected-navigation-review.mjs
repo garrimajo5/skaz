@@ -100,8 +100,12 @@ try {
         await page.waitForURL(origin+'/'+route.end);
         await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-current') === 'page',route.current);
         assert.equal(await previous.getAttribute('aria-current'),route.inactive);
-        const parentRoute = campaign ? 'campaign' : 'hero';
-        assert.equal(await page.locator(nav+' button[data-page='+parentRoute+']').getAttribute('aria-current'),'page');
+        const peopleShortcut=page.locator(nav+' [data-campaign-people-shortcut]');
+        const separatePeople=campaign&&await peopleShortcut.isVisible();
+        const parentRoute=campaign?'campaign':'hero';
+        const parent=page.locator(nav+' button[data-page='+parentRoute+']');
+        assert.equal(await parent.getAttribute('aria-current'),separatePeople?'false':'page');
+        if(separatePeople)assert.equal(await peopleShortcut.getAttribute('aria-current'),'page');
         await unfocus(page);
         const after=await sample(current,basename?join(out,basename+'-selected.png'):undefined);
         assert.equal(after.spec.current,'page');

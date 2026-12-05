@@ -381,6 +381,44 @@ test('revealing a compact navigation button scrolls only the hidden part',()=>{
  assert.deepEqual(JSON.parse(result),[123,123,104,104]);
 });
 
+test('workspace navigation selects the visible destination for people and the map',()=>{
+ const h=harness();
+ const observed=h.run(`
+  const wide={classList:{contains:()=>false},contains:node=>node===people};
+  const compact={classList:{contains:()=>true}};
+  function button(key,name,nav,hidden=false){
+   return {key,hidden,dataset:{page:name},closest:()=>nav,getClientRects:()=>[],
+    getAttribute(){return this.current;},setAttribute(name,value){this.current=value;},
+    classList:{toggle(){}}};
+  }
+  const people=button('sidebar-people',undefined,wide);
+  const buttons=[people,button('sidebar-campaign','campaign',wide),button('sidebar-map','map',wide),
+   button('compact-campaign','campaign',compact),button('compact-map','map',compact,true)];
+  const selected=()=>{
+   syncWorkspaceNavigation();
+   return buttons.filter(button=>button.current==='page').map(button=>button.key);
+  };
+  document.querySelectorAll=()=>buttons;
+  const query=document.querySelector;
+  document.querySelector=selector=>selector.includes('campaign-people-shortcut')?people:query(selector);
+  let section='people',extra=true;
+  globalThis.SkazCampaign={currentSection:()=>section};
+  SkazStorage.campaignPeopleAvailable=()=>extra;
+  page='campaign';people.getClientRects=()=>[{}];const peopleWide=selected();
+  people.getClientRects=()=>[];const peopleCompact=selected();
+  section='overview';const overview=selected();
+  page='map';const mapNested=selected();
+  extra=false;buttons.at(-1).hidden=false;buttons[3].hidden=true;
+  JSON.stringify({peopleWide,peopleCompact,overview,mapNested,mapDirect:selected()})
+ `);
+ assert.deepEqual(JSON.parse(observed),{
+  peopleWide:['sidebar-people','compact-campaign'],
+  peopleCompact:['sidebar-campaign','compact-campaign'],
+  overview:['sidebar-campaign','compact-campaign'],
+  mapNested:['sidebar-map','compact-campaign'],
+  mapDirect:['sidebar-map','compact-map'],
+ });
+});
 test('map omits combat controls and Quick Access brings them back',()=>{
  const h=harness();
  h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};page='map';render();");
