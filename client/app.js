@@ -325,16 +325,8 @@ function quickPanel(){
  <div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
  <div id="play-quick-item-charges"></div>`;
 }
-function revealBottomNavButton(nav, button) {
- if(!button || !nav.clientWidth || nav.scrollWidth <= nav.clientWidth || !button.getClientRects().length) return;
- const left = nav.getBoundingClientRect().left + nav.clientLeft;
- const right = left + nav.clientWidth;
- const target = button.getBoundingClientRect();
- if(target.left < left) nav.scrollLeft += target.left - left;
- else if(target.right > right) nav.scrollLeft += target.right - right;
-}
 $('.bottomnav')?.addEventListener('focusin',event=>{
- revealBottomNavButton(event.currentTarget,event.target.closest('button'));
+ SkazUI.revealInlineControl(event.currentTarget,event.target.closest('button'));
 });
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
@@ -550,7 +542,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
   if(nav){
    const newlySelected = selected && button.getAttribute('aria-current') !== 'page';
    button.setAttribute('aria-current',selected?'page':'false');
-   if(newlySelected && nav.classList.contains('bottomnav')) revealBottomNavButton(nav, button);
+   if(newlySelected && nav.classList.contains('bottomnav')) SkazUI.revealInlineControl(nav, button);
   }
  });
  $$('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===state.theme)));
@@ -1212,7 +1204,7 @@ if(typeof ResizeObserver!=='undefined'){
    navScrollWidth = nav.scrollWidth;
    const focus = document.activeElement;
    const target = nav.contains(focus) ? focus.closest('button') : nav.querySelector('[aria-current="page"]');
-   revealBottomNavButton(nav, target);
+   SkazUI.revealInlineControl(nav, target);
   }
   const navHeight = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().height : 0;
   const bottomBarHeight = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;

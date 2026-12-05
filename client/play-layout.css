@@ -981,6 +981,7 @@ body[data-theme="polar"] .play-effects {
     padding-block: 3px;
   }
   body[data-page="play"] .play-spell-scopes button { flex: none; }
+  body[data-page="play"] .play-spell-scopes button:focus-visible { outline-offset: -3px; }
   body[data-page="play"] .play-spells .play-action-heading {
     position: absolute;
     inline-size: 1px;

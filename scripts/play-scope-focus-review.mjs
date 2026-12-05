@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [playwrightPackage, out] = process.argv.slice(2);
+if (!playwrightPackage || !out || process.argv.length !== 4) {
+  throw new Error('Usage: node scripts/play-scope-focus-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR');
+}
+const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
+const fixture = createQuickAccessFixture();
+const origin = 'http://127.0.0.1:4337';
+const scenarios = [
+  {width:320,height:568},
+  {width:390,height:640},
+  {width:430,height:680},
+  {width:431,height:680},
+  {width:430,height:681},
+  {width:1512,height:982},
+];
+const themes = ['polar','coal','atlas'];
+const waitPaint = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+async function geometry(button) {
+  return button.evaluate(el => {
+    const group = el.closest('.play-spell-scopes');
+    const r = el.getBoundingClientRect();
+    const g = group.getBoundingClientRect();
+    const css = getComputedStyle(el);
+    const groupCss = getComputedStyle(group);
+    const outward = Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
+    const clipped = groupCss.overflowX === 'auto' ? [
+      Math.max(0,g.top-r.top+outward),
+      Math.max(0,g.left-r.left+outward),
+      Math.max(0,r.bottom+outward-g.bottom),
+      Math.max(0,r.right+outward-g.right),
+    ] : [0,0,0,0];
+    const hit = el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    return {
+      scope:el.dataset.playSpellScope,focused:el===document.activeElement && el.matches(':focus-visible'),
+      hit,pressed:el.getAttribute('aria-pressed'),rect:[r.x,r.y,r.width,r.height],
+      group:[g.x,g.y,g.width,g.height],scroll:[group.scrollLeft,window.scrollY],
+      overflow:groupCss.overflowX,outline:[css.outlineWidth,css.outlineOffset,css.outlineColor],clipped,
+    };
+  });
+}
+
+let browser;
+try {
+  await new Promise((ok,fail) => {
+    fixture.server.once('error',fail);
+    fixture.server.listen(4337,'127.0.0.1',ok);
+  });
+  const revision = (await (await fetch(origin+'/api/workspace')).json()).revision;
+  browser = await chromium.launch({channel:'msedge'});
+  mkdirSync(out,{recursive:true});
+  const rows = [];
+  for (const viewport of scenarios) {
+    for (const theme of themes) {
+      for (const forcedColors of ['none','active']) {
+        const page = await browser.newPage({viewport,forcedColors,hasTouch:true});
+        page.setDefaultTimeout(7500);
+        page.on('pageerror',error => console.error(error.message));
+        try {
+          await page.addInitScript(theme => localStorage.setItem('skaz-theme',theme),theme);
+          await page.goto(origin+'/#play');
+          const filters = page.locator('.play-spell-scopes button[data-play-spell-scope]');
+          await filters.last().waitFor();
+          assert.equal(await filters.count(),6);
+          await filters.first().focus();
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('Shift+Tab');
+          await waitPaint(page);
+          const probes = [];
+          for (let n=0;n<6;n++) {
+            if (n>0) await page.keyboard.press('Tab');
+            await waitPaint(page);
+            const before = await geometry(filters.nth(n));
+            assert.ok(before.focused, JSON.stringify({viewport, theme, forcedColors, before}));
+            await page.keyboard.press('Enter');
+            await waitPaint(page);
+            const after = await geometry(filters.nth(n));
+            assert.equal(after.pressed,'true');
+            assert.ok(after.focused,JSON.stringify({viewport,theme,forcedColors,after}));
+            probes.push({before,after});
+            if (viewport.width===320 && theme==='atlas' && (n===0 || n===5)) {
+              await page.screenshot({path:join(out,forcedColors+'-'+n+'.png'),scale:'css'});
+            }
+          }
+          const consumables = page.locator('#play-show-consumables');
+          await page.keyboard.press('Tab');
+          await waitPaint(page);
+          const last = await geometry(consumables);
+          assert.ok(last.focused && last.hit && last.clipped.every(px => px <= 1),JSON.stringify(last));
+          for (let n=5;n>=0;n--) {
+            await page.keyboard.press('Shift+Tab');
+            await waitPaint(page);
+            const reverse = await geometry(filters.nth(n));
+            assert.ok(reverse.focused && reverse.hit && reverse.clipped.every(px => px <= 1),JSON.stringify(reverse));
+          }
+          if (viewport.width <= 430) {
+            const touchTarget = page.locator('[data-play-spell-scope=exploration]');
+            assert.equal(await touchTarget.getAttribute('aria-pressed'),'false');
+            await touchTarget.tap();
+            assert.equal(await touchTarget.getAttribute('aria-pressed'),'true');
+            const bottom = page.locator('.bottomnav button[data-page]:visible');
+            const count = await bottom.count();
+            await bottom.first().focus();
+            for (let n=1;n<count;n++) {
+              await page.keyboard.press('Tab');
+              assert.ok(await bottom.nth(n).evaluate(el => {
+                const r=el.getBoundingClientRect();
+                return document.activeElement===el && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+              }), 'Bottom navigation keyboard item '+n);
+            }
+          }
+          for (const {before,after} of probes) {
+            assert.ok(before.hit && after.hit,JSON.stringify({before,after}));
+            assert.ok([...before.clipped,...after.clipped].every(px => px <= 1),JSON.stringify({before,after}));
+            assert.deepEqual(after.scroll,before.scroll,'Selecting the focused filter must keep scroll');
+          }
+          assert.equal((await (await fetch(origin+'/api/workspace')).json()).revision,revision);
+          rows.push({viewport,theme,forcedColors,probes,consumables:last,reverse:6,tap:viewport.width <= 430});
+        } finally {
+          await page.close();
+        }
+      }
+    }
+  }
+  writeFileSync(join(out,'edge.json'),JSON.stringify(rows,null,2)+'\n');
+} finally {
+  await browser?.close();
+  await fixture.stop();
+}

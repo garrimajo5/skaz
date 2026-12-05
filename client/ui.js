@@ -69,5 +69,13 @@ const SkazUI = (()=>{
    }
   }
  }
- return {entryRow,spellSchools,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance};
+ function revealInlineControl(container,control){
+  if(!control||!container.clientWidth||container.scrollWidth<=container.clientWidth||!control.getClientRects().length)return;
+  const left=container.getBoundingClientRect().left+container.clientLeft;
+  const right=left+container.clientWidth;
+  const target=control.getBoundingClientRect();
+  if(target.left<left)container.scrollLeft+=target.left-left;
+  else if(target.right>right)container.scrollLeft+=target.right-right;
+ }
+ return {entryRow,spellSchools,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,revealInlineControl};
 })();

@@ -19,7 +19,7 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{if(key==="pointerdown")pointerHandlers.push(fn);else handlers[key]=fn;}},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
- });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(source,context);
+ });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(uiSource,context);vm.runInContext(source,context);
  return {get,writes,pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
@@ -163,7 +163,6 @@ test('Quick Access uses notice clearance only for an ordinary success in compact
 });
 test('a visible resource notice leaves space for the character tabs on either section',()=>{
  const h=harness();
- h.run(uiSource);
  const offsets=JSON.parse(h.run(`(()=>{
   const note=$('#toast'),tab={getBoundingClientRect:()=>({left:82,top:296,right:156,bottom:340,width:74})};
   window.innerWidth=320;
@@ -188,7 +187,6 @@ test('a visible resource notice leaves space for the character tabs on either se
 });
 test('resource notifications clear action controls in workspace lists',()=>{
  const h=harness();
- h.run(uiSource);
  const shifts=JSON.parse(h.run(`(()=>{
   const note=$('#toast'),rowButton={getBoundingClientRect:()=>({left:82,top:296,right:200,bottom:340,width:118})};
   const closed={matches:()=>true,getBoundingClientRect:()=>({left:0,top:0,right:320,bottom:380,width:320})};
@@ -221,7 +219,6 @@ test('resource notifications clear action controls in workspace lists',()=>{
 
 test('inventory notice placement ignores a hidden undo that still reserves its space',()=>{
  const h=harness();h.run("page='inventory'");
- h.run(uiSource);
  const shift=h.run(`(()=>{
   const catalog={getBoundingClientRect:()=>({left:18,top:22,right:346,bottom:66,width:328})};
   const reserved={getBoundingClientRect:()=>({left:354,top:22,right:682,bottom:66,width:328})};
@@ -350,14 +347,14 @@ test('revealing a compact navigation button scrolls only the hidden part',()=>{
  const result=h.run(`(()=>{
   const nav={clientWidth:320,clientLeft:2,scrollWidth:610,scrollLeft:0,getBoundingClientRect:()=>({left:0})};
   const item=(left,right)=>({getClientRects:()=>[{}],getBoundingClientRect:()=>({left,right})});
-  revealBottomNavButton(nav,item(377,445));
+  SkazUI.revealInlineControl(nav,item(377,445));
   const right=nav.scrollLeft;
-  revealBottomNavButton(nav,item(11,58));
+  SkazUI.revealInlineControl(nav,item(11,58));
   const kept=nav.scrollLeft;
-  revealBottomNavButton(nav,item(-17,44));
+  SkazUI.revealInlineControl(nav,item(-17,44));
   const left=nav.scrollLeft;
   nav.scrollWidth=nav.clientWidth;
-  revealBottomNavButton(nav,item(377,445));
+  SkazUI.revealInlineControl(nav,item(377,445));
   return JSON.stringify([right,kept,left,nav.scrollLeft]);
  })()`);
  assert.deepEqual(JSON.parse(result),[123,123,104,104]);
@@ -947,7 +944,7 @@ test('a continuing concentration check receives the latest snapshot and a differ
    querySelector:selector=>selector==='#quick-end-concentration'?button:null,
    querySelectorAll:()=>answers};
  };
- const SkazUI={patchButton:(button,next)=>{button.dataset.snapshot=next.dataset.snapshot;}};
+ SkazUI.patchButton=(button,next)=>{button.dataset.snapshot=next.dataset.snapshot;};
  const continuing=createConcentrationRow('first','before');
  const currentAnswer=continuing.answers[0];
  const sameCheck=patchQuickConcentration(continuing,createConcentrationRow('first','after'));
@@ -1124,7 +1121,6 @@ test('rebuilding a workspace restores its action focus within the same game only
 
 test('undo that cannot fit above the midpoint also avoids controls below it',()=>{
  const h=harness({hash:'#play'});
- h.run(uiSource);
  const shift=h.run('(()=>{'+
   'const notice=$("#toast");notice.matches=()=>true;notice.dataset.position="top";notice.querySelector=id=>id==="#undo"?{}:null;'+
   'notice.getBoundingClientRect=()=>({left:110,right:210,top:12,bottom:62,width:100});'+
@@ -1142,7 +1138,6 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
 
 test('workspace undo clears the side navigation without reserving it on compact screens',()=>{
  const h=harness({hash:'#play'});
- h.run(uiSource);
  const shifts=h.run(`
   const notice=$('#toast');
   notice.matches=()=>true;
