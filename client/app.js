@@ -225,7 +225,11 @@ function placeDetails(){let p=places[place];return `<div class="overline">${p.ty
 function updateInventoryPageResources(screen){
  if(!SkazStorage.updateInventoryResources(screen.querySelector('#inventory-page')))return false;
  const add=screen.querySelector('#inventory-add-item');
- if(add)add.disabled=!SkazStorage.can('character');
+ if(add){
+  add.disabled=!SkazStorage.can('character');
+  if(SkazStorage.resourceConflictInContext?.())add.title='В меню СКАЗ выбери «Сверить очередь».';
+  else add.removeAttribute('title');
+ }
  return true;
 }
 const preparationResourceUpdates={

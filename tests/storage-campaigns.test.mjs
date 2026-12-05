@@ -1829,6 +1829,49 @@ test('inventory page prioritizes consumables and charges while actions retain or
  h.get('inventory-remove-button').dataset.inventoryRemove='1';h.get('inventory-remove-button').onclick();assert.match(h.dialog(),/Списать: Зелье лечения/);
 });
 
+test('mounted inventory retains a matching conflict for reading and accepts no new write',async()=>{
+ for(const status of [409,403]){
+  let finish;
+  let reads=0;
+  let writes=0;
+  const initial=payload(0);
+  const entry={id:'potion',name:{ru:'Тестовое зелье',en:'Potion'},item:{type:'potion'},source:{title:'Test',version:'1',terms:'Test',url:'https://example.com/potion'}};
+  const items=[{catalogId:entry.id,quantity:2,entry}];
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(url==='/api/workspace')return response(initial);
+   if(url==='/api/inventory'){reads++;return response({...initial,entries:items});}
+   if(url==='/api/resources/change'){writes++;return new Promise(resolve=>{finish=resolve;});}
+   throw Error(url);
+  },undefined,undefined,true);
+  await h.api.boot();
+  h.setPage('inventory');
+  const root=h.get('inventory-page');
+  root.querySelector=()=>null;
+  await h.api.inventory();
+  const firstView=h.pageHtml();
+  assert.match(firstView,/Тестовое зелье/);
+  h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());
+  finish({ok:false,status,json:async()=>({error:'Изменение не сохранено'})});
+  await tick();
+
+  assert.equal(h.api.canResource(),false);
+  assert.throws(()=>h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey()),/Игра или доступ изменились/);
+  assert.equal(h.api.updateInventoryResources({}),false);
+  assert.equal(h.api.updateInventoryResources(root),status===409);
+  await tick();
+  await assert.rejects(h.api.inventoryData(),/Сначала сохрани черновик/);
+  assert.equal(reads,1);
+  assert.equal(writes,1);
+  if(status===409){
+   assert.equal(h.pageHtml(),firstView);
+   const button=h.get('inventory-read-button');
+   button.dataset.inventoryRead='0';
+   button.onclick();
+   assert.match(h.dialog(),/Тестовое зелье/);
+  }
+ }
+});
+
 test('inventory page discards late results after leaving the page or changing context',async()=>{
  let resolve,current=payload(0);
  const h=harness(memory(),memory(),async url=>url==='/api/inventory'?new Promise(r=>resolve=r):response(current));
