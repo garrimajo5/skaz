@@ -1314,6 +1314,55 @@ test('catalog home keeps its current cards after a resource revision in the same
  assert.doesNotMatch(h.region.innerHTML,/Заклинание дома/);
 });
 
+test('catalog recovers only the missing home book after a confirmed repeat with the same revision',async()=>{
+ const recent={...entry,id:'fixture-recent-1',name:{ru:'Недавняя карточка',en:'Recent card'}};
+ const owner=JSON.stringify(['user-a','hero']);
+ const h=harness('http:',true,new Map([['skaz-catalog-recent-v1:'+owner,JSON.stringify([recent.id])]]));
+ h.setCharacterAllowed(false);
+ h.submit('');
+ h.requests[0].reject(new Error('Book cannot be read with the queued revision'));
+ respond(h.requests[1],coverage);
+ respond(h.requests[2],{entry:recent});
+ await settle();
+ assert.match(h.region.innerHTML,/Недавняя карточка/);
+ assert.match(h.region.innerHTML,/Книга появится после подтверждения/);
+ assert.doesNotMatch(h.region.innerHTML,/Каталог недоступен/);
+ assert.equal(h.updateResources([],{resourceQueueChanged:true,resourceSettled:true}),true);
+ assert.equal(h.requests.length,3);
+
+ h.setCharacterAllowed(true);
+ assert.equal(h.updateResources([],{resourceQueueChanged:true,resourceSettled:true}),true);
+ assert.match(h.region.innerHTML,/Недавняя карточка/);
+ const memorized={...entry,id:'fixture-book-1',name:{ru:'Заклинание из книги',en:'Spell from the book'}};
+ h.requests[3].resolve({entries:[{entry:memorized}]});
+ respond(h.requests[4],coverage);
+ respond(h.requests[5],{entry:recent});
+ await settle();
+ assert.match(h.region.innerHTML,/Недавняя карточка/);
+ assert.match(h.region.innerHTML,/Заклинание из книги/);
+ assert.doesNotMatch(h.region.innerHTML,/Книга появится после подтверждения/);
+});
+
+test('retrying a failed home book leaves the recent catalog group on screen',async()=>{
+ const recent={...entry,id:'fixture-recent-2',name:{ru:'Карточка остаётся',en:'Retained card'}};
+ const owner=JSON.stringify(['user-a','hero']);
+ const h=harness('http:',true,new Map([['skaz-catalog-recent-v1:'+owner,JSON.stringify([recent.id])]]));
+ h.submit('');
+ h.requests[0].reject(new Error('Failed to read the book'));
+ respond(h.requests[1],coverage);
+ respond(h.requests[2],{entry:recent});
+ await settle();
+ const markup=h.region.innerHTML;
+ assert.match(markup,/Повторить загрузку книги/);
+ h.click('catalog-retry');
+ assert.equal(h.region.innerHTML,markup);
+ respond(h.requests[4],coverage);
+ respond(h.requests[5],{entry:recent});
+ h.requests[3].resolve({entries:[]});
+ await settle();
+ assert.match(h.region.innerHTML,/Карточка остаётся/);
+ assert.doesNotMatch(h.region.innerHTML,/Повторить загрузку книги/);
+});
 test('failure of an earlier query keeps the mounted cards for the next draft',async()=>{
  const h=harness('http:',true);
  const old={...entry,name:{ru:'Первая карточка',en:'First result'}};
