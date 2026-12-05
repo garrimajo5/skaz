@@ -406,12 +406,13 @@ nav i[hidden]{display:none}
 .spell-circle-label { white-space: nowrap; }
 .play-spell-choice .spell-circle-label { font: inherit; color: inherit; }
 
-#spellbook-save { display: inline-grid; place-items: center; }
-#spellbook-save > span { grid-area: 1 / 1; visibility: hidden; }
-#spellbook-save:not([data-spellbook-save="busy"]):not([data-spellbook-save="retry"]) > .spellbook-save-normal,
-#spellbook-save[data-spellbook-save="busy"] > .spellbook-save-pending,
-#spellbook-save[data-spellbook-save="retry"] > .spellbook-save-retry { visibility: visible; }
-#spellbook-save[aria-disabled="true"] { cursor: default; }
+[data-catalog-save] { display: inline-grid; place-items: center; }
+[data-catalog-save] > span { grid-area: 1 / 1; visibility: hidden; }
+[data-catalog-save]:not([data-catalog-save="busy"]):not([data-catalog-save="retry"]) > .catalog-save-edit,
+[data-catalog-save="busy"] > .catalog-save-busy,
+[data-catalog-save="retry"] > .catalog-save-retry { visibility: visible; }
+[data-catalog-save][aria-disabled="true"] { cursor: default; }
+.catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
 /* Anchor the search controls; only the feedback and results need to scroll. */
 #dialog:has(#play-search-panel) {
