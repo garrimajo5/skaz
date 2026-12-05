@@ -1214,7 +1214,7 @@ test('editing summon hits has one save action and an implicit submit keeps the s
  assert.equal((h.html().match(/type="submit"/g)||[]).length,1);
  assert.match(h.html(),/Сохранить изменения/);
  const form=h.get('play-summon-form');
- form.elements={name:{focus(){}}};
+ form.elements={name:{value:original.name,focus(){}},hp:{value:'0'},maximum:{value:'20'}};
  h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-summon-new',dataset:{}})}});
  assert.match(h.html(),/Новый призыв/);
  assert.match(h.html(),/name="name" maxlength="80" required value=""/);
@@ -1224,6 +1224,36 @@ test('editing summon hits has one save action and an implicit submit keeps the s
  assert.equal(saved.summons.length,2);
  assert.deepEqual(saved.summons[0],{...original,hp:0});
  assert.equal(saved.summons[1].name,'Фея');
+});
+
+test('cancelling new summon restores the original unsaved edit without changing its ID',async()=>{
+ for(const useNativeCancel of [false,true]){
+  const h=harness({environment:{render(){}}});
+  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+  const initial=JSON.stringify({round:2,selected:'a',summons:[{id:'a',name:'Искра',hp:13,maxHp:20}]});
+  h.memory.set(key,initial);
+  await h.click('play-summons');
+  const form=h.get('play-summon-form');
+  const clickDialog=id=>h.get('play-summon-dialog').onclick({target:{closest:()=>({id,dataset:{}})}});
+  form.elements={name:{value:'Огонёк',focus(){}},hp:{value:'0'},maximum:{value:'23'}};
+  const content=h.get('dialog-content');
+  content.scrollTop=51;
+  clickDialog('play-summon-new');
+  assert.match(h.html(),/Назад к призыву/);
+  form.elements={name:{value:'Новая фея'},hp:{value:'4'},maximum:{value:'5'}};
+  if(useNativeCancel)assert.equal(h.cancelDialog(),true);
+  else clickDialog('play-summon-back');
+  assert.match(h.html(),/Сохранить изменения/);
+  assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','23']);
+  assert.equal(content.scrollTop,51);
+  assert.equal(h.memory.get(key),initial);
+
+  form.elements.name.focus=()=>{};
+  clickDialog('play-summon-new');
+  h.context('other-game','hero-b');
+  assert.equal(h.cancelDialog(),false);
+  assert.equal(h.memory.get(key),initial);
+ }
 });
 
 test('removing a summon confirms the active ID and ignores an old confirmation after changing game',async()=>{
