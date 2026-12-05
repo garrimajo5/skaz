@@ -487,6 +487,7 @@ const SkazCatalog = (() => {
       group=button.dataset.pickGroup;
       for(const choice of categories)choice.setAttribute('aria-pressed',String(choice===button));
       search();
+      button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
       void load();
     };
     previous.onclick=()=>{if(!loading&&offset>0){offset-=limit;void load();}};
