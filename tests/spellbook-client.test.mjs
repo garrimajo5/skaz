@@ -23,7 +23,7 @@ function harness(preparedDefault=false,canEdit=true){let firstView=true,mounted=
   }
  };
  const fields=Object.fromEntries(['q','scope','level','ritual','concentration'].map(name=>[name,{value:''}]));let renderCount=0;
- const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,page:'spells',closeModal(){},SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{can:scope=>scope==='character'&&canEdit&&!conflict,resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>writeInFlight,spellLearningMode:()=>workspaceMode,queuedSpellbook:options=>conflict&&!options?.includeConflict?null:queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
+ const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,page:'spells',closeModal(){},SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{can:scope=>scope==='character'&&canEdit&&!conflict,resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>writeInFlight,resourceReadPending:()=>writeInFlight||conflict,spellLearningMode:()=>workspaceMode,queuedSpellbook:options=>conflict&&!options?.includeConflict?null:queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
  return{tasks,requests,edits,reads,region,fields,setConflict:value=>conflict=value,setMounted:value=>mounted=value,captureFilters:open=>vm.runInContext('SkazSpellbook.captureFilters',context)({querySelector:()=>open===null?null:{open}}),renders:()=>renderCount,focusCount:()=>focusCount,focusControl:id=>{document.activeElement={id};},activeControl:()=>document.activeElement?.id,focusBody:()=>{document.activeElement=document.body;},view:()=>{let html=vm.runInContext('SkazSpellbook.view()',context);if(firstView&&!preparedDefault){firstView=false;handlers.click({target:{closest:()=>({dataset:{bookScope:'all'}})}});html=vm.runInContext('SkazSpellbook.view()',context);}return html;},setKey:v=>key=v,setQueuedBook:value=>queuedBook=value,setInFlight:value=>writeInFlight=value,setWorkspaceMode:value=>workspaceMode=value,updateResources:(settled=false)=>vm.runInContext('SkazSpellbook.updateResources('+settled+')',context),draft:(q,scope='all',level='',flags={})=>handlers.change({target:{form:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}}}}),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),search:(q,scope='all',level='',flags={})=>handlers.submit({target:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}},preventDefault(){}})};
 }
 const settle=()=>new Promise(r=>setImmediate(r));
@@ -309,4 +309,23 @@ test('a projected book remains usable without waiting for a resource update to s
  h.requests[0].resolve({spellLearning:'known',entries:[item()]});
  await settle();
  assert.match(h.region.innerHTML,/data-personal-spell="spell:0"/);
+});
+
+test('a cold book opens after replay confirms an unchanged revision and preserves the draft field',async()=>{
+ const h=harness(true);
+ h.setKey('hero:1');
+ h.setInFlight(true);
+ h.captureFilters(true);
+ assert.match(h.view(),/Книга появится после подтверждения/);
+ assert.equal(h.tasks.length,0);
+ h.draft('Shield','all');
+ h.focusControl('personal-spell-search');
+ h.setInFlight(false);
+ assert.equal(h.updateResources(true),true);
+ h.requests[0].resolve({entries:[item(1)]});
+ await settle();
+ assert.match(h.region.innerHTML,/data-personal-spell="spell:1"/);
+ assert.match(h.view(),/value="Shield"/);
+ assert.equal(h.activeControl(),'personal-spell-search');
+ assert.equal(h.renders(),0);
 });
