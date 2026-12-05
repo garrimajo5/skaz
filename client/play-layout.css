@@ -597,7 +597,8 @@ body[data-theme="polar"] .play-effects {
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   html:has(body[data-workspace-shell="shared"]) {
     --workspace-heading-height: 56px;
-    scroll-padding-block-start: calc(var(--workspace-header-height, var(--workspace-heading-height)) + 8px);
+    --workspace-scroll-padding-start: calc(var(--workspace-header-height, var(--workspace-heading-height)) + 8px);
+    scroll-padding-block-start: var(--workspace-scroll-padding-start);
   }
   body {
     /* Reserve room for sidebar labels when the browser enlarges text. */
@@ -700,6 +701,10 @@ body[data-theme="polar"] .play-effects {
     min-height: var(--workspace-heading-height);
     padding-block: 13px 3px;
     padding-inline-end: var(--workspace-wide-gutter);
+  }
+  /* The pinned controls already sit above the page's scroll padding. */
+  body[data-workspace-shell="shared"] .play-heading button {
+    scroll-margin-block-start: calc(-1 * var(--workspace-scroll-padding-start));
   }
   body[data-workspace-shell="shared"] .play-session {
     font-size: 11px;
