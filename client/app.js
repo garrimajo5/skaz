@@ -506,7 +506,8 @@ function render(change,{resourceSettled=false,removedItemId}={}){
   const entry=campaignEntry;
   campaignEntry=null;
   const focused=document.activeElement;
-  SkazCampaign.mount(main,entry&&{section:entry.section,focus:focused===entry.trigger||focused===document.body});
+  const returnLabel=campaignReturnTarget().page==='play'?'Вернуться в игру':'Назад';
+  SkazCampaign.mount(main,entry&&{section:entry.section,focus:focused===entry.trigger||focused===document.body},returnLabel);
  }else if(page==='play'){
   if(!updatePlayResources||!SkazPlay.updateResources(main,resourceSettled,removedItemId)){
    if(quick.parentElement!==home) home.append(quick);
@@ -585,12 +586,15 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
+function campaignReturnTarget(){
+ const previous=campaignReturn?.context===SkazStorage.contextKey()?campaignReturn:null;
+ return {page:previous?.page??(SkazPlay.mode()==='play'?'play':'hero'),previous};
+}
 function returnFromCampaign(){
- const back=campaignReturn;
+ const {page:destination,previous:back}=campaignReturnTarget();
  campaignReturn=null;
- const same=back && back.context===SkazStorage.contextKey();
- go(same?back.page:SkazPlay.mode()==='play'?'play':'hero');
- if(!same)return;
+ go(destination);
+ if(!back)return;
  window.scrollTo({top:back.scroll,behavior:'instant'});
  if(back.resourceScroll)SkazPlay.restoreResourceScroll(back.resourceScroll);
  let focus=back.target?.isConnected?back.target:back.focusId&&document.getElementById(back.focusId);

@@ -516,6 +516,15 @@ test('the Magic deep link renders the character workspace and saved spellbook',(
  assert.equal(h.writes.length,0);
 });
 
+test('the campaign return falls back to the current mode when its prior context changes',()=>{
+ const h=harness({hash:'#play',rememberedMode:'play'});
+ h.run("campaignReturn={page:'library',context:SkazStorage.contextKey(),scroll:0}");
+ assert.equal(h.run('campaignReturnTarget().page'),'library');
+ h.run("SkazStorage.contextKey=()=> 'other-context'");
+ assert.equal(h.run('campaignReturnTarget().page'),'play');
+ assert.equal(h.run('campaignReturnTarget().previous'),null);
+ assert.equal(harness({hash:'#hero',rememberedMode:'prepare'}).run('campaignReturnTarget().page'),'hero');
+});
 test('workspace headings reserve actions for battle and returning to the game',()=>{
  const h=harness();
  h.run("globalThis.SkazMap={view:()=>'<section>Места</section>'}; globalThis.SkazCatalog={view:()=>'<section>Каталог</section>'}; SkazStorage.inventory=()=>{};");
@@ -527,7 +536,7 @@ test('workspace headings reserve actions for battle and returning to the game',(
  for(const {route,buttons} of cases){
   let markup;
   if(route==='campaign'){
-   markup=h.run("SkazPlayPresentation.prepare({actor:SkazPlay.actorView(),title:'Кампания',returnToGame:true,content:''})");
+   markup=h.run("SkazPlayPresentation.prepare({actor:SkazPlay.actorView(),title:'Кампания',returnLabel:'Вернуться в игру',content:''})");
   }else{
    h.run("page='"+route+"';render()");
    markup=h.get('#main').innerHTML;
