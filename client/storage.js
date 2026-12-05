@@ -1210,17 +1210,21 @@ const SkazStorage = (() => {
   function resourceSpellbook(snapshot){
     return snapshot.spellbook.map(({alwaysPrepared,...entry})=>alwaysPreparedIds.has(entry.catalogId)?{...entry,alwaysPrepared:true}:entry);
   }
+  function resourceReadSnapshot(includeConflict=false){
+    // Only the matching revision and game may retain their projected reads during a conflict.
+    if((!canResource()&&!(includeConflict&&resourceConflictInContext()))||resourceQueue.data?.baseline?.revision!==revision)return null;
+    const snapshot=resourceQueue.snapshot;
+    return snapshot&&JSON.stringify(snapshot.context)===contextKey()?snapshot:null;
+  }
   /** @param {{book?: boolean, items?: boolean}} [required] */
   function playResourceLists({book=true,items=true}={}){
-    // A revision conflict blocks writes while the mounted game can still show its own projected lists.
-    if((!book&&!items)||(!canResource()&&!resourceConflictInContext())||resourceQueue.data?.baseline?.revision!==revision)return null;
-    const snapshot=resourceQueue.snapshot;
-    if(!snapshot||JSON.stringify(snapshot.context)!==contextKey())return null;
-    if((book&&!Array.isArray(snapshot.spellbook))||(items&&!Array.isArray(snapshot.inventory)))return null;
+    if(!book&&!items)return null;
+    const snapshot=resourceReadSnapshot(true);
+    if(!snapshot||(book&&!Array.isArray(snapshot.spellbook))||(items&&!Array.isArray(snapshot.inventory)))return null;
     return {book:book?resourceSpellbook(snapshot):null,items:items?snapshot.inventory:null,status};
   }
-  function queuedSpellbook(){
-    const snapshot=canResource()&&resourceQueue.data?.baseline?.revision===revision?resourceQueue.snapshot:null;
+  function queuedSpellbook({includeConflict=false}={}){
+    const snapshot=resourceReadSnapshot(includeConflict);
     return Array.isArray(snapshot?.spellbook)?{revision,context:activeContext,spellLearning:snapshot.spellLearning??null,entries:resourceSpellbook(snapshot)}:null;
   }
   async function spellbookData() {

@@ -1926,7 +1926,10 @@ test('Quick Access keeps the current lists read-only on revision conflict and cl
    assert.equal(conflict.status,'resource-conflict');
    assert.equal(conflict.book[0].catalogId,'light');
    assert.equal(conflict.items[0].quantity,2);
+   assert.equal(h.api.queuedSpellbook({includeConflict:true}).entries[0].catalogId,'light');
+   await assert.rejects(h.api.spellbookData(),/Сначала сохрани черновик/);
   }else{
+   assert.equal(h.api.queuedSpellbook({includeConflict:true}),null);
    assert.equal(h.api.playResourceLists(),null);
    assert.equal(h.api.playResourceLists({items:false}),null);
   }

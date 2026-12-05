@@ -106,16 +106,22 @@ function renderPreparation({title,content,actions,sectionNavigation,actor=SkazPl
  mountedPreparation={page,context:SkazStorage.contextKey(),actor,content};
  return SkazPlayPresentation.prepare({actor,title,content,actions,sectionNavigation,mapOnly});
 }
-const spellAddPending='Дождись сохранения ячеек и зарядов.';
 const spellAddLabel='Добавить заклинание';
 const spellAddWait='Ждём сохранения';
-const spellAddWaitingName=spellAddWait+'. '+spellAddLabel;
-function spellAddAvailable(){return (SkazStorage.can?.('character')??true)||SkazStorage.canResource?.();}
-function spellbookActions(){
- const pending=SkazStorage.can?.('character')===false;
- return spellAddAvailable()
-  ?'<button id="book-add-spell" class="primary" aria-label="'+(pending?spellAddWaitingName:spellAddLabel)+'" '+(pending?'aria-disabled="true" title="'+spellAddPending+'"':'')+'><span class="book-add-label" aria-hidden="true">'+spellAddLabel+'</span><span class="book-add-wait" aria-hidden="true">'+spellAddWait+'</span></button>'
-  :'<button data-page="library">Открыть справочник</button>';
+function spellAddState(){
+ if(SkazStorage.can?.('character')!==false)return {label:spellAddLabel,wait:spellAddWait};
+ if(SkazStorage.resourceConflictInContext?.()){
+  return {label:'Нужна сверка. '+spellAddLabel,wait:'Нужна сверка',reason:'В меню СКАЗ выбери «Сверить очередь».'};
+ }
+ if(SkazStorage.canResource?.()){
+  return {label:spellAddWait+'. '+spellAddLabel,wait:spellAddWait,reason:'Дождись сохранения ячеек и зарядов.'};
+ }
+ return null;
+}
+function spellbookActions(state=spellAddState()){
+ if(!state)return '<button data-page="library">Открыть справочник</button>';
+ const disabled=state.reason?' aria-disabled="true" title="'+esc(state.reason)+'"':'';
+ return '<button id="book-add-spell" class="primary" aria-label="'+esc(state.label)+'"'+disabled+'><span class="book-add-label" aria-hidden="true">'+spellAddLabel+'</span><span class="book-add-wait" aria-hidden="true">'+state.wait+'</span></button>';
 }
 function spellsPage(){
  if(location.protocol==='file:')return profileSections('spells')+demoSpellsPage();
@@ -126,19 +132,21 @@ function updateSpellbookResources(screen,settled){
  const actions=screen.querySelector('.workspace-actions');
  if(!actions||!screen.querySelector('.personal-book')||!SkazSpellbook.updateResources(settled))return false;
  const add=actions.querySelector('#book-add-spell');
- if(Boolean(add)!==spellAddAvailable()){
-  actions.innerHTML=spellbookActions();
+ const state=spellAddState();
+ if(Boolean(add)!==Boolean(state)){
+  actions.innerHTML=spellbookActions(state);
   return true;
  }
  if(!add)return true;
- const pending=!SkazStorage.can('character');
- add.setAttribute('aria-label',pending?spellAddWaitingName:spellAddLabel);
- if(!pending){
+ add.setAttribute('aria-label',state.label);
+ const wait=add.querySelector('.book-add-wait');
+ if(wait.textContent!==state.wait)wait.textContent=state.wait;
+ if(state.reason){
+  add.setAttribute('aria-disabled','true');
+  add.title=state.reason;
+ }else{
   add.removeAttribute('aria-disabled');
   add.removeAttribute('title');
- }else{
-  add.setAttribute('aria-disabled','true');
-  add.title=spellAddPending;
  }
  return true;
 }
