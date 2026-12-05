@@ -11,20 +11,33 @@ const SkazCampaign = (function(){
   const el=id=>document.getElementById(id);
   const api=()=>SkazStorage.campaignApi;
   const canWrite=()=>SkazStorage.can('shared');
-  const savingResources=()=>SkazStorage.pendingCount?.()>0&&SkazStorage.canResource?.();
-  const showEditActions=()=>canWrite()||(savingResources()&&SkazStorage.access()?.shared!==false);
+  function editorAvailability(){
+    if(canWrite())return 'ready';
+    if(SkazStorage.access()?.shared===false)return 'read-only';
+    if(SkazStorage.resourceConflictInContext?.())return 'conflict';
+    if(SkazStorage.pendingCount?.()>0&&SkazStorage.canResource?.())return 'pending';
+    return 'read-only';
+  }
+  const editorNotice={
+    pending:'Дождись сохранения изменений.',
+    conflict:'В меню СКАЗ выбери «Сверить очередь».'
+  };
   /** @type {CampaignScreenState} */
   let view={section:'overview',query:'',selectedId:null,scope:null};
-  let root=null, serial=0, version=null, writable=null, result=null, failure='', loading=false;
+  let root=null, serial=0, version=null, editorState=null, result=null, failure='', loading=false;
   let listScroll=0, listTrigger=null, navigationFocus=null, subscriptions=null, editor=null;
   let history=null, historyWaiting=false;
   const button=(text,action,id='',extra='')=>
     `<button type="button" data-campaign-action="${action}" data-target="${esc(id)}" ${extra}>${esc(text)}</button>`;
   const editorButton=(text,action,id='',extra='')=>button(text,action,id,'data-campaign-editor '+extra);
-  function paintEditorAvailability(region,allowed){
-    const disabled=String(!allowed);
+  /** @param {HTMLElement} region @param {ReturnType<typeof editorAvailability>} state */
+  function paintEditorAvailability(region,state){
+    const disabled=String(state!=='ready');
+    const notice=state==='pending'||state==='conflict'?editorNotice[state]:'';
     for(const control of region.querySelectorAll('[data-campaign-editor]')){
       if(control.getAttribute('aria-disabled')!==disabled)control.setAttribute('aria-disabled',disabled);
+      if(notice&&control.title!==notice)control.title=notice;
+      else if(!notice&&control.hasAttribute('title'))control.removeAttribute('title');
     }
   }
   const note=(text,kind='')=>`<p ${kind?'role="'+kind+'"':''}>${esc(text)}</p>`;
@@ -389,12 +402,13 @@ const SkazCampaign = (function(){
     for(const nav of root.querySelectorAll('[data-campaign-action="section"]')){
       if(nav.closest('.campaign-sections'))nav.setAttribute('aria-current',nav.dataset.target===view.section?'page':'false');
     }
+    const editorMode=editorAvailability(),showEditors=editorMode!=='read-only';
     const peopleList=view.section==='people'&&!view.selectedId;
     const message=el('toast');
     if(!peopleList&&message&&region.contains(message))moveNotice(message);
     if(peopleList){
       if(!el('campaign-search'))paintMarkup(region,peopleSection());
-      const actions=el('campaign-people-actions'), showEditors=showEditActions();
+      const actions=el('campaign-people-actions');
       if(Boolean(actions.firstElementChild)!==Boolean(showEditors)){
         actions.innerHTML=showEditors?editorButton('Добавить персонажа','create','', 'class="primary"'):'';
       }
@@ -402,13 +416,13 @@ const SkazCampaign = (function(){
     }else if(view.section==='actions')paintMarkup(region,actionsSection());
     else if(loading&&!result)paintMarkup(region,note('Загружаем кампанию…','status'));
     else if(view.section==='people'&&result?.person){
-      paintMarkup(region,card(result.person,result,showEditActions()));
+      paintMarkup(region,card(result.person,result,showEditors));
       drawCardHistory();
     }
     else if(view.section==='overview'&&result)paintMarkup(region,overview(result));
     else if(view.section==='journal'&&result)paintMarkup(region,journalSection(result));
     else paintMarkup(region,'');
-    paintEditorAvailability(region,canWrite());
+    paintEditorAvailability(region,editorMode);
     scheduleNotice();
   }
   async function references(scope, query='', {includeQuests=false,includePlaces=false}={}){
@@ -496,7 +510,7 @@ const SkazCampaign = (function(){
     const actor=SkazPlay.actorView();
     if(replaceScreen){
       moveNotice(el('toast'));
-      ++serial; view={section:section||'overview',query:'',selectedId:null,scope}; version=null;writable=null;
+      ++serial; view={section:section||'overview',query:'',selectedId:null,scope}; version=null;editorState=null;
       history=null;historyWaiting=false;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
       if(editor){editor=null;closeModal();}
       // Existing fragments are replaced only on entry or a context change.
@@ -527,8 +541,9 @@ const SkazCampaign = (function(){
     }
     if(section&&!replaceScreen)navigate(section,null,false);
     else {
-      if(writable!==canWrite()){
-        writable=canWrite();draw();
+      const availability=editorAvailability();
+      if(editorState!==availability){
+        editorState=availability;draw();
       }
       if(version!==scope.revision){
         version=scope.revision;
@@ -637,7 +652,13 @@ const SkazCampaign = (function(){
       case 'reference': return openReference(target.dataset.linkKind,id,target);
       case 'transfer-export':
         return api().savePackage(api().scope()).catch(error=>toast(error.message,undefined,{error:true}));
-      default: if(canWrite())return openEditor(action,id,target);
+      default: {
+        const availability=editorAvailability();
+        if(availability==='ready')return openEditor(action,id,target);
+        if(target.hasAttribute('data-campaign-editor')&&(availability==='pending'||availability==='conflict')){
+          toast(editorNotice[availability],undefined,{error:availability==='conflict'});
+        }
+      }
     }
   }
   async function changeFile(event){

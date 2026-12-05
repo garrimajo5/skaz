@@ -333,6 +333,23 @@ test('campaign only moves an obstructed Undo, keeps focus, and restores the orig
  assert.equal(notice.parentElement,dialog);
 });
 
+test('campaign editors remain visible for a matching resource conflict only when shared writes are allowed',()=>{
+ const availability=source.slice(source.indexOf('  function editorAvailability(){'),source.indexOf('  const editorNotice='));
+ let shared=true,contextConflict=true;
+ const sandbox=vm.createContext({
+  canWrite:()=>false,SkazStorage:{
+   access:()=>({shared}),resourceConflictInContext:()=>contextConflict,
+   pendingCount:()=>1,canResource:()=>false
+  }
+ });
+ vm.runInContext(availability,sandbox);
+ assert.equal(vm.runInContext('editorAvailability()',sandbox),'conflict');
+ shared=false;
+ assert.equal(vm.runInContext('editorAvailability()',sandbox),'read-only');
+ shared=true;
+ contextConflict=false;
+ assert.equal(vm.runInContext('editorAvailability()',sandbox),'read-only');
+});
 test('campaign redraw releases an inline notice only when replacing its content region',()=>{
  const draw=source.slice(source.indexOf('  function draw(){'),source.indexOf('  async function references('));
  const message={};
@@ -344,7 +361,7 @@ test('campaign redraw releases an inline notice only when replacing its content 
   rootActive:()=>true,root:{querySelectorAll:()=>[]},
   view:{section:'overview',selectedId:null},failure:'',result:null,loading:true,
   el:id=>({'campaign-content':region,'campaign-notice':alert,'toast':message})[id],
-  paintRecovery(){},paintMarkup(){},paintEditorAvailability(){},canWrite:()=>true,scheduleNotice(){},
+  paintRecovery(){},paintMarkup(){},paintEditorAvailability(){},editorAvailability:()=> 'ready',scheduleNotice(){},
   moveNotice:node=>notices.push(node),note:()=>'',esc:s=>s,button:()=>'',
  });
  vm.runInContext(draw,sandbox);
