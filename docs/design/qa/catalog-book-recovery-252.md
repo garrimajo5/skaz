@@ -15,6 +15,9 @@
 ~~~sh
 node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR
 node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR --large-type
+node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR --search
 ~~~
+
+Дополнительная проверка --search выполняет поиск, выбирает первый круг и сортирует Я–А до подтверждения. После подтверждения сохраняются запрос Shield, выделение, фокус и тот же порядок карточек «Щит веры» и «Щит» во всех трёх темах.
 
 Физическая приёмка остаётся по #15 и #812. **Рефлексия QA.** После потерянного ответа проверять отдельно состояние карточек, готовность книги и реальное число записей на сервере. Индикатор сохранения сам по себе не подтверждает, что справочник восстановился.
