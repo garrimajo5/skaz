@@ -1723,7 +1723,8 @@
         "action": false
       },
       "locked": true,
-      "writeAttempts": 1
+      "writeAttempts": 1,
+      "revision": 77
     },
     {
       "profile": {
@@ -1742,7 +1743,8 @@
         "action": false
       },
       "locked": true,
-      "writeAttempts": 1
+      "writeAttempts": 1,
+      "revision": 77
     },
     {
       "profile": {
@@ -1761,7 +1763,70 @@
         "action": false
       },
       "locked": true,
-      "writeAttempts": 1
+      "writeAttempts": 1,
+      "revision": 77
+    }
+  ],
+  "deniedAfterConflict": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 2,
+      "revision": 78
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 2,
+      "revision": 78
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "route": "map"
+      },
+      "oldPlaceVisible": false,
+      "nodes": {
+        "base": false,
+        "view": false,
+        "item": false,
+        "draft": false,
+        "selected": false,
+        "action": false
+      },
+      "locked": true,
+      "writeAttempts": 2,
+      "revision": 78
     }
   ]
 }

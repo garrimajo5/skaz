@@ -41,16 +41,25 @@ test('an open map keeps its results during a conflict and refreshes on confirmed
  assert.equal(h.update(true),false);
 });
 
-test('map no longer shows cached places when a pending resource receives an access denial',async()=>{
- const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({places:[place(1)]});await settle();
- assert.match(h.region.innerHTML,/Место 1/);
- h.setKey('first:pending');h.setShared(false);
- assert.equal(h.update(false),true);
- assert.equal(h.update(true),true);
- assert.equal(h.requests.length,2);
- h.requests[1].reject(new Error('Нет доступа'));await settle();
- assert.doesNotMatch(h.region.innerHTML,/Место 1/);
- assert.match(h.region.innerHTML,/Нет доступа/);
+test('map clears cached places on denial even when a prior conflict used the same key',async()=>{
+ for(const priorConflict of [false,true]){
+  const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({places:[place(1)]});await settle();
+  assert.match(h.region.innerHTML,/Место 1/);
+  h.setKey('first:pending');h.setShared(false);
+  assert.equal(h.update(false),true);
+  if(priorConflict){
+   h.setConflict(true);
+   assert.equal(h.update(true),true);
+   assert.equal(h.requests.length,1);
+   assert.match(h.region.innerHTML,/Место 1/);
+   h.setConflict(false);
+  }
+  assert.equal(h.update(true),true);
+  assert.equal(h.requests.length,2);
+  h.requests[1].reject(new Error('Нет доступа'));await settle();
+  assert.doesNotMatch(h.region.innerHTML,/Место 1/);
+  assert.match(h.region.innerHTML,/Нет доступа/);
+ }
 });
 test('map filters notes and visited places, paginates and escapes personal text', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({ places: Array.from({ length: 25 }, (_,i) => place(i)) }); await settle();

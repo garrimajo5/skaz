@@ -1597,6 +1597,27 @@ test('server denial retains queued resources but disables further changes and ne
  const next=harness(local,session,fetch,undefined,undefined,true);await next.api.boot();assert.equal(next.api.canResource(),false);assert.equal(next.api.readyToDisplay(),false);assert.ok([...local.values.keys()].some(k=>k.startsWith('skaz-resource-v1:')));
 });
 
+test('a permission denial after a conflict invalidates the previously mounted snapshot key',async()=>{
+ const responses=[409,403];
+ let writes=0;
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method==='POST'){
+   const status=responses[writes++];
+   return {ok:false,status,json:async()=>({error:'Изменение не сохранено'})};
+  }
+  return response(payload(0));
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'hp'},-1,h.api.snapshotKey());
+ await tick();
+ assert.equal(h.api.resourceConflictInContext(),true);
+ const key=h.api.snapshotKey();
+ await h.api.flushResources();
+ assert.equal(writes,2);
+ assert.equal(h.api.resourceConflictInContext(),false);
+ assert.equal(h.api.canResource(),false);
+ assert.notEqual(h.api.snapshotKey(),key);
+});
 test('explicit queue reconciliation archives exact commands, checks intervening edits and exposes archived copies',async()=>{
  const local=memory(),session=memory();let current=payload(0),offline=false;
  const h=harness(local,session,async(url,options)=>{if(options.method){if(offline)throw new Error('offline');throw new Error('unexpected write');}return response(current);},undefined,undefined,true);

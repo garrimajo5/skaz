@@ -5,12 +5,13 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const [playwright,output,mode,...extra]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['--large-type','--success','--denied'].includes(mode))||extra.length){
- throw new Error('Usage: node scripts/verify-mounted-campaign-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type|--success|--denied]');
+if(!playwright||!output||(mode&&!['--large-type','--success','--denied','--denied-after-conflict'].includes(mode))||extra.length){
+ throw new Error('Usage: node scripts/verify-mounted-campaign-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type|--success|--denied|--denied-after-conflict]');
 }
 const largeType=mode==='--large-type';
 const success=mode==='--success';
 const denied=mode==='--denied';
+const denyAfterConflict=mode==='--denied-after-conflict';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(resolve(playwright));
 const {chromium}=require('playwright');
@@ -26,7 +27,7 @@ const sizes=largeType?[
  {width:820,height:1180,theme:'atlas'},
  {width:1180,height:820,theme:'coal'},
 ];
-const profiles=(denied?['map']:['map','quests','journal']).flatMap(route=>sizes.map(size=>({...size,route})));
+const profiles=(denied||denyAfterConflict?['map']:['map','quests','journal']).flatMap(route=>sizes.map(size=>({...size,route})));
 const routes={
  map:{data:'/api/places',base:'#campaign-map',view:'#map-results',item:'.map-list-place',draft:'#map-search input[name=q]',selected:'#selected-place-title',picker:'.map-list-place',action:'#new-place',result:'Вымышленное место 2'},
  quests:{data:'/api/quests',base:'.workspace-prepare',view:'#personal-quest-results',item:'.personal-quest-card',draft:'#personal-quest-search input[name=q]',selected:'.personal-quest-card h3',action:'#create-personal-quest',result:'Вымышленное задание 2'},
@@ -73,8 +74,10 @@ async function run(browser,profile){
   let started;
   const sent=new Promise(resolve=>{started=resolve;});
   const barrier=new Promise(resolve=>{finish=resolve;});
+  let attempts=0;
   await page.route('**/api/resources/change',async route=>{
-   if(denied){
+   attempts++;
+   if(denied||(denyAfterConflict&&attempts>1)){
     started();
     await barrier;
     await route.fulfill({status:403,json:{error:'Вымышленный отказ доступа'}});
@@ -135,6 +138,20 @@ async function run(browser,profile){
   assert.equal(conflict.scrollY,pending.scrollY);
   assert.equal(conflict.locked,!success);
   await page.screenshot({path:join(output,profile.route+'-'+profile.width+(success?'-ready.png':'-conflict.png')),scale:'css'});
+  if(denyAfterConflict){
+   await page.locator('#sync-status').click();
+   const replay=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/resources/change'));
+   await page.locator('#resource-send').click();
+   assert.equal((await replay).status(),403);
+   await page.locator('#sync-status[data-status=denied]').waitFor();
+   await page.locator(selectors.item).first().waitFor({state:'detached'});
+   const blocked=await state(page,selectors,false);
+   assert.equal(blocked.selected,undefined);
+   assert.equal(store.read().revision,original.revision+1);
+   assert.equal(store.read().state.hp,39);
+   assert.equal(commands.length,2);
+   return {profile,pending,conflict:blocked,revision:original.revision+1,commands};
+  }
   if(!success){
    await page.locator(selectors.action).evaluate(button=>button.click());
    assert.equal(await page.locator('dialog[open]').count(),0);
