@@ -106,6 +106,23 @@ test('campaign search keeps mounted results through a background read and clears
  assert.deepEqual(replacements.slice(2),['']);
 });
 
+test('people search keeps the current list while dispatching a new query',()=>{
+ const search=source.slice(source.indexOf('  function search('),source.indexOf('  function openReference('));
+ const form={id:'campaign-search'}, query={value:'  Лоцман  '};
+ const params=[];
+ const sandbox=vm.createContext({
+  form,query,el:id=>id==='campaign-query'?query:null,
+  result:{people:[{name:'Проводник'}]},view:{query:''},navigationFocus:{},
+  load:options=>params.push(options.holdResults), prevented:()=>params.push('submit'),
+ });
+ vm.runInContext(search+"\nsearch({target:form,preventDefault:prevented});",sandbox);
+ assert.equal(sandbox.view.query,'Лоцман');
+ assert.equal(sandbox.navigationFocus,null);
+ assert.deepEqual(params,['submit',true]);
+ sandbox.result=null;
+ vm.runInContext('search({target:form,preventDefault:prevented});',sandbox);
+ assert.deepEqual(params,['submit',true,'submit',false]);
+});
 test('campaign route version tracks actual section and person changes within the same workspace',()=>{
  const navigate=source.slice(source.indexOf('  function selectView('),source.indexOf('  function search('));
  const sandbox=vm.createContext({
