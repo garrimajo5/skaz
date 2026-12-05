@@ -518,6 +518,34 @@ test('Escape closes the resource disclosure before the session menu and leaves a
  assert.deepEqual(JSON.parse(JSON.stringify(focus)),[['resources',{preventScroll:true}],['session']]);
 });
 
+test('closing a note returns to the resource menu when the original trigger is conflict-disabled',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const focus=[],dialog=$('#dialog'),menu=$('#quick-tools-toggle');
+  const note=$('#quick-note');
+  note.id='quick-note';
+  note.isConnected=true;
+  menu.focus=()=>focus.push('resources');
+  menu.getClientRects=()=>[];
+  let scope='first';
+  SkazStorage.contextKey=()=>scope;
+  function close({disabled=true,changeScope=false,elsewhere=false}={}){
+   workspaceDialogTrigger={trigger:note,route:routeVersion,context:scope};
+   note.disabled=disabled;
+   if(changeScope)scope='second';
+   dialog.open=false;
+   document.activeElement=elsewhere?{tagName:'INPUT'}:document.body;
+   restoreWorkspaceDialogFocus();
+  }
+  close();
+  close({disabled:false});
+  close({elsewhere:true});
+  close({changeScope:true});
+  return JSON.stringify(focus);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['resources']);
+});
+
 test('map omits combat controls and Quick Access brings them back',()=>{
  const h=harness();
  h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};page='map';render();");
