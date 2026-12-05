@@ -351,3 +351,33 @@ test('replacement invocation cannot duplicate the normal new grant and reopens w
  const next=walk(e.root).find(n=>n.name===replacement+':add'),box=walk(e.root).find(n=>n.type==='checkbox'&&n.value==='witch-sight'),option=next.children.find(o=>o.value==='witch-sight');
  next.value='witch-sight';next.emit('change');await e.button('Проверить повышение').onclick();box.checked=true;box.emit('change');assert.equal(next.value,'');assert.equal(option.disabled,true);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(next.children.find(o=>o.value==='devils-sight').disabled,false);box.checked=false;box.emit('change');assert.equal(option.disabled,false);assert.equal(next.value,'');
 });
+
+test('preview and retry keep the current focus decision across asynchronous boundaries',async()=>{
+ const fixture=environment();
+ let finish,body;
+ await fixture.mount(fixture.root,{
+  load:async()=>data(),
+  preview:()=>new Promise(resolve=>{finish=resolve;}),
+  send:async command=>{if(body){assert.equal(command,body);return saved();}body=command;throw Error('Lost');}
+ });
+ const check=fixture.button('Проверить повышение');
+ const apply=fixture.button('Подтвердить повышение');
+ const other=fixture.document.createElement('button');
+ check.focus();
+ const first=check.onclick();
+ other.focus();
+ finish(summary());
+ await first;
+ assert.equal(fixture.document.activeElement,other);
+ check.focus();
+ const second=check.onclick();
+ finish(summary());
+ await second;
+ assert.equal(fixture.document.activeElement.textContent,'Итог повышения');
+ apply.focus();
+ await apply.onclick();
+ const retry=fixture.button('Повторить сохранение');
+ assert.equal(fixture.document.activeElement,retry);
+ await retry.onclick();
+ assert.match(fixture.status(),/Сохранено: уровень 5/);
+});

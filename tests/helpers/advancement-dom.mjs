@@ -8,9 +8,10 @@ export class Element{
  append(e){this.children.push(e);e.parent=this;}
  replaceChildren(...children){this.children=[];for(const e of children)this.append(e);}
  setAttribute(k,v){this[k]=v;}
+ focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}
  addEventListener(k,fn){(this.listeners[k]??=[]).push(fn);}
  querySelectorAll(selector){const tags=selector.split(',');return walk(this).filter(e=>tags.includes(e.tagName));}
  emit(type){for(const fn of this.listeners[type]||[])fn({preventDefault(){}});this.parent?.emit(type);}
 }
 export const walk=root=>root.children.flatMap(e=>[e,...walk(e)]);
-export function environment(){const root=new Element('div'),ctx=vm.createContext({document:{createElement:tag=>new Element(tag)},crypto:{randomUUID:()=> 'mutation-ui-test'}});vm.runInContext(readFileSync(new URL('../../client/class-advancement.js',import.meta.url),'utf8')+';globalThis.editor=SkazClassAdvancement;',ctx);return {root,mount:ctx.editor.mount,button:text=>walk(root).find(e=>e.tagName==='button'&&e.textContent===text),status:()=>root.children[0].textContent};}
+export function environment(){const root=new Element('div'),document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;}};document.activeElement=document.body;const ctx=vm.createContext({document,crypto:{randomUUID:()=> 'mutation-ui-test'}});vm.runInContext(readFileSync(new URL('../../client/class-advancement.js',import.meta.url),'utf8')+';globalThis.editor=SkazClassAdvancement;',ctx);return {root,document,mount:ctx.editor.mount,button:text=>walk(root).find(e=>e.tagName==='button'&&e.textContent===text),status:()=>root.children[0].textContent};}

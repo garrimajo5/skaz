@@ -4,31 +4,127 @@ const SkazClassAdvancementShell=(()=>{
  const same=(a,b)=>a&&b&&a.identity===b.identity&&a.viewId===b.viewId&&a.characterId===b.characterId&&a.sessionId===b.sessionId;
  function sweep(){for(const item of mounted)if(!item.root.isConnected||!document.getElementById('dialog')?.open||!same(item.scope,scope()))item.destroy();}
  async function open(){
-  const captured=scope();if(!captured)return toast('Повышение сейчас недоступно. Сначала сохрани изменения героя.');
-  modal('<h2>Повышение уровня · 2014</h2><div id="class-advancement-host"></div>');
-  const root=document.getElementById('class-advancement-host');let closed=false,editor=null,loading=false,refreshOnClose=false,releaseSession;
-  const status=document.createElement('p');status.setAttribute('role','status');root.append(status);
-  const item={root,scope:captured,destroy(){if(closed)return;closed=true;transport.destroy();editor?.destroy();releaseExit();releaseSession?.();mounted.delete(item);root.replaceChildren();if(refreshOnClose&&same(captured,scope()))void SkazStorage.refreshAfterAdvancement();}};
-  const releaseExit=SkazPrivateExit.register(root,()=>editor?.pending||loading);mounted.add(item);releaseSession=SkazPersonalArtSession.register(item.destroy);
+  const captured=scope();
+  if(!captured)return toast('Повышение сейчас недоступно. Сначала сохрани изменения героя.');
+  modal('<h2 id="class-advancement-title">Повышение уровня · 2014</h2><div id="class-advancement-host" data-fit-dialog-viewport></div>');
+  const root=document.getElementById('class-advancement-host');
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  root.append(status);
+  let closed=false,editor=null,loading=false,refreshOnClose=false,releaseSession;
+  const item={root,scope:captured,destroy(){
+   if(closed)return;
+   closed=true;
+   transport.destroy();
+   editor?.destroy();
+   releaseExit();
+   releaseSession?.();
+   mounted.delete(item);
+   root.replaceChildren();
+   if(refreshOnClose&&same(captured,scope()))void SkazStorage.refreshAfterAdvancement();
+  }};
+  const releaseExit=SkazPrivateExit.register(root,()=>editor?.pending||loading);
+  mounted.add(item);
+  releaseSession=SkazPersonalArtSession.register(item.destroy);
   const transport=SkazClassAdvancementTransport.create({scope:captured,isCurrent:()=>!closed&&same(captured,scope())});
-  try{
-   const info=await transport.classes();if(closed)return;
-   if(!info.ready){status.textContent='Сначала сохрани свой класс, уровень и характеристики на листе героя.';return;}
-   status.textContent='Подтверди класс по правилам 2014. Поддерживаются отдельные подклассы SRD; черты, мультикласс и неподдерживаемые обязательные выборы требуют ручной сверки и блокируют повышение.';
-   const label=document.createElement('label');label.textContent=info.level>=20?'Класс для просмотра':'Класс для повышения';const select=document.createElement('select');label.append(select);root.append(label);
-   const empty=document.createElement('option');empty.value='';empty.textContent='Выбери свой класс';select.append(empty);
-   for(const c of info.classes){const o=document.createElement('option');o.value=c.slug;o.textContent=c.name.ru;select.append(o);}
-   if(info.classId){select.value=info.classId;select.disabled=true;}
-   const confirm=document.createElement('button');confirm.type='button';confirm.textContent=info.level>=20?'Показать умения':'Продолжить с этим классом';root.append(confirm);
-   confirm.onclick=async()=>{
-    if(loading||closed)return;if(!select.value){status.textContent='Выбери класс перед продолжением.';return;}
-    loading=true;confirm.disabled=true;const classId=select.value;
-    try{const first=await transport.plan(classId);if(closed)return;root.replaceChildren();let initial=first;
-     editor=await SkazClassAdvancement.mount(root,{load:()=>{if(initial){const value=initial;initial=null;return Promise.resolve(value);}return transport.plan(classId);},preview:q=>transport.preview(q),send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},onSaved:async()=>{refreshOnClose=false;await SkazStorage.reloadAfterArtTransfer();}});
-     if(closed)editor.destroy();
-    }catch(e){if(!closed)status.textContent=e.message;}finally{loading=false;if(!closed)confirm.disabled=false;}
-   };
-  }catch(e){if(!closed)status.textContent=e.message;}
+  const wantsFocus=origin=>document.activeElement===origin||document.activeElement===document.body;
+
+  async function loadClasses(){
+   const origin=document.activeElement;
+   status.textContent='Загружаю список классов…';
+   try{
+    const info=await transport.classes();
+    if(closed)return;
+    if(!info.ready){
+     status.textContent='Сначала сохрани свой класс, уровень и характеристики на листе героя.';
+     return;
+    }
+    if(info.level>=20){
+     const title=document.getElementById('class-advancement-title');
+     if(title)title.textContent='Умения класса · 2014';
+    }
+    status.textContent='Выбери класс по D&D 2014. Если мастер повышения не поддерживает нужные изменения, внеси их вручную на листе.';
+    const label=document.createElement('label');
+    label.className='advancement-field';
+    label.textContent=info.level>=20?'Класс для просмотра':'Класс для повышения';
+    const select=document.createElement('select');
+    label.append(select);
+    root.append(label);
+    const empty=document.createElement('option');
+    empty.value='';
+    empty.textContent='Выбери свой класс';
+    select.append(empty);
+    for(const entry of info.classes){
+     const option=document.createElement('option');
+     option.value=entry.slug;
+     option.textContent=entry.name.ru;
+     select.append(option);
+    }
+    if(info.classId){
+     select.value=info.classId;
+     select.disabled=true;
+    }
+    const confirm=document.createElement('button');
+    confirm.type='button';
+    confirm.className='primary';
+    confirm.textContent=info.level>=20?'Показать умения':'Продолжить с этим классом';
+    root.append(confirm);
+    if(wantsFocus(origin))(select.disabled?confirm:select).focus?.();
+    confirm.onclick=async()=>{
+     if(loading||closed)return;
+     if(!select.value){
+      status.textContent='Выбери класс перед продолжением.';
+      select.focus?.();
+      return;
+     }
+     const originalFocus=document.activeElement;
+     loading=true;
+     confirm.setAttribute('aria-disabled','true');
+     status.textContent='Загружаю план…';
+     const classId=select.value;
+     const classWasLocked=select.disabled;
+     select.disabled=true;
+     try{
+      const first=await transport.plan(classId);
+      if(closed)return;
+      root.replaceChildren();
+      let initial=first;
+      editor=await SkazClassAdvancement.mount(root,{
+       load:()=>{
+        if(initial){const value=initial;initial=null;return Promise.resolve(value);}
+        return transport.plan(classId);
+       },
+       preview:command=>transport.preview(command),
+       send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
+       onSaved:async()=>{refreshOnClose=false;await SkazStorage.reloadAfterArtTransfer();}
+      });
+      if(closed)editor.destroy();
+      else if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
+     }catch(error){
+      if(!closed)status.textContent=error.message;
+     }finally{
+      loading=false;
+      if(!closed&&!editor){
+       select.disabled=classWasLocked;
+       confirm.removeAttribute('aria-disabled');
+      }
+     }
+    };
+   }catch(error){
+    if(closed)return;
+    status.textContent=error.message;
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.textContent='Повторить загрузку классов';
+    root.append(retry);
+    if(wantsFocus(origin))retry.focus?.();
+    retry.onclick=()=>{
+     retry.remove();
+     return loadClasses();
+    };
+   }
+  }
+  await loadClasses();
  }
  if(typeof MutationObserver!=='undefined')new MutationObserver(sweep).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
  document.addEventListener('click',e=>{if(e.target.closest?.('#advance-class'))void open();});

@@ -659,8 +659,17 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{border-color:var(--
 input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger)}
 
 /* Keep advancement content inside its dialog, including short landscapes. */
-#dialog:has(#class-advancement-host){margin:auto;width:min(760px,calc(100% - 24px));max-width:760px;max-height:calc(100dvh - 24px);border-radius:var(--radius-l)}
-#dialog-content:has(#class-advancement-host){max-height:calc(100dvh - 26px);overscroll-behavior:contain}
+#dialog[data-class-advancement] { width:min(760px,calc(100% - 24px)); max-width:760px; }
+#dialog[data-class-advancement]:not([data-dialog-viewport]) {
+ margin:auto;
+ max-height:calc(100vh - 24px);
+ max-height:calc(100dvh - 24px);
+}
+#dialog[data-class-advancement]:not([data-dialog-viewport]) > #dialog-content {
+ max-height:calc(100vh - 26px);
+ max-height:calc(100dvh - 26px);
+ overscroll-behavior:contain;
+}
 
 /* Portrait and compact layouts keep navigation and every resource reachable. */
 @media(max-width:999px),(orientation:portrait),(max-height:599px){
