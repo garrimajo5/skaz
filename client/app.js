@@ -873,20 +873,22 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
  const sameScope=()=>openedRoute===routeVersion&&openedContext===SkazStorage.contextKey();
  returnToastFocus=()=>{
   if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
-  if(openedRoute!==routeVersion){
-   const entry=toastFocusEntry;
-   if(entry?.routeVersion===routeVersion&&entry.context===openedContext&&entry.target.isConnected){
-    entry.target.focus({preventScroll:true});
-    if(document.activeElement===entry.target)return entry.target;
-   }
-   const main=$('#main');
-   main?.focus({preventScroll:true});
-   return main;
+  const sameRoute=openedRoute===routeVersion;
+  if(sameRoute&&trigger&&trigger!==document.body&&!notification.contains(trigger)){
+   const target=trigger.isConnected?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
+   target?.focus({preventScroll:true});
+   if(target&&document.activeElement===target)return target;
   }
-  if(!trigger||trigger===document.body||notification.contains(trigger))return;
-  const target=trigger.isConnected?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
-  target?.focus({preventScroll:true});
-  return target;
+  // The submit button can remain connected inside a closed dialog.
+  const entry=toastFocusEntry;
+  if(entry?.routeVersion===routeVersion&&entry.context===openedContext&&entry.target.isConnected){
+   entry.target.focus({preventScroll:true});
+   if(document.activeElement===entry.target)return entry.target;
+  }
+  if(sameRoute)return;
+  const main=$('#main');
+  main?.focus({preventScroll:true});
+  return main;
  };
  const hide=()=>{
   const target=returnToastFocus();

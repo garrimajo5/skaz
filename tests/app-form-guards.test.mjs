@@ -274,6 +274,19 @@ test('closing or replacing a focused undo restores its current trigger without s
  assert.deepEqual(JSON.parse(output),[true,true,true]);
 });
 
+test('undo returns to health when the original submit cannot focus inside its closed dialog',()=>{
+ const h=harness({hash:'#spells'});
+ const restored=h.run(
+   "const notice=$('#toast'),undo=$('#undo');"+
+   "const closedSubmit={isConnected:true,focus(){}};"+
+   "const health={isConnected:true,focus({preventScroll}){if(preventScroll)document.activeElement=this;}};"+
+   "notice.contains=node=>node===undo; document.activeElement=closedSubmit;"+
+   "toast('Хиты изменены',()=>{}); document.activeElement=undo;"+
+   "rememberToastFocus({relatedTarget:health});undo.onclick();"+
+   "document.activeElement===health"
+ );
+ assert.equal(restored,true);
+});
 test('undo across screens returns to the destination focus only within the same game',()=>{
  const h=harness();
  const results=JSON.parse(h.run(`(()=>{
