@@ -220,9 +220,15 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-resource{display:grid;gap:6px}
 #class-advancement-host select{min-width:0;max-width:100%}
 #class-advancement-host .advancement-resource select{width:100%}
+#class-advancement-host .advancement-field { display:grid; gap:6px; margin-block:8px; }
+#class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
+#class-advancement-host button[aria-disabled=true] { cursor:wait; }
 #class-advancement-host .advancement-spells{max-height:300px;overflow:auto;overscroll-behavior:contain}
 #class-advancement-host .advancement-actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
 #class-advancement-host [hidden]{display:none}
+.advancement-summary{margin-top:16px;padding:16px}
+.advancement-summary h3{margin:0 0 8px}
+#class-advancement-host :is(h3,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #class-advancement-host legend{max-width:100%;overflow-wrap:anywhere}
 #class-advancement-host{overflow-wrap:anywhere}
 #class-advancement-host button{touch-action:manipulation}

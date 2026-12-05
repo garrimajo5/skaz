@@ -726,13 +726,14 @@ function modal(html,{retainView=false,onCancel=null}={}){
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
  if(typeof html==='string')content.innerHTML=html;
  else content.replaceChildren(html);
  const picker=content.querySelector('.catalog-picker');
+ dialog.toggleAttribute('data-class-advancement',Boolean(content.querySelector('#class-advancement-host')));
  if(picker)dialog.setAttribute('data-catalog-picker',picker.id);
  else dialog.removeAttribute('data-catalog-picker');
  const title=content.querySelector('h1,h2');
@@ -759,7 +760,10 @@ function restoreWorkspaceDialogFocus() {
  const {trigger}=previous;
  const focused = document.activeElement;
  if(trigger.isConnected&&!trigger.disabled){
-  if(trigger===focused)revealPlayDialogTrigger(trigger);
+  if(trigger===focused){
+   if(trigger.id==='advance-class')revealAboveWorkspaceDock(trigger);
+   else revealPlayDialogTrigger(trigger);
+  }
   return;
  }
  if (focused !== document.body && !dialog.contains(focused)) return;
@@ -767,6 +771,7 @@ function restoreWorkspaceDialogFocus() {
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
   if(trigger.id==='quick-note')revealQuickControl(replacement);
+  else if(trigger.id==='advance-class')revealAboveWorkspaceDock(replacement);
   else revealPlayDialogTrigger(replacement);
  }else if(trigger.id==='quick-note'){
   const menu=$('#quick-tools-toggle');
@@ -1242,6 +1247,7 @@ $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
   modalCancel=null;
   event.currentTarget.removeAttribute('data-catalog-picker');
+  event.currentTarget.removeAttribute('data-class-advancement');
   syncDialogViewport();
   releaseDialogNotice();
  }

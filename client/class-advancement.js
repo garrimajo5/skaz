@@ -94,17 +94,23 @@ el('p','Подтверждается прежний покровитель Ис�
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
-  const summary=el('div',undefined,root),actions=el('div',undefined,root);actions.className='advancement-actions';
+  const summary=el('section',undefined,root),actions=el('div',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;actions.className='dialog-actions advancement-actions';
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Сверить состояние и начать заново',actions);
+  for(const button of [check,apply,retry,reconcile])button.type='button';
+  check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
-  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;summary.replaceChildren();}
+  let planTitle;
+  function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
+  function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
+  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearSummary();}
   form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);form.addEventListener('change',()=>updateDependentChoices());form.addEventListener('submit',e=>e.preventDefault());
   async function refresh(){
    const mark=++epoch;const data=await load();if(closed||mark!==epoch)return;
    disabledBeforeLock.clear();updateDependentChoices=()=>{};form.replaceChildren();invalidate();
-   el('h2',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
+   planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
+   planTitle.tabIndex=-1;planTitle.setAttribute('data-advancement-plan','');
    if(!data.atMaximum)el('p','Повысятся максимальные хиты и выбранные данные. Текущие хиты не восстанавливаются. Ручные счётчики не присваиваются автоматически.',form);
    if(data.selectedRangerChoices){const section=el('section',undefined,form);el('h3','Выборы следопыта',section);for(const terrain of data.selectedRangerChoices.terrains)el('p',(terrain.acquiredLevel===null?'Прежняя местность, подтверждена на6: ':'Местность с'+terrain.acquiredLevel+'уровня: ')+(data.rangerTerrains?.find(o=>o.id===terrain.id)?.name||terrain.id),section);for(const enemy of data.selectedRangerChoices.enemies)el('p',(enemy.acquiredLevel===null?'Прежний враг, подтверждён на6: ':'Враг с'+enemy.acquiredLevel+'уровня: ')+rangerEnemyText(data,enemy),section);}
    if(data.selectedSubclass?.selectedAncestor)el('p','Драконий предок: '+data.selectedSubclass.selectedAncestor.name+' · '+data.selectedSubclass.selectedAncestor.damageName+'. Новый уровень автоматически добавляет +1 к максимуму хитов; прочие эффекты ручные.',form);
@@ -150,9 +156,9 @@ el('p','Подтверждается прежний покровитель Ис�
     const bind=el('button','Подключить выбранные ресурсы',fs);bind.type='button';
     bind.onclick=()=>{if(running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save();};
    }
-   const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);method.name='hpMethod';
+   const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);hpLabel.className='advancement-field';method.name='hpMethod';
    for(const [value,label]of [['fixed','Среднее значение'],['roll','Мой бросок кости']]){const o=el('option',label,method);o.value=value;}
-   const rollLabel=el('label','Результат броска',form),roll=el('input',undefined,rollLabel);roll.type='number';roll.min='1';roll.max=String(data.hitDie);roll.name='hpRoll';rollLabel.hidden=true;method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
+   const rollLabel=el('label','Результат броска',form),roll=el('input',undefined,rollLabel);roll.type='number';roll.min='1';roll.max=String(data.hitDie);roll.name='hpRoll';rollLabel.className='advancement-field';rollLabel.hidden=true;method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
    const controls=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null;
    function updateLoreSkills(){const known=lorePicker?lorePicker.known():[...(data.loreHistory?.baseline.skillIds||[]),...(data.loreHistory?.bonus.skillIds||[])],old=(data.loreHistory?.expertise||[]).flatMap(o=>o.skillIds);if(loreExpert)for(const row of loreExpert.rows){row.disabled=!known.includes(row.value)||old.includes(row.value);row.skillLabel.hidden=row.disabled;if(row.disabled)row.checked=false;}loreExpert?.update();}
    function skillPicker(parent,title,name,count,options=data.loreSkills){const group=el('fieldset',undefined,parent);el('legend',title,group);const counter=el('p','',group);counter.setAttribute('aria-live','polite');const list=el('div',undefined,group);list.className='advancement-spells';const rows=[];const read=()=>rows.filter(r=>r.checked).map(r=>r.value),update=()=>counter.textContent='Выбрано '+read().length+(count?' из '+count:'');for(const option of options){const label=el('label',undefined,list),box=el('input',undefined,label);box.skillLabel=label;box.type='checkbox';box.name=name;box.value=option.id;el('span',option.name,label);rows.push(box);box.addEventListener('change',update);}update();return {rows,read,update,group};}
@@ -299,18 +305,128 @@ el('p','Подтверждается прежний покровитель Ис�
      }}
    status.textContent=blocked?'Есть неподдерживаемый обязательный выбор. Сохранение недоступно.':'Выбери изменения и проверь итог до сохранения.';check.disabled=blocked;
    check.onclick=async()=>{
-    if(running||pending||blocked||closed)return;running=true;lock(true);invalidate();
-    const command={expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,fromLevel:data.fromLevel,hpMethod:method.value,hpRoll:method.value==='roll'&&roll.value!==''?Number(roll.value):null,choices:Object.fromEntries([...controls].map(([id,read])=>[id,read()]).filter(([,value])=>value!==undefined)),reviewedFeatures:reviews.filter(r=>r.box.checked).map(r=>r.feature)};
-    try{const result=await preview({...command,mutationId:newId()});if(closed)return;candidate=command;el('p','Максимум хитов: '+data.maxHp+' → '+(data.maxHp+result.hitPoints.maximumDelta)+'. Текущие: '+data.hp+'.',summary);if(result.primalChampion)el('p','Первобытный чемпион: Сила '+result.primalChampion.before.str+' → '+result.primalChampion.after.str+', Телосложение '+result.primalChampion.before.con+' → '+result.primalChampion.after.con+'. Пределы24; прибавка хитов включает новое Телосложение за прежние уровни. КД, скорость и инициатива не меняются.',summary);if(result.hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);el('p','Бонус мастерства: +'+result.proficiency.before+' → +'+result.proficiency.after+'.',summary);if(result.classSaveBenefits)el('p',result.classSaveBenefits.origin.name+': в спасбросках '+result.classSaveBenefits.saveProficiencies.map(k=>({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}[k])).join(', ')+' будет учтено владение без повторного бонуса.'+(result.classSaveBenefits.deathSaveProficiency?' В спасбросках от смерти также добавляется мастерство.':'')+' Ручные записи владений сохраняются.',summary);if(result.classCheckBenefits)el('p',result.classCheckBenefits.origin.name+': панель проверок покажет бонус +'+result.classCheckBenefits.bonus+' к проверкам СИЛ, ЛОВ и ТЕЛ без владения. Он не складывается с владением; спасброски и ручная инициатива не меняются.',summary);renderChosenChanges(summary,data,command);for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);if(result.unmanagedResources.length)el('p','Существующие ручные ресурсы не изменятся. Их максимумы нужно сверить отдельно.',summary);apply.hidden=false;status.textContent='Итог проверен. Подтверди повышение.';}catch(e){if(!closed)status.textContent=e.message;}finally{running=false;if(!closed)lock(false);}
+    if(running||pending||blocked||closed)return;
+    const origin=document.activeElement;
+    let nextFocus=check;
+    running=true;
+    lock(true);
+    invalidate();
+    status.textContent='Проверяю итог…';
+    const command={
+     expectedRevision:data.revision,
+     characterId:data.characterId,
+     classId:data.classId,
+     fromLevel:data.fromLevel,
+     hpMethod:method.value,
+     hpRoll:method.value==='roll'&&roll.value!==''?Number(roll.value):null,
+     choices:Object.fromEntries([...controls].map(([id,read])=>[id,read()]).filter(([,value])=>value!==undefined)),
+     reviewedFeatures:reviews.filter(review=>review.box.checked).map(review=>review.feature)
+    };
+    try{
+     const result=await preview({...command,mutationId:newId()});
+     if(closed)return;
+     candidate=command;
+     summary.hidden=false;
+     nextFocus=el('h3','Итог повышения',summary);
+     nextFocus.tabIndex=-1;
+     el('p','Максимум хитов: '+data.maxHp+' → '+(data.maxHp+result.hitPoints.maximumDelta)+'. Текущие: '+data.hp+'.',summary);
+     if(result.primalChampion){
+      const {before,after}=result.primalChampion;
+      el('p','Первобытный чемпион: Сила '+before.str+' → '+after.str+', Телосложение '+before.con+' → '+after.con+'. Пределы24; прибавка хитов включает новое Телосложение за прежние уровни. КД, скорость и инициатива не меняются.',summary);
+     }
+     if(result.hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
+     el('p','Бонус мастерства: +'+result.proficiency.before+' → +'+result.proficiency.after+'.',summary);
+     if(result.classSaveBenefits){
+      const {origin,saveProficiencies,deathSaveProficiency}=result.classSaveBenefits;
+      const names={str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'};
+      el('p',origin.name+': в спасбросках '+saveProficiencies.map(key=>names[key]).join(', ')+' будет учтено владение без повторного бонуса.'+(deathSaveProficiency?' В спасбросках от смерти также добавляется мастерство.':'')+' Ручные записи владений сохраняются.',summary);
+     }
+     if(result.classCheckBenefits){
+      const {origin,bonus}=result.classCheckBenefits;
+      el('p',origin.name+': панель проверок покажет бонус +'+bonus+' к проверкам СИЛ, ЛОВ и ТЕЛ без владения. Он не складывается с владением; спасброски и ручная инициатива не меняются.',summary);
+     }
+     renderChosenChanges(summary,data,command);
+     for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);
+     for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);
+     if(result.unmanagedResources.length)el('p','Существующие ручные ресурсы не изменятся. Их максимумы нужно сверить отдельно.',summary);
+     apply.hidden=false;
+     check.className='';
+     status.textContent='Итог проверен. Подтверди повышение.';
+    }catch(error){
+     if(!closed)status.textContent=error.message;
+    }finally{
+     running=false;
+     if(!closed){lock(false);restoreFocus(origin,nextFocus);}
+    }
    };
   }
   async function save(){
-   if(running||!pending||closed)return;running=true;lock(true);status.textContent=pendingKind==='bind'?'Подключаю ресурсы…':'Сохраняю повышение…';
-   try{const result=await send(pending,pendingKind);if(closed)return;pending=null;candidate=null;apply.hidden=true;retry.hidden=true;summary.replaceChildren();if(pendingKind==='bind'){try{await refresh();if(!closed)status.textContent='Ресурсы подключены. Теперь выбери повышение уровня.';}catch(e){if(!closed){status.textContent='Ресурсы сохранены, но обновить героя не удалось. Сверь состояние перед повышением.';reconcile.hidden=false;}}}else{form.replaceChildren();check.hidden=true;status.textContent='Сохранено: уровень '+result.characterSheet.level+'. Максимум хитов '+result.state.maxHp+'.';try{await onSaved(result);}catch{if(!closed)status.textContent+=' Обнови экран героя, чтобы увидеть изменения.';}}}
-   catch(e){if(closed)return;status.textContent=e.message+(e.notApplied?' Команда не применена. Сверь героя перед новым выбором.':' Для безопасного повтора используй ту же команду.');retry.hidden=e.notApplied===true;reconcile.hidden=e.notApplied!==true;apply.hidden=true;}
-   finally{running=false;if(!closed){retry.disabled=false;if(pending)lock(true);}}
+   if(running||!pending||closed)return;
+   const origin=document.activeElement;
+   let nextFocus=null;
+   running=true;
+   lock(true);
+   status.textContent=pendingKind==='bind'?'Подключаю ресурсы…':'Сохраняю повышение…';
+   try{
+    const result=await send(pending,pendingKind);
+    if(closed)return;
+    pending=null;
+    candidate=null;
+    apply.hidden=true;
+    retry.hidden=true;
+    clearSummary();
+    if(pendingKind==='bind'){
+     try{
+      await refresh();
+      if(!closed){status.textContent='Ресурсы подключены. Теперь выбери повышение уровня.';nextFocus=planTitle;}
+     }catch{
+      if(!closed){
+       status.textContent='Ресурсы сохранены, но обновить героя не удалось. Сверь состояние перед повышением.';
+       reconcile.hidden=false;
+       nextFocus=reconcile;
+      }
+     }
+    }else{
+     form.replaceChildren();
+     check.hidden=true;
+     status.textContent='Сохранено: уровень '+result.characterSheet.level+'. Максимум хитов '+result.state.maxHp+'.';
+     try{await onSaved(result);}catch{if(!closed)status.textContent+=' Обнови экран героя, чтобы увидеть изменения.';}
+    }
+   }catch(error){
+    if(closed)return;
+    status.textContent=error.message+(error.notApplied?' Команда не применена. Сверь героя перед новым выбором.':' Для безопасного повтора используй ту же команду.');
+    retry.hidden=error.notApplied===true;
+    reconcile.hidden=error.notApplied!==true;
+    apply.hidden=true;
+    nextFocus=error.notApplied?reconcile:retry;
+   }finally{
+    running=false;
+    if(!closed){
+     retry.disabled=false;
+     if(pending)lock(true);
+     restoreFocus(origin,nextFocus);
+    }
+   }
   }
-  reconcile.onclick=async()=>{if(running||closed)return;running=true;pending=null;candidate=null;reconcile.hidden=true;retry.hidden=true;check.hidden=false;check.disabled=true;try{await refresh();}catch(e){if(!closed){status.textContent=e.message;reconcile.hidden=false;}}finally{running=false;}};
+  reconcile.onclick=async()=>{
+   if(running||closed)return;
+   const origin=document.activeElement;
+   let nextFocus;
+   running=true;
+   pending=null;
+   candidate=null;
+   reconcile.hidden=true;
+   retry.hidden=true;
+   check.hidden=false;
+   check.disabled=true;
+   try{await refresh();nextFocus=planTitle;}
+   catch(error){
+    if(!closed){status.textContent=error.message;reconcile.hidden=false;nextFocus=reconcile;}
+   }finally{
+    running=false;
+    if(!closed)restoreFocus(origin,nextFocus);
+   }
+  };
   apply.onclick=()=>{if(!candidate||pending||running||closed)return;pendingKind='advance';pending=JSON.stringify({...candidate,mutationId:newId()});return save();};retry.onclick=save;
   try{await refresh();}catch(e){if(!closed)status.textContent=e.message;}
   return {get pending(){return !!pending||running;},destroy(){closed=true;epoch++;pending=null;root.replaceChildren();}};
