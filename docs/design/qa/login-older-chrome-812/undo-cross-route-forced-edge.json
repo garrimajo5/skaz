@@ -1,0 +1,155 @@
+{
+  "browser": "158.0.4370.61",
+  "results": [
+    {
+      "profile": {
+        "width": 700,
+        "height": 292,
+        "theme": "polar",
+        "route": "play",
+        "destination": "hero"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "hero",
+        "sourcePosition": 69,
+        "targetPosition": 31,
+        "focusedNavigation": true,
+        "keyboard": {
+          "focused": true,
+          "visible": true,
+          "outline": "solid",
+          "width": "2px",
+          "name": "Отменить"
+        },
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 292,
+        "theme": "polar",
+        "route": "play",
+        "destination": "hero"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "hero",
+        "sourcePosition": 85,
+        "targetPosition": 33,
+        "focusedNavigation": true,
+        "keyboard": {
+          "focused": true,
+          "visible": true,
+          "outline": "solid",
+          "width": "2px",
+          "name": "Отменить"
+        },
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "atlas",
+        "route": "spells",
+        "destination": "inventory"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "inventory",
+        "sourcePosition": 218,
+        "targetPosition": 218,
+        "focusedNavigation": true,
+        "keyboard": {
+          "focused": true,
+          "visible": true,
+          "outline": "solid",
+          "width": "2px",
+          "name": "Отменить"
+        },
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "atlas",
+        "route": "spells",
+        "destination": "inventory"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "inventory",
+        "sourcePosition": 218,
+        "targetPosition": 218,
+        "focusedNavigation": true,
+        "keyboard": {
+          "focused": true,
+          "visible": true,
+          "outline": "solid",
+          "width": "2px",
+          "name": "Отменить"
+        },
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "coal",
+        "route": "inventory",
+        "destination": "library"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "library",
+        "sourcePosition": 223,
+        "targetPosition": 223,
+        "focusedNavigation": true,
+        "keyboard": {
+          "focused": true,
+          "visible": true,
+          "outline": "solid",
+          "width": "2px",
+          "name": "Отменить"
+        },
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "coal",
+        "route": "inventory",
+        "destination": "library"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "library",
+        "sourcePosition": 223,
+        "targetPosition": 223,
+        "focusedNavigation": true,
+        "keyboard": {
+          "focused": true,
+          "visible": true,
+          "outline": "solid",
+          "width": "2px",
+          "name": "Отменить"
+        },
+        "writes": 2,
+        "hp": 40
+      }
+    }
+  ]
+}

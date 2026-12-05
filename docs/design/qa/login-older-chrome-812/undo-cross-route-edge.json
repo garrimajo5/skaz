@@ -1,0 +1,149 @@
+{
+  "browser": "158.0.4370.61",
+  "results": [
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "theme": "polar",
+        "route": "play",
+        "destination": "hero"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "hero",
+        "sourcePosition": 173,
+        "targetPosition": 173,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "theme": "polar",
+        "route": "play",
+        "destination": "hero"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "hero",
+        "sourcePosition": 171,
+        "targetPosition": 171,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 292,
+        "theme": "polar",
+        "route": "play",
+        "destination": "hero"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "hero",
+        "sourcePosition": 66,
+        "targetPosition": 59,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 292,
+        "theme": "polar",
+        "route": "play",
+        "destination": "hero"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "hero",
+        "sourcePosition": 66,
+        "targetPosition": 66,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "atlas",
+        "route": "spells",
+        "destination": "inventory"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "inventory",
+        "sourcePosition": 213,
+        "targetPosition": 286,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "atlas",
+        "route": "spells",
+        "destination": "inventory"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "inventory",
+        "sourcePosition": 213,
+        "targetPosition": 286,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "coal",
+        "route": "inventory",
+        "destination": "library"
+      },
+      "legacy": false,
+      "destinationProof": {
+        "route": "library",
+        "sourcePosition": 223,
+        "targetPosition": 393,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "coal",
+        "route": "inventory",
+        "destination": "library"
+      },
+      "legacy": true,
+      "destinationProof": {
+        "route": "library",
+        "sourcePosition": 223,
+        "targetPosition": 311,
+        "focusedNavigation": true,
+        "writes": 2,
+        "hp": 40
+      }
+    }
+  ]
+}
