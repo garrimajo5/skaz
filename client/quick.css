@@ -87,7 +87,7 @@ body[data-theme="atlas"]{--muted:#52665b;--warn:#805916}
 .play-mode-switch{display:flex;gap:4px;flex-shrink:0}.play-mode-switch button{min-height:44px;padding:6px 10px;font-size:12px}.play-mode-switch button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .play-stats{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}.play-stats b{font-size:18px}
 .play-screen .panel{padding:12px;min-height:0}.play-screen h2{font-size:16px;margin:0 0 8px}.play-spells{display:flex;flex-direction:column}.play-list{display:grid;gap:4px}.play-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:44px;padding:6px 10px;text-align:left;font-size:14px}.play-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.play-row span{font-size:12px;color:var(--muted);flex-shrink:0}.play-side{display:grid;grid-template-rows:auto 1fr;gap:12px;min-height:0}.play-item{display:flex;gap:8px;min-width:0}.play-item>.play-row{flex:1}.play-item>button:last-child{min-width:44px}.play-last{display:flex;flex-direction:column}.play-last p{margin:4px 0 8px;font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.play-last button{margin-top:auto;min-height:44px}.play-screen .small{font-size:12px;margin:6px 0 0}
-#dialog:has(#play-search-panel){width:min(800px,calc(100% - 24px))}#play-search-form{display:grid;grid-template-columns:1fr auto;gap:8px}#play-search-form label{grid-column:1/-1}.play-search-feedback{margin-top:12px}#play-search-results{display:grid;gap:8px}
+#play-search-form{display:grid;grid-template-columns:1fr auto;gap:8px}#play-search-form label{grid-column:1/-1}.play-search-feedback{margin-top:12px}#play-search-results{display:grid;gap:8px}
 @media(max-width:950px){.play-mode-switch button{padding-inline:8px}}
 @media(max-width:700px){.play-mode-switch{gap:2px}.play-mode-switch button{padding-inline:6px}header .campaign{display:none}}
 .play-row span{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.play-last>strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -413,23 +413,43 @@ nav i[hidden]{display:none}
 #spellbook-save[data-spellbook-save="retry"] > .spellbook-save-retry { visibility: visible; }
 #spellbook-save[aria-disabled="true"] { cursor: default; }
 
-/* Keep the form in place while the previous results have been invalidated. */
-#dialog:not([data-play-search-viewport]) #play-search-feedback {
- min-block-size: var(--play-search-feedback-floor, 0px);
+/* Anchor the search controls; only the feedback and results need to scroll. */
+#dialog:has(#play-search-panel) {
+ --play-search-offset: clamp(8px, 8dvh, 80px);
+ --play-search-height: calc(100dvh - var(--play-search-offset));
+ width: min(800px, calc(100% - 24px));
+ max-height: calc(var(--play-search-height) - 8px);
+ margin: var(--play-search-offset) auto 0;
+}
+#dialog-content:has(#play-search-panel) {
+ display: flex;
+ flex-direction: column;
+ max-height: calc(var(--play-search-height) - 10px);
+ scrollbar-gutter: auto;
+}
+#play-search-panel {
+ display: flex;
+ flex-direction: column;
+ min-height: 0;
+}
+#play-search-panel > :is(h2, form) { flex: none; }
+#play-search-feedback {
+ min-height: 0;
+ overflow: auto;
+ overscroll-behavior: contain;
+ scrollbar-gutter: stable;
+ scroll-padding-block: 4px;
+ padding: 4px;
 }
 
 /* Short search dialogs preserve space for the result list. */
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
  #dialog:has(#play-search-panel) {
-  margin: auto;
+  --play-search-offset: 8px;
   width: min(560px, calc(100% - 16px));
-  max-height: calc(100dvh - 8px);
   border-radius:var(--radius-l);
  }
- #dialog-content:has(#play-search-panel) {
-  padding: 8px 12px;
-  max-height: calc(100dvh - 10px);
- }
+ #dialog-content:has(#play-search-panel) { padding: 8px 12px; }
  #dialog:has(#play-search-panel) > .dialog-close {
   inset-block-start: 8px;
   inset-inline-end: 8px;
@@ -452,29 +472,36 @@ nav i[hidden]{display:none}
  .play-search-feedback { margin-top: 8px; }
 }
 
+/* Keep a full result readable in a short landscape window with large text. */
+@media (max-height: 280px) and (min-width: 480px) and (orientation: landscape) {
+ #play-search-panel h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+ }
+ #play-search-form {
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  margin-inline-end: 52px;
+ }
+ #play-search-form label {
+  grid-column: auto;
+  align-self: center;
+  margin: 0;
+ }
+}
+
 /* A software keyboard reduces the visible area without resizing the page. */
 #dialog[data-play-search-viewport]:has(#play-search-panel) {
  position: fixed;
  inset-block-start: calc(var(--play-search-top) + 4px);
  inset-block-end: auto;
  margin-block: 0;
- max-height: calc(var(--play-search-height) - 8px);
 }
 #dialog[data-play-search-viewport] > #dialog-content:has(#play-search-panel) {
  padding: 8px 12px;
- max-height: calc(var(--play-search-height) - 10px);
-}
-#dialog[data-play-search-viewport] #play-search-panel {
- display: flex;
- flex-direction: column;
- max-height: calc(var(--play-search-height) - 26px);
-}
-#dialog[data-play-search-viewport] #play-search-panel > :is(h2, form) { flex: none; }
-#dialog[data-play-search-viewport] #play-search-panel .play-search-feedback {
- min-height: 0;
- overflow: auto;
- overscroll-behavior: contain;
- padding: 4px;
 }
 
 #dialog[data-play-search-viewport="compact"] > #dialog-content:has(#play-search-panel) {
@@ -484,10 +511,8 @@ nav i[hidden]{display:none}
  inset-block-start: 5px;
  inset-inline-end: 12px;
 }
-#dialog[data-play-search-viewport="compact"] #play-search-panel {
- max-height: calc(var(--play-search-height) - 18px);
-}
 #dialog[data-play-search-viewport="compact"] #play-search-form {
+ grid-template-columns: minmax(0, 1fr) auto;
  margin-inline-end: 52px;
 }
 #dialog[data-play-search-viewport="compact"] #play-search-panel :is(h2, label) {
