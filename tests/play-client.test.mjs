@@ -1037,10 +1037,14 @@ test('editing the spell picker query clears displayed results and invalidates a 
 
 test('the common picker viewport follows the keyboard area and clears on close or zoom',async()=>{
  const attributes=new Map(),rules=new Map();
+ const content={getBoundingClientRect:()=>({top:100})};
+ let resultsTop=164;
+ const results={getBoundingClientRect:()=>({top:resultsTop})};
+ const picker={parentElement:content,querySelector:()=>results};
  const dialog={
   open:false,
   searchPanel:true,
-  querySelector:selector=>selector==='.catalog-picker'&&dialog.searchPanel?{}:null,
+  querySelector:selector=>selector==='.catalog-picker'&&dialog.searchPanel?picker:null,
   setAttribute:(name,value)=>attributes.set(name,value),
   getAttribute:name=>attributes.get(name)??null,
   hasAttribute:name=>attributes.has(name),
@@ -1048,7 +1052,7 @@ test('the common picker viewport follows the keyboard area and clears on close o
   style:{setProperty:(name,value)=>rules.set(name,value),removeProperty:name=>rules.delete(name)},
  };
  const viewport={height:311.8,offsetTop:138.4,scale:1};
- const h=harness({dialog});
+ const h=harness({dialog,environment:{getComputedStyle:()=>({maxHeight:rules.get('--catalog-picker-height'),paddingBottom:'8px'})}});
  const sync=()=>h.ui.updatePickerViewport(dialog,viewport,568);
  sync();
  assert.equal(attributes.size,0);
@@ -1065,9 +1069,15 @@ test('the common picker viewport follows the keyboard area and clears on close o
  h.document.activeElement=field;
  let buttonFocused=false;
  form.querySelector=()=>({focus:()=>{buttonFocused=true;}});
- viewport.height=71;
+ viewport.height=173;
+ resultsTop=260;
  sync();
  assert.equal(attributes.get('data-catalog-picker-viewport'),'compact');
+ resultsTop=160;
+ sync();
+ assert.equal(attributes.get('data-catalog-picker-viewport'),'');
+ resultsTop=260;
+ sync();
  const response=form.onsubmit({preventDefault(){}});
  assert.equal(buttonFocused,true);
  h.requests.at(-1).resolve({ok:true,json:async()=>({entries:[]})});

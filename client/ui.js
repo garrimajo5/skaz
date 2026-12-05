@@ -82,11 +82,18 @@ const SkazUI = (()=>{
  // A software keyboard can shrink the visible area without resizing the page.
  function updatePickerViewport(dialog,viewport,layoutHeight){
   if(!dialog||!viewport)return;
-  const reduced=dialog.open&&dialog.querySelector('.catalog-picker')&&viewport.scale===1&&layoutHeight-viewport.height>48;
+  const picker=dialog.open&&dialog.querySelector('.catalog-picker');
+  const reduced=picker&&viewport.scale===1&&layoutHeight-viewport.height>48;
   if(reduced){
-   dialog.setAttribute('data-catalog-picker-viewport',viewport.height<172?'compact':'');
+   dialog.setAttribute('data-catalog-picker-viewport','');
    dialog.style.setProperty('--catalog-picker-top',Math.ceil(viewport.offsetTop)+'px');
    dialog.style.setProperty('--catalog-picker-height',Math.floor(viewport.height)+'px');
+   const content=picker.parentElement,results=picker.querySelector('.catalog-picker-results');
+   const {maxHeight,paddingBottom}=getComputedStyle(content);
+   const start=results.getBoundingClientRect().top-content.getBoundingClientRect().top;
+   const height=Number.parseFloat(maxHeight)||viewport.height;
+   const minimumResultHeight=64;
+   if(height-start-Number.parseFloat(paddingBottom)<minimumResultHeight)dialog.setAttribute('data-catalog-picker-viewport','compact');
   }else if(dialog.hasAttribute('data-catalog-picker-viewport')){
    dialog.removeAttribute('data-catalog-picker-viewport');
    dialog.style.removeProperty('--catalog-picker-top');
