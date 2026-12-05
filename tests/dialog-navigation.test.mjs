@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../client/app.js',import.meta.url),'utf8');
-const modal=source.slice(source.indexOf('let actorDialogTrigger = null;'),source.indexOf('function closeModal('));
+const dialogStart=source.indexOf('let workspaceDialogTrigger = null;');
+const dialogEnd=source.indexOf('function closeModal(');
+assert.ok(dialogStart>=0&&dialogEnd>dialogStart,'dialog fixture source is present');
+const modal=source.slice(dialogStart,dialogEnd);
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
  let opened=0,focused=0;
  let title={id:'related-card-title'};
@@ -56,32 +59,32 @@ for(const id of ['workspace-health','workspace-wallet']) test(id+' dialog restor
   document.activeElement = body;
  };
  openActorDialog();
- vm.runInContext('restoreActorDialogFocus()', context);
+ vm.runInContext('restoreWorkspaceDialogFocus()', context);
  assert.deepEqual(focusOptions, [{preventScroll: true}]);
 
  openActorDialog();
  document.activeElement = content;
- vm.runInContext('restoreActorDialogFocus()', context);
+ vm.runInContext('restoreWorkspaceDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
  openActorDialog();
  document.activeElement = newerFocus;
- vm.runInContext('restoreActorDialogFocus()', context);
+ vm.runInContext('restoreWorkspaceDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
  openActorDialog();
  context.routeVersion++;
- vm.runInContext('restoreActorDialogFocus()', context);
+ vm.runInContext('restoreWorkspaceDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 
  openActorDialog();
  context.SkazStorage.contextKey = () => 'campaign B';
- vm.runInContext('restoreActorDialogFocus()', context);
+ vm.runInContext('restoreWorkspaceDialogFocus()', context);
  assert.equal(focusOptions.length, 2);
 });
 
 test('campaign return keeps the shortcut when visible and falls back to the visible campaign entry after rotation', () => {
- const body=source.slice(source.indexOf('function campaignReturnTarget(){'),source.indexOf('let actorDialogTrigger = null;'));
+ const body=source.slice(source.indexOf('function campaignReturnTarget(){'),dialogStart);
  const focused=[], pages=[];
  let wide=true;
  const option=(name,shown)=>({
