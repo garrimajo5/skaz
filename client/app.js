@@ -4,7 +4,7 @@ let state;try{state={...structuredClone(initial),...JSON.parse(localStorage.getI
 if(location.protocol!=='file:')state=structuredClone(initial);
 state.theme=SkazStorage.preference();
 if(!['polar','coal','atlas'].includes(state.theme))state.theme='polar';
-let campaignReturn=null, campaignEntry=null;
+let campaignReturn=null, campaignEntry=null, summonCatalogReturn=null;
 // Changes when the player selects a different workspace view, including within the same hash.
 let routeVersion=0;
 let page='hero',spellFilter='all',spellQuery='',spellLevel='all',place='lighthouse',paused=false;
@@ -250,9 +250,14 @@ function updatePreparationResources(main,settled,resourceQueueChanged){
  mountedPreparation.actor=actor;
  return true;
 }
+function currentSummonCatalogReturn(){
+ if(page!=='library'||!summonCatalogReturn||summonCatalogReturn.context!==SkazStorage.contextKey())return null;
+ return summonCatalogReturn.resume;
+}
 function library(){
  return renderPreparation({
   title:'Справочник',
+  actions:currentSummonCatalogReturn()?'<button type="button" id="catalog-return-to-summons" class="text-button"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К призывам</button>':'',
   content:SkazCatalog.view({showTitle:false}),
  });
 }
@@ -595,7 +600,7 @@ function syncWorkspaceNavigation(){
   }
  });
 }
-function go(p, campaignSection=null, {scrollTop=0}={}){
+function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
  const entersCampaign=p==='campaign'&&page!=='campaign';
@@ -607,6 +612,8 @@ function go(p, campaignSection=null, {scrollTop=0}={}){
   if(page==='play')SkazPlay.captureFocus();
   campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
+ if(p!=='library')summonCatalogReturn=null;
+ else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
  if(page!==p)routeVersion++;
  page=p;
  campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;
@@ -1167,6 +1174,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  const title=key==='inspiration'?'Вдохновение барда · к8':level+' круг';
  if(SkazStorage.resourceDelta&&location.protocol!=='file:'){resourceAction(key==='inspiration'?{kind:'inspiration'}:{kind:'slot',level},delta,title+': '+before+' → '+next);return;}
  change(title+': '+before+' → '+next,()=>{if(key==='inspiration')state.inspiration=next;else state.slots[level]=next;log(title,before+' → '+next,'Ресурс')});return;
+ }
+ if(b.id==='catalog-return-to-summons'){
+  currentSummonCatalogReturn()?.();
+  return;
  }
  if(b.id==='play-resource-toggle'||b.id==='quick-filter-exhausted'){
   const view=getQuickResourceView();

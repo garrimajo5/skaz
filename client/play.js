@@ -196,14 +196,15 @@ const SkazPlay = (()=>{
    '</div></form></section>',{onCancel:returnToDraft?cancelCreation:null});
   const dialog=document.getElementById('play-summon-dialog');
   const form=document.getElementById('play-summon-form');
-  const valid=()=>active()&&activeSummon()===activeMember&&captured===battleKey&&document.getElementById('dialog').open&&
+  const sameSummon=()=>activeSummon()===activeMember&&captured===battleKey;
+  const valid=()=>active()&&sameSummon()&&document.getElementById('dialog').open&&
    document.getElementById('play-summon-dialog')===dialog;
   const keepDraft=focusId=>{
    const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
    const content=document.getElementById('dialog-content');
    const scrollTop=content.scrollTop;
    return ()=>{
-    manageSummons(triggerId);
+    manageSummons(triggerId,mode,returnToDraft);
     const fields=document.getElementById('play-summon-form').elements;
     for(const [field,value] of draft)fields[field].value=value;
     content.scrollTop=scrollTop;
@@ -216,8 +217,14 @@ const SkazPlay = (()=>{
    const button=event.target.closest('button');
    if(!button||!valid())return;
    if(button.id==='play-summon-bestiary'){
+    const resume=keepDraft(button.id),scrollTop=window.scrollY;
     closeModal();
-    SkazCatalog.openBestiary();
+    SkazCatalog.openBestiary(()=>{
+     if(!sameSummon())return;
+     go('play',null,{scrollTop});
+     document.getElementById(triggerId)?.focus({preventScroll:true});
+     resume();
+    });
     return;
    }
    if(button.id==='play-summon-new'){
