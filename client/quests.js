@@ -56,15 +56,28 @@ const SkazQuests = (() => {
   }
   async function load(keepResults = false) {
     const requestId = ++serial, requestedKey = SkazStorage.snapshotKey();
+    const isCurrent = () => requestId === serial && requestedKey === SkazStorage.snapshotKey() &&
+      focusStep?.snapshot !== requestedKey;
     if (!keepResults) { status = failed() ? 'retrying' : 'loading'; refresh(); }
     try {
       const result = await SkazStorage.questsData();
-      if (requestId !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
-      if (keepResults && JSON.stringify(data) === JSON.stringify(result.quests)) return;
+      if (!isCurrent()) return;
+      if (keepResults && JSON.stringify(data) === JSON.stringify(result.quests)) {
+        focusStep?.input.removeAttribute('aria-disabled');
+        focusStep = null;
+        return;
+      }
       data = result.quests; status = 'ready'; offset = Math.min(offset, Math.floor(Math.max(0,filtered().length-1)/limit)*limit);
-    } catch (e) { if (requestId !== serial || requestedKey !== SkazStorage.snapshotKey()) return; status = 'error'; error = e.message || 'Проверь соединение'; }
+    } catch (e) { if (!isCurrent()) return; status = 'error'; error = e.message || 'Проверь соединение'; }
+    const focused = focusStep && document.activeElement === focusStep.input ? focusStep : null;
+    focusStep = null;
     refresh();
-    if (focusStep) { const input = document.querySelector(`[data-personal-quest="${focusStep.quest}"][data-personal-step="${focusStep.step}"]`); const details = input?.closest?.('details'); if (details) details.open = true; input?.focus({ preventScroll: true }); focusStep = null; }
+    if (focused && document.activeElement === document.body) {
+      const input = document.querySelector(`[data-personal-quest="${focused.quest}"][data-personal-step="${focused.step}"]`);
+      const details = input?.closest('details');
+      if (details) details.open = true;
+      input?.focus({ preventScroll: true });
+    }
   }
   document.addEventListener('submit', event => {
     if (event.target.id !== 'personal-quest-search') return;
@@ -91,10 +104,18 @@ const SkazQuests = (() => {
     if (!input.dataset.personalStep) return;
     const quest = data.find(q => q.id === input.dataset.personalQuest), step = quest?.steps.find(s => s.id === input.dataset.personalStep);
     if (!step) return;
-    focusStep = { quest: quest.id, step: step.id };
-    const done = input.checked; input.checked = step.done; input.disabled = true;
+    const done = input.checked;
+    input.checked = step.done;
+    if (focusStep || input.getAttribute('aria-disabled') === 'true') return;
+    const request = { quest: quest.id, step: step.id, input, snapshot:key };
+    focusStep = request;
+    input.setAttribute('aria-disabled','true');
     try { await SkazStorage.setQuestStep(quest, step.id, done, key); }
-    catch (e) { toast(e.message || 'Не удалось сохранить этап'); refresh(); }
+    catch (e) {
+      if (focusStep === request) focusStep = null;
+      if (SkazStorage.can?.('shared')) input.removeAttribute('aria-disabled');
+      toast(e.message || 'Не удалось сохранить этап');
+    }
   });
   return { view, updateResources };
 })();
