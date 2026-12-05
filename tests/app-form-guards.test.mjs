@@ -42,20 +42,21 @@ test('viewport changes reveal a hidden section field without touching a visible 
    window.innerHeight=240;
    const content={getBoundingClientRect:()=>({top:12,bottom:228})};
    const fields={getBoundingClientRect:()=>({top:60,bottom:200})};
-   let controlBounds={top:260,bottom:310},isSection=true,overflowY='visible';
+   let controlBounds={top:260,bottom:310},isSection=true,fitted=false,overflowY='visible';
    getComputedStyle=()=>({overflowY});
    document.activeElement={
-    matches:()=>isSection,
+    matches:selector=>selector.includes('data-dialog-viewport')?fitted:isSection,
     closest:selector=>selector==='#dialog-content'?content:fields,
     getBoundingClientRect:()=>controlBounds,
     scrollIntoView:options=>scrolled.push(options)
    };
-   revealSectionFormField();
-   controlBounds={top:100,bottom:150};revealSectionFormField();
-   overflowY='auto';controlBounds={top:210,bottom:224};revealSectionFormField();
-   isSection=false;controlBounds={top:300,bottom:340};revealSectionFormField();
+   revealWorkspaceDialogControl();
+   controlBounds={top:100,bottom:150};revealWorkspaceDialogControl();
+   overflowY='auto';controlBounds={top:210,bottom:224};revealWorkspaceDialogControl();
+   isSection=false;controlBounds={top:300,bottom:340};revealWorkspaceDialogControl();
+   fitted=true;overflowY='visible';controlBounds={top:204,bottom:252};revealWorkspaceDialogControl();
    JSON.stringify(scrolled)`);
- assert.deepEqual(JSON.parse(result),Array(2).fill({block:'nearest',inline:'nearest',behavior:'instant'}));
+ assert.deepEqual(JSON.parse(result),Array(3).fill({block:'nearest',inline:'nearest',behavior:'instant'}));
 });
 
 test('short landscape reveals obscured character tabs only from the page top',()=>{
