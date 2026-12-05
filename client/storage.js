@@ -1086,14 +1086,26 @@ const SkazStorage = (() => {
   function readInventoryItem(item, returnToRead) {
     if(!item?.entry)return;
     const entry=item.entry,info=entry.item||entry.artifact;
-    const key=snapshotKey();
+    const key=snapshotKey(),openedContext=contextKey();
+    const inInventory=()=>typeof page!=='undefined'&&page==='inventory';
+    const openedInInventory=inInventory();
+    const origin=openedInInventory?document.activeElement?.closest?.('[data-inventory-read]'):null;
     let sourceLink='';
     try{const source=new URL(entry.source.url);if(['https:','http:'].includes(source.protocol)&&!source.username&&!source.password)sourceLink=`<p><a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Открыть первоисточник <span class="ui-inline-icon" data-ui-icon="external"></span></a></p>`;}catch{}
     modal(`<button id="inventory-read-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К инвентарю</button><div class="overline">${esc(state.profile.name)} · В наличии: ${item.quantity}</div><h2>${esc(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p>${esc(entry.name.en)}</p>${info?`<p>Настройка: ${info.attunement?'требуется':'не требуется'}${info.attunementRequirement?' · '+esc(info.attunementRequirement):''}.</p>`:''}<p>Сохранённая карточка предмета. Чтение не меняет количество и не применяет эффекты.</p>${info?.charges?`<p>Максимум зарядов: ${esc(info.charges.max)}. Восстановление: ${esc(info.charges.recharge)} Это справочные значения, не текущий остаток.</p><button id="inventory-charges" class="primary">Учёт зарядов · ${item.chargeCounts?.filter(n=>n!==null).length||0} из ${item.quantity} указано</button>`:''}${entry.id&&typeof SkazCatalog!=='undefined'?'<button id="inventory-reference">Правила и связи в справочнике <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>':''}<div class="catalog-text">${esc(entry.text||'Текст не импортирован; используй ссылку на источник.')}</div><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p>`:''}${entry.source.changes?`<p>${esc(entry.source.changes)}</p>`:''}`);
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount($('#dialog-content'),entry);
     $('#inventory-read-back').onclick=()=>{
+      if(openedInInventory&&inInventory()&&openedContext===contextKey()){
+        closeModal();
+        if(origin&&!origin.isConnected){
+          const root=document.getElementById('inventory-page');
+          const index=root===mountedInventory?.root?mountedInventory.entries.findIndex(entry=>entry.catalogId===item.catalogId):-1;
+          (root?.querySelector('[data-inventory-read="'+index+'"]')||root)?.focus({preventScroll:true});
+        }
+        return;
+      }
       if(key!==snapshotKey())return inventory();
-      if(typeof page!=='undefined'&&page==='inventory')return closeModal();
+      if(inInventory())return closeModal();
       return inventory({returnToRead});
     };
     const returnToAction=selector=>{
