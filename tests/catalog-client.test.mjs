@@ -43,7 +43,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[])=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons}),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
+  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,
     click: (id,dataset={}) => {
       const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
       return handlers.click({target:{closest:()=>button}});
@@ -946,6 +946,34 @@ test('catalog resource refresh keeps equal result markup and replaces changed re
  assert.match(h.view(),/Загружаем каталог/);
 });
 
+test('a queued resource change keeps the mounted catalog snapshot for the same owner only',async()=>{
+ const h=harness('http:',true);
+ h.submit('fixture',{kind:'mechanic'});
+ respond(h.requests[0],{entries:[entry],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ const mounted=h.region.innerHTML,requestCount=h.requests.length;
+ const queued={resourceQueueChanged:true};
+ h.setOwner('hero:1');
+ h.setCharacterAllowed(false);
+ assert.equal(h.updateResources([],queued),true);
+ assert.equal(h.region.innerHTML,mounted);
+ assert.equal(h.requests.length,requestCount);
+ h.setResourceAllowed(false);
+ h.setResourceConflict(true);
+ assert.equal(h.updateResources([],queued),true);
+ h.detail();
+ assert.match(h.dialog(),/catalog-detail-title/);
+ h.close();
+
+ h.setOwner('other-hero:0','user-b');
+ h.setResourceAllowed(true);
+ h.setResourceConflict(false);
+ h.updateResources([],queued);
+ assert.equal(h.region['aria-busy'],'true');
+ assert.notEqual(h.region.innerHTML,mounted);
+ assert.ok(h.requests.length>requestCount);
+});
 test('sorting and filtering in place retains cards while the latest request settles',async()=>{
  const h=harness('http:',true);
  h.submit('fixture',{kind:'mechanic'});

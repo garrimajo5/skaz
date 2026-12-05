@@ -236,16 +236,16 @@ const preparationResourceUpdates={
  hero:updateHeroResources,
  spells:updateSpellbookResources,
  inventory:updateInventoryPageResources,
- library:screen=>SkazCatalog.updateResources(screen.querySelector('.catalog')),
+ library:(screen,settled,resourceQueueChanged)=>SkazCatalog.updateResources(screen.querySelector('.catalog'),{resourceQueueChanged}),
  quests:(screen,settled)=>SkazQuests.updateResources(screen,settled),
  journal:updateJournalResources,
  map:(screen,settled)=>SkazMap.updateResources(screen,settled),
 };
-function updatePreparationResources(main,settled){
+function updatePreparationResources(main,settled,resourceQueueChanged){
  const screen=main.querySelector('.workspace-prepare');
  if(!screen||mountedPreparation?.page!==page||mountedPreparation.context!==SkazStorage.contextKey())return false;
  const actor=SkazPlay.actorView();
- if(mountedPreparation.actor.historyAvailable!==actor.historyAvailable||!preparationResourceUpdates[page](screen,settled))return false;
+ if(mountedPreparation.actor.historyAvailable!==actor.historyAvailable||!preparationResourceUpdates[page](screen,settled,resourceQueueChanged))return false;
  if(JSON.stringify(mountedPreparation.actor)!==JSON.stringify(actor))SkazPlayPresentation.refreshActor(screen,actor);
  mountedPreparation.actor=actor;
  return true;
@@ -457,7 +457,7 @@ function restoreQuickResourceFocus(quick,position){
   quickResourceTarget(quick,position)?.focus({preventScroll:true});
  }
 }
-function render(change,{resourceSettled=false,removedItemId}={}){
+function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
@@ -532,7 +532,7 @@ function render(change,{resourceSettled=false,removedItemId}={}){
    main.innerHTML=SkazPlay.view(updatePlayResources);
   }
  }else{
-  retainedPreparation=updatePreparedResources&&updatePreparationResources(main,resourceSettled);
+  retainedPreparation=updatePreparedResources&&updatePreparationResources(main,resourceSettled,resourceQueueChanged);
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    main.innerHTML=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
