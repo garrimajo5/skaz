@@ -48,7 +48,7 @@ for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block',
  const replacement = {focus(options) {focusOptions.push({...options});}};
  const context = vm.createContext({
   document,
-  page: 'spells', routeVersion: 0,
+  page: 'spells', routeVersion: 0, revealPlayDialogTrigger(){},
   SkazStorage: {contextKey: () => 'campaign A'},
   $: id => ({'#dialog':dialog,'#dialog-content':content,'#toast':{}})[id]
  });

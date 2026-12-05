@@ -330,7 +330,11 @@ const SkazPlay = (()=>{
    }
    return true;
   }
-  if(button.id==='play-summons'){manageSummons();return true;}
+  if(button.id==='play-summons'){
+   button.focus({preventScroll:true});
+   manageSummons();
+   return true;
+  }
   if(button.id==='play-summon-stat-block'){
    button.focus({preventScroll:true});
    readSummonStatBlock();
