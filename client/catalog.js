@@ -646,8 +646,10 @@ const SkazCatalog = (() => {
     const recoverBook=resourceQueueChanged&&resourceSettled&&SkazStorage.can('character')&&
       (cardBookState==='error'||cardBookState==='loading'||homeMode&&cardBookState!=='ready');
     if(recoverBook){
-      if(sameOwner)refreshQueuedDetailBook(ownerKey,nextKey);
-      else invalidateDetails();
+      if(sameOwner){
+        refreshQueuedDetailBook(ownerKey,nextKey);
+        refreshQueuedItem?.();
+      }else invalidateDetails();
       void load({retainResults:true,recoverBook:true});
       return true;
     }
