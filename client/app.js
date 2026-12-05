@@ -305,6 +305,8 @@ function syncQuickResourceView(slot=$('#play-quick-slot')){
  if(!list)return;
  const {collapsed,showExhausted}=getQuickResourceView();
  slot.dataset.collapsed=String(collapsed);
+ slot.toggleAttribute('data-concentration-pending',Boolean(slot.querySelector('.concentration-pending')));
+ slot.closest('.play-resources')?.toggleAttribute('data-resources-collapsed',collapsed);
  $('#play-resource-toggle').setAttribute('aria-expanded',String(!collapsed));
  list.dataset.showExhausted=String(showExhausted);
  const filter=$('#quick-filter-exhausted');
@@ -414,6 +416,7 @@ function patchQuickTracker(current,draft){
  for(const [index,group] of oldGroups.entries()){
   const incoming=newGroups[index];
   group.toggleAttribute('data-resource-exhausted',incoming.hasAttribute('data-resource-exhausted'));
+  group.toggleAttribute('data-resource-pending',incoming.hasAttribute('data-resource-pending'));
   const balance=group.querySelector('.tracker-balance');
   const nextBalance=incoming.querySelector('.tracker-balance');
   if(balance&&nextBalance&&balance.innerHTML!==nextBalance.innerHTML)balance.innerHTML=nextBalance.innerHTML;
