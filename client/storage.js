@@ -793,14 +793,13 @@ const SkazStorage = (() => {
       if(stillLoading())modal('<h2>Не удалось загрузить кампании</h2><p>Проверь соединение и открой список снова.</p>');
     }
   }
-  function queuedInventory(){
-    if(!canResource()||!resourceQueue.length||resourceQueue.data?.baseline?.revision!==revision)return null;
-    const snapshot=resourceQueue.snapshot;
-    return Array.isArray(snapshot.inventory)?{revision,context:activeContext,entries:snapshot.inventory,undo:null}:null;
+  function queuedInventory({includeConflict=false}={}){
+    const snapshot=resourceQueue?.length?resourceReadSnapshot(includeConflict):null;
+    return Array.isArray(snapshot?.inventory)?{revision,context:activeContext,entries:snapshot.inventory,undo:null}:null;
   }
   let inventorySerial=0,mountedInventory=null;
   function updateInventoryResources(root){
-    if(!root||root!==mountedInventory?.root||!canResource())return false;
+    if(!root||root!==mountedInventory?.root||(!canResource()&&!queuedInventory({includeConflict:true})))return false;
     void inventory({preserveDialog:true,retain:true});
     return true;
   }
@@ -873,7 +872,8 @@ const SkazStorage = (() => {
   }
   function inventoryPageRow(item,index,name,chargeAction){
     const art=typeof SkazArt==='undefined'?'':SkazArt.markup(item.entry,'thumbnail');
-    const writable=can('character'),editable=writable||canResource();
+    const writable=can('character');
+    const showItemActions=writable||canResource()||resourceConflictInContext();
     const english=item.entry.name.en||'';
     return `<article class="inventory-item" data-inventory-index="${index}">
       <button type="button" class="inventory-item-main" data-inventory-read="${index}" aria-label="Описание: ${name}" aria-describedby="${english?'inventory-item-name-'+index+' ':''}inventory-item-facts-${index} inventory-item-amount-${index}">
@@ -883,7 +883,7 @@ const SkazStorage = (() => {
         </span>
       </button>
       <span class="inventory-item-quantity" id="inventory-item-amount-${index}">${item.quantity} шт.</span>
-      ${editable?`<div class="inventory-item-actions">${chargeAction?`<button type="button" data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}
+      ${showItemActions?`<div class="inventory-item-actions">${chargeAction?`<button type="button" data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}
         <div class="inventory-item-stepper" role="group" aria-label="Количество: ${name}">
           <button type="button" data-inventory-delta="-1" aria-label="Убрать один: ${name}" aria-disabled="${!writable}">−</button>
           <button type="button" data-inventory-delta="1" aria-label="Добавить один: ${name}" aria-disabled="${!writable||item.quantity>=999}">+</button>
@@ -909,13 +909,14 @@ const SkazStorage = (() => {
     };
     if(inPage&&!preserveDialog)closeModal();
     const readDuringFormSave=inPage&&status==='saving'&&isSectionFormWrite(pending);
-    if (demo || (status !== 'ready'&&!readDuringFormSave&&!queuedInventory()) || !activeContext) {const message='Инвентарь доступен после подключения и сохранения черновика';if(inPage)paintInventory('<p role="status">'+message+'</p>');else toast(message);return;}
+    const projected=queuedInventory({includeConflict:Boolean(previous)});
+    if (demo || (status !== 'ready'&&!readDuringFormSave&&!projected) || !activeContext) {const message='Инвентарь доступен после подключения и сохранения черновика';if(inPage)paintInventory('<p role="status">'+message+'</p>');else toast(message);return;}
     const key = JSON.stringify(activeContext), version = revision;
     const token=++inventorySerial;
     const visible=()=>token===inventorySerial && (inPage ? typeof page!=='undefined' && page==='inventory' && root && root===document.getElementById('inventory-page') && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
     if(!previous)paintInventory(`<h2 id="inventory-view">${inPage?'Предметы':'Инвентарь'}</h2><p role="status">Загружаем предметы…</p>`);
     try {
-      const data = queuedInventory() || await request('/api/inventory').catch(error=>{if(canResource()&&inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext))return {...inventoryCache,undo:null};throw error;});
+      const data = projected || await request('/api/inventory').catch(error=>{if(canResource()&&inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext))return {...inventoryCache,undo:null};throw error;});
       if (!visible()) return;
       if (JSON.stringify(data.context) !== key || data.revision !== revision) {
         paintInventory('<h2>Игра изменилась в другой вкладке</h2><p role="alert">Обнови данные перед просмотром инвентаря.</p><button id="inventory-reload">Обновить данные</button>');
@@ -936,6 +937,8 @@ const SkazStorage = (() => {
       const oldPosition=oldRow?[...root.querySelectorAll('[data-inventory-index]')].indexOf(oldRow):-1;
       const filterDraft=previous?['#inventory-query','#inventory-attunement'].map(selector=>[selector,root.querySelector(selector)]):[];
       const activeFilter=document.activeElement;
+      const focusedWriteAction=previous&&resourceConflictInContext()&&
+        activeFilter?.closest?.('[data-inventory-charges],[data-inventory-remove],#inventory-undo');
       const owner=JSON.stringify([activeContext.campaignId,activeContext.characterId]);
       if(inventoryFilter.owner!==owner)inventoryFilter={owner,q:'',attunement:'',group:'all',offset:0};
       const pageSize=10;
@@ -1030,6 +1033,10 @@ const SkazStorage = (() => {
         if(inPage&&refocus)$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`)?.focus({preventScroll:true});
       }
       drawInventory();
+      if(focusedWriteAction?.disabled&&(document.activeElement===focusedWriteAction||document.activeElement===document.body)){
+        const read=focusedWriteAction.closest('[data-inventory-index]')?.querySelector('[data-inventory-read]');
+        ((read?.isConnected&&read)||root).focus({preventScroll:true});
+      }
       for(const [selector,oldField] of filterDraft){
         if(!oldField||oldField.isConnected)continue;
         const field=root.querySelector(selector);

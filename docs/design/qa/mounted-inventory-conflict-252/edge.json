@@ -1,0 +1,2814 @@
+{
+  "browser": "158.0.4370.61",
+  "baseline": "4aa885d6",
+  "before": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "theme": "polar",
+        "focus": "search"
+      },
+      "pending": {
+        "boxes": {
+          "root": [
+            16,
+            -202.90625,
+            343,
+            2647
+          ],
+          "title": [
+            16,
+            -202.90625,
+            343,
+            32
+          ],
+          "header": [
+            62,
+            -445,
+            297,
+            27.59375
+          ],
+          "toolbar": [
+            16,
+            -102.90625,
+            343,
+            96
+          ],
+          "form": [
+            16,
+            9.09375,
+            343,
+            150
+          ],
+          "search": [
+            29,
+            46.09375,
+            152.5,
+            44
+          ],
+          "list": [
+            16,
+            279.09375,
+            343,
+            1984
+          ],
+          "card": [
+            25,
+            376.09375,
+            282.359375,
+            84
+          ],
+          "quantity": [
+            198.59375,
+            468.09375,
+            44,
+            44
+          ],
+          "charge": [
+            113.1875,
+            653.09375,
+            138.8125,
+            44
+          ],
+          "add": [
+            16,
+            -258.90625,
+            151.5625,
+            44
+          ],
+          "art": [
+            32,
+            396.09375,
+            44,
+            44
+          ],
+          "chargeRead": [
+            25,
+            540.09375,
+            282.359375,
+            105
+          ]
+        },
+        "identities": {
+          "root": true,
+          "title": true,
+          "header": true,
+          "toolbar": true,
+          "form": true,
+          "search": true,
+          "list": true,
+          "card": true,
+          "quantity": true,
+          "charge": true,
+          "add": true,
+          "art": true,
+          "chargeRead": true
+        },
+        "focus": true,
+        "focusChargeRow": false,
+        "active": {
+          "id": "inventory-query",
+          "tag": "INPUT",
+          "aria": null
+        },
+        "query": "Potion draft",
+        "selection": [
+          2,
+          7
+        ],
+        "quantityDisabled": "true",
+        "chargeDisabled": false,
+        "addDisabled": true,
+        "scrollY": 493,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "root": [
+            16,
+            290.09375,
+            343,
+            42
+          ],
+          "title": null,
+          "header": [
+            62,
+            48,
+            297,
+            27.59375
+          ],
+          "toolbar": null,
+          "form": null,
+          "search": null,
+          "list": null,
+          "card": null,
+          "quantity": null,
+          "charge": null,
+          "add": null,
+          "art": null,
+          "chargeRead": null
+        },
+        "identities": {
+          "root": false,
+          "title": false,
+          "header": false,
+          "toolbar": false,
+          "form": false,
+          "search": false,
+          "list": false,
+          "card": false,
+          "quantity": false,
+          "charge": false,
+          "add": false,
+          "art": false,
+          "chargeRead": false
+        },
+        "focus": false,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BODY",
+          "aria": null
+        },
+        "selection": null,
+        "scrollY": 0,
+        "artLoaded": false
+      },
+      "readOnly": false
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "theme": "atlas",
+        "focus": "card"
+      },
+      "pending": {
+        "boxes": {
+          "root": [
+            21.3125,
+            227,
+            762.375,
+            1723
+          ],
+          "title": [
+            21.3125,
+            227,
+            762.375,
+            32
+          ],
+          "header": [
+            62,
+            30,
+            721.6875,
+            29.5
+          ],
+          "toolbar": [
+            21.3125,
+            327,
+            762.375,
+            44
+          ],
+          "form": [
+            21.3125,
+            387,
+            762.375,
+            102
+          ],
+          "search": [
+            38.3125,
+            428,
+            264.984375,
+            44
+          ],
+          "list": [
+            21.3125,
+            591,
+            762.375,
+            1241
+          ],
+          "card": [
+            30.3125,
+            655,
+            486.328125,
+            84
+          ],
+          "quantity": [
+            623.28125,
+            675,
+            44,
+            44
+          ],
+          "charge": [
+            430.46875,
+            787,
+            138.8125,
+            44
+          ],
+          "add": [
+            21.3125,
+            171,
+            151.5625,
+            44
+          ],
+          "art": [
+            37.3125,
+            675,
+            44,
+            44
+          ],
+          "chargeRead": [
+            30.3125,
+            767,
+            341.515625,
+            84
+          ]
+        },
+        "identities": {
+          "root": true,
+          "title": true,
+          "header": true,
+          "toolbar": true,
+          "form": true,
+          "search": true,
+          "list": true,
+          "card": true,
+          "quantity": true,
+          "charge": true,
+          "add": true,
+          "art": true,
+          "chargeRead": true
+        },
+        "focus": true,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BUTTON",
+          "aria": "Описание: Зелье лечения"
+        },
+        "query": "Potion draft",
+        "selection": [
+          2,
+          7
+        ],
+        "quantityDisabled": "true",
+        "chargeDisabled": false,
+        "addDisabled": true,
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "root": [
+            21.3125,
+            227,
+            762.375,
+            21
+          ],
+          "title": null,
+          "header": [
+            62,
+            30,
+            721.6875,
+            29.5
+          ],
+          "toolbar": null,
+          "form": null,
+          "search": null,
+          "list": null,
+          "card": null,
+          "quantity": null,
+          "charge": null,
+          "add": null,
+          "art": null,
+          "chargeRead": null
+        },
+        "identities": {
+          "root": false,
+          "title": false,
+          "header": false,
+          "toolbar": false,
+          "form": false,
+          "search": false,
+          "list": false,
+          "card": false,
+          "quantity": false,
+          "charge": false,
+          "add": false,
+          "art": false,
+          "chargeRead": false
+        },
+        "focus": false,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BODY",
+          "aria": null
+        },
+        "selection": null,
+        "scrollY": 0,
+        "artLoaded": false
+      },
+      "readOnly": false
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "theme": "coal",
+        "focus": "quantity"
+      },
+      "pending": {
+        "boxes": {
+          "root": [
+            204.71875,
+            238.296875,
+            929.609375,
+            1702
+          ],
+          "title": [
+            204.71875,
+            238.296875,
+            929.609375,
+            32
+          ],
+          "header": [
+            204.71875,
+            30,
+            929.609375,
+            40.796875
+          ],
+          "toolbar": [
+            204.71875,
+            338.296875,
+            929.609375,
+            44
+          ],
+          "form": [
+            204.71875,
+            398.296875,
+            929.609375,
+            102
+          ],
+          "search": [
+            221.71875,
+            439.296875,
+            357.890625,
+            44
+          ],
+          "list": [
+            204.71875,
+            602.296875,
+            929.609375,
+            1220
+          ],
+          "card": [
+            213.71875,
+            666.296875,
+            653.5625,
+            84
+          ],
+          "quantity": [
+            973.921875,
+            686.296875,
+            44,
+            44
+          ],
+          "charge": [
+            781.109375,
+            798.296875,
+            138.8125,
+            44
+          ],
+          "add": [
+            204.71875,
+            182.296875,
+            151.5625,
+            44
+          ],
+          "art": [
+            220.71875,
+            686.296875,
+            44,
+            44
+          ],
+          "chargeRead": [
+            213.71875,
+            778.296875,
+            508.75,
+            84
+          ]
+        },
+        "identities": {
+          "root": true,
+          "title": true,
+          "header": true,
+          "toolbar": true,
+          "form": true,
+          "search": true,
+          "list": true,
+          "card": true,
+          "quantity": true,
+          "charge": true,
+          "add": true,
+          "art": true,
+          "chargeRead": true
+        },
+        "focus": true,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BUTTON",
+          "aria": "Добавить один: Зелье лечения"
+        },
+        "query": "Potion draft",
+        "selection": [
+          2,
+          7
+        ],
+        "quantityDisabled": "true",
+        "chargeDisabled": false,
+        "addDisabled": true,
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "root": [
+            204.71875,
+            238.296875,
+            929.609375,
+            21
+          ],
+          "title": null,
+          "header": [
+            204.71875,
+            30,
+            929.609375,
+            40.796875
+          ],
+          "toolbar": null,
+          "form": null,
+          "search": null,
+          "list": null,
+          "card": null,
+          "quantity": null,
+          "charge": null,
+          "add": null,
+          "art": null,
+          "chargeRead": null
+        },
+        "identities": {
+          "root": false,
+          "title": false,
+          "header": false,
+          "toolbar": false,
+          "form": false,
+          "search": false,
+          "list": false,
+          "card": false,
+          "quantity": false,
+          "charge": false,
+          "add": false,
+          "art": false,
+          "chargeRead": false
+        },
+        "focus": false,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BODY",
+          "aria": null
+        },
+        "selection": null,
+        "scrollY": 0,
+        "artLoaded": false
+      },
+      "readOnly": false
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "theme": "polar",
+        "focus": "charge"
+      },
+      "pending": {
+        "boxes": {
+          "root": [
+            277.4375,
+            270,
+            1165.140625,
+            1702
+          ],
+          "title": [
+            277.4375,
+            270,
+            1165.140625,
+            32
+          ],
+          "header": [
+            277.4375,
+            32.84375,
+            1165.140625,
+            40.796875
+          ],
+          "toolbar": [
+            277.4375,
+            370,
+            1165.140625,
+            44
+          ],
+          "form": [
+            277.4375,
+            430,
+            1165.140625,
+            102
+          ],
+          "search": [
+            294.4375,
+            471,
+            488.75,
+            44
+          ],
+          "list": [
+            277.4375,
+            634,
+            1165.140625,
+            1220
+          ],
+          "card": [
+            286.4375,
+            698,
+            889.09375,
+            84
+          ],
+          "quantity": [
+            1282.171875,
+            718,
+            44,
+            44
+          ],
+          "charge": [
+            1089.359375,
+            830,
+            138.8125,
+            44
+          ],
+          "add": [
+            277.4375,
+            214,
+            151.5625,
+            44
+          ],
+          "art": [
+            293.4375,
+            718,
+            44,
+            44
+          ],
+          "chargeRead": [
+            286.4375,
+            810,
+            744.28125,
+            84
+          ]
+        },
+        "identities": {
+          "root": true,
+          "title": true,
+          "header": true,
+          "toolbar": true,
+          "form": true,
+          "search": true,
+          "list": true,
+          "card": true,
+          "quantity": true,
+          "charge": true,
+          "add": true,
+          "art": true,
+          "chargeRead": true
+        },
+        "focus": true,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BUTTON",
+          "aria": "Указать заряды: Палочка секретов"
+        },
+        "query": "Potion draft",
+        "selection": [
+          2,
+          7
+        ],
+        "quantityDisabled": "true",
+        "chargeDisabled": false,
+        "addDisabled": true,
+        "scrollY": 0,
+        "artLoaded": true
+      },
+      "conflict": {
+        "boxes": {
+          "root": [
+            277.4375,
+            270,
+            1165.140625,
+            21
+          ],
+          "title": null,
+          "header": [
+            277.4375,
+            32.84375,
+            1165.140625,
+            40.796875
+          ],
+          "toolbar": null,
+          "form": null,
+          "search": null,
+          "list": null,
+          "card": null,
+          "quantity": null,
+          "charge": null,
+          "add": null,
+          "art": null,
+          "chargeRead": null
+        },
+        "identities": {
+          "root": false,
+          "title": false,
+          "header": false,
+          "toolbar": false,
+          "form": false,
+          "search": false,
+          "list": false,
+          "card": false,
+          "quantity": false,
+          "charge": false,
+          "add": false,
+          "art": false,
+          "chargeRead": false
+        },
+        "focus": false,
+        "focusChargeRow": false,
+        "active": {
+          "id": "",
+          "tag": "BODY",
+          "aria": null
+        },
+        "selection": null,
+        "scrollY": 0,
+        "artLoaded": false
+      },
+      "readOnly": false
+    }
+  ],
+  "after": [
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "focus": "search",
+        "theme": "polar"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          16,
+          -202.90625,
+          343,
+          2647
+        ],
+        "title": [
+          16,
+          -202.90625,
+          343,
+          32
+        ],
+        "header": [
+          62,
+          -445,
+          297,
+          27.59375
+        ],
+        "toolbar": [
+          16,
+          -102.90625,
+          343,
+          96
+        ],
+        "form": [
+          16,
+          9.09375,
+          343,
+          150
+        ],
+        "search": [
+          29,
+          46.09375,
+          152.5,
+          44
+        ],
+        "list": [
+          16,
+          279.09375,
+          343,
+          1984
+        ],
+        "card": [
+          25,
+          376.09375,
+          282.359375,
+          84
+        ],
+        "quantity": [
+          198.59375,
+          468.09375,
+          44,
+          44
+        ],
+        "charge": [
+          113.1875,
+          653.09375,
+          138.8125,
+          44
+        ],
+        "add": [
+          16,
+          -258.90625,
+          151.5625,
+          44
+        ],
+        "art": [
+          32,
+          396.09375,
+          44,
+          44
+        ],
+        "chargeRead": [
+          25,
+          540.09375,
+          282.359375,
+          105
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 493,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "focus": "card",
+        "theme": "polar"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          21.3125,
+          227,
+          762.375,
+          1723
+        ],
+        "title": [
+          21.3125,
+          227,
+          762.375,
+          32
+        ],
+        "header": [
+          62,
+          30,
+          721.6875,
+          29.5
+        ],
+        "toolbar": [
+          21.3125,
+          327,
+          762.375,
+          44
+        ],
+        "form": [
+          21.3125,
+          387,
+          762.375,
+          102
+        ],
+        "search": [
+          38.3125,
+          428,
+          264.984375,
+          44
+        ],
+        "list": [
+          21.3125,
+          591,
+          762.375,
+          1241
+        ],
+        "card": [
+          30.3125,
+          655,
+          486.328125,
+          84
+        ],
+        "quantity": [
+          623.28125,
+          675,
+          44,
+          44
+        ],
+        "charge": [
+          430.46875,
+          787,
+          138.8125,
+          44
+        ],
+        "add": [
+          21.3125,
+          171,
+          151.5625,
+          44
+        ],
+        "art": [
+          37.3125,
+          675,
+          44,
+          44
+        ],
+        "chargeRead": [
+          30.3125,
+          767,
+          341.515625,
+          84
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "focus": "quantity",
+        "theme": "polar"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          204.71875,
+          238.296875,
+          929.609375,
+          1702
+        ],
+        "title": [
+          204.71875,
+          238.296875,
+          929.609375,
+          32
+        ],
+        "header": [
+          204.71875,
+          30,
+          929.609375,
+          40.796875
+        ],
+        "toolbar": [
+          204.71875,
+          338.296875,
+          929.609375,
+          44
+        ],
+        "form": [
+          204.71875,
+          398.296875,
+          929.609375,
+          102
+        ],
+        "search": [
+          221.71875,
+          439.296875,
+          357.890625,
+          44
+        ],
+        "list": [
+          204.71875,
+          602.296875,
+          929.609375,
+          1220
+        ],
+        "card": [
+          213.71875,
+          666.296875,
+          653.5625,
+          84
+        ],
+        "quantity": [
+          973.921875,
+          686.296875,
+          44,
+          44
+        ],
+        "charge": [
+          781.109375,
+          798.296875,
+          138.8125,
+          44
+        ],
+        "add": [
+          204.71875,
+          182.296875,
+          151.5625,
+          44
+        ],
+        "art": [
+          220.71875,
+          686.296875,
+          44,
+          44
+        ],
+        "chargeRead": [
+          213.71875,
+          778.296875,
+          508.75,
+          84
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "focus": "charge",
+        "theme": "polar"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          277.4375,
+          270,
+          1165.140625,
+          1702
+        ],
+        "title": [
+          277.4375,
+          270,
+          1165.140625,
+          32
+        ],
+        "header": [
+          277.4375,
+          32.84375,
+          1165.140625,
+          40.796875
+        ],
+        "toolbar": [
+          277.4375,
+          370,
+          1165.140625,
+          44
+        ],
+        "form": [
+          277.4375,
+          430,
+          1165.140625,
+          102
+        ],
+        "search": [
+          294.4375,
+          471,
+          488.75,
+          44
+        ],
+        "list": [
+          277.4375,
+          634,
+          1165.140625,
+          1220
+        ],
+        "card": [
+          286.4375,
+          698,
+          889.09375,
+          84
+        ],
+        "quantity": [
+          1282.171875,
+          718,
+          44,
+          44
+        ],
+        "charge": [
+          1089.359375,
+          830,
+          138.8125,
+          44
+        ],
+        "add": [
+          277.4375,
+          214,
+          151.5625,
+          44
+        ],
+        "art": [
+          293.4375,
+          718,
+          44,
+          44
+        ],
+        "chargeRead": [
+          286.4375,
+          810,
+          744.28125,
+          84
+        ]
+      },
+      "focus": false,
+      "focusChargeRow": true,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "focus": "search",
+        "theme": "coal"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          16,
+          -202.90625,
+          343,
+          2647
+        ],
+        "title": [
+          16,
+          -202.90625,
+          343,
+          32
+        ],
+        "header": [
+          62,
+          -445,
+          297,
+          27.59375
+        ],
+        "toolbar": [
+          16,
+          -102.90625,
+          343,
+          96
+        ],
+        "form": [
+          16,
+          9.09375,
+          343,
+          150
+        ],
+        "search": [
+          29,
+          46.09375,
+          152.5,
+          44
+        ],
+        "list": [
+          16,
+          279.09375,
+          343,
+          1984
+        ],
+        "card": [
+          25,
+          376.09375,
+          282.359375,
+          84
+        ],
+        "quantity": [
+          198.59375,
+          468.09375,
+          44,
+          44
+        ],
+        "charge": [
+          113.1875,
+          653.09375,
+          138.8125,
+          44
+        ],
+        "add": [
+          16,
+          -258.90625,
+          151.5625,
+          44
+        ],
+        "art": [
+          32,
+          396.09375,
+          44,
+          44
+        ],
+        "chargeRead": [
+          25,
+          540.09375,
+          282.359375,
+          105
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 493,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "focus": "card",
+        "theme": "coal"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          21.3125,
+          227,
+          762.375,
+          1723
+        ],
+        "title": [
+          21.3125,
+          227,
+          762.375,
+          32
+        ],
+        "header": [
+          62,
+          30,
+          721.6875,
+          29.5
+        ],
+        "toolbar": [
+          21.3125,
+          327,
+          762.375,
+          44
+        ],
+        "form": [
+          21.3125,
+          387,
+          762.375,
+          102
+        ],
+        "search": [
+          38.3125,
+          428,
+          264.984375,
+          44
+        ],
+        "list": [
+          21.3125,
+          591,
+          762.375,
+          1241
+        ],
+        "card": [
+          30.3125,
+          655,
+          486.328125,
+          84
+        ],
+        "quantity": [
+          623.28125,
+          675,
+          44,
+          44
+        ],
+        "charge": [
+          430.46875,
+          787,
+          138.8125,
+          44
+        ],
+        "add": [
+          21.3125,
+          171,
+          151.5625,
+          44
+        ],
+        "art": [
+          37.3125,
+          675,
+          44,
+          44
+        ],
+        "chargeRead": [
+          30.3125,
+          767,
+          341.515625,
+          84
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "focus": "quantity",
+        "theme": "coal"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          204.71875,
+          238.296875,
+          929.609375,
+          1702
+        ],
+        "title": [
+          204.71875,
+          238.296875,
+          929.609375,
+          32
+        ],
+        "header": [
+          204.71875,
+          30,
+          929.609375,
+          40.796875
+        ],
+        "toolbar": [
+          204.71875,
+          338.296875,
+          929.609375,
+          44
+        ],
+        "form": [
+          204.71875,
+          398.296875,
+          929.609375,
+          102
+        ],
+        "search": [
+          221.71875,
+          439.296875,
+          357.890625,
+          44
+        ],
+        "list": [
+          204.71875,
+          602.296875,
+          929.609375,
+          1220
+        ],
+        "card": [
+          213.71875,
+          666.296875,
+          653.5625,
+          84
+        ],
+        "quantity": [
+          973.921875,
+          686.296875,
+          44,
+          44
+        ],
+        "charge": [
+          781.109375,
+          798.296875,
+          138.8125,
+          44
+        ],
+        "add": [
+          204.71875,
+          182.296875,
+          151.5625,
+          44
+        ],
+        "art": [
+          220.71875,
+          686.296875,
+          44,
+          44
+        ],
+        "chargeRead": [
+          213.71875,
+          778.296875,
+          508.75,
+          84
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "focus": "charge",
+        "theme": "coal"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          277.4375,
+          270,
+          1165.140625,
+          1702
+        ],
+        "title": [
+          277.4375,
+          270,
+          1165.140625,
+          32
+        ],
+        "header": [
+          277.4375,
+          32.84375,
+          1165.140625,
+          40.796875
+        ],
+        "toolbar": [
+          277.4375,
+          370,
+          1165.140625,
+          44
+        ],
+        "form": [
+          277.4375,
+          430,
+          1165.140625,
+          102
+        ],
+        "search": [
+          294.4375,
+          471,
+          488.75,
+          44
+        ],
+        "list": [
+          277.4375,
+          634,
+          1165.140625,
+          1220
+        ],
+        "card": [
+          286.4375,
+          698,
+          889.09375,
+          84
+        ],
+        "quantity": [
+          1282.171875,
+          718,
+          44,
+          44
+        ],
+        "charge": [
+          1089.359375,
+          830,
+          138.8125,
+          44
+        ],
+        "add": [
+          277.4375,
+          214,
+          151.5625,
+          44
+        ],
+        "art": [
+          293.4375,
+          718,
+          44,
+          44
+        ],
+        "chargeRead": [
+          286.4375,
+          810,
+          744.28125,
+          84
+        ]
+      },
+      "focus": false,
+      "focusChargeRow": true,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 390,
+        "height": 844,
+        "focus": "search",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          16,
+          -202.90625,
+          343,
+          2647
+        ],
+        "title": [
+          16,
+          -202.90625,
+          343,
+          32
+        ],
+        "header": [
+          62,
+          -445,
+          297,
+          27.59375
+        ],
+        "toolbar": [
+          16,
+          -102.90625,
+          343,
+          96
+        ],
+        "form": [
+          16,
+          9.09375,
+          343,
+          150
+        ],
+        "search": [
+          29,
+          46.09375,
+          152.5,
+          44
+        ],
+        "list": [
+          16,
+          279.09375,
+          343,
+          1984
+        ],
+        "card": [
+          25,
+          376.09375,
+          282.359375,
+          84
+        ],
+        "quantity": [
+          198.59375,
+          468.09375,
+          44,
+          44
+        ],
+        "charge": [
+          113.1875,
+          653.09375,
+          138.8125,
+          44
+        ],
+        "add": [
+          16,
+          -258.90625,
+          151.5625,
+          44
+        ],
+        "art": [
+          32,
+          396.09375,
+          44,
+          44
+        ],
+        "chargeRead": [
+          25,
+          540.09375,
+          282.359375,
+          105
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 493,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 820,
+        "height": 1180,
+        "focus": "card",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          21.3125,
+          227,
+          762.375,
+          1723
+        ],
+        "title": [
+          21.3125,
+          227,
+          762.375,
+          32
+        ],
+        "header": [
+          62,
+          30,
+          721.6875,
+          29.5
+        ],
+        "toolbar": [
+          21.3125,
+          327,
+          762.375,
+          44
+        ],
+        "form": [
+          21.3125,
+          387,
+          762.375,
+          102
+        ],
+        "search": [
+          38.3125,
+          428,
+          264.984375,
+          44
+        ],
+        "list": [
+          21.3125,
+          591,
+          762.375,
+          1241
+        ],
+        "card": [
+          30.3125,
+          655,
+          486.328125,
+          84
+        ],
+        "quantity": [
+          623.28125,
+          675,
+          44,
+          44
+        ],
+        "charge": [
+          430.46875,
+          787,
+          138.8125,
+          44
+        ],
+        "add": [
+          21.3125,
+          171,
+          151.5625,
+          44
+        ],
+        "art": [
+          37.3125,
+          675,
+          44,
+          44
+        ],
+        "chargeRead": [
+          30.3125,
+          767,
+          341.515625,
+          84
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1180,
+        "height": 820,
+        "focus": "quantity",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          204.71875,
+          238.296875,
+          929.609375,
+          1702
+        ],
+        "title": [
+          204.71875,
+          238.296875,
+          929.609375,
+          32
+        ],
+        "header": [
+          204.71875,
+          30,
+          929.609375,
+          40.796875
+        ],
+        "toolbar": [
+          204.71875,
+          338.296875,
+          929.609375,
+          44
+        ],
+        "form": [
+          204.71875,
+          398.296875,
+          929.609375,
+          102
+        ],
+        "search": [
+          221.71875,
+          439.296875,
+          357.890625,
+          44
+        ],
+        "list": [
+          204.71875,
+          602.296875,
+          929.609375,
+          1220
+        ],
+        "card": [
+          213.71875,
+          666.296875,
+          653.5625,
+          84
+        ],
+        "quantity": [
+          973.921875,
+          686.296875,
+          44,
+          44
+        ],
+        "charge": [
+          781.109375,
+          798.296875,
+          138.8125,
+          44
+        ],
+        "add": [
+          204.71875,
+          182.296875,
+          151.5625,
+          44
+        ],
+        "art": [
+          220.71875,
+          686.296875,
+          44,
+          44
+        ],
+        "chargeRead": [
+          213.71875,
+          778.296875,
+          508.75,
+          84
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 1512,
+        "height": 982,
+        "focus": "charge",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          277.4375,
+          270,
+          1165.140625,
+          1702
+        ],
+        "title": [
+          277.4375,
+          270,
+          1165.140625,
+          32
+        ],
+        "header": [
+          277.4375,
+          32.84375,
+          1165.140625,
+          40.796875
+        ],
+        "toolbar": [
+          277.4375,
+          370,
+          1165.140625,
+          44
+        ],
+        "form": [
+          277.4375,
+          430,
+          1165.140625,
+          102
+        ],
+        "search": [
+          294.4375,
+          471,
+          488.75,
+          44
+        ],
+        "list": [
+          277.4375,
+          634,
+          1165.140625,
+          1220
+        ],
+        "card": [
+          286.4375,
+          698,
+          889.09375,
+          84
+        ],
+        "quantity": [
+          1282.171875,
+          718,
+          44,
+          44
+        ],
+        "charge": [
+          1089.359375,
+          830,
+          138.8125,
+          44
+        ],
+        "add": [
+          277.4375,
+          214,
+          151.5625,
+          44
+        ],
+        "art": [
+          293.4375,
+          718,
+          44,
+          44
+        ],
+        "chargeRead": [
+          286.4375,
+          810,
+          744.28125,
+          84
+        ]
+      },
+      "focus": false,
+      "focusChargeRow": true,
+      "scrollY": 0,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "focus": "search",
+        "theme": "polar"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          16,
+          -352.203125,
+          273,
+          6399
+        ],
+        "title": [
+          16,
+          -352.203125,
+          273,
+          32
+        ],
+        "header": [
+          62,
+          -916,
+          235,
+          28.796875
+        ],
+        "toolbar": [
+          16,
+          -252.203125,
+          273,
+          226
+        ],
+        "form": [
+          16,
+          -10.203125,
+          273,
+          419
+        ],
+        "search": [
+          29,
+          44.796875,
+          247,
+          62
+        ],
+        "list": [
+          16,
+          736.796875,
+          273,
+          4666
+        ],
+        "card": [
+          25,
+          839.796875,
+          187.625,
+          270
+        ],
+        "quantity": [
+          79.03125,
+          1117.796875,
+          44,
+          58
+        ],
+        "charge": [
+          64.90625,
+          1589.796875,
+          215.09375,
+          58
+        ],
+        "add": [
+          16,
+          -470.203125,
+          269.109375,
+          50
+        ],
+        "art": [
+          32,
+          952.796875,
+          44,
+          44
+        ],
+        "chargeRead": [
+          25,
+          1203.796875,
+          187.625,
+          378
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 964,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "focus": "charge",
+        "theme": "polar"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          18.1875,
+          -904.203125,
+          648.625,
+          3228
+        ],
+        "title": [
+          18.1875,
+          -904.203125,
+          648.625,
+          32
+        ],
+        "header": [
+          62,
+          -1281,
+          604.8125,
+          28.796875
+        ],
+        "toolbar": [
+          18.1875,
+          -804.203125,
+          648.625,
+          58
+        ],
+        "form": [
+          18.1875,
+          -730.203125,
+          648.625,
+          200
+        ],
+        "search": [
+          31.1875,
+          -675.203125,
+          305.3125,
+          62
+        ],
+        "list": [
+          18.1875,
+          -360.203125,
+          648.625,
+          2414
+        ],
+        "card": [
+          27.1875,
+          -293.203125,
+          563.25,
+          126
+        ],
+        "quantity": [
+          456.84375,
+          -159.203125,
+          44,
+          58
+        ],
+        "charge": [
+          187.75,
+          60.796875,
+          215.09375,
+          58
+        ],
+        "add": [
+          18.1875,
+          -966.203125,
+          269.109375,
+          50
+        ],
+        "art": [
+          34.1875,
+          -252.203125,
+          44,
+          44
+        ],
+        "chargeRead": [
+          27.1875,
+          -73.203125,
+          563.25,
+          126
+        ]
+      },
+      "focus": false,
+      "focusChargeRow": true,
+      "scrollY": 1329,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "focus": "search",
+        "theme": "coal"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          16,
+          -352.203125,
+          273,
+          6399
+        ],
+        "title": [
+          16,
+          -352.203125,
+          273,
+          32
+        ],
+        "header": [
+          62,
+          -916,
+          235,
+          28.796875
+        ],
+        "toolbar": [
+          16,
+          -252.203125,
+          273,
+          226
+        ],
+        "form": [
+          16,
+          -10.203125,
+          273,
+          419
+        ],
+        "search": [
+          29,
+          44.796875,
+          247,
+          62
+        ],
+        "list": [
+          16,
+          736.796875,
+          273,
+          4666
+        ],
+        "card": [
+          25,
+          839.796875,
+          187.625,
+          270
+        ],
+        "quantity": [
+          79.03125,
+          1117.796875,
+          44,
+          58
+        ],
+        "charge": [
+          64.90625,
+          1589.796875,
+          215.09375,
+          58
+        ],
+        "add": [
+          16,
+          -470.203125,
+          269.109375,
+          50
+        ],
+        "art": [
+          32,
+          952.796875,
+          44,
+          44
+        ],
+        "chargeRead": [
+          25,
+          1203.796875,
+          187.625,
+          378
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 964,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "focus": "charge",
+        "theme": "coal"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          18.1875,
+          -904.203125,
+          648.625,
+          3228
+        ],
+        "title": [
+          18.1875,
+          -904.203125,
+          648.625,
+          32
+        ],
+        "header": [
+          62,
+          -1281,
+          604.8125,
+          28.796875
+        ],
+        "toolbar": [
+          18.1875,
+          -804.203125,
+          648.625,
+          58
+        ],
+        "form": [
+          18.1875,
+          -730.203125,
+          648.625,
+          200
+        ],
+        "search": [
+          31.1875,
+          -675.203125,
+          305.3125,
+          62
+        ],
+        "list": [
+          18.1875,
+          -360.203125,
+          648.625,
+          2414
+        ],
+        "card": [
+          27.1875,
+          -293.203125,
+          563.25,
+          126
+        ],
+        "quantity": [
+          456.84375,
+          -159.203125,
+          44,
+          58
+        ],
+        "charge": [
+          187.75,
+          60.796875,
+          215.09375,
+          58
+        ],
+        "add": [
+          18.1875,
+          -966.203125,
+          269.109375,
+          50
+        ],
+        "art": [
+          34.1875,
+          -252.203125,
+          44,
+          44
+        ],
+        "chargeRead": [
+          27.1875,
+          -73.203125,
+          563.25,
+          126
+        ]
+      },
+      "focus": false,
+      "focusChargeRow": true,
+      "scrollY": 1329,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 320,
+        "height": 568,
+        "focus": "search",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          16,
+          -352.203125,
+          273,
+          6399
+        ],
+        "title": [
+          16,
+          -352.203125,
+          273,
+          32
+        ],
+        "header": [
+          62,
+          -916,
+          235,
+          28.796875
+        ],
+        "toolbar": [
+          16,
+          -252.203125,
+          273,
+          226
+        ],
+        "form": [
+          16,
+          -10.203125,
+          273,
+          419
+        ],
+        "search": [
+          29,
+          44.796875,
+          247,
+          62
+        ],
+        "list": [
+          16,
+          736.796875,
+          273,
+          4666
+        ],
+        "card": [
+          25,
+          839.796875,
+          187.625,
+          270
+        ],
+        "quantity": [
+          79.03125,
+          1117.796875,
+          44,
+          58
+        ],
+        "charge": [
+          64.90625,
+          1589.796875,
+          215.09375,
+          58
+        ],
+        "add": [
+          16,
+          -470.203125,
+          269.109375,
+          50
+        ],
+        "art": [
+          32,
+          952.796875,
+          44,
+          44
+        ],
+        "chargeRead": [
+          25,
+          1203.796875,
+          187.625,
+          378
+        ]
+      },
+      "focus": true,
+      "focusChargeRow": false,
+      "scrollY": 964,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    },
+    {
+      "profile": {
+        "width": 700,
+        "height": 212,
+        "focus": "charge",
+        "theme": "atlas"
+      },
+      "nodes": {
+        "root": true,
+        "title": true,
+        "header": true,
+        "toolbar": true,
+        "form": true,
+        "search": true,
+        "list": true,
+        "card": true,
+        "quantity": true,
+        "charge": true,
+        "add": true,
+        "art": true,
+        "chargeRead": true
+      },
+      "bounds": {
+        "root": [
+          18.1875,
+          -904.203125,
+          648.625,
+          3228
+        ],
+        "title": [
+          18.1875,
+          -904.203125,
+          648.625,
+          32
+        ],
+        "header": [
+          62,
+          -1281,
+          604.8125,
+          28.796875
+        ],
+        "toolbar": [
+          18.1875,
+          -804.203125,
+          648.625,
+          58
+        ],
+        "form": [
+          18.1875,
+          -730.203125,
+          648.625,
+          200
+        ],
+        "search": [
+          31.1875,
+          -675.203125,
+          305.3125,
+          62
+        ],
+        "list": [
+          18.1875,
+          -360.203125,
+          648.625,
+          2414
+        ],
+        "card": [
+          27.1875,
+          -293.203125,
+          563.25,
+          126
+        ],
+        "quantity": [
+          456.84375,
+          -159.203125,
+          44,
+          58
+        ],
+        "charge": [
+          187.75,
+          60.796875,
+          215.09375,
+          58
+        ],
+        "add": [
+          18.1875,
+          -966.203125,
+          269.109375,
+          50
+        ],
+        "art": [
+          34.1875,
+          -252.203125,
+          44,
+          44
+        ],
+        "chargeRead": [
+          27.1875,
+          -73.203125,
+          563.25,
+          126
+        ]
+      },
+      "focus": false,
+      "focusChargeRow": true,
+      "scrollY": 1329,
+      "query": "Potion draft",
+      "selection": [
+        2,
+        7
+      ],
+      "quantityDisabled": "true",
+      "chargeDisabled": true,
+      "addDisabled": true,
+      "imageRequests": 0,
+      "readOnly": true,
+      "writeAttempts": 1
+    }
+  ]
+}
