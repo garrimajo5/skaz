@@ -94,6 +94,7 @@ test('persistent toast content can be reached by keyboard without adding a stop 
  assert.doesNotMatch(h.get('#toast').innerHTML,/<span tabindex=/);
  assert.match(h.get('#toast').innerHTML,/id="undo"/);
  assert.equal(h.get('#toast').dataset.position,'top');
+ assert.equal(h.get('#toast').dataset.persistent,'false');
  h.run("toast('Проверить <данные>',undefined,{error:true,persistent:true})");
  assert.match(h.get('#toast').innerHTML,/<span tabindex="0">Проверить &lt;данные&gt;<\/span>/);
 });
@@ -107,16 +108,17 @@ test('a persistent error clears the previous compact undo layout',()=>{
   add:(...names)=>names.forEach(name=>classes.add(name)),
   remove:(...names)=>names.forEach(name=>classes.delete(name)),
  };
- notice.style={removeProperty:name=>{if(name==='--workspace-notice-shift')shift='';}};
+ notice.style={removeProperty:name=>{if(name==='transform')shift='';}};
  h.run("toast('Ячейка списана',()=>{})");
  notice.classList.add('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
- shift='1px 12px';
+ shift='translate(1px, 12px)';
 
  h.run("toast('Доступ отозван',undefined,{error:true,persistent:true})");
 
  assert.deepEqual([...classes],['show']);
  assert.equal(shift,'');
  assert.equal(notice.dataset.kind,'error');
+ assert.equal(notice.dataset.persistent,'true');
  assert.equal(notice.dataset.position,'default');
  assert.equal(notice.innerHTML,'<span tabindex=\"0\">Доступ отозван</span>');
 });
@@ -152,7 +154,7 @@ test('an opt-in dialog notice keeps the shared toast and clears it on close',()=
 
 test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
  const h=harness({hash:'#play'});
- h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=selector=>{if(selector.includes(':has('))throw Error('Legacy DOM'); return ordinary && $('#toast').dataset.kind==='success';}; $('#toast').dataset.kind='success';");
+ h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=selector=>{if(selector.includes(':has('))throw Error('Legacy DOM'); return ordinary && $('#toast').dataset.kind==='success' && (!selector.includes('data-persistent') || $('#toast').dataset.persistent!=='true');}; $('#toast').dataset.kind='success';");
  assert.equal(h.run('workspaceNoticeVisible()'),false);
  h.run('short=true');
  assert.equal(h.run('workspaceNoticeVisible()'),true);
@@ -160,9 +162,9 @@ test('Quick Access uses notice clearance only for an ordinary success in compact
  assert.equal(h.run('workspaceNoticeVisible()'),false);
  h.run("short=false; ordinary=true; page='library'");
  assert.equal(h.run('workspaceNoticeVisible()'),true);
- h.run("$('#toast').children=[{localName:'span',hasAttribute:name=>name==='tabindex'}]");
+ h.run("$('#toast').dataset.persistent='true'");
  assert.equal(h.run('workspaceNoticeVisible()'),false);
- h.run("$('#toast').children=[{localName:'button',hasAttribute:()=>true}]");
+ h.run("$('#toast').dataset.persistent='false'");
  assert.equal(h.run('workspaceNoticeVisible()'),true);
  h.run("$('#toast').dataset.kind='error'");
  assert.equal(h.run('workspaceNoticeVisible()'),false);
@@ -189,7 +191,7 @@ test('a visible resource notice leaves space for the character tabs on either se
    return shift;
   }));
  })()`));
- assert.deepEqual(offsets,['0px -79px','0px -79px']);
+ assert.deepEqual(offsets,['translate(0px, -79px)','translate(0px, -79px)']);
 });
 test('resource notifications clear action controls in workspace lists',()=>{
  const h=harness();
@@ -220,7 +222,7 @@ test('resource notifications clear action controls in workspace lists',()=>{
    return shift;
   }));
  })()`));
- assert.deepEqual(shifts,['0px -79px','0px -79px','0px -79px','0px -79px']);
+ assert.deepEqual(shifts,['translate(0px, -79px)','translate(0px, -79px)','translate(0px, -79px)','translate(0px, -79px)']);
 });
 
 test('inventory notice placement ignores a hidden undo that still reserves its space',()=>{
@@ -244,7 +246,7 @@ test('inventory notice placement ignores a hidden undo that still reserves its s
   positionWorkspaceNotice();
   return shift;
  })()`);
- assert.equal(shift,'0px -34px');
+ assert.equal(shift,'translate(0px, -34px)');
 });
 test('closing or replacing a focused undo restores its current trigger without scrolling',()=>{
  const h=harness();
@@ -1171,7 +1173,7 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
   'document.querySelectorAll=()=>[box(0,205),box(215,270)];'+
   'let shift="";notice.style={removeProperty(){shift="";},setProperty(name,value){shift=value;}};'+
   'positionWorkspaceNotice();return shift;})()');
- assert.equal(shift,'0px 266px');
+ assert.equal(shift,'translate(0px, 266px)');
 });
 
 test('workspace undo clears the side navigation without reserving it on compact screens',()=>{
@@ -1187,7 +1189,7 @@ test('workspace undo clears the side navigation without reserving it on compact 
   $('#quick-state').getBoundingClientRect=()=>({height:0});
   const original=document.querySelector;
   document.querySelector=selector=>selector==='.concentration-question'?null:original(selector);
-  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible'});
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',transform:'matrix(1, 0, 0, 1, -53, 0)'});
   let width=222;
   const sidebar={getBoundingClientRect:()=>({left:0,right:width,top:0,bottom:650,width})};
   document.querySelectorAll=selector=>selector.includes('.sidebar,')?[sidebar]:[];
@@ -1199,7 +1201,7 @@ test('workspace undo clears the side navigation without reserving it on compact 
   positionWorkspaceNotice();
   JSON.stringify({wide,compact:shift});
  `);
- assert.deepEqual(JSON.parse(shifts),{wide:'80px 0px',compact:''});
+ assert.deepEqual(JSON.parse(shifts),{wide:'translate(80px, 0px) matrix(1, 0, 0, 1, -53, 0)',compact:''});
 });
 test('active resource undo is one Tab away only in its original game and route',()=>{
  const h=harness({hash:'#play'});
