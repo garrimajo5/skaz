@@ -5,12 +5,13 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const [playwright,output,mode,...extra]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['--observe','--large-type'].includes(mode))||extra.length){
- throw new Error('Usage: node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--observe|--large-type]');
+if(!playwright||!output||(mode&&!['--observe','--large-type','--search'].includes(mode))||extra.length){
+ throw new Error('Usage: node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--observe|--large-type|--search]');
 }
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const verify=mode!=='--observe';
 const largeType=mode==='--large-type';
+const searchRecovery=mode==='--search';
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const get=path=>import(pathToFileURL(join(repo,path)).href);
 const {createFieldFixture}=await get('scripts/field-fixture.mjs');
@@ -37,6 +38,38 @@ async function state(page){
  });
 }
 
+async function searchWhileRecovering(page){
+ const query=page.locator('#catalog-search input[name=q]');
+ await page.locator('[data-catalog-kind="spell"]').press('Enter');
+ await query.fill('Shield');
+ await query.press('Enter');
+ await page.getByText('Щит',{exact:true}).first().waitFor();
+ await page.locator('#catalog-sort').selectOption('name-desc');
+ await page.locator('#catalog-filter-toggle').press('Enter');
+ await page.locator('#catalog-search select[name=level]').selectOption('1');
+ const filtered=page.waitForResponse(response=>{
+  if(!response.url().includes('/api/catalog?'))return false;
+  const params=new URL(response.url()).searchParams;
+  return params.get('q')==='Shield'&&params.get('sort')==='name-desc'&&params.get('level')==='1';
+ });
+ const apply=page.locator('#catalog-filter-apply');
+ if(await apply.isVisible())await apply.press('Enter');
+ else await page.locator('#catalog-search').getByRole('button',{name:'Найти',exact:true}).press('Enter');
+ assert.equal((await filtered).status(),200);
+ await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
+ await query.evaluate(input=>{input.focus({preventScroll:true});input.setSelectionRange(1,4);});
+}
+function captureSearch(page){
+ return page.evaluate(()=>{
+  const input=document.querySelector('#catalog-search input[name=q]');
+  return {
+   query:input.value,selection:[input.selectionStart,input.selectionEnd],focused:document.activeElement===input,
+   sort:document.querySelector('#catalog-sort').value,level:document.querySelector('#catalog-search select[name=level]').value,
+   kind:document.querySelector('[data-catalog-kind][aria-pressed=true]')?.dataset.catalogKind,
+   results:[...document.querySelectorAll('#catalog-results .catalog-tile-heading strong')].map(entry=>entry.textContent)
+  };
+ });
+}
 async function scenario(browser,{width,height,theme,reload,item=false}){
  const store=createFieldFixture();
  const server=createApp(store,{artLibrary});
@@ -104,7 +137,6 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
   assert.equal(lost.locked,true);
 
   const repeated=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/resources/change'));
-  const response=page.waitForResponse(isResource);
   if(reload)await page.reload();
   else{
    await page.locator('#sync-status').click();
@@ -115,8 +147,14 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
   await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
   const retry=await state(page);
   await page.screenshot({path:join(output,String(width)+'-retry.png'),scale:'css'});
-  let readTitle,focusAfter;
-  if(verify&&reload){
+  let readTitle,focusAfter,searchState;
+  if(searchRecovery){
+   await searchWhileRecovering(page);
+   searchState=await captureSearch(page);
+   assert.deepEqual(searchState,{
+    query:'Shield',selection:[1,4],focused:true,sort:'name-desc',level:'1',kind:'spell',results:['Щит веры','Щит']
+   });
+  }else if(verify&&reload){
    await tile.press('Enter');
    const title=page.locator('dialog[open] #catalog-detail-title');
    await title.waitFor();
@@ -124,10 +162,11 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
    assert.equal(await page.locator(detailAction).isDisabled(),true);
    await page.locator('dialog[open] [data-catalog-section="catalog-body-title"]').focus();
   }
+  const response=page.waitForResponse(isResource);
   finishSecond();
   assert.equal((await response).status(),200);
   await page.locator('#sync-status[data-status=ready]').waitFor();
-  if(verify&&reload){
+  if(verify&&reload&&!searchRecovery){
    const reader=page.locator('dialog[open] #catalog-detail-title');
    assert.equal(await reader.textContent(),readTitle);
    await page.locator(detailAction+':not([disabled])').waitFor();
@@ -143,6 +182,7 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
    await page.waitForFunction(()=>document.querySelector('#catalog-results [data-catalog-book]')?.getAttribute('aria-disabled')!== 'true');
   }else await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
   const complete=await state(page);
+  if(searchRecovery)assert.deepEqual(await captureSearch(page),searchState);
   assert.equal(recoveries.length,2);
   assert.equal(recoveries[0],recoveries[1]);
   assert.equal(store.read().revision,initial.revision+1);
@@ -155,7 +195,7 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
    assert.equal(retry.locked,true);
    assert.equal(complete.locked,false);
   }
-  return {width,height,theme,reload,item,largeType,lost,retry,complete,readTitle,focusAfter,serverWrites:store.read().revision-initial.revision};
+  return {width,height,theme,reload,item,largeType,lost,retry,complete,readTitle,focusAfter,searchState,serverWrites:store.read().revision-initial.revision};
  }finally{
   finishFirst?.();finishSecond?.();
   await context?.close();
@@ -168,7 +208,11 @@ mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({channel:'msedge',args:largeType?['--blink-settings=minimumFontSize=24']:[]});
 try{
  const results=[];
- const profiles=largeType?[
+ const profiles=searchRecovery?[
+  {width:1512,height:982,theme:'polar',reload:true},
+  {width:820,height:1180,theme:'atlas',reload:true},
+  {width:390,height:844,theme:'coal',reload:true},
+ ]:largeType?[
   {width:700,height:212,theme:'coal',reload:true},
   {width:320,height:568,theme:'atlas',reload:true,item:true},
  ]:[
