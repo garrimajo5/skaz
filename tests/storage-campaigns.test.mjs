@@ -16,7 +16,7 @@ const sheetSource=await readFile(new URL('../client/character-sheet.js',import.m
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
-  const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;} }); return elements.get(id); };
+  const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;} }); return elements.get(id); };
   Object.assign(get('dialog-content'),{scrollTop:0,scrollLeft:0,querySelectorAll:()=>[]});
   get('inventory-page').querySelectorAll=selector=>selector==='[data-inventory-group]'
     ?['all','quick','other'].map(group=>Object.assign(get(`[data-inventory-group="${group}"]`),{dataset:{inventoryGroup:group}}))
@@ -701,6 +701,38 @@ test('client requests v12 export and refuses a response from another revision', 
   assert.match(h.messages.at(-1), /Игра изменилась/);
 });
 
+
+test('an open spell form retries the same command after a lost response and keeps its mark',async()=>{
+ const lost=Promise.withResolvers(),calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(3));
+  calls.push({url,body:JSON.parse(options.body)});
+  return calls.length===1?lost.promise:response(payload(4));
+ });
+ const entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
+ await h.api.boot();
+ h.api.editSpell(entry,'known',()=>{});
+ const mark=h.get('#spellbook-status'),button=h.get('#spellbook-save');
+ const submit=()=>h.get('#spellbook-form').onsubmit({preventDefault(){}});
+ mark.value='prepared';
+ const writing=submit();
+ assert.match(h.dialog(),/id="spellbook-form"/);
+ assert.equal(mark.disabled,true);
+ assert.equal(button['aria-disabled'],'true');
+ await submit();
+ assert.equal(calls.length,1);
+ lost.resolve({ok:false,status:503,json:async()=>({error:'Ответ потерян'})});
+ await writing;
+ assert.match(h.dialog(),/id="spellbook-form"/);
+ assert.equal(button.dataset.spellbookSave,'retry');
+ assert.equal(mark.value,'prepared');
+ assert.equal(h.messageOptions.at(-1).inDialog,true);
+ await submit();
+ assert.deepEqual(calls,[calls[0],calls[0]]);
+ assert.equal(calls[0].body.expectedRevision,3);
+ assert.equal(calls[0].body.status,'prepared');
+ assert.equal(h.dialog(),'');
+});
 
 test('spell selection persists exact command across lost response and reload', async () => {
   const local = memory(), session = memory(), calls = [];
