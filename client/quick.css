@@ -142,34 +142,36 @@ button{min-width:var(--touch)}.dialog-close{min-width:var(--touch);min-height:va
  .bottomnav{padding:2px 8px;min-height:48px;height:52px}.bottomnav button{min-height:48px;padding:2px 8px;font-size:0}.bottomnav button span{display:block;font-size:12px}
 }
 body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="inventory"],[data-page="map"],[data-page="library"])
- #toast.show[data-kind="success"]:not(:has(> span[tabindex])) { translate: var(--workspace-notice-shift, 0 0); }
-body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="inventory"],[data-page="map"],[data-page="library"])
- #toast.workspace-notice-compact[data-kind="success"]:not(:has(> span[tabindex])) { padding-block: 0; }
+ #toast.workspace-notice-compact[data-kind="success"]:not([data-persistent="true"]) { padding-block: 0; }
 body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="inventory"],[data-page="map"],[data-page="library"])
  #toast.workspace-notice-compact > span { max-block-size: 44px; }
 #toast button { flex-shrink: 0; }
 #toast :is(button, span):focus-visible { outline-color: currentColor; }
-#toast[data-kind="success"]:not(:has(> span[tabindex])) { pointer-events: none; }
+#toast[data-kind="success"]:not([data-persistent="true"]) { pointer-events: none; }
 #toast[data-kind="success"] > button { pointer-events: auto; }
 #toast > span {
  min-width: 0;
+ max-block-size: max(2rem, calc(100vh - var(--bottom-reserve, 190px) - 40px));
  max-block-size: max(2rem, calc(100dvh - var(--bottom-reserve, 190px) - 40px));
  overflow-y: auto;
  overflow-wrap: anywhere;
 }
 @media (max-height: 320px) and (orientation: landscape) {
  #toast {
+  bottom: min(calc(var(--bottom-reserve, 190px) - 24px), calc(100vh - 64px));
   bottom: min(calc(var(--bottom-reserve, 190px) - 24px), calc(100dvh - 64px));
   padding: 6px 12px;
  }
  #toast > span { max-block-size: 48px; }
 }
 @media (max-height: 260px) and (orientation: landscape) {
- body:not(:has(.concentration-question)) #toast[data-kind="success"]:not(:has(> span[tabindex])) {
+ body:not([data-concentration-question="true"]) #toast[data-kind="success"]:not([data-persistent="true"]) {
+  bottom: min(calc(var(--bottom-reserve, 190px) - 24px), max(0px, calc(100vh - 120px)));
   bottom: min(calc(var(--bottom-reserve, 190px) - 24px), max(0px, calc(100dvh - 120px)));
   left: auto;
   right: 12px;
   max-width: min(380px, 55vw);
+  --toast-align-x: 0%;
   transform: none;
  }
 }
@@ -179,25 +181,21 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
  body[data-page="spells"] .personal-book {
   padding-inline-end: calc(var(--touch, 44px) + 8px);
  }
- body[data-page="play"]:not(:has(.concentration-question)) #toast.show[data-kind="success"]:not(:has(> span[tabindex])) {
+ body[data-page="play"]:not([data-concentration-question="true"]) #toast.show[data-kind="success"]:not([data-persistent="true"]) {
   bottom: calc(var(--bottom-reserve, 190px) - 24px);
   max-width: min(340px, 50vw);
  }
 }
-body[data-page]:not(:has(.concentration-question)) > #toast.show[data-position="top"][data-kind="success"]:not(:has(> span[tabindex])) {
+body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-position="top"][data-kind="success"]:not([data-persistent="true"]) {
  top: max(8px, env(safe-area-inset-top, 0px));
  bottom: auto;
  left: 50%;
  right: auto;
  transform: translateX(-50%);
  max-width: min(440px, 90vw);
- translate: var(--workspace-notice-shift, 0 0);
 }
 .toast-undo-icon { display: none; }
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
- body[data-page="play"]:not(:has(.concentration-question)) #toast.show[data-kind="success"]:not(:has(> span[tabindex])) {
-  translate: var(--workspace-notice-shift, 0 0);
- }
  body[data-page="play"] #toast.workspace-notice-compact { padding-block: 0; }
  body[data-page="play"] #toast.workspace-notice-compact > span { max-block-size: 44px; }
 }
@@ -538,20 +536,21 @@ nav i[hidden]{display:none}
  .concentration-difficulty::before { content: none; }
 }
 @media (min-width: 620px) and (max-height: 500px) and (orientation: landscape) {
- body:has(.concentration-question) #toast[data-kind="success"]:not(:has(> span[tabindex])) {
+ body[data-concentration-question="true"] #toast[data-kind="success"]:not([data-persistent="true"]) {
   top: var(--concentration-panel-top);
   bottom: auto;
   left: 12px;
   transform: none;
   max-width: calc(100vw - var(--concentration-panel-width, 360px) - 36px);
  }
- body:has(.concentration-question) #toast[data-kind="success"]:not(:has(> span[tabindex])) > span {
+ body[data-concentration-question="true"] #toast[data-kind="success"]:not([data-persistent="true"]) > span {
   max-block-size: 3em;
   pointer-events: auto;
  }
 }
 @media (min-height: 500px) and (orientation: portrait) {
- body:has(.concentration-question) #toast[data-kind="success"]:not(:has(> span[tabindex])) {
+ body[data-concentration-question="true"] #toast[data-kind="success"]:not([data-persistent="true"]) {
+  bottom: min(calc(var(--bottom-reserve, 190px) + 176px), calc(100vh - 120px));
   bottom: min(calc(var(--bottom-reserve, 190px) + 176px), calc(100dvh - 120px));
  }
 }

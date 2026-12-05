@@ -580,6 +580,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(page==='play') SkazPlay.restoreFocus();
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
  if(enteringCharacterTabs)revealCharacterTabsAtTop();
+ document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));
  scheduleWorkspaceNotice();
 }
 function go(p, campaignSection=null, {scrollTop=0}={}){
@@ -750,9 +751,7 @@ const workspaceNoticeControls={
 const tightNoticePages=new Set(['map','quests','journal','library','spells']);
 let workspaceNoticeFrame=0;
 function isTransientSuccessNotice(message){
- if(!message?.matches?.('.show[data-kind="success"]'))return false;
- // Chrome 94 cannot evaluate a selector that uses :has().
- return !Array.from(message.children).some(child=>child.localName==='span'&&child.hasAttribute('tabindex'));
+ return Boolean(message?.matches?.('.show[data-kind="success"]:not([data-persistent="true"])'));
 }
 function workspaceNoticeVisible(){
  return Object.hasOwn(workspaceNoticeControls,page) &&
@@ -760,7 +759,7 @@ function workspaceNoticeVisible(){
   (page!=='play'||$('#toast')?.dataset?.position==='top'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
 }
 function resetWorkspaceNoticeLayout(message){
- message.style?.removeProperty('--workspace-notice-shift');
+ message.style?.removeProperty('transform');
  message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
 }
 function workspaceVerticalBounds(viewport){
@@ -827,7 +826,12 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
- if(shift?.some(Boolean))message.style.setProperty('--workspace-notice-shift',shift.map(value=>value+'px').join(' '));
+ if(shift?.some(Boolean)){
+  const base=getComputedStyle(message).transform;
+  // Preserve CSS centering while applying clearance with the long-supported transform property.
+  const offset='translate('+shift[0]+'px, '+shift[1]+'px)';
+  message.style.setProperty('transform',base&&base!=='none'?offset+' '+base:offset);
+ }
  return shift!==undefined;
 }
 function scheduleWorkspaceNotice(){
@@ -896,6 +900,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
+ notification.dataset.persistent=String(persistent);
  notification.dataset.position=undo&&!error&&!persistent&&!inDialog?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
