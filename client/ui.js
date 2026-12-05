@@ -99,12 +99,6 @@ const SkazUI = (()=>{
   dialog.style.setProperty('--dialog-visible-height',Math.floor(viewport.height)+'px');
   if(editor){
    dialog.removeAttribute('data-catalog-picker-viewport');
-   const field=document.activeElement;
-   if(editor.contains(field)){
-    const bounds=editor.parentElement.getBoundingClientRect();
-    const focused=field.getBoundingClientRect();
-    if(focused.top<bounds.top||focused.bottom>bounds.bottom)field.scrollIntoView({block:'nearest',behavior:'instant'});
-   }
    return;
   }
   dialog.setAttribute('data-catalog-picker-viewport','');

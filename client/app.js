@@ -697,7 +697,10 @@ let workspaceDialogTrigger = null;
 let modalCancel = null;
 function syncDialogViewport(){
  const viewport=globalThis.visualViewport;
- if(viewport)SkazUI.updateDialogViewport($('#dialog'),viewport,globalThis.innerHeight);
+ if(!viewport)return;
+ const dialog=$('#dialog');
+ SkazUI.updateDialogViewport(dialog,viewport,globalThis.innerHeight);
+ if(dialog?.getAttribute('data-dialog-viewport')==='form')revealWorkspaceDialogControl();
 }
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
@@ -1267,18 +1270,18 @@ $('#quick-state').addEventListener('focusin', event => {
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });
 });
-function revealSectionFormField(){
+function revealWorkspaceDialogControl(){
  const field=document.activeElement;
- if(!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,#play-summon-form,#play-turn-form) :is(input,textarea,select)'))return;
+ const fitted=field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const fields=field.closest('.entity-fields,.proposal-fields');
  const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
  const bounds=region.getBoundingClientRect(), focused=field.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
  const top=Math.max(bounds.top,start),bottom=Math.min(bounds.bottom,start+(viewport?.height??window.innerHeight));
- if(bottom>top&&(focused.bottom<=top||focused.top>=bottom)){
-  field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
- }
+ const clipped=fitted?(focused.top<top||focused.bottom>bottom):(focused.bottom<=top||focused.top>=bottom);
+ if(bottom>top&&clipped)field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
@@ -1325,7 +1328,7 @@ function revealWorkspaceAfterResize(){
  if(page==='play'&&!$('#dialog')?.open){
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
  }
- revealSectionFormField();
+ if($('#dialog')?.getAttribute('data-dialog-viewport')!=='form')revealWorkspaceDialogControl();
  revealCharacterTabsAtTop();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);
