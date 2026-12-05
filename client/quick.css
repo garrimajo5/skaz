@@ -416,16 +416,16 @@ nav i[hidden]{display:none}
 
 /* Anchor the search controls; only the feedback and results need to scroll. */
 #dialog:has(.catalog-picker) {
- --play-search-offset: clamp(8px, 8dvh, 80px);
- --play-search-height: calc(100dvh - var(--play-search-offset));
+ --catalog-picker-offset: clamp(8px, 8dvh, 80px);
+ --catalog-picker-height: calc(100dvh - var(--catalog-picker-offset));
  width: min(800px, calc(100% - 24px));
- max-height: calc(var(--play-search-height) - 8px);
- margin: var(--play-search-offset) auto 0;
+ max-height: calc(var(--catalog-picker-height) - 8px);
+ margin: var(--catalog-picker-offset) auto 0;
 }
 #dialog-content:has(.catalog-picker) {
  display: flex;
  flex-direction: column;
- max-height: calc(var(--play-search-height) - 10px);
+ max-height: calc(var(--catalog-picker-height) - 10px);
  scrollbar-gutter: auto;
 }
 .catalog-picker {
@@ -446,7 +446,7 @@ nav i[hidden]{display:none}
 /* Short search dialogs preserve space for the result list. */
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
  #dialog:has(.catalog-picker) {
-  --play-search-offset: 8px;
+  --catalog-picker-offset: 8px;
   width: min(560px, calc(100% - 16px));
   border-radius:var(--radius-l);
  }
@@ -495,28 +495,32 @@ nav i[hidden]{display:none}
 }
 
 /* A software keyboard reduces the visible area without resizing the page. */
-#dialog[data-play-search-viewport]:has(#play-search-panel) {
+#dialog[data-catalog-picker-viewport]:has(.catalog-picker) {
  position: fixed;
- inset-block-start: calc(var(--play-search-top) + 4px);
+ inset-block-start: calc(var(--catalog-picker-top) + 4px);
  inset-block-end: auto;
  margin-block: 0;
 }
-#dialog[data-play-search-viewport] > #dialog-content:has(#play-search-panel) {
+#dialog[data-catalog-picker-viewport] > #dialog-content:has(.catalog-picker) {
  padding: 8px 12px;
 }
 
-#dialog[data-play-search-viewport="compact"] > #dialog-content:has(#play-search-panel) {
+#dialog[data-catalog-picker-viewport="compact"] > #dialog-content:has(.catalog-picker) {
  padding-block: 4px;
 }
-#dialog[data-play-search-viewport="compact"] > .dialog-close {
+#dialog[data-catalog-picker-viewport="compact"] > .dialog-close {
  inset-block-start: 5px;
  inset-inline-end: 12px;
 }
-#dialog[data-play-search-viewport="compact"] #play-search-form {
+#dialog[data-catalog-picker-viewport="compact"] #play-search-form {
  grid-template-columns: minmax(0, 1fr) auto;
  margin-inline-end: 52px;
 }
-#dialog[data-play-search-viewport="compact"] #play-search-panel :is(h2, label) {
+#dialog[data-catalog-picker-viewport="compact"] .inventory-picker-search {
+ grid-template-columns: minmax(0, 1fr);
+ margin: 0 52px 0 0;
+}
+#dialog[data-catalog-picker-viewport="compact"] .catalog-picker :is(h2, label) {
  position: absolute;
  width: 1px;
  height: 1px;
@@ -524,7 +528,7 @@ nav i[hidden]{display:none}
  clip-path: inset(50%);
  white-space: nowrap;
 }
-#dialog[data-play-search-viewport="compact"] #play-search-panel .play-search-feedback {
+#dialog[data-catalog-picker-viewport="compact"] .catalog-picker-results {
  margin-block-start: 4px;
  padding-block: 2px;
 }

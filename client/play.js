@@ -842,37 +842,12 @@ const SkazPlay = (()=>{
  }
 
 
- const searchViewport=globalThis.visualViewport;
- function updateSearchViewport(){
-  if(!searchViewport)return;
-  const dialog=document.getElementById('dialog');
-  if(!dialog)return;
-  const obscured=innerHeight-searchViewport.height;
-  // Pinch zoom also shrinks the visual viewport, but should keep normal dialog behavior.
-  const reduced=dialog.open&&dialog.querySelector('#play-search-panel')&&searchViewport.scale===1&&obscured>48;
-  if(reduced){
-   dialog.setAttribute('data-play-search-viewport',searchViewport.height<172?'compact':'');
-   dialog.style.setProperty('--play-search-top',Math.ceil(searchViewport.offsetTop)+'px');
-   dialog.style.setProperty('--play-search-height',Math.floor(searchViewport.height)+'px');
-  }else if(dialog.hasAttribute('data-play-search-viewport')){
-   dialog.removeAttribute('data-play-search-viewport');
-   dialog.style.removeProperty('--play-search-top');
-   dialog.style.removeProperty('--play-search-height');
-  }
- }
- if(searchViewport){
-  searchViewport.addEventListener('resize',updateSearchViewport);
-  searchViewport.addEventListener('scroll',updateSearchViewport);
-  globalThis.addEventListener('resize',updateSearchViewport);
-  document.getElementById('dialog')?.addEventListener('close',updateSearchViewport);
- }
  function findSpell(chooseSpell){
   const captured=SkazStorage.snapshotKey(),openedPage=page,instance=++searchSerial;
   const searchHint='Введи название заклинания.';
   let request=0,results=[],submittedQuery='';
   const valid=()=>instance===searchSerial&&page===openedPage&&captured===SkazStorage.snapshotKey();
   modal(`<section id="play-search-panel" class="catalog-picker"><h2>Добавить заклинание</h2><form id="play-search-form"><label for="play-search-query">Название RU / EN</label><input id="play-search-query" type="search" maxlength="200"><button type="submit">Найти</button></form><div id="play-search-feedback" class="play-search-feedback catalog-picker-results"><div id="play-search-status" role="status"></div><div id="play-search-results"></div></div></section>`);
-  updateSearchViewport();
   const panel=document.getElementById('play-search-panel');
   const field=document.getElementById('play-search-query');
   field.focus({preventScroll:true});
@@ -908,9 +883,8 @@ const SkazPlay = (()=>{
     const entry=results[index];
     if(!entry||!valid()||field.value.trim()!==submittedQuery)return;
     ++request;
-    const returnToSearch=SkazUI.dialogReturn(panel,button,valid,{scrollRegion:feedback,restoreLayout:updateSearchViewport});
+    const returnToSearch=SkazUI.dialogReturn(panel,button,valid,{scrollRegion:feedback});
     chooseSpell(entry,returnToSearch);
-    updateSearchViewport();
    };
   };
   status.textContent=searchHint;
@@ -920,7 +894,7 @@ const SkazPlay = (()=>{
    const submitted=field.value.trim();
    if(!valid()||!submitted)return;
    // When only one row fits above the keyboard, close it before showing results.
-   if(document.activeElement===field&&document.getElementById('dialog')?.getAttribute('data-play-search-viewport')==='compact'){
+   if(document.activeElement===field&&document.getElementById('dialog')?.getAttribute('data-catalog-picker-viewport')==='compact'){
     form.querySelector('button[type=submit]')?.focus({preventScroll:true});
    }
    const token=++request;

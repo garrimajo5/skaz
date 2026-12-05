@@ -359,7 +359,7 @@ const SkazCatalog = (() => {
         <label for="inventory-picker-query">Поиск RU / EN</label>
         <input id="inventory-picker-query" type="search" maxlength="200" value="${escape(query)}" placeholder="Например, зелье или rope">
       </form>
-      <div class="catalog-picker-results" id="inventory-picker-scroll">
+      <div class="catalog-picker-results" id="inventory-picker-scroll" role="region" aria-label="Результаты выбора предмета" tabindex="-1">
         <div class="inventory-quick-filters inventory-picker-groups" role="group" aria-label="Тип предмета">
           ${inventoryPickerGroups.map(([value,label])=>`<button type="button" data-pick-group="${value}" aria-pressed="${group===value}">${label}</button>`).join('')}
         </div>
@@ -474,7 +474,14 @@ const SkazCatalog = (() => {
       event.preventDefault();
       closeModal();
     };
-    field.form.onsubmit=event=>{event.preventDefault();search();void load();};
+    field.form.onsubmit=event=>{
+      event.preventDefault();
+      if(document.activeElement===field&&document.getElementById('dialog')?.getAttribute('data-catalog-picker-viewport')==='compact'){
+        scrollRegion.focus({preventScroll:true});
+      }
+      search();
+      void load();
+    };
     const categories=panel.querySelectorAll('[data-pick-group]');
     for(const button of categories)button.onclick=()=>{
       group=button.dataset.pickGroup;
