@@ -23,7 +23,7 @@ function harness(preparedDefault=false,canEdit=true){let firstView=true,mounted=
   }
  };
  const fields=Object.fromEntries(['q','scope','level','ritual','concentration'].map(name=>[name,{value:''}]));let renderCount=0;
- const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,page:'spells',closeModal(){},SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{can:scope=>scope==='character'&&canEdit&&!conflict,resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>writeInFlight,resourceReadPending:()=>writeInFlight||conflict,spellLearningMode:()=>workspaceMode,queuedSpellbook:options=>conflict&&!options?.includeConflict?null:queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
+ const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document,page:'spells',closeModal(){},SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},render:()=>{renderCount++;if(document.activeElement===region)document.activeElement=null;},SkazStorage:{can:scope=>scope==='character'&&canEdit&&!conflict&&!writeInFlight,resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>writeInFlight,resourceReadPending:()=>writeInFlight||conflict,spellLearningMode:()=>workspaceMode,queuedSpellbook:options=>conflict&&!options?.includeConflict?null:queuedBook,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],spellbookData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),editSpell:(...args)=>edits.push(args)}});vm.runInContext(uiSource,context);vm.runInContext(source,context);
  return{tasks,requests,edits,reads,region,fields,setConflict:value=>conflict=value,setMounted:value=>mounted=value,captureFilters:open=>vm.runInContext('SkazSpellbook.captureFilters',context)({querySelector:()=>open===null?null:{open}}),renders:()=>renderCount,focusCount:()=>focusCount,focusControl:id=>{document.activeElement={id};},activeControl:()=>document.activeElement?.id,focusBody:()=>{document.activeElement=document.body;},view:()=>{let html=vm.runInContext('SkazSpellbook.view()',context);if(firstView&&!preparedDefault){firstView=false;handlers.click({target:{closest:()=>({dataset:{bookScope:'all'}})}});html=vm.runInContext('SkazSpellbook.view()',context);}return html;},setKey:v=>key=v,setQueuedBook:value=>queuedBook=value,setInFlight:value=>writeInFlight=value,setWorkspaceMode:value=>workspaceMode=value,updateResources:(settled=false)=>vm.runInContext('SkazSpellbook.updateResources('+settled+')',context),draft:(q,scope='all',level='',flags={})=>handlers.change({target:{form:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}}}}),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),search:(q,scope='all',level='',flags={})=>handlers.submit({target:{id:'personal-spell-search',elements:{q:{value:q},scope:{value:scope},level:{value:level},ritual:{value:flags.ritual||''},concentration:{value:flags.concentration||''}}},preventDefault(){}})};
 }
 const settle=()=>new Promise(r=>setImmediate(r));
@@ -64,6 +64,38 @@ test('a same-game conflict keeps the mounted book and opens a read-only referenc
  assert.equal(h.updateResources(true),false);
  assert.equal(h.reads[0][2](),false);
 });
+
+test('pending resources let a mounted card open for reading and restore its edit action after acknowledgement',async()=>{
+ const h=harness();
+ const entry=item(1),entries=[entry];
+ h.view();h.tasks.shift()();h.requests[0].resolve({entries});await settle();
+ let name='Описание и отметка: Заклинание 1';
+ const card={dataset:{personalSpell:entry.catalogId},getAttribute:()=>name,setAttribute:(_,value)=>{name=value;}};
+ h.region.querySelectorAll=()=>[card];
+ h.setKey('hero:1');h.setInFlight(true);h.setQueuedBook({entries,spellLearning:null});
+ const mounted=h.region.innerHTML;
+ assert.equal(h.updateResources(),true);
+ assert.equal(h.region.innerHTML,mounted);
+ assert.equal(name,'Описание: Заклинание 1');
+ h.click('',{personalSpell:entry.catalogId});
+ assert.equal(h.edits.length,0);
+ assert.equal(h.reads[0][0],entry.entry);
+ assert.equal(h.reads[0][2](),true);
+
+ h.setQueuedBook(null);
+ h.click('',{personalSpell:entry.catalogId});
+ assert.equal(h.reads.length,1);
+ h.setQueuedBook({entries,spellLearning:null});
+ h.setKey('hero:2');h.setInFlight(false);
+ assert.equal(h.updateResources(true),true);
+ assert.equal(h.reads[0][2](),true);
+ assert.equal(name,'Описание и отметка: Заклинание 1');
+ h.click('',{personalSpell:entry.catalogId});
+ assert.equal(h.edits.length,1);
+ h.setKey('other:1');
+ assert.equal(h.reads[0][2](),false);
+});
+
 
 test('book retry distinguishes empty list from no matches',async()=>{
  const h=harness();h.view();h.tasks.shift()();h.requests[0].reject(new Error('<offline>'));await settle();assert.match(h.region.innerHTML,/&lt;offline&gt;/);h.click('personal-spell-retry');h.requests[1].resolve({entries:[]});await settle();assert.match(h.region.innerHTML,/книга пока пуста/);
