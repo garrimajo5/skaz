@@ -1275,7 +1275,7 @@ const SkazStorage = (() => {
     if(key!==snapshotKey()||!can('character')||entry.kind!=='spell'||!['known','prepared'].includes(mark))throw new Error('Игра или права изменились. Открой карточку заново.');
     await campaignCommand('spell-set',{characterId:activeContext.characterId,catalogId:entry.id,status:mark});
   }
-  function editSpell(entry, selected = null, afterSave = null) {
+  function editSpell(entry, selected = null, afterSave = null, {returnToSearch = null} = {}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     if (entry.kind !== 'spell') return;
     const key = JSON.stringify(activeContext), version = revision, characterId = activeContext.characterId;
@@ -1286,7 +1286,8 @@ const SkazStorage = (() => {
     const alwaysNote='<p>Постоянно подготовлено умением класса. Не входит в обычный предел подготовки; снять подготовку или удалить нельзя. Применение учитывай по правилам своего умения.</p>';
     const editForm=editable?`<p>Ручная отметка; ячейки и эффекты не меняются. ${classGrantedIds.has(entry.id)?"Заклинание связано с историей класса; удалить его нельзя.":selected?"Удаление убирает запись только из списка персонажа.":"Выбери отметку и добавь заклинание в свою книгу."}</p>
       <form id="spellbook-form"><label for="spellbook-status">Отметка</label><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${selected&&!classGrantedIds.has(entry.id)?'<option value="remove">Убрать из моего списка</option>':''}</select><button type="submit" class="primary">${selected?'Сохранить отметку':'Добавить в книгу'}</button></form>`:'';
-    modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`);
+    modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${returnToSearch?'<button type="button" class="text-button" id="spellbook-search-back">К поиску</button>':''}${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`,{onCancel:returnToSearch});
+    if(returnToSearch)$('#spellbook-search-back').onclick=()=>{if(!returnToSearch())closeModal();};
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount($('#dialog-content'),entry);
     if(!editable)return;
     $('#spellbook-form').onsubmit = async event => {
