@@ -9,10 +9,10 @@ const sheetSource=await readFile(new URL('../client/character-sheet.js',import.m
 const presentationSource=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/play.js',import.meta.url),'utf8');
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
-function harness({spellLearning=null,questRequest=null,dialog=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:()=>null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
+function harness({spellLearning=null,questRequest=null,dialog=null,openBestiary=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:()=>null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,
  document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null}={})=>{html=value;nativeCancel=onCancel;get('dialog').open=true;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
- SkazCatalog:{readSnapshot:(...args)=>reads.push(args)},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
+ SkazCatalog:{readSnapshot:(...args)=>reads.push(args),openBestiary},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:item=>chargeEdits.push(item),spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset})=>handlers.click({target:{closest:()=>button}})};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('play art keeps spell circle, stable action IDs and item quantity independent of image loading',async()=>{
@@ -1399,6 +1399,38 @@ test('cancelling new summon restores the original unsaved edit without changing 
   assert.equal(h.cancelDialog(),false);
   assert.equal(h.memory.get(key),initial);
  }
+});
+
+test('returning from the bestiary restores the summon draft without saving it or crossing games',async()=>{
+ let resume;
+ const h=harness({
+  environment:{window:{scrollY:52}},
+  openBestiary:callback=>{resume=callback;h.setPage('library');},
+ });
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:2,selected:'a',summons:[{id:'a',name:'Искра',hp:13,maxHp:20}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ const form=h.get('play-summon-form');
+ const open=()=>h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-summon-bestiary',dataset:{}})}});
+ const draft=['Огонёк','0','23'];
+ form.elements=Object.fromEntries(['name','hp','maximum'].map((key,index)=>[key,{value:draft[index]}]));
+ open();
+ assert.equal(h.page(),'library');
+ assert.equal(h.get('dialog').open,false);
+ Object.values(form.elements).forEach(field=>{field.value='';});
+ resume();
+ assert.equal(h.page(),'play');
+ assert.equal(h.get('dialog').open,true);
+ assert.deepEqual(Object.values(form.elements).map(field=>field.value),draft);
+ assert.equal(h.memory.get(key),initial);
+
+ open();
+ h.context('other-game','hero-b');
+ resume();
+ assert.equal(h.page(),'library');
+ assert.equal(h.get('dialog').open,false);
+ assert.equal(h.memory.get(key),initial);
 });
 
 test('removing a summon confirms the active ID and ignores an old confirmation after changing game',async()=>{

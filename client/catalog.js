@@ -332,12 +332,12 @@ const SkazCatalog = (() => {
     </section>`;
   }
 
-  function openBestiary(){
+  function openBestiary(returnToSummons){
     clearTimeout(searchTimer);
     disclosures.filter=false;disclosures.about=false;
     query=''; searchScope='name'; kind='monster'; detailFilter=''; sort=''; extraFilters={}; searchDraft=null; offset=0;
     status='idle';holdingResults=false;++serial;
-    go('library');
+    go('library',null,{returnToSummons});
     document.querySelector('#catalog-search input[name=q]')?.focus({preventScroll:true});
   }
 
