@@ -792,6 +792,11 @@ function revealAboveWorkspaceDock(target){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
 }
+function revealQuickControl(control){
+ if(!control?.getClientRects().length)return;
+ control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ revealAboveWorkspaceDock(control);
+}
 function revealCharacterTabsAtTop(){
  if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
  const route=routeVersion;
@@ -1193,7 +1198,11 @@ $('#skip-to-content').addEventListener('click',()=>{
  content.scrollIntoView({block:'start'});
 });
 document.addEventListener('toggle',event=>{
- if(page==='campaign'&&event.target.id==='session-menu')SkazCampaign.scheduleNotice();
+ const menu=event.target;
+ if(menu.matches?.('.quick-tools[open]')&&menu.querySelector('summary')===document.activeElement){
+  revealQuickControl(menu.querySelector('.quick-tools-panel button:not([disabled])'));
+ }
+ if(page==='campaign'&&menu.id==='session-menu')SkazCampaign.scheduleNotice();
  else if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -1264,8 +1273,7 @@ function restoreWorkspaceResizeFocus(){
   const list=$('#quick-resource-list');
   if(page==='play'&&list?.getClientRects().length){
    list.focus({preventScroll:true});
-   list.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-   revealAboveWorkspaceDock(list);
+   revealQuickControl(list);
   }
   return;
  }
@@ -1281,6 +1289,9 @@ document.addEventListener('focusout',clearWorkspaceResizeFocus);
 function revealWorkspaceAfterResize(){
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
+ if(page==='play'&&!$('#dialog')?.open){
+  revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
+ }
  revealSectionFormField();
  revealCharacterTabsAtTop();
 }
@@ -1340,9 +1351,17 @@ if(typeof ResizeObserver!=='undefined'){
 
 document.addEventListener('keydown',event=>{
  if(event.key==='Tab')undoTabFocus?.(event);
- if(event.key==='Escape'&&!$('#dialog')?.open){
-  const menu=$('#session-menu');
-  if(menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}
+ if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!$('#dialog')?.open){
+  const quickMenu=event.target.closest?.('.quick-tools[open]');
+  const menu=quickMenu||$('#session-menu');
+  if(!menu?.open)return;
+  menu.open=false;
+  const summary=menu.querySelector('summary');
+  if(quickMenu){
+   event.preventDefault();
+   summary?.focus({preventScroll:true});
+   revealQuickControl(summary);
+  }else summary?.focus();
  }
 });
 document.addEventListener('pointerdown',event=>{

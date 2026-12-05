@@ -1324,6 +1324,7 @@ body[data-page="play"] .play-layout { display: block; }
   justify-items: start;
   gap: 6px;
   inline-size: min(320px, calc(100vw - 2 * var(--play-gutter) - 48px));
+  max-block-size: 50vh;
   max-block-size: 50dvh;
   overflow: auto;
   padding: 8px;
