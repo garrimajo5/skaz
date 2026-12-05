@@ -1089,10 +1089,12 @@ body[data-theme="polar"] .play-effects {
   grid-row: 1;
   min-inline-size: var(--touch, 44px);
   color: var(--red);
-  border-color: color-mix(in srgb, var(--red) 68%, var(--line));
+}
+:is(#play-battle-toggle, #play-battle-end) {
+  border-color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 80%, var(--line));
 }
 #play-battle-toggle {
-  border-color: color-mix(in srgb, var(--red) 68%, var(--line));
   background: color-mix(in srgb, var(--red) 12%, var(--workspace-heading-bg, var(--panel)));
 }
 .play-round-copy { min-inline-size: 0; overflow-wrap: anywhere; text-align: center; }
@@ -1100,6 +1102,10 @@ body[data-theme="polar"] .play-effects {
 #play-round-label { display: inline-block; inline-size: 4ch; white-space: nowrap; }
 .heading-action-icon { display: none; }
 .workspace-return-action { flex: none; white-space: nowrap; }
+.play-heading :is(#play-next-round, .workspace-return-action):not(:hover) {
+  border-color: var(--muted);
+  border-color: color-mix(in srgb, var(--muted) 78%, var(--line));
+}
 /* Give the title the same space on every narrow screen, regardless of its actions. */
 @media (max-width: 520px) {
   .play-heading {
