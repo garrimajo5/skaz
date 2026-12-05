@@ -100,8 +100,10 @@ try {
             assert.ok(reverse.focused && reverse.hit && reverse.clipped.every(px => px <= 1),JSON.stringify(reverse));
           }
           if (viewport.width <= 430) {
-            await filters.last().tap();
-            assert.equal(await filters.last().getAttribute('aria-pressed'),'true');
+            const touchTarget = page.locator('[data-play-spell-scope=exploration]');
+            assert.equal(await touchTarget.getAttribute('aria-pressed'),'false');
+            await touchTarget.tap();
+            assert.equal(await touchTarget.getAttribute('aria-pressed'),'true');
             const bottom = page.locator('.bottomnav button[data-page]:visible');
             const count = await bottom.count();
             await bottom.first().focus();
