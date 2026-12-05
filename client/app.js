@@ -784,19 +784,21 @@ function workspaceVerticalBounds(viewport){
  const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
 }
+function revealAboveWorkspaceDock(target){
+ if(!target)return;
+ const bounds=target.getBoundingClientRect();
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const focusMargin=4;
+ const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
+ if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
+}
 function revealCharacterTabsAtTop(){
  if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
  const route=routeVersion;
  requestAnimationFrame(()=>{
   if(route!==routeVersion||!shortCharacterLandscape.matches||window.scrollY!==0||$('#dialog')?.open)return;
   if(document.activeElement?.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;
-  const tabs=$('#main .profile-sections');
-  if(!tabs)return;
-  const bounds=tabs.getBoundingClientRect();
-  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
-  const focusMargin=4;
-  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
-  if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
+  revealAboveWorkspaceDock($('#main .profile-sections'));
  });
 }
 function positionWorkspaceNotice(campaign=false){
@@ -1166,7 +1168,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  }else if(destination==='campaign'&&b.dataset.campaignEntry!==undefined)section='overview';
  if(destination){
   go(destination,section);
-  if(document.activeElement===b)rememberWorkspaceNavigationFocus({target:b});
+  if(document.activeElement===b)rememberWorkspaceResizeFocus({target:b});
   return;
  }
  if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
@@ -1237,26 +1239,36 @@ function revealSectionFormField(){
  }
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
-let workspaceNavFocus=null;
-function rememberWorkspaceNavigationFocus(event){
- const target=event.target.closest?.(workspaceNavButtons);
- workspaceNavFocus=target?{
-  target, current:target.getAttribute('aria-current')==='page',
+let workspaceResizeFocus=null;
+function rememberWorkspaceResizeFocus(event){
+ const resourceControl=event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted');
+ const target=resourceControl||event.target.closest?.(workspaceNavButtons);
+ workspaceResizeFocus=target?{
+  target, resource:Boolean(resourceControl), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
  }:null;
 }
-function clearWorkspaceNavigationFocus(event){
+function clearWorkspaceResizeFocus(event){
  // A breakpoint can blur a hidden button without providing another focus target.
- if(event.target===workspaceNavFocus?.target&&!event.relatedTarget&&event.target.getClientRects().length){
-  workspaceNavFocus=null;
+ if(event.target===workspaceResizeFocus?.target&&!event.relatedTarget&&event.target.getClientRects().length){
+  workspaceResizeFocus=null;
  }
 }
-function restoreWorkspaceNavigationFocus(){
- const focus=workspaceNavFocus;
+function restoreWorkspaceResizeFocus(){
+ const focus=workspaceResizeFocus;
  if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
- const {target,current}=focus;
+ const {target,current,resource}=focus;
  if(!target.isConnected||target.getClientRects().length||
     (document.activeElement!==target&&document.activeElement!==document.body))return;
+ if(resource){
+  const list=$('#quick-resource-list');
+  if(page==='play'&&list?.getClientRects().length){
+   list.focus({preventScroll:true});
+   list.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   revealAboveWorkspaceDock(list);
+  }
+  return;
+ }
  const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
  const matchingCurrent=current&&visible.find(button=>button.getAttribute('aria-current')==='page');
  const destination=target.dataset.page??'campaign';
@@ -1264,11 +1276,11 @@ function restoreWorkspaceNavigationFocus(){
  const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
  (matchingCurrent||matchingDestination||compactMap)?.focus({preventScroll:true});
 }
-document.addEventListener('focusin',rememberWorkspaceNavigationFocus);
-document.addEventListener('focusout',clearWorkspaceNavigationFocus);
+document.addEventListener('focusin',rememberWorkspaceResizeFocus);
+document.addEventListener('focusout',clearWorkspaceResizeFocus);
 function revealWorkspaceAfterResize(){
  if(page==='campaign')syncWorkspaceNavigation();
- restoreWorkspaceNavigationFocus();
+ restoreWorkspaceResizeFocus();
  revealSectionFormField();
  revealCharacterTabsAtTop();
 }
