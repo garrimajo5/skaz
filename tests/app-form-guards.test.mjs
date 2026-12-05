@@ -424,7 +424,7 @@ test('a responsive navigation focus handoff only restores a hidden control in it
  const outcomes=h.run(`(()=>{
   const log=[];
   const button=(name,page,current)=>({
-   name,isConnected:true,visible:true,dataset:{page},closest(){return this;},
+   name,isConnected:true,visible:true,dataset:{page},closest(selector){return selector===workspaceNavButtons?this:null;},
    getAttribute:()=>current?'page':'false',getClientRects(){return this.visible?[{}]:[];},
    focus({preventScroll}){log.push([name,preventScroll]);document.activeElement=this;},
   });
@@ -437,14 +437,14 @@ test('a responsive navigation focus handoff only restores a hidden control in it
    let game='one';
    SkazStorage.contextKey=()=>game;
    origin.visible=true;
-   rememberWorkspaceNavigationFocus({target:origin});
-   if(blur)clearWorkspaceNavigationFocus({target:origin,relatedTarget:null});
+   rememberWorkspaceResizeFocus({target:origin});
+   if(blur)clearWorkspaceResizeFocus({target:origin,relatedTarget:null});
    origin.visible=keepVisible;
-   if(!keepVisible)clearWorkspaceNavigationFocus({target:origin,relatedTarget:null});
+   if(!keepVisible)clearWorkspaceResizeFocus({target:origin,relatedTarget:null});
    document.activeElement=leave?{tagName:'INPUT'}:document.body;
    if(changeRoute)routeVersion++;
    if(changeGame)game='two';
-   restoreWorkspaceNavigationFocus();
+   restoreWorkspaceResizeFocus();
   }
   resize(people);
   resize(library);
@@ -458,6 +458,34 @@ test('a responsive navigation focus handoff only restores a hidden control in it
  `);
  assert.deepEqual(JSON.parse(outcomes),[['campaign',true],['bottom-library',true]]);
 });
+test('hidden resource controls return focus to the visible list clear of the bottom dock',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const observations=[];
+  window.innerHeight=212;
+  window.scrollBy=options=>observations.push(options);
+  const dock={getBoundingClientRect:()=>({height:64,top:148})};
+  const list={
+   getClientRects:()=>[{}],getBoundingClientRect:()=>({height:61,bottom:189}),
+   focus({preventScroll}){observations.push(preventScroll);document.activeElement=this;},
+   scrollIntoView:options=>observations.push(options),
+  };
+  document.querySelector=selector=>({'#quick-resource-list':list,'.bottomnav':dock}[selector]??null);
+  const button={
+   isConnected:true,visible:true,closest:selector=>selector.includes('quick-filter-exhausted')?button:null,
+   getAttribute:()=>null,getClientRects(){return this.visible?[{}]:[];},
+  };
+  page='play';
+  rememberWorkspaceResizeFocus({target:button});
+  button.visible=false;
+  clearWorkspaceResizeFocus({target:button,relatedTarget:null});
+  document.activeElement=document.body;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify(observations);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[true,{block:'nearest',inline:'nearest',behavior:'instant'},{top:45,behavior:'instant'}]);
+});
+
 test('map omits combat controls and Quick Access brings them back',()=>{
  const h=harness();
  h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};page='map';render();");

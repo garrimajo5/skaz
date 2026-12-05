@@ -1292,6 +1292,7 @@ body[data-page="play"] .play-layout { display: block; }
   background: transparent;
   border: 0;
 }
+#quick-resource-list:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #quick-state .quick-resources .resource-dots button:focus-visible { outline-offset: -2px; }
 #quick-state .quick-resources .resource-dots button:not(:disabled):hover { background-color: var(--raised); }
 #quick-state .quick-resources .tracker-mark {
