@@ -161,6 +161,7 @@ el('p','Подтверждается прежний покровитель Ис�
     return true;
    }
    const data=displayedPlan={...fresh};
+   const referenceLevel=data.plan.referenceLevel??data.fromLevel;
    disabledBeforeLock.clear();updateDependentChoices=()=>{};form.replaceChildren();invalidate();
    check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
@@ -200,11 +201,17 @@ el('p','Подтверждается прежний покровитель Ис�
    }
    if(data.plan.priorFeatureDetails?.length){
     const reference=el('details',undefined,form);
-    el('summary','Справка по умениям до уровня '+data.fromLevel,reference);
+    el('summary','Справка по умениям до уровня '+referenceLevel,reference);
     el('p','Доступные пояснения по таблице выбранного класса. Прошлые выборы здесь не определяются; эффекты не включаются автоматически.',reference);
     for(const info of data.plan.priorFeatureDetails)renderFeatureHelp(reference,info,info.key);
    }
-   if(data.atMaximum){status.textContent='Достигнут максимальный уровень 20. Здесь можно прочитать сохранённые выборы и справку; изменения не выполняются.';check.hidden=true;return;}
+   if(data.atMaximum){
+    status.textContent=data.fromLevel>referenceLevel
+     ? 'В листе указан уровень '+data.fromLevel+'. Здесь доступны умения класса до '+referenceLevel+'-го уровня по D&D 2014.'
+     : 'Достигнут максимальный уровень 20. Здесь можно прочитать сохранённые выборы и справку; изменения не выполняются.';
+    check.hidden=true;
+    return;
+   }
    if(data.resourceSetup?.length){
     const fs=el('fieldset',undefined,form);el('legend','Подключить ресурсы класса',fs);
     el('p','Выбери, какие ресурсы вести автоматически. Привязка сохраняет остаток ручного счётчика; новый счётчик создаётся полным. Это отдельное подтверждение до повышения.',fs);
