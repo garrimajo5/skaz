@@ -706,8 +706,13 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   };
   apply.onclick=()=>{if(!candidate||pending||running||closed)return;pendingKind='advance';pending=JSON.stringify({...candidate,mutationId:newId()});return save(apply);};retry.onclick=()=>save(retry);
-  try{await refresh();}catch(e){if(!closed)status.textContent=e.message;}
+  let initialError;
+  try{await refresh();}catch(error){
+   initialError=error;
+   if(!closed)status.textContent=error.message;
+  }
   return {
+  initialError,
   get pending(){return !!pending||running;},
   get writeUnconfirmed(){return writeUnconfirmed;},
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}

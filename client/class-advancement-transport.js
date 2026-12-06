@@ -1,5 +1,6 @@
 // Authenticated dialog transport. No command is persisted outside RAM.
 const SkazClassAdvancementTransport=(()=>{
+ const incompletePlanMessage='Не удалось получить полный план повышения. Повтори загрузку.';
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
   const abort=new AbortController();let closed=false;
   function check(){if(closed||!isCurrent())throw Error('Герой, сеанс или права изменились. Открой повышение заново.');}
@@ -19,7 +20,17 @@ const SkazClassAdvancementTransport=(()=>{
    return value;
   }
   return {
-   classes:()=>call('classes'),plan:classId=>call('plan?classId='+encodeURIComponent(classId)),preview:q=>call('preview',q),
+   classes:()=>call('classes'),
+   async plan(classId){
+    const value=await call('plan?classId='+encodeURIComponent(classId));
+    if(value.characterId!==scope.characterId||value.classId!==classId||typeof value.className!=='string'||!value.className.trim()||
+       !Number.isSafeInteger(value.fromLevel)||value.fromLevel<1||!Number.isSafeInteger(value.revision)||value.revision<0||
+       typeof value.atMaximum!=='boolean'||!Array.isArray(value.plan?.choices)||!Array.isArray(value.plan?.requiresFeatureReview)){
+     throw Error(incompletePlanMessage);
+    }
+    return value;
+   },
+   preview:q=>call('preview',q),
    async send(body,kind){
     if(!['advance','bind'].includes(kind))throw Error('Неизвестная операция повышения.');
     const q=JSON.parse(body),value=await call(kind==='bind'?'bind':'apply',body,{write:true}),ledger=value?.advancement;
@@ -30,5 +41,5 @@ const SkazClassAdvancementTransport=(()=>{
    destroy(){closed=true;abort.abort();}
   };
  }
- return {create};
+ return {create,incompletePlanMessage};
 })();
