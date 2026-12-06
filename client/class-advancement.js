@@ -125,10 +125,10 @@ el('p','Подтверждается прежний покровитель Ис�
   const summary=el('section',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;
   const actionError=el('p',undefined,root);actionError.className='advancement-action-error';actionError.hidden=true;actionError.tabIndex=-1;actionError.setAttribute('role','alert');
   const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
-  const goToReview=el('button','К непроверенному умению',actions);
+  const goToChoice=el('button','К непроверенному умению',actions);
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
-  for(const button of [goToReview,check,apply,retry,reconcile])button.type='button';
-  goToReview.hidden=true;
+  for(const button of [goToChoice,check,apply,retry,reconcile])button.type='button';
+  goToChoice.hidden=true;
   check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
@@ -152,8 +152,15 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
-  function clearActionError(){actionError.hidden=true;actionError.textContent='';goToReview.hidden=true;}
-  function showActionError(message){status.textContent='';actionError.hidden=false;actionError.textContent=message;}
+  function clearActionError(){actionError.hidden=true;actionError.textContent='';goToChoice.hidden=true;goToChoice.onclick=null;}
+  function showActionError(message,guide){
+   status.textContent='';actionError.hidden=false;actionError.textContent=message;
+   if(guide){
+    goToChoice.textContent=guide.label;
+    goToChoice.onclick=()=>guide.target.focus();
+    goToChoice.hidden=false;
+   }
+  }
   function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearActionError();clearSummary();}
   form.addEventListener('input',event=>{if(event.target?.type!=='search')invalidate();});
   form.addEventListener('change',event=>{
@@ -261,7 +268,7 @@ el('p','Подтверждается прежний покровитель Ис�
    const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);hpLabel.className='advancement-field';method.name='hpMethod';
    for(const [value,label]of [['fixed','Среднее значение'],['roll','Мой бросок кости']]){const o=el('option',label,method);o.value=value;}
    const rollLabel=el('label','Результат броска',form),roll=el('input',undefined,rollLabel);roll.type='number';roll.min='1';roll.max=String(data.hitDie);roll.name='hpRoll';rollLabel.className='advancement-field';rollLabel.hidden=true;method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
-   const controls=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null;
+   const controls=new Map(),spellSearch=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null;
    function updateLoreSkills(){const known=lorePicker?lorePicker.known():[...(data.loreHistory?.baseline.skillIds||[]),...(data.loreHistory?.bonus.skillIds||[])],old=(data.loreHistory?.expertise||[]).flatMap(o=>o.skillIds);if(loreExpert)for(const row of loreExpert.rows){row.disabled=!known.includes(row.value)||old.includes(row.value);row.skillLabel.hidden=row.disabled;if(row.disabled)row.checked=false;}loreExpert?.update();}
    function skillPicker(parent,title,name,count,options=data.loreSkills){const group=el('fieldset',undefined,parent);el('legend',title,group);const counter=el('p','',group);counter.setAttribute('aria-live','polite');const list=el('div',undefined,group);list.className='advancement-spells';const rows=[];const read=()=>rows.filter(r=>r.checked).map(r=>r.value),update=()=>counter.textContent='Выбрано '+read().length+(count?' из '+count:'');for(const option of options){const label=el('label',undefined,list),box=el('input',undefined,label);box.skillLabel=label;box.type='checkbox';box.name=name;box.value=option.id;el('span',option.name,label);rows.push(box);box.addEventListener('change',update);}update();return {rows,read,update,group};}
    for(const choice of data.plan.choices){
@@ -366,6 +373,7 @@ el('p','Подтверждается прежний покровитель Ис�
      controls.set(choice.id,()=>select.value?[select.value]:[]);
     }else if(data.options[choice.id]){
      const searchLabel=el('label','Найти заклинание',fs),search=el('input',undefined,searchLabel);search.type='search';searchLabel.className='advancement-field';
+     spellSearch.set(choice.id,search);
      const count=el('p','Выбрано 0 из '+choice.count,fs);count.setAttribute('aria-live','polite');
      const empty=el('div','',fs),list=el('div',undefined,fs);list.className='advancement-spells';const rows=[];
      for(const spell of data.options[choice.id]){
@@ -428,7 +436,7 @@ el('p','Подтверждается прежний покровитель Ис�
       el('span','Проверил: '+name,l);reviews.push({feature,name,box});
      }}
    const firstUnreviewed=()=>reviews.find(review=>!review.box.checked);
-   goToReview.onclick=()=>firstUnreviewed()?.box.focus();
+
    status.textContent=blocked?'Есть неподдерживаемый обязательный выбор. Автоматическое повышение недоступно.':'Выбери изменения и проверь итог до сохранения.';
    check.disabled=blocked;
    if(blocked&&manual){
@@ -441,8 +449,7 @@ el('p','Подтверждается прежний покровитель Ис�
     const unreviewed=firstUnreviewed();
     if(unreviewed){
      invalidate();
-     showActionError('Отметь проверку умения «'+unreviewed.name+'».');
-     goToReview.hidden=false;
+     showActionError('Отметь проверку умения «'+unreviewed.name+'».',{label:'К непроверенному умению',target:unreviewed.box});
      restoreFocus(origin,actionError);
      return;
     }
@@ -503,7 +510,8 @@ el('p','Подтверждается прежний покровитель Ис�
      status.textContent='Итог проверен. Подтверди повышение.';
     }catch(error){
      if(closed)return;
-     showActionError(error.message);
+     const search=error.status===422?spellSearch.get(error.choiceId):undefined;
+     showActionError(error.message,search&&{label:'К выбору заклинаний',target:search});
      if(error.status===422){
       nextFocus=actionError;
      }else if(error.status===409){

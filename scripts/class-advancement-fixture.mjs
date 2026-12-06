@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 import {advancementView} from '../server/class-advancement-view.mjs';
-import {buildAdvancementChange} from '../server/class-advancement.mjs';
+import {AdvancementSpellChoiceError,buildAdvancementChange} from '../server/class-advancement.mjs';
 const port=Number(process.argv[2]||4244);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid fixture port');
 const store=openStore(':memory:',{classAdvancement:true});store.catalog.installBundled({version:store.catalog.previewBundled().version});
@@ -21,7 +21,7 @@ const html=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="vie
 body[data-theme=atlas]{--muted:#52665b}main{max-width:850px;margin:auto;padding:24px 16px}h1{font-size:28px}.class-advancement{display:grid;gap:16px}fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:16px}label{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0}input[type=number]{width:88px;margin-left:auto}input,select{color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}input[type=checkbox]{min-width:22px;min-height:22px;width:22px;height:22px;margin:10px 0}input[type=search]{min-width:0;width:100%}.advancement-resource{display:grid;gap:6px}.advancement-resource select{min-width:0;max-width:100%;width:100%}.advancement-spells{max-height:300px;overflow:auto;overscroll-behavior:contain}.advancement-actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}button:disabled{opacity:1;border-style:dashed;color:var(--muted);cursor:default}label[hidden],button[hidden]{display:none}nav{display:flex;gap:8px;flex-wrap:wrap}legend{max-width:100%;overflow-wrap:anywhere}#editor{overflow-wrap:anywhere}button{touch-action:manipulation}
 </style><body data-theme="polar"><main><h1>Повышение уровня</h1><p>Отдельный вымышленный RAM-стенд. Первый успешный ответ будет намеренно потерян. Функция ещё не подключена к игре.</p><nav aria-label="Тема"><button data-theme="polar">Полярис</button><button data-theme="coal">Уголь</button><button data-theme="atlas">Атлас</button></nav><div id="editor"></div></main><script src="/class-advancement.js"></script><script src="/fixture.js"></script></body></html>`;
 const client=`const kind=new URL(location.href).searchParams.get('class')||'fighter';
-async function request(path,body){const response=await fetch('/fixture/'+path+'?class='+encodeURIComponent(kind),{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Skaz-Fixture':'advancement'}:{},...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});let value;try{value=await response.json();}catch{throw Error('Ответ потерян после сохранения.');}if(!response.ok){const error=Error(value.error||'Не удалось выполнить команду');error.notApplied=value.notApplied===true;throw error;}return value;}
+async function request(path,body){const response=await fetch('/fixture/'+path+'?class='+encodeURIComponent(kind),{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Skaz-Fixture':'advancement'}:{},...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});let value;try{value=await response.json();}catch{throw Error('Ответ потерян после сохранения.');}if(!response.ok){const error=Error(value.error||'Не удалось выполнить команду');error.notApplied=value.notApplied===true;error.choiceId=value.choiceId;error.status=response.status;throw error;}return value;}
 for(const b of document.querySelectorAll('[data-theme]'))if(b.tagName==='BUTTON')b.onclick=()=>{document.body.dataset.theme=b.dataset.theme;for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-pressed',String(x===b));};
 SkazClassAdvancement.mount(document.getElementById('editor'),{load:()=>request('state'),preview:q=>request('preview',q),send:(body,kind)=>request(kind==='bind'?'bind':'advance',body)}).then(editor=>addEventListener('pagehide',()=>editor.destroy(),{once:true}));`;
 function state(view,classId){
@@ -42,7 +42,7 @@ const server=createServer(async(req,res)=>{
   const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>32768)return json(413,{error:'Too large'});chunks.push(chunk);}const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if(url.pathname==='/fixture/preview')return json(200,buildAdvancementChange(view.read(),body).summary);
   const result=url.pathname==='/fixture/bind'?view.bindClassResources(body):view.advanceCharacter(body);if(!lost.has(classId)){lost.add(classId);res.writeHead(200,{'Content-Type':'application/json'});return res.end('{');}return json(200,result);
- }catch(error){return json(error.status||422,{error:error.message,notApplied:true});}
+ }catch(error){return json(error.status||422,{error:error.message,notApplied:true,...(error instanceof AdvancementSpellChoiceError?{choiceId:error.choiceId}:{})});}
 });
 server.listen(port,'127.0.0.1',()=>console.log('Synthetic class advancement on '+port));
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(()=>{store.close();process.exit();}));

@@ -10,6 +10,12 @@ test('uncertain server response retains retry semantics while definitive rejecti
  for(const status of [401,403,409,422,500,503]){const f=fixture(async()=>Response.json({error:'failed'},{status}));await assert.rejects(f.api.send(body,'advance'),e=>e.status===status&&e.notApplied===(status<500));f.api.destroy();}
  const f=fixture(async()=>new Response('{'));await assert.rejects(f.api.send(body,'advance'),e=>!e.notApplied);f.api.destroy();
 });
+test('a rejected spell choice retains the server group for the form',async()=>{
+ const choiceId='wizard:5:spellbook-spells';
+ const f=fixture(async()=>Response.json({error:'Нужно выбрать 2 разных заклинаний',choiceId},{status:422}));
+ await assert.rejects(f.api.preview(q),error=>error.status===422&&error.notApplied&&error.choiceId===choiceId);
+ f.api.destroy();
+});
 test('destroy or context switch prevents late acknowledgement and further requests',async()=>{
  for(const reason of ['destroy','context']){let resolve,count=0;const f=fixture(()=>{count++;return new Promise(r=>resolve=r);});const work=f.api.send(body,'advance');reason==='destroy'?f.api.destroy():f.change();resolve(Response.json(saved()));await assert.rejects(work,/изменились/);await assert.rejects(f.api.classes(),/изменились/);assert.equal(count,1);f.api.destroy();}
 });

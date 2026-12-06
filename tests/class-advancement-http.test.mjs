@@ -89,6 +89,25 @@ test('the preview reports the exact stored ability and hit totals, including ret
  assert.equal(saved.state.tempHp,current.state.tempHp);
  assert.equal(saved.revision,current.revision+1);
 });
+test('a spell choice rejection identifies its server-planned group and writes nothing',async t=>{
+ const f=await fixture(t);
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:4,counters:[]}}));
+ const before=f.store.read();
+ const view=await (await f.request(prefix+'plan?classId=wizard')).json();
+ const choice=view.plan.choices.find(row=>row.kind==='spellbook-spells');
+ const spellIds=view.options[choice.id].slice(0,choice.count).map(spell=>spell.spellId);
+ const q=f.command({classId:'wizard',fromLevel:4,hpMethod:'fixed',hpRoll:null,choices:{[choice.id]:spellIds.slice(0,1)},reviewedFeatures:view.plan.requiresFeatureReview});
+ for(const route of ['preview','apply']){
+  const error=await f.request(prefix+route,q);
+  assert.equal(error.status,422);
+  assert.deepEqual(await error.json(),{error:'Нужно выбрать 2 разных заклинаний',choiceId:choice.id});
+  assert.deepEqual(f.store.read(),before);
+ }
+ q.choices[choice.id]=spellIds;
+ assert.equal((await f.request(prefix+'preview',q)).status,200);
+ assert.deepEqual(f.store.read(),before);
+});
 test('HTTP binding and advancement preserve origin, identity, readonly and explicit capability checks',async t=>{
  const f=await fixture(t,{write:false}),plan=await (await f.request(prefix+'plan?classId=fighter')).json();
  const q=f.command({classId:'fighter',fromLevel:1,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:plan.plan.requiresFeatureReview});
