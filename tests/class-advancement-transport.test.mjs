@@ -10,6 +10,29 @@ test('uncertain server response retains retry semantics while definitive rejecti
  for(const status of [401,403,409,422,500,503]){const f=fixture(async()=>Response.json({error:'failed'},{status}));await assert.rejects(f.api.send(body,'advance'),e=>e.status===status&&e.notApplied===(status<500));f.api.destroy();}
  const f=fixture(async()=>new Response('{'));await assert.rejects(f.api.send(body,'advance'),e=>!e.notApplied);f.api.destroy();
 });
+test('an incomplete class list cannot imply a missing character profile',async()=>{
+ const payload={classes:[{slug:'fighter',name:{ru:'Воин'}}],classId:null,sheetClass:null,level:4,ready:true,missingProfileParts:[],automaticRestriction:null};
+ for(const value of [
+  {},{...payload,classes:[null]}, {...payload,ready:false}, {...payload,classId:'unknown'},
+  {...payload,sheetClass:{slug:'fighter'}}, {...payload,missingProfileParts:['unknown']},
+  {...payload,ready:false,missingProfileParts:['sheet'],level:4}
+ ]){
+  const f=fixture(async()=>Response.json(value));
+  await assert.rejects(f.api.classes(),/Не удалось получить список классов/);
+  f.api.destroy();
+ }
+ for(const value of [
+  payload,
+  {...payload,ready:false,level:null,missingProfileParts:['sheet']},
+  {...payload,ready:false,missingProfileParts:['stats']},
+  {...payload,sheetClass:{slug:'artificer',name:'Изобретатель'},level:21}
+ ]){
+  const f=fixture(async()=>Response.json(value));
+  assert.deepEqual(await f.api.classes(),value);
+  f.api.destroy();
+ }
+});
+
 test('the plan must describe the requested class and current character',async()=>{
  const plan={characterId:q.characterId,classId:q.classId,className:'Воин',fromLevel:21,revision:3,atMaximum:true,plan:{choices:[],requiresFeatureReview:[]}};
  for(const change of [
