@@ -21,7 +21,7 @@ import {createHash} from 'node:crypto';
 import {AppError,validateState} from './state.mjs';
 import {validateCharacterSheet} from './character-sheet.mjs';
 import {validateCharacterStats} from './character-stats.mjs';
-import {classProgression,previewClassLevel,classResourceMaximums,resizeManagedResource,applyAbilityScoreChoice,validateSpellChoice,spellChoiceOptions,automaticAdvancementRestriction} from './class-progression.mjs';
+import {AdvancementHitRollError,classProgression,previewClassLevel,classResourceMaximums,resizeManagedResource,applyAbilityScoreChoice,validateSpellChoice,spellChoiceOptions,automaticAdvancementRestriction} from './class-progression.mjs';
 
 const fail=(status,message)=>{throw new AppError(status,message);};
 function verifyAutomaticSheet(sheet){
@@ -48,7 +48,8 @@ export function validateAdvancementCommand(input){
  const keys=['mutationId','expectedRevision','characterId','classId','fromLevel','hpMethod','hpRoll','choices','reviewedFeatures'];
  if(!exact(input,keys)||!id(input.mutationId)||!id(input.characterId)||!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0)fail(422,'Неверные поля повышения уровня');
  if(!Number.isSafeInteger(input.fromLevel)||input.fromLevel<1||input.fromLevel>19)fail(422,'Повышай уровень по одному, с 1 до 20');
- if(!['fixed','roll'].includes(input.hpMethod)||(input.hpMethod==='fixed'?input.hpRoll!==null:!Number.isSafeInteger(input.hpRoll)))fail(422,'Нужен способ получения хитов и корректный бросок');
+ if(!['fixed','roll'].includes(input.hpMethod)||input.hpMethod==='fixed'&&input.hpRoll!==null)fail(422,'Нужен способ получения хитов и корректный бросок');
+ if(input.hpMethod==='roll'&&!Number.isSafeInteger(input.hpRoll))throw new AdvancementHitRollError('Введи целый результат броска.');
  checkedClass(input.classId,input.fromLevel);
  if(!input.choices||typeof input.choices!=='object'||Array.isArray(input.choices)||Object.keys(input.choices).length>20)fail(422,'Неверный список выборов');
  if(!Array.isArray(input.reviewedFeatures)||input.reviewedFeatures.length>30||input.reviewedFeatures.some(x=>typeof x!=='string'||x.length>120)||new Set(input.reviewedFeatures).size!==input.reviewedFeatures.length)fail(422,'Неверное подтверждение умений');
