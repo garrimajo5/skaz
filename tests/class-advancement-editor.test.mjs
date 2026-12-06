@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {walk,environment} from './helpers/advancement-dom.mjs';
 const data=()=>({revision:2,characterId:'fixture-character',classId:'fighter',className:'Воин',fromLevel:4,abilities:{str:10,dex:10,con:14,int:10,wis:10,cha:10},hp:7,maxHp:20,hitDie:10,plan:{choices:[],requiresFeatureReview:[]},options:{}});
-const summary=()=>({hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
+const summary=()=>({hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7,fromLevel:8,retroactive:0},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
@@ -19,6 +19,23 @@ test('definite conflict requires explicit reconciliation, reloads revision and n
  const e=environment();let loads=0,sends=0;await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
  await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);assert.equal(loads,1);
  await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
+});
+
+test('a partial preview cannot show placeholder numbers or authorize confirmation',async()=>{
+ const e=environment();let body={...summary(),hitPoints:{maximumDelta:8}},writes=0;
+ await e.mount(e.root,{load:async()=>data(),preview:async()=>body,send:async()=>{writes++;return saved();}});
+ await e.button('Проверить повышение').onclick();
+ assert.equal(e.button('Подтвердить повышение').hidden,true);
+ const alert=walk(e.root).find(node=>node.role==='alert');
+ assert.match(alert.textContent,/Сервер не подтвердил значения итога/);
+ assert.equal(e.document.activeElement,alert);
+ assert.equal(walk(e.root).some(node=>/Максимум хитов/.test(node.textContent)),false);
+ await e.button('Подтвердить повышение').onclick();
+ assert.equal(writes,0);
+ body=summary();
+ await e.button('Проверить повышение').onclick();
+ assert.equal(alert.hidden,true);
+ assert.equal(e.button('Подтвердить повышение').hidden,false);
 });
 
 test('preview validation announces the error next to the actions and clears it after an edit',async()=>{

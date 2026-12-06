@@ -276,7 +276,10 @@ function build(current,request){
   for(const origin of ledger.signatureCounters){const name=signatureCounterName(origin.catalogId);if(counters.some(c=>c.id===origin.counterId||c.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))fail(409,'Ручной счётчик совпадает с Фирменным: '+name);counters.push({id:origin.counterId,name,current:1,max:1});newResources.push({id:origin.counterId,name,max:1,recovery:'short-or-long-rest'});}
   signaturePrepared={additions:[],promotions:signature.spellIds.filter(id=>virtualBook.find(row=>row.catalogId===id).status!=='prepared').map(catalogId=>({catalogId})),alreadyPrepared:[]};
  }
- if(ledger.version===13){plan.hitPoints={...plan.hitPoints,maximumDelta:plan.hitPoints.maximumDelta+1,draconicResilience:1};}
+ if(ledger.version===13){
+  const draconicResilience=1;
+  plan.hitPoints={...plan.hitPoints,fromLevel:plan.hitPoints.fromLevel+draconicResilience,maximumDelta:plan.hitPoints.maximumDelta+draconicResilience,draconicResilience};
+ }
  const maxHp=state.maxHp+plan.hitPoints.maximumDelta;
  // Level advancement does not heal wounds, wake a dying hero, clear checks,
  // restore counters or alter temporary HP. A rest is a separate action.

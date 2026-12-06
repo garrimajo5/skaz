@@ -432,15 +432,20 @@ el('p','Подтверждается прежний покровитель Ис�
     try{
      const result=await preview({...command,mutationId:newId()});
      if(closed)return;
+     const {hitPoints,abilityChanges}=result||{};
+     const measures=[hitPoints?.beforeMaximum,hitPoints?.afterMaximum,hitPoints?.current,hitPoints?.fromLevel,hitPoints?.retroactive];
+     if(!measures.every(Number.isSafeInteger)||!Array.isArray(abilityChanges)||
+        abilityChanges.some(change=>!Object.hasOwn(abilityNames,change?.id)||!Number.isSafeInteger(change.before)||!Number.isSafeInteger(change.after))){
+      throw Object.assign(Error('Сервер не подтвердил значения итога. Обнови приложение и повтори проверку.'),{status:422});
+     }
      summary.hidden=false;
      nextFocus=el('h3','Итог повышения',summary);
      nextFocus.tabIndex=-1;
      if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
-     const {hitPoints}=result;
      el('p','Максимум хитов: '+hitPoints.beforeMaximum+' → '+hitPoints.afterMaximum+'. Текущие: '+hitPoints.current+'.',summary);
      if(hitPoints.retroactive>0)el('p','За новый уровень +'+hitPoints.fromLevel+', за прошлые уровни +'+hitPoints.retroactive+' от Телосложения.',summary);
      if(result.primalChampion)el('p','Первобытный чемпион. Пределы Силы и Телосложения повышаются до 24. КД, скорость и инициатива не меняются.',summary);
-     for(const change of result.abilityChanges)el('p',abilityNames[change.id]+': '+change.before+' → '+change.after+'.',summary);
+     for(const change of abilityChanges)el('p',abilityNames[change.id]+': '+change.before+' → '+change.after+'.',summary);
      if(hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
      el('p','Бонус мастерства: +'+result.proficiency.before+' → +'+result.proficiency.after+'.',summary);
      if(result.classSaveBenefits){
