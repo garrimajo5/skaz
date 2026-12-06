@@ -109,7 +109,13 @@ const SkazClassAdvancementShell=(()=>{
        },
        preview:command=>transport.preview(command),
        send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
-       onSaved:async()=>{refreshOnClose=false;await SkazStorage.reloadAfterArtTransfer();}
+       onSaved:async result=>{
+        refreshOnClose=false;
+        if(!same(captured,scope()))return;
+        const refresh=SkazStorage.reloadAfterArtTransfer();
+        if(!document.getElementById('dialog')?.open)toast('Уровень '+result.characterSheet.level+' сохранён');
+        await refresh;
+       }
       });
       if(closed)editor.destroy();
       else if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();

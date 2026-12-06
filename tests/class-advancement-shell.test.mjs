@@ -2,17 +2,18 @@ import test from 'node:test';import assert from 'node:assert/strict';import vm f
 class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(){this.children=[];}setAttribute(){}removeAttribute(){}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
 function fixture({late=false,level=3,failClasses=false,automaticRestriction=null}={}){
  let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,reloaded=0,finish,classReads=0,manualFocus;
+ const notices=[];
  const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));return late?new Promise(r=>finish=r):Promise.resolve({ready:true,level,classId:null,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}}]});},plan:async()=>({}),preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
- const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;}},SkazStorage:{advancementScope:()=>current,refreshAfterAdvancement:async()=>{refreshed++;},reloadAfterArtTransfer:async()=>{reloaded++;dialog.open=false;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},toast(){}});
+ const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;}},SkazStorage:{advancementScope:()=>current,refreshAfterAdvancement:async()=>{refreshed++;},reloadAfterArtTransfer:async()=>{reloaded++;dialog.open=false;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},toast(message){notices.push(message);}});
  vm.runInContext(readFileSync(new URL('../client/class-advancement-shell.js',import.meta.url),'utf8'),context);
- return {document,get manualFocus(){return manualFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get reloaded(){return reloaded;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(){root.children.find(n=>n.tagName==='label').children[0].value='fighter';await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
+ return {document,notices,get manualFocus(){return manualFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get reloaded(){return reloaded;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(){root.children.find(n=>n.tagName==='label').children[0].value='fighter';await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
 }
 test('closing after an attempted mutation refreshes the hero without resending the command',async()=>{
  const f=fixture();await f.api.open();await f.choose();await f.options.send('{}','bind');f.close();assert.equal(f.disposed,1);assert.equal(f.refreshed,1);f.sweep();assert.equal(f.refreshed,1);
 });
 test('successful advancement reloads once while changing hero or locking the session clears the dialog',async()=>{
- const f=fixture();await f.api.open();await f.choose();await f.options.send('{}','advance');await f.options.onSaved({});f.sweep();assert.equal(f.reloaded,1);assert.equal(f.refreshed,0);assert.equal(f.disposed,1);
+ const f=fixture();await f.api.open();await f.choose();await f.options.send('{}','advance');await f.options.onSaved({characterSheet:{level:4}});f.sweep();assert.equal(f.reloaded,1);assert.deepEqual(f.notices,['Уровень 4 сохранён']);assert.equal(f.refreshed,0);assert.equal(f.disposed,1);
  const changed=fixture();await changed.api.open();await changed.choose();await changed.options.send('{}','advance');changed.change();changed.sweep();assert.equal(changed.refreshed,0);assert.equal(changed.disposed,1);
  const locked=fixture();await locked.api.open();locked.lock();assert.equal(locked.disposed,1);
 });
@@ -48,4 +49,14 @@ test('recognized multiclass sheet offers the existing manual editor directly',as
  manual.onclick();
  assert.equal(f.manualFocus,true);
  assert.equal(f.options,undefined);
+});
+
+test('a confirmed result from a previous character does not show confirmation in the new context',async()=>{
+ const f=fixture();
+ await f.api.open();
+ await f.choose();
+ f.change();
+ await f.options.onSaved({characterSheet:{level:4}});
+ assert.equal(f.reloaded,0);
+ assert.deepEqual(f.notices,[]);
 });
