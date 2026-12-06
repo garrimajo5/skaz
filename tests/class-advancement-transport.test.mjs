@@ -7,7 +7,7 @@ test('transport validates mutation provenance before acknowledging any successfu
  const calls=[],f=fixture(async(path,o)=>{calls.push({path,o});return Response.json(saved());});await f.api.send(body,'advance');assert.equal(calls[0].o.body,body);assert.equal(calls[0].o.headers['X-Skaz-Identity'],'test-user');assert.equal(calls[0].o.headers['X-Skaz-View'],'test-window');assert.equal(calls[0].o.redirect,'error');f.api.destroy();
 });
 test('uncertain server response retains retry semantics while definitive rejection can reconcile',async()=>{
- for(const status of [401,403,409,422,500,503]){const f=fixture(async()=>Response.json({error:'failed'},{status}));await assert.rejects(f.api.send(body,'advance'),e=>e.notApplied===(status<500));f.api.destroy();}
+ for(const status of [401,403,409,422,500,503]){const f=fixture(async()=>Response.json({error:'failed'},{status}));await assert.rejects(f.api.send(body,'advance'),e=>e.status===status&&e.notApplied===(status<500));f.api.destroy();}
  const f=fixture(async()=>new Response('{'));await assert.rejects(f.api.send(body,'advance'),e=>!e.notApplied);f.api.destroy();
 });
 test('destroy or context switch prevents late acknowledgement and further requests',async()=>{

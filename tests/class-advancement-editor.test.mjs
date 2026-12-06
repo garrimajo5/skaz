@@ -13,8 +13,8 @@ test('lost response preserves byte-identical command and double submit cannot du
 
 test('definite conflict requires explicit reconciliation, reloads revision and never auto-resubmits',async()=>{
  const e=environment();let loads=0,sends=0;await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
- await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Сверить состояние и начать заново').hidden,false);assert.equal(loads,1);
- await e.button('Сверить состояние и начать заново').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
+ await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);assert.equal(loads,1);
+ await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
 test('destroyed editor ignores late preview and save responses',async()=>{
@@ -41,8 +41,8 @@ test('baseline resource binding retries identical payload and reloads the new re
 test('binding committed before a failed refresh offers reload, never a second mutation',async()=>{
  const e=environment();let loads=0,sends=0;
  await e.mount(e.root,{load:async()=>{loads++;if(loads===2)throw Error('offline');return {...data(),resourceSetup:loads===1?[{id:'class-fighter-second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}]:[]};},preview:async()=>summary(),send:async()=>{sends++;return saved();}});
- walk(e.root).find(n=>n.tagName==='select').value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.match(e.status(),/Ресурсы сохранены/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Сверить состояние и начать заново').hidden,false);
- await e.button('Сверить состояние и начать заново').onclick();assert.equal(loads,3);assert.equal(sends,1);assert.equal(e.button('Проверить повышение').disabled,false);
+ walk(e.root).find(n=>n.tagName==='select').value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.match(e.status(),/Ресурсы сохранены/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);
+ await e.button('Обновить план').onclick();assert.equal(loads,3);assert.equal(sends,1);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
 test('translated feature help renders as text but sends original receipt key',async()=>{
@@ -380,4 +380,51 @@ test('preview and retry keep the current focus decision across asynchronous boun
  assert.equal(fixture.document.activeElement,retry);
  await retry.onclick();
  assert.match(fixture.status(),/Сохранено: уровень 5/);
+});
+
+
+test('preview conflict keeps choices visible until explicit reconciliation loads a new revision',async()=>{
+ const fixture=environment();
+ const previews=[];
+ let loads=0,sendCount=0;
+ await fixture.mount(fixture.root,{
+  load:async()=>{
+   if(++loads===2)throw Error('План временно недоступен');
+   return {...data(),revision:loads+1};
+  },
+  preview:async command=>{
+   previews.push(command);
+   if(previews.length===1)throw Object.assign(Error('Герой изменился'),{status:409,notApplied:true});
+   return summary();
+  },
+  send:async()=>{sendCount++;return saved();}
+ });
+ const check=fixture.button('Проверить повышение');
+ const reconcile=fixture.button('Обновить план');
+ const roll=walk(fixture.root).find(node=>node.name==='hpRoll');
+ const method=walk(fixture.root).find(node=>node.name==='hpMethod');
+ method.value='roll';
+ roll.value='5';
+ check.focus();
+ await check.onclick();
+ assert.equal(fixture.document.activeElement,reconcile);
+ assert.equal(check.hidden,true);
+ assert.equal(roll.disabled,true);
+ assert.equal(roll.value,'5');
+ assert.equal(fixture.button('Подтвердить повышение').hidden,true);
+ await check.onclick();
+ assert.equal(previews.length,1);
+ await reconcile.onclick();
+ assert.equal(roll.value,'5');
+ assert.equal(check.hidden,true);
+ assert.equal(reconcile.hidden,false);
+ assert.equal(fixture.document.activeElement,reconcile);
+ assert.match(fixture.status(),/План временно недоступен/);
+ await reconcile.onclick();
+ assert.equal(fixture.document.activeElement.textContent,'Воин: 4 → 5');
+ assert.equal(reconcile.hidden,true);
+ assert.equal(check.hidden,false);
+ await check.onclick();
+ assert.deepEqual(previews.map(command=>command.expectedRevision),[2,4]);
+ assert.equal(sendCount,0);
 });
