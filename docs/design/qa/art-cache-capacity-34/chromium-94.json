@@ -1,0 +1,70 @@
+{
+  "browser": "94.0.4606.0",
+  "node": "v26.13.0",
+  "zlib": "1.3.2.1-motley-456ae73",
+  "accepted": 924,
+  "results": [
+    {
+      "limit": "files",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "coldFillRequests": 128,
+      "before": {
+        "files": 128,
+        "bytes": 723724
+      },
+      "withoutEviction": {
+        "files": 129,
+        "bytes": 731322
+      },
+      "after": {
+        "files": 128,
+        "bytes": 728348
+      },
+      "evicted": [
+        "srd51:2014:item:weapon-plus-2"
+      ],
+      "retained": "srd51:2014:item:javelin-of-lightning",
+      "requests": {
+        "warmOtherTab": 0,
+        "overflow": 1,
+        "offline": 0,
+        "reload": 1,
+        "afterClear": 1
+      }
+    },
+    {
+      "limit": "bytes",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "coldFillRequests": 102,
+      "before": {
+        "files": 102,
+        "bytes": 2084679
+      },
+      "withoutEviction": {
+        "files": 103,
+        "bytes": 2103204
+      },
+      "after": {
+        "files": 102,
+        "bytes": 2078715
+      },
+      "evicted": [
+        "srd51:2014:monster:frost-giant"
+      ],
+      "retained": "srd51:2014:spell:arcane-hand",
+      "requests": {
+        "warmOtherTab": 0,
+        "overflow": 1,
+        "offline": 0,
+        "reload": 1,
+        "afterClear": 1
+      }
+    }
+  ]
+}
