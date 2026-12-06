@@ -127,7 +127,15 @@ el('p','Подтверждается прежний покровитель Ис�
   let preserveChoicesOnRefresh=false;
   // Every server field except the revision and the hit totals may affect current choices.
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
-  function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
+  function restoreFocus(origin,target){
+   if(!target||document.activeElement!==origin&&document.activeElement!==document.body)return;
+   target.focus?.();
+   if(actionError.hidden||target!==retry&&target!==reconcile)return;
+   const scroller=root.closest?.('#dialog-content');
+   if(scroller&&target.getBoundingClientRect().bottom-actionError.getBoundingClientRect().top<=scroller.clientHeight){
+    actionError.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+  }
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
   function clearActionError(){actionError.hidden=true;actionError.textContent='';}
   function showActionError(message){status.textContent='';actionError.hidden=false;actionError.textContent=message;}
@@ -513,7 +521,10 @@ el('p','Подтверждается прежний покровитель Ис�
      restoreFocus(origin,retained?check:planTitle);
     }
    }catch(error){
-    if(!closed)showActionError(error.message);
+    if(!closed){
+     showActionError(error.message);
+     restoreFocus(origin,reconcile);
+    }
    }finally{
     running=false;
     if(!closed)reconcile.removeAttribute('aria-disabled');
