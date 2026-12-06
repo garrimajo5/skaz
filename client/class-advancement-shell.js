@@ -140,12 +140,12 @@ const SkazClassAdvancementShell=(()=>{
        onBack:!info.classId?showPicker:undefined,
        onManual:!info.classId&&SkazStorage.profileEditorsAvailable?.()!==false?openManual:undefined,
        send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
-       onSaved:async result=>{
-        refreshOnClose=false;
+       onSaved:result=>{
         if(!same(captured,scope()))return;
-        const refresh=SkazStorage.reloadAfterArtTransfer();
+        if(!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');
+        refreshOnClose=false;
+        closeModal();
         if(!document.getElementById('dialog')?.open)toast('Уровень '+result.characterSheet.level+' сохранён');
-        await refresh;
        }
       });
       if(closed||!same(captured,scope()))nextEditor.destroy();
