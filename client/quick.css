@@ -144,7 +144,7 @@ button{min-width:var(--touch)}.dialog-close{min-width:var(--touch);min-height:va
 body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="inventory"],[data-page="map"],[data-page="library"])
  #toast.workspace-notice-compact[data-kind="success"]:not([data-persistent="true"]) { padding-block: 0; }
 body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="inventory"],[data-page="map"],[data-page="library"])
- #toast.workspace-notice-compact > span { max-block-size: 44px; }
+ #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
 #toast button { flex-shrink: 0; }
 #toast :is(button, span):focus-visible { outline-color: currentColor; }
 #toast[data-kind="success"]:not([data-persistent="true"]) { pointer-events: none; }
@@ -197,7 +197,7 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
 .toast-undo-icon { display: none; }
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
  body[data-page="play"] #toast.workspace-notice-compact { padding-block: 0; }
- body[data-page="play"] #toast.workspace-notice-compact > span { max-block-size: 44px; }
+ body[data-page="play"] #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
 }
 #toast.workspace-notice-action-only { padding: 0 4px; }
 #toast.workspace-notice-icon-only #undo {
