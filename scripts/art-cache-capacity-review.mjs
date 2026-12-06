@@ -6,9 +6,9 @@ import {fileURLToPath} from 'node:url';
 import {createArtLibrary} from '../server/art-library.mjs';
 import {createArtLoadFixture} from './art-load-fixture.mjs';
 
-const [playwrightPackage, output] = process.argv.slice(2);
-if (!playwrightPackage || !output || process.argv.length !== 4) {
-  throw new Error('Usage: node scripts/art-cache-capacity-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON');
+const [playwrightPackage, output, chromiumExecutable] = process.argv.slice(2);
+if (!playwrightPackage || !output || process.argv.length > 5) {
+  throw new Error('Usage: node scripts/art-cache-capacity-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON [CHROMIUM_EXECUTABLE]');
 }
 
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
@@ -45,7 +45,7 @@ assert.ok(firstOverByteLimit >= 3 && firstOverByteLimit + 1 < fileLimit,
 const {server} = createArtLoadFixture({artLibrary:library});
 const html = '<!doctype html><meta charset="utf-8"><title>Измерение миниатюр</title>' +
   '<link rel="stylesheet" href="/quick.css"><main id="qa-thumbnail"></main>' +
-  '<script src="/art-cache.js"></script><script src="/art.js"></script>';
+  '<script src="/browser-compat.js"></script><script src="/art-cache.js"></script><script src="/art.js"></script>';
 
 async function cacheState(page) {
   const stats = await page.evaluate(() => SkazArt.cacheStats());
@@ -61,6 +61,7 @@ function expectCache(state, rows, label) {
 }
 
 async function render(page, art) {
+  await page.bringToFront();
   await page.evaluate(({id, kind}) => {
     document.getElementById('qa-thumbnail').innerHTML = SkazArt.markup({id, kind});
   }, art);
@@ -157,7 +158,11 @@ try {
     server.once('error', rejectListen);
     server.listen(4337,'127.0.0.1', resolveListen);
   });
-  browser = await chromium.launch({channel:'msedge'});
+  browser = await chromium.launch(chromiumExecutable ? {
+    executablePath:resolve(chromiumExecutable),
+    chromiumSandbox:true,
+    args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
+  } : {channel:'msedge'});
   const results = [];
   for (const scenario of [
     {limit:'files', feed:small, viewport:{width:390,height:844}},
