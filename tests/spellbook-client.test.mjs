@@ -286,6 +286,40 @@ test('always-prepared spell badge remains visible in the prepared book',async()=
  const h=harness(true);h.view();h.tasks.shift()();h.requests[0].resolve({spellLearning:'prepared',entries:[{...item(1),alwaysPrepared:true},item(3)]});await settle();assert.match(h.region.innerHTML,/Постоянно подготовлено/);assert.match(h.region.innerHTML,/Заклинание 1/);assert.match(h.region.innerHTML,/Заклинание 3/);assert.match(h.view(),/постоянную подготовку задаёт умение класса/);
 });
 
+test('a settled same-hero change adopts new book records without replacing or rereading the search',async()=>{
+ const h=harness(true),entries=[item(1)];
+ h.setWorkspaceMode('prepared');
+ h.view();
+ h.tasks.shift()();
+ h.requests[0].resolve({spellLearning:'prepared',entries});
+ await settle();
+ h.draft('Незавершённый запрос','prepared');
+ h.captureFilters(true);
+ h.focusControl('search');
+ const next={spellLearning:'prepared',entries:[...entries,{...item(3),alwaysPrepared:true}]};
+ h.setKey('hero:1');h.setQueuedBook(next);
+
+ assert.equal(h.updateResources(),false);
+ assert.doesNotMatch(h.region.innerHTML,/Заклинание 3/);
+ assert.equal(h.updateResources(true),true);
+ assert.match(h.region.innerHTML,/Заклинание 3/);
+ assert.match(h.region.innerHTML,/Постоянно подготовлено/);
+ assert.match(h.view(),/value="Незавершённый запрос"/);
+ assert.equal(h.activeControl(),'search');
+ assert.equal(h.requests.length,1);
+ assert.equal(h.renders(),0);
+
+ h.setKey('hero:2');h.setQueuedBook({spellLearning:'known',entries:[item(0)]});
+ assert.equal(h.updateResources(true),true);
+ assert.match(h.view(),/data-book-scope="known" aria-pressed="true"/);
+ assert.match(h.view(),/value="Незавершённый запрос"/);
+ assert.match(h.region.innerHTML,/Заклинание 0/);
+ assert.equal(h.activeControl(),'search');
+
+ h.setKey('another-hero:1');
+ assert.equal(h.updateResources(true),false);
+});
+
 test('a matching resource snapshot keeps the open book current without rendering the list again',async()=>{
  const h=harness(),entries=[item(1),item(2)];
  h.view();h.tasks.shift()();h.requests[0].resolve({entries});await settle();
