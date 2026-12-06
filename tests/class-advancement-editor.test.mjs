@@ -55,6 +55,36 @@ test('definite conflict requires explicit reconciliation, reloads revision and n
  await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
+test('a pending reconciliation keeps its trigger and the conflict reason visible',async()=>{
+ const e=environment();let fail,loads=0,writes=0,previews=0;
+ await e.mount(e.root,{
+  load:async()=>++loads===2?new Promise((resolve,reject)=>{fail=reject;}):({...data(),revision:loads===3?3:2}),
+  preview:async()=>{if(++previews===1)throw Object.assign(Error('Лист обновился'),{status:409});return summary();},
+  send:async()=>{writes++;return saved();}
+ });
+ const check=e.button('Проверить повышение'),reload=e.button('Обновить план');
+ check.focus();
+ await check.onclick();
+ const alert=walk(e.root).find(node=>node.role==='alert');
+ assert.equal(e.document.activeElement,reload);
+ const pending=reload.onclick();
+ assert.equal(reload['data-advancement-waiting'],'Сверяю план…');
+ assert.match(alert.textContent,/Лист обновился/);
+ assert.equal(alert.hidden,false);
+ await reload.onclick();
+ assert.equal(loads,2);
+ fail(Error('Сверка недоступна'));
+ await pending;
+ assert.equal(e.document.activeElement,reload);
+ assert.equal(reload['aria-disabled'],undefined);
+ assert.match(alert.textContent,/Сверка недоступна/);
+ await reload.onclick();
+ assert.equal(alert.hidden,true);
+ assert.equal(e.document.activeElement,check);
+ assert.equal(e.button('Подтвердить повышение').hidden,true);
+ assert.equal(writes,0);
+});
+
 test('a rejected retry does not settle whether the original command was applied',async()=>{
  const e=environment();let sends=0,loads=0;
  const editor=await e.mount(e.root,{
