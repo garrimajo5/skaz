@@ -99,6 +99,29 @@ def bounded_hp_value(source):
             text.close()
 
 
+def hp_nested_form_pdf(value, *, clip_right=48):
+    stream = io.BytesIO()
+    page = Canvas(stream, pagesize=LAYER_TEST_PAGE, invariant=True)
+    page.drawString(20, 112, "Maximum HP")
+    if value is not None:
+        page.beginForm("HpValue", 0, 0, 48, 38)
+        page.setFont("Helvetica", 20)
+        page.drawString(4, 8, value)
+        page.endForm()
+
+        page.beginForm("HpAppearance", 0, 0, clip_right, 38)
+        page.translate(3, 0)
+        page.doForm("HpValue")
+        page.endForm()
+
+        page.saveState()
+        page.translate(100, 65)
+        page.doForm("HpAppearance")
+        page.restoreState()
+    page.save()
+    return stream.getvalue()
+
+
 def acroform_pdf(appearance_value, *, canonical_value=None):
     stream = io.BytesIO()
     page = Canvas(stream, pagesize=LAYER_TEST_PAGE, invariant=True)
@@ -119,6 +142,36 @@ def acroform_pdf(appearance_value, *, canonical_value=None):
 
 
 class PdfVisibleRegions(unittest.TestCase):
+    def test_parent_form_bbox_can_hide_text_inside_the_page(self):
+        blank = render(hp_nested_form_pdf(None))
+        prefix = render(hp_nested_form_pdf("3"))
+        full = render(hp_nested_form_pdf("38"))
+        zero_source = hp_nested_form_pdf("0")
+        zero = render(zero_source)
+        self.assertEqual(bounded_hp_value(zero_source), "0")
+        self.assertIsNotNone(ImageChops.difference(zero, blank).getbbox())
+        self.assertIsNotNone(ImageChops.difference(full, prefix).getbbox())
+
+        for right, reference in ((7, blank), (18, prefix), (22, None), (48, full)):
+            with self.subTest(clip_right=right):
+                source = hp_nested_form_pdf("38", clip_right=right)
+                page = PdfReader(io.BytesIO(source)).pages[0]
+                parent = page["/Resources"]["/XObject"]["/FormXob.HpAppearance"].get_object()
+                child = parent["/Resources"]["/XObject"]["/FormXob.HpValue"].get_object()
+                self.assertEqual(page.cropbox, page.mediabox)
+                self.assertEqual(list(parent["/BBox"]), [0, 0, right, 38])
+                self.assertEqual(list(child["/BBox"]), [0, 0, 48, 38])
+                self.assertEqual(page.extract_text().split(), ["Maximum", "HP", "38"])
+                self.assertEqual(bounded_hp_value(source), "38")
+
+                actual = render(source)
+                self.assertEqual(actual.size, full.size)
+                if reference is not None:
+                    self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
+                else:
+                    self.assertIsNotNone(ImageChops.difference(actual, prefix).getbbox())
+                    self.assertIsNotNone(ImageChops.difference(actual, full).getbbox())
+
     def test_acroform_value_can_disagree_with_the_visible_widget(self):
         def rendered_field(source):
             return render(source, form_fields=True).crop((
