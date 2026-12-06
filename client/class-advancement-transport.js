@@ -1,6 +1,9 @@
 // Authenticated dialog transport. No command is persisted outside RAM.
 const SkazClassAdvancementTransport=(()=>{
  const incompletePlanMessage='Не удалось получить полный план повышения. Повтори загрузку.';
+ const hasText=value=>typeof value==='string'&&value.trim().length>0;
+ const usableChoice=choice=>hasText(choice?.id)&&hasText(choice.kind)&&
+  Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
   const abort=new AbortController();let closed=false;
   function check(){if(closed||!isCurrent())throw Error('Герой, сеанс или права изменились. Открой повышение заново.');}
@@ -23,9 +26,12 @@ const SkazClassAdvancementTransport=(()=>{
    classes:()=>call('classes'),
    async plan(classId){
     const value=await call('plan?classId='+encodeURIComponent(classId));
-    if(value.characterId!==scope.characterId||value.classId!==classId||typeof value.className!=='string'||!value.className.trim()||
-       !Number.isSafeInteger(value.fromLevel)||value.fromLevel<1||!Number.isSafeInteger(value.revision)||value.revision<0||
-       typeof value.atMaximum!=='boolean'||!Array.isArray(value.plan?.choices)||!Array.isArray(value.plan?.requiresFeatureReview)){
+    const {plan,fromLevel}=value;
+    if(value.characterId!==scope.characterId||value.classId!==classId||!hasText(value.className)||
+       !Number.isSafeInteger(fromLevel)||fromLevel<1||!Number.isSafeInteger(value.revision)||value.revision<0||
+       value.atMaximum!==(fromLevel>=20)||
+       !Array.isArray(plan?.choices)||!plan.choices.every(usableChoice)||
+       !Array.isArray(plan.requiresFeatureReview)||!plan.requiresFeatureReview.every(hasText)){
      throw Error(incompletePlanMessage);
     }
     return value;

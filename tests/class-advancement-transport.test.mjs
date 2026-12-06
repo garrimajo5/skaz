@@ -14,7 +14,9 @@ test('the plan must describe the requested class and current character',async()=
  const plan={characterId:q.characterId,classId:q.classId,className:'Воин',fromLevel:21,revision:3,atMaximum:true,plan:{choices:[],requiresFeatureReview:[]}};
  for(const change of [
   {characterId:'other'}, {classId:'wizard'}, {className:''}, {fromLevel:null},
-  {revision:null}, {atMaximum:null}, {plan:{}}
+  {revision:null}, {atMaximum:null}, {atMaximum:false}, {plan:{}},
+  {plan:{choices:[],requiresFeatureReview:[null]}},
+  {plan:{choices:[{id:'new-spell',kind:'known-spells',count:0,required:true}],requiresFeatureReview:[]}}
  ]){
   const f=fixture(async()=>Response.json({...plan,...change}));
   await assert.rejects(f.api.plan(q.classId),/Не удалось получить полный план повышения/);
