@@ -611,7 +611,7 @@ const SkazPlay = (()=>{
   return '<div class="play-charge-heading"><div><strong class="tracker-name">'+escape(item.entry.name.ru)+'</strong><small>Заряды</small></div><span class="tracker-balance play-charge-balance">'+numeric+'</span></div>'+marks;
  }
 
- function insertSpellRows(root,fragment){
+ function reconcileSpellRows(root,fragment,{allowRemoval=false}={}){
   const selector='[data-play-list="spells"]';
   const current=root.querySelector(selector),next=fragment.querySelector(selector);
   if(!current||!next)return false;
@@ -620,15 +620,22 @@ const SkazPlay = (()=>{
    const id=row.querySelector('[data-play-read="spell"]')?.dataset.id;
    return id?'spell:'+id:undefined;
   };
-  const mounted=[...current.children],incoming=[...next.children];
+  const mounted=[...current.children];
+  if(!mounted.length)return false;
+  const incoming=[...next.children];
   const known=new Map(mounted.map(row=>[rowKey(row),row]));
   const keys=incoming.map(rowKey);
+  const incomingKeys=new Set(keys);
+  if(known.has(undefined)||known.size!==mounted.length||
+     keys.some(key=>!key)||incomingKeys.size!==keys.length)return false;
   const retained=keys.filter(key=>known.has(key));
-  if(!mounted.length||known.has(undefined)||known.size!==mounted.length||
-     keys.some(key=>!key)||new Set(keys).size!==keys.length||
-     keys.length<=mounted.length||retained.length!==mounted.length||
-     retained.some((key,index)=>known.get(key)!==mounted[index]))return false;
-  // Insert additions around the existing rows without moving the focused row.
+  if(!allowRemoval&&(keys.length<=mounted.length||retained.length!==mounted.length))return false;
+  const remaining=mounted.filter(row=>incomingKeys.has(rowKey(row)));
+  if(retained.some((key,index)=>known.get(key)!==remaining[index]))return false;
+  if(allowRemoval)for(const row of mounted){
+   if(!incomingKeys.has(rowKey(row)))row.remove();
+  }
+  // Insert additions around the existing rows without moving their controls.
   let anchor=null;
   for(let index=incoming.length-1;index>=0;index--){
    const mountedRow=known.get(keys[index]);
@@ -669,7 +676,7 @@ const SkazPlay = (()=>{
   let sharedRows=gone?currentRows.filter(row=>row!==gone):currentRows;
   if(!sameRows(sharedRows,nextRows)){
    const itemRows=rows=>rows.filter(row=>row.dataset.playRead==='item');
-   if(gone||!sameRows(itemRows(sharedRows),itemRows(nextRows))||!insertSpellRows(root,fragment))return false;
+   if(gone||!sameRows(itemRows(sharedRows),itemRows(nextRows))||!reconcileSpellRows(root,fragment))return false;
    sharedRows=readRows(root);
   }
 
@@ -813,7 +820,7 @@ const SkazPlay = (()=>{
    draft.innerHTML=content(actorLevel(SkazStorage.sheet?.()));
    const updated=draft.content.querySelector('[data-play-list="spells"]');
    if(updated){
-    list.replaceChildren(...updated.childNodes);
+    if(!reconcileSpellRows(section,draft.content,{allowRemoval:true}))list.replaceChildren(...updated.childNodes);
     list.scrollTop=0;
     for(const choice of section.querySelectorAll('[data-play-spell-scope]')){
      choice.setAttribute('aria-pressed',String(choice.dataset.playSpellScope===spellScope));
