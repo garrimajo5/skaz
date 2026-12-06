@@ -1,0 +1,32 @@
+name: Art HTTP tests
+on:
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  art-http:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check art delivery
+        shell: bash
+        run: |
+          # For pull_request, HEAD is the test merge and its first parent is the base.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            if git diff --quiet HEAD^1 HEAD -- assets/art 'catalog/art-*.json' \
+              'client/*art*.js' 'server/*art*.mjs' server/app.mjs server/bundled-catalog.mjs \
+              'scripts/*art*.mjs' tests/art-http.test.mjs package.json .github/workflows/art-http.yml; then
+              exec npm run test:art-http:sample
+            fi
+          fi
+          exec npm run test:art-http:full

@@ -146,7 +146,11 @@ test('default production registry publishes no pilot candidates and never reads 
  const manifest=JSON.parse(await readFile(new URL('../catalog/art-manifest.json',import.meta.url),'utf8'));
  const index=JSON.parse(identity.bytes);
  assert.deepEqual(index.entries.map(e=>e.id),manifest.entries.filter(e=>e.status==='accepted').map(e=>e.id));
- for(const entry of index.entries)for(const file of Object.values(entry.files)){
+ assert.ok(index.entries.length>0,'Expected at least one accepted card');
+ for(const entry of index.entries)assert.deepEqual(Object.keys(entry.files).sort(),['card','thumbnail'],entry.id);
+ const entries=process.argv.includes('--sample-images')?index.entries.filter((_,i)=>i===0||i===index.entries.length-1):index.entries;
+ t.diagnostic(`HTTP PNG checks: ${entries.length} of ${index.entries.length} cards, both sizes`);
+ for(const entry of entries)for(const file of Object.values(entry.files)){
   const image=await f.request(file.url);assert.equal(image.status,200);const measured=inspectPng(Buffer.from(await image.arrayBuffer()));
   assert.equal(measured.width,file.width);assert.equal(measured.height,file.height);assert.equal(image.headers.get('etag'),'"'+measured.sha256+'"');
  }
