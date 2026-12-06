@@ -103,7 +103,7 @@ const SkazClassAdvancementShell=(()=>{
     };
     if(wantsFocus(origin))(select.disabled?confirm:select).focus?.();
     confirm.onclick=async()=>{
-     if(loading||closed)return;
+     if(loading||closed||!same(captured,scope()))return;
      if(!select.value){
       status.textContent='Выбери класс перед продолжением.';
       select.focus?.();
@@ -124,7 +124,7 @@ const SkazClassAdvancementShell=(()=>{
      manual.disabled=true;
      try{
       const first=await transport.plan(classId);
-      if(closed)return;
+      if(closed||!same(captured,scope()))return;
       editor?.destroy();
       editor=null;
       planHost=document.createElement('div');
@@ -148,7 +148,7 @@ const SkazClassAdvancementShell=(()=>{
         await refresh;
        }
       });
-      if(closed)nextEditor.destroy();
+      if(closed||!same(captured,scope()))nextEditor.destroy();
       else{
        editor=nextEditor;
        if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();

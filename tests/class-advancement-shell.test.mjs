@@ -101,6 +101,17 @@ test('returning to the class picker keeps the plan for the same class and replac
  assert.equal(f.destroyedEditors,1);
  f.close();assert.equal(f.destroyedEditors,2);
 });
+test('a change of hero prevents reopening a cached plan before the dialog observer runs',async()=>{
+ const f=fixture();await f.api.open();await f.choose();
+ const firstHost=f.root.children[0];
+ f.options.onBack();
+ f.change();
+ await f.choose();
+ assert.notEqual(f.root.children[0],firstHost);
+ assert.deepEqual(f.planReads,['fighter']);
+ f.sweep();
+ assert.equal(f.destroyedEditors,1);
+});
 test('failed class switch keeps the earlier draft and an attached class has no return action',async()=>{
  const f=fixture({failPlanFor:'wizard'});await f.api.open();await f.choose();
  const firstHost=f.root.children[0];
