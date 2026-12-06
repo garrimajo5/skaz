@@ -7,6 +7,7 @@ export class Element{
  get value(){return this.tagName==='select'&&this._value===''?(this.children.find(c=>c.tagName==='option')?.value||''):this._value;} set value(v){this._value=v;}
  append(e){this.children.push(e);e.parent=this;}
  replaceChildren(...children){this.children=[];for(const e of children)this.append(e);}
+ remove(){if(!this.parent)return;this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null;}
  setAttribute(k,v){this[k]=v;}
  removeAttribute(k){delete this[k];}
  focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}
