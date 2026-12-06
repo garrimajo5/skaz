@@ -6,12 +6,12 @@ const summary=()=>({hitPoints:{maximumDelta:8},proficiency:{before:2,after:3},ne
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
- const e=environment(),bodies=[];let release;await e.mount(e.root,{load:async()=>data(),preview:async()=>summary(),send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
+ const e=environment(),bodies=[];let release,returns=0;await e.mount(e.root,{load:async()=>({...data(),manualAdvancementAvailable:true}),preview:async()=>summary(),onBack:()=>{returns++;},send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
  await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,false);assert.equal(e.button('Проверить повышение').disabled,true);
  const message=walk(e.root).find(node=>node.role==='alert');
  assert.equal(message.hidden,false);
  assert.match(message.textContent,/Для безопасного повтора используй ту же команду/);
- assert.equal(e.button('Проверить повышение').hidden,true);
+ assert.equal(e.button('Проверить повышение').hidden,true); const back=e.button('К выбору класса'); assert.equal(back.disabled,true); back.onclick(); assert.equal(returns,0);
  const retry=e.button('Повторить сохранение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);release(saved());await retry;assert.match(e.status(),/Сохранено: уровень 5/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(message.hidden,true);assert.equal(message.textContent,'');
 });
 
@@ -74,7 +74,7 @@ test('a blocked plan offers a manual action without submitting a partial automat
  assert.equal(manualOpens,1);
 });
 
-test('a confirmed resource binding removes manual advancement even when the next plan read fails',async()=>{
+test('binding removes manual advancement and the class picker even when the next plan read fails',async()=>{
  const fixture=environment();
  const plan={choices:[{id:'subclass',kind:'subclass',count:1,required:true}],requiresFeatureReview:[]};
  const resources=[{id:'class-fighter-second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}];
@@ -86,16 +86,21 @@ test('a confirmed resource binding removes manual advancement even when the next
   },
   preview:async()=>{throw Error('must not preview');},
   send:async(body,kind)=>{assert.equal(kind,'bind');binds++;return saved();},
+  onBack:()=>{throw Error('must not return to the class picker');},
   onManual:()=>{throw Error('must not open manual editor');}
  });
  const manual=fixture.button('Изменить уровни вручную');
+ const back=fixture.button('К выбору класса');
  assert.equal(manual.hidden,false);
+ assert.equal(back.hidden,false);
  walk(fixture.root).find(node=>node.tagName==='select').value='create';
  await fixture.button('Подключить выбранные ресурсы').onclick();
  assert.equal(manual.hidden,true);
+ assert.equal(back.hidden,true);
  assert.equal(fixture.button('Обновить план').hidden,false);
  await fixture.button('Обновить план').onclick();
  assert.equal(fixture.button('Изменить уровни вручную'),undefined);
+ assert.equal(fixture.button('К выбору класса'),undefined);
  assert.equal(binds,1);
 });
 
