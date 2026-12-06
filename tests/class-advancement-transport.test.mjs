@@ -29,3 +29,27 @@ test('context changed while response body is read cannot acknowledge the old her
  const work=f.api.send(body,'advance');await reading;f.change();finish(saved());
  await assert.rejects(work,/изменились/);f.api.destroy();
 });
+
+test('unreadable reads ask the player to retry without implying a write',async()=>{
+ for(const bad of [()=>new Response('{'),()=>Response.json(null),()=>Response.json([])]){
+  const f=fixture(async()=>bad());
+  for(const read of [()=>f.api.classes(),()=>f.api.plan('fighter'),()=>f.api.preview(q)]){
+   await assert.rejects(read,error=>/Повтори запрос/.test(error.message)&&!/Сохранение/.test(error.message));
+  }
+  for(const operation of ['advance','bind']){
+   await assert.rejects(f.api.send(body,operation),error=>/Сохранение могло завершиться/.test(error.message)&&!error.notApplied);
+  }
+  f.api.destroy();
+ }
+});
+
+test('unreadable response from an old character does not become a retry message',async()=>{
+ let finish,started;const reading=new Promise(resolve=>started=resolve);
+ const f=fixture(async()=>({ok:true,json:()=>{started();return new Promise((resolve,reject)=>finish=reject);}}));
+ const work=f.api.preview(q);
+ await reading;
+ f.change();
+ finish(new SyntaxError());
+ await assert.rejects(work,/изменились/);
+ f.api.destroy();
+});
