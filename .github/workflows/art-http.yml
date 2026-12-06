@@ -26,7 +26,7 @@ jobs:
             if git diff --quiet HEAD^1 HEAD -- assets/art 'catalog/art-*.json' \
               'client/*art*.js' 'server/*art*.mjs' server/app.mjs server/bundled-catalog.mjs \
               'scripts/*art*.mjs' tests/art-http.test.mjs package.json .github/workflows/art-http.yml; then
-              exec node --test tests/art-http.test.mjs
+              exec npm run test:art-http:sample
             fi
           fi
           exec npm run test:art-http:full
