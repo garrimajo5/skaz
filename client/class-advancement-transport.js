@@ -27,12 +27,12 @@ const SkazClassAdvancementTransport=(()=>{
     const value=await call('classes');
     const {classes,classId,sheetClass,level,missingProfileParts,automaticRestriction}=value;
     if(!Array.isArray(classes)||!classes.length||!classes.every(entry=>hasText(entry?.slug)&&hasText(entry.name?.ru))||
-       (classId!=null&&!classes.some(entry=>entry.slug===classId))||
-       (sheetClass!=null&&(!hasText(sheetClass.slug)||!hasText(sheetClass.name)))||
+       (classId!==null&&!classes.some(entry=>entry.slug===classId))||
+       (sheetClass!==null&&(!hasText(sheetClass?.slug)||!hasText(sheetClass.name)))||
        !Array.isArray(missingProfileParts)||!missingProfileParts.every(part=>part==='sheet'||part==='stats')||
        value.ready!==(missingProfileParts.length===0)||
        (missingProfileParts.includes('sheet')?level!==null:!Number.isSafeInteger(level)||level<1)||
-       (automaticRestriction!=null&&!hasText(automaticRestriction))){
+       (automaticRestriction!==null&&!hasText(automaticRestriction))){
      throw Error('Не удалось получить список классов. Повтори загрузку.');
     }
     return value;

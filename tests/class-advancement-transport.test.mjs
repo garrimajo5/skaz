@@ -14,6 +14,7 @@ test('an incomplete class list cannot imply a missing character profile',async()
  const payload={classes:[{slug:'fighter',name:{ru:'Воин'}}],classId:null,sheetClass:null,level:4,ready:true,missingProfileParts:[],automaticRestriction:null};
  for(const value of [
   {},{...payload,classes:[null]}, {...payload,ready:false}, {...payload,classId:'unknown'},
+  {...payload,classId:undefined}, {...payload,sheetClass:undefined}, {...payload,automaticRestriction:undefined},
   {...payload,sheetClass:{slug:'fighter'}}, {...payload,missingProfileParts:['unknown']},
   {...payload,ready:false,missingProfileParts:['sheet'],level:4}
  ]){
