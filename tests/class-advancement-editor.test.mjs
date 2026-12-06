@@ -6,21 +6,37 @@ const summary=()=>({hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,c
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
- const e=environment(),bodies=[];let release,returns=0;await e.mount(e.root,{load:async()=>({...data(),manualAdvancementAvailable:true}),preview:async()=>summary(),onBack:()=>{returns++;},send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
- await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,false);assert.equal(e.button('Проверить повышение').disabled,true);
+ const e=environment(),bodies=[];let release,returns=0;const editor=await e.mount(e.root,{load:async()=>({...data(),manualAdvancementAvailable:true}),preview:async()=>summary(),onBack:()=>{returns++;},send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
+ await e.button('Проверить повышение').onclick();assert.equal(editor.writeUnconfirmed,false);await e.button('Подтвердить повышение').onclick();assert.equal(editor.writeUnconfirmed,true);assert.equal(e.button('Повторить сохранение').hidden,false);assert.equal(e.button('Проверить повышение').disabled,true);
  const message=walk(e.root).find(node=>node.role==='alert');
  assert.equal(message.hidden,false);
  assert.match(message.textContent,/Для безопасного повтора используй ту же команду/);
  assert.equal(e.button('Проверить повышение').hidden,true); const back=e.button('К выбору класса'); assert.equal(back.disabled,true); back.onclick(); assert.equal(returns,0);
- const retry=e.button('Повторить сохранение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);release(saved());await retry;assert.match(e.status(),/Сохранено: уровень 5/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(message.hidden,true);assert.equal(message.textContent,'');
+ const retry=e.button('Повторить сохранение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);release(saved());await retry;assert.equal(editor.writeUnconfirmed,false);assert.match(e.status(),/Сохранено: уровень 5/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(message.hidden,true);assert.equal(message.textContent,'');
 });
 
 test('definite conflict requires explicit reconciliation, reloads revision and never auto-resubmits',async()=>{
- const e=environment();let loads=0,sends=0;await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
- await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);assert.equal(loads,1);
+ const e=environment();let loads=0,sends=0;const editor=await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
+ await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(editor.writeUnconfirmed,false);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);assert.equal(loads,1);
  await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
+test('a rejected retry does not settle whether the original command was applied',async()=>{
+ const e=environment();let sends=0;
+ const editor=await e.mount(e.root,{
+  load:async()=>data(),
+  preview:async()=>summary(),
+  send:async()=>{if(++sends===1)throw Error('response lost');throw Object.assign(Error('Access denied'),{notApplied:true});}
+ });
+ await e.button('Проверить повышение').onclick();
+ await e.button('Подтвердить повышение').onclick();
+ await e.button('Повторить сохранение').onclick();
+ assert.equal(editor.writeUnconfirmed,true);
+ assert.equal(e.button('Обновить план').hidden,false);
+ await e.button('Обновить план').onclick();
+ assert.equal(editor.writeUnconfirmed,false);
+ assert.equal(sends,2);
+});
 test('a partial preview cannot show placeholder numbers or authorize confirmation',async()=>{
  const e=environment();let body={...summary(),hitPoints:{maximumDelta:8}},writes=0;
  await e.mount(e.root,{load:async()=>data(),preview:async()=>body,send:async()=>{writes++;return saved();}});

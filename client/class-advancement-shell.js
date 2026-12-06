@@ -24,7 +24,7 @@ const SkazClassAdvancementShell=(()=>{
    root.replaceChildren();
    if(refreshOnClose&&same(captured,scope()))void SkazStorage.refreshAfterAdvancement();
   }};
-  const releaseExit=SkazPrivateExit.register(root,()=>editor?.pending||loading);
+  const releaseExit=SkazPrivateExit.register(root,()=>editor?.writeUnconfirmed===true);
   mounted.add(item);
   releaseSession=SkazPersonalArtSession.register(item.destroy);
   const transport=SkazClassAdvancementTransport.create({scope:captured,isCurrent:()=>!closed&&same(captured,scope())});
