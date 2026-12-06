@@ -110,7 +110,7 @@ const SkazStorage = (() => {
     (permissions ? permissions.history : !individual());
   let pending = null;
   let inventoryCache=null,inventoryReadSerial=0;
-  const inventoryDeniedContexts=new Set();
+  const inventoryReadAccess=new Map();
   let resourceQueue=null,resourceFailure='',resourceSending=false,resourceGeneration=0;
   const resourceContextMatches=()=>!resourceQueue?.length||activeContext&&['campaignId','characterId','sessionId'].every(k=>resourceQueue.head.context[k]===activeContext[k]);
   const resourceConflictInContext = () => status === 'resource-conflict' && Boolean(resourceQueue?.length) && resourceContextMatches();
@@ -853,21 +853,31 @@ const SkazStorage = (() => {
     }
   }
   const inventoryAccessDenied=status=>[401,403,404].includes(status);
+  const knownInventoryDenial=key=>inventoryReadAccess.get(key)?.denied===true;
+  // Compare completed access decisions, since a pending or failed read proves nothing.
+  function recordInventoryAccess(key,token,denied){
+    if(token>(inventoryReadAccess.get(key)?.token??0))inventoryReadAccess.set(key,{token,denied});
+  }
   async function readInventorySnapshot(key,version){
     const token=++inventoryReadSerial;
-    const current=()=>token===inventoryReadSerial&&key===contextKey()&&version===revision;
-    try{
-      const data=await request('/api/inventory');
-      if(current()&&JSON.stringify(data.context)===key&&data.revision===version)inventoryDeniedContexts.delete(key);
-      if(inventoryDeniedContexts.has(key))throw Object.assign(new Error('Доступ к инвентарю не подтверждён'),{status:403});
-      return data;
-    }catch(error){
-      if(current()&&inventoryAccessDenied(error.status))inventoryDeniedContexts.add(key);
+    let data;
+    try{data=await request('/api/inventory');}
+    catch(error){
+      if(key===contextKey()&&inventoryAccessDenied(error.status))recordInventoryAccess(key,token,true);
       throw error;
     }
+    if(!Array.isArray(data.entries)||data.entries.some(item=>
+      typeof item?.catalogId!=='string'||!Number.isSafeInteger(item.quantity)||!item.entry?.name)){
+      throw new Error('Сервер не подтвердил список предметов');
+    }
+    if(key===contextKey()&&version===revision&&JSON.stringify(data.context)===key&&data.revision===version){
+      recordInventoryAccess(key,token,false);
+    }
+    if(knownInventoryDenial(key))throw Object.assign(new Error('Доступ к инвентарю не подтверждён'),{status:403});
+    return data;
   }
   function inventoryFromResources(includeConflict=false){
-    if(inventoryDeniedContexts.has(contextKey()))return null;
+    if(knownInventoryDenial(contextKey()))return null;
     const snapshot=resourceReadSnapshot(includeConflict);
     return Array.isArray(snapshot?.inventory)?{revision,context:activeContext,entries:snapshot.inventory,undo:null}:null;
   }
@@ -999,7 +1009,7 @@ const SkazStorage = (() => {
     if(!previous)paintInventory(`<h2 id="inventory-view">${inPage?'Предметы':'Инвентарь'}</h2><p role="status">Загружаем предметы…</p>`);
     try {
       const data = projected || await readInventorySnapshot(key,version).catch(error=>{
-        if(inventoryAccessDenied(error.status)||inventoryDeniedContexts.has(key)||!canResource()||version!==revision||key!==contextKey())throw error;
+        if(error.status&&error.status<500||knownInventoryDenial(key)||!canResource()||version!==revision||key!==contextKey())throw error;
         const confirmed=inventoryFromResources();
         if(confirmed)return confirmed;
         if(inventoryCache?.revision===version&&JSON.stringify(inventoryCache.context)===key)return {...inventoryCache,undo:null};
@@ -1159,7 +1169,7 @@ const SkazStorage = (() => {
     } catch(error) {
       if(!visible())return;
       const focusRetry=previous&&root.contains(document.activeElement);
-      const message=inventoryAccessDenied(error.status)||inventoryDeniedContexts.has(key)
+      const message=inventoryAccessDenied(error.status)||knownInventoryDenial(key)
         ?'Проверь вход и доступ к выбранной игре.':'Проверь соединение.';
       paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button>');
       const retry=$('#inventory-retry');
@@ -1393,7 +1403,7 @@ const SkazStorage = (() => {
   }
   /** @param {{book?: boolean, items?: boolean}} [required] */
   function playResourceLists({book=true,items=true}={}){
-    if(!book&&!items||items&&inventoryDeniedContexts.has(contextKey()))return null;
+    if(!book&&!items||items&&knownInventoryDenial(contextKey()))return null;
     const snapshot=resourceReadSnapshot(true);
     if(!snapshot||(book&&!Array.isArray(snapshot.spellbook))||(items&&!Array.isArray(snapshot.inventory)))return null;
     return {book:book?resourceSpellbook(snapshot):null,items:items?snapshot.inventory:null,status};
