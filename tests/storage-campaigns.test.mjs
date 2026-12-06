@@ -35,6 +35,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     installPlayPresentation:()=>vm.runInContext(playPresentationSource,context),
+    editSheet:options=>vm.runInContext('SkazCharacterSheet',context).edit(options),
     profileRecovery:()=>{context.document.body={dataset:{profileEditors:'disabled'}};},
     advancementEnabled:()=>{context.document.body={dataset:{classAdvancement:'enabled'}};},
     visible: value => {context.document.visibilityState=value;return handlers.visibilitychange();},
@@ -1542,6 +1543,57 @@ test('own class command survives response loss with exact IDs and stale/readonly
  let writes=0;const stale=harness(memory(),memory(),async(url,options)=>{if(options.method)writes++;return response(current);});await stale.api.boot();stale.click('edit-sheet');sheetFields(stale);stale.get('#sheet-form').onsubmit({preventDefault(){}});const confirm=stale.get('#sheet-confirm').onclick;current=payload(1,'other');await stale.api.boot();await confirm();assert.equal(writes,0);
  const denied=harness(memory(),memory(),async()=>response({...payload(0),permissions:permissionFixture('player',false)}));await denied.api.boot();denied.click('edit-sheet');assert.equal(denied.dialog(),'');
 });
+test('manual advancement review shows both levels and retains the draft when correcting it', async () => {
+ const initial={...payload(0),characterSheet:{...ownSheet(),ancestry:'',level:9}};
+ const writes=[],focus=[],save=Promise.withResolvers();
+ const h=harness(memory(),memory(),async (url,options)=>{
+  if(!options.method)return response(initial);
+  writes.push({url,body:JSON.parse(options.body)});
+  return save.promise;
+ });
+ const level=h.get('#sheet-level');
+ level.focus=()=>focus.push('level');
+ h.get('#sheet-review-title').focus=()=>focus.push('review');
+ await h.api.boot();
+ const fill=next=>{
+  sheetFields(h);
+  h.get('#sheet-ancestry').value='';
+  level.value=next;
+  h.get('#counter-name-0').value='Второе дыхание';
+  h.get('#counter-current-0').value='0';
+  h.get('#counter-max-0').value='1';
+ };
+ const review=()=>h.get('#sheet-form').onsubmit({preventDefault(){}});
+ h.editSheet({focusLevel:true});
+ fill('11');
+ review();
+ assert.match(h.dialog(),/<p>Воин<\/p><p>Общий уровень: 9 → 11<\/p>/);
+ h.get('#sheet-back').onclick();
+ assert.match(h.dialog(),/id="sheet-level"[^>]*value="11"/);
+ assert.match(h.dialog(),/id="counter-current-0"[^>]*value="0"/);
+ fill('10');
+ review();
+ assert.match(h.dialog(),/Общий уровень: 9 → 10/);
+ assert.deepEqual(focus,['level','review','level','review']);
+ assert.equal(writes.length,0);
+ const confirm=h.get('#sheet-confirm').onclick;
+ const first=confirm();
+ await confirm();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].url,'/api/character-sheet');
+ assert.equal(writes[0].body.expectedRevision,0);
+ assert.equal(writes[0].body.sheet.level,10);
+ assert.deepEqual(writes[0].body.sheet.counters,initial.characterSheet.counters);
+ save.resolve(response({...payload(1),characterSheet:writes[0].body.sheet}));
+ await first;
+ assert.equal(h.api.sheet().level,10);
+ h.click('edit-sheet');
+ fill('11');
+ review();
+ assert.match(h.dialog(),/<p>Воин · 11 уровень<\/p>/);
+ assert.doesNotMatch(h.dialog(),/Общий уровень: 10 → 11/);
+});
+
 test('v9 requires a manual-sheet field and malformed acknowledgements cannot lose pending configuration',async()=>{
  const local=memory(),h=harness(local,memory(),async(url,options)=>response(options.method?payload(1):payload(0)));await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#sheet-form').onsubmit({preventDefault(){}});await h.get('#sheet-confirm').onclick();assert.equal(h.api.editable(),false);assert.equal(h.api.sheet(),null);assert.ok([...local.values.keys()].some(k=>k.startsWith('skaz-pending-v1:')));
 });
