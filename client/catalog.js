@@ -525,11 +525,14 @@ const SkazCatalog = (() => {
       return '<div class="empty"><p>Ссылки на правила временно недоступны.</p><button id="catalog-publisher-retry">Повторить поиск</button></div>';
     }
     if(group?.status!=='ready'||!group.items.length)return '';
-    const rows=group.items.map(({name,level,source})=>{
+    const rows=group.items.map(({name,level,source},index)=>{
+      const signedOutBook=typeof source.signedOutBook==='string' ? source.signedOutBook : '';
+      const noteId='catalog-publisher-access-'+index;
       const circle=level===0?'Заговор':level+' круг', display=publisherPresentation(source);
       return `<li class="catalog-publisher-row"><div><strong>${escape(name.ru)}</strong> · ${escape(name.en)}
-        <small>${escape(circle)} · ${escape(display.label)} · D&amp;D 2014</small></div>
-        <a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer"
+        <small>${escape(circle)} · ${escape(display.label)} · D&amp;D 2014</small>
+        ${signedOutBook ? `<small id="${noteId}">Без входа D&amp;D Beyond открывает витрину книги «${escape(signedOutBook)}».</small>` : ''}</div>
+        <a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer"${signedOutBook ? ` aria-describedby="${noteId}"` : ''}
           aria-label="Открыть у издателя: ${escape(name.ru)}, ${escape(display.publisher)}, новая вкладка">Открыть у издателя <span class="ui-inline-icon" data-ui-icon="external"></span></a></li>`;
     }).join('');
     return `<section class="catalog-publisher-group" aria-labelledby="catalog-publisher-title">
