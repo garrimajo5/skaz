@@ -94,7 +94,9 @@ el('p','Подтверждается прежний покровитель Ис�
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
-  const summary=el('section',undefined,root),actions=el('div',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;actions.className='dialog-actions advancement-actions';
+  const summary=el('section',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;
+  const validation=el('p',undefined,root);validation.className='advancement-validation';validation.hidden=true;validation.tabIndex=-1;validation.setAttribute('role','alert');
+  const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [check,apply,retry,reconcile])button.type='button';
   check.className='primary';apply.className='primary';
@@ -107,7 +109,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
   function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
-  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearSummary();}
+  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;validation.hidden=true;validation.textContent='';clearSummary();}
   form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);form.addEventListener('change',()=>updateDependentChoices());form.addEventListener('submit',e=>e.preventDefault());
   async function refresh({preserveSelection=false}={}){
    const mark=++epoch;
@@ -370,8 +372,12 @@ el('p','Подтверждается прежний покровитель Ис�
      status.textContent='Итог проверен. Подтверди повышение.';
     }catch(error){
      if(closed)return;
-     status.textContent=error.message;
-     if(error.status===409){
+     status.textContent=error.status===422?'':error.message;
+     if(error.status===422){
+      validation.hidden=false;
+      validation.textContent=error.message;
+      nextFocus=validation;
+     }else if(error.status===409){
       preserveChoicesOnRefresh=true;
       check.hidden=true;
       reconcile.hidden=false;

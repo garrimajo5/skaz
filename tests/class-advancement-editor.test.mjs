@@ -17,6 +17,38 @@ test('definite conflict requires explicit reconciliation, reloads revision and n
  await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
+test('preview validation announces the error next to the actions and clears it after an edit',async()=>{
+ const fixture=environment();
+ let previews=0,saves=0;
+ await fixture.mount(fixture.root,{
+  load:async()=>data(),
+  preview:async()=>{
+   if(++previews===1)throw Object.assign(Error('Введи корректный бросок'),{status:422});
+   return summary();
+  },
+  send:async()=>{saves++;return saved();}
+ });
+ const check=fixture.button('Проверить повышение');
+ const apply=fixture.button('Подтвердить повышение');
+ const validation=walk(fixture.root).find(node=>node.role==='alert');
+ check.focus();
+ await check.onclick();
+ assert.equal(validation.hidden,false);
+ assert.equal(validation.textContent,'Введи корректный бросок');
+ assert.equal(fixture.document.activeElement,validation);
+ assert.equal(check.disabled,false);
+ assert.equal(apply.hidden,true);
+ assert.equal(saves,0);
+ const roll=walk(fixture.root).find(node=>node.name==='hpRoll');
+ roll.value='6';
+ roll.emit('input');
+ assert.equal(validation.hidden,true);
+ assert.equal(validation.textContent,'');
+ await check.onclick();
+ assert.equal(apply.hidden,false);
+ assert.equal(saves,0);
+});
+
 test('confirmed save conflict discards the stale preview and keeps choices for the same plan',async()=>{
  const fixture=environment();
  const previews=[],saves=[];
