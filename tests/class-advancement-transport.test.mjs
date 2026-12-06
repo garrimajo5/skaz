@@ -66,6 +66,31 @@ test('the roll error carries the recognized field from an HTTP 422',async()=>{
 test('destroy or context switch prevents late acknowledgement and further requests',async()=>{
  for(const reason of ['destroy','context']){let resolve,count=0;const f=fixture(()=>{count++;return new Promise(r=>resolve=r);});const work=f.api.send(body,'advance');reason==='destroy'?f.api.destroy():f.change();resolve(Response.json(saved()));await assert.rejects(work,/изменились/);await assert.rejects(f.api.classes(),/изменились/);assert.equal(count,1);f.api.destroy();}
 });
+test('a detached response verifies only the write that was already sent',async()=>{
+ const receipt=Promise.withResolvers();
+ let requests=0;
+ const f=fixture(()=>{requests++;return receipt.promise;});
+ const work=f.api.send(body,'advance');
+ f.api.destroy({keepReceipt:true});
+ await assert.rejects(f.api.classes(),/изменились/);
+ await assert.rejects(f.api.send(body,'advance'),/изменились/);
+ receipt.resolve(Response.json(saved()));
+ assert.deepEqual(await work,saved());
+ assert.equal(requests,1);
+});
+
+test('a detached receipt is rejected after either the context or identity is invalidated',async()=>{
+ for(const reason of ['actor','session lock']){
+  const receipt=Promise.withResolvers(),f=fixture(()=>receipt.promise);
+  const work=f.api.send(body,'advance');
+  f.api.destroy({keepReceipt:true});
+  if(reason==='actor')f.change();
+  else f.api.destroy();
+  receipt.resolve(Response.json(saved()));
+  await assert.rejects(work,/изменились/);
+ }
+});
+
 test('binding receipt and later replay revision remain valid without replaying the level',async()=>{
  const value=saved();value.revision=8;value.characterSheet.level=5;value.advancement.binding={mutationId:q.mutationId};const f=fixture(async()=>Response.json(value));await f.api.send(body,'bind');await f.api.send(body,'advance');f.api.destroy();
 });
