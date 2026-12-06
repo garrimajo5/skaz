@@ -163,6 +163,26 @@ test('a pending preview keeps the focused action and ignores repeated activation
  assert.equal(writes,0);
 });
 
+test('the successful review reveals hit points before the binding notice',async()=>{
+ const e=environment(),scrolls=[];
+ const create=e.document.createElement;
+ e.document.createElement=function(tag){
+  const node=create.call(this,tag);
+  node.scrollIntoView=options=>scrolls.push({node,block:options.block});
+  return node;
+ };
+ await e.mount(e.root,{load:async()=>({...data(),manualAdvancementAvailable:true}),preview:async()=>summary(),send:async()=>saved()});
+ const check=e.button('Проверить повышение');
+ check.focus();
+ await check.onclick();
+ const panel=walk(e.root).find(node=>node.className==='advancement-summary panel');
+ const [title,hits]=panel.children;
+ assert.equal(e.document.activeElement,title);
+ assert.match(hits.textContent,/Максимум хитов/);
+ assert.match(panel.children.at(-1).textContent,/Подтверждение свяжет класс/);
+ assert.deepEqual(scrolls,[{node:title,block:'start'}]);
+});
+
 test('the roll validation announces its field and restores focus without saving',async()=>{
  const e=environment();let previews=0,writes=0;
  await e.mount(e.root,{load:async()=>data(),preview:async()=>{
