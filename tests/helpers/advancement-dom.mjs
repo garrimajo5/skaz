@@ -8,6 +8,7 @@ export class Element{
  append(e){this.children.push(e);e.parent=this;}
  replaceChildren(...children){this.children=[];for(const e of children)this.append(e);}
  setAttribute(k,v){this[k]=v;}
+ removeAttribute(k){delete this[k];}
  focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}
  addEventListener(k,fn){(this.listeners[k]??=[]).push(fn);}
  querySelectorAll(selector){const tags=selector.split(',');return walk(this).filter(e=>tags.includes(e.tagName));}

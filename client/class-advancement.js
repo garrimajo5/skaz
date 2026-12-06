@@ -95,7 +95,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
   const summary=el('section',undefined,root),actions=el('div',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;actions.className='dialog-actions advancement-actions';
-  const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Сверить состояние и начать заново',actions);
+  const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [check,apply,retry,reconcile])button.type='button';
   check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
@@ -109,6 +109,7 @@ el('p','Подтверждается прежний покровитель Ис�
   async function refresh(){
    const mark=++epoch;const data=await load();if(closed||mark!==epoch)return;
    disabledBeforeLock.clear();updateDependentChoices=()=>{};form.replaceChildren();invalidate();
+   check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
    planTitle.tabIndex=-1;planTitle.setAttribute('data-advancement-plan','');
    if(!data.atMaximum)el('p','Повысятся максимальные хиты и выбранные данные. Текущие хиты не восстанавливаются. Ручные счётчики не присваиваются автоматически.',form);
@@ -305,7 +306,7 @@ el('p','Подтверждается прежний покровитель Ис�
      }}
    status.textContent=blocked?'Есть неподдерживаемый обязательный выбор. Сохранение недоступно.':'Выбери изменения и проверь итог до сохранения.';check.disabled=blocked;
    check.onclick=async()=>{
-    if(running||pending||blocked||closed)return;
+    if(running||pending||blocked||closed||!reconcile.hidden)return;
     const origin=document.activeElement;
     let nextFocus=check;
     running=true;
@@ -353,10 +354,19 @@ el('p','Подтверждается прежний покровитель Ис�
      check.className='';
      status.textContent='Итог проверен. Подтверди повышение.';
     }catch(error){
-     if(!closed)status.textContent=error.message;
+     if(closed)return;
+     status.textContent=error.message;
+     if(error.status===409){
+      check.hidden=true;
+      reconcile.hidden=false;
+      nextFocus=reconcile;
+     }
     }finally{
      running=false;
-     if(!closed){lock(false);restoreFocus(origin,nextFocus);}
+     if(!closed){
+      if(reconcile.hidden)lock(false);
+      restoreFocus(origin,nextFocus);
+     }
     }
    };
   }
@@ -409,22 +419,27 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
   reconcile.onclick=async()=>{
-   if(running||closed)return;
+   if(running||closed||reconcile.hidden)return;
    const origin=document.activeElement;
-   let nextFocus;
    running=true;
    pending=null;
    candidate=null;
-   reconcile.hidden=true;
    retry.hidden=true;
-   check.hidden=false;
+   check.hidden=true;
    check.disabled=true;
-   try{await refresh();nextFocus=planTitle;}
-   catch(error){
-    if(!closed){status.textContent=error.message;reconcile.hidden=false;nextFocus=reconcile;}
+   reconcile.setAttribute('aria-disabled','true');
+   status.textContent='Сверяю состояние героя…';
+   try{
+    await refresh();
+    if(!closed){
+     reconcile.hidden=true;
+     restoreFocus(origin,planTitle);
+    }
+   }catch(error){
+    if(!closed)status.textContent=error.message;
    }finally{
     running=false;
-    if(!closed)restoreFocus(origin,nextFocus);
+    if(!closed)reconcile.removeAttribute('aria-disabled');
    }
   };
   apply.onclick=()=>{if(!candidate||pending||running||closed)return;pendingKind='advance';pending=JSON.stringify({...candidate,mutationId:newId()});return save();};retry.onclick=save;
