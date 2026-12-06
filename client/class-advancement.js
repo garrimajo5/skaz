@@ -134,6 +134,15 @@ el('p','Подтверждается прежний покровитель Ис�
   list.addEventListener('change',update);
   return update;
  }
+ function setButtonWaiting(button,label){
+  if(label){
+   button.setAttribute('aria-disabled','true');
+   button.setAttribute('data-advancement-waiting',label);
+  }else{
+   button.removeAttribute('aria-disabled');
+   button.removeAttribute('data-advancement-waiting');
+  }
+ }
  async function mount(root,{load,preview,send,onBack,onManual,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   let writeUnconfirmed=false;
@@ -153,13 +162,9 @@ el('p','Подтверждается прежний покровитель Ис�
   const disabledBeforeLock=new Map();
   let waitingAction;
   function showWaiting(action,label){
-   waitingAction?.removeAttribute('aria-disabled');
-   waitingAction?.removeAttribute('data-advancement-waiting');
+   if(waitingAction)setButtonWaiting(waitingAction);
    waitingAction=action;
-   if(action){
-    action.setAttribute('aria-disabled','true');
-    action.setAttribute('data-advancement-waiting',label);
-   }
+   if(action)setButtonWaiting(action,label);
   }
   function lock(value,{action,label}={}){
    for(const field of form.querySelectorAll('input,select,button')){
@@ -708,5 +713,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice};
+ return {mount,classMismatchNotice,setButtonWaiting};
 })();

@@ -11,7 +11,14 @@ const SkazClassAdvancementShell=(()=>{
   const status=document.createElement('p');
   status.setAttribute('role','status');
   status.className='advancement-picker-status';
-  root.append(status);
+  const pendingStatus=document.createElement('span');
+  pendingStatus.className='visually-hidden';
+  pendingStatus.setAttribute('role','status');
+  root.append(status,pendingStatus);
+  function announceWaiting(button,label){
+   SkazClassAdvancement.setButtonWaiting(button,label);
+   pendingStatus.textContent=label||'';
+  }
   let closed=false,editor=null,loading=false,refreshOnClose=false,releaseSession;
   const item={root,scope:captured,destroy(){
    if(closed)return;
@@ -45,8 +52,9 @@ const SkazClassAdvancementShell=(()=>{
    if(closed||loading||!same(captured,scope()))return;
    const origin=document.activeElement;
    loading=true;
-   retryClasses?.setAttribute('aria-disabled','true');
-   status.textContent='Загружаю список классов…';
+   const retry=retryClasses;
+   if(retry)announceWaiting(retry,'Загружаю классы…');
+   else status.textContent='Загружаю список классов…';
    try{
     const info=await transport.classes();
     if(closed||!same(captured,scope()))return;
@@ -112,6 +120,7 @@ const SkazClassAdvancementShell=(()=>{
     confirm.type='button';
     confirm.className='primary';
     confirm.textContent=info.level>=20?'Показать умения':'Продолжить с этим классом';
+    confirm.setAttribute('aria-label',confirm.textContent);
     if(knownClass&&!info.classId){
      const choiceNotice=document.createElement('p');
      choiceNotice.className='muted advancement-picker-status';
@@ -160,8 +169,7 @@ const SkazClassAdvancementShell=(()=>{
       return;
      }
      loading=true;
-     confirm.setAttribute('aria-disabled','true');
-     status.textContent='Загружаю план…';
+     announceWaiting(confirm,'Загружаю план…');
      const classWasLocked=select.disabled;
      select.disabled=true;
      manual.disabled=true;
@@ -197,16 +205,16 @@ const SkazClassAdvancementShell=(()=>{
        if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
       }
      }catch(error){
-      if(!closed){
+      if(!closed&&same(captured,scope())){
        if(!editor&&root.children[0]===planHost)root.replaceChildren(...picker);
        status.textContent=error.message;
       }
      }finally{
       loading=false;
-      if(!closed){
+      announceWaiting(confirm);
+      if(!closed&&same(captured,scope())){
        select.disabled=classWasLocked;
        manual.disabled=false;
-       confirm.removeAttribute('aria-disabled');
       }
      }
     };
@@ -217,13 +225,14 @@ const SkazClassAdvancementShell=(()=>{
      retryClasses=document.createElement('button');
      retryClasses.type='button';
      retryClasses.textContent='Повторить загрузку классов';
+     retryClasses.setAttribute('aria-label',retryClasses.textContent);
      retryClasses.onclick=loadClasses;
      root.append(retryClasses);
     }
     if(wantsFocus(origin))retryClasses.focus?.();
    }finally{
     loading=false;
-    retryClasses?.removeAttribute('aria-disabled');
+    if(retry)announceWaiting(retry);
    }
   }
   await loadClasses();
