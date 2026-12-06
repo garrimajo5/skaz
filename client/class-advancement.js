@@ -71,9 +71,7 @@ el('p','Подтверждается прежний покровитель Ис�
     if(selected.cantripId){el('p','Дополнительный заговор Круга Земли: '+(data.landCantrips?.find(o=>o.id===selected.cantripId)?.name.ru||selected.cantripId)+'.',parent);el('p','Естественное восстановление: отдельный счётчик1/1. Во время короткого отдыха восстанови допустимые ячейки и отметь расход вручную; само применение восстанавливается после продолжительного отдыха.',parent);}
     if(selected.optionId)el('p','Умение Охотника: '+(data.subclassOptions?.find(o=>o.id===selected.id)?.additionalChoice?.options.find(o=>o.id===selected.optionId)?.name||selected.optionId)+'.',parent);
     el('p','Подкласс: '+(data.subclassOptions?.find(o=>o.id===selected.id)?.name||selected.id)+'. Выбор сохраняется. Автоматические изменения перечислены ниже; остальные эффекты учитываются вручную.',parent);
-   }else if(choice.kind==='ability-score-improvement-or-feat'){
-    for(const [key,name]of Object.entries(abilityNames)){const delta=selected.increases[key];if(delta>0)el('p',name+': '+data.abilities[key]+' → '+(data.abilities[key]+delta)+'.',parent);}
-    }else if(choice.kind==='pact-boon'){
+   }else if(choice.kind==='pact-boon'){
     el('p','Дар договора: '+(data.pactOptions?.find(o=>o.id===selected.id)?.name||selected.id)+'. Создание оружия, фамильяр и условия применения учитываются вручную.',parent);
     if(selected.id==='tome')el('p','Заговоры Гримуара: '+selected.cantrips.map(id=>data.pactCantrips?.find(o=>o.spellId===id)?.name?.ru||id).join('; ')+'.',parent);
     if(selected.id==='chain')el('p','Поиск фамильяра добавится в личную книгу без дубликата.',parent);
@@ -434,17 +432,16 @@ el('p','Подтверждается прежний покровитель Ис�
     try{
      const result=await preview({...command,mutationId:newId()});
      if(closed)return;
-     candidate=command;
      summary.hidden=false;
      nextFocus=el('h3','Итог повышения',summary);
      nextFocus.tabIndex=-1;
      if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
-     el('p','Максимум хитов: '+data.maxHp+' → '+(data.maxHp+result.hitPoints.maximumDelta)+'. Текущие: '+data.hp+'.',summary);
-     if(result.primalChampion){
-      const {before,after}=result.primalChampion;
-      el('p','Первобытный чемпион: Сила '+before.str+' → '+after.str+', Телосложение '+before.con+' → '+after.con+'. Пределы24; прибавка хитов включает новое Телосложение за прежние уровни. КД, скорость и инициатива не меняются.',summary);
-     }
-     if(result.hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
+     const {hitPoints}=result;
+     el('p','Максимум хитов: '+hitPoints.beforeMaximum+' → '+hitPoints.afterMaximum+'. Текущие: '+hitPoints.current+'.',summary);
+     if(hitPoints.retroactive>0)el('p','За новый уровень +'+hitPoints.fromLevel+', за прошлые уровни +'+hitPoints.retroactive+' от Телосложения.',summary);
+     if(result.primalChampion)el('p','Первобытный чемпион. Пределы Силы и Телосложения повышаются до 24. КД, скорость и инициатива не меняются.',summary);
+     for(const change of result.abilityChanges)el('p',abilityNames[change.id]+': '+change.before+' → '+change.after+'.',summary);
+     if(hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
      el('p','Бонус мастерства: +'+result.proficiency.before+' → +'+result.proficiency.after+'.',summary);
      if(result.classSaveBenefits){
       const {origin,saveProficiencies,deathSaveProficiency}=result.classSaveBenefits;
@@ -459,6 +456,7 @@ el('p','Подтверждается прежний покровитель Ис�
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);
      for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);
      if(result.unmanagedResources.length)el('p','Существующие ручные ресурсы не изменятся. Их максимумы нужно сверить отдельно.',summary);
+     candidate=command;
      apply.hidden=false;
      check.className='';
      status.textContent='Итог проверен. Подтверди повышение.';

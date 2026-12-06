@@ -283,6 +283,11 @@ function build(current,request){
  const nextState=validateState({...state,maxHp});
  const nextSheet=validateCharacterSheet({...sheet,subclass:ledger.version>=5?subclassDescription(ledger.subclass.id).name:sheet.subclass,level:plan.toLevel,counters});
  const nextStats=validateCharacterStats({...stats,abilities});
+ const abilityChanges=[];
+ for(const [id,after] of Object.entries(nextStats.abilities)){
+  const before=stats.abilities[id];
+  if(before!==after)abilityChanges.push({id,before,after});
+ }
  let preparedSpells=signaturePrepared;
  if(['paladin-devotion','cleric-life','druid-land'].includes(ledger.subclass?.id)){
   preparedSpells=planSubclassSpellUpdates({classId:request.classId,subclassId:ledger.subclass.id,level:plan.toLevel,tableId:ledger.subclass.terrain?.id??null},current.spellbook||[],subclassPreparedSource);
@@ -290,7 +295,7 @@ function build(current,request){
  }
  ledger.level=plan.toLevel;ledger.events.push({mutationId:request.mutationId,level:plan.toLevel,requestHash:hash(request),sourcePage:plan.sourcePage,featuresReviewed:[...request.reviewedFeatures]});
  return {state:nextState,characterSheet:nextSheet,characterStats:nextStats,advancement:validateAdvancementLedger(ledger),addSpells:additions,preparedSpells,
-  summary:{primalChampion:primal?.origin??null,preparedSpells:preparedSpells?[...preparedSpells.additions,...preparedSpells.promotions].map(o=>({catalogId:o.catalogId,name:subclassPreparedSource(o.catalogId).name,previous:preparedSpells.promotions.some(p=>p.catalogId===o.catalogId)})):[],fromLevel:plan.fromLevel,toLevel:plan.toLevel,hitPoints:plan.hitPoints,proficiency:plan.proficiency,newResources,featuresReviewed:[...request.reviewedFeatures],unmanagedResources:maxima.filter(r=>oldMaxima.has(r.id)&&!managed.has(r.id)).map(r=>r.id)}};
+  summary:{primalChampion:primal?.origin??null,preparedSpells:preparedSpells?[...preparedSpells.additions,...preparedSpells.promotions].map(o=>({catalogId:o.catalogId,name:subclassPreparedSource(o.catalogId).name,previous:preparedSpells.promotions.some(p=>p.catalogId===o.catalogId)})):[],fromLevel:plan.fromLevel,toLevel:plan.toLevel,hitPoints:{...plan.hitPoints,beforeMaximum:state.maxHp,afterMaximum:nextState.maxHp,current:nextState.hp},abilityChanges,proficiency:plan.proficiency,newResources,featuresReviewed:[...request.reviewedFeatures],unmanagedResources:maxima.filter(r=>oldMaxima.has(r.id)&&!managed.has(r.id)).map(r=>r.id)}};
 }
 // Check transferred/current provenance against its actual hero, never just names.
 export function validateAdvancementSnapshot(ledger,sheet,stats,spellbook,lookup){

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {walk,environment} from './helpers/advancement-dom.mjs';
 const data=()=>({revision:2,characterId:'fixture-character',classId:'fighter',className:'Воин',fromLevel:4,abilities:{str:10,dex:10,con:14,int:10,wis:10,cha:10},hp:7,maxHp:20,hitDie:10,plan:{choices:[],requiresFeatureReview:[]},options:{}});
-const summary=()=>({hitPoints:{maximumDelta:8},proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
+const summary=()=>({hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
@@ -282,11 +282,13 @@ test('confirmed preview names exact spell choices and editing removes stale summ
 });
 test('confirmed ASI preview shows only changed abilities and never appears after rejected preview',async()=>{
  const e=environment();let reject=true;const id='fighter:4:ability-score-improvement-or-feat';
- await e.mount(e.root,{load:async()=>({...data(),plan:{requiresFeatureReview:[],choices:[{id,kind:'ability-score-improvement-or-feat',count:1,required:true}]}}),preview:async()=>{if(reject)throw Error('invalid choice');return summary();},send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),plan:{requiresFeatureReview:[],choices:[{id,kind:'ability-score-improvement-or-feat',count:1,required:true}]}}),preview:async()=>{if(reject)throw Error('invalid choice');return {...summary(),hitPoints:{fromLevel:9,retroactive:3,beforeMaximum:30,afterMaximum:42,current:12},abilityChanges:[{id:'con',before:14,after:16}]};},send:async()=>saved()});
  const n=walk(e.root).find(n=>n['aria-label']==='Телосложение: прибавка');n.value='2';
  await e.button('Проверить повышение').onclick();assert.ok(!walk(e.root).some(n=>n.textContent==='Телосложение: 14 → 16.'));
  reject=false;await e.button('Проверить повышение').onclick();assert.ok(walk(e.root).some(n=>n.textContent==='Телосложение: 14 → 16.'));
  assert.ok(!walk(e.root).some(n=>/^Сила: /.test(n.textContent)));
+ assert.ok(walk(e.root).some(n=>n.textContent==='Максимум хитов: 30 → 42. Текущие: 12.'));
+ assert.ok(walk(e.root).some(n=>n.textContent==='За новый уровень +9, за прошлые уровни +3 от Телосложения.'));
 });
 
 test('reference options stay read-only and keep their own source pages',async()=>{
