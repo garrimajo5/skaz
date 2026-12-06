@@ -1501,6 +1501,30 @@ test('old revision or malformed stats cannot acknowledge a manual operation or l
 });
 
 const ownSheet=()=>({ruleset:'5e-2014',ancestry:'Человек',className:'Воин',subclass:'',level:1,counters:[{id:'counter-second-wind',name:'Второе дыхание',current:0,max:1}]});
+test('a confirmed advancement updates the active sheet without reading again or rolling back its revision',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()},calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  calls.push({url,method:options.method});
+  if(options.method)throw Error('offline draft');
+  return response(initial);
+ });
+ h.advancementEnabled();
+ await h.api.boot();
+ const saved={...initial,revision:11,state:{...initial.state,maxHp:initial.state.maxHp+8},characterSheet:{...initial.characterSheet,level:2}};
+ for(const field of ['campaignId','characterId','sessionId']){
+  assert.equal(h.api.acceptAdvancement({...saved,context:{...saved.context,[field]:'other'}}),false);
+ }
+ assert.equal(h.api.sheet().level,1);
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ assert.equal(h.api.sheet().level,2);
+ assert.equal(h.state().maxHp,saved.state.maxHp);
+ assert.equal(h.api.acceptAdvancement(initial),true);
+ assert.equal(h.api.sheet().level,2);
+ assert.deepEqual(calls,[{url:'/api/workspace',method:undefined}]);
+ await assert.rejects(h.api.commit(saved.state,'Synthetic offline draft'));
+ assert.equal(h.api.acceptAdvancement({...saved,revision:12}),false);
+ assert.equal(h.api.pendingCount(),1);
+});
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
 test('own class editor keeps raw values through adding/removing counters, previews and saves one stable-ID command',async()=>{
  const calls=[];const h=harness(memory(),memory(),async(url,options)=>{if(options.method){calls.push({url,body:JSON.parse(options.body)});return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});}return response(payload(0));});await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#counter-add').onclick();
