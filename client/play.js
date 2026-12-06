@@ -358,7 +358,8 @@ const SkazPlay = (()=>{
    if(name==='playRead')selector+='[data-id='+CSS.escape(data.id)+']';
    break;
   }
-  if(selector)returnFocus={selector,context:SkazStorage.contextKey()};
+  if(selector)returnFocus={selector,context:SkazStorage.contextKey(),
+   fallback:focused.closest('.play-spell-action')?'[data-play-list="spells"]':null};
  }
  function consumablesTarget(){
   return document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
@@ -369,8 +370,9 @@ const SkazPlay = (()=>{
    let target=document.querySelector?.('.play-screen '+returnFocus.selector);
    if(!target&&returnFocus.selector==='#play-consumables-title')target=consumablesTarget();
    if(!target&&(status==='loading'||status==='retrying'))return;
-   if(target?.disabled){
-    const row=target.closest('.play-spell-action,.play-item');
+   if(!target&&returnFocus.fallback)target=document.querySelector?.('.play-screen '+returnFocus.fallback);
+   if(!target||target.disabled){
+    const row=target?.closest('.play-spell-action,.play-item');
     target=row?.querySelector('[data-play-read]')||document.getElementById('play-content');
    }
    target?.focus({preventScroll:true});

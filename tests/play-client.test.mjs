@@ -305,6 +305,34 @@ test('adding a prepared spell keeps the existing rows and item buttons mounted',
  assert.deepEqual(nodes,[liveHeading,liveFirst,added,liveLast]);
 });
 
+test('a removed focused action returns focus to the game list after it settles',async()=>{
+ const h=harness(),doc=h.document,root=h.get('play-content');
+ root.focus=()=>{doc.activeElement=root;};
+ const spellRow={dataset:{playRead:'spell',id:'previous-spell'},closest:()=>root};
+ const navigation={id:'navigation'},spellList={focus:()=>{doc.activeElement=spellList;}};
+ doc.querySelector=selector=>selector==='.play-screen [data-play-list="spells"]'?spellList:null;
+ h.get('dialog').open=false;
+ await loaded(h,[spell('Replacement')]);
+ doc.activeElement=spellRow;
+ h.api.captureFocus();
+ doc.activeElement=doc.body;
+ h.api.restoreFocus();
+ assert.equal(doc.activeElement,spellList);
+
+ doc.querySelector=()=>null;
+ doc.activeElement=spellRow;
+ h.api.captureFocus();
+ doc.activeElement=doc.body;
+ h.api.restoreFocus();
+ assert.equal(doc.activeElement,root);
+
+ doc.activeElement=spellRow;
+ h.api.captureFocus();
+ doc.activeElement=navigation;
+ h.api.restoreFocus();
+ assert.equal(doc.activeElement,navigation);
+});
+
 test('resource updates retain an unchanged recent note after normalizing its icon',async()=>{
  const h=harness({environment:{SkazIcons:{mount:node=>{node.iconReady=true;}}}});
  const root=h.get('play-content'),selector='[data-play-recent]';
