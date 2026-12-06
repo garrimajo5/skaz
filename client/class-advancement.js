@@ -139,7 +139,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
   const summary=el('section',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;
-  const actionError=el('p',undefined,root);actionError.className='advancement-action-error';actionError.hidden=true;actionError.tabIndex=-1;actionError.setAttribute('role','alert');
+  const actionError=el('p',undefined,root);actionError.className='advancement-action-error';actionError.id='advancement-action-error';actionError.hidden=true;actionError.tabIndex=-1;actionError.setAttribute('role','alert');
   const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
   const goToChoice=el('button','К непроверенному умению',actions);
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
@@ -150,7 +150,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
   let planTitle,displayedPlan,manual,back,bindingFields;
-  let keepChoicesOnRefresh=null;
+  let keepChoicesOnRefresh=null,invalidField;
   function planConfiguration({revision,hp,maxHp,...configuration},afterBinding){
    if(afterBinding){
     delete configuration.manualAdvancementAvailable;
@@ -168,7 +168,15 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
-  function clearActionError(){actionError.hidden=true;actionError.textContent='';goToChoice.hidden=true;goToChoice.onclick=null;}
+  function clearActionError(){
+   actionError.hidden=true;
+   actionError.textContent='';
+   goToChoice.hidden=true;
+   goToChoice.onclick=null;
+   invalidField?.removeAttribute('aria-invalid');
+   invalidField?.removeAttribute('aria-describedby');
+   invalidField=null;
+  }
   function showActionError(message,guide){
    status.textContent='';actionError.hidden=false;actionError.textContent=message;
    if(guide){
@@ -529,8 +537,15 @@ el('p','Подтверждается прежний покровитель Ис�
       nextFocus=actionError;
       return;
      }
+     const hitRollError=error.status===422&&error.field==='hpRoll'&&method.value==='roll';
      const search=error.status===422?spellSearch.get(error.choiceId):undefined;
-     showActionError(error.message,search&&{label:'К выбору заклинаний',target:search});
+     const guide=hitRollError?{label:'К броску хитов',target:roll}:search&&{label:'К выбору заклинаний',target:search};
+     if(hitRollError){
+      invalidField=roll;
+      roll.setAttribute('aria-invalid','true');
+      roll.setAttribute('aria-describedby',actionError.id);
+     }
+     showActionError(error.message,guide);
      if(error.status===422){
       nextFocus=actionError;
      }else if(error.status===409){

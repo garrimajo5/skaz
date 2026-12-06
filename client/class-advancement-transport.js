@@ -13,7 +13,8 @@ const SkazClassAdvancementTransport=(()=>{
    }
    if(!response.ok)throw Object.assign(Error(value.error||'Не удалось выполнить повышение.'),{
     status:response.status,notApplied:response.status>=400&&response.status<500,
-    choiceId:typeof value.choiceId==='string'?value.choiceId:undefined
+    choiceId:typeof value.choiceId==='string'?value.choiceId:undefined,
+    field:value.field==='hpRoll'?value.field:undefined
    });
    return value;
   }

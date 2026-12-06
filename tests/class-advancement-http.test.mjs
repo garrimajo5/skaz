@@ -54,6 +54,27 @@ test('the class list identifies the exact missing profile parts without allowing
   assert.deepEqual(f.store.read(),before);
  }
 });
+test('invalid hit rolls identify the field without changing the saved character',async t=>{
+ const f=await fixture(t);
+ const {plan,hitDie}=await (await f.request(prefix+'plan?classId=fighter')).json();
+ const before=f.store.read();
+ for(const path of ['preview','apply']){
+  for(const hpRoll of [null,1.5,0,hitDie+1]){
+   const q=f.command({classId:'fighter',fromLevel:1,hpMethod:'roll',hpRoll,choices:{},reviewedFeatures:plan.requiresFeatureReview});
+   const result=await f.request(prefix+path,q);
+   assert.equal(result.status,422);
+   const payload=await result.json();
+   assert.equal(payload.field,'hpRoll');
+   assert.match(payload.error,/Введи целый результат броска/);
+   if(Number.isInteger(hpRoll))assert.match(payload.error,new RegExp('от 1 до '+hitDie));
+   assert.deepEqual(f.store.read(),before);
+  }
+ }
+ const valid=f.command({classId:'fighter',fromLevel:1,hpMethod:'roll',hpRoll:hitDie,choices:{},reviewedFeatures:plan.requiresFeatureReview});
+ assert.equal((await f.request(prefix+'preview',valid)).status,200);
+ assert.deepEqual(f.store.read(),before);
+});
+
 test('scoped HTTP preview writes nothing, apply is atomic and exact retry is safe',async t=>{
  const f=await fixture(t),classes=await f.request(prefix+'classes');assert.equal(classes.status,200);assert.equal((await classes.json()).classes.length,12);
  const planResponse=await f.request(prefix+'plan?classId=fighter');assert.equal(planResponse.status,200);const plan=await planResponse.json();assert.equal(plan.fromLevel,1);

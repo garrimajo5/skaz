@@ -5,6 +5,7 @@ import {classSaveBenefits} from './class-save-benefits.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {advancementClasses,advancementView} from './class-advancement-view.mjs';
 import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advancement.mjs';
+import {AdvancementHitRollError} from './class-progression.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -268,6 +269,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
       response.end(request.method === 'HEAD' ? undefined : content);
     } catch (error) {
       if (error instanceof AdvancementSpellChoiceError) json(response, error.status, { error: error.message, choiceId: error.choiceId });
+      else if (error instanceof AdvancementHitRollError) json(response, error.status, { error: error.message, field: 'hpRoll' });
       else if (error instanceof AppError) json(response, error.status, { error: error.message });
       else { console.error('Ошибка локального сервера:', error.message); json(response, 500, { error: 'Не удалось сохранить данные. Попробуй ещё раз.' }); }
     }

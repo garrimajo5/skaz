@@ -1,4 +1,5 @@
 import {classFeatureDetails} from './class-features.mjs';
+import {AppError} from './state.mjs';
 import {readFileSync} from 'node:fs';
 const data=JSON.parse(readFileSync(new URL('../catalog/srd51-class-progression.json',import.meta.url),'utf8'));
 const classes=new Map(data.classes.map(c=>[c.slug,c]));
@@ -25,7 +26,11 @@ export function automaticAdvancementRestriction(className){
  }).filter(Boolean);
  return new Set(namedClasses).size>1?'В листе указано несколько классов. Внеси новые уровни вручную: автоматическое повышение пока использует уровень одного класса.':null;
 }
-const integer=(n,min,max,label)=>{if(!Number.isSafeInteger(n)||n<min||n>max)throw new Error(label);return n;};
+export class AdvancementHitRollError extends AppError {
+ constructor(message){super(422,message);}
+}
+
+const integer=(n,min,max,label,ErrorType=Error)=>{if(!Number.isSafeInteger(n)||n<min||n>max)throw new ErrorType(label);return n;};
 export function classProgression(slug,level){
  integer(level,1,20,'Уровень должен быть от 1 до 20');
  const c=classes.get(slug);if(!c)throw new Error('Класс пока не поддерживается: '+slug);
@@ -48,7 +53,7 @@ export function previewClassLevel({classId,fromLevel,toLevel,constitution,previo
  integer(constitution,1,30,'Телосложение должно быть от 1 до 30');integer(previousConstitution,1,30,'Прежнее Телосложение должно быть от 1 до 30');
  const before=classProgression(classId,fromLevel),after=classProgression(classId,toLevel),a=before.progression,b=after.progression;
  if(!['fixed','roll'].includes(hpMethod))throw new Error('Выбери фиксированные хиты или бросок');
- if(hpMethod==='roll')integer(hpRoll,1,after.hitDie,'Бросок хитов вне диапазона кости класса');
+ if(hpMethod==='roll')integer(hpRoll,1,after.hitDie,'Введи целый результат броска от 1 до '+after.hitDie+'.',AdvancementHitRollError);
  else if(hpRoll!==null)throw new Error('При фиксированных хитах бросок не нужен');
  const con=Math.floor((constitution-10)/2),oldCon=Math.floor((previousConstitution-10)/2);
  const hpBase=hpMethod==='roll'?hpRoll:after.hitDie/2+1;

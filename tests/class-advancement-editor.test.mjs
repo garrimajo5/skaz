@@ -134,6 +134,31 @@ test('preview validation announces the error next to the actions and clears it a
  assert.equal(saves,0);
 });
 
+test('the roll validation announces its field and restores focus without saving',async()=>{
+ const e=environment();let previews=0,writes=0;
+ await e.mount(e.root,{load:async()=>data(),preview:async()=>{
+  if(++previews===1)throw Object.assign(Error('Введи целый результат броска от 1 до 10.'),{status:422,field:'hpRoll'});
+  return summary();
+ },send:async()=>{writes++;return saved();}});
+ const method=walk(e.root).find(node=>node.name==='hpMethod');
+ const roll=walk(e.root).find(node=>node.name==='hpRoll');
+ method.value='roll';method.emit('change');roll.value='11';
+ await e.button('Проверить повышение').onclick();
+ const alert=walk(e.root).find(node=>node.role==='alert');
+ assert.equal(e.document.activeElement,alert);
+ assert.equal(roll['aria-invalid'],'true');
+ assert.equal(roll['aria-describedby'],alert.id);
+ assert.equal(e.button('Подтвердить повышение').hidden,true);
+ e.button('К броску хитов').onclick();
+ assert.equal(e.document.activeElement,roll);
+ roll.value='6';roll.emit('input');
+ assert.equal(roll['aria-invalid'],undefined);
+ assert.equal(roll['aria-describedby'],undefined);
+ await e.button('Проверить повышение').onclick();
+ assert.equal(writes,0);
+ assert.equal(e.button('Подтвердить повышение').hidden,false);
+});
+
 test('a blocked plan offers a manual action without submitting a partial automatic choice',async()=>{
  const fixture=environment();
  let manualOpens=0,previews=0;
