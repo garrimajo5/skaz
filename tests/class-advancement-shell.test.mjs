@@ -46,17 +46,17 @@ test('a sheet class is suggested while a class with attached history stays locke
  const sheetClass={slug:'fighter',name:'Воин'};
  const f=fixture({sheetClass});await f.api.open();
  const selection=f.root.children.find(node=>node.tagName==='label').children[0];
- const notice=f.root.children.find(node=>node.className==='muted');
+ const notice=f.root.children.find(node=>node.className?.startsWith('muted'));
  assert.equal(selection.value,'fighter');
  assert.equal(selection.disabled,false);
- assert.match(notice.textContent,/Из листа выбран класс «Воин»/);
+ assert.match(notice.textContent,/Класс из листа/);
  selection.value='wizard';selection.onchange();
  assert.match(notice.textContent,/«Воин».*«Волшебник»/);
  const linked=fixture({sheetClass,classId:'wizard'});await linked.api.open();
  const locked=linked.root.children.find(node=>node.tagName==='label').children[0];
  assert.equal(locked.value,'wizard');
  assert.equal(locked.disabled,true);
- assert.equal(linked.root.children.some(node=>node.className==='muted'),false);
+ assert.equal(linked.root.children.some(node=>node.className?.startsWith('muted')),false);
 });
 
 test('recognized multiclass sheet offers the existing manual editor directly',async()=>{

@@ -10,6 +10,7 @@ const SkazClassAdvancementShell=(()=>{
   const root=document.getElementById('class-advancement-host');
   const status=document.createElement('p');
   status.setAttribute('role','status');
+  status.className='advancement-picker-status';
   root.append(status);
   let closed=false,editor=null,loading=false,refreshOnClose=false,releaseSession;
   const item={root,scope:captured,destroy(){
@@ -53,7 +54,7 @@ const SkazClassAdvancementShell=(()=>{
      const title=document.getElementById('class-advancement-title');
      if(title)title.textContent='Умения класса · 2014';
     }
-    status.textContent='Автоматическое повышение применяется к одному классу по D&D 2014. Если в листе несколько классов, выбери ручной путь.';
+    status.textContent='';
     const label=document.createElement('label');
     label.className='advancement-field';
     label.textContent=info.level>=20?'Класс для просмотра':'Класс для повышения';
@@ -74,12 +75,12 @@ const SkazClassAdvancementShell=(()=>{
     select.disabled=!!info.classId;
     if(info.sheetClass&&!info.classId){
      const choiceNotice=document.createElement('p');
-     choiceNotice.className='muted';
+     choiceNotice.className='muted advancement-picker-status';
      choiceNotice.setAttribute('role','status');
      const showChoice=()=>{
       const name=info.classes.find(entry=>entry.slug===select.value)?.name.ru;
       const mismatch=SkazClassAdvancement.classMismatchNotice(info.sheetClass,select.value,name);
-      choiceNotice.textContent=mismatch||(select.value?'Из листа выбран класс «'+info.sheetClass.name+'». Проверь выбор перед продолжением.':'');
+      choiceNotice.textContent=mismatch||(select.value?'Класс из листа.':'');
      };
      showChoice();
      select.addEventListener('change',showChoice);
