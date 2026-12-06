@@ -45,8 +45,26 @@ const SkazSpellbook = (() => {
     }
     if(status!=='ready')return false;
     const next=SkazStorage.queuedSpellbook({includeConflict:true});
-    if(!next||next.spellLearning!==learningMode||JSON.stringify(next.entries)!==JSON.stringify(data))return false;
+    if(!next)return false;
+    const changed=validLearning(next.spellLearning)!==learningMode||JSON.stringify(next.entries)!==JSON.stringify(data);
+    if(changed&&!settled)return false;
     key=SkazStorage.snapshotKey();
+    if(changed){
+      const active=document.activeElement;
+      const focusedCard=active?.closest?.('[data-personal-spell]');
+      const focusedPage=['personal-spell-prev','personal-spell-next'].includes(active?.id)?active:null;
+      const focused=focusedCard||focusedPage;
+      acceptBook(next);
+      refresh();
+      if(focused&&!focused.isConnected&&document.activeElement===document.body){
+        const region=document.getElementById('personal-spell-results');
+        const replacement=focusedPage?document.getElementById(focusedPage.id):
+          [...region?.querySelectorAll?.('[data-personal-spell]')||[]]
+            .find(button=>button.dataset.personalSpell===focusedCard.dataset.personalSpell);
+        (replacement&&!replacement.disabled?replacement:region)?.focus({preventScroll:true});
+      }
+      return true;
+    }
     const region=document.getElementById('personal-spell-results');
     for(const button of region?.querySelectorAll?.('[data-personal-spell]')||[]){
       const item=data.find(entry=>entry.catalogId===button.dataset.personalSpell);
@@ -162,6 +180,16 @@ const SkazSpellbook = (() => {
   function focusResults() {
     document.getElementById('personal-spell-results')?.focus({preventScroll:true});
   }
+  function acceptBook(value){
+    const wasKnown=knownCaster();
+    data=value.entries;
+    learningMode=validLearning(value.spellLearning);
+    if(knownCaster()){
+      if(scope==='prepared')scope='known';
+      if(draft.scope==='prepared')draft.scope='known';
+    }
+    if(wasKnown!==knownCaster())refreshLearningFields();
+  }
   async function load(retry = false){
     const token = ++serial;
     const requestedKey = SkazStorage.snapshotKey();
@@ -175,17 +203,9 @@ const SkazSpellbook = (() => {
     try{
       const value = await SkazStorage.spellbookData();
       if(token !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
-      data = value.entries;
-      const nextMode = validLearning(value.spellLearning);
-      const changed=knownCaster()!==(nextMode==='known');
-      learningMode=nextMode;
-      if(knownCaster()){
-        if(scope==='prepared')scope='known';
-        if(draft.scope==='prepared')draft.scope='known';
-      }
       status='ready';
       const retryFocused=document.activeElement?.id==='personal-spell-retry';
-      if(changed)refreshLearningFields();
+      acceptBook(value);
       refresh();
       if(retryFocused)focusResults();
     }catch(e){
