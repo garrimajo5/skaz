@@ -8,7 +8,7 @@ const SkazClassAdvancement=(()=>{
  function el(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e;}
  function classMismatchNotice(sheetClass,classId,className){
   return sheetClass&&classId&&sheetClass.slug!==classId
-   ? 'В листе указан класс «'+sheetClass.name+'». Выбран класс «'+className+'».'
+   ? 'В листе «'+sheetClass.name+'». Выбран «'+className+'».'
    : '';
  }
  function classBindingNotice(data){
