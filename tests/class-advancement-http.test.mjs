@@ -125,6 +125,19 @@ test('HTTP maximum-level reference is read-only while level twenty-one commands 
  const f=await fixture(t);f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className:'warlock',subclass:'',level:20,counters:[]}}));const before=f.store.read();
  const response=await f.request(prefix+'plan?classId=warlock');assert.equal(response.status,200);const view=await response.json();assert.equal(view.atMaximum,true);assert.equal(view.plan.choices.length,0);assert.ok(view.plan.priorFeatureDetails.some(f=>f.id==='warlock-eldritch-master'));assert.deepEqual(f.store.read(),before);
  assert.equal((await f.request(prefix+'apply',f.command({classId:'warlock',fromLevel:20,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:[]}))).status,422);assert.deepEqual(f.store.read(),before);
+ f.store.saveCharacterSheet(f.command({sheet:{...before.characterSheet,level:21}}));
+ const manual=f.store.read();
+ const manualPlan=await f.request(prefix+'plan?classId=warlock');
+ assert.equal(manualPlan.status,200);
+ const reference=await manualPlan.json();
+ assert.equal(reference.fromLevel,21);
+ assert.equal(reference.atMaximum,true);
+ assert.deepEqual(reference.plan,view.plan);
+ assert.deepEqual(reference.resourceSetup,[]);
+ const aboveLimit=f.command({classId:'warlock',fromLevel:21,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:[]});
+ assert.equal((await f.request(prefix+'preview',aboveLimit)).status,422);
+ assert.equal((await f.request(prefix+'apply',aboveLimit)).status,422);
+ assert.deepEqual(f.store.read(),manual);
 });
 
 test('cookie API confirms subclass explicitly, persists it with spells and rejects forged transfer and readonly writes',async t=>{
