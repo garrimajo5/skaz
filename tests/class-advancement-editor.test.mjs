@@ -59,6 +59,32 @@ test('a partial preview cannot show placeholder numbers or authorize confirmatio
  assert.equal(e.button('Подтвердить повышение').hidden,false);
 });
 
+test('Enter in a numeric field previews through the ordinary button without saving',async()=>{
+ const e=environment();let previews=0,writes=0,request;
+ await e.mount(e.root,{load:async()=>data(),preview:async()=>{previews++;return summary();},send:async()=>{writes++;return saved();}});
+ const form=e.root.children.find(node=>node.tagName==='form');
+ const check=e.button('Проверить повышение');
+ check.click=()=>{request=check.onclick();};
+ const target=walk(form).find(node=>node.name==='hpRoll');
+ function press(overrides={}){
+  let prevented=false;
+  form.listeners.keydown[0]({key:'Enter',target,preventDefault(){prevented=true;},...overrides});
+  return prevented;
+ }
+ assert.equal(press({isComposing:true}),false);
+ assert.equal(press({repeat:true}),false);
+ assert.equal(press({target:{type:'search'}}),false);
+ assert.equal(previews,0);
+ assert.equal(press(),true);
+ await request;
+ assert.equal(previews,1);
+ assert.equal(e.button('Подтвердить повышение').hidden,false);
+ check.disabled=true;
+ assert.equal(press(),true);
+ assert.equal(previews,1);
+ assert.equal(writes,0);
+});
+
 test('preview validation announces the error next to the actions and clears it after an edit',async()=>{
  const fixture=environment();
  let previews=0,saves=0;
