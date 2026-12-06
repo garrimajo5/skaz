@@ -125,8 +125,10 @@ el('p','Подтверждается прежний покровитель Ис�
   const summary=el('section',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;
   const actionError=el('p',undefined,root);actionError.className='advancement-action-error';actionError.hidden=true;actionError.tabIndex=-1;actionError.setAttribute('role','alert');
   const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
+  const goToReview=el('button','К непроверенному умению',actions);
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
-  for(const button of [check,apply,retry,reconcile])button.type='button';
+  for(const button of [goToReview,check,apply,retry,reconcile])button.type='button';
+  goToReview.hidden=true;
   check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
@@ -150,7 +152,7 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
-  function clearActionError(){actionError.hidden=true;actionError.textContent='';}
+  function clearActionError(){actionError.hidden=true;actionError.textContent='';goToReview.hidden=true;}
   function showActionError(message){status.textContent='';actionError.hidden=false;actionError.textContent=message;}
   function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearActionError();clearSummary();}
   form.addEventListener('input',event=>{if(event.target?.type!=='search')invalidate();});
@@ -422,8 +424,11 @@ el('p','Подтверждается прежний покровитель Ис�
       const info=data.plan.featureDetails?.find(item=>item.key===feature);
       renderFeatureHelp(fs,info,feature);
       const l=el('label',undefined,fs),box=el('input',undefined,l);box.type='checkbox';
-      el('span','Проверил: '+(info?.name||feature),l);reviews.push({feature,box});
+      const name=info?.name||feature;
+      el('span','Проверил: '+name,l);reviews.push({feature,name,box});
      }}
+   const firstUnreviewed=()=>reviews.find(review=>!review.box.checked);
+   goToReview.onclick=()=>firstUnreviewed()?.box.focus();
    status.textContent=blocked?'Есть неподдерживаемый обязательный выбор. Автоматическое повышение недоступно.':'Выбери изменения и проверь итог до сохранения.';
    check.disabled=blocked;
    if(blocked&&manual){
@@ -433,6 +438,14 @@ el('p','Подтверждается прежний покровитель Ис�
    check.onclick=async()=>{
     if(running||pending||blocked||closed||!reconcile.hidden)return;
     const origin=document.activeElement;
+    const unreviewed=firstUnreviewed();
+    if(unreviewed){
+     invalidate();
+     showActionError('Отметь проверку умения «'+unreviewed.name+'».');
+     goToReview.hidden=false;
+     restoreFocus(origin,actionError);
+     return;
+    }
     let nextFocus=check;
     running=true;
     lock(true);
