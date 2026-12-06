@@ -46,7 +46,7 @@
 
 ## Фактический выпуск
 
-Действует c31ecb8 со статическим gzip из 9e44caa. [Повышение уровня по Figma](design/qa/figma-288-level-up-252.md) получило [сверку #1201](https://github.com/garrimajo5/skaz/pull/1201), [уведомление #1202](https://github.com/garrimajo5/skaz/pull/1202) и [сохранение выбора #1203](https://github.com/garrimajo5/skaz/pull/1203). Linux 2806/2806, оба входа по HTTPS и восстановление 48 таблиц. Состав каталога 633/977/924. Следом физические [Xiaomi Pad 6 #15](https://github.com/garrimajo5/skaz/issues/15) и [Chrome 94 #812](https://github.com/garrimajo5/skaz/issues/812). [Выпуск и доказательства](deployment.md).
+Действует 30baa33 со статическим gzip из 9e44caa. [Мастер по Figma](design/qa/figma-288-level-up-252.md) сверяет конфликт, сохраняет выбор при тех же условиях и показывает подтверждение на узком экране. Linux 2806/2806, оба входа по HTTPS и восстановление 48 таблиц. Состав каталога 633/977/924. Следом физические [Xiaomi Pad 6 #15](https://github.com/garrimajo5/skaz/issues/15) и [Chrome 94 #812](https://github.com/garrimajo5/skaz/issues/812). [Выпуск и доказательства](deployment.md).
 
 ## Как поддерживать этот файл
 
