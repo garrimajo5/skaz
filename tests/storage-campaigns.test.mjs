@@ -1627,7 +1627,9 @@ test('a malformed inventory success cannot lift a denial before a transient fail
  const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
  const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
  const reads=[{ok:false,status:403,json:async()=>({})},
-  response({context:saved.context,revision:saved.revision}),{ok:false,status:503,json:async()=>({})}];
+  response({context:saved.context,revision:saved.revision}),
+  response({context:saved.context,revision:saved.revision,entries:[...entries,{...entries[0],entry:{...inventoryEntry,name:{ru:123}}}]}),
+  {ok:false,status:503,json:async()=>({})}];
  const h=harness(memory(),memory(),async url=>{
   if(url==='/api/workspace')return response(initial);
   assert.equal(url,'/api/inventory');
@@ -1640,8 +1642,10 @@ test('a malformed inventory success cannot lift a denial before a transient fail
  assert.equal(h.api.acceptAdvancement(saved),true);
  await assert.rejects(h.api.inventoryData(),{status:403});
  await h.api.inventory();
- assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
- await h.get('#inventory-retry').onclick();
+ for(let attempt=0;attempt<2;attempt++){
+  assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+  await h.get('#inventory-retry').onclick();
+ }
  assert.match(h.pageHtml(),/Проверь вход и доступ/);
  assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
  assert.deepEqual(reads,[]);
@@ -1668,6 +1672,31 @@ test('a pending or transiently failed read does not supersede an explicit invent
  await assert.rejects(first,{status:403});
  unavailable.resolve({ok:false,status:503,json:async()=>({})});
  await second;
+ assert.match(h.pageHtml(),/Проверь вход и доступ/);
+ assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+ assert.deepEqual(reads,[]);
+});
+test('a later explicit denial removes the inventory already displayed after a transient failure',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
+ const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
+ const denial=Promise.withResolvers();
+ const reads=[denial.promise,{ok:false,status:503,json:async()=>({})}];
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  return reads.shift();
+ },undefined,undefined,true);
+ h.advancementEnabled();
+ h.setPage('inventory');
+ h.document.body.dataset.page='inventory';
+ await h.api.boot();
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ const first=h.api.inventoryData();
+ await h.api.inventory();
+ assert.match(h.pageHtml(),/Зелье лечения/);
+ denial.resolve({ok:false,status:403,json:async()=>({})});
+ await assert.rejects(first,{status:403});
  assert.match(h.pageHtml(),/Проверь вход и доступ/);
  assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
  assert.deepEqual(reads,[]);

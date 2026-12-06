@@ -856,7 +856,9 @@ const SkazStorage = (() => {
   const knownInventoryDenial=key=>inventoryReadAccess.get(key)?.denied===true;
   // Compare completed access decisions, since a pending or failed read proves nothing.
   function recordInventoryAccess(key,token,denied){
-    if(token>(inventoryReadAccess.get(key)?.token??0))inventoryReadAccess.set(key,{token,denied});
+    if(token<=(inventoryReadAccess.get(key)?.token??0))return;
+    inventoryReadAccess.set(key,{token,denied});
+    if(denied&&mountedInventory?.key===key)mountedInventory.showDenial();
   }
   async function readInventorySnapshot(key,version){
     const token=++inventoryReadSerial;
@@ -867,7 +869,8 @@ const SkazStorage = (() => {
       throw error;
     }
     if(!Array.isArray(data.entries)||data.entries.some(item=>
-      typeof item?.catalogId!=='string'||!Number.isSafeInteger(item.quantity)||!item.entry?.name)){
+      typeof item?.catalogId!=='string'||!Number.isSafeInteger(item.quantity)||item.quantity<1||item.quantity>999||
+      typeof item.entry?.name?.ru!=='string'||(item.entry.name.en!=null&&typeof item.entry.name.en!=='string'))){
       throw new Error('Сервер не подтвердил список предметов');
     }
     if(key===contextKey()&&version===revision&&JSON.stringify(data.context)===key&&data.revision===version){
@@ -1005,7 +1008,22 @@ const SkazStorage = (() => {
     }
     const key = JSON.stringify(activeContext), version = revision;
     const token=++inventorySerial;
-    const visible=()=>token===inventorySerial && (inPage ? typeof page!=='undefined' && page==='inventory' && root && root===document.getElementById('inventory-page') && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
+    const currentPage=()=>inPage&&page==='inventory'&&root&&root===document.getElementById('inventory-page');
+    const visible=()=>token===inventorySerial && (inPage ? currentPage() && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
+    function showReadFailure(denied){
+      const focusRetry=inPage&&root?.contains(document.activeElement);
+      const message=denied?'Проверь вход и доступ к выбранной игре.':'Проверь соединение.';
+      paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button>');
+      const retry=$('#inventory-retry');
+      retry.onclick=()=>{
+        if(inPage)document.getElementById('inventory-page')?.focus({preventScroll:true});
+        return inventory({returnToRead});
+      };
+      if(focusRetry)retry.focus();
+    }
+    function showDenial(){
+      if(currentPage()&&key===contextKey())showReadFailure(true);
+    }
     if(!previous)paintInventory(`<h2 id="inventory-view">${inPage?'Предметы':'Инвентарь'}</h2><p role="status">Загружаем предметы…</p>`);
     try {
       const data = projected || await readInventorySnapshot(key,version).catch(error=>{
@@ -1071,7 +1089,7 @@ const SkazStorage = (() => {
         }).join('') || `<p role="status">${data.entries.length?'По этим условиям ничего не найдено. Сбрось фильтры или измени название.':'Пока пусто. Найди предмет в справочнике и добавь его в инвентарь.'}</p>`}</div>${matching.length>pageSize?pages('-bottom'):''}<p>Здесь только сохранённые предметы. Списание меняет только количество. Настройка, лечение и бонусы не применяются автоматически. Отменить можно последнюю операцию, пока не было других изменений игры.</p>`);
           if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
         }
-        if(root){mountedInventory={root,entries:data.entries};decorate(root);}
+        if(root){mountedInventory={root,key,entries:data.entries,showDenial};decorate(root);}
         const current=()=>{
           if(!visible() || (inPage&&document.getElementById('dialog')?.open)){toast('Игра изменилась. Открой инвентарь заново.');return false;}
           return true;
@@ -1167,17 +1185,7 @@ const SkazStorage = (() => {
         }
       }
     } catch(error) {
-      if(!visible())return;
-      const focusRetry=previous&&root.contains(document.activeElement);
-      const message=inventoryAccessDenied(error.status)||knownInventoryDenial(key)
-        ?'Проверь вход и доступ к выбранной игре.':'Проверь соединение.';
-      paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button>');
-      const retry=$('#inventory-retry');
-      retry.onclick=()=>{
-        if(inPage)document.getElementById('inventory-page')?.focus({preventScroll:true});
-        return inventory({returnToRead});
-      };
-      if(focusRetry)retry.focus();
+      if(visible())showReadFailure(inventoryAccessDenied(error.status)||knownInventoryDenial(key));
     }
   }
   function readInventoryItem(item, returnToRead) {
