@@ -232,7 +232,17 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
 #class-advancement-host .advancement-spells{max-height:300px;overflow:auto}
-#class-advancement-host .dialog-actions { flex-wrap:wrap; }
+.pending-data-explanation { line-height:1.35; }
+#class-advancement-host .dialog-actions,
+.sheet-review + .dialog-actions,
+.pending-data-actions { flex-wrap:wrap; }
+.sheet-review + .dialog-actions > button,
+.pending-data-actions > button {
+ flex-basis:auto;
+ min-inline-size:auto;
+ max-inline-size:100%;
+ overflow-wrap:normal;
+}
 #class-advancement-host .dialog-actions > button {
  min-inline-size:auto;
  max-inline-size:100%;
