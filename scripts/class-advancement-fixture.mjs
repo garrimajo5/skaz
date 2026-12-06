@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
-import {classProgression,previewClassLevel,spellChoiceOptions,classResourceMaximums} from '../server/class-progression.mjs';
+import {advancementView} from '../server/class-advancement-view.mjs';
 import {buildAdvancementChange} from '../server/class-advancement.mjs';
 const port=Number(process.argv[2]||4244);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid fixture port');
@@ -24,7 +24,9 @@ const client=`const kind=new URL(location.href).searchParams.get('class')||'figh
 async function request(path,body){const response=await fetch('/fixture/'+path+'?class='+encodeURIComponent(kind),{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Skaz-Fixture':'advancement'}:{},...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});let value;try{value=await response.json();}catch{throw Error('Ответ потерян после сохранения.');}if(!response.ok){const error=Error(value.error||'Не удалось выполнить команду');error.notApplied=value.notApplied===true;throw error;}return value;}
 for(const b of document.querySelectorAll('[data-theme]'))if(b.tagName==='BUTTON')b.onclick=()=>{document.body.dataset.theme=b.dataset.theme;for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-pressed',String(x===b));};
 SkazClassAdvancement.mount(document.getElementById('editor'),{load:()=>request('state'),preview:q=>request('preview',q),send:(body,kind)=>request(kind==='bind'?'bind':'advance',body)}).then(editor=>addEventListener('pagehide',()=>editor.destroy(),{once:true}));`;
-function state(view,classId){const s=view.read(),c=classProgression(classId,s.characterSheet.level),plan=previewClassLevel({classId,fromLevel:s.characterSheet.level,toLevel:s.characterSheet.level+1,constitution:s.characterStats.abilities.con});const options={};for(const choice of plan.choices){if(['cantrips','known-spells','spellbook-spells','magical-secrets','mystic-arcanum'].includes(choice.kind))options[choice.id]=spellChoiceOptions(classId,plan.toLevel,choice.kind,{knownIds:s.spellbook.map(x=>x.catalogId)}).map(o=>({...o,name:store.catalog.lookup(new URLSearchParams({id:o.spellId})).entry.name}));}return {revision:s.revision,characterId:s.context.characterId,classId,className:c.name.ru,fromLevel:s.characterSheet.level,abilities:s.characterStats.abilities,hp:s.state.hp,maxHp:s.state.maxHp,hitDie:c.hitDie,plan,options,resourceSetup:s.advancement?[]:classResourceMaximums(classId,s.characterSheet.level,s.characterStats.abilities).filter(r=>r.max!==null).map(r=>({...r,canCreate:!s.characterSheet.counters.some(c=>c.id===r.id||c.name.toLocaleLowerCase('ru')===r.name.toLocaleLowerCase('ru')),counters:s.characterSheet.counters.filter(c=>c.max===r.max)}))};}
+function state(view,classId){
+ return advancementView(view.read(),classId,id=>view.catalog.lookup(new URLSearchParams({id})).entry);
+}
 const server=createServer(async(req,res)=>{
  const json=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
  try{

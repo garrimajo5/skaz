@@ -131,10 +131,15 @@ el('p','Подтверждается прежний покровитель Ис�
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
-  let planTitle,displayedPlan,manual,back;
-  let preserveChoicesOnRefresh=false;
-  // Every server field except the revision and the hit totals may affect current choices.
-  const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
+  let planTitle,displayedPlan,manual,back,bindingFields;
+  let keepChoicesOnRefresh=null;
+  function planConfiguration({revision,hp,maxHp,...configuration},afterBinding){
+   if(afterBinding){
+    delete configuration.manualAdvancementAvailable;
+    delete configuration.resourceSetup;
+   }
+   return JSON.stringify(configuration);
+  }
   function restoreFocus(origin,target){
    if(!target||document.activeElement!==origin&&document.activeElement!==document.body)return;
    target.focus?.();
@@ -155,21 +160,29 @@ el('p','Подтверждается прежний покровитель Ис�
    updateDependentChoices();
   });
   form.addEventListener('submit',e=>e.preventDefault());
-  async function refresh({preserveSelection=false}={}){
+  async function refresh(keepChoices=null){
    const mark=++epoch;
    const fresh=await load();
    if(closed||mark!==epoch)return false;
-   if(preserveSelection&&displayedPlan&&planConfiguration(displayedPlan)===planConfiguration(fresh)){
-    const {revision,hp,maxHp}=fresh;
-    Object.assign(displayedPlan,{revision,hp,maxHp});
+   const afterBinding=keepChoices==='after-binding';
+   if(afterBinding&&(fresh.manualAdvancementAvailable!==false||fresh.resourceSetup?.length!==0||!(fresh.revision>displayedPlan.revision))){
+    throw Error('Новый план ещё не показывает подключённые ресурсы. Повтори сверку.');
+   }
+   if(keepChoices&&displayedPlan&&planConfiguration(displayedPlan,afterBinding)===planConfiguration(fresh,afterBinding)){
+    Object.assign(displayedPlan,fresh);
     invalidate();
     lock(false);
+    if(afterBinding){
+     for(const control of [back,manual,bindingFields])control?.remove();
+     back=manual=bindingFields=null;
+    }
     check.hidden=false;
     status.textContent='План обновлён. Проверь итог ещё раз.';
     return true;
    }
    const data=displayedPlan={...fresh};
    const referenceLevel=data.plan.referenceLevel??data.fromLevel;
+   bindingFields=null;
    disabledBeforeLock.clear();updateDependentChoices=()=>{};form.replaceChildren();invalidate();
    check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
@@ -226,7 +239,7 @@ el('p','Подтверждается прежний покровитель Ис�
     return;
    }
    if(data.resourceSetup?.length){
-    const fs=el('fieldset',undefined,form);el('legend','Подключить ресурсы класса',fs);
+    const fs=bindingFields=el('fieldset',undefined,form);el('legend','Подключить ресурсы класса',fs);
     el('p','Выбери, какие ресурсы вести автоматически. Привязка сохраняет остаток ручного счётчика; новый счётчик создаётся полным. Это отдельное подтверждение до повышения.',fs);
     const selections=[];
     for(const resource of data.resourceSetup){
@@ -236,7 +249,7 @@ el('p','Подтверждается прежний покровитель Ис�
     }
     el('p',classBindingNotice(data),fs);
     const bind=el('button','Подключить выбранные ресурсы',fs);bind.type='button';
-    bind.onclick=()=>{if(running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save();};
+    bind.onclick=()=>{if(fs.hidden||running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save();};
    }
    const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);hpLabel.className='advancement-field';method.name='hpMethod';
    for(const [value,label]of [['fixed','Среднее значение'],['roll','Мой бросок кости']]){const o=el('option',label,method);o.value=value;}
@@ -476,7 +489,7 @@ el('p','Подтверждается прежний покровитель Ис�
      if(error.status===422){
       nextFocus=actionError;
      }else if(error.status===409){
-      preserveChoicesOnRefresh=true;
+      keepChoicesOnRefresh='same-plan';
       check.hidden=true;
       reconcile.hidden=false;
       nextFocus=reconcile;
@@ -512,9 +525,15 @@ el('p','Подтверждается прежний покровитель Ис�
     if(pendingKind==='bind'){
      if(back)back.hidden=true;
      if(manual)manual.hidden=true;
+     if(bindingFields)bindingFields.hidden=true;
+     keepChoicesOnRefresh='after-binding';
      try{
-      await refresh();
-      if(!closed){status.textContent='Ресурсы подключены. Теперь выбери повышение уровня.';nextFocus=planTitle;}
+      const retained=await refresh(keepChoicesOnRefresh);
+      if(!closed){
+       keepChoicesOnRefresh=null;
+       status.textContent=retained?'Ресурсы подключены. Проверь итог повышения ещё раз.':'Ресурсы подключены. Теперь выбери повышение уровня.';
+       nextFocus=planTitle;
+      }
      }catch{
       if(!closed){
        showActionError('Ресурсы сохранены, но обновить героя не удалось. Сверь состояние перед повышением.');
@@ -536,7 +555,7 @@ el('p','Подтверждается прежний покровитель Ис�
     apply.hidden=true;
     check.hidden=true;
     if(error.notApplied&&error.status===409&&pendingKind==='advance'){
-     preserveChoicesOnRefresh=true;
+     keepChoicesOnRefresh='same-plan';
      invalidate();
     }
     const recovery=error.notApplied
@@ -565,12 +584,12 @@ el('p','Подтверждается прежний покровитель Ис�
    clearActionError();
    status.textContent='Сверяю состояние героя…';
    try{
-    const retained=await refresh({preserveSelection:preserveChoicesOnRefresh});
+    const retained=await refresh(keepChoicesOnRefresh);
     if(!closed){
      pending=null;
      writeUnconfirmed=false;
      reconcile.hidden=true;
-     preserveChoicesOnRefresh=false;
+     keepChoicesOnRefresh=null;
      restoreFocus(origin,retained?check:planTitle);
     }
    }catch(error){
