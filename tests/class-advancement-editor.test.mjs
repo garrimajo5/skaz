@@ -8,7 +8,11 @@ const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
  const e=environment(),bodies=[];let release;await e.mount(e.root,{load:async()=>data(),preview:async()=>summary(),send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
  await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(e.button('Повторить сохранение').hidden,false);assert.equal(e.button('Проверить повышение').disabled,true);
- const retry=e.button('Повторить сохранение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);release(saved());await retry;assert.match(e.status(),/Сохранено: уровень 5/);assert.equal(e.button('Повторить сохранение').hidden,true);
+ const message=walk(e.root).find(node=>node.role==='alert');
+ assert.equal(message.hidden,false);
+ assert.match(message.textContent,/Для безопасного повтора используй ту же команду/);
+ assert.equal(e.button('Проверить повышение').hidden,true);
+ const retry=e.button('Повторить сохранение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);release(saved());await retry;assert.match(e.status(),/Сохранено: уровень 5/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(message.hidden,true);assert.equal(message.textContent,'');
 });
 
 test('definite conflict requires explicit reconciliation, reloads revision and never auto-resubmits',async()=>{
@@ -151,7 +155,7 @@ test('baseline resource binding retries identical payload and reloads the new re
 test('binding committed before a failed refresh offers reload, never a second mutation',async()=>{
  const e=environment();let loads=0,sends=0;
  await e.mount(e.root,{load:async()=>{loads++;if(loads===2)throw Error('offline');return {...data(),resourceSetup:loads===1?[{id:'class-fighter-second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}]:[]};},preview:async()=>summary(),send:async()=>{sends++;return saved();}});
- walk(e.root).find(n=>n.tagName==='select').value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.match(e.status(),/Ресурсы сохранены/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);
+ walk(e.root).find(n=>n.tagName==='select').value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.match(walk(e.root).find(node=>node.role==='alert').textContent,/Ресурсы сохранены/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);
  await e.button('Обновить план').onclick();assert.equal(loads,3);assert.equal(sends,1);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
@@ -529,7 +533,7 @@ test('preview conflict keeps choices visible until explicit reconciliation loads
  assert.equal(check.hidden,true);
  assert.equal(reconcile.hidden,false);
  assert.equal(fixture.document.activeElement,reconcile);
- assert.match(fixture.status(),/План временно недоступен/);
+ assert.match(walk(fixture.root).find(node=>node.role==='alert').textContent,/План временно недоступен/);
  await reconcile.onclick();
  assert.equal(fixture.document.activeElement,check);
  assert.equal(roll.value,'5');
