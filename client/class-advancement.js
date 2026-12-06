@@ -313,7 +313,7 @@ el('p','Подтверждается прежний покровитель Ис�
      }
    };updateDependentChoices();
    const reviews=[];
-   if(data.plan.requiresFeatureReview.length){const fs=el('fieldset',undefined,form);el('legend','Новые умения: ручная проверка',fs);el('p','Проверь условия применения новых умений. Автоматические изменения перечислены в итоге повышения; остальные эффекты учитывай вручную.',fs);for(const feature of data.plan.requiresFeatureReview){
+   if(data.plan.requiresFeatureReview.length){const fs=el('fieldset',undefined,form);fs.className='advancement-feature-review';el('legend','Новые умения: ручная проверка',fs);el('p','Проверь условия применения новых умений. Автоматические изменения перечислены в итоге повышения; остальные эффекты учитывай вручную.',fs);for(const feature of data.plan.requiresFeatureReview){
       const info=data.plan.featureDetails?.find(item=>item.key===feature);
       renderFeatureHelp(fs,info,feature);
       const l=el('label',undefined,fs),box=el('input',undefined,l);box.type='checkbox';
