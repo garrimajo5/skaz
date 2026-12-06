@@ -110,7 +110,7 @@ el('p','Подтверждается прежний покровитель Ис�
   list.addEventListener('change',update);
   return update;
  }
- async function mount(root,{load,preview,send,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
+ async function mount(root,{load,preview,send,onManual,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
@@ -123,7 +123,7 @@ el('p','Подтверждается прежний покровитель Ис�
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
-  let planTitle,displayedPlan;
+  let planTitle,displayedPlan,manual;
   let preserveChoicesOnRefresh=false;
   // Every server field except the revision and the hit totals may affect current choices.
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
@@ -165,6 +165,13 @@ el('p','Подтверждается прежний покровитель Ис�
    check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
    planTitle.tabIndex=-1;planTitle.setAttribute('data-advancement-plan','');
+   manual=data.manualAdvancementAvailable===true&&typeof onManual==='function'?el('button','Изменить уровни вручную',form):null;
+   if(manual){
+    manual.type='button';
+    manual.className='primary';
+    manual.hidden=true;
+    manual.onclick=onManual;
+   }
    if(!data.atMaximum)el('p','Повысятся максимальные хиты и выбранные данные. Текущие хиты не восстанавливаются. Ручные счётчики не присваиваются автоматически.',form);
    if(data.selectedRangerChoices){const section=el('section',undefined,form);el('h3','Выборы следопыта',section);for(const terrain of data.selectedRangerChoices.terrains)el('p',(terrain.acquiredLevel===null?'Прежняя местность, подтверждена на6: ':'Местность с'+terrain.acquiredLevel+'уровня: ')+(data.rangerTerrains?.find(o=>o.id===terrain.id)?.name||terrain.id),section);for(const enemy of data.selectedRangerChoices.enemies)el('p',(enemy.acquiredLevel===null?'Прежний враг, подтверждён на6: ':'Враг с'+enemy.acquiredLevel+'уровня: ')+rangerEnemyText(data,enemy),section);}
    if(data.selectedSubclass?.selectedAncestor)el('p','Драконий предок: '+data.selectedSubclass.selectedAncestor.name+' · '+data.selectedSubclass.selectedAncestor.damageName+'. Новый уровень автоматически добавляет +1 к максимуму хитов; прочие эффекты ручные.',form);
@@ -378,7 +385,12 @@ el('p','Подтверждается прежний покровитель Ис�
       const l=el('label',undefined,fs),box=el('input',undefined,l);box.type='checkbox';
       el('span','Проверил: '+(info?.name||feature),l);reviews.push({feature,box});
      }}
-   status.textContent=blocked?'Есть неподдерживаемый обязательный выбор. Сохранение недоступно.':'Выбери изменения и проверь итог до сохранения.';check.disabled=blocked;
+   status.textContent=blocked?'Есть неподдерживаемый обязательный выбор. Автоматическое повышение недоступно.':'Выбери изменения и проверь итог до сохранения.';
+   check.disabled=blocked;
+   if(blocked&&manual){
+    check.hidden=true;
+    manual.hidden=false;
+   }
    check.onclick=async()=>{
     if(running||pending||blocked||closed||!reconcile.hidden)return;
     const origin=document.activeElement;
@@ -464,6 +476,7 @@ el('p','Подтверждается прежний покровитель Ис�
     retry.hidden=true;
     clearSummary();
     if(pendingKind==='bind'){
+     if(manual)manual.hidden=true;
      try{
       await refresh();
       if(!closed){status.textContent='Ресурсы подключены. Теперь выбери повышение уровня.';nextFocus=planTitle;}

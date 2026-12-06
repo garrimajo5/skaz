@@ -28,6 +28,9 @@ const SkazClassAdvancementShell=(()=>{
   releaseSession=SkazPersonalArtSession.register(item.destroy);
   const transport=SkazClassAdvancementTransport.create({scope:captured,isCurrent:()=>!closed&&same(captured,scope())});
   const wantsFocus=origin=>document.activeElement===origin||document.activeElement===document.body;
+  const openManual=()=>{
+   if(!closed&&!loading&&same(captured,scope()))SkazCharacterSheet.edit({focusLevel:true});
+  };
 
   async function loadClasses(){
    const origin=document.activeElement;
@@ -38,9 +41,7 @@ const SkazClassAdvancementShell=(()=>{
     const manual=document.createElement('button');
     manual.type='button';
     manual.textContent='Изменить уровни вручную';
-    manual.onclick=()=>{
-     if(!closed&&!loading&&same(captured,scope()))SkazCharacterSheet.edit({focusLevel:true});
-    };
+    manual.onclick=openManual;
     if(info.automaticRestriction||!info.ready){
      status.textContent=info.automaticRestriction||'Сначала сохрани свой класс, уровень и характеристики на листе героя.';
      manual.className='primary';
@@ -108,6 +109,7 @@ const SkazClassAdvancementShell=(()=>{
         return transport.plan(classId);
        },
        preview:command=>transport.preview(command),
+       onManual:!info.classId&&SkazStorage.profileEditorsAvailable?.()!==false?openManual:undefined,
        send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
        onSaved:async result=>{
         refreshOnClose=false;

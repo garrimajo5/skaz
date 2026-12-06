@@ -53,6 +53,52 @@ test('preview validation announces the error next to the actions and clears it a
  assert.equal(saves,0);
 });
 
+test('a blocked plan offers a manual action without submitting a partial automatic choice',async()=>{
+ const fixture=environment();
+ let manualOpens=0,previews=0;
+ const plan={choices:[{id:'subclass',kind:'subclass',count:1,required:true}],requiresFeatureReview:[]};
+ await fixture.mount(fixture.root,{
+  load:async()=>({...data(),plan,manualAdvancementAvailable:true}),
+  preview:async()=>{previews++;return summary();},
+  send:async()=>{throw Error('must not save');},
+  onManual:()=>{manualOpens++;}
+ });
+ const manual=fixture.button('Изменить уровни вручную');
+ const check=fixture.button('Проверить повышение');
+ assert.equal(manual.hidden,false);
+ assert.equal(manual.type,'button');
+ assert.equal(check.hidden,true);
+ await check.onclick();
+ manual.onclick();
+ assert.equal(previews,0);
+ assert.equal(manualOpens,1);
+});
+
+test('a confirmed resource binding removes manual advancement even when the next plan read fails',async()=>{
+ const fixture=environment();
+ const plan={choices:[{id:'subclass',kind:'subclass',count:1,required:true}],requiresFeatureReview:[]};
+ const resources=[{id:'class-fighter-second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}];
+ let loads=0,binds=0;
+ await fixture.mount(fixture.root,{
+  load:async()=>{
+   if(++loads===2)throw Error('План недоступен');
+   return {...data(),plan,manualAdvancementAvailable:loads===1,resourceSetup:loads===1?resources:[]};
+  },
+  preview:async()=>{throw Error('must not preview');},
+  send:async(body,kind)=>{assert.equal(kind,'bind');binds++;return saved();},
+  onManual:()=>{throw Error('must not open manual editor');}
+ });
+ const manual=fixture.button('Изменить уровни вручную');
+ assert.equal(manual.hidden,false);
+ walk(fixture.root).find(node=>node.tagName==='select').value='create';
+ await fixture.button('Подключить выбранные ресурсы').onclick();
+ assert.equal(manual.hidden,true);
+ assert.equal(fixture.button('Обновить план').hidden,false);
+ await fixture.button('Обновить план').onclick();
+ assert.equal(fixture.button('Изменить уровни вручную'),undefined);
+ assert.equal(binds,1);
+});
+
 test('search leaves the checked preview valid until a selected spell changes',async()=>{
  const fixture=environment();
  const choice={id:'book',kind:'spellbook-spells',count:1,required:true};
