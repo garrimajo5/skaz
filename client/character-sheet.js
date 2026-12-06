@@ -201,24 +201,37 @@ function validateCasting(value){
     ${spellTiles(SkazStorage.stats(),sheet)}
     ${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>`).join('')}`
     :'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>';
+   const keepReview=Boolean(focusLevel&&sheet);
+   const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden"></p>':'';
    modal(`<h2${focusLevel?' id="sheet-review-title" tabindex="-1"':''}>${reviewTitle}</h2>
     <div class="sheet-review"${focusLevel?' data-fit-dialog-viewport':''}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet})}</div>
-    <div class="dialog-actions"><button id="sheet-confirm" class="primary">Подтвердить</button><button id="sheet-back">Исправить</button></div>`);
+    ${waitingStatus}<div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>`);
+   const back=$('#sheet-back'),confirm=$('#sheet-confirm');
    if(focusLevel)$('#sheet-review-title')?.focus();
-   $('#sheet-back').onclick=()=>{
+   back.onclick=()=>{
+    if(busy)return;
     show(raw,false);
     if(focusLevel)$('#sheet-level')?.focus();
    };
-   $('#sheet-confirm').onclick=async()=>{
+   confirm.onclick=async()=>{
     if(busy)return;
     if(!current())return changed();
     if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);
     busy=true;
-    closeModal();
+    if(keepReview){
+     back.disabled=true;
+     for(const input of $$('#dialog-content .sheet-review input'))input.disabled=true;
+     SkazClassAdvancement.setButtonWaiting(confirm,'Сохраняю…');
+     $('#sheet-review-status').textContent='Сохраняю изменения листа…';
+    }else closeModal();
+    let message='Ручной лист сохранён';
     try{
      await SkazStorage.saveSheet(sheet,key,draft.key);
-     toast('Ручной лист сохранён');
-    }catch(error){toast(error.message);}finally{busy=false;}
+    }catch(error){message=error.message;}finally{
+     busy=false;
+     if(keepReview&&document.getElementById('dialog').open&&$('#sheet-confirm')===confirm)closeModal();
+    }
+    toast(message);
    };
   }
   show(original||{ruleset:'5e-2014',ancestry:'',className:'',subclass:'',level:'1',counters:[]});
