@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFieldFixture,createManualFieldFixture} from '../scripts/field-fixture.mjs';
+import {createAdvancementFieldFixture,createFieldFixture,createManualFieldFixture} from '../scripts/field-fixture.mjs';
 import {spawnSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync,rmdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openStore} from '../server/store.mjs';
+import {advancementClasses,advancementView} from '../server/class-advancement-view.mjs';
 import {randomUUID} from 'node:crypto';
 const counts=s=>({items:s.inventory().entries.length,spells:s.spellbook().entries.length,journal:s.read().state.journal.length,quests:s.quests().quests.length,places:s.places().places.length});
 test('field fixture provides the exact filled synthetic workload',()=>{const s=createFieldFixture();try{assert.deepEqual(counts(s),{items:30,spells:20,journal:50,quests:10,places:15});assert.equal(new Set(s.inventory().entries.map(x=>x.catalogId)).size,30);assert.equal(s.read().state.hp,40);assert(s.spellbook().entries.some(x=>x.catalogId==='srd51:2014:spell:shield'));assert.equal(s.read().state.profile.name,'Тестовый странник');}finally{s.close();}});
@@ -61,4 +62,42 @@ test('field fixture CLI writes two independently importable v15 JSON files witho
     for (const path of paths) rmSync(path, {force: true});
     rmdirSync(directory);
   }
+});
+
+test('advancement exercise exports start the intended automatic and manual paths after v15 import',()=>{
+ for(const kind of ['fighter','multiclass']){
+  const source=createAdvancementFieldFixture(kind),target=openStore(':memory:',{classAdvancement:true});
+  try {
+   const file=source.exportActive(15),original=target.read();
+   target.importActive({mutationId:randomUUID(),expectedRevision:original.revision,destination:'new-campaign',file});
+   const view=target.read(),classes=advancementClasses(view);
+   assert.notEqual(view.context.campaignId,original.context.campaignId);
+   assert.equal(view.state.hp,12);
+   assert.equal(view.state.maxHp,30);
+   assert.equal(view.characterSheet.counters[0].current,0);
+   assert.equal(classes.ready,true);
+   if(kind==='fighter'){
+    const plan=advancementView(view,'fighter',()=>null);
+    assert.equal(plan.fromLevel,4);
+    assert.equal(plan.hitDie,10);
+    const command={mutationId:randomUUID(),expectedRevision:view.revision,characterId:view.context.characterId,
+     classId:'fighter',fromLevel:4,hpMethod:'roll',hpRoll:6,choices:{},reviewedFeatures:plan.plan.requiresFeatureReview};
+    const result=target.advanceCharacter(command);
+    assert.equal(result.characterSheet.level,5);
+    assert.equal(result.state.maxHp,38);
+    assert.equal(result.state.hp,12);
+    assert.equal(target.advanceCharacter(command).revision,result.revision);
+   }else{
+    assert.equal(view.characterSheet.level,9);
+    assert.match(classes.automaticRestriction,/несколько классов|мультикласс/i);
+    assert.equal(target.spellbook().entries[0].catalogId,'srd51:2014:spell:shield');
+    const changed={...view.characterSheet,level:10,className:'Изобретатель 3 / Волшебник 7'};
+    target.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:view.revision,characterId:view.context.characterId,sheet:changed});
+    assert.equal(target.read().characterSheet.level,10);
+    assert.equal(target.read().characterSheet.counters[0].current,0);
+    assert.equal(target.read().state.maxHp,30);
+    assert.equal(target.spellbook().entries[0].catalogId,'srd51:2014:spell:shield');
+   }
+  } finally {source.close();target.close();}
+ }
 });
