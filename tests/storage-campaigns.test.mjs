@@ -17,7 +17,7 @@ const advancementSource=await readFile(new URL('../client/class-advancement.js',
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
-  const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;} }); return elements.get(id); };
+  const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){},remove(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;},removeAttribute(name){delete this[name];} }); return elements.get(id); };
   Object.assign(get('dialog-content'),{scrollTop:0,scrollLeft:0,querySelectorAll:()=>[]});
   get('inventory-page').querySelectorAll=selector=>selector==='[data-inventory-group]'
     ?['all','quick','other'].map(group=>Object.assign(get(`[data-inventory-group="${group}"]`),{dataset:{inventoryGroup:group}}))
@@ -1582,7 +1582,7 @@ test('manual advancement review shows both levels and retains the draft when cor
  assert.equal(h.get('dialog').open,true);
  assert.equal(h.get('#sheet-confirm')['aria-disabled'],'true');
  assert.equal(h.get('#sheet-confirm')['data-advancement-waiting'],'Сохраняю…');
- assert.match(h.get('#sheet-review-status').textContent,/Сохраняю/);
+ assert.match(h.get('#sheet-review-announcement').textContent,/Сохраняю/);
  assert.equal(h.get('#sheet-back').disabled,true);
  h.get('#sheet-back').onclick();
  assert.match(h.dialog(),/Общий уровень: 9 → 10/);
@@ -1601,6 +1601,62 @@ test('manual advancement review shows both levels and retains the draft when cor
  review();
  assert.match(h.dialog(),/<p>Воин · 11 уровень<\/p>/);
  assert.doesNotMatch(h.dialog(),/Общий уровень: 10 → 11/);
+});
+
+test('manual advancement retries the submitted sheet without closing or reading the form again',async()=>{
+ const initial={...payload(0),characterSheet:{...ownSheet(),level:9,counters:[]}};
+ const writes=[],receipt=Promise.withResolvers();
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(initial);
+  assert.equal(url,'/api/character-sheet');
+  writes.push(options.body);
+  if(writes.length===1)throw Error('Lost response');
+  return receipt.promise;
+ });
+ await h.api.boot();
+ h.editSheet({focusLevel:true});sheetFields(h);h.get('#sheet-level').value='10';
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ const button=h.get('#sheet-confirm');
+ await button.onclick();
+ assert.equal(h.get('dialog').open,true);
+ assert.equal(button['aria-label'],'Повторить сохранение');
+ assert.equal(button['aria-disabled'],undefined);
+ assert.match(h.get('#sheet-review-status').textContent,/Подтверждение не получено/);
+ assert.equal(h.get('#sheet-back').disabled,true);
+ assert.equal(h.api.sheet().level,9);
+ const retry=button.onclick();
+ await button.onclick();
+ assert.equal(writes.length,2);
+ assert.equal(writes[1],writes[0]);
+ const saved=JSON.parse(writes[1]).sheet;
+ assert.equal(saved.level,10);
+ receipt.resolve(response({...payload(1),characterSheet:saved}));
+ await retry;
+ assert.equal(h.get('dialog').open,false);
+ assert.equal(h.api.sheet().level,10);
+});
+
+test('manual advancement keeps the failed review after denial or conflict and cannot send again',async()=>{
+ for(const status of [403,409]){
+  const initial={...payload(0),characterSheet:{...ownSheet(),level:9,counters:[]}};
+  let writes=0;
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(!options.method)return response(initial);
+   writes++;
+   return {ok:false,status,json:async()=>({message:'Запись требует сверки'})};
+  });
+  await h.api.boot();
+  h.editSheet({focusLevel:true});sheetFields(h);h.get('#sheet-level').value='10';
+  h.get('#sheet-form').onsubmit({preventDefault(){}});
+  const button=h.get('#sheet-confirm');
+  await button.onclick();
+  assert.equal(h.get('dialog').open,true);
+  assert.equal(button['aria-label'],'Закрыть сверку');
+  await button.onclick();
+  assert.equal(writes,1);
+  assert.equal(h.get('dialog').open,false);
+  assert.equal(h.api.sheet().level,9);
+ }
 });
 
 test('v9 requires a manual-sheet field and malformed acknowledgements cannot lose pending configuration',async()=>{
