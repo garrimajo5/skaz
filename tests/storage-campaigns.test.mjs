@@ -13,6 +13,7 @@ const source = await readFile(new URL('../client/storage.js', import.meta.url), 
 const itemChargesSource=await readFile(new URL('../client/item-charges.js',import.meta.url),'utf8');
 const queueSource=(await readFile(new URL('../client/health.js',import.meta.url),'utf8'))+'\n'+await readFile(new URL('../client/resource-queue.js',import.meta.url),'utf8');
 const sheetSource=await readFile(new URL('../client/character-sheet.js',import.meta.url),'utf8');
+const advancementSource=await readFile(new URL('../client/class-advancement.js',import.meta.url),'utf8');
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
@@ -30,7 +31,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
-  vm.runInContext(uiSource,context);vm.runInContext(source, context);
+  vm.runInContext(uiSource,context);vm.runInContext(advancementSource,context);vm.runInContext(source, context);
   return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
@@ -1578,6 +1579,13 @@ test('manual advancement review shows both levels and retains the draft when cor
  assert.equal(writes.length,0);
  const confirm=h.get('#sheet-confirm').onclick;
  const first=confirm();
+ assert.equal(h.get('dialog').open,true);
+ assert.equal(h.get('#sheet-confirm')['aria-disabled'],'true');
+ assert.equal(h.get('#sheet-confirm')['data-advancement-waiting'],'Сохраняю…');
+ assert.match(h.get('#sheet-review-status').textContent,/Сохраняю/);
+ assert.equal(h.get('#sheet-back').disabled,true);
+ h.get('#sheet-back').onclick();
+ assert.match(h.dialog(),/Общий уровень: 9 → 10/);
  await confirm();
  assert.equal(writes.length,1);
  assert.equal(writes[0].url,'/api/character-sheet');
@@ -1586,6 +1594,7 @@ test('manual advancement review shows both levels and retains the draft when cor
  assert.deepEqual(writes[0].body.sheet.counters,initial.characterSheet.counters);
  save.resolve(response({...payload(1),characterSheet:writes[0].body.sheet}));
  await first;
+ assert.equal(h.get('dialog').open,false);
  assert.equal(h.api.sheet().level,10);
  h.click('edit-sheet');
  fill('11');
