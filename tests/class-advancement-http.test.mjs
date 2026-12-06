@@ -132,6 +132,7 @@ test('HTTP maximum-level reference is read-only while level twenty-one commands 
  const reference=await manualPlan.json();
  assert.equal(reference.fromLevel,21);
  assert.equal(reference.atMaximum,true);
+ assert.equal(reference.plan.referenceLevel,20);
  assert.deepEqual(reference.plan,view.plan);
  assert.deepEqual(reference.resourceSetup,[]);
  const aboveLimit=f.command({classId:'warlock',fromLevel:21,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:[]});

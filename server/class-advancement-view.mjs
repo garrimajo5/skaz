@@ -27,7 +27,7 @@ export function advancementView(current,classId,lookup){
  const fromLevel=current.characterSheet.level,level=Math.min(fromLevel,20);
  const atMaximum=level===20;
  const c=classProgression(classId,level),abilities=current.characterStats.abilities;
- const plan=atMaximum?{choices:[],requiresFeatureReview:[],featureDetails:[],priorFeatureDetails:classFeatureReference(classId,level)}:previewClassLevel({classId,fromLevel:level,toLevel:level+1,constitution:abilities.con}),options={};
+ const plan=atMaximum?{choices:[],requiresFeatureReview:[],featureDetails:[],referenceLevel:level,priorFeatureDetails:classFeatureReference(classId,level)}:previewClassLevel({classId,fromLevel:level,toLevel:level+1,constitution:abilities.con}),options={};
  if(!atMaximum)appendSubclassChoices(plan,{...current});
  const hunterOptions={};if(!atMaximum&&current.advancement?.subclass?.id==='ranger-hunter'){const group=hunterChoiceAt(level+1);if(group){plan.choices.push({id:group.choiceId,kind:'hunter-option',count:1,required:true});hunterOptions[group.choiceId]=group;}}
  for(const choice of plan.choices)if(spellKinds.has(choice.kind)){
