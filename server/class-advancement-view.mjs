@@ -13,15 +13,17 @@ import {invocationEligibility,invocationDescription,activeInvocationOrigins,ELDR
 import {metamagicOptions,metamagicDescription} from './class-metamagic.mjs';
 import {fightingStyleOptions,fightingStyleDescription} from './class-fighting-styles.mjs';
 import {AppError} from './state.mjs';
-import {classList,classProgression,classFeatureReference,previewClassLevel,spellChoiceOptions,classResourceMaximums} from './class-progression.mjs';
+import {classList,classProgression,classFeatureReference,previewClassLevel,spellChoiceOptions,classResourceMaximums,automaticAdvancementRestriction} from './class-progression.mjs';
 const spellKinds=new Set(['cantrips','known-spells','spellbook-spells','magical-secrets','mystic-arcanum']);
 export function advancementClasses(current){
- return {classes:classList(),classId:current.advancement?.classId??null,level:current.characterSheet?.level??null,ready:!!current.characterSheet&&!!current.characterStats};
+ return {classes:classList(),classId:current.advancement?.classId??null,level:current.characterSheet?.level??null,ready:!!current.characterSheet&&!!current.characterStats,automaticRestriction:automaticAdvancementRestriction(current.characterSheet?.className)};
 }
 export function advancementView(current,classId,lookup){
  if(!current.characterSheet||!current.characterStats)throw new AppError(409,'Сначала сохрани свой класс, уровень и характеристики героя.');
  if(!classList().some(c=>c.slug===classId))throw new AppError(422,'Выбери подтверждённый класс 2014.');
  if(current.advancement&&current.advancement.classId!==classId)throw new AppError(409,'Класс уже связан с историей повышения.');
+ const restriction=automaticAdvancementRestriction(current.characterSheet.className);
+ if(restriction)throw new AppError(409,restriction);
  const level=current.characterSheet.level,atMaximum=level===20;
  const c=classProgression(classId,level),abilities=current.characterStats.abilities;
  const plan=atMaximum?{choices:[],requiresFeatureReview:[],featureDetails:[],priorFeatureDetails:classFeatureReference(classId,level)}:previewClassLevel({classId,fromLevel:level,toLevel:level+1,constitution:abilities.con}),options={};

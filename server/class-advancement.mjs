@@ -21,9 +21,13 @@ import {createHash} from 'node:crypto';
 import {AppError,validateState} from './state.mjs';
 import {validateCharacterSheet} from './character-sheet.mjs';
 import {validateCharacterStats} from './character-stats.mjs';
-import {classProgression,previewClassLevel,classResourceMaximums,resizeManagedResource,applyAbilityScoreChoice,validateSpellChoice,spellChoiceOptions} from './class-progression.mjs';
+import {classProgression,previewClassLevel,classResourceMaximums,resizeManagedResource,applyAbilityScoreChoice,validateSpellChoice,spellChoiceOptions,automaticAdvancementRestriction} from './class-progression.mjs';
 
 const fail=(status,message)=>{throw new AppError(status,message);};
+function verifyAutomaticSheet(sheet){
+ const restriction=automaticAdvancementRestriction(sheet.className);
+ if(restriction)fail(409,restriction);
+}
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(value);
 const checkedClass=(slug,level)=>{try{return classProgression(slug,level);}catch(error){fail(422,error.message);}};
@@ -157,6 +161,7 @@ function build(current,request){
  if(current.revision!==request.expectedRevision)fail(409,'Герой изменился после предпросмотра');
  const sheet=validateCharacterSheet(current.characterSheet),stats=validateCharacterStats(current.characterStats),state=validateState(current.state);
  if(sheet.level!==request.fromLevel)fail(409,'Текущий уровень изменился');
+ verifyAutomaticSheet(sheet);
  const previous=validateAdvancementLedger(current.advancement??null);
  if(previous&&(previous.classId!==request.classId||previous.level!==sheet.level))fail(409,'Происхождение не соответствует классу или уровню листа');
  if(previous?.version>=5&&sheet.subclass!==subclassDescription(previous.subclass.id).name)fail(409,'Подкласс листа изменён вручную; нужна сверка происхождения');
@@ -333,6 +338,7 @@ export function buildResourceBinding(current,input){
   if(current.context?.characterId!==q.characterId||current.revision!==q.expectedRevision)fail(409,'Герой или его версия изменились');
   if(current.advancement)fail(409,'Класс уже подключён; нужна отдельная сверка происхождения');
   const sheet=validateCharacterSheet(current.characterSheet),stats=validateCharacterStats(current.characterStats),state=validateState(current.state);
+  verifyAutomaticSheet(sheet);
   const maximums=new Map(classResourceMaximums(q.classId,sheet.level,stats.abilities).map(r=>[r.id,r]));
   const ledger={version:1,ruleset:'5e-2014',classId:q.classId,baselineLevel:sheet.level,level:sheet.level,binding:{mutationId:q.mutationId,requestHash:hash(q)},events:[],resources:[],spells:[]};
   const counters=structuredClone(sheet.counters);
