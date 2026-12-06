@@ -9,7 +9,9 @@ classAliases.set('artificer','artificer');
 
 export function recognizedSheetClass(className){
  if(typeof className!=='string')return null;
- const match=classes.get(classAliases.get(normalizeClassName(className)));
+ const slug=classAliases.get(normalizeClassName(className));
+ if(slug==='artificer')return {slug,name:'Изобретатель'};
+ const match=classes.get(slug);
  return match?{slug:match.slug,name:match.name.ru}:null;
 }
 
