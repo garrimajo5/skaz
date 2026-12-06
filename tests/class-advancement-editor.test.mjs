@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {walk,environment} from './helpers/advancement-dom.mjs';
 const data=()=>({revision:2,characterId:'fixture-character',classId:'fighter',className:'Воин',fromLevel:4,abilities:{str:10,dex:10,con:14,int:10,wis:10,cha:10},hp:7,maxHp:20,hitDie:10,plan:{choices:[],requiresFeatureReview:[]},options:{}});
-const summary=()=>({hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7,fromLevel:8,retroactive:0},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
+const summary=({fromLevel=4}={})=>({fromLevel,toLevel:fromLevel+1,hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7,fromLevel:8,retroactive:0},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
@@ -44,11 +44,16 @@ test('a rejected retry does not settle whether the original command was applied'
 });
 test('a partial preview cannot show placeholder numbers or authorize confirmation',async()=>{
  const e=environment();let body,writes=0;
- await e.mount(e.root,{load:async()=>data(),preview:async()=>body,send:async()=>{writes++;return saved();}});
+ const plan={...data().plan,hitPoints:{base:6}};
+ await e.mount(e.root,{load:async()=>({...data(),plan}),preview:async()=>body,send:async()=>{writes++;return saved();}});
+ const methods=walk(e.root).find(node=>node.name==='hpMethod').children;
+ assert.deepEqual(methods.map(option=>option.textContent),['Фиксировано (6)','Мой бросок (к10)']);
  const alert=walk(e.root).find(node=>node.role==='alert');
  const panel=walk(e.root).find(node=>node.className==='advancement-summary panel');
  const partialBodies=[
   {...summary(),hitPoints:{maximumDelta:8}},
+  {...summary(),toLevel:7},
+  {...summary(),fromLevel:undefined},
   {...summary(),proficiency:{before:2}},
   {...summary(),newResources:undefined},
   {...summary(),newResources:[{name:'Ярость'}]},
@@ -154,7 +159,7 @@ test('a pending preview keeps the focused action and ignores repeated activation
  await work;
  assert.equal(check['aria-disabled'],undefined);
  assert.equal(check['data-preview-status'],undefined);
- assert.equal(e.document.activeElement.textContent,'Итог повышения');
+ assert.equal(e.document.activeElement.textContent,'Итог повышения · Воин 4 → 5');
  assert.equal(writes,0);
 });
 
@@ -329,7 +334,7 @@ test('confirmed save conflict discards the stale preview and keeps choices for t
  assert.equal(fixture.document.activeElement,reconcile);
  assert.equal(check.hidden,true);
  assert.equal(apply.hidden,true);
- assert.equal(walk(fixture.root).some(node=>node.textContent==='Итог повышения'),false);
+ assert.equal(walk(fixture.root).some(node=>node.textContent.startsWith('Итог повышения')),false);
  await reconcile.onclick();
  assert.equal(fixture.document.activeElement,check);
  assert.equal(roll.disabled,false);
@@ -526,7 +531,7 @@ test('reference options stay read-only and keep their own source pages',async()=
 test('style selection starts empty, previews its name, invalidates edits and replays exact selection',async()=>{
  const e=environment(),key='paladin:2:fighting-style',sent=[],commands=[];
  const d={...data(),classId:'paladin',fromLevel:1,plan:{requiresFeatureReview:[],choices:[{id:key,kind:'fighting-style',count:1,required:true}]},styleOptions:{[key]:[{id:'defense',name:'Оборона',text:'При ношении доспеха +1 КД.'},{id:'dueling',name:'Дуэлянт',text:'Бонус к урону.'}]}};
- await e.mount(e.root,{load:async()=>d,preview:async q=>{commands.push(q);if(q.choices[key].length!==1)throw Error('Выбери стиль');return summary();},send:async body=>{sent.push(body);if(sent.length===1)throw Error('Lost');return saved();}});
+ await e.mount(e.root,{load:async()=>d,preview:async q=>{commands.push(q);if(q.choices[key].length!==1)throw Error('Выбери стиль');return summary(q);},send:async body=>{sent.push(body);if(sent.length===1)throw Error('Lost');return saved();}});
  const select=walk(e.root).find(n=>n.tagName==='select'&&n.name===key);assert.ok(select);assert.equal(select.value,'');
  await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(commands[0].choices[key].length,0);
  select.value='defense';select.emit('change');assert.ok(walk(e.root).some(n=>n.textContent==='При ношении доспеха +1 КД.'));
@@ -605,34 +610,34 @@ test('new invocation carries its ritual choices, and deselecting it excludes hid
 
 test('subclass form requires an explicit selection, names the preview and preserves the exact retry',async()=>{
  const e=environment(),key='fighter:3:subclass',sent=[];const option={id:'fighter-champion',name:'Чемпион',features:[{key:'Improved Critical',name:'Улучшенный критический удар',level:3,text:'Оружие: 19 или 20.',sourcePage:25}]};
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:2,subclassOptions:[option],plan:{requiresFeatureReview:[],choices:[{id:key,kind:'subclass',count:1,required:true}]}}),preview:async q=>{if(q.choices[key].id!=='fighter-champion')throw Error('Выбери подкласс');return summary();},send:async body=>{sent.push(body);if(sent.length===1)throw Error('Lost');return saved();}});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:2,subclassOptions:[option],plan:{requiresFeatureReview:[],choices:[{id:key,kind:'subclass',count:1,required:true}]}}),preview:async q=>{if(q.choices[key].id!=='fighter-champion')throw Error('Выбери подкласс');return summary(q);},send:async body=>{sent.push(body);if(sent.length===1)throw Error('Lost');return saved();}});
  const select=walk(e.root).find(n=>n.name===key);assert.equal(select.value,'');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,true);
  select.value=option.id;select.emit('change');await e.button('Проверить повышение').onclick();assert.ok(walk(e.root).some(n=>n.textContent.startsWith('Подкласс: Чемпион.')));await e.button('Подтвердить повышение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(sent[0],sent[1]);assert.deepEqual(JSON.parse(sent[0]).choices[key],{id:'fighter-champion'});
 });
 
 test('selected subclass reference hides future abilities and an unsupported additional style blocks mutation',async()=>{
  const e=environment(),id='fighter:10:subclass-fighting-style';let sends=0;
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,selectedSubclass:{name:'Чемпион',features:[{name:'Атлет',level:7,text:'Полученное умение.'},{name:'Уцелевший',level:18,text:'Будущее умение.'}]},choiceNotices:{[id]:'Нужен подтверждённый первый стиль.'},plan:{requiresFeatureReview:[],choices:[{id,kind:'subclass-fighting-style',count:1,required:true}]}}),preview:async()=>summary(),send:async()=>{sends++;return saved();}});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,selectedSubclass:{name:'Чемпион',features:[{name:'Атлет',level:7,text:'Полученное умение.'},{name:'Уцелевший',level:18,text:'Будущее умение.'}]},choiceNotices:{[id]:'Нужен подтверждённый первый стиль.'},plan:{requiresFeatureReview:[],choices:[{id,kind:'subclass-fighting-style',count:1,required:true}]}}),preview:async command=>summary(command),send:async()=>{sends++;return saved();}});
  assert.ok(walk(e.root).some(n=>n.textContent==='Атлет'));assert.ok(!walk(e.root).some(n=>n.textContent==='Уцелевший'));assert.equal(e.button('Проверить повышение').disabled,true);await e.button('Проверить повышение').onclick();assert.equal(sends,0);
 });
 
 test('Hunter nested initial choice and later option both require explicit user input and appear in preview',async()=>{
  const first=environment(),key='ranger:3:subclass',group={name:'Добыча охотника',options:[{id:'colossus-slayer',name:'Убийца колоссов',text:'Раз в ход +1к8.'}]};let initial;
- await first.mount(first.root,{load:async()=>({...data(),fromLevel:2,subclassOptions:[{id:'ranger-hunter',name:'Охотник',features:[],additionalChoice:group}],plan:{requiresFeatureReview:[],choices:[{id:key,kind:'subclass',count:1,required:true}]}}),preview:async q=>{initial=q;if(q.choices[key].optionId!=='colossus-slayer')throw Error('Выбери добычу');return summary();},send:async()=>saved()});
+ await first.mount(first.root,{load:async()=>({...data(),fromLevel:2,subclassOptions:[{id:'ranger-hunter',name:'Охотник',features:[],additionalChoice:group}],plan:{requiresFeatureReview:[],choices:[{id:key,kind:'subclass',count:1,required:true}]}}),preview:async q=>{initial=q;if(q.choices[key].optionId!=='colossus-slayer')throw Error('Выбери добычу');return summary(q);},send:async()=>saved()});
  const subclass=walk(first.root).find(n=>n.name===key);subclass.value='ranger-hunter';subclass.emit('change');const choice=walk(first.root).find(n=>n.name===key+':option');assert.equal(choice.value,'');await first.button('Проверить повышение').onclick();assert.equal(first.button('Подтвердить повышение').hidden,true);choice.value='colossus-slayer';choice.emit('change');await first.button('Проверить повышение').onclick();assert.equal(initial.choices[key].optionId,'colossus-slayer');assert.ok(walk(first.root).some(n=>n.textContent==='Умение Охотника: Убийца колоссов.'));
- const later=environment(),id='ranger:7:defensive-tactics';let next;await later.mount(later.root,{load:async()=>({...data(),fromLevel:6,hunterOptions:{[id]:{name:'Защитная тактика',options:[{id:'steel-will',name:'Стальная воля',text:'Спасброски от испуга.'}]}},plan:{requiresFeatureReview:[],choices:[{id,kind:'hunter-option',count:1,required:true}]}}),preview:async q=>{next=q;return summary();},send:async()=>saved()});const select=walk(later.root).find(n=>n.name===id);assert.equal(select.value,'');select.value='steel-will';select.emit('change');await later.button('Проверить повышение').onclick();assert.equal(next.choices[id].id,'steel-will');assert.ok(walk(later.root).some(n=>n.textContent.startsWith('Охотник: Стальная воля.')));
+ const later=environment(),id='ranger:7:defensive-tactics';let next;await later.mount(later.root,{load:async()=>({...data(),fromLevel:6,hunterOptions:{[id]:{name:'Защитная тактика',options:[{id:'steel-will',name:'Стальная воля',text:'Спасброски от испуга.'}]}},plan:{requiresFeatureReview:[],choices:[{id,kind:'hunter-option',count:1,required:true}]}}),preview:async q=>{next=q;return summary(q);},send:async()=>saved()});const select=walk(later.root).find(n=>n.name===id);assert.equal(select.value,'');select.value='steel-will';select.emit('change');await later.button('Проверить повышение').onclick();assert.equal(next.choices[id].id,'steel-will');assert.ok(walk(later.root).some(n=>n.textContent.startsWith('Охотник: Стальная воля.')));
 });
 
 test('Champion style confirmation starts blank, rejects duplicates and previews old versus new',async()=>{
  const e=environment(),id='fighter:10:champion-style';let command;
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,championStyles:[{id:'archery',name:'Стрельба',text:'Атаки.'},{id:'defense',name:'Оборона',text:'Доспехи.'}],plan:{requiresFeatureReview:[],choices:[{id,kind:'champion-style',count:1,required:true}]}}),preview:async q=>{command=q;const c=q.choices[id];if(!c.previousId||!c.newId||c.previousId===c.newId)throw Error('Нужны два разных стиля');return summary();},send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,championStyles:[{id:'archery',name:'Стрельба',text:'Атаки.'},{id:'defense',name:'Оборона',text:'Доспехи.'}],plan:{requiresFeatureReview:[],choices:[{id,kind:'champion-style',count:1,required:true}]}}),preview:async q=>{command=q;const c=q.choices[id];if(!c.previousId||!c.newId||c.previousId===c.newId)throw Error('Нужны два разных стиля');return summary(q);},send:async()=>saved()});
  const previous=walk(e.root).find(n=>n.name===id+':previousId'),added=walk(e.root).find(n=>n.name===id+':newId');assert.equal(previous.value,'');assert.equal(added.value,'');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,true);
  previous.value='archery';added.value='archery';added.emit('change');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,true);added.value='defense';added.emit('change');await e.button('Проверить повышение').onclick();assert.deepEqual(JSON.parse(JSON.stringify(command.choices[id])),{previousId:'archery',newId:'defense'});assert.ok(walk(e.root).some(n=>n.textContent.startsWith('Прежний стиль: Стрельба. Дополнительный стиль: Оборона.')));
 });
 
 test('wizard mastery selects one spell per circle and distinguishes saved choice from manual free casting',async()=>{
  const e=environment(),id='wizard:18:spell-mastery';let sent;
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:17,wizardOptions:{[id]:[{id:'shield',name:{ru:'Щит',en:'Shield'},circle:1},{id:'misty-step',name:{ru:'Туманный шаг',en:'Misty Step'},circle:2}]},plan:{requiresFeatureReview:[],choices:[{id,kind:'spell-mastery',count:2,required:true}]}}),preview:async q=>{sent=q;if(q.choices[id].spellIds.some(v=>!v))throw Error('Выбери оба круга');return summary();},send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:17,wizardOptions:{[id]:[{id:'shield',name:{ru:'Щит',en:'Shield'},circle:1},{id:'misty-step',name:{ru:'Туманный шаг',en:'Misty Step'},circle:2}]},plan:{requiresFeatureReview:[],choices:[{id,kind:'spell-mastery',count:2,required:true}]}}),preview:async q=>{sent=q;if(q.choices[id].spellIds.some(v=>!v))throw Error('Выбери оба круга');return summary(q);},send:async()=>saved()});
  const first=walk(e.root).find(n=>n.name===id+':1'),second=walk(e.root).find(n=>n.name===id+':2');assert.equal(first.value,'');assert.equal(second.value,'');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,true);first.value='shield';second.value='misty-step';second.emit('change');await e.button('Проверить повышение').onclick();assert.deepEqual([...sent.choices[id].spellIds],['shield','misty-step']);assert.ok(walk(e.root).some(n=>n.textContent.startsWith('Мастерство: Щит; Туманный шаг. Подготовка обязательна;')));
 });
 
@@ -640,7 +645,7 @@ import {rangerTerrainOptions,rangerEnemyTypeOptions} from '../server/class-range
 import {advanceRangerHistory} from '../server/class-ranger-history.mjs';
 test('ranger form starts blank, requires rules confirmation and excludes hidden race/language fields',async()=>{
  const e=environment(),terrain='ranger:6:favored-terrain',enemy='ranger:6:favored-enemy-and-language',sent=[];let previewed;
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:5,rangerTerrains:rangerTerrainOptions(),rangerEnemyTypes:rangerEnemyTypeOptions(),plan:{requiresFeatureReview:[],choices:[{id:terrain,kind:'favored-terrain',count:1,required:true},{id:enemy,kind:'favored-enemy-and-language',count:1,required:true}]}}),preview:async q=>{previewed=JSON.parse(JSON.stringify(q));advanceRangerHistory(6,{terrain:previewed.choices[terrain],enemy:previewed.choices[enemy]});return summary();},send:async body=>{sent.push(body);if(sent.length===1)throw Error('Lost');return saved();}});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:5,rangerTerrains:rangerTerrainOptions(),rangerEnemyTypes:rangerEnemyTypeOptions(),plan:{requiresFeatureReview:[],choices:[{id:terrain,kind:'favored-terrain',count:1,required:true},{id:enemy,kind:'favored-enemy-and-language',count:1,required:true}]}}),preview:async q=>{previewed=JSON.parse(JSON.stringify(q));advanceRangerHistory(6,{terrain:previewed.choices[terrain],enemy:previewed.choices[enemy]});return summary(q);},send:async body=>{sent.push(body);if(sent.length===1)throw Error('Lost');return saved();}});
  const field=name=>{const found=walk(e.root).find(n=>n.name===name);assert.ok(found,name);return found;},set=(name,value)=>{const f=field(name);f.value=value;f.emit('change');};
  assert.equal(field(terrain+':id').value,'');assert.equal(field(enemy+':current:languageMode').value,'');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,true);
  set(terrain+':previousId','forest');set(terrain+':id','swamp');set(enemy+':previous:enemy','beasts');set(enemy+':previous:languageMode','none');set(enemy+':current:enemy','humanoids');set(enemy+':current:race1','Орки');set(enemy+':current:race2','Гноллы');set(enemy+':current:languageMode','spoken');set(enemy+':current:languageName','Орочий');
@@ -651,8 +656,8 @@ test('ranger form starts blank, requires rules confirmation and excludes hidden 
 });
 
 test('unknown ranger history remains blocked and saved choices are readable at maximum level',async()=>{
- const e=environment(),id='ranger:6:favored-terrain';await e.mount(e.root,{load:async()=>({...data(),fromLevel:5,rangerTerrains:[],plan:{requiresFeatureReview:[],choices:[{id,kind:'favored-terrain',count:1,required:true}]},choiceNotices:{[id]:'Нужна подтверждённая история.'}}),preview:async()=>summary(),send:async()=>saved()});assert.equal(e.button('Проверить повышение').disabled,true);
- const ready=environment();await ready.mount(ready.root,{load:async()=>({...data(),atMaximum:true,fromLevel:20,rangerTerrains:rangerTerrainOptions(),rangerEnemyTypes:rangerEnemyTypeOptions(),selectedRangerChoices:{terrains:[{id:'forest',acquiredLevel:null}],enemies:[{enemy:{kind:'humanoids',races:['Орки','Гноллы']},language:{mode:'spoken',name:'Орочий'},acquiredLevel:6}]},plan:{requiresFeatureReview:[],choices:[]}}),preview:async()=>summary(),send:async()=>saved()});assert.ok(walk(ready.root).some(n=>n.textContent.includes('Прежняя местность, подтверждена на6: Лес')));assert.ok(walk(ready.root).some(n=>n.textContent.includes('Орки / Гноллы; язык: Орочий')));assert.equal(ready.button('Проверить повышение').hidden,true);
+ const e=environment(),id='ranger:6:favored-terrain';await e.mount(e.root,{load:async()=>({...data(),fromLevel:5,rangerTerrains:[],plan:{requiresFeatureReview:[],choices:[{id,kind:'favored-terrain',count:1,required:true}]},choiceNotices:{[id]:'Нужна подтверждённая история.'}}),preview:async command=>summary(command),send:async()=>saved()});assert.equal(e.button('Проверить повышение').disabled,true);
+ const ready=environment();await ready.mount(ready.root,{load:async()=>({...data(),atMaximum:true,fromLevel:20,rangerTerrains:rangerTerrainOptions(),rangerEnemyTypes:rangerEnemyTypeOptions(),selectedRangerChoices:{terrains:[{id:'forest',acquiredLevel:null}],enemies:[{enemy:{kind:'humanoids',races:['Орки','Гноллы']},language:{mode:'spoken',name:'Орочий'},acquiredLevel:6}]},plan:{requiresFeatureReview:[],choices:[]}}),preview:async command=>summary(command),send:async()=>saved()});assert.ok(walk(ready.root).some(n=>n.textContent.includes('Прежняя местность, подтверждена на6: Лес')));assert.ok(walk(ready.root).some(n=>n.textContent.includes('Орки / Гноллы; язык: Орочий')));assert.equal(ready.button('Проверить повышение').hidden,true);
 });
 
 test('preview announces derived saves and conditional physical checks without claiming manual totals changed',async()=>{
@@ -661,7 +666,7 @@ test('preview announces derived saves and conditional physical checks without cl
 
 test('wizard new book selection controls mastery availability and invalidates an obsolete preview',async()=>{
  const e=environment(),book='wizard:18:spellbook-spells',mastery='wizard:18:spell-mastery';
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:17,options:{[book]:[{spellId:'blur',name:{ru:'Размытый образ',en:'Blur'},level:2}]},wizardOptions:{[mastery]:[{id:'shield',name:{ru:'Щит',en:'Shield'},circle:1,requiresNewSpell:false},{id:'blur',name:{ru:'Размытый образ',en:'Blur'},circle:2,requiresNewSpell:true}]},plan:{requiresFeatureReview:[],choices:[{id:book,kind:'spellbook-spells',count:1,required:true},{id:mastery,kind:'spell-mastery',count:2,required:true}]}}),preview:async()=>summary(),send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:17,options:{[book]:[{spellId:'blur',name:{ru:'Размытый образ',en:'Blur'},level:2}]},wizardOptions:{[mastery]:[{id:'shield',name:{ru:'Щит',en:'Shield'},circle:1,requiresNewSpell:false},{id:'blur',name:{ru:'Размытый образ',en:'Blur'},circle:2,requiresNewSpell:true}]},plan:{requiresFeatureReview:[],choices:[{id:book,kind:'spellbook-spells',count:1,required:true},{id:mastery,kind:'spell-mastery',count:2,required:true}]}}),preview:async command=>summary(command),send:async()=>saved()});
  const first=walk(e.root).find(n=>n.name===mastery+':1'),second=walk(e.root).find(n=>n.name===mastery+':2'),box=walk(e.root).find(n=>n.type==='checkbox'&&n.value==='blur');
  const option=second.children.find(n=>n.value==='blur');assert.equal(option.disabled,true);assert.equal(first.children.find(n=>n.value==='shield').disabled,false);
  box.checked=true;box.emit('change');assert.equal(option.disabled,false);first.value='shield';second.value='blur';second.emit('change');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,false);
@@ -669,20 +674,20 @@ test('wizard new book selection controls mastery availability and invalidates an
 });
 
 test('signature selects exclude the spell chosen in the other field and release it on change',async()=>{
- const e=environment(),id='wizard:20:signature-spells';await e.mount(e.root,{load:async()=>({...data(),fromLevel:19,wizardOptions:{[id]:['fireball','fly','haste'].map(id=>({id,name:{ru:id,en:id},circle:3,requiresNewSpell:false}))},plan:{requiresFeatureReview:[],choices:[{id,kind:'signature-spells',count:2,required:true}]}}),preview:async()=>summary(),send:async()=>saved()});
+ const e=environment(),id='wizard:20:signature-spells';await e.mount(e.root,{load:async()=>({...data(),fromLevel:19,wizardOptions:{[id]:['fireball','fly','haste'].map(id=>({id,name:{ru:id,en:id},circle:3,requiresNewSpell:false}))},plan:{requiresFeatureReview:[],choices:[{id,kind:'signature-spells',count:2,required:true}]}}),preview:async command=>summary(command),send:async()=>saved()});
  const first=walk(e.root).find(n=>n.name===id+':1'),second=walk(e.root).find(n=>n.name===id+':2');first.value='fireball';first.emit('change');assert.equal(second.children.find(n=>n.value==='fireball').disabled,true);
  second.value='fly';second.emit('change');assert.equal(first.children.find(n=>n.value==='fly').disabled,true);first.value='haste';first.emit('change');assert.equal(second.children.find(n=>n.value==='fireball').disabled,false);assert.equal(second.children.find(n=>n.value==='haste').disabled,true);assert.equal(second.value,'fly');
 });
 
 test('champion additional style excludes prior choice and clears selection when prior style changes',async()=>{
- const e=environment(),id='fighter:10:champion-style';await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,championStyles:['archery','defense','dueling'].map(id=>({id,name:id,text:id})),plan:{requiresFeatureReview:[],choices:[{id,kind:'champion-style',count:1,required:true}]}}),preview:async()=>summary(),send:async()=>saved()});
+ const e=environment(),id='fighter:10:champion-style';await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,championStyles:['archery','defense','dueling'].map(id=>({id,name:id,text:id})),plan:{requiresFeatureReview:[],choices:[{id,kind:'champion-style',count:1,required:true}]}}),preview:async command=>summary(command),send:async()=>saved()});
  const prior=walk(e.root).find(n=>n.name===id+':previousId'),added=walk(e.root).find(n=>n.name===id+':newId');prior.value='archery';prior.emit('change');assert.equal(added.children.find(n=>n.value==='archery').disabled,true);added.value='defense';added.emit('change');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,false);
  prior.value='defense';prior.emit('change');assert.equal(added.value,'');assert.equal(added.children.find(n=>n.value==='archery').disabled,false);assert.equal(added.children.find(n=>n.value==='defense').disabled,true);assert.equal(e.button('Подтвердить повышение').hidden,true);
 });
 
 test('invocation replacement follows same-step pact and blast prerequisites and clears stale rituals',async()=>{
  const e=environment(),pact='warlock:3:pact-boon',replacement='warlock:3:replace-invocation',blast='srd51:2014:spell:eldritch-blast';
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:2,pactOptions:[{id:'tome',name:'Гримуар',supported:true,text:''},{id:'chain',name:'Цепь',supported:true,text:''}],pactCantrips:[{spellId:blast,name:{ru:'Мистический заряд',en:'Eldritch Blast'}}],ritualOptions:[],selectedInvocations:[{id:'old',name:'Старое'}],invocationOptions:{[replacement]:[{id:'book-of-ancient-secrets',name:'Книга',text:'Ритуалы',eligible:true,pact:'tome',requiresSelectedPact:true},{id:'voice',name:'Голос',text:'Цепь',eligible:true,pact:'chain',requiresSelectedPact:true},{id:'blast',name:'Взрыв',text:'Заряд',eligible:true,requiresNewBlast:true}]},plan:{requiresFeatureReview:[],choices:[{id:replacement,kind:'replace-invocation',count:1,required:false},{id:pact,kind:'pact-boon',count:1,required:true}]}}),preview:async()=>summary(),send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:2,pactOptions:[{id:'tome',name:'Гримуар',supported:true,text:''},{id:'chain',name:'Цепь',supported:true,text:''}],pactCantrips:[{spellId:blast,name:{ru:'Мистический заряд',en:'Eldritch Blast'}}],ritualOptions:[],selectedInvocations:[{id:'old',name:'Старое'}],invocationOptions:{[replacement]:[{id:'book-of-ancient-secrets',name:'Книга',text:'Ритуалы',eligible:true,pact:'tome',requiresSelectedPact:true},{id:'voice',name:'Голос',text:'Цепь',eligible:true,pact:'chain',requiresSelectedPact:true},{id:'blast',name:'Взрыв',text:'Заряд',eligible:true,requiresNewBlast:true}]},plan:{requiresFeatureReview:[],choices:[{id:replacement,kind:'replace-invocation',count:1,required:false},{id:pact,kind:'pact-boon',count:1,required:true}]}}),preview:async command=>summary(command),send:async()=>saved()});
  const field=name=>walk(e.root).find(n=>n.name===name),select=field(replacement+':add'),remove=field(replacement+':remove'),pactSelect=field(pact),option=id=>select.children.find(n=>n.value===id),box=walk(e.root).find(n=>n.type==='checkbox'&&n.value===blast);
  assert.ok(walk(e.root).some(n=>n.tagName==='legend'&&n.textContent==='Замена воззвания — необязательно'));assert.equal(option('book-of-ancient-secrets').disabled,true);assert.equal(option('blast').disabled,true);
  pactSelect.value='tome';pactSelect.emit('change');assert.equal(option('book-of-ancient-secrets').disabled,false);box.checked=true;box.emit('change');assert.equal(option('blast').disabled,false);remove.value='old';select.value='book-of-ancient-secrets';select.emit('change');await e.button('Проверить повышение').onclick();assert.equal(e.button('Подтвердить повышение').hidden,false);
@@ -706,14 +711,14 @@ test('additional lore secrets exclude ordinary new spells and reset their count 
 
 test('level-ten Magical Secrets excludes a cantrip selected through the normal progression',async()=>{
  const e=environment(),cantrips='bard:10:cantrips',secrets='bard:10:magical-secrets',spell={spellId:'mending',name:{ru:'Починка',en:'Mending'},level:0};
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,options:{[cantrips]:[spell],[secrets]:[spell]},plan:{requiresFeatureReview:[],choices:[{id:cantrips,kind:'cantrips',count:1,required:true},{id:secrets,kind:'magical-secrets',count:2,required:true}]}}),preview:async()=>summary(),send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:9,options:{[cantrips]:[spell],[secrets]:[spell]},plan:{requiresFeatureReview:[],choices:[{id:cantrips,kind:'cantrips',count:1,required:true},{id:secrets,kind:'magical-secrets',count:2,required:true}]}}),preview:async command=>summary(command),send:async()=>saved()});
  const normal=walk(e.root).find(n=>n.type==='checkbox'&&n.name===cantrips),secret=walk(e.root).find(n=>n.type==='checkbox'&&n.name===secrets);normal.checked=true;normal.emit('change');assert.equal(secret.disabled,true);assert.equal(secret.checked,false);normal.checked=false;normal.emit('change');assert.equal(secret.disabled,false);
 });
 
 test('ranger terrain excludes stored choices and clears a new choice when baseline changes',async()=>{
  for(const level of [5,9]){
   const e=environment(),id=`ranger:${level+1}:favored-terrain`;
-  await e.mount(e.root,{load:async()=>({...data(),fromLevel:level,rangerTerrains:rangerTerrainOptions(),selectedRangerChoices:level===9?{terrains:[{id:'forest',acquiredLevel:null},{id:'swamp',acquiredLevel:6}],enemies:[]}:null,plan:{requiresFeatureReview:[],choices:[{id,kind:'favored-terrain',required:true,count:1}]}}),preview:async()=>summary(),send:async()=>saved()});
+  await e.mount(e.root,{load:async()=>({...data(),fromLevel:level,rangerTerrains:rangerTerrainOptions(),selectedRangerChoices:level===9?{terrains:[{id:'forest',acquiredLevel:null},{id:'swamp',acquiredLevel:6}],enemies:[]}:null,plan:{requiresFeatureReview:[],choices:[{id,kind:'favored-terrain',required:true,count:1}]}}),preview:async command=>summary(command),send:async()=>saved()});
   const field=name=>walk(e.root).find(n=>n.name===name),next=field(id+':id'),option=value=>next.children.find(o=>o.value===value);
   if(level===5){const previous=field(id+':previousId');previous.value='forest';previous.emit('change');assert.equal(option('forest').disabled,true);next.value='swamp';next.emit('change');await e.button('Проверить повышение').onclick();previous.value='swamp';previous.emit('change');assert.equal(next.value,'');assert.equal(option('forest').disabled,false);assert.equal(e.button('Подтвердить повышение').hidden,true);}
   else{assert.equal(option('forest').disabled,true);assert.equal(option('swamp').disabled,true);assert.equal(option('coast').disabled,false);await e.button('Проверить повышение').onclick();assert.equal(option('forest').disabled,true);}
@@ -724,7 +729,7 @@ test('ranger enemy type excludes prior types but keeps another humanoid pair ava
  for(const level of [5,13]){
   const e=environment(),id=`ranger:${level+1}:favored-enemy-and-language`;
   const history={terrains:[],enemies:[{enemy:{kind:'type',id:'beasts'},language:{mode:'none'},acquiredLevel:null},{enemy:{kind:'humanoids',races:['Орки','Гноллы']},language:{mode:'spoken',name:'Орочий'},acquiredLevel:6}]};
-  await e.mount(e.root,{load:async()=>({...data(),fromLevel:level,rangerEnemyTypes:rangerEnemyTypeOptions(),selectedRangerChoices:level===13?history:null,plan:{requiresFeatureReview:[],choices:[{id,kind:'favored-enemy-and-language',required:true,count:1}]}}),preview:async()=>summary(),send:async()=>saved()});
+  await e.mount(e.root,{load:async()=>({...data(),fromLevel:level,rangerEnemyTypes:rangerEnemyTypeOptions(),selectedRangerChoices:level===13?history:null,plan:{requiresFeatureReview:[],choices:[{id,kind:'favored-enemy-and-language',required:true,count:1}]}}),preview:async command=>summary(command),send:async()=>saved()});
   const field=name=>walk(e.root).find(n=>n.name===name),next=field(id+':current:enemy'),option=value=>next.children.find(o=>o.value===value);
   if(level===5){const previous=field(id+':previous:enemy');next.value='beasts';next.emit('change');previous.value='beasts';previous.emit('change');assert.equal(next.value,'');assert.equal(option('beasts').disabled,true);previous.value='humanoids';previous.emit('change');assert.equal(option('beasts').disabled,false);}
   else assert.equal(option('beasts').disabled,true);
@@ -734,7 +739,7 @@ test('ranger enemy type excludes prior types but keeps another humanoid pair ava
 
 test('replacement invocation cannot duplicate the normal new grant and reopens when unchecked',async()=>{
  const e=environment(),fresh='warlock:15:invocations',replacement='warlock:15:replace-invocation',options=[{id:'witch-sight',name:'Ведьминское зрение',eligible:true,text:''},{id:'devils-sight',name:'Дьявольское зрение',eligible:true,text:''}];
- await e.mount(e.root,{load:async()=>({...data(),fromLevel:14,selectedInvocations:[{id:'beast-speech',name:'Речь зверей'}],invocationOptions:{[fresh]:options,[replacement]:options},plan:{requiresFeatureReview:[],choices:[{id:fresh,kind:'invocations',count:1,required:true},{id:replacement,kind:'replace-invocation',count:1,required:false}]}}),preview:async()=>summary(),send:async()=>saved()});
+ await e.mount(e.root,{load:async()=>({...data(),fromLevel:14,selectedInvocations:[{id:'beast-speech',name:'Речь зверей'}],invocationOptions:{[fresh]:options,[replacement]:options},plan:{requiresFeatureReview:[],choices:[{id:fresh,kind:'invocations',count:1,required:true},{id:replacement,kind:'replace-invocation',count:1,required:false}]}}),preview:async command=>summary(command),send:async()=>saved()});
  const next=walk(e.root).find(n=>n.name===replacement+':add'),box=walk(e.root).find(n=>n.type==='checkbox'&&n.value==='witch-sight'),option=next.children.find(o=>o.value==='witch-sight');
  next.value='witch-sight';next.emit('change');await e.button('Проверить повышение').onclick();box.checked=true;box.emit('change');assert.equal(next.value,'');assert.equal(option.disabled,true);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(next.children.find(o=>o.value==='devils-sight').disabled,false);box.checked=false;box.emit('change');assert.equal(option.disabled,false);assert.equal(next.value,'');
 });
@@ -760,7 +765,7 @@ test('preview and retry keep the current focus decision across asynchronous boun
  const second=check.onclick();
  finish(summary());
  await second;
- assert.equal(fixture.document.activeElement.textContent,'Итог повышения');
+ assert.equal(fixture.document.activeElement.textContent,'Итог повышения · Воин 4 → 5');
  apply.focus();
  await apply.onclick();
  const retry=fixture.button('Повторить сохранение');
