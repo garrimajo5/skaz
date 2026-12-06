@@ -1579,6 +1579,49 @@ test('inventory read failures after advancement keep only a matching authorized 
   }
  }
 });
+test('a later connection failure cannot restore inventory after explicitly denied access',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
+ const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
+ const reads=[403,503,200,503];
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  const status=reads.shift();
+  return status===200?response({context:saved.context,revision:saved.revision,entries})
+   :{ok:false,status,json:async()=>({})};
+ },undefined,undefined,true);
+ h.advancementEnabled();
+ h.setPage('inventory');
+ h.document.body.dataset.page='inventory';
+ await h.api.boot();
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ await assert.rejects(h.api.inventoryData(),{status:403});
+ assert.equal(h.api.playResourceLists({book:false}),null);
+ await h.api.inventory();
+ assert.match(h.pageHtml(),/Проверь вход и доступ/);
+ assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+ await h.get('#inventory-retry').onclick();
+ assert.match(h.pageHtml(),/Зелье лечения/);
+ await h.api.inventory();
+ assert.match(h.pageHtml(),/Зелье лечения/);
+ assert.deepEqual(reads,[]);
+});
+test('an inventory response started before a newer denial cannot restore access',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const late=Promise.withResolvers();
+ let reads=0;
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  return ++reads===1?late.promise:{ok:false,status:403,json:async()=>({})};
+ });
+ await h.api.boot();
+ const older=h.api.inventoryData();
+ await assert.rejects(h.api.inventoryData(),{status:403});
+ late.resolve(response({revision:initial.revision,context:initial.context,entries:[]}));
+ await assert.rejects(older,{status:403});
+});
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
 test('own class editor keeps raw values through adding/removing counters, previews and saves one stable-ID command',async()=>{
  const calls=[];const h=harness(memory(),memory(),async(url,options)=>{if(options.method){calls.push({url,body:JSON.parse(options.body)});return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});}return response(payload(0));});await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#counter-add').onclick();
