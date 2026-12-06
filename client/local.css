@@ -239,6 +239,12 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  overflow-wrap:break-word;
 }
 #class-advancement-host .advancement-actions { gap:12px; margin:20px 0; }
+#class-advancement-host .advancement-validation {
+ color: var(--danger);
+ line-height: 1.25;
+ scroll-margin-block: 4px;
+}
+#class-advancement-host .advancement-validation:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 #class-advancement-host [hidden]{display:none}
 .advancement-summary{margin-top:16px;padding:16px}
 .advancement-summary h3{margin:0 0 8px}
