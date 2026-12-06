@@ -215,10 +215,13 @@ function validateCasting(value){
    };
    const status=$('#sheet-review-status'),announcement=$('#sheet-review-announcement');
    const reviewOpen=()=>keepReview&&document.getElementById('dialog').open&&$('#sheet-confirm')===confirm;
-   let attempt=null,closeOnly=false;
+   let attempt=null,needsReview=false;
    confirm.onclick=async()=>{
-    if(busy)return;
-    if(closeOnly)return closeModal();
+    if(busy||(keepReview&&!reviewOpen()))return;
+    if(needsReview){
+     if(!attempt?.reviewCurrent?.())closeModal();
+     return;
+    }
     if(!attempt){
      if(!current())return changed();
      if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);
@@ -241,14 +244,16 @@ function validateCasting(value){
      toast('Ручной лист сохранён');
     }catch(error){
      if(!reviewOpen())return toast(error.message);
-     closeOnly=!attempt?.canRetry();
-     confirm.dataset.sheetReviewAction=closeOnly?'Закрыть':'Повторить';
-     confirm.setAttribute('aria-label',closeOnly?'Закрыть сверку':'Повторить сохранение');
+     needsReview=!attempt?.canRetry();
+     const canReview=needsReview&&attempt?.canReviewCurrent?.();
+     confirm.dataset.sheetReviewAction=canReview?'Сверить':needsReview?'Закрыть':'Повторить';
+     confirm.setAttribute('aria-label',canReview?'Сверить с актуальным листом':needsReview?'Закрыть сверку':'Повторить сохранение');
      confirm.setAttribute('aria-describedby',status.id);
      status.classList.remove('visually-hidden');
      status.tabIndex=0;
      const reason=error.status===409?'Лист уже изменился.':error.message;
-     status.textContent=closeOnly?reason+' В меню СКАЗ выбери «Загрузить актуальное».':'Подтверждение не получено. Повтори сохранение.';
+     status.textContent=canReview?reason+' В сверке можно скачать черновик или загрузить актуальный лист.':
+      needsReview?reason+' Открой лист заново.':'Подтверждение не получено. Повтори сохранение.';
      if(document.activeElement===confirm){
       const scroller=status.closest('#dialog-content');
       const viewportTop=scroller.getBoundingClientRect().top+scroller.clientTop;

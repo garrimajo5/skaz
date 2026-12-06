@@ -44,9 +44,13 @@ const SkazStorage = (() => {
       try{return await sendPending();}
       catch(error){lastFailure=error;throw error;}
     }
-    const canRetry=()=>lastFailure&&pending===command&&key===snapshotKey()&&status==='pending'&&!command.permissionDenied&&
+    const sameAttempt=()=>pending===command&&key===snapshotKey();
+    const canRetry=()=>lastFailure&&sameAttempt()&&status==='pending'&&!command.permissionDenied&&
       (!lastFailure.status||lastFailure.status===429||lastFailure.status>=500);
-    return {result:send(),canRetry,async retry(){
+    const canReviewCurrent=()=>Boolean(lastFailure)&&sameAttempt()&&['conflict','denied','pending'].includes(status)&&!canRetry();
+    return {result:send(),canRetry,canReviewCurrent,
+      reviewCurrent:()=>canReviewCurrent()&&reviewCurrentData(command),
+      async retry(){
       if(!canRetry())throw new Error('Эта запись больше не ожидает повтора.');
       return send();
     }};
@@ -620,6 +624,19 @@ const SkazStorage = (() => {
         }
       };
     }
+  }
+  function reviewCurrentData(command=pending){
+    if(!command||pending!==command)return false;
+    modal('<h2>Загрузить актуальное?</h2><p class="pending-data-explanation">Загрузка уберёт черновик из очереди.</p><div class="dialog-actions pending-data-actions"><button id="keep-draft">Скачать черновик</button><button id="discard-draft">Загрузить актуальное</button></div>');
+    $('#keep-draft').onclick=()=>{if(pending===command)downloadDraft(command);};
+    $('#discard-draft').onclick=async()=>{
+      if(pending!==command)return;
+      pending=null;
+      rememberDraft();
+      closeModal();
+      await load();
+    };
+    return true;
   }
   function entityDraftLabel(draft){
     const names={quest:'Задание',place:'Место',sheet:'Свой класс',stats:'Характеристики',resource:'Ресурсы'};
@@ -2026,11 +2043,7 @@ const SkazStorage = (() => {
       await load();
     }
     if (id === 'sync-draft' && pending) downloadDraft(pending);
-    if (id === 'sync-current' && pending) {
-      modal('<h2>Загрузить актуальные данные?</h2><p>Неотправленный черновик будет убран из очереди. Сначала скачай его, если хочешь сохранить изменения отдельно.</p><div class="dialog-actions"><button id="keep-draft">Скачать черновик</button><button id="discard-draft">Загрузить актуальное</button></div>');
-      $('#keep-draft').onclick = () => downloadDraft(pending);
-      $('#discard-draft').onclick = async () => { pending = null; rememberDraft(); closeModal(); await load(); };
-    }
+    if (id === 'sync-current') reviewCurrentData();
   });
   window.addEventListener('beforeunload', event => { if (status === 'saving') { event.preventDefault(); event.returnValue = ''; } });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void checkRemote();});

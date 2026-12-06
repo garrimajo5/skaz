@@ -1636,12 +1636,16 @@ test('manual advancement retries the submitted sheet without closing or reading 
  assert.equal(h.api.sheet().level,10);
 });
 
-test('manual advancement keeps the failed review after denial or conflict and cannot send again',async()=>{
+test('manual advancement offers the shared draft review after denial or conflict without writing again',async()=>{
  for(const status of [403,409]){
   const initial={...payload(0),characterSheet:{...ownSheet(),level:9,counters:[]}};
-  let writes=0;
-  const h=harness(memory(),memory(),async(url,options)=>{
-   if(!options.method)return response(initial);
+  let writes=0,reads=0;
+  const local=memory();
+  const h=harness(local,memory(),async(url,options)=>{
+   if(!options.method){
+    reads++;
+    return response(reads===1?initial:{...payload(1),characterSheet:{...initial.characterSheet,level:12}});
+   }
    writes++;
    return {ok:false,status,json:async()=>({message:'Запись требует сверки'})};
   });
@@ -1651,11 +1655,22 @@ test('manual advancement keeps the failed review after denial or conflict and ca
   const button=h.get('#sheet-confirm');
   await button.onclick();
   assert.equal(h.get('dialog').open,true);
-  assert.equal(button['aria-label'],'Закрыть сверку');
+  assert.equal(button['aria-label'],'Сверить с актуальным листом');
+  const pendingKey=[...local.values.keys()].find(key=>key.startsWith('skaz-pending-v1:'));
+  assert.ok(pendingKey);
+  const pending=local.getItem(pendingKey);
   await button.onclick();
-  assert.equal(writes,1);
-  assert.equal(h.get('dialog').open,false);
+  assert.match(h.dialog(),/Загрузить актуальное\?/);
+  assert.match(h.dialog(),/id="keep-draft"/);
+  assert.equal(local.getItem(pendingKey),pending);
+  assert.equal(reads,1);
   assert.equal(h.api.sheet().level,9);
+  await h.get('#discard-draft').onclick();
+  assert.equal(writes,1);
+  assert.equal(reads,2);
+  assert.equal(h.get('dialog').open,false);
+  assert.equal(h.api.sheet().level,12);
+  assert.equal(local.getItem(pendingKey),null);
  }
 });
 
