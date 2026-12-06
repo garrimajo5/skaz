@@ -102,7 +102,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
   let planTitle,displayedPlan;
-  let reconcilePreview=false;
+  let preserveChoicesOnRefresh=false;
   // Every server field except the revision and the hit totals may affect current choices.
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
   function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
@@ -372,7 +372,7 @@ el('p','Подтверждается прежний покровитель Ис�
      if(closed)return;
      status.textContent=error.message;
      if(error.status===409){
-      reconcilePreview=true;
+      preserveChoicesOnRefresh=true;
       check.hidden=true;
       reconcile.hidden=false;
       nextFocus=reconcile;
@@ -424,6 +424,11 @@ el('p','Подтверждается прежний покровитель Ис�
     retry.hidden=error.notApplied===true;
     reconcile.hidden=error.notApplied!==true;
     apply.hidden=true;
+    if(error.notApplied&&error.status===409&&pendingKind==='advance'){
+     preserveChoicesOnRefresh=true;
+     invalidate();
+     check.hidden=true;
+    }
     nextFocus=error.notApplied?reconcile:retry;
    }finally{
     running=false;
@@ -446,10 +451,10 @@ el('p','Подтверждается прежний покровитель Ис�
    reconcile.setAttribute('aria-disabled','true');
    status.textContent='Сверяю состояние героя…';
    try{
-    const retained=await refresh({preserveSelection:reconcilePreview});
+    const retained=await refresh({preserveSelection:preserveChoicesOnRefresh});
     if(!closed){
      reconcile.hidden=true;
-     reconcilePreview=false;
+     preserveChoicesOnRefresh=false;
      restoreFocus(origin,retained?check:planTitle);
     }
    }catch(error){

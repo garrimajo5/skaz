@@ -17,6 +17,46 @@ test('definite conflict requires explicit reconciliation, reloads revision and n
  await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
+test('confirmed save conflict discards the stale preview and keeps choices for the same plan',async()=>{
+ const fixture=environment();
+ const previews=[],saves=[];
+ let loads=0,mutation=0;
+ await fixture.mount(fixture.root,{
+  load:async()=>++loads===1?data():{...data(),revision:3,hp:6,maxHp:22},
+  preview:async command=>{previews.push(command);return summary();},
+  send:async body=>{
+   saves.push(JSON.parse(body));
+   if(saves.length===1)throw Object.assign(Error('Лист обновился'),{status:409,notApplied:true});
+   return saved();
+  },
+  newId:()=>String(++mutation)
+ });
+ const check=fixture.button('Проверить повышение');
+ const apply=fixture.button('Подтвердить повышение');
+ const reconcile=fixture.button('Обновить план');
+ const roll=walk(fixture.root).find(node=>node.name==='hpRoll');
+ walk(fixture.root).find(node=>node.name==='hpMethod').value='roll';
+ roll.value='5';
+ await check.onclick();
+ apply.focus();
+ await apply.onclick();
+ assert.equal(fixture.document.activeElement,reconcile);
+ assert.equal(check.hidden,true);
+ assert.equal(apply.hidden,true);
+ assert.equal(walk(fixture.root).some(node=>node.textContent==='Итог повышения'),false);
+ await reconcile.onclick();
+ assert.equal(fixture.document.activeElement,check);
+ assert.equal(roll.disabled,false);
+ assert.equal(roll.value,'5');
+ assert.equal(apply.hidden,true);
+ assert.equal(saves.length,1);
+ await check.onclick();
+ assert.deepEqual(previews.map(({expectedRevision,hpRoll})=>[expectedRevision,hpRoll]),[[2,5],[3,5]]);
+ await apply.onclick();
+ assert.equal(saves[1].expectedRevision,3);
+ assert.notEqual(saves[0].mutationId,saves[1].mutationId);
+});
+
 test('destroyed editor ignores late preview and save responses',async()=>{
  for(const stage of ['preview','save']){
   const e=environment();let finish;const editor=await e.mount(e.root,{load:async()=>data(),preview:()=>stage==='preview'?new Promise(r=>finish=r):Promise.resolve(summary()),send:()=>new Promise(r=>finish=r)});
