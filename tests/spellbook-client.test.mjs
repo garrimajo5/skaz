@@ -240,8 +240,8 @@ test('book groups cards by circle and keeps a single accessible reader with shor
  assert.match(html,/Заговоры/);
  assert.equal((html.match(/data-personal-spell=/g)||[]).length,3);
  assert.match(html,/book-spell-open[^>]*data-personal-spell="spell:0"\s+aria-label="Описание и отметка: Заклинание 0"/);
- assert.match(html,/aria-describedby="book-card-subtitle-0 book-card-mark-0 book-card-facts-0 book-card-tags-0"/);
- assert.match(html,/<small id="book-card-subtitle-0">Magic 0 · Школа не указана<\/small>/);
+ assert.match(html,/aria-describedby="book-card-subtitle-spell:0 book-card-mark-spell:0 book-card-facts-spell:0 book-card-tags-spell:0"/);
+ assert.match(html,/<small id="book-card-subtitle-spell:0">Magic 0 · Школа не указана<\/small>/);
  assert.match(html,/<small>Время<\/small><span>&lt;action&gt;/);
  assert.match(html,/<small>Дистанция<\/small><span>60 фт/);
  assert.match(html,/<small>Длительность<\/small><span>1 минута/);

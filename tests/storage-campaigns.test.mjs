@@ -767,6 +767,27 @@ test('an open spell form retries the same command after a lost response and keep
  assert.equal(h.dialog(),'');
 });
 
+test('book writes retain a same-game view for a full receipt and a verified replay',async()=>{
+ const entry={id:'test:spell',kind:'spell'};
+ for(const result of ['saved','replayed','missing book','changed character']){
+  const initial=payload(10);
+  const next={...payload(11,result==='changed character'?'second':'first'),
+   ...(result==='missing book'?{}:{spellbook:[]}),replayed:result==='replayed'};
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(!options.method)return response(initial);
+   assert.equal(url,'/api/spellbook');
+   return response(next);
+  });
+  h.advancementEnabled();
+  h.document.body.dataset.page='spells';
+  await h.api.boot();
+  const renders=[];
+  h.setRender((change,options)=>renders.push([change,options?.resourceSettled]));
+  await h.api.setSpell(entry,'prepared',h.api.snapshotKey());
+  const expected=['saved','replayed'].includes(result)?['resources',true]:[undefined,undefined];
+  assert.deepEqual(renders,[expected],result);
+ }
+});
 test('spell selection persists exact command across lost response and reload', async () => {
   const local = memory(), session = memory(), calls = [];
   const h = harness(local, session, async (url, options) => {
