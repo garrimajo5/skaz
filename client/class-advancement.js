@@ -181,8 +181,13 @@ el('p','Подтверждается прежний покровитель Ис�
    }
    return JSON.stringify(configuration);
   }
-  function restoreFocus(origin,target){
+  function restoreFocus(origin,target,{alignStart=false}={}){
    if(!target||document.activeElement!==origin&&document.activeElement!==document.body)return;
+   if(alignStart){
+    target.focus?.({preventScroll:true});
+    target.scrollIntoView?.({block:'start',inline:'nearest',behavior:'instant'});
+    return;
+   }
    target.focus?.();
    if(actionError.hidden||target!==retry&&target!==reconcile)return;
    const scroller=root.closest?.('#dialog-content');
@@ -526,7 +531,6 @@ el('p','Подтверждается прежний покровитель Ис�
      const {hitPoints,abilityChanges}=result;
      nextFocus=el('h3','Итог повышения · '+data.className+' '+result.fromLevel+' → '+result.toLevel,summary);
      nextFocus.tabIndex=-1;
-     if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
      el('p','Максимум хитов: '+hitPoints.beforeMaximum+' → '+hitPoints.afterMaximum+'. Текущие: '+hitPoints.current+'.',summary);
      if(hitPoints.retroactive>0)el('p','За новый уровень +'+hitPoints.fromLevel+', за прошлые уровни +'+hitPoints.retroactive+' от Телосложения.',summary);
      if(result.primalChampion){
@@ -550,6 +554,7 @@ el('p','Подтверждается прежний покровитель Ис�
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);
      for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited===true?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);
      if(result.unmanagedResources.length)el('p','Существующие ручные ресурсы не изменятся. Их максимумы нужно сверить отдельно.',summary);
+     if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
      summary.hidden=false;
      candidate=command;
      apply.hidden=false;
@@ -584,7 +589,7 @@ el('p','Подтверждается прежний покровитель Ис�
      running=false;
      if(!closed){
       lock(!reconcile.hidden);
-      restoreFocus(origin,nextFocus);
+      restoreFocus(origin,nextFocus,{alignStart:candidate!==null});
      }
     }
    };
