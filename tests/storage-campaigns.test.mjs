@@ -1582,7 +1582,7 @@ test('manual advancement review shows both levels and retains the draft when cor
  assert.equal(h.get('dialog').open,true);
  assert.equal(h.get('#sheet-confirm')['aria-disabled'],'true');
  assert.equal(h.get('#sheet-confirm')['data-advancement-waiting'],'Сохраняю…');
- assert.match(h.get('#sheet-review-status').textContent,/Сохраняю/);
+ assert.match(h.get('#sheet-review-announcement').textContent,/Сохраняю/);
  assert.equal(h.get('#sheet-back').disabled,true);
  h.get('#sheet-back').onclick();
  assert.match(h.dialog(),/Общий уровень: 9 → 10/);

@@ -261,6 +261,8 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 #sheet-review-status:not(.visually-hidden) {
  color: var(--danger);
+ line-height: 1.25;
+ overflow-wrap: anywhere;
  margin: 8px 0 0;
 }
 #class-advancement-host .advancement-action-error {

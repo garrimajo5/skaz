@@ -202,7 +202,7 @@ function validateCasting(value){
     ${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>`).join('')}`
     :'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>';
    const keepReview=Boolean(focusLevel&&sheet);
-   const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden"></p>':'';
+   const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden" tabindex="-1"></p><span id="sheet-review-announcement" role="status" class="visually-hidden"></span>':'';
    modal(`<h2${focusLevel?' id="sheet-review-title" tabindex="-1"':''}>${reviewTitle}</h2>
     <div class="sheet-review"${focusLevel?' data-fit-dialog-viewport':''}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet})}</div>
     <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`);
@@ -213,7 +213,7 @@ function validateCasting(value){
     show(raw,false);
     if(focusLevel)$('#sheet-level')?.focus();
    };
-   const status=$('#sheet-review-status');
+   const status=$('#sheet-review-status'),announcement=$('#sheet-review-announcement');
    const reviewOpen=()=>keepReview&&document.getElementById('dialog').open&&$('#sheet-confirm')===confirm;
    let attempt=null,closeOnly=false;
    confirm.onclick=async()=>{
@@ -228,7 +228,7 @@ function validateCasting(value){
      back.disabled=true;
      for(const field of $$('#dialog-content .sheet-review :is(input,textarea,select)'))field.disabled=true;
      SkazClassAdvancement.setButtonWaiting(confirm,'Сохраняю…');
-     status.textContent='Сохраняю изменения листа…';
+     announcement.textContent='Сохраняю изменения листа…';
     }else closeModal();
     try{
      if(!keepReview)await SkazStorage.saveSheet(sheet,key,draft.key);
@@ -246,10 +246,22 @@ function validateCasting(value){
      confirm.setAttribute('aria-label',closeOnly?'Закрыть сверку':'Повторить сохранение');
      confirm.setAttribute('aria-describedby',status.id);
      status.classList.remove('visually-hidden');
-     status.textContent=closeOnly?error.message+' Закрой сверку и выбери «Загрузить актуальное» в меню СКАЗ.':'Подтверждение не получено. Повтори сохранение из этого окна.';
+     status.tabIndex=0;
+     const reason=error.status===409?'Лист уже изменился.':error.message;
+     status.textContent=closeOnly?reason+' В меню СКАЗ выбери «Загрузить актуальное».':'Подтверждение не получено. Повтори сохранение.';
+     if(document.activeElement===confirm){
+      const scroller=status.closest('#dialog-content');
+      const viewportTop=scroller.getBoundingClientRect().top+scroller.clientTop;
+      const overflow=status.getBoundingClientRect().bottom-(viewportTop+scroller.clientHeight);
+      const clearance=confirm.getBoundingClientRect().top-viewportTop;
+      scroller.scrollTop+=Math.max(0,Math.min(Math.ceil(overflow),Math.floor(clearance)));
+     }
     }finally{
      busy=false;
-     if(keepReview)SkazClassAdvancement.setButtonWaiting(confirm);
+     if(keepReview){
+      SkazClassAdvancement.setButtonWaiting(confirm);
+      announcement.textContent='';
+     }
     }
    };
   }
