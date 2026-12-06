@@ -147,7 +147,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [goToChoice,check,apply,retry,reconcile])button.type='button';
   goToChoice.hidden=true;
-  for(const button of [check,apply,retry])button.setAttribute('aria-label',button.textContent);
+  for(const button of [check,apply,retry,reconcile])button.setAttribute('aria-label',button.textContent);
   check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
@@ -678,9 +678,9 @@ el('p','Подтверждается прежний покровитель Ис�
    retry.hidden=true;
    check.hidden=true;
    check.disabled=true;
-   reconcile.setAttribute('aria-disabled','true');
-   clearActionError();
-   status.textContent='Сверяю состояние героя…';
+   const confirming='Сверяю план…';
+   showWaiting(reconcile,confirming);
+   status.textContent=confirming;
    try{
     const retained=await refresh(keepChoicesOnRefresh);
     if(!closed){
@@ -697,7 +697,7 @@ el('p','Подтверждается прежний покровитель Ис�
     }
    }finally{
     running=false;
-    if(!closed)reconcile.removeAttribute('aria-disabled');
+    if(!closed)showWaiting();
    }
   };
   apply.onclick=()=>{if(!candidate||pending||running||closed)return;pendingKind='advance';pending=JSON.stringify({...candidate,mutationId:newId()});return save(apply);};retry.onclick=()=>save(retry);
