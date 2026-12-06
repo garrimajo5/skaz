@@ -422,6 +422,98 @@
       }
     },
     {
+      "id": "crop-extends-beyond-media",
+      "sourceSha256": "55994a4ddeeb2601b489396faf7f2205f443d9cfe5c814c455e9c7f0bcb11e3c",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        300,
+        180
+      ],
+      "cropBoxPt": [
+        -80,
+        10,
+        250,
+        160
+      ],
+      "rotation": 0,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          250.0,
+          150.0
+        ],
+        "plannedRaster": [
+          695,
+          417
+        ],
+        "raster": [
+          695,
+          417
+        ],
+        "pixelCount": 289815,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "300",
+          "150"
+        ],
+        "raster": [
+          834,
+          417
+        ],
+        "pixelCount": 347778,
+        "withinRasterBudget": true
+      }
+    },
+    {
+      "id": "crop-extends-beyond-media-rotated",
+      "sourceSha256": "a18c258c27bee48cd114864eea58077d0a81327d8a295431991c2b4d5e617850",
+      "mediaBoxPt": [
+        0.0,
+        0.0,
+        300,
+        180
+      ],
+      "cropBoxPt": [
+        -80,
+        10,
+        250,
+        160
+      ],
+      "rotation": 90,
+      "userUnit": 1,
+      "pdfium": {
+        "displaySizePt": [
+          150.0,
+          250.0
+        ],
+        "plannedRaster": [
+          417,
+          695
+        ],
+        "raster": [
+          417,
+          695
+        ],
+        "pixelCount": 289815,
+        "withinRasterBudget": true
+      },
+      "poppler": {
+        "pdfinfoPrintedSizePt": [
+          "300",
+          "150"
+        ],
+        "raster": [
+          417,
+          834
+        ],
+        "pixelCount": 347778,
+        "withinRasterBudget": true
+      }
+    },
+    {
       "id": "small-page-default-unit",
       "sourceSha256": "7ca3463fd7bc3863518a0a99dc2cf290bd3b10b32d14c040a19a73fba5cacde5",
       "mediaBoxPt": [

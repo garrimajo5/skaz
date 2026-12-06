@@ -70,7 +70,7 @@ def field_box(field, raster_size):
     )
 
 
-def hp_pdf(value=None, *, text_mode=0, cover=False, raster=None):
+def hp_pdf(value=None, *, text_mode=0, cover=False, raster=None, value_x=100):
     stream = io.BytesIO()
     page = Canvas(stream, pagesize=LAYER_TEST_PAGE, invariant=True)
     if raster is None:
@@ -78,7 +78,7 @@ def hp_pdf(value=None, *, text_mode=0, cover=False, raster=None):
     else:
         page.drawImage(ImageReader(raster), 0, 0, width=LAYER_TEST_PAGE[0], height=LAYER_TEST_PAGE[1])
     if value is not None:
-        text = page.beginText(100, 72)
+        text = page.beginText(value_x, 72)
         text.setFont("Helvetica", 20)
         text.setTextRenderMode(text_mode)
         text.textOut(value)
@@ -226,6 +226,45 @@ class PdfVisibleRegions(unittest.TestCase):
         self.assertEqual(corrected.size, (math.ceil(250 * SCALE), original.height))
         for field in HP_FIELDS:
             self.assertLess(corrected.width, field_box(field, original.size)[0], field)
+
+
+    def test_declared_cropbox_can_include_text_outside_the_media_box(self):
+        declared = (-80, 10, 250, 130)
+        effective = (0, 10, 250, 130)
+
+        def crop_and_rotate(source, rotation):
+            writer = PdfWriter(clone_from=io.BytesIO(source))
+            page = writer.pages[0]
+            page.cropbox.lower_left = declared[:2]
+            page.cropbox.upper_right = declared[2:]
+            page.rotate(rotation)
+            output = io.BytesIO()
+            writer.write(output)
+            return output.getvalue()
+
+        for rotation in (0, 90, 270):
+            with self.subTest(rotation=rotation):
+                blank = crop_and_rotate(hp_pdf(), rotation)
+                outside = crop_and_rotate(hp_pdf("38", value_x=-62), rotation)
+                visible = crop_and_rotate(hp_pdf("38"), rotation)
+                raw = PdfReader(io.BytesIO(outside)).pages[0]
+                self.assertEqual(tuple(raw.cropbox), declared)
+                self.assertIn("38", raw.extract_text().splitlines())
+                with pypdfium2.PdfDocument(outside) as document:
+                    page = document[0]
+                    text = page.get_textpage()
+                    try:
+                        self.assertEqual(page.get_bbox(), effective)
+                        self.assertIn("38", text.get_text_bounded(*declared).splitlines())
+                        self.assertNotIn("38", text.get_text_bounded(*effective).splitlines())
+                    finally:
+                        text.close()
+                with render(blank) as base, render(outside) as hidden, render(visible) as shown:
+                    expected = (math.ceil(250 * SCALE), math.ceil(120 * SCALE))
+                    self.assertEqual(hidden.size, expected if rotation == 0 else expected[::-1])
+                    self.assertIsNone(ImageChops.difference(hidden, base).getbbox())
+                    self.assertIsNotNone(ImageChops.difference(shown, base).getbbox())
+
 
 
     def test_partial_pdf_number_can_look_complete_in_bounded_text(self):
