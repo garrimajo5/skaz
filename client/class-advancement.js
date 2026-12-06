@@ -97,12 +97,13 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
- function hasPreviewFacts(result){
+ function hasPreviewFacts(result,fromLevel){
   const {hitPoints,abilityChanges,proficiency,newResources,unmanagedResources,preparedSpells,primalChampion,classSaveBenefits,classCheckBenefits}=result||{};
   const integers=(...values)=>values.every(Number.isSafeInteger);
   const items=(value,check)=>Array.isArray(value)&&value.every(check);
   const name=value=>typeof value==='string'&&value.trim().length>0;
-  return integers(hitPoints?.beforeMaximum,hitPoints?.afterMaximum,hitPoints?.current,hitPoints?.fromLevel,hitPoints?.retroactive)&&
+  return result?.fromLevel===fromLevel&&result.toLevel===fromLevel+1&&
+   integers(hitPoints?.beforeMaximum,hitPoints?.afterMaximum,hitPoints?.current,hitPoints?.fromLevel,hitPoints?.retroactive)&&
    (hitPoints.draconicResilience===undefined||hitPoints.draconicResilience===1)&&
    integers(proficiency?.before,proficiency?.after)&&
    items(abilityChanges,choice=>Object.hasOwn(abilityNames,choice?.id)&&integers(choice.before,choice.after))&&
@@ -312,7 +313,10 @@ el('p','Подтверждается прежний покровитель Ис�
     bind.onclick=()=>{if(fs.hidden||running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save();};
    }
    const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);hpLabel.className='advancement-field';method.name='hpMethod';
-   for(const [value,label]of [['fixed','Среднее значение'],['roll','Мой бросок кости']]){const o=el('option',label,method);o.value=value;}
+   const fixedBase=data.plan.hitPoints?.base;
+   const fixedLabel=Number.isSafeInteger(fixedBase)?'Фиксировано ('+fixedBase+')':'Фиксированное значение';
+   const rollLabelText=Number.isSafeInteger(data.hitDie)?'Мой бросок (к'+data.hitDie+')':'Мой бросок кости';
+   for(const [value,label]of [['fixed',fixedLabel],['roll',rollLabelText]]){const o=el('option',label,method);o.value=value;}
    const rollLabel=el('label','Результат броска',form),roll=el('input',undefined,rollLabel);roll.type='number';roll.min='1';roll.max=String(data.hitDie);roll.name='hpRoll';rollLabel.className='advancement-field';rollLabel.hidden=true;method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
    const controls=new Map(),spellSearch=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null;
    function updateLoreSkills(){const known=lorePicker?lorePicker.known():[...(data.loreHistory?.baseline.skillIds||[]),...(data.loreHistory?.bonus.skillIds||[])],old=(data.loreHistory?.expertise||[]).flatMap(o=>o.skillIds);if(loreExpert)for(const row of loreExpert.rows){row.disabled=!known.includes(row.value)||old.includes(row.value);row.skillLabel.hidden=row.disabled;if(row.disabled)row.checked=false;}loreExpert?.update();}
@@ -518,9 +522,9 @@ el('p','Подтверждается прежний покровитель Ис�
      const result=await preview({...command,mutationId:newId()});
      if(closed)return;
      presenting=true;
-     if(!hasPreviewFacts(result))throw Error('Incomplete advancement preview');
+     if(!hasPreviewFacts(result,data.fromLevel))throw Error('Incomplete advancement preview');
      const {hitPoints,abilityChanges}=result;
-     nextFocus=el('h3','Итог повышения',summary);
+     nextFocus=el('h3','Итог повышения · '+data.className+' '+result.fromLevel+' → '+result.toLevel,summary);
      nextFocus.tabIndex=-1;
      if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
      el('p','Максимум хитов: '+hitPoints.beforeMaximum+' → '+hitPoints.afterMaximum+'. Текущие: '+hitPoints.current+'.',summary);
