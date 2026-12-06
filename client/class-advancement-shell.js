@@ -93,33 +93,51 @@ const SkazClassAdvancementShell=(()=>{
     actions.className='dialog-actions';
     actions.append(confirm,manual);
     root.append(actions);
+    const picker=[...root.children];
+    let planHost,planClass;
+    const showPicker=()=>{
+     if(closed||loading||editor?.pending||!same(captured,scope()))return;
+     root.replaceChildren(...picker);
+     status.textContent='Черновик сохранится при возврате к тому же классу. Открытие другого класса сбросит черновик.';
+     select.focus?.();
+    };
     if(wantsFocus(origin))(select.disabled?confirm:select).focus?.();
     confirm.onclick=async()=>{
-     if(loading||closed)return;
+     if(loading||closed||!same(captured,scope()))return;
      if(!select.value){
       status.textContent='Выбери класс перед продолжением.';
       select.focus?.();
       return;
      }
      const originalFocus=document.activeElement;
+     const classId=select.value;
+     if(editor&&classId===planClass){
+      root.replaceChildren(planHost);
+      if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
+      return;
+     }
      loading=true;
      confirm.setAttribute('aria-disabled','true');
      status.textContent='Загружаю план…';
-     const classId=select.value;
      const classWasLocked=select.disabled;
      select.disabled=true;
      manual.disabled=true;
      try{
       const first=await transport.plan(classId);
-      if(closed)return;
-      root.replaceChildren();
+      if(closed||!same(captured,scope()))return;
+      editor?.destroy();
+      editor=null;
+      planHost=document.createElement('div');
+      planClass=classId;
+      root.replaceChildren(planHost);
       let initial=first;
-      editor=await SkazClassAdvancement.mount(root,{
+      const nextEditor=await SkazClassAdvancement.mount(planHost,{
        load:()=>{
         if(initial){const value=initial;initial=null;return Promise.resolve(value);}
         return transport.plan(classId);
        },
        preview:command=>transport.preview(command),
+       onBack:!info.classId?showPicker:undefined,
        onManual:!info.classId&&SkazStorage.profileEditorsAvailable?.()!==false?openManual:undefined,
        send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
        onSaved:async result=>{
@@ -130,13 +148,19 @@ const SkazClassAdvancementShell=(()=>{
         await refresh;
        }
       });
-      if(closed)editor.destroy();
-      else if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
+      if(closed||!same(captured,scope()))nextEditor.destroy();
+      else{
+       editor=nextEditor;
+       if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
+      }
      }catch(error){
-      if(!closed)status.textContent=error.message;
+      if(!closed){
+       if(!editor&&root.children[0]===planHost)root.replaceChildren(...picker);
+       status.textContent=error.message;
+      }
      }finally{
       loading=false;
-      if(!closed&&!editor){
+      if(!closed){
        select.disabled=classWasLocked;
        manual.disabled=false;
        confirm.removeAttribute('aria-disabled');

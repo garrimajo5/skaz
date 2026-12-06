@@ -119,7 +119,7 @@ el('p','Подтверждается прежний покровитель Ис�
   list.addEventListener('change',update);
   return update;
  }
- async function mount(root,{load,preview,send,onManual,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
+ async function mount(root,{load,preview,send,onBack,onManual,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
@@ -132,7 +132,7 @@ el('p','Подтверждается прежний покровитель Ис�
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
-  let planTitle,displayedPlan,manual;
+  let planTitle,displayedPlan,manual,back;
   let preserveChoicesOnRefresh=false;
   // Every server field except the revision and the hit totals may affect current choices.
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
@@ -175,6 +175,11 @@ el('p','Подтверждается прежний покровитель Ис�
    check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
    planTitle.tabIndex=-1;planTitle.setAttribute('data-advancement-plan','');
+   back=data.manualAdvancementAvailable===true&&typeof onBack==='function'?el('button','К выбору класса',form):null;
+   if(back){
+    back.type='button';
+    back.onclick=()=>{if(!running&&!pending&&!closed)onBack();};
+   }
    manual=data.manualAdvancementAvailable===true&&typeof onManual==='function'?el('button','Изменить уровни вручную',form):null;
    if(manual){
     manual.type='button';
@@ -494,6 +499,7 @@ el('p','Подтверждается прежний покровитель Ис�
     retry.hidden=true;
     clearSummary();
     if(pendingKind==='bind'){
+     if(back)back.hidden=true;
      if(manual)manual.hidden=true;
      try{
       await refresh();
