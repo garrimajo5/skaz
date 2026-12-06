@@ -312,6 +312,24 @@ test('a confirmed binding keeps the draft only for the same fresh plan',async()=
  }
 });
 
+test('translated feature help renders as text but sends original receipt key',async()=>{
+ const e=environment();let command;
+ const name='<img src=x onerror=bad> Дополнительная атака';
+ await e.mount(e.root,{load:async()=>({...data(),plan:{choices:[],requiresFeatureReview:['Extra Attack'],featureDetails:[{key:'Extra Attack',name,text:'Две атаки за действие.',sourcePage:25,source:{attribution:'CC-BY attribution'}}]}}),preview:async body=>{command=body;return summary();},send:async()=>saved()});
+ assert.equal(walk(e.root).find(n=>n.tagName==='summary').textContent,name);
+ assert.equal(walk(e.root).filter(n=>n.tagName==='img').length,0);
+ assert.match(walk(e.root).find(n=>n.tagName==='a').href,/#page=25$/);
+ walk(e.root).find(n=>n.type==='checkbox').checked=true;
+ await e.button('Проверить повышение').onclick();
+ assert.deepEqual(Array.from(command.reviewedFeatures),['Extra Attack']);
+});
+test('missing feature description remains visible with manual review and no invented rules',async()=>{
+ const e=environment();await e.mount(e.root,{load:async()=>({...data(),plan:{choices:[],requiresFeatureReview:['Unknown feature']}}),preview:async()=>summary(),send:async()=>saved()});
+ assert.equal(walk(e.root).find(n=>n.tagName==='summary').textContent,'Unknown feature');
+ assert.ok(walk(e.root).some(n=>n.textContent.includes('Описание этого умения пока не подключено')));
+ assert.equal(walk(e.root).filter(n=>n.tagName==='a').length,0);
+});
+
 test('two required feature checks give guidance independently with their explanations expanded',async()=>{
  const e=environment(),previews=[];
  const keys=['Reckless Attack','Danger Sense'];
