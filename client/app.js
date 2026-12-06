@@ -870,9 +870,9 @@ function positionWorkspaceNotice(campaign=false){
  const topUndo=message.dataset?.position==='top';
  const top=topUndo?(viewport?.offsetTop??0):bounds.top;
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
- const headingControls=topUndo?'#session-menu-trigger, .play-heading h1, .play-heading button, ':'';
+ const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
- const controls=$$(headingControls+'.sidebar, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
+ const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
