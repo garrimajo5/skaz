@@ -32,6 +32,12 @@ const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(value);
 const checkedClass=(slug,level)=>{try{return classProgression(slug,level);}catch(error){fail(422,error.message);}};
 const spellKinds=new Set(['cantrips','known-spells','spellbook-spells','magical-secrets','mystic-arcanum']);
+export class AdvancementSpellChoiceError extends AppError {
+ constructor(message,choiceId){
+  super(422,message);
+  this.choiceId=choiceId;
+ }
+}
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
 const hash=value=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 
@@ -222,7 +228,14 @@ function build(current,request){
  if(ledger.spells.some(s=>!known.includes(s.catalogId))||(ledger.pact?.spells||[]).some(id=>!known.includes(id)))fail(409,'Полученное при повышении заклинание удалено вручную; нужна сверка');
  const additions=[];
  for(const choice of choices.values())if(spellKinds.has(choice.kind)&&Object.hasOwn(request.choices,choice.id)){
-  const selected=(ledger.version===14&&choice.kind==='known-spells'?validateFiendSpellChoice:validateSpellChoice)(plan,choice.id,request.choices[choice.id],{knownIds:[...known,...additions]});
+  const validate=ledger.version===14&&choice.kind==='known-spells'?validateFiendSpellChoice:validateSpellChoice;
+  let selected;
+  try{
+   selected=validate(plan,choice.id,request.choices[choice.id],{knownIds:[...known,...additions]});
+  }catch(error){
+   if(error instanceof AppError)throw error;
+   throw new AdvancementSpellChoiceError(error.message,choice.id);
+  }
   for(const catalogId of selected){additions.push(catalogId);const expandedSource=ledger.version===14?fiendSpellOrigin(catalogId,plan.toLevel,choice.kind):null;ledger.spells.push({catalogId,acquiredLevel:plan.toLevel,choiceId:choice.id,...(expandedSource?{expandedSource}:{})});}
  }
  if(choices.has('bard:6:lore-secrets')){if(ledger.version!==15)fail(422,'Нужна подтверждённая Коллегия знаний');ledger.lore=advanceLoreSkills(ledger.lore,6,request.choices['bard:6:lore-secrets'],{knownIds:[...known,...additions]});additions.push(...ledger.lore.secrets.spellIds);}

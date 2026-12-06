@@ -4,7 +4,7 @@ import {catalogWithSpellSourceLinks,spellSourceLinkSources} from './spell-source
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {advancementClasses,advancementView} from './class-advancement-view.mjs';
-import {buildAdvancementChange} from './class-advancement.mjs';
+import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advancement.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -267,7 +267,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
       response.writeHead(200, { 'Content-Type': contentTypes[path.extname(filename)], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       response.end(request.method === 'HEAD' ? undefined : content);
     } catch (error) {
-      if (error instanceof AppError) json(response, error.status, { error: error.message });
+      if (error instanceof AdvancementSpellChoiceError) json(response, error.status, { error: error.message, choiceId: error.choiceId });
+      else if (error instanceof AppError) json(response, error.status, { error: error.message });
       else { console.error('Ошибка локального сервера:', error.message); json(response, 500, { error: 'Не удалось сохранить данные. Попробуй ещё раз.' }); }
     }
   });

@@ -7,7 +7,10 @@ const SkazClassAdvancementTransport=(()=>{
    check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
    check();let value;try{value=await response.json();}catch{throw Error('Ответ не удалось прочитать. Сохранение могло завершиться.');}
    check();
-   if(!response.ok)throw Object.assign(Error(value.error||'Не удалось выполнить повышение.'),{status:response.status,notApplied:response.status>=400&&response.status<500});
+   if(!response.ok)throw Object.assign(Error(value.error||'Не удалось выполнить повышение.'),{
+    status:response.status,notApplied:response.status>=400&&response.status<500,
+    choiceId:typeof value.choiceId==='string'?value.choiceId:undefined
+   });
    return value;
   }
   return {

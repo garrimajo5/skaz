@@ -168,6 +168,37 @@ test('binding removes manual advancement and the class picker even when the next
  assert.equal(binds,1);
 });
 
+test('a spell rejection guides only to the server-named group and preserves its search',async()=>{
+ const e=environment(),first='cantrips',second='book';
+ const choices=[{id:first,kind:'cantrips',count:1,required:true},{id:second,kind:'spellbook-spells',count:2,required:true}];
+ const options={
+  [first]:[{spellId:'light',name:{ru:'Свет',en:'Light'},level:0}],
+  [second]:[{spellId:'web',name:{ru:'Паутина',en:'Web'},level:2}]
+ };
+ let choiceId='old-choice';
+ await e.mount(e.root,{
+  load:async()=>({...data(),plan:{choices,requiresFeatureReview:[]},options}),
+  preview:async()=>{throw Object.assign(Error('Нужно выбрать 2 разных заклинаний'),{status:422,choiceId});},
+  send:async()=>{throw Error('preview cannot save');}
+ });
+ const check=e.button('Проверить повышение');
+ const searches=walk(e.root).filter(node=>node.type==='search');
+ const chosen=walk(e.root).find(node=>node.type==='checkbox'&&node.value==='web');
+ chosen.checked=true;chosen.emit('change');
+ searches[1].value='поиск';searches[1].emit('input');
+ await check.onclick();
+ assert.equal(e.button('К выбору заклинаний'),undefined);
+ choiceId=second;
+ await check.onclick();
+ const guide=e.button('К выбору заклинаний');
+ assert.equal(guide.hidden,false);
+ guide.onclick();
+ assert.equal(e.document.activeElement,searches[1]);
+ assert.equal(searches[1].value,'поиск');
+ assert.equal(chosen.checked,true);
+ assert.equal(e.button('Подтвердить повышение').hidden,true);
+});
+
 test('search leaves the checked preview valid until a selected spell changes',async()=>{
  const fixture=environment();
  const choice={id:'book',kind:'spellbook-spells',count:1,required:true};
