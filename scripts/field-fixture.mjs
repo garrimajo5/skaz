@@ -1,5 +1,6 @@
 import {openStore} from '../server/store.mjs';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
+import {templateStats} from '../server/character-stats.mjs';
 import {randomUUID} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -41,15 +42,47 @@ export function createManualFieldFixture() {
 }
 
 
+const advancementProfiles = {
+ fighter: {name:'Мирен Таль', className:'Воин', level:4},
+ multiclass: {name:'Тео Лесной', className:'Изобретатель 3 / Волшебник 6', level:9},
+};
+
+export function createAdvancementFieldFixture(kind) {
+ if (!Object.hasOwn(advancementProfiles,kind))throw Error('Неизвестный сценарий повышения');
+ const profile=advancementProfiles[kind];
+ const store=openStore(':memory:',{classAdvancement:true});
+ try {
+  const {characterId}=store.read().context;
+  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId,...fields});
+  store.update(command({label:'Синтетический профиль для проверки повышения',state:{
+   ...store.read().state,hp:12,maxHp:30,slots:{1:0,2:0,3:0},inspiration:0,
+   profile:{name:profile.name,tagline:'Вымышленная игра для проверки повышения',campaign:'Учебное повышение уровня'},
+  }}));
+  store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
+  store.saveCharacterSheet(command({
+   sheet:{
+    ruleset:'5e-2014',ancestry:'',className:profile.className,subclass:'',level:profile.level,
+    counters:[{id:'qa-advancement-counter',name:'Ручной счётчик',current:0,max:2}],
+    ...(kind==='multiclass'?{spellLearning:'spellbook'}:{}),
+   },
+  }));
+  if(kind==='multiclass'){
+   store.catalog.installBundled({version:store.catalog.previewBundled().version});
+   store.setSpell(command({catalogId:'srd51:2014:spell:shield',status:'known'}));
+  }
+  return store;
+ }catch(error){store.close();throw error;}
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const {values: {output, manual}} = parseArgs({
-    options: {output: {type: 'string'}, manual: {type: 'boolean'}},
+  const {values: {output, manual, advancement}} = parseArgs({
+    options: {output: {type: 'string'}, manual: {type: 'boolean'}, advancement: {type: 'string'}},
   });
-  if (!output?.toLowerCase().endsWith('.json')) {
-    console.error('Использование: node scripts/field-fixture.mjs --output <новый файл.json> [--manual]');
+  if (!output?.toLowerCase().endsWith('.json') || advancement!==undefined && (manual||!Object.hasOwn(advancementProfiles,advancement))) {
+    console.error('Использование: node scripts/field-fixture.mjs --output <новый файл.json> [--manual | --advancement fighter | --advancement multiclass]');
     process.exitCode = 1;
   } else {
-    const store = manual ? createManualFieldFixture() : createFieldFixture();
+    const store = advancement ? createAdvancementFieldFixture(advancement) : manual ? createManualFieldFixture() : createFieldFixture();
     try {
       const snapshot = JSON.stringify(store.exportActive(15));
       writeFileSync(output, snapshot + '\n', {encoding: 'utf8', flag: 'wx'});
