@@ -53,6 +53,27 @@ test('preview validation announces the error next to the actions and clears it a
  assert.equal(saves,0);
 });
 
+test('a blocked plan offers a manual action without submitting a partial automatic choice',async()=>{
+ const fixture=environment();
+ let manualOpens=0,previews=0;
+ const plan={choices:[{id:'subclass',kind:'subclass',count:1,required:true}],requiresFeatureReview:[]};
+ await fixture.mount(fixture.root,{
+  load:async()=>({...data(),plan}),
+  preview:async()=>{previews++;return summary();},
+  send:async()=>{throw Error('must not save');},
+  onManual:()=>{manualOpens++;}
+ });
+ const manual=fixture.button('Изменить уровни вручную');
+ const check=fixture.button('Проверить повышение');
+ assert.equal(manual.hidden,false);
+ assert.equal(manual.type,'button');
+ assert.equal(check.hidden,true);
+ await check.onclick();
+ manual.onclick();
+ assert.equal(previews,0);
+ assert.equal(manualOpens,1);
+});
+
 test('search leaves the checked preview valid until a selected spell changes',async()=>{
  const fixture=environment();
  const choice={id:'book',kind:'spellbook-spells',count:1,required:true};
