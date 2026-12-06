@@ -296,18 +296,27 @@ test('membership migration persists, remains in full backup and leaves existing 
 });
 
 test('HTTP individual reader never falls back to unrestricted API or trusts user ID headers',async t=>{
-  const {store,hidden}=setup(t);
+  const {store,a,b,first,second,hidden}=setup(t);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  const ownedItem='srd51:2014:item:potion-of-healing',foreignItem='srd51:2014:item:bag-of-holding';
+  a.addInventory(command(a,{characterId:first.characterId,catalogId:ownedItem,quantity:2}));
+  b.addInventory(command(b,{characterId:second.characterId,catalogId:foreignItem,quantity:1}));
   // Test-only authentication adapter; production index does not enable this mode.
   const app=createApp(store,{authenticate:request=>request.headers.authorization==='Bearer test-alice'?userA:null});
   await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>app.close(resolve)));
   const base='http://127.0.0.1:'+app.address().port;
-  for (const route of ['/api/workspace','/api/history','/api/catalog','/api/export/active-v7','/api/context','/api/health']) {
+  for (const route of ['/api/workspace','/api/workspace?include=inventory','/api/history','/api/catalog','/api/export/active-v7','/api/context','/api/health']) {
     const response=await fetch(base+route,{headers:{'X-Skaz-User':userA,'X-Skaz-View':'window-one'}});
     assert.equal(response.status,401);await response.body.cancel();
   }
   const headers={Authorization:'Bearer test-alice','X-Skaz-View':'window-one'};
   const current=await (await fetch(base+'/api/workspace',{headers})).json();
   assert.equal(current.state.notes[0].text,'ALICE_PRIVATE');
+  assert.equal(Object.hasOwn(current,'inventory'),false);
+  const expanded=await (await fetch(base+'/api/workspace?include=inventory&characterId='+second.characterId,{headers})).json();
+  assert.deepEqual(expanded.context,first);
+  assert.equal(expanded.revision,current.revision);
+  assert.deepEqual(expanded.inventory.map(item=>item.catalogId),[ownedItem]);
   for (const route of ['/api/sessions/'+hidden.sessionId,'/api/campaigns/'+hidden.campaignId+'/sessions']) {
     const r=await fetch(base+route,{headers});assert.equal(r.status,404);await r.body.cancel();
   }
@@ -318,7 +327,7 @@ test('HTTP individual reader never falls back to unrestricted API or trusts user
   const foreign=await fetch(base+'/api/workspace',{headers:{...headers,Origin:'https://other.invalid'}});assert.equal(foreign.status,403);await foreign.body.cancel();
   store.access.apply({action:'set-enabled',userId:userA,enabled:true});
   store.access.apply({action:'revoke-character',userId:userA,campaignId:current.context.campaignId,characterId:current.context.characterId});
-  const denied=await fetch(base+'/api/workspace',{headers});assert.equal(denied.status,404);await denied.body.cancel();
+  const denied=await fetch(base+'/api/workspace?include=inventory',{headers});assert.equal(denied.status,404);await denied.body.cancel();
 });
 
 test('opt-in writer changes own resources but player cannot overwrite common state or another hero',t=>{

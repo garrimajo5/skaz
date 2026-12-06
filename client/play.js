@@ -358,7 +358,8 @@ const SkazPlay = (()=>{
    if(name==='playRead')selector+='[data-id='+CSS.escape(data.id)+']';
    break;
   }
-  if(selector)returnFocus={selector,context:SkazStorage.contextKey()};
+  if(selector)returnFocus={selector,context:SkazStorage.contextKey(),
+   fallback:focused.closest('.play-spell-action')?'[data-play-list="spells"]':null};
  }
  function consumablesTarget(){
   return document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
@@ -369,8 +370,9 @@ const SkazPlay = (()=>{
    let target=document.querySelector?.('.play-screen '+returnFocus.selector);
    if(!target&&returnFocus.selector==='#play-consumables-title')target=consumablesTarget();
    if(!target&&(status==='loading'||status==='retrying'))return;
-   if(target?.disabled){
-    const row=target.closest('.play-spell-action,.play-item');
+   if(!target&&returnFocus.fallback)target=document.querySelector?.('.play-screen '+returnFocus.fallback);
+   if(!target||target.disabled){
+    const row=target?.closest('.play-spell-action,.play-item');
     target=row?.querySelector('[data-play-read]')||document.getElementById('play-content');
    }
    target?.focus({preventScroll:true});
@@ -529,7 +531,7 @@ const SkazPlay = (()=>{
   if(!spells.length)return '<section class="panel play-empty" data-play-section="book"><button id="play-prepare-spells" data-play-prepare="spells">'+(SkazStorage.spellLearningMode?.()==='known'?'Добавить известные заклинания':'Подготовить заклинания')+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>';
   const visible=spells.filter(x=>inSpellScope(x.entry.spell,spellScope));
   const groups=[['action','Действие'],['bonus','Бонусное действие'],['reaction','Реакция'],['long','Длительное сотворение'],['other','Прочее']];
-  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" data-play-list="scopes" role="group" aria-label="Заклинания по ситуации">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+(showConsumablesLink?'<button id="play-show-consumables">Расходники <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading">'+label+'</h3>'+rows.map(x=>{const spell=x.entry.spell,on=spell?.concentration&&state.concentration===x.entry.name.ru,facts=typeof SkazSpellFacts!=='undefined'?SkazSpellFacts.summary(x.entry,level):null,summary=[spellSummary(spell),facts].filter(Boolean).join(' · ');return '<div class="play-spell-action" data-play-action-kind="'+id+'"><button class="play-row play-spell-row'+(on?' is-concentrating':'')+'" data-play-read="spell" data-id="'+escape(x.catalogId)+'"><span class="play-art">'+(typeof SkazArt!=='undefined'?SkazArt.markup(x.entry):'')+(on?'<span class="play-concentration-marker" data-ui-icon="focus" aria-hidden="true"></span>':'')+'<span class="play-spell-level" aria-label="'+(spell?.level===0?'Заговор':spell?.level===undefined?'Круг не указан':spell.level+' круг')+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span><span class="play-spell-copy"><small class="play-action-kind" aria-hidden="true">'+label+'</small><strong>'+escape(x.entry.name.ru)+'</strong><small title="'+escape(summary)+'">'+(on?'<span data-ui-icon="focus"></span> действует · ':'')+escape(summary)+'</small></span></button>'+castControls(x)+'</div>';}).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
+  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" data-play-list="scopes" role="group" aria-label="Заклинания по ситуации">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+(showConsumablesLink?'<button id="play-show-consumables">Расходники <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(x=>{const spell=x.entry.spell,on=spell?.concentration&&state.concentration===x.entry.name.ru,facts=typeof SkazSpellFacts!=='undefined'?SkazSpellFacts.summary(x.entry,level):null,summary=[spellSummary(spell),facts].filter(Boolean).join(' · ');return '<div class="play-spell-action" data-play-action-kind="'+id+'"><button class="play-row play-spell-row'+(on?' is-concentrating':'')+'" data-play-read="spell" data-id="'+escape(x.catalogId)+'"><span class="play-art">'+(typeof SkazArt!=='undefined'?SkazArt.markup(x.entry):'')+(on?'<span class="play-concentration-marker" data-ui-icon="focus" aria-hidden="true"></span>':'')+'<span class="play-spell-level" aria-label="'+(spell?.level===0?'Заговор':spell?.level===undefined?'Круг не указан':spell.level+' круг')+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span><span class="play-spell-copy"><small class="play-action-kind" aria-hidden="true">'+label+'</small><strong>'+escape(x.entry.name.ru)+'</strong><small title="'+escape(summary)+'">'+(on?'<span data-ui-icon="focus"></span> действует · ':'')+escape(summary)+'</small></span></button>'+castControls(x)+'</div>';}).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
  }
 
  function consumableRow(item){
@@ -609,6 +611,38 @@ const SkazPlay = (()=>{
   return '<div class="play-charge-heading"><div><strong class="tracker-name">'+escape(item.entry.name.ru)+'</strong><small>Заряды</small></div><span class="tracker-balance play-charge-balance">'+numeric+'</span></div>'+marks;
  }
 
+ function insertSpellRows(root,fragment){
+  const selector='[data-play-list="spells"]';
+  const current=root.querySelector(selector),next=fragment.querySelector(selector);
+  if(!current||!next)return false;
+  const rowKey=row=>{
+   if(row.dataset.playSpellGroup)return 'group:'+row.dataset.playSpellGroup;
+   const id=row.querySelector('[data-play-read="spell"]')?.dataset.id;
+   return id?'spell:'+id:undefined;
+  };
+  const mounted=[...current.children],incoming=[...next.children];
+  const known=new Map(mounted.map(row=>[rowKey(row),row]));
+  const keys=incoming.map(rowKey);
+  const retained=keys.filter(key=>known.has(key));
+  if(!mounted.length||known.has(undefined)||known.size!==mounted.length||
+     keys.some(key=>!key)||new Set(keys).size!==keys.length||
+     keys.length<=mounted.length||retained.length!==mounted.length||
+     retained.some((key,index)=>known.get(key)!==mounted[index]))return false;
+  // Insert additions around the existing rows without moving the focused row.
+  let anchor=null;
+  for(let index=incoming.length-1;index>=0;index--){
+   const mountedRow=known.get(keys[index]);
+   if(mountedRow)anchor=mountedRow;
+   else{
+    const added=incoming[index];
+    SkazIcons.mount(added);
+    current.insertBefore(added,anchor);
+    anchor=added;
+   }
+  }
+  return true;
+ }
+
  // Resource commands change balances, casting controls and the recent note.
  // Keep the loaded rows and their hydrated artwork attached throughout the update.
  function updateResources(main,settled=false,removedItemId=''){
@@ -630,10 +664,14 @@ const SkazPlay = (()=>{
   const currentRows=readRows(root),nextRows=readRows(fragment);
   const gone=removedItemId&&!nextRows.some(row=>row.dataset.playRead==='item'&&row.dataset.id===removedItemId)&&
    currentRows.find(row=>row.dataset.playRead==='item'&&row.dataset.id===removedItemId);
-  const sharedRows=gone?currentRows.filter(row=>row!==gone):currentRows;
-  if(sharedRows.length!==nextRows.length||sharedRows.some((row,index)=>
-   row.dataset.playRead!==nextRows[index].dataset.playRead||row.dataset.id!==nextRows[index].dataset.id
-  ))return false;
+  const sameRows=(before,after)=>before.length===after.length&&before.every((row,index)=>
+   row.dataset.playRead===after[index].dataset.playRead&&row.dataset.id===after[index].dataset.id);
+  let sharedRows=gone?currentRows.filter(row=>row!==gone):currentRows;
+  if(!sameRows(sharedRows,nextRows)){
+   const itemRows=rows=>rows.filter(row=>row.dataset.playRead==='item');
+   if(gone||!sameRows(itemRows(sharedRows),itemRows(nextRows))||!insertSpellRows(root,fragment))return false;
+   sharedRows=readRows(root);
+  }
 
   if(gone){
    const item=gone.closest('.play-item');
@@ -668,6 +706,7 @@ const SkazPlay = (()=>{
     replacePlayPart(row.parentElement,updated.parentElement,'.play-action-command');
    }
   }
+  replacePlayPart(root,fragment,'[data-play-spell-scope="all"]');
   replacePlayPart(root,fragment,'[data-play-recent]');
   SkazPlayPresentation.refreshActor(screen,actorView());
   renderChargeTracker();

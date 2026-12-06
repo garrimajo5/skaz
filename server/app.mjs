@@ -68,7 +68,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
       const port = request.socket.localPort;
       if (![ `localhost:${port}`, `127.0.0.1:${port}` ].includes(host)) throw new AppError(403, 'Доступ только с локального адреса');
       if (request.headers.origin && request.headers.origin !== `http://${host}` && request.headers.origin !== publicOrigin) throw new AppError(403, 'Запрос с другого сайта запрещён');
-      const pathname = new URL(request.url, `http://${host}`).pathname;
+      const url = new URL(request.url, `http://${host}`);
+      const {pathname}=url;
       if(pathname.startsWith('/art/common/')) {
         if(authenticate){
           const identity=await authenticate(request);
@@ -212,7 +213,10 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if (pathname === '/api/catalog/spell-inventory') return json(response, 200, view.catalog.spellInventory());
           if (pathname === '/api/catalog/creature-inventory') return json(response, 200, view.catalog.creatureInventory());
           if (pathname === '/api/catalog/coverage') return json(response, 200, {...view.catalog.coverage(),spellSourceLinkSources});
-          if (pathname === '/api/workspace') return json(response, 200, { ...view.read(), ...(authenticate ? {permissions:view.permissions()} : {}) });
+          if (pathname === '/api/workspace') {
+            const snapshot=url.searchParams.get('include')==='inventory'?view.readWithInventory():view.read();
+            return json(response,200,{...snapshot,...(authenticate?{permissions:view.permissions()}:{})});
+          }
           if (pathname === '/api/context') return json(response, 200, view.context());
           if (pathname === '/api/campaigns') return json(response, 200, { campaigns: view.campaigns() });
           const sessionList = pathname.match(/^\/api\/campaigns\/([a-zA-Z0-9-]{1,80})\/sessions$/);

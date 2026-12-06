@@ -209,7 +209,7 @@ const SkazStorage = (() => {
         }
         validateReviewSnapshot(fresh);
         resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
-        apply(fresh,{retainCatalog:true});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
+        apply(fresh,{retainPages:['library']});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
   }
@@ -345,7 +345,8 @@ const SkazStorage = (() => {
       ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
   }
   const sameWorkspaceContext=context=>Boolean(activeContext&&['campaignId','characterId','sessionId'].every(key=>activeContext[key]===context?.[key]));
-  function apply(payload,{retainCatalog=false}={}) {
+  const advancementPages=['library','play'];
+  function apply(payload,{retainPages=[]}={}) {
     requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     if((pending?.operation==='character-stats'||pending?.operation==='import-active'&&pending.file?.schemaVersion>=8)&&!Object.hasOwn(payload,'characterStats'))throw new Error('Сервер не подтвердил характеристики');
@@ -367,7 +368,7 @@ const SkazStorage = (() => {
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
     const questStepWrite=destination==='quests'&&operation==='quest-update'&&!pending?.formDraftKey;
-    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||questStepWrite||retainCatalog&&destination==='library');
+    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||questStepWrite||retainPages.includes(destination));
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
     adoptPermissions(payload);characterStats=nextStats;characterSheet=nextSheet;loaded=true;
@@ -383,18 +384,19 @@ const SkazStorage = (() => {
     if(!advancementScope()||pending||resourceSending)return false;
     requireWorkspaceSnapshot(payload);
     if(!sameWorkspaceContext(payload.context))return false;
-    if(payload.revision>revision)apply(payload,{retainCatalog:true});
+    if(payload.revision>revision)apply(payload,{retainPages:advancementPages});
     return true;
   }
   function confirmedTime(payload){return payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?'Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleString('ru-RU'):'';}
-  async function load({focusAnchor=null,retainCatalog=false}={}) {
+  async function load({focusAnchor=null,retainPages=[]}={}) {
     await claimTab();
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     status = 'loading'; message = ''; paint();
     try {
-      const payload = await request('/api/workspace');
+      const includeInventory=retainPages.includes('play')&&document.body?.dataset?.page==='play';
+      const payload = await request(includeInventory?'/api/workspace?include=inventory':'/api/workspace');
       if (payload.schemaVersion !== 1 || !payload.state) throw new Error('Неподдерживаемая версия сервера');
-      const reuseCatalog=retainCatalog&&loaded&&document.body?.dataset.page==='library'&&sameWorkspaceContext(payload.context);
+      const reuseScreen=loaded&&retainPages.includes(document.body?.dataset?.page)&&sameWorkspaceContext(payload.context);
       adoptPermissions(payload);
       const nextStats=normalizedStats(payload.characterStats);
       const nextSheet=normalizedSheet(payload.characterSheet);
@@ -409,7 +411,7 @@ const SkazStorage = (() => {
       status = pending ? pending.permissionDenied ? 'denied' : pending.personConflict ? 'conflict' : 'pending' : 'ready';
       const restoreFocus=focusAnchor&&document.activeElement===focusAnchor;
       hydrateResources(payload);
-      if(reuseCatalog)render('resources',{resourceSettled:true});
+      if(reuseScreen)render('resources',{resourceSettled:true});
       else render();
       if(restoreFocus&&document.activeElement===document.body){
         document.getElementById(focusAnchor.id)?.focus({preventScroll:true});
@@ -2062,5 +2064,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { historyAvailable, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainCatalog:true}), acceptAdvancement, editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { historyAvailable, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();

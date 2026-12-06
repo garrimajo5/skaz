@@ -21,7 +21,7 @@ test('opt-in persists all character fields and one receipt; retry cannot apply H
  const file=disk(t);let s=openStore(file,{classAdvancement:true});prepare(s);const q=command(s),before=s.read(),r=s.advanceCharacter(q);
  assert.equal(r.characterSheet.level,2);assert.equal(r.state.maxHp,before.state.maxHp+8);assert.equal(r.state.hp,before.state.hp);assert.equal(r.revision,before.revision+1);assert.equal(s.advanceCharacter(q).replayed,true);assert.equal(s.read().state.maxHp,r.state.maxHp);
  assert.throws(()=>s.advanceCharacter({...q,hpMethod:'roll',hpRoll:10}),{status:409});assert.throws(()=>s.advanceCharacter({...q,mutationId:randomUUID()}),{status:409});
- s.close();s=openStore(file,{classAdvancement:true});const {affectedContext,...saved}=r;assert.deepEqual(s.read(),saved);s.close();
+ s.close();s=openStore(file,{classAdvancement:true});const {affectedContext,...saved}=r;assert.deepEqual(s.readWithInventory(),saved);s.close();
  assert.throws(()=>openStore(file),{status:409});
 });
 
