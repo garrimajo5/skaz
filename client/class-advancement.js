@@ -142,13 +142,35 @@ el('p','Подтверждается прежний покровитель Ис�
   const actionError=el('p',undefined,root);actionError.className='advancement-action-error';actionError.id='advancement-action-error';actionError.hidden=true;actionError.tabIndex=-1;actionError.setAttribute('role','alert');
   const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
   const goToChoice=el('button','К непроверенному умению',actions);
+  const previewWaiting='Проверяю итог…';
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [goToChoice,check,apply,retry,reconcile])button.type='button';
   goToChoice.hidden=true;
+  check.setAttribute('aria-label',check.textContent);
   check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
-  function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
+  function lock(value,{previewing=false}={}){
+   for(const field of form.querySelectorAll('input,select,button')){
+    if(value){
+     if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);
+     field.disabled=true;
+    }else if(disabledBeforeLock.has(field)){
+     field.disabled=disabledBeforeLock.get(field);
+     disabledBeforeLock.delete(field);
+    }
+   }
+   check.disabled=value&&!previewing;
+   if(previewing){
+    check.setAttribute('aria-disabled','true');
+    check.setAttribute('data-preview-status',previewWaiting);
+   }else{
+    check.removeAttribute('aria-disabled');
+    check.removeAttribute('data-preview-status');
+   }
+   apply.disabled=value;
+   retry.disabled=running;
+  }
   let planTitle,displayedPlan,manual,back,bindingFields;
   let keepChoicesOnRefresh=null,invalidField;
   function planConfiguration({revision,hp,maxHp,...configuration},afterBinding){
@@ -479,9 +501,9 @@ el('p','Подтверждается прежний покровитель Ис�
     }
     let nextFocus=check,presenting=false;
     running=true;
-    lock(true);
+    lock(true,{previewing:true});
     invalidate();
-    status.textContent='Проверяю итог…';
+    status.textContent=previewWaiting;
     const command={
      expectedRevision:data.revision,
      characterId:data.characterId,
@@ -557,7 +579,7 @@ el('p','Подтверждается прежний покровитель Ис�
     }finally{
      running=false;
      if(!closed){
-      if(reconcile.hidden)lock(false);
+      lock(!reconcile.hidden);
       restoreFocus(origin,nextFocus);
      }
     }
