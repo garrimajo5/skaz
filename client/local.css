@@ -231,7 +231,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-field { display:grid; gap:6px; margin-block:8px; }
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
-#class-advancement-host .advancement-spells{max-height:300px;overflow:auto;overscroll-behavior:contain}
+#class-advancement-host .advancement-spells{max-height:300px;overflow:auto}
 #class-advancement-host .dialog-actions { flex-wrap:wrap; }
 #class-advancement-host .dialog-actions > button {
  min-inline-size:auto;
