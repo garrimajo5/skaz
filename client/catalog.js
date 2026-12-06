@@ -526,7 +526,7 @@ const SkazCatalog = (() => {
     }
     if(group?.status!=='ready'||!group.items.length)return '';
     const rows=group.items.map(({name,level,source},index)=>{
-      const signedOutBook=typeof source.signedOutBook==='string' ? source.signedOutBook : '';
+      const signedOutBook=source.id==='tashas-cauldron'&&typeof source.signedOutBook==='string' ? source.signedOutBook.trim() : '';
       const noteId='catalog-publisher-access-'+index;
       const circle=level===0?'Заговор':level+' круг', display=publisherPresentation(source);
       return `<li class="catalog-publisher-row"><div><strong>${escape(name.ru)}</strong> · ${escape(name.en)}
