@@ -49,6 +49,44 @@ test('preview validation announces the error next to the actions and clears it a
  assert.equal(saves,0);
 });
 
+test('search leaves the checked preview valid until a selected spell changes',async()=>{
+ const fixture=environment();
+ const choice={id:'book',kind:'spellbook-spells',count:1,required:true};
+ const options=[{spellId:'web',name:{ru:'Паутина',en:'Web'},level:2},{spellId:'misty-step',name:{ru:'Туманный шаг',en:'Misty Step'},level:2}];
+ let writes=0;
+ await fixture.mount(fixture.root,{
+  load:async()=>({...data(),plan:{choices:[choice],requiresFeatureReview:[]},options:{book:options}}),
+  preview:async()=>summary(),
+  send:async()=>{writes++;return saved();}
+ });
+ const search=walk(fixture.root).find(node=>node.type==='search');
+ const selected=walk(fixture.root).find(node=>node.type==='checkbox'&&node.value==='web');
+ const other=walk(fixture.root).find(node=>node.type==='checkbox'&&node.value==='misty-step');
+ const apply=fixture.button('Подтвердить повышение');
+ const empty=walk(fixture.root).find(node=>node.tagName==='div'&&node.role==='status');
+ selected.checked=true;
+ selected.emit('change');
+ await fixture.button('Проверить повышение').onclick();
+ search.value='не найдено';
+ search.emit('input');
+ search.emit('change');
+ assert.equal(apply.hidden,false);
+ assert.equal(selected.parent.hidden,false);
+ assert.equal(other.parent.hidden,true);
+ assert.equal(empty.textContent,'По запросу ничего не найдено');
+ assert.equal(writes,0);
+ selected.focus();
+ selected.checked=false;
+ selected.emit('change');
+ assert.equal(selected.parent.hidden,true);
+ assert.equal(fixture.document.activeElement,search);
+ assert.equal(apply.hidden,true);
+ search.value='misty';
+ search.emit('input');
+ assert.equal(other.parent.hidden,false);
+ assert.equal(empty.textContent,'');
+});
+
 test('confirmed save conflict discards the stale preview and keeps choices for the same plan',async()=>{
  const fixture=environment();
  const previews=[],saves=[];
