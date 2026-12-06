@@ -63,7 +63,7 @@ const SkazClassAdvancementShell=(()=>{
     const manual=profileAction('Изменить уровни вручную',()=>SkazCharacterSheet.edit({focusLevel:true}));
     manual.hidden=!manualAvailable();
     if(info.automaticRestriction||!info.ready){
-     const missing=info.missingProfileParts??['sheet','stats'];
+     const missing=info.missingProfileParts;
      const needsSheet=missing.includes('sheet');
      const needsStats=missing.includes('stats');
      const fields=needsSheet?(needsStats?'класс, уровень и характеристики':'класс и уровень'):'характеристики';
