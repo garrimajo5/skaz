@@ -103,9 +103,10 @@ el('p','Подтверждается прежний покровитель Ис�
   const items=(value,check)=>Array.isArray(value)&&value.every(check);
   const name=value=>typeof value==='string'&&value.trim().length>0;
   return integers(hitPoints?.beforeMaximum,hitPoints?.afterMaximum,hitPoints?.current,hitPoints?.fromLevel,hitPoints?.retroactive)&&
+   (hitPoints.draconicResilience===undefined||hitPoints.draconicResilience===1)&&
    integers(proficiency?.before,proficiency?.after)&&
    items(abilityChanges,choice=>Object.hasOwn(abilityNames,choice?.id)&&integers(choice.before,choice.after))&&
-   items(newResources,resource=>name(resource?.name)&&(resource.unlimited===true||integers(resource.max)))&&
+   items(newResources,resource=>name(resource?.name)&&(resource.unlimited===true?resource.max===null:(resource.unlimited===undefined||resource.unlimited===false)&&integers(resource.max)))&&
    items(unmanagedResources,name)&&
    (preparedSpells==null||items(preparedSpells,spell=>name(spell?.name?.ru)))&&
    (primalChampion==null||integers(primalChampion.before?.str,primalChampion.before?.con,primalChampion.after?.str,primalChampion.after?.con))&&
@@ -500,7 +501,7 @@ el('p','Подтверждается прежний покровитель Ис�
      }else{
       for(const change of abilityChanges)el('p',abilityNames[change.id]+': '+change.before+' → '+change.after+'.',summary);
      }
-     if(hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
+     if(hitPoints.draconicResilience===1)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
      el('p','Бонус мастерства: +'+result.proficiency.before+' → +'+result.proficiency.after+'.',summary);
      if(result.classSaveBenefits){
       const {origin,saveProficiencies,deathSaveProficiency}=result.classSaveBenefits;
@@ -513,7 +514,7 @@ el('p','Подтверждается прежний покровитель Ис�
      }
      renderChosenChanges(summary,data,command);
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);
-     for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);
+     for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited===true?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);
      if(result.unmanagedResources.length)el('p','Существующие ручные ресурсы не изменятся. Их максимумы нужно сверить отдельно.',summary);
      summary.hidden=false;
      candidate=command;
