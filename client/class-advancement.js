@@ -445,8 +445,12 @@ el('p','Подтверждается прежний покровитель Ис�
      if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
      el('p','Максимум хитов: '+hitPoints.beforeMaximum+' → '+hitPoints.afterMaximum+'. Текущие: '+hitPoints.current+'.',summary);
      if(hitPoints.retroactive>0)el('p','За новый уровень +'+hitPoints.fromLevel+', за прошлые уровни +'+hitPoints.retroactive+' от Телосложения.',summary);
-     if(result.primalChampion)el('p','Первобытный чемпион. Пределы Силы и Телосложения повышаются до 24. КД, скорость и инициатива не меняются.',summary);
-     for(const change of abilityChanges)el('p',abilityNames[change.id]+': '+change.before+' → '+change.after+'.',summary);
+     if(result.primalChampion){
+      const {before,after}=result.primalChampion;
+      el('p','Первобытный чемпион: Сила '+before.str+' → '+after.str+', Телосложение '+before.con+' → '+after.con+'. Пределы повышаются до 24. КД, скорость и инициатива не меняются.',summary);
+     }else{
+      for(const change of abilityChanges)el('p',abilityNames[change.id]+': '+change.before+' → '+change.after+'.',summary);
+     }
      if(hitPoints.draconicResilience)el('p','В прибавку уже включён +1 от Драконьей стойкости за новый уровень.',summary);
      el('p','Бонус мастерства: +'+result.proficiency.before+' → +'+result.proficiency.after+'.',summary);
      if(result.classSaveBenefits){
