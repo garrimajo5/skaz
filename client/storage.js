@@ -346,7 +346,8 @@ const SkazStorage = (() => {
       ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
   }
   const sameWorkspaceContext=context=>Boolean(activeContext&&['campaignId','characterId','sessionId'].every(key=>activeContext[key]===context?.[key]));
-  const advancementPages=['library','play','spells','inventory','map','quests','journal'];
+  const advancementPages=['library','play','spells','inventory'];
+  const advancementCampaignPages=['map','quests','journal'];
   function apply(payload,{retainPages=[]}={}) {
     requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
@@ -385,7 +386,13 @@ const SkazStorage = (() => {
     if(!advancementScope()||pending||resourceSending)return false;
     requireWorkspaceSnapshot(payload);
     if(!sameWorkspaceContext(payload.context))return false;
-    if(payload.revision>revision)apply(payload,{retainPages:advancementPages});
+    if(payload.revision>revision){
+      // A fresh consecutive advancement leaves campaign records at their known values.
+      // Reconciliation or a later revision can also include unrelated campaign writes.
+      const retainPages=payload.revision===revision+1&&!payload.replayed
+        ?[...advancementPages,...advancementCampaignPages]:advancementPages;
+      apply(payload,{retainPages});
+    }
     return true;
   }
   function confirmedTime(payload){return payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?'Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleString('ru-RU'):'';}

@@ -1528,7 +1528,7 @@ test('a confirmed advancement updates the active sheet without reading again or 
  assert.equal(h.api.pendingCount(),1);
 });
 test('advancement updates compatible screens in place after confirmation and reconciliation',async()=>{
- for(const page of ['library','play','spells','inventory','map','quests','journal','hero']){
+ for(const page of ['library','play','spells','inventory','hero']){
   const initial={...payload(10),characterSheet:ownSheet()};
   const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
   const fresh={...saved,revision:12};
@@ -1551,6 +1551,28 @@ test('advancement updates compatible screens in place after confirmation and rec
   assert.equal(h.api.sheet().level,1);
   const refreshUrl=['play','inventory'].includes(page)?'/api/workspace?include=inventory':'/api/workspace';
   assert.deepEqual(requests,['/api/workspace',refreshUrl,refreshUrl],page);
+ }
+});
+test('only a consecutive new advancement can keep campaign records mounted',async()=>{
+ for(const page of ['map','quests','journal']){
+  const initial={...payload(10),characterSheet:ownSheet()};
+  const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
+  let reply=initial;
+  const h=harness(memory(),memory(),async()=>response(reply));
+  h.advancementEnabled();
+  h.document.body.dataset.page=page;
+  await h.api.boot();
+  const renders=[];
+  h.setRender((change,options)=>renders.push([change,options?.resourceSettled]));
+  assert.equal(h.api.acceptAdvancement(saved),true);
+  assert.deepEqual(renders.at(-1),['resources',true],page);
+  assert.equal(h.api.acceptAdvancement({...saved,revision:13}),true);
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
+  assert.equal(h.api.acceptAdvancement({...saved,revision:14,replayed:true}),true);
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
+  reply={...saved,revision:15};
+  await h.api.refreshAfterAdvancement();
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
  }
 });
 test('inventory read failures after advancement keep only a matching authorized snapshot',async()=>{
