@@ -561,12 +561,12 @@ test('a scope change patches visible spell rows and keeps the current filter con
  immediate.entry.spell.castingTime='1 действие';
  slow.entry.spell.castingTime='1 минута';
  await loaded(h,[immediate,slow]);
- const before=root.innerHTML,nextRows=[{id:'new-spell-row'}];
- const list={scrollTop:19,replaceChildren(...children){this.children=children;}};
+ const before=root.innerHTML,nextRows=[{id:'new-spell-row',dataset:{},querySelector:()=>null}];
+ const list={scrollTop:19,children:[],replaceChildren(...children){this.children=children;}};
  const choice=id=>({id:'',dataset:{playSpellScope:id},setAttribute(name,value){this[name]=value;}});
  const combat=choice('combat'),exploration=choice('exploration');
  const section={querySelector:()=>list,querySelectorAll:()=>[combat,exploration]};
- const draft={content:{querySelector:()=>({childNodes:nextRows})}};
+ const draft={content:{querySelector:()=>({children:nextRows,childNodes:nextRows})}};
  h.document.createElement=()=>draft;
  exploration.closest=()=>section;
  exploration.focus=options=>{exploration.focusOptions=options;};
@@ -581,6 +581,38 @@ test('a scope change patches visible spell rows and keeps the current filter con
  assert.equal(exploration.focusOptions.preventScroll,true);
 });
 
+test('a spell filter removes only excluded groups and keeps the selected spell row mounted',async()=>{
+ const h=harness({environment:{SkazIcons:{mount:node=>{node.iconsMounted=true;}}}});
+ const action=spell('Action'),reaction=spell('Reaction');
+ action.entry.spell.castingTime='1 действие';
+ reaction.entry.spell.castingTime='1 реакция';
+ await loaded(h,[action,reaction]);
+ const selector='[data-play-list="spells"]';
+ const rows=[];
+ const row=(id,group)=>{
+  const button=id&&{dataset:{playRead:'spell',id}};
+  const node={dataset:group?{playSpellGroup:group}:{},querySelector:()=>button,
+   remove(){rows.splice(rows.indexOf(node),1);}};
+  return node;
+ };
+ const liveAction=row('Action'),liveActionHeading=row(null,'action');
+ const liveReaction=row('Reaction'),liveReactionHeading=row(null,'reaction');
+ rows.push(liveActionHeading,liveAction,liveReactionHeading,liveReaction);
+ const list={children:rows,scrollTop:12,replaceChildren(){assert.fail('The retained rows must not be replaced');},
+  insertBefore(node,anchor){rows.splice(anchor===null?rows.length:rows.indexOf(anchor),0,node);}};
+ const filter={id:'',dataset:{playSpellScope:'action'},setAttribute(name,value){this[name]=value;},
+  focus(){h.document.activeElement=this;}};
+ const section={querySelector:key=>key===selector?list:null,querySelectorAll:()=>[filter]};
+ filter.closest=()=>section;
+ const next={children:[row(null,'action'),row('Action')]};
+ h.document.createElement=()=>({content:{querySelector:key=>key===selector?next:null}});
+ await h.click('',filter.dataset,filter);
+ assert.deepEqual(rows,[liveActionHeading,liveAction]);
+ assert.equal(h.document.activeElement,filter);
+ assert.equal(filter['aria-pressed'],'true');
+ assert.equal(list.scrollTop,0);
+ assert.equal(liveAction.iconsMounted,undefined);
+});
 test('every bundled SRD spell has an explicit casting group; long casting never enters combat',async()=>{
  const {readdir}=await import('node:fs/promises'),api=harness().api,entries=new Map();
  for(const name of await readdir(new URL('../catalog/',import.meta.url))){if(!name.endsWith('.json')||name.endsWith('.coverage.json'))continue;const data=JSON.parse(await readFile(new URL('../catalog/'+name,import.meta.url),'utf8'));for(const e of Array.isArray(data.entries)?data.entries:[])if(e.spell&&e.id.startsWith('srd51:'))entries.set(e.id,e);}
