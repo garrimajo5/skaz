@@ -134,6 +134,30 @@ test('preview validation announces the error next to the actions and clears it a
  assert.equal(saves,0);
 });
 
+test('a pending preview keeps the focused action and ignores repeated activation',async()=>{
+ const e=environment();let finish,previews=0,writes=0;
+ await e.mount(e.root,{load:async()=>data(),preview:()=>{
+  previews++;
+  return new Promise(resolve=>finish=resolve);
+ },send:async()=>{writes++;return saved();}});
+ const check=e.button('Проверить повышение');
+ check.focus();
+ const work=check.onclick();
+ assert.equal(check.disabled,false);
+ assert.equal(check['aria-disabled'],'true');
+ assert.equal(check['data-preview-status'],'Проверяю итог…');
+ assert.equal(e.document.activeElement,check);
+ assert.equal(e.button('Подтвердить повышение').hidden,true);
+ await check.onclick();
+ assert.equal(previews,1);
+ finish(summary());
+ await work;
+ assert.equal(check['aria-disabled'],undefined);
+ assert.equal(check['data-preview-status'],undefined);
+ assert.equal(e.document.activeElement.textContent,'Итог повышения');
+ assert.equal(writes,0);
+});
+
 test('the roll validation announces its field and restores focus without saving',async()=>{
  const e=environment();let previews=0,writes=0;
  await e.mount(e.root,{load:async()=>data(),preview:async()=>{
