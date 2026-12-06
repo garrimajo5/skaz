@@ -1553,6 +1553,28 @@ test('advancement updates compatible screens in place after confirmation and rec
   assert.deepEqual(requests,['/api/workspace',refreshUrl,refreshUrl],page);
  }
 });
+test('only a consecutive new advancement can keep campaign records mounted',async()=>{
+ for(const page of ['map','quests','journal']){
+  const initial={...payload(10),characterSheet:ownSheet()};
+  const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
+  let reply=initial;
+  const h=harness(memory(),memory(),async()=>response(reply));
+  h.advancementEnabled();
+  h.document.body.dataset.page=page;
+  await h.api.boot();
+  const renders=[];
+  h.setRender((change,options)=>renders.push([change,options?.resourceSettled]));
+  assert.equal(h.api.acceptAdvancement(saved),true);
+  assert.deepEqual(renders.at(-1),['resources',true],page);
+  assert.equal(h.api.acceptAdvancement({...saved,revision:13}),true);
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
+  assert.equal(h.api.acceptAdvancement({...saved,revision:14,replayed:true}),true);
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
+  reply={...saved,revision:15};
+  await h.api.refreshAfterAdvancement();
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
+ }
+});
 test('inventory read failures after advancement keep only a matching authorized snapshot',async()=>{
  for(const status of [503,401,403,404]){
   const initial={...payload(10),characterSheet:ownSheet()};
