@@ -220,7 +220,7 @@ function validateCasting(value){
     busy=true;
     if(keepReview){
      back.disabled=true;
-     for(const input of $$('#dialog-content .sheet-review input'))input.disabled=true;
+     for(const field of $$('#dialog-content .sheet-review :is(input,textarea,select)'))field.disabled=true;
      SkazClassAdvancement.setButtonWaiting(confirm,'Сохраняю…');
      $('#sheet-review-status').textContent='Сохраняю изменения листа…';
     }else closeModal();
