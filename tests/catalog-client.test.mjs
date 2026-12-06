@@ -1144,6 +1144,25 @@ test('a publisher result is a safe external link separate from playable entries 
   assert.doesNotMatch(h.requests.at(-2).url,/includeSpellSourceLinks/);
 });
 
+test('the external link describes a different signed-out bookstore without replacing the search source',async()=>{
+  const h=harness();
+  const tasha={id:'tashas-cauldron',title:'Tasha’s Cauldron of Everything',ruleset:'5e-2014'};
+  const source={...tasha,url:'https://www.dndbeyond.com/spells/2410-booming-blade',signedOutBook:'Sword Coast <Guide>'};
+  h.submit('Booming Blade',{kind:'spell',level:'0',source:tasha.title});
+  const spell={ruleset:tasha.ruleset,level:0,name:{ru:'Громовой клинок',en:'Booming Blade'},source};
+  const emptyNote={...spell,source:{...source,signedOutBook:' \t '}};
+  const incorrectNote={...publisherFixture.items[0],source:{...publisherFixture.items[0].source,signedOutBook:'Another book'}};
+  respond(h.requests[0],{entries:[],total:0,spellSourceLinks:{status:'ready',items:[spell,emptyNote,incorrectNote]}});
+  respond(h.requests[1],{...publisherCoverage,filters:{sources:{spell:[tasha.title]}},spellSourceLinkSources:[tasha]});
+  await settle();
+  const links=h.publisherRegion.innerHTML;
+  assert.match(links,/Tasha’s Cauldron of Everything · D&amp;D 2014/);
+  assert.match(links,/id="catalog-publisher-access-0">Без входа D&amp;D Beyond открывает витрину книги «Sword Coast &lt;Guide&gt;»/);
+  assert.match(links,/href="https:\/\/www\.dndbeyond\.com\/spells\/2410-booming-blade" target="_blank" rel="noopener noreferrer" aria-describedby="catalog-publisher-access-0"/);
+  assert.equal(links.match(/Без входа D&amp;D Beyond/g).length,1);
+  assert.match(h.view(),/value="Tasha’s Cauldron of Everything" selected/);
+});
+
 test('publisher-only failure keeps cards, retries submitted filters and ignores a late group',async()=>{
   const h=harness();
   h.submit('Hex',{kind:'spell',level:'1'});

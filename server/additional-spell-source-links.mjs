@@ -35,6 +35,11 @@ const books = [
 
 export const additionalSpellSources = Object.freeze(books.map(book => book.source));
 
+const tashaAlternateStoreBooks = new Map([
+  ['https://marketplace.dndbeyond.com/category/SRC-00013', 'Sword Coast Adventurer’s Guide'],
+  ['https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden', 'Icewind Dale: Rime of the Frostmaiden'],
+]);
+
 const foldName = name => name.trim().toLowerCase().replace(/['’]/g, '');
 
 export function reviewedAdditionalSpellLinks(sourceId, read = readFileSync) {
@@ -64,12 +69,19 @@ export function reviewedAdditionalSpellLinks(sourceId, read = readFileSync) {
         !Number.isInteger(row.level) || row.level < 0 || row.level > 9) {
       throw Error('Unmatched publisher pointer: ' + row.id);
     }
+    const source = {id: book.source.id, title: book.source.title, url};
+    const access = direct.access;
+    if (sourceId === 'tashas-cauldron' && access?.requestedUrl === url && access.status === 303 && access.bodyRead === false) {
+      const signedOutBook = tashaAlternateStoreBooks.get(access.redirectUrl);
+      if (signedOutBook) source.signedOutBook = signedOutBook;
+    }
+
     return {
       referenceId: book.source.id + '/' + row.id,
       name: {ru: row.ru, en: card.name},
       level: row.level,
       ruleset,
-      source: {id: book.source.id, title: book.source.title, url},
+      source,
     };
   });
 

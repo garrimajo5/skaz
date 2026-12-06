@@ -69,3 +69,18 @@ node --test tests/spell-source-links-contract.test.mjs tests/spell-material-refe
 ```
 
 Проверки охватывают состав, обычную выдачу и перенос, комбинации фильтров, сортировку, отказ повреждённого реестра, отдельный личный «Сглаз» и отозванный доступ к поиску. HTTP-тесты подтверждают отказ гостю, чужому Origin и пользователю после отзыва доступа. После подключения интерфейса нужно проверить позднюю выдачу, восстановление поиска, ссылки без автоматических запросов и доступность на телефоне и планшете. Полнота текстов и приёмка #89 остаются самостоятельными критериями. [Отчёт о границах редакций](../phb2014-open-edition-boundary.md) · [#77](https://github.com/garrimajo5/skaz/issues/77)
+
+## Витрины переизданных заклинаний · 06.12.2026
+
+Проверка без учётной записи по одному рабочему адресу из каждой из 14 публикаций открыла PDF EEPC и 13 витрин D&D Beyond. В выборке 12 витрин соответствовали подписанной книге. Четыре заговора из указателя «Котла Таши» по-прежнему ведут к витрине Sword Coast Adventurer’s Guide. Blade of Disaster ведёт к витрине Icewind Dale: Rime of the Frostmaiden. Это поведение прямых адресов карточек при публичном доступе. Права чтения и совпадение полного текста разных изданий проверяются отдельно. [Оглавление Таши](https://www.dndbeyond.com/sources/dnd/tcoe) · [Реестр и маршруты](../../catalog/d07-tasha-scag-spell-boundary-2014.json)
+
+| Карточки | Витрина без входа |
+| --- | --- |
+| [Booming Blade](https://www.dndbeyond.com/spells/2410-booming-blade), [Green-Flame Blade](https://www.dndbeyond.com/spells/2411-green-flame-blade), [Lightning Lure](https://www.dndbeyond.com/spells/2412-lightning-lure), [Sword Burst](https://www.dndbeyond.com/spells/2413-sword-burst) | [Sword Coast Adventurer’s Guide](https://marketplace.dndbeyond.com/category/SRC-00013) |
+| [Blade of Disaster](https://www.dndbeyond.com/spells/654072-blade-of-disaster) | [Icewind Dale: Rime of the Frostmaiden](https://marketplace.dndbeyond.com/category/icewind-dale-rime-of-the-frostmaiden) |
+
+У пяти строк остаются прежние `referenceId`, `source.id`, `source.title` и `source.url`. API добавляет необязательное `source.signedOutBook` из закреплённого наблюдения смены книги. Фильтр выбирает книгу из указателя. Пояснение доступно рядом с названием книги и связано со ссылкой через `aria-describedby`.
+
+## Проверка 06.12.2026
+
+В вымышленной игре Edge показал все пять пояснений и два контрольных результата без пояснения (Dream of the Blue Veil и открытый PDF EEPC). 21 поиск на 320×568, 820×1180 и 1180×820. Ссылки сохранили исходные адреса, высоту от 44 CSS px и доступное описание у пяти исключений. До явного перехода внешних запросов не было. Обычная и мобильная вёрстка уложилась в ширину экрана. Отдельно проверены API и сохранение выбранной книги. Физический Android в этом прогоне не использовался.

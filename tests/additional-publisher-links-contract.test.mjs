@@ -26,6 +26,20 @@ test('205 missing indexed spells have exactly one preferred publisher reference 
   assert.equal(reviewedAdditionalSpellLinks('lost-laboratory-kwalish').length, 3);
 });
 
+test('five Tasha references identify a different signed-out storefront without changing the source', () => {
+  const links = additionalSpellSources.flatMap(source => reviewedAdditionalSpellLinks(source.id));
+  const redirects = links.filter(link => link.source.signedOutBook);
+  assert.deepEqual(new Map(redirects.map(link => [link.name.en, link.source.signedOutBook])), new Map([
+    ['Booming Blade', 'Sword Coast Adventurer’s Guide'],
+    ['Green-Flame Blade', 'Sword Coast Adventurer’s Guide'],
+    ['Lightning Lure', 'Sword Coast Adventurer’s Guide'],
+    ['Sword Burst', 'Sword Coast Adventurer’s Guide'],
+    ['Blade of Disaster', 'Icewind Dale: Rime of the Frostmaiden'],
+  ]));
+  assert.ok(redirects.every(({source}) => source.id === 'tashas-cauldron' &&
+    source.title === 'Tasha’s Cauldron of Everything'));
+});
+
 test('release links complete Wildemount and preserve the publisher’s Spelljammer alias', () => {
   const links = reviewedAdditionalSpellLinks('wildemount');
   assert.equal(links.length, 15);
