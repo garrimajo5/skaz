@@ -1,11 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(){this.children=[];}setAttribute(){}removeAttribute(){}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
-function fixture({late=false,level=3,failClasses=false,automaticRestriction=null,classId=null,manualEditors=true}={}){
+class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(){this.children=[];}addEventListener(type,listener){this['on'+type]=listener;}setAttribute(){}removeAttribute(){}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
+function fixture({late=false,level=3,failClasses=false,automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true}={}){
  let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,reloaded=0,finish,classReads=0,manualFocus;
  const notices=[];
- const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));return late?new Promise(r=>finish=r):Promise.resolve({ready:true,level,classId,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}}]});},plan:async()=>({}),preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
+ const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));return late?new Promise(r=>finish=r):Promise.resolve({ready:true,level,classId,sheetClass,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]});},plan:async()=>({}),preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
  const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,refreshAfterAdvancement:async()=>{refreshed++;},reloadAfterArtTransfer:async()=>{reloaded++;dialog.open=false;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},toast(message){notices.push(message);}});
+ const editorSource=readFileSync(new URL('../client/class-advancement.js',import.meta.url),'utf8');
+ const editor=vm.runInNewContext(editorSource+'\nSkazClassAdvancement;');
+ context.SkazClassAdvancement.classMismatchNotice=editor.classMismatchNotice;
  vm.runInContext(readFileSync(new URL('../client/class-advancement-shell.js',import.meta.url),'utf8'),context);
  return {document,notices,get manualFocus(){return manualFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get reloaded(){return reloaded;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(){root.children.find(n=>n.tagName==='label').children[0].value='fighter';await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
 }
@@ -37,6 +40,23 @@ test('class list failure can retry in the same dialog and focus the recovered co
  const select=fixtureWithRetry.root.children.find(node=>node.tagName==='label').children[0];
  assert.equal(fixtureWithRetry.document.activeElement,select);
  assert.equal(fixtureWithRetry.root.children.includes(retry),false);
+});
+
+test('a sheet class is suggested while a class with attached history stays locked',async()=>{
+ const sheetClass={slug:'fighter',name:'Воин'};
+ const f=fixture({sheetClass});await f.api.open();
+ const selection=f.root.children.find(node=>node.tagName==='label').children[0];
+ const notice=f.root.children.find(node=>node.className==='muted');
+ assert.equal(selection.value,'fighter');
+ assert.equal(selection.disabled,false);
+ assert.match(notice.textContent,/Из листа выбран класс «Воин»/);
+ selection.value='wizard';selection.onchange();
+ assert.match(notice.textContent,/«Воин».*«Волшебник»/);
+ const linked=fixture({sheetClass,classId:'wizard'});await linked.api.open();
+ const locked=linked.root.children.find(node=>node.tagName==='label').children[0];
+ assert.equal(locked.value,'wizard');
+ assert.equal(locked.disabled,true);
+ assert.equal(linked.root.children.some(node=>node.className==='muted'),false);
 });
 
 test('recognized multiclass sheet offers the existing manual editor directly',async()=>{
