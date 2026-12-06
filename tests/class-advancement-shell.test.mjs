@@ -1,12 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(){this.children=[];}setAttribute(){}removeAttribute(){}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
-function fixture({late=false,level=3,failClasses=false}={}){
- let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,reloaded=0,finish,classReads=0;
- const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));return late?new Promise(r=>finish=r):Promise.resolve({ready:true,level,classId:null,classes:[{slug:'fighter',name:{ru:'Воин'}}]});},plan:async()=>({}),preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
+function fixture({late=false,level=3,failClasses=false,automaticRestriction=null}={}){
+ let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,reloaded=0,finish,classReads=0,manualFocus;
+ const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));return late?new Promise(r=>finish=r):Promise.resolve({ready:true,level,classId:null,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}}]});},plan:async()=>({}),preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
- const context=vm.createContext({SkazStorage:{advancementScope:()=>current,refreshAfterAdvancement:async()=>{refreshed++;},reloadAfterArtTransfer:async()=>{reloaded++;dialog.open=false;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},toast(){}});
+ const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;}},SkazStorage:{advancementScope:()=>current,refreshAfterAdvancement:async()=>{refreshed++;},reloadAfterArtTransfer:async()=>{reloaded++;dialog.open=false;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},toast(){}});
  vm.runInContext(readFileSync(new URL('../client/class-advancement-shell.js',import.meta.url),'utf8'),context);
- return {document,get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get reloaded(){return reloaded;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(){root.children.find(n=>n.tagName==='label').children[0].value='fighter';await root.children.find(n=>n.tagName==='button').onclick();}};
+ return {document,get manualFocus(){return manualFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get reloaded(){return reloaded;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(){root.children.find(n=>n.tagName==='label').children[0].value='fighter';await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
 }
 test('closing after an attempted mutation refreshes the hero without resending the command',async()=>{
  const f=fixture();await f.api.open();await f.choose();await f.options.send('{}','bind');f.close();assert.equal(f.disposed,1);assert.equal(f.refreshed,1);f.sweep();assert.equal(f.refreshed,1);
@@ -22,7 +22,7 @@ test('closing during class loading prevents late controls from reappearing',asyn
 
 test('level twenty shell still opens the read-only class view and cleans up on close',async()=>{
  const f=fixture({level:20});await f.api.open();
- assert.ok(f.root.children.some(n=>n.tagName==='button'&&n.textContent==='Показать умения'));
+ assert.ok(f.root.children.flatMap(n=>[n,...n.children]).some(n=>n.tagName==='button'&&n.textContent==='Показать умения'));
  await f.choose();assert.ok(f.options);f.close();assert.equal(f.disposed,1);assert.equal(f.refreshed,0);
 });
 test('class list failure can retry in the same dialog and focus the recovered control',async()=>{
@@ -36,4 +36,16 @@ test('class list failure can retry in the same dialog and focus the recovered co
  const select=fixtureWithRetry.root.children.find(node=>node.tagName==='label').children[0];
  assert.equal(fixtureWithRetry.document.activeElement,select);
  assert.equal(fixtureWithRetry.root.children.includes(retry),false);
+});
+
+test('recognized multiclass sheet offers the existing manual editor directly',async()=>{
+ const f=fixture({automaticRestriction:'В листе указано несколько классов.'});
+ await f.api.open();
+ assert.equal(f.root.children.some(node=>node.tagName==='label'),false);
+ const manual=f.root.children.find(node=>node.tagName==='button');
+ assert.equal(manual.textContent,'Изменить уровни вручную');
+ assert.equal(f.document.activeElement,manual);
+ manual.onclick();
+ assert.equal(f.manualFocus,true);
+ assert.equal(f.options,undefined);
 });

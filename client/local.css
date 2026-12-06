@@ -187,6 +187,14 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 .own-sheet .action-row{gap:12px;overflow-wrap:anywhere}.own-sheet .action-row strong{min-width:0}.own-sheet .action-row span{white-space:nowrap}
 @media(max-width:480px){#sheet-form .dialog-actions{display:grid;grid-template-columns:1fr}}
 
+/* Use the outer scroll surface when the keyboard shrinks the manual level editor. */
+#dialog[data-dialog-viewport="form"] > #dialog-content:has(#sheet-form),
+#dialog[data-dialog-viewport="form"] #sheet-form { display:block; }
+#dialog[data-dialog-viewport="form"] #sheet-form .entity-fields {
+ overflow:visible;
+ scrollbar-gutter:auto;
+}
+
 /* Compact dialogs scroll as one surface so the headings cannot collapse the fields. */
 @media (max-height: 600px), (max-width: 600px) {
   #dialog-content:has(#place-form, #quest-form, #proposal-form, #sheet-form, .sheet-review) {

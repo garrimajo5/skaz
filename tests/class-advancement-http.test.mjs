@@ -140,3 +140,29 @@ test('cookie API confirms subclass explicitly, persists it with spells and rejec
  const state=f.store.read();assert.equal((await f.request('/api/import/active',{mutationId:randomUUID(),expectedRevision:state.revision,destination:'new-campaign',file:exported})).status,422);assert.deepEqual(f.store.read(),state);
  const readonly=await fixture(t,{write:false});assert.equal((await readonly.request(prefix+'apply',q)).status,403);f.revoke();assert.equal((await f.request(prefix+'plan?classId=wizard')).status,401);
 });
+
+
+test('explicit multiclass labels keep the manual sheet while every automatic path declines the calculation',async t=>{
+ const f=await fixture(t);
+ const sheet={...f.store.read().characterSheet,className:'Изобретатель 3 / Волшебник 6',level:9};
+ f.store.saveCharacterSheet(f.command({sheet}));
+ const before=f.store.read();
+ const classes=await (await f.request(prefix+'classes')).json();
+ assert.match(classes.automaticRestriction,/несколько классов/);
+ assert.equal(classes.ready,true);
+ const q=f.command({classId:'wizard',fromLevel:9,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:[]});
+ const bind=f.command({classId:'fighter',bindings:[],create:['class-fighter-second-wind']});
+ for(const [path,body] of [['plan?classId=wizard',null],['preview',q],['apply',q],['bind',bind]]){
+  const response=await f.request(prefix+path,body);
+  assert.equal(response.status,409,path);
+  assert.match((await response.json()).error,/несколько классов/);
+ }
+ assert.deepEqual(f.store.read(),before);
+ f.store.saveCharacterSheet(f.command({sheet:{...sheet,className:'Изобретатель 3 / Волшебник 7',level:10}}));
+ const saved=f.store.read();
+ assert.equal(saved.characterSheet.level,10);
+ assert.equal(saved.characterSheet.className,'Изобретатель 3 / Волшебник 7');
+ assert.deepEqual(saved.state,before.state);
+ assert.deepEqual(saved.spellbook,before.spellbook);
+ assert.equal(saved.advancement,before.advancement);
+});

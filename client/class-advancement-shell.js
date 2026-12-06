@@ -35,15 +35,24 @@ const SkazClassAdvancementShell=(()=>{
    try{
     const info=await transport.classes();
     if(closed)return;
-    if(!info.ready){
-     status.textContent='Сначала сохрани свой класс, уровень и характеристики на листе героя.';
+    const manual=document.createElement('button');
+    manual.type='button';
+    manual.textContent='Изменить уровни вручную';
+    manual.onclick=()=>{
+     if(!closed&&!loading&&same(captured,scope()))SkazCharacterSheet.edit({focusLevel:true});
+    };
+    if(info.automaticRestriction||!info.ready){
+     status.textContent=info.automaticRestriction||'Сначала сохрани свой класс, уровень и характеристики на листе героя.';
+     manual.className='primary';
+     root.append(manual);
+     if(wantsFocus(origin))manual.focus?.();
      return;
     }
     if(info.level>=20){
      const title=document.getElementById('class-advancement-title');
      if(title)title.textContent='Умения класса · 2014';
     }
-    status.textContent='Выбери класс по D&D 2014. Если мастер повышения не поддерживает нужные изменения, внеси их вручную на листе.';
+    status.textContent='Автоматическое повышение применяется к одному классу по D&D 2014. Если в листе несколько классов, выбери ручной путь.';
     const label=document.createElement('label');
     label.className='advancement-field';
     label.textContent=info.level>=20?'Класс для просмотра':'Класс для повышения';
@@ -68,7 +77,10 @@ const SkazClassAdvancementShell=(()=>{
     confirm.type='button';
     confirm.className='primary';
     confirm.textContent=info.level>=20?'Показать умения':'Продолжить с этим классом';
-    root.append(confirm);
+    const actions=document.createElement('div');
+    actions.className='dialog-actions';
+    actions.append(confirm,manual);
+    root.append(actions);
     if(wantsFocus(origin))(select.disabled?confirm:select).focus?.();
     confirm.onclick=async()=>{
      if(loading||closed)return;
@@ -84,6 +96,7 @@ const SkazClassAdvancementShell=(()=>{
      const classId=select.value;
      const classWasLocked=select.disabled;
      select.disabled=true;
+     manual.disabled=true;
      try{
       const first=await transport.plan(classId);
       if(closed)return;
@@ -106,6 +119,7 @@ const SkazClassAdvancementShell=(()=>{
       loading=false;
       if(!closed&&!editor){
        select.disabled=classWasLocked;
+       manual.disabled=false;
        confirm.removeAttribute('aria-disabled');
       }
      }

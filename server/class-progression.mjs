@@ -2,6 +2,21 @@ import {classFeatureDetails} from './class-features.mjs';
 import {readFileSync} from 'node:fs';
 const data=JSON.parse(readFileSync(new URL('../catalog/srd51-class-progression.json',import.meta.url),'utf8'));
 const classes=new Map(data.classes.map(c=>[c.slug,c]));
+const normalizeClassName=name=>name.normalize('NFC').trim().toLowerCase().replaceAll('ё','е');
+const classAliases=new Map(data.classes.flatMap(({slug,name})=>[slug,name.ru,name.en].map(alias=>[normalizeClassName(alias),slug])));
+classAliases.set('изобретатель','artificer');
+classAliases.set('artificer','artificer');
+
+// A free-form label can show that a single-class calculation is inapplicable.
+// Never derive a class level or establish advancement history from that label.
+export function automaticAdvancementRestriction(className){
+ if(typeof className!=='string')return null;
+ const namedClasses=className.split(/\s+и\s+|\s+and\s+|[/,+;]/iu).map(part=>{
+  const name=normalizeClassName(part).replace(/\s+[0-9]+(?:\s+(?:ур\.?|уров(?:ень|ня)|levels?))?$/u,'');
+  return classAliases.get(name);
+ }).filter(Boolean);
+ return new Set(namedClasses).size>1?'В листе указано несколько классов. Внеси новые уровни вручную: автоматическое повышение пока использует уровень одного класса.':null;
+}
 const integer=(n,min,max,label)=>{if(!Number.isSafeInteger(n)||n<min||n>max)throw new Error(label);return n;};
 export function classProgression(slug,level){
  integer(level,1,20,'Уровень должен быть от 1 до 20');
