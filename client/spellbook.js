@@ -50,14 +50,18 @@ const SkazSpellbook = (() => {
     if(changed&&!settled)return false;
     key=SkazStorage.snapshotKey();
     if(changed){
-      const focused=document.activeElement?.closest?.('[data-personal-spell]');
+      const active=document.activeElement;
+      const focusedCard=active?.closest?.('[data-personal-spell]');
+      const focusedPage=['personal-spell-prev','personal-spell-next'].includes(active?.id)?active:null;
+      const focused=focusedCard||focusedPage;
       acceptBook(next);
       refresh();
       if(focused&&!focused.isConnected&&document.activeElement===document.body){
         const region=document.getElementById('personal-spell-results');
-        const replacement=[...region?.querySelectorAll?.('[data-personal-spell]')||[]]
-          .find(button=>button.dataset.personalSpell===focused.dataset.personalSpell);
-        (replacement||region)?.focus({preventScroll:true});
+        const replacement=focusedPage?document.getElementById(focusedPage.id):
+          [...region?.querySelectorAll?.('[data-personal-spell]')||[]]
+            .find(button=>button.dataset.personalSpell===focusedCard.dataset.personalSpell);
+        (replacement&&!replacement.disabled?replacement:region)?.focus({preventScroll:true});
       }
       return true;
     }

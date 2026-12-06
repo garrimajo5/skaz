@@ -320,6 +320,26 @@ test('a settled same-hero change adopts new book records without replacing or re
  assert.equal(h.updateResources(true),false);
 });
 
+test('a settled book change restores the page button or focuses the results if it disappears',async()=>{
+ const h=harness(),entries=Array.from({length:14},(_,index)=>item(index));
+ h.view();h.tasks.shift()();h.requests[0].resolve({entries});await settle();
+ let markup=h.region.innerHTML;
+ Object.defineProperty(h.region,'innerHTML',{get:()=>markup,set(value){
+  if(h.activeControl()==='personal-spell-next')h.focusBody();
+  markup=value;
+ }});
+ h.focusControl('personal-spell-next');
+ h.setKey('hero:1');h.setQueuedBook({entries:[...entries,item(14)]});
+ assert.equal(h.updateResources(true),true);
+ assert.equal(h.activeControl(),'personal-spell-next');
+ assert.match(markup,/Найдено: 15/);
+
+ h.setKey('hero:2');h.setQueuedBook({entries:[item(0)]});
+ assert.equal(h.updateResources(true),true);
+ assert.equal(h.activeControl(),'personal-spell-results');
+ assert.match(markup,/Найдено: 1/);
+});
+
 test('a matching resource snapshot keeps the open book current without rendering the list again',async()=>{
  const h=harness(),entries=[item(1),item(2)];
  h.view();h.tasks.shift()();h.requests[0].resolve({entries});await settle();
