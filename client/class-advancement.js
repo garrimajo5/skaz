@@ -6,6 +6,15 @@ const SkazClassAdvancement=(()=>{
  const optionalNotices={'replace-known-spell':'При этом повышении правила разрешают заменить одно известное заклинание. Замена в мастере пока недоступна; продолжение сохранит прежние известные заклинания.','replace-invocation':'При этом повышении правила разрешают заменить одно воззвание. Замена в мастере пока недоступна; продолжение не меняет прежний выбор.'};
  const abilityNames={str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
  function el(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e;}
+ function classMismatchNotice(sheetClass,classId,className){
+  return sheetClass&&classId&&sheetClass.slug!==classId
+   ? 'В листе указан класс «'+sheetClass.name+'». Выбран класс «'+className+'».'
+   : '';
+ }
+ function classBindingNotice(data){
+  const mismatch=classMismatchNotice(data.sheetClass,data.classId,data.className);
+  return (mismatch?mismatch+' ':'')+'Подтверждение свяжет класс «'+data.className+'» с историей повышения.';
+ }
  function renderFeatureHelp(parent,info,feature){
       const details=el('details',undefined,parent);
       el('summary',info?.name||feature,details);
@@ -221,6 +230,7 @@ el('p','Подтверждается прежний покровитель Ис�
      for(const [value,text]of [['manual','Оставить ручным'],...(resource.canCreate?[['create','Создать новый счётчик']]:[]),...resource.counters.map(c=>[c.id,'Связать: '+c.name+' — '+c.current+'/'+c.max])]){const option=el('option',text,select);option.value=value;}
      selections.push({resource,select});
     }
+    el('p',classBindingNotice(data),fs);
     const bind=el('button','Подключить выбранные ресурсы',fs);bind.type='button';
     bind.onclick=()=>{if(running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save();};
    }
@@ -423,6 +433,7 @@ el('p','Подтверждается прежний покровитель Ис�
      summary.hidden=false;
      nextFocus=el('h3','Итог повышения',summary);
      nextFocus.tabIndex=-1;
+     if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
      el('p','Максимум хитов: '+data.maxHp+' → '+(data.maxHp+result.hitPoints.maximumDelta)+'. Текущие: '+data.hp+'.',summary);
      if(result.primalChampion){
       const {before,after}=result.primalChampion;
@@ -554,5 +565,5 @@ el('p','Подтверждается прежний покровитель Ис�
   try{await refresh();}catch(e){if(!closed)status.textContent=e.message;}
   return {get pending(){return !!pending||running;},destroy(){closed=true;epoch++;pending=null;root.replaceChildren();}};
  }
- return {mount};
+ return {mount,classMismatchNotice};
 })();

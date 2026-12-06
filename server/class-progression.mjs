@@ -7,6 +7,12 @@ const classAliases=new Map(data.classes.flatMap(({slug,name})=>[slug,name.ru,nam
 classAliases.set('изобретатель','artificer');
 classAliases.set('artificer','artificer');
 
+export function recognizedSheetClass(className){
+ if(typeof className!=='string')return null;
+ const match=classes.get(classAliases.get(normalizeClassName(className)));
+ return match?{slug:match.slug,name:match.name.ru}:null;
+}
+
 // A free-form label can show that a single-class calculation is inapplicable.
 // Never derive a class level or establish advancement history from that label.
 export function automaticAdvancementRestriction(className){

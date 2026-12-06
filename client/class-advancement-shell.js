@@ -70,9 +70,20 @@ const SkazClassAdvancementShell=(()=>{
      option.textContent=entry.name.ru;
      select.append(option);
     }
-    if(info.classId){
-     select.value=info.classId;
-     select.disabled=true;
+    select.value=info.classId||info.sheetClass?.slug||'';
+    select.disabled=!!info.classId;
+    if(info.sheetClass&&!info.classId){
+     const choiceNotice=document.createElement('p');
+     choiceNotice.className='muted';
+     choiceNotice.setAttribute('role','status');
+     const showChoice=()=>{
+      const name=info.classes.find(entry=>entry.slug===select.value)?.name.ru;
+      const mismatch=SkazClassAdvancement.classMismatchNotice(info.sheetClass,select.value,name);
+      choiceNotice.textContent=mismatch||(select.value?'Из листа выбран класс «'+info.sheetClass.name+'». Проверь выбор перед продолжением.':'');
+     };
+     showChoice();
+     select.addEventListener('change',showChoice);
+     root.append(choiceNotice);
     }
     const confirm=document.createElement('button');
     confirm.type='button';

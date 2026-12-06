@@ -16,6 +16,25 @@ async function fixture(t,{enabled=true,write=true}={}){
  return {store,request,command,revoke:()=>live=false};
 }
 const prefix='/api/class-advancement/';
+test('class picker and plan both report an exact sheet class without attaching history',async t=>{
+ const f=await fixture(t);
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ const fighter={slug:'fighter',name:'Воин'};
+ for(const [className,sheetClass] of [['  ВОИН  ',fighter],['Fighter',fighter],['Воин 4',null],['Ветеран',null],['Изобретатель',null]]){
+  f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className,subclass:'',level:4,counters:[]}}));
+  const before=f.store.read();
+  const picker=await (await f.request(prefix+'classes')).json();
+  assert.equal(picker.classId,null,className);
+  assert.deepEqual(picker.sheetClass,sheetClass,className);
+  const response=await f.request(prefix+'plan?classId=wizard');
+  assert.equal(response.status,200,className);
+  const plan=await response.json();
+  assert.equal(plan.classId,'wizard');
+  assert.deepEqual(plan.sheetClass,sheetClass,className);
+  assert.equal(plan.manualAdvancementAvailable,true);
+  assert.deepEqual(f.store.read(),before);
+ }
+});
 test('scoped HTTP preview writes nothing, apply is atomic and exact retry is safe',async t=>{
  const f=await fixture(t),classes=await f.request(prefix+'classes');assert.equal(classes.status,200);assert.equal((await classes.json()).classes.length,12);
  const planResponse=await f.request(prefix+'plan?classId=fighter');assert.equal(planResponse.status,200);const plan=await planResponse.json();assert.equal(plan.fromLevel,1);
