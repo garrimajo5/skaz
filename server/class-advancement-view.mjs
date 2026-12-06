@@ -16,7 +16,10 @@ import {AppError} from './state.mjs';
 import {classList,classProgression,classFeatureReference,previewClassLevel,spellChoiceOptions,classResourceMaximums,automaticAdvancementRestriction,recognizedSheetClass} from './class-progression.mjs';
 const spellKinds=new Set(['cantrips','known-spells','spellbook-spells','magical-secrets','mystic-arcanum']);
 export function advancementClasses(current){
- return {classes:classList(),classId:current.advancement?.classId??null,sheetClass:recognizedSheetClass(current.characterSheet?.className),level:current.characterSheet?.level??null,ready:!!current.characterSheet&&!!current.characterStats,automaticRestriction:automaticAdvancementRestriction(current.characterSheet?.className)};
+ const missingProfileParts=[];
+ if(!current.characterSheet)missingProfileParts.push('sheet');
+ if(!current.characterStats)missingProfileParts.push('stats');
+ return {classes:classList(),classId:current.advancement?.classId??null,sheetClass:recognizedSheetClass(current.characterSheet?.className),level:current.characterSheet?.level??null,ready:missingProfileParts.length===0,missingProfileParts,automaticRestriction:automaticAdvancementRestriction(current.characterSheet?.className)};
 }
 export function advancementView(current,classId,lookup){
  if(!current.characterSheet||!current.characterStats)throw new AppError(409,'Сначала сохрани свой класс, уровень и характеристики героя.');

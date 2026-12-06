@@ -36,6 +36,24 @@ test('class picker and plan both report an exact sheet class without attaching h
   assert.deepEqual(f.store.read(),before);
  }
 });
+test('the class list identifies the exact missing profile parts without allowing an incomplete plan',async t=>{
+ const f=await fixture(t),{characterSheet,characterStats}=f.store.read();
+ for(const [sheet,stats,missingProfileParts] of [
+  [null,null,['sheet','stats']],
+  [characterSheet,null,['stats']],
+  [null,characterStats,['sheet']],
+  [characterSheet,characterStats,[]]
+ ]){
+  f.store.saveCharacterSheet(f.command({sheet}));
+  f.store.saveCharacterStats(f.command({stats}));
+  const before=f.store.read();
+  const info=await (await f.request(prefix+'classes')).json();
+  assert.deepEqual(info.missingProfileParts,missingProfileParts);
+  assert.equal(info.ready,missingProfileParts.length===0);
+  assert.equal((await f.request(prefix+'plan?classId=fighter')).status,info.ready?200:409);
+  assert.deepEqual(f.store.read(),before);
+ }
+});
 test('scoped HTTP preview writes nothing, apply is atomic and exact retry is safe',async t=>{
  const f=await fixture(t),classes=await f.request(prefix+'classes');assert.equal(classes.status,200);assert.equal((await classes.json()).classes.length,12);
  const planResponse=await f.request(prefix+'plan?classId=fighter');assert.equal(planResponse.status,200);const plan=await planResponse.json();assert.equal(plan.fromLevel,1);
