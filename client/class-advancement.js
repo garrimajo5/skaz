@@ -90,6 +90,26 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
+ function bindChoiceSearch(search,list,rows,empty){
+  empty.setAttribute('role','status');
+  function update(){
+   const query=search.value.trim().toLocaleLowerCase('ru');
+   const focused=document.activeElement;
+   let hasMatch=false,returnFocus=false;
+   for(const {element,box,searchText} of rows){
+    const matches=searchText.includes(query);
+    hasMatch||=matches;
+    element.hidden=!matches&&!box?.checked;
+    if(box&&element.hidden&&box===focused)returnFocus=true;
+   }
+   const message=!hasMatch&&query?'По запросу ничего не найдено':'';
+   if(empty.textContent!==message)empty.textContent=message;
+   if(returnFocus)search.focus();
+  }
+  search.addEventListener('input',update);
+  list.addEventListener('change',update);
+  return update;
+ }
  async function mount(root,{load,preview,send,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -110,7 +130,13 @@ el('p','Подтверждается прежний покровитель Ис�
   function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
   function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;validation.hidden=true;validation.textContent='';clearSummary();}
-  form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);form.addEventListener('change',()=>updateDependentChoices());form.addEventListener('submit',e=>e.preventDefault());
+  form.addEventListener('input',event=>{if(event.target?.type!=='search')invalidate();});
+  form.addEventListener('change',event=>{
+   if(event.target?.type==='search')return;
+   invalidate();
+   updateDependentChoices();
+  });
+  form.addEventListener('submit',e=>e.preventDefault());
   async function refresh({preserveSelection=false}={}){
    const mark=++epoch;
    const fresh=await load();
@@ -250,18 +276,18 @@ el('p','Подтверждается прежний покровитель Ис�
     }else if(choice.kind==='invocations'&&data.invocationOptions?.[choice.id]?.length){
      el('p','Выбери '+choice.count+' разных воззвания. Сохраняется выбор; эффекты и применение остаются ручными. Требования договора и Мистического заряда проверяются по итоговому выбору этого повышения.',fs);
      const count=el('p','Выбрано 0 из '+choice.count,fs);count.setAttribute('aria-live','polite');const rows=[];
-     const searchLabel=el('label','Найти воззвание',fs),search=el('input',undefined,searchLabel);search.type='search';
-     const list=el('div',undefined,fs);list.className='advancement-spells';const searchRows=[];
+     const searchLabel=el('label','Найти воззвание',fs),search=el('input',undefined,searchLabel);search.type='search';searchLabel.className='advancement-field';
+     const empty=el('div','',fs),list=el('div',undefined,fs);list.className='advancement-spells';const searchRows=[];
      const reasonNames={'warlock-level':'нужен больший уровень колдуна','pact':'нужен подтверждённый дар договора','eldritch-blast':'нужен Мистический заряд в личной книге','already-known':'уже изучено','additional-choice':'нужен отдельный выбор ритуалов, пока не подключён'};
      for(const option of data.invocationOptions[choice.id]){
       const wrapper=el('div',undefined,list);let checkbox=null;
       if(option.eligible){const label=el('label',undefined,wrapper),box=el('input',undefined,label);checkbox=box;box.type='checkbox';box.value=option.id;el('span',option.name,label);rows.push(box);box.addEventListener('change',()=>count.textContent='Выбрано '+rows.filter(r=>r.checked).length+' из '+choice.count);}
       else el('p',option.name+' — '+option.reasons.map(r=>reasonNames[r]||r).join('; ')+'.',wrapper);
-      renderFeatureHelp(wrapper,option,option.key);searchRows.push({wrapper,checkbox,text:(option.name+' '+option.text).toLocaleLowerCase('ru')});
+      renderFeatureHelp(wrapper,option,option.key);searchRows.push({element:wrapper,box:checkbox,searchText:(option.name+' '+option.text).toLocaleLowerCase('ru')});
      }
-     search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('ru');for(const row of searchRows)row.wrapper.hidden=!row.checkbox?.checked&&!row.text.includes(q);});
+     const updateFilter=bindChoiceSearch(search,list,searchRows,empty);
      const rituals=ritualPicker(fs,data);
-     for(const row of rows)row.addEventListener('change',()=>rituals.root.hidden=!rows.some(r=>r.checked&&r.value==='book-of-ancient-secrets'));invocationFields.push({choice,rows,rituals,count});
+     for(const row of rows)row.addEventListener('change',()=>rituals.root.hidden=!rows.some(r=>r.checked&&r.value==='book-of-ancient-secrets'));invocationFields.push({choice,rows,rituals,count,updateFilter});
      controls.set(choice.id,()=>rows.filter(r=>r.checked).map(r=>r.value==='book-of-ancient-secrets'?{id:r.value,rituals:rituals.read()}:r.value));
     }else if(choice.kind==='metamagic'&&data.metamagicOptions?.[choice.id]?.length){
      el('p','Выбери '+choice.count+' разных варианта. Сохраняется выбор, а применение к заклинанию и расход очков остаются ручными.',fs);
@@ -281,13 +307,27 @@ el('p','Подтверждается прежний покровитель Ис�
      select.addEventListener('change',()=>{help.textContent=data.styleOptions[choice.id].find(s=>s.id===select.value)?.text||'Стиль ещё не выбран.';});
      controls.set(choice.id,()=>select.value?[select.value]:[]);
     }else if(data.options[choice.id]){
-     const searchLabel=el('label','Найти заклинание',fs),search=el('input',undefined,searchLabel);search.type='search';
+     const searchLabel=el('label','Найти заклинание',fs),search=el('input',undefined,searchLabel);search.type='search';searchLabel.className='advancement-field';
      const count=el('p','Выбрано 0 из '+choice.count,fs);count.setAttribute('aria-live','polite');
-     const list=el('div',undefined,fs);list.className='advancement-spells';const rows=[];
-     for(const spell of data.options[choice.id]){const l=el('label',undefined,list),box=el('input',undefined,l);box.type='checkbox';box.name=choice.id;box.value=spell.spellId;if(spell.expandedSource){box.disabled=data.selectedSubclass?.id!=='warlock-fiend';fiendRows.push({box,update:()=>count.textContent='Выбрано '+rows.filter(r=>r.box.checked).length+' из '+choice.count});}el('span',spell.name.ru+' / '+spell.name.en+' · '+(spell.level===0?'заговор':spell.level+' круг')+(spell.expandedSource?' · расширенный список Исчадия':''),l);rows.push({l,box,search:(spell.name.ru+' '+spell.name.en).toLocaleLowerCase('ru')});}
-     search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('ru');for(const r of rows)r.l.hidden=!r.box.checked&&!r.search.includes(q);});
-     list.addEventListener('change',()=>{const n=rows.filter(r=>r.box.checked).length;count.textContent='Выбрано '+n+' из '+choice.count;});
-     if(['lore-secrets','magical-secrets'].includes(choice.kind)){secretFields.push({rows,count,choice});el('p','Заклинание или заговор, выбранные выше обычным способом, нельзя одновременно выбрать Магической тайной.',fs);}
+     const empty=el('div','',fs),list=el('div',undefined,fs);list.className='advancement-spells';const rows=[];
+     for(const spell of data.options[choice.id]){
+      const label=el('label',undefined,list),box=el('input',undefined,label);
+      box.type='checkbox';
+      box.name=choice.id;
+      box.value=spell.spellId;
+      if(spell.expandedSource){
+       box.disabled=data.selectedSubclass?.id!=='warlock-fiend';
+       fiendRows.push({box,update:()=>{updateFilter();updateCount();}});
+      }
+      const circle=spell.level===0?'заговор':spell.level+' круг';
+      const source=spell.expandedSource?' · расширенный список Исчадия':'';
+      el('span',spell.name.ru+' / '+spell.name.en+' · '+circle+source,label);
+      rows.push({element:label,box,searchText:(spell.name.ru+' '+spell.name.en).toLocaleLowerCase('ru')});
+     }
+     const updateFilter=bindChoiceSearch(search,list,rows,empty);
+     const updateCount=()=>count.textContent='Выбрано '+rows.filter(r=>r.box.checked).length+' из '+choice.count;
+     list.addEventListener('change',updateCount);
+     if(['lore-secrets','magical-secrets'].includes(choice.kind)){secretFields.push({rows,updateFilter,updateCount});el('p','Заклинание или заговор, выбранные выше обычным способом, нельзя одновременно выбрать Магической тайной.',fs);}
      controls.set(choice.id,()=>choice.kind==='lore-secrets'?{spellIds:rows.filter(r=>r.box.checked).map(r=>r.box.value)}:rows.filter(r=>r.box.checked).map(r=>r.box.value));
     }else{blocked=true;el('p',data.choiceNotices?.[choice.id]||'Этот обязательный выбор пока не подключён. Повышение не будет сохранено.',fs);}
    }
@@ -299,7 +339,14 @@ el('p','Подтверждается прежний покровитель Ис�
      for(const option of field.querySelectorAll('option')){const source=data.wizardOptions[choice.id].find(o=>o.id===option.value);option.disabled=Boolean(source&&((source.requiresNewSpell&&!newIds.has(source.id))||(choice.kind==='signature-spells'&&fields.some(other=>other!==field&&other.value===source.id))));if(option.disabled&&field.value===option.value)field.value='';}
     }
      const ordinarySpellIds=new Set(data.plan.choices.filter(c=>['known-spells','cantrips'].includes(c.kind)).flatMap(c=>controls.get(c.id)?.()||[]));
-     for(const item of secretFields){for(const {box}of item.rows){box.disabled=ordinarySpellIds.has(box.value);if(box.disabled)box.checked=false;}item.count.textContent='Выбрано '+item.rows.filter(r=>r.box.checked).length+' из '+item.choice.count;}
+     for(const {rows,updateFilter,updateCount} of secretFields){
+      for(const {box} of rows){
+       box.disabled=ordinarySpellIds.has(box.value);
+       if(box.disabled)box.checked=false;
+      }
+      updateFilter();
+      updateCount();
+     }
      const pactChoice=data.plan.choices.find(c=>c.kind==='pact-boon'),pact=pactChoice?controls.get(pactChoice.id)?.():data.selectedPact;
      const newCantrips=data.plan.choices.filter(c=>c.kind==='cantrips').flatMap(c=>controls.get(c.id)?.()||[]);
      const hasNewBlast=[...newCantrips,...(pact?.cantrips||[])].includes('srd51:2014:spell:eldritch-blast');
@@ -311,7 +358,7 @@ el('p','Подтверждается прежний покровитель Ис�
        if(field.disabled){if(item.select&&item.select.value===field.value)item.select.value='';else if(!item.select)field.checked=false;}
       }
       if(item.select){item.rituals.root.hidden=item.select.value!=='book-of-ancient-secrets';item.help.textContent=sources.find(o=>o.id===item.select.value)?.text||'Замена не выбрана.';}
-      else{item.rituals.root.hidden=!item.rows.some(r=>r.checked&&r.value==='book-of-ancient-secrets');item.count.textContent='Выбрано '+item.rows.filter(r=>r.checked).length+' из '+item.choice.count;}
+      else{item.rituals.root.hidden=!item.rows.some(r=>r.checked&&r.value==='book-of-ancient-secrets');item.updateFilter();item.count.textContent='Выбрано '+item.rows.filter(r=>r.checked).length+' из '+item.choice.count;}
      }
    };updateDependentChoices();
    const reviews=[];
