@@ -421,10 +421,40 @@ test('preview conflict keeps choices visible until explicit reconciliation loads
  assert.equal(fixture.document.activeElement,reconcile);
  assert.match(fixture.status(),/План временно недоступен/);
  await reconcile.onclick();
- assert.equal(fixture.document.activeElement.textContent,'Воин: 4 → 5');
+ assert.equal(fixture.document.activeElement,check);
+ assert.equal(roll.value,'5');
+ assert.equal(roll.disabled,false);
  assert.equal(reconcile.hidden,true);
  assert.equal(check.hidden,false);
  await check.onclick();
  assert.deepEqual(previews.map(command=>command.expectedRevision),[2,4]);
+ assert.equal(previews[1].hpRoll,5);
  assert.equal(sendCount,0);
+});
+
+
+test('preview reconciliation rebuilds the choices when the server plan changes',async()=>{
+ const fixture=environment();
+ let loads=0,previewed;
+ await fixture.mount(fixture.root,{
+  load:async()=>++loads===1?data():{...data(),revision:3,fromLevel:5},
+  preview:async command=>{
+   if(command.expectedRevision===2)throw Object.assign(Error('Герой изменился'),{status:409});
+   previewed=command;
+   return summary();
+  },
+  send:async()=>saved()
+ });
+ const check=fixture.button('Проверить повышение');
+ const staleRoll=walk(fixture.root).find(node=>node.name==='hpRoll');
+ staleRoll.value='9';
+ await check.onclick();
+ await fixture.button('Обновить план').onclick();
+ assert.equal(fixture.document.activeElement.textContent,'Воин: 5 → 6');
+ const freshRoll=walk(fixture.root).find(node=>node.name==='hpRoll');
+ assert.notEqual(freshRoll,staleRoll);
+ assert.equal(freshRoll.value,'');
+ await check.onclick();
+ assert.equal(previewed.fromLevel,5);
+ assert.equal(previewed.hpRoll,null);
 });

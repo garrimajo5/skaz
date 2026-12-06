@@ -101,13 +101,28 @@ el('p','Подтверждается прежний покровитель Ис�
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
-  let planTitle;
+  let planTitle,displayedPlan;
+  let reconcilePreview=false;
+  // Every server field except the revision and the hit totals may affect current choices.
+  const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
   function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
   function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearSummary();}
   form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);form.addEventListener('change',()=>updateDependentChoices());form.addEventListener('submit',e=>e.preventDefault());
-  async function refresh(){
-   const mark=++epoch;const data=await load();if(closed||mark!==epoch)return;
+  async function refresh({preserveSelection=false}={}){
+   const mark=++epoch;
+   const fresh=await load();
+   if(closed||mark!==epoch)return false;
+   if(preserveSelection&&displayedPlan&&planConfiguration(displayedPlan)===planConfiguration(fresh)){
+    const {revision,hp,maxHp}=fresh;
+    Object.assign(displayedPlan,{revision,hp,maxHp});
+    invalidate();
+    lock(false);
+    check.hidden=false;
+    status.textContent='План обновлён. Проверь итог ещё раз.';
+    return true;
+   }
+   const data=displayedPlan={...fresh};
    disabledBeforeLock.clear();updateDependentChoices=()=>{};form.replaceChildren();invalidate();
    check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
@@ -357,6 +372,7 @@ el('p','Подтверждается прежний покровитель Ис�
      if(closed)return;
      status.textContent=error.message;
      if(error.status===409){
+      reconcilePreview=true;
       check.hidden=true;
       reconcile.hidden=false;
       nextFocus=reconcile;
@@ -430,10 +446,11 @@ el('p','Подтверждается прежний покровитель Ис�
    reconcile.setAttribute('aria-disabled','true');
    status.textContent='Сверяю состояние героя…';
    try{
-    await refresh();
+    const retained=await refresh({preserveSelection:reconcilePreview});
     if(!closed){
      reconcile.hidden=true;
-     restoreFocus(origin,planTitle);
+     reconcilePreview=false;
+     restoreFocus(origin,retained?check:planTitle);
     }
    }catch(error){
     if(!closed)status.textContent=error.message;
