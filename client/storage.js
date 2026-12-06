@@ -345,7 +345,7 @@ const SkazStorage = (() => {
       ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
   }
   const sameWorkspaceContext=context=>Boolean(activeContext&&['campaignId','characterId','sessionId'].every(key=>activeContext[key]===context?.[key]));
-  const advancementPages=['library','play','spells'];
+  const advancementPages=['library','play','spells','inventory'];
   function apply(payload,{retainPages=[]}={}) {
     requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
@@ -393,7 +393,8 @@ const SkazStorage = (() => {
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     status = 'loading'; message = ''; paint();
     try {
-      const includeInventory=retainPages.includes('play')&&document.body?.dataset?.page==='play';
+      const destination=document.body?.dataset?.page;
+      const includeInventory=retainPages.includes(destination)&&['play','inventory'].includes(destination);
       const payload = await request(includeInventory?'/api/workspace?include=inventory':'/api/workspace');
       if (payload.schemaVersion !== 1 || !payload.state) throw new Error('Неподдерживаемая версия сервера');
       const reuseScreen=loaded&&retainPages.includes(document.body?.dataset?.page)&&sameWorkspaceContext(payload.context);
@@ -850,9 +851,12 @@ const SkazStorage = (() => {
       if(stillLoading())modal('<h2>Не удалось загрузить кампании</h2><p>Проверь соединение и открой список снова.</p>');
     }
   }
-  function queuedInventory({includeConflict=false}={}){
-    const snapshot=resourceQueue?.length?resourceReadSnapshot(includeConflict):null;
+  function inventoryFromResources(includeConflict=false){
+    const snapshot=resourceReadSnapshot(includeConflict);
     return Array.isArray(snapshot?.inventory)?{revision,context:activeContext,entries:snapshot.inventory,undo:null}:null;
+  }
+  function queuedInventory({includeConflict=false}={}){
+    return resourceQueue?.length?inventoryFromResources(includeConflict):null;
   }
   let inventorySerial=0,mountedInventory=null;
   function updateInventoryResources(root){
@@ -978,7 +982,13 @@ const SkazStorage = (() => {
     const visible=()=>token===inventorySerial && (inPage ? typeof page!=='undefined' && page==='inventory' && root && root===document.getElementById('inventory-page') && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
     if(!previous)paintInventory(`<h2 id="inventory-view">${inPage?'Предметы':'Инвентарь'}</h2><p role="status">Загружаем предметы…</p>`);
     try {
-      const data = projected || await request('/api/inventory').catch(error=>{if(canResource()&&inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext))return {...inventoryCache,undo:null};throw error;});
+      const data = projected || await request('/api/inventory').catch(error=>{
+        if([401,403,404].includes(error.status)||!canResource()||version!==revision||key!==contextKey())throw error;
+        const confirmed=inventoryFromResources();
+        if(confirmed)return confirmed;
+        if(inventoryCache?.revision===version&&JSON.stringify(inventoryCache.context)===key)return {...inventoryCache,undo:null};
+        throw error;
+      });
       if (!visible()) return;
       if (JSON.stringify(data.context) !== key || data.revision !== revision) {
         paintInventory('<h2>Игра изменилась в другой вкладке</h2><p role="alert">Обнови данные перед просмотром инвентаря.</p><button id="inventory-reload">Обновить данные</button>');
@@ -1095,6 +1105,11 @@ const SkazStorage = (() => {
         if(inPage&&refocus)$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`)?.focus({preventScroll:true});
       }
       drawInventory();
+      if(previous&&activeFilter?.id==='inventory-undo'&&(!activeFilter.isConnected||activeFilter.disabled)&&
+        (document.activeElement===document.body||document.activeElement===activeFilter)){
+        const undo=root.querySelector('#inventory-undo:not(:disabled)');
+        (undo||root.querySelector('#inventory-query'))?.focus();
+      }
       if(focusedWriteAction?.disabled&&(document.activeElement===focusedWriteAction||document.activeElement===document.body)){
         const read=focusedWriteAction.closest('[data-inventory-index]')?.querySelector('[data-inventory-read]');
         ((read?.isConnected&&read)||root).focus({preventScroll:true});
@@ -1125,13 +1140,17 @@ const SkazStorage = (() => {
           button.focus();
         }
       }
-    } catch {
+    } catch(error) {
       if(!visible())return;
-      paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">Проверь соединение.</p><button id="inventory-retry">Повторить</button>');
-      $('#inventory-retry').onclick = () => {
+      const focusRetry=previous&&root.contains(document.activeElement);
+      const message=[401,403,404].includes(error.status)?'Проверь вход и доступ к выбранной игре.':'Проверь соединение.';
+      paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button>');
+      const retry=$('#inventory-retry');
+      retry.onclick=()=>{
         if(inPage)document.getElementById('inventory-page')?.focus({preventScroll:true});
         return inventory({returnToRead});
       };
+      if(focusRetry)retry.focus();
     }
   }
   function readInventoryItem(item, returnToRead) {

@@ -1528,7 +1528,7 @@ test('a confirmed advancement updates the active sheet without reading again or 
  assert.equal(h.api.pendingCount(),1);
 });
 test('advancement updates compatible screens in place after confirmation and reconciliation',async()=>{
- for(const page of ['library','play','spells','hero']){
+ for(const page of ['library','play','spells','inventory','hero']){
   const initial={...payload(10),characterSheet:ownSheet()};
   const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
   const fresh={...saved,revision:12};
@@ -1549,8 +1549,34 @@ test('advancement updates compatible screens in place after confirmation and rec
   await h.api.refreshAfterAdvancement();
   assert.deepEqual(renders.at(-1),[undefined,undefined],page);
   assert.equal(h.api.sheet().level,1);
-  const refreshUrl=page==='play'?'/api/workspace?include=inventory':'/api/workspace';
+  const refreshUrl=['play','inventory'].includes(page)?'/api/workspace?include=inventory':'/api/workspace';
   assert.deepEqual(requests,['/api/workspace',refreshUrl,refreshUrl],page);
+ }
+});
+test('inventory read failures after advancement keep only a matching authorized snapshot',async()=>{
+ for(const status of [503,401,403,404]){
+  const initial={...payload(10),characterSheet:ownSheet()};
+  const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},
+    inventory:[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}]};
+  const h=harness(memory(),memory(),async url=>{
+   if(url==='/api/workspace')return response(initial);
+   assert.equal(url,'/api/inventory');
+   return {ok:false,status,json:async()=>({})};
+  },undefined,undefined,true);
+  h.advancementEnabled();
+  h.setPage('inventory');
+  h.document.body.dataset.page='inventory';
+  await h.api.boot();
+  assert.equal(h.api.acceptAdvancement(saved),true);
+  await h.api.inventory();
+  if(status===503){
+   assert.match(h.pageHtml(),/Зелье лечения/);
+   assert.match(h.pageHtml(),/2 шт\./);
+   assert.doesNotMatch(h.pageHtml(),/id="inventory-undo"/);
+  }else{
+   assert.match(h.pageHtml(),/Проверь вход и доступ/);
+   assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+  }
  }
 });
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
