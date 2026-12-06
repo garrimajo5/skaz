@@ -2,7 +2,13 @@
 const SkazClassAdvancementShell=(()=>{
  const mounted=new Set(),scope=()=>SkazStorage.advancementScope?.();
  const same=(a,b)=>a&&b&&a.identity===b.identity&&a.viewId===b.viewId&&a.characterId===b.characterId&&a.sessionId===b.sessionId;
- function sweep(){for(const item of mounted)if(!item.root.isConnected||!document.getElementById('dialog')?.open||!same(item.scope,scope()))item.destroy();}
+ function sweep(){
+  const current=scope(),dialogOpen=document.getElementById('dialog')?.open;
+  for(const item of mounted){
+   const sameScope=same(item.scope,current);
+   if(!sameScope||!item.root.isConnected||!dialogOpen)item.destroy({finishWrite:sameScope});
+  }
+ }
  async function open(){
   const captured=scope();
   if(!captured)return toast('Повышение сейчас недоступно. Сначала сохрани изменения героя.');
@@ -19,22 +25,37 @@ const SkazClassAdvancementShell=(()=>{
    SkazClassAdvancement.setButtonWaiting(button,label);
    pendingStatus.textContent=label||'';
   }
-  let closed=false,editor=null,loading=false,refreshOnClose=false,releaseSession;
-  const item={root,scope:captured,destroy(){
+  let closed=false,editor=null,loading=false,writing=false,detachedReceipt=false,refreshOnClose=false,releaseSession;
+  const currentScope=()=>same(captured,scope());
+  const transport=SkazClassAdvancementTransport.create({scope:captured,isCurrent:currentScope});
+  function refreshClosedSheet(){
+   if(!refreshOnClose||!currentScope())return;
+   refreshOnClose=false;
+   void SkazStorage.refreshAfterAdvancement();
+  }
+  const item={root,scope:captured,destroy({finishWrite=false}={}){
    if(closed)return;
    closed=true;
-   transport.destroy();
+   detachedReceipt=finishWrite&&writing;
+   if(!finishWrite)refreshOnClose=false;
+   transport.destroy({keepReceipt:detachedReceipt});
    editor?.destroy();
    releaseExit();
-   releaseSession?.();
    mounted.delete(item);
    root.replaceChildren();
-   if(refreshOnClose&&same(captured,scope()))void SkazStorage.refreshAfterAdvancement();
+   if(!detachedReceipt){
+    releaseSession?.();
+    refreshClosedSheet();
+   }
   }};
   const releaseExit=SkazPrivateExit.register(root,()=>editor?.writeUnconfirmed===true);
   mounted.add(item);
-  releaseSession=SkazPersonalArtSession.register(item.destroy);
-  const transport=SkazClassAdvancementTransport.create({scope:captured,isCurrent:()=>!closed&&same(captured,scope())});
+  releaseSession=SkazPersonalArtSession.register(()=>{
+   detachedReceipt=false;
+   refreshOnClose=false;
+   if(closed)transport.destroy();
+   else item.destroy();
+  });
   const wantsFocus=origin=>document.activeElement===origin||document.activeElement===document.body;
   const manualAvailable=()=>SkazStorage.profileEditorsAvailable?.()!==false;
   function profileAction(label,openEditor){
@@ -186,7 +207,21 @@ const SkazClassAdvancementShell=(()=>{
        preview:command=>transport.preview(command),
        onBack:!info.classId?showPicker:undefined,
        onManual:!info.classId&&manualAvailable()?manual.onclick:undefined,
-       send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
+       send:async(body,kind)=>{
+        refreshOnClose=true;
+        writing=true;
+        try{
+         const result=await transport.send(body,kind);
+         if(detachedReceipt&&currentScope()&&SkazStorage.acceptAdvancement(result))refreshOnClose=false;
+         return result;
+        }finally{
+         writing=false;
+         if(closed){
+          releaseSession?.();
+          refreshClosedSheet();
+         }
+        }
+       },
        onSaved:result=>{
         if(!same(captured,scope()))return;
         if(!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');

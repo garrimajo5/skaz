@@ -6,12 +6,16 @@ const SkazClassAdvancementTransport=(()=>{
   Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
   const abort=new AbortController();let closed=false;
-  function check(){if(closed||!isCurrent())throw Error('Герой, сеанс или права изменились. Открой повышение заново.');}
+  function check(receivingWrite=false){
+   if(abort.signal.aborted||(!receivingWrite&&closed)||!isCurrent()){
+    throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
+   }
+  }
   async function call(path,body,{write=false}={}){
    check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
-   check();
+   check(write);
    const value=await response.json().catch(()=>null);
-   check();
+   check(write);
    if(!value||typeof value!=='object'||Array.isArray(value)){
     throw Error(write?'Ответ не удалось прочитать. Сохранение могло завершиться.':'Не удалось прочитать ответ сервера. Повтори запрос.');
    }
@@ -57,7 +61,10 @@ const SkazClassAdvancementTransport=(()=>{
     if(value?.context?.characterId!==q.characterId||value?.affectedContext?.characterId!==q.characterId||!Number.isSafeInteger(value.revision)||value.revision<=q.expectedRevision||ledger?.classId!==q.classId||!recorded||!Number.isSafeInteger(value?.characterSheet?.level)||!Number.isSafeInteger(value?.state?.maxHp))throw Error('Сервер не подтвердил происхождение изменения. Повтори ту же команду.');
     return value;
    },
-   destroy(){closed=true;abort.abort();}
+   destroy({keepReceipt=false}={}){
+    closed=true;
+    if(!keepReceipt)abort.abort();
+   }
   };
  }
  return {create,incompletePlanMessage};
