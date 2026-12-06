@@ -330,14 +330,35 @@ test('missing feature description remains visible with manual review and no inve
  assert.equal(walk(e.root).filter(n=>n.tagName==='a').length,0);
 });
 
-test('two feature confirmations remain independent even when descriptions are expanded',async()=>{
- const e=environment();let command;
+test('two required feature checks give guidance independently with their explanations expanded',async()=>{
+ const e=environment(),previews=[];
  const keys=['Reckless Attack','Danger Sense'];
- await e.mount(e.root,{load:async()=>({...data(),plan:{choices:[],requiresFeatureReview:keys,featureDetails:keys.map((key,i)=>({key,name:['Безрассудная атака','Чувство опасности'][i],text:'Условия применения вручную.'}))}}),preview:async body=>{command=body;return summary();},send:async()=>saved()});
- const boxes=walk(e.root).filter(n=>n.type==='checkbox');boxes[0].checked=true;
- await e.button('Проверить повышение').onclick();assert.deepEqual(Array.from(command.reviewedFeatures),['Reckless Attack']);
- boxes[1].checked=true;boxes[1].emit('change');assert.equal(e.button('Подтвердить повышение').hidden,true);
- await e.button('Проверить повышение').onclick();assert.deepEqual(Array.from(command.reviewedFeatures),keys);
+ const names=['Безрассудная атака','Чувство опасности'];
+ await e.mount(e.root,{
+  load:async()=>({...data(),plan:{choices:[],requiresFeatureReview:keys,featureDetails:keys.map((key,i)=>({key,name:names[i],text:'Условия применения вручную.'}))}}),
+  preview:async command=>{previews.push(command);return summary();},send:async()=>{throw Error('preview cannot save');}
+ });
+ const check=e.button('Проверить повышение');
+ const go=e.button('К непроверенному умению');
+ const alert=walk(e.root).find(node=>node.role==='alert');
+ const boxes=walk(e.root).filter(node=>node.type==='checkbox');
+ for(const details of walk(e.root).filter(node=>node.tagName==='details'))details.open=true;
+ for(const [index,name]of names.entries()){
+  check.focus();
+  await check.onclick();
+  assert.match(alert.textContent,new RegExp(name));
+  assert.equal(e.document.activeElement,alert);
+  assert.equal(go.hidden,false);
+  assert.equal(previews.length,0);
+  go.onclick();
+  assert.equal(e.document.activeElement,boxes[index]);
+  boxes[index].checked=true;
+  boxes[index].emit('change');
+  assert.equal(go.hidden,true);
+ }
+ await check.onclick();
+ assert.deepEqual(Array.from(previews[0].reviewedFeatures),keys);
+ assert.equal(e.button('Подтвердить повышение').hidden,false);
 });
 
 test('prior feature reference is read-only and never adds receipt confirmations',async()=>{
