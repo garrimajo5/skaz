@@ -535,7 +535,10 @@ el('p','Подтверждается прежний покровитель Ис�
      preserveChoicesOnRefresh=true;
      invalidate();
     }
-    showActionError(error.message+(error.notApplied?' Команда не применена. Сверь героя перед новым выбором.':' Для безопасного повтора используй ту же команду.'));
+    const recovery=error.notApplied
+     ? (previousUnconfirmed?' Повтор отклонён. Результат первой записи неизвестен. Сверь героя.':' Команда не применена. Сверь героя перед новым выбором.')
+     : ' Для безопасного повтора используй ту же команду.';
+    showActionError(error.message+recovery);
     nextFocus=error.notApplied?reconcile:retry;
    }finally{
     running=false;
@@ -550,25 +553,25 @@ el('p','Подтверждается прежний покровитель Ис�
    if(running||closed||reconcile.hidden)return;
    const origin=document.activeElement;
    running=true;
-   pending=null;
    candidate=null;
    retry.hidden=true;
    check.hidden=true;
    check.disabled=true;
    reconcile.setAttribute('aria-disabled','true');
    clearActionError();
-   writeUnconfirmed=false;
    status.textContent='Сверяю состояние героя…';
    try{
     const retained=await refresh({preserveSelection:preserveChoicesOnRefresh});
     if(!closed){
+     pending=null;
+     writeUnconfirmed=false;
      reconcile.hidden=true;
      preserveChoicesOnRefresh=false;
      restoreFocus(origin,retained?check:planTitle);
     }
    }catch(error){
     if(!closed){
-     showActionError(error.message);
+     showActionError(error.message+(writeUnconfirmed?' Результат первой записи пока неизвестен.':''));
      restoreFocus(origin,reconcile);
     }
    }finally{

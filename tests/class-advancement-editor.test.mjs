@@ -22,9 +22,9 @@ test('definite conflict requires explicit reconciliation, reloads revision and n
 });
 
 test('a rejected retry does not settle whether the original command was applied',async()=>{
- const e=environment();let sends=0;
+ const e=environment();let sends=0,loads=0;
  const editor=await e.mount(e.root,{
-  load:async()=>data(),
+  load:async()=>{if(++loads===2)throw Error('No connection');return data();},
   preview:async()=>summary(),
   send:async()=>{if(++sends===1)throw Error('response lost');throw Object.assign(Error('Access denied'),{notApplied:true});}
  });
@@ -32,7 +32,12 @@ test('a rejected retry does not settle whether the original command was applied'
  await e.button('Подтвердить повышение').onclick();
  await e.button('Повторить сохранение').onclick();
  assert.equal(editor.writeUnconfirmed,true);
+ const alert=walk(e.root).find(node=>node.role==='alert');
+ assert.match(alert.textContent,/Результат первой записи неизвестен/);
  assert.equal(e.button('Обновить план').hidden,false);
+ await e.button('Обновить план').onclick();
+ assert.equal(editor.writeUnconfirmed,true);
+ assert.match(alert.textContent,/Результат первой записи пока неизвестен/);
  await e.button('Обновить план').onclick();
  assert.equal(editor.writeUnconfirmed,false);
  assert.equal(sends,2);
