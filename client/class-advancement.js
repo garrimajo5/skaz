@@ -160,6 +160,11 @@ el('p','Подтверждается прежний покровитель Ис�
    updateDependentChoices();
   });
   form.addEventListener('submit',e=>e.preventDefault());
+  form.addEventListener('keydown',event=>{
+   if(event.key!=='Enter'||event.target?.type!=='number'||event.defaultPrevented||event.isComposing||event.repeat)return;
+   event.preventDefault();
+   if(!check.hidden&&!check.disabled)check.click();
+  });
   async function refresh(keepChoices=null){
    const mark=++epoch;
    const fresh=await load();
