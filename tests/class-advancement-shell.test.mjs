@@ -59,6 +59,39 @@ test('a sheet class is suggested while a class with attached history stays locke
  assert.equal(linked.root.children.some(node=>node.className?.startsWith('muted')),false);
 });
 
+test('a recognized unsupported class prefers manual editing and warns if a different plan is selected',async()=>{
+ const sheetClass={slug:'artificer',name:'Изобретатель'};
+ const f=fixture({sheetClass});await f.api.open();
+ const select=f.root.children.find(node=>node.tagName==='label').children[0];
+ const notice=f.root.children.find(node=>node.className?.startsWith('muted'));
+ const manual=f.root.children.flatMap(n=>[n,...n.children]).find(n=>n.textContent==='Изменить уровни вручную');
+ assert.equal(select.value,'');
+ assert.equal(f.document.activeElement,manual);
+ assert.equal(manual.className,'primary');
+ assert.match(notice.textContent,/«Изобретатель».*вручную/);
+ manual.onclick();
+ assert.equal(f.manualFocus,true);
+ select.value='wizard';select.onchange();
+ assert.equal(manual.className,'');
+ assert.match(notice.textContent,/«Изобретатель».*«Волшебник»/);
+ await f.choose('wizard');
+ assert.deepEqual(f.planReads,['wizard']);
+});
+test('an unavailable profile editor is hidden and the unsupported class remains explained',async()=>{
+ const sheetClass={slug:'artificer',name:'Изобретатель'};
+ const f=fixture({sheetClass,manualEditors:false});await f.api.open();
+ const select=f.root.children.find(node=>node.tagName==='label').children[0];
+ const notice=f.root.children.find(node=>node.className?.startsWith('muted'));
+ const manual=f.root.children.flatMap(n=>[n,...n.children]).find(n=>n.textContent==='Изменить уровни вручную');
+ assert.equal(manual.hidden,true);
+ assert.equal(f.document.activeElement,select);
+ assert.match(notice.textContent,/«Изобретатель».*недоступно/);
+ const capped=fixture({sheetClass,level:20});await capped.api.open();
+ assert.match(capped.root.children.find(node=>node.className?.startsWith('muted')).textContent,/Справка.*«Изобретатель».*недоступна/);
+ const limited=fixture({manualEditors:false,automaticRestriction:'В листе несколько классов.'});
+ await limited.api.open();
+ assert.match(limited.document.activeElement.textContent,/Редактор листа сейчас недоступен/);
+});
 test('recognized multiclass sheet offers the existing manual editor directly',async()=>{
  const f=fixture({automaticRestriction:'В листе указано несколько классов.'});
  await f.api.open();

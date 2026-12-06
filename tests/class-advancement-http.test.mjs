@@ -20,11 +20,12 @@ test('class picker and plan both report an exact sheet class without attaching h
  const f=await fixture(t);
  f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
  const fighter={slug:'fighter',name:'Воин'};
- for(const [className,sheetClass] of [['  ВОИН  ',fighter],['Fighter',fighter],['Воин 4',null],['Ветеран',null],['Изобретатель',null]]){
+ for(const [className,sheetClass] of [['  ВОИН  ',fighter],['Fighter',fighter],['Воин 4',null],['Ветеран',null],['Изобретатель',{slug:'artificer',name:'Изобретатель'}],['Artificer',{slug:'artificer',name:'Изобретатель'}]]){
   f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className,subclass:'',level:4,counters:[]}}));
   const before=f.store.read();
   const picker=await (await f.request(prefix+'classes')).json();
   assert.equal(picker.classId,null,className);
+  assert.equal(picker.classes.some(entry=>entry.slug==='artificer'),false);
   assert.deepEqual(picker.sheetClass,sheetClass,className);
   const response=await f.request(prefix+'plan?classId=wizard');
   assert.equal(response.status,200,className);
