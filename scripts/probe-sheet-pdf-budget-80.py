@@ -32,6 +32,11 @@ CASES = (
     }),
     ("side-at-limit-after-rotation", (3600, 36), {"rotation": 90}),
     ("side-just-above-after-rotation", (3600.001, 36), {"rotation": 90}),
+    ("crop-extends-beyond-media", (300, 180), {"crop": (-80, 10, 250, 160)}),
+    ("crop-extends-beyond-media-rotated", (300, 180), {
+        "crop": (-80, 10, 250, 160),
+        "rotation": 90,
+    }),
     ("small-page-default-unit", (72, 36), {}),
     ("small-page-user-unit", (72, 36), {"user_unit": 2}),
 )
