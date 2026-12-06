@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';import {draconicAncestors,confirmDraconic,validateDraconic} from '../server/class-draconic.mjs';import {prepareDraconic,draconicCommand} from '../scripts/fixtures/draconic-commands.mjs';
 import {previewClassLevel} from '../server/class-progression.mjs';
+import {buildAdvancementChange} from '../server/class-advancement.mjs';
 test('all ten SRD ancestors retain their exact damage type and source without accepting injected fields',()=>{
  assert.deepEqual(draconicAncestors().map(o=>[o.id,o.damageType]),[['black','acid'],['blue','lightning'],['brass','fire'],['bronze','lightning'],['copper','acid'],['gold','fire'],['green','poison'],['red','fire'],['silver','cold'],['white','cold']]);
  for(const a of draconicAncestors()){
@@ -10,6 +11,21 @@ test('all ten SRD ancestors retain their exact damage type and source without ac
   for(const bad of [{...q,rulesConfirmed:false},{...q,baselineHpConfirmed:false},{...q,ancestorId:'purple'},{...q,damageType:'fire'}])assert.throws(()=>confirmDraconic(bad));
   assert.throws(()=>validateDraconic({...o,ancestor:{...o.ancestor,damageType:'force'}},{classId:'sorcerer',baselineLevel:1,level:20}));
  }
+});
+test('the preview assigns Draconic Resilience to the new level even with retroactive hit gains',()=>{
+ const s=openStore(':memory:',{classAdvancement:true});
+ try{
+  prepareDraconic(s,3);
+  const before=s.read(),command=draconicCommand(s);
+  command.choices['sorcerer:4:ability-score-improvement-or-feat']={increases:{str:0,dex:0,con:2,int:0,wis:0,cha:0}};
+  const {hitPoints}=buildAdvancementChange(before,command).summary;
+  assert.equal(hitPoints.fromLevel,8);
+  assert.equal(hitPoints.retroactive,3);
+  assert.equal(hitPoints.draconicResilience,1);
+  assert.equal(hitPoints.afterMaximum-hitPoints.beforeMaximum,11);
+  assert.deepEqual(s.read(),before);
+  assert.equal(s.advanceCharacter(command).state.maxHp,hitPoints.afterMaximum);
+ }finally{s.close();}
 });
 test('Draconic1 to20 adds only the new level HP bonus, preserves current HP and metamagic, and imports once',()=>{
  const s=openStore(':memory:',{classAdvancement:true});try{

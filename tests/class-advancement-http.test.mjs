@@ -48,6 +48,29 @@ test('scoped HTTP preview writes nothing, apply is atomic and exact retry is saf
  assert.equal((await f.request('/api/export/active-v12')).status,409);
  f.revoke();assert.equal((await f.request(prefix+'apply',q)).status,401);
 });
+test('the preview reports the exact stored ability and hit totals, including retroactive gain',async t=>{
+ const f=await fixture(t);
+ f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Воин',subclass:'',level:3,counters:[]}}));
+ f.store.update(f.command({label:'Synthetic health',state:{...f.store.read().state,hp:12,maxHp:30,tempHp:5}}));
+ const current=f.store.read();
+ const view=await (await f.request(prefix+'plan?classId=fighter')).json();
+ const choice=view.plan.choices.find(row=>row.kind==='ability-score-improvement-or-feat');
+ const q=f.command({classId:'fighter',fromLevel:3,hpMethod:'fixed',hpRoll:null,choices:{[choice.id]:{increases:{str:0,dex:0,con:2,int:0,wis:0,cha:0}}},reviewedFeatures:view.plan.requiresFeatureReview});
+ const response=await f.request(prefix+'preview',q);
+ assert.equal(response.status,200);
+ const preview=await response.json();
+ assert.deepEqual(preview.abilityChanges,[{id:'con',before:14,after:16}]);
+ assert.deepEqual(preview.hitPoints,{method:'fixed',base:6,constitutionModifier:3,fromLevel:9,retroactive:3,maximumDelta:12,beforeMaximum:30,afterMaximum:42,current:12});
+ assert.deepEqual(f.store.read(),current);
+ const applied=await f.request(prefix+'apply',q);
+ assert.equal(applied.status,200);
+ const saved=await applied.json();
+ assert.equal(saved.characterStats.abilities.con,preview.abilityChanges[0].after);
+ assert.equal(saved.state.maxHp,preview.hitPoints.afterMaximum);
+ assert.equal(saved.state.hp,preview.hitPoints.current);
+ assert.equal(saved.state.tempHp,current.state.tempHp);
+ assert.equal(saved.revision,current.revision+1);
+});
 test('HTTP binding and advancement preserve origin, identity, readonly and explicit capability checks',async t=>{
  const f=await fixture(t,{write:false}),plan=await (await f.request(prefix+'plan?classId=fighter')).json();
  const q=f.command({classId:'fighter',fromLevel:1,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:plan.plan.requiresFeatureReview});
