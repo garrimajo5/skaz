@@ -54,9 +54,10 @@ const SkazSpellbook = (() => {
       const focusedCard=active?.closest?.('[data-personal-spell]');
       const focusedPage=['personal-spell-prev','personal-spell-next'].includes(active?.id)?active:null;
       const focused=focusedCard||focusedPage;
+      const previous=data;
       acceptBook(next);
-      refresh();
-      if(focused&&!focused.isConnected&&document.activeElement===document.body){
+      refresh(previous);
+      if(focused&&document.activeElement===document.body){
         const region=document.getElementById('personal-spell-results');
         const replacement=focusedPage?document.getElementById(focusedPage.id):
           [...region?.querySelectorAll?.('[data-personal-spell]')||[]]
@@ -79,8 +80,9 @@ const SkazSpellbook = (() => {
     const editable=!item.alwaysPrepared&&SkazStorage.can('character');
     return (editable?'Описание и отметка':'Описание')+': '+item.entry.name.ru;
   }
-  function spellCard(item,index){
+  function spellCard(item){
     const {entry}=item;
+    const cardId=escape(item.catalogId);
     const spell=entry.spell;
     const mark=item.alwaysPrepared?'Постоянно подготовлено':knownCaster()?'Известно':item.status==='prepared'?'Подготовлено':'Изучено';
     const school=spell?SkazUI.spellSchools[spell.school]||'Школа не указана':'';
@@ -93,27 +95,27 @@ const SkazSpellbook = (() => {
     return `<article class="book-spell-card${spell?.level===0?' is-cantrip':''}">
       <button type="button" class="book-spell-open" data-personal-spell="${escape(item.catalogId)}"
         aria-label="${escape(spellCardName(item))}"
-        aria-describedby="${subtitle?'book-card-subtitle-'+index+' ':''}book-card-mark-${index} book-card-facts-${index}${tags.length?' book-card-tags-'+index:''}">
+        aria-describedby="${subtitle?'book-card-subtitle-'+cardId+' ':''}book-card-mark-${cardId} book-card-facts-${cardId}${tags.length?' book-card-tags-'+cardId:''}">
         <span class="book-spell-main">
           ${art}
           <span class="book-spell-name"><strong>${escape(entry.name.ru)}</strong>
-            ${subtitle?`<small id="book-card-subtitle-${index}">${escape(subtitle)}</small>`:''}
-            <span class="book-spell-mark" id="book-card-mark-${index}">${mark}</span>
+            ${subtitle?`<small id="book-card-subtitle-${cardId}">${escape(subtitle)}</small>`:''}
+            <span class="book-spell-mark" id="book-card-mark-${cardId}">${mark}</span>
           </span>
         </span>
-        ${facts.length?`<span class="book-spell-facts" id="book-card-facts-${index}">${facts.map(([label,value])=>`<span><small>${label}</small><span>${escape(value||'Не указано')}</span></span>`).join('')}</span>`:
-          `<span class="book-spell-missing" id="book-card-facts-${index}">Характеристики не указаны</span>`}
-        ${tags.length?`<span class="book-spell-tags" id="book-card-tags-${index}">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</span>`:''}
+        ${facts.length?`<span class="book-spell-facts" id="book-card-facts-${cardId}">${facts.map(([label,value])=>`<span><small>${label}</small><span>${escape(value||'Не указано')}</span></span>`).join('')}</span>`:
+          `<span class="book-spell-missing" id="book-card-facts-${cardId}">Характеристики не указаны</span>`}
+        ${tags.length?`<span class="book-spell-tags" id="book-card-tags-${cardId}">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</span>`:''}
       </button>
     </article>`;
   }
   function spellGroups(items){
     const visible=new Map();
-    items.forEach((item,index)=>{
+    items.forEach(item=>{
       const level=item.entry.spell?.level;
       const circle=Number.isInteger(level)?level:null;
       if(!visible.has(circle))visible.set(circle,[]);
-      visible.get(circle).push(spellCard(item,offset+index));
+      visible.get(circle).push(spellCard(item));
     });
     return [...visible].map(([circle,cards])=>{
       const title=circle===null?'Без уровня':circle===0?'Заговоры':circle+' круг';
@@ -137,7 +139,26 @@ const SkazSpellbook = (() => {
        <span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span>
        <button id="personal-spell-next" ${offset+limit>=matches.length?'disabled':''}>Дальше</button></div>`;
   }
-  function refresh(){
+  function replaceBookResults(region,markup,previous){
+    const current=previous&&region.querySelectorAll?.('[data-personal-spell]');
+    if(!current?.length){region.innerHTML=markup;return;}
+    const mounted=new Map([...current].map(button=>[button.dataset.personalSpell,button]));
+    const before=new Map(previous.map(item=>[item.catalogId,item.entry]));
+    const after=new Map(data.map(item=>[item.catalogId,item.entry]));
+    const template=document.createElement('template');
+    template.innerHTML=markup;
+    for(const next of template.content.querySelectorAll('[data-personal-spell]')){
+      const id=next.dataset.personalSpell;
+      const button=mounted.get(id);
+      if(!button||JSON.stringify(before.get(id))!==JSON.stringify(after.get(id)))continue;
+      button.setAttribute('aria-label',next.getAttribute('aria-label'));
+      const mark=button.querySelector('.book-spell-mark'),label=next.querySelector('.book-spell-mark').textContent;
+      if(mark.textContent!==label)mark.textContent=label;
+      next.closest('.book-spell-card').replaceWith(button.closest('.book-spell-card'));
+    }
+    region.replaceChildren(template.content);
+  }
+  function refresh(previous){
     if(key!==SkazStorage.snapshotKey())return;
     for(const button of document.querySelectorAll?.('[data-book-scope]')||[]){
       button.setAttribute('aria-pressed',String(button.dataset.bookScope===scope));
@@ -150,7 +171,7 @@ const SkazSpellbook = (() => {
       retry.textContent=retryLabel();
       region.querySelector('#personal-spell-load-error').textContent=error;
     }else{
-      region.innerHTML=results();
+      replaceBookResults(region,results(),previous);
       SkazStorage.decorate?.(region);
     }
     region.setAttribute('aria-busy',String(busy()));
@@ -266,10 +287,11 @@ const SkazSpellbook = (() => {
       const openedContext = SkazStorage.contextKey();
       SkazStorage.editSpell(item.entry, item.status, () => {
         const results = document.getElementById('personal-spell-results');
-        const active = document.activeElement;
-        const returnToBook = results && (active === document.body || results.contains(active));
-        render();
-        if(returnToBook && openedContext === SkazStorage.contextKey()) focusResults();
+        if(page!=='spells'||openedContext!==SkazStorage.contextKey()||!results)return;
+        const target=[...results.querySelectorAll?.('[data-personal-spell]')||[]]
+          .find(button=>button.dataset.personalSpell===item.catalogId);
+        if(target)target.focus({preventScroll:true});
+        else focusResults();
       });
     }
   });

@@ -364,13 +364,14 @@ const SkazStorage = (() => {
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
     const spellAfterWrite=operation==='spell-set'&&destination==='library';
+    const bookSpellWrite=operation==='spell-set'&&destination==='spells'&&Array.isArray(payload.spellbook)&&payload.revision>=revision;
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=sameWorkspaceContext(payload.context);
     const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||spellAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
     const questStepWrite=destination==='quests'&&operation==='quest-update'&&!pending?.formDraftKey;
-    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||questStepWrite||retainPages.includes(destination));
+    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||bookSpellWrite||questStepWrite||retainPages.includes(destination));
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
     adoptPermissions(payload);characterStats=nextStats;characterSheet=nextSheet;loaded=true;
