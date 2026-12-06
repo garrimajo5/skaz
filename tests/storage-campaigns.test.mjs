@@ -1528,7 +1528,7 @@ test('a confirmed advancement updates the active sheet without reading again or 
  assert.equal(h.api.pendingCount(),1);
 });
 test('advancement updates compatible screens in place after confirmation and reconciliation',async()=>{
- for(const page of ['library','play','spells','hero']){
+ for(const page of ['library','play','spells','inventory','hero']){
   const initial={...payload(10),characterSheet:ownSheet()};
   const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
   const fresh={...saved,revision:12};
@@ -1549,9 +1549,157 @@ test('advancement updates compatible screens in place after confirmation and rec
   await h.api.refreshAfterAdvancement();
   assert.deepEqual(renders.at(-1),[undefined,undefined],page);
   assert.equal(h.api.sheet().level,1);
-  const refreshUrl=page==='play'?'/api/workspace?include=inventory':'/api/workspace';
+  const refreshUrl=['play','inventory'].includes(page)?'/api/workspace?include=inventory':'/api/workspace';
   assert.deepEqual(requests,['/api/workspace',refreshUrl,refreshUrl],page);
  }
+});
+test('inventory read failures after advancement keep only a matching authorized snapshot',async()=>{
+ for(const status of [503,401,403,404]){
+  const initial={...payload(10),characterSheet:ownSheet()};
+  const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},
+    inventory:[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}]};
+  const h=harness(memory(),memory(),async url=>{
+   if(url==='/api/workspace')return response(initial);
+   assert.equal(url,'/api/inventory');
+   return {ok:false,status,json:async()=>({})};
+  },undefined,undefined,true);
+  h.advancementEnabled();
+  h.setPage('inventory');
+  h.document.body.dataset.page='inventory';
+  await h.api.boot();
+  assert.equal(h.api.acceptAdvancement(saved),true);
+  await h.api.inventory();
+  if(status===503){
+   assert.match(h.pageHtml(),/Зелье лечения/);
+   assert.match(h.pageHtml(),/2 шт\./);
+   assert.doesNotMatch(h.pageHtml(),/id="inventory-undo"/);
+  }else{
+   assert.match(h.pageHtml(),/Проверь вход и доступ/);
+   assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+  }
+ }
+});
+test('a later connection failure cannot restore inventory after explicitly denied access',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
+ const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
+ const reads=[403,503,200,503];
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  const status=reads.shift();
+  return status===200?response({context:saved.context,revision:saved.revision,entries})
+   :{ok:false,status,json:async()=>({})};
+ },undefined,undefined,true);
+ h.advancementEnabled();
+ h.setPage('inventory');
+ h.document.body.dataset.page='inventory';
+ await h.api.boot();
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ await assert.rejects(h.api.inventoryData(),{status:403});
+ assert.equal(h.api.playResourceLists({book:false}),null);
+ await h.api.inventory();
+ assert.match(h.pageHtml(),/Проверь вход и доступ/);
+ assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+ await h.get('#inventory-retry').onclick();
+ assert.match(h.pageHtml(),/Зелье лечения/);
+ await h.api.inventory();
+ assert.match(h.pageHtml(),/Зелье лечения/);
+ assert.deepEqual(reads,[]);
+});
+test('an inventory response started before a newer denial cannot restore access',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const late=Promise.withResolvers();
+ let reads=0;
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  return ++reads===1?late.promise:{ok:false,status:403,json:async()=>({})};
+ });
+ await h.api.boot();
+ const older=h.api.inventoryData();
+ await assert.rejects(h.api.inventoryData(),{status:403});
+ late.resolve(response({revision:initial.revision,context:initial.context,entries:[]}));
+ await assert.rejects(older,{status:403});
+});
+test('a malformed inventory success cannot lift a denial before a transient failure',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
+ const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
+ const reads=[{ok:false,status:403,json:async()=>({})},
+  response({context:saved.context,revision:saved.revision}),
+  response({context:saved.context,revision:saved.revision,entries:[...entries,{...entries[0],entry:{...inventoryEntry,name:{ru:123}}}]}),
+  {ok:false,status:503,json:async()=>({})}];
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  return reads.shift();
+ },undefined,undefined,true);
+ h.advancementEnabled();
+ h.setPage('inventory');
+ h.document.body.dataset.page='inventory';
+ await h.api.boot();
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ await assert.rejects(h.api.inventoryData(),{status:403});
+ await h.api.inventory();
+ for(let attempt=0;attempt<2;attempt++){
+  assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+  await h.get('#inventory-retry').onclick();
+ }
+ assert.match(h.pageHtml(),/Проверь вход и доступ/);
+ assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+ assert.deepEqual(reads,[]);
+});
+test('a pending or transiently failed read does not supersede an explicit inventory denial',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
+ const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
+ const denial=Promise.withResolvers(),unavailable=Promise.withResolvers();
+ const reads=[denial.promise,unavailable.promise];
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  return reads.shift();
+ },undefined,undefined,true);
+ h.advancementEnabled();
+ h.setPage('inventory');
+ h.document.body.dataset.page='inventory';
+ await h.api.boot();
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ const first=h.api.inventoryData();
+ const second=h.api.inventory();
+ denial.resolve({ok:false,status:403,json:async()=>({})});
+ await assert.rejects(first,{status:403});
+ unavailable.resolve({ok:false,status:503,json:async()=>({})});
+ await second;
+ assert.match(h.pageHtml(),/Проверь вход и доступ/);
+ assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+ assert.deepEqual(reads,[]);
+});
+test('a later explicit denial removes the inventory already displayed after a transient failure',async()=>{
+ const initial={...payload(10),characterSheet:ownSheet()};
+ const entries=[{catalogId:inventoryEntry.id,quantity:2,entry:inventoryEntry}];
+ const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2},inventory:entries};
+ const denial=Promise.withResolvers();
+ const reads=[denial.promise,{ok:false,status:503,json:async()=>({})}];
+ const h=harness(memory(),memory(),async url=>{
+  if(url==='/api/workspace')return response(initial);
+  assert.equal(url,'/api/inventory');
+  return reads.shift();
+ },undefined,undefined,true);
+ h.advancementEnabled();
+ h.setPage('inventory');
+ h.document.body.dataset.page='inventory';
+ await h.api.boot();
+ assert.equal(h.api.acceptAdvancement(saved),true);
+ const first=h.api.inventoryData();
+ await h.api.inventory();
+ assert.match(h.pageHtml(),/Зелье лечения/);
+ denial.resolve({ok:false,status:403,json:async()=>({})});
+ await assert.rejects(first,{status:403});
+ assert.match(h.pageHtml(),/Проверь вход и доступ/);
+ assert.doesNotMatch(h.pageHtml(),/Зелье лечения/);
+ assert.deepEqual(reads,[]);
 });
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
 test('own class editor keeps raw values through adding/removing counters, previews and saves one stable-ID command',async()=>{
