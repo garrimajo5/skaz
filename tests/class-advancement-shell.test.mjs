@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(...items){this.children=[];this.append(...items);}addEventListener(type,listener){this['on'+type]=listener;}setAttribute(){}removeAttribute(){}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
-function fixture({late=false,level=3,ready=true,missingProfileParts,failClasses=false,failPlanFor=null,automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true}={}){
+function fixture({late=false,level=3,ready=true,missingProfileParts,failClasses=false,onClassRead,failPlanFor=null,automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true}={}){
  let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,accepted=0,finish,classReads=0,manualFocus,classFocus,statsFocus,destroyedEditors=0;
  const notices=[],planReads=[];
- const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));return late?new Promise(r=>finish=r):Promise.resolve({ready,missingProfileParts,level,classId,sheetClass,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]});},plan:async id=>{planReads.push(id);if(id===failPlanFor)throw Error('Plan unavailable');return {};},preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
+ const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));if(onClassRead&&classReads===2)return onClassRead();return late?new Promise(r=>finish=r):Promise.resolve({ready,missingProfileParts,level,classId,sheetClass,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]});},plan:async id=>{planReads.push(id);if(id===failPlanFor)throw Error('Plan unavailable');return {};},preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
  const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
  const editorSource=readFileSync(new URL('../client/class-advancement.js',import.meta.url),'utf8');
@@ -40,6 +40,43 @@ test('class list failure can retry in the same dialog and focus the recovered co
  const select=fixtureWithRetry.root.children.find(node=>node.tagName==='label').children[0];
  assert.equal(fixtureWithRetry.document.activeElement,select);
  assert.equal(fixtureWithRetry.root.children.includes(retry),false);
+});
+
+test('a pending or failing reload keeps the same retry button and blocks duplicate requests',async()=>{
+ let fail;
+ const f=fixture({failClasses:true,onClassRead:()=>new Promise((resolve,reject)=>fail=reject)});
+ await f.api.open();
+ const retry=f.root.children.find(node=>node.tagName==='button');
+ const waiting=retry.onclick();
+ assert.equal(f.document.activeElement,retry);
+ assert.equal(f.root.children.includes(retry),true);
+ await retry.onclick();
+ assert.equal(f.classReads,2);
+ fail(Error('No connection again'));
+ await waiting;
+ assert.equal(f.root.children.find(node=>node.tagName==='button'),retry);
+ assert.equal(f.document.activeElement,retry);
+ await retry.onclick();
+ assert.equal(f.classReads,3);
+ assert.equal(f.document.activeElement.tagName,'select');
+});
+
+test('a late class retry failure leaves the new character focus alone',async()=>{
+ let fail;
+ const f=fixture({failClasses:true,onClassRead:()=>new Promise((resolve,reject)=>fail=reject)});
+ await f.api.open();
+ const [status,retry]=f.root.children;
+ const reading=retry.onclick();
+ f.change();
+ f.document.activeElement=f.document.body;
+ fail(Error('The previous character failed'));
+ await reading;
+ assert.notEqual(status.textContent,'The previous character failed');
+ assert.equal(f.document.activeElement,f.document.body);
+ await retry.onclick();
+ assert.equal(f.classReads,2);
+ f.sweep();
+ assert.equal(f.root.children.length,0);
 });
 
 test('a sheet class is suggested while a class with attached history stays locked',async()=>{

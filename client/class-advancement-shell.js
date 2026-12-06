@@ -40,12 +40,18 @@ const SkazClassAdvancementShell=(()=>{
    return button;
   }
 
+  let retryClasses;
   async function loadClasses(){
+   if(closed||loading||!same(captured,scope()))return;
    const origin=document.activeElement;
+   loading=true;
+   retryClasses?.setAttribute('aria-disabled','true');
    status.textContent='Загружаю список классов…';
    try{
     const info=await transport.classes();
-    if(closed)return;
+    if(closed||!same(captured,scope()))return;
+    retryClasses?.remove();
+    retryClasses=null;
     const manual=profileAction('Изменить уровни вручную',()=>SkazCharacterSheet.edit({focusLevel:true}));
     manual.hidden=!manualAvailable();
     if(info.automaticRestriction||!info.ready){
@@ -205,17 +211,19 @@ const SkazClassAdvancementShell=(()=>{
      }
     };
    }catch(error){
-    if(closed)return;
+    if(closed||!same(captured,scope()))return;
     status.textContent=error.message;
-    const retry=document.createElement('button');
-    retry.type='button';
-    retry.textContent='Повторить загрузку классов';
-    root.append(retry);
-    if(wantsFocus(origin))retry.focus?.();
-    retry.onclick=()=>{
-     retry.remove();
-     return loadClasses();
-    };
+    if(!retryClasses){
+     retryClasses=document.createElement('button');
+     retryClasses.type='button';
+     retryClasses.textContent='Повторить загрузку классов';
+     retryClasses.onclick=loadClasses;
+     root.append(retryClasses);
+    }
+    if(wantsFocus(origin))retryClasses.focus?.();
+   }finally{
+    loading=false;
+    retryClasses?.removeAttribute('aria-disabled');
    }
   }
   await loadClasses();
