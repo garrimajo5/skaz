@@ -141,3 +141,23 @@ node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON identity.j
 node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON gzip.json --constrained --static-gzip
 node --test tests/art-load-fixture.test.mjs
 ~~~
+
+## Холодное открытие с gzip в Chromium 94 Win64 — 06.12.2026
+
+Точный клиент 7f4e216, официальный Chromium 94.0.4606.0 Win64 (снимок 911519), локальная вымышленная игра. Для каждого способа доставки 12 холодных контекстов. Размеры 1180×820, 820×1180 и 390×844, три темы. Ограничение сети 900 кбит/с вниз, 400 кбит/с вверх и 150 мс. Первая серия начинается без gzip, вторая начинается со сжатия. [Все 24 результата](art-network-chromium94-gzip-39.json).
+
+| Метрика | Без gzip JS/CSS | Со статическим gzip JS/CSS |
+| --- | ---: | ---: |
+| Медиана до доступной кнопки чтения «Огненного шара» | 12,65 с | 5,56 с |
+| Медиана до декодирования двух начальных миниатюр | 14,61 с | 7,68 с |
+| Передано JS/CSS | 1 157 290 Б | 375 617 Б |
+| Две начальные миниатюры | 19 518 Б | 19 518 Б |
+| Индекс артов | 118 079 Б | 118 079 Б |
+
+Команда ниже измеряет только холодный старт. Для группы со сжатием добавь --static-gzip. При пропуске аргумента браузера запускается Edge.
+
+~~~sh
+node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON --startup-only --constrained --chromium-executable=ABSOLUTE_CHROMIUM_PATH
+~~~
+
+Локальный HTTP-прогон зафиксировал момент появления кнопки. Личный вход по HTTPS и задержку после касания на физическом Xiaomi Pad 6 проверяют отдельно.
