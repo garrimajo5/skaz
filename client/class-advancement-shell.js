@@ -49,7 +49,7 @@ const SkazClassAdvancementShell=(()=>{
    status.textContent='Загружаю список классов…';
    try{
     const info=await transport.classes();
-    if(closed)return;
+    if(closed||!same(captured,scope()))return;
     retryClasses?.remove();
     retryClasses=null;
     const manual=profileAction('Изменить уровни вручную',()=>SkazCharacterSheet.edit({focusLevel:true}));
@@ -211,7 +211,7 @@ const SkazClassAdvancementShell=(()=>{
      }
     };
    }catch(error){
-    if(closed)return;
+    if(closed||!same(captured,scope()))return;
     status.textContent=error.message;
     if(!retryClasses){
      retryClasses=document.createElement('button');

@@ -61,6 +61,24 @@ test('a pending or failing reload keeps the same retry button and blocks duplica
  assert.equal(f.document.activeElement.tagName,'select');
 });
 
+test('a late class retry failure leaves the new character focus alone',async()=>{
+ let fail;
+ const f=fixture({failClasses:true,onClassRead:()=>new Promise((resolve,reject)=>fail=reject)});
+ await f.api.open();
+ const [status,retry]=f.root.children;
+ const reading=retry.onclick();
+ f.change();
+ f.document.activeElement=f.document.body;
+ fail(Error('The previous character failed'));
+ await reading;
+ assert.notEqual(status.textContent,'The previous character failed');
+ assert.equal(f.document.activeElement,f.document.body);
+ await retry.onclick();
+ assert.equal(f.classReads,2);
+ f.sweep();
+ assert.equal(f.root.children.length,0);
+});
+
 test('a sheet class is suggested while a class with attached history stays locked',async()=>{
  const sheetClass={slug:'fighter',name:'Воин'};
  const f=fixture({sheetClass});await f.api.open();
