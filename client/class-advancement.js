@@ -123,7 +123,7 @@ el('p','Подтверждается прежний покровитель Ис�
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   function lock(value){for(const field of form.querySelectorAll('input,select,button')){if(value){if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);field.disabled=true;}else if(disabledBeforeLock.has(field)){field.disabled=disabledBeforeLock.get(field);disabledBeforeLock.delete(field);}}check.disabled=value;apply.disabled=value;retry.disabled=running;}
-  let planTitle,displayedPlan;
+  let planTitle,displayedPlan,manual;
   let preserveChoicesOnRefresh=false;
   // Every server field except the revision and the hit totals may affect current choices.
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
@@ -165,7 +165,7 @@ el('p','Подтверждается прежний покровитель Ис�
    check.hidden=false;
    planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
    planTitle.tabIndex=-1;planTitle.setAttribute('data-advancement-plan','');
-   const manual=typeof onManual==='function'?el('button','Изменить уровни вручную',form):null;
+   manual=data.manualAdvancementAvailable===true&&typeof onManual==='function'?el('button','Изменить уровни вручную',form):null;
    if(manual){
     manual.type='button';
     manual.className='primary';
@@ -476,6 +476,7 @@ el('p','Подтверждается прежний покровитель Ис�
     retry.hidden=true;
     clearSummary();
     if(pendingKind==='bind'){
+     if(manual)manual.hidden=true;
      try{
       await refresh();
       if(!closed){status.textContent='Ресурсы подключены. Теперь выбери повышение уровня.';nextFocus=planTitle;}
