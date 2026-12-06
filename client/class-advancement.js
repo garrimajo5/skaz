@@ -165,7 +165,7 @@ el('p','Подтверждается прежний покровитель Ис�
    for(const field of form.querySelectorAll('input,select,button')){
     if(value){
      if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);
-     field.disabled=true;
+     field.disabled=field!==action;
     }else if(disabledBeforeLock.has(field)){
      field.disabled=disabledBeforeLock.get(field);
      disabledBeforeLock.delete(field);
@@ -318,8 +318,8 @@ el('p','Подтверждается прежний покровитель Ис�
      selections.push({resource,select});
     }
     el('p',classBindingNotice(data),fs);
-    const bind=el('button','Подключить выбранные ресурсы',fs);bind.type='button';
-    bind.onclick=()=>{if(fs.hidden||running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save();};
+    const bind=el('button','Подключить выбранные ресурсы',fs);bind.type='button';bind.setAttribute('aria-label',bind.textContent);
+    bind.onclick=()=>{if(fs.hidden||running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save(bind);};
    }
    const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);hpLabel.className='advancement-field';method.name='hpMethod';
    const fixedBase=data.plan.hitPoints?.base;

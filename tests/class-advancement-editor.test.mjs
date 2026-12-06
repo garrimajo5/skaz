@@ -445,10 +445,24 @@ test('editing invalidates a checked preview and unsupported required choices nev
 });
 
 test('baseline resource binding retries identical payload and reloads the new revision before advancement',async()=>{
- const e=environment(),sends=[];let loads=0;
- await e.mount(e.root,{load:async()=>({...data(),revision:++loads,manualAdvancementAvailable:loads===1,resourceSetup:loads===1?[{id:'fighter:second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}]:[]}),preview:async()=>summary(),send:async(body,kind)=>{sends.push({body,kind});if(sends.length===1)throw Error('Lost');return saved();}});
+ const e=environment(),sends=[];let loads=0,drop;
+ await e.mount(e.root,{load:async()=>({...data(),revision:++loads,manualAdvancementAvailable:loads===1,resourceSetup:loads===1?[{id:'fighter:second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}]:[]}),preview:async()=>summary(),send:async(body,kind)=>{sends.push({body,kind});if(sends.length===1)return new Promise((resolve,reject)=>drop=reject);return saved();}});
  const select=walk(e.root).find(n=>n.tagName==='select');select.value='manual';await e.button('Подключить выбранные ресурсы').onclick();assert.equal(sends.length,0);
- select.value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.equal(sends[0].kind,'bind');assert.deepEqual(JSON.parse(sends[0].body).create,['fighter:second-wind']);
+ const binding=e.button('Подключить выбранные ресурсы');
+ select.value='create';
+ binding.focus();
+ const work=binding.onclick();
+ assert.equal(e.document.activeElement,binding);
+ assert.equal(binding.disabled,false);
+ assert.equal(binding['data-advancement-waiting'],'Подключаю ресурсы…');
+ assert.equal(select.disabled,true);
+ await binding.onclick();
+ assert.equal(sends.length,1);
+ drop(Error('Lost'));
+ await work;
+ assert.equal(binding['aria-disabled'],undefined);
+ assert.equal(sends[0].kind,'bind');
+ assert.deepEqual(JSON.parse(sends[0].body).create,['fighter:second-wind']);
  await e.button('Повторить сохранение').onclick();assert.equal(sends[0].body,sends[1].body);assert.equal(loads,2);assert.match(e.status(),/Ресурсы подключены/);
  await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(sends[2].kind,'advance');assert.equal(JSON.parse(sends[2].body).expectedRevision,2);
 });
