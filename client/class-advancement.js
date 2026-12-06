@@ -115,7 +115,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
   const summary=el('section',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;
-  const validation=el('p',undefined,root);validation.className='advancement-validation';validation.hidden=true;validation.tabIndex=-1;validation.setAttribute('role','alert');
+  const actionError=el('p',undefined,root);actionError.className='advancement-action-error';actionError.hidden=true;actionError.tabIndex=-1;actionError.setAttribute('role','alert');
   const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [check,apply,retry,reconcile])button.type='button';
@@ -127,9 +127,19 @@ el('p','Подтверждается прежний покровитель Ис�
   let preserveChoicesOnRefresh=false;
   // Every server field except the revision and the hit totals may affect current choices.
   const planConfiguration=({revision,hp,maxHp,...configuration})=>JSON.stringify(configuration);
-  function restoreFocus(origin,target){if(document.activeElement===origin||document.activeElement===document.body)target?.focus?.();}
+  function restoreFocus(origin,target){
+   if(!target||document.activeElement!==origin&&document.activeElement!==document.body)return;
+   target.focus?.();
+   if(actionError.hidden||target!==retry&&target!==reconcile)return;
+   const scroller=root.closest?.('#dialog-content');
+   if(scroller&&target.getBoundingClientRect().bottom-actionError.getBoundingClientRect().top<=scroller.clientHeight){
+    actionError.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+  }
   function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
-  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;validation.hidden=true;validation.textContent='';clearSummary();}
+  function clearActionError(){actionError.hidden=true;actionError.textContent='';}
+  function showActionError(message){status.textContent='';actionError.hidden=false;actionError.textContent=message;}
+  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearActionError();clearSummary();}
   form.addEventListener('input',event=>{if(event.target?.type!=='search')invalidate();});
   form.addEventListener('change',event=>{
    if(event.target?.type==='search')return;
@@ -419,11 +429,9 @@ el('p','Подтверждается прежний покровитель Ис�
      status.textContent='Итог проверен. Подтверди повышение.';
     }catch(error){
      if(closed)return;
-     status.textContent=error.status===422?'':error.message;
+     showActionError(error.message);
      if(error.status===422){
-      validation.hidden=false;
-      validation.textContent=error.message;
-      nextFocus=validation;
+      nextFocus=actionError;
      }else if(error.status===409){
       preserveChoicesOnRefresh=true;
       check.hidden=true;
@@ -445,6 +453,7 @@ el('p','Подтверждается прежний покровитель Ис�
    let nextFocus=null;
    running=true;
    lock(true);
+   clearActionError();
    status.textContent=pendingKind==='bind'?'Подключаю ресурсы…':'Сохраняю повышение…';
    try{
     const result=await send(pending,pendingKind);
@@ -460,7 +469,7 @@ el('p','Подтверждается прежний покровитель Ис�
       if(!closed){status.textContent='Ресурсы подключены. Теперь выбери повышение уровня.';nextFocus=planTitle;}
      }catch{
       if(!closed){
-       status.textContent='Ресурсы сохранены, но обновить героя не удалось. Сверь состояние перед повышением.';
+       showActionError('Ресурсы сохранены, но обновить героя не удалось. Сверь состояние перед повышением.');
        reconcile.hidden=false;
        nextFocus=reconcile;
       }
@@ -473,15 +482,15 @@ el('p','Подтверждается прежний покровитель Ис�
     }
    }catch(error){
     if(closed)return;
-    status.textContent=error.message+(error.notApplied?' Команда не применена. Сверь героя перед новым выбором.':' Для безопасного повтора используй ту же команду.');
     retry.hidden=error.notApplied===true;
     reconcile.hidden=error.notApplied!==true;
     apply.hidden=true;
+    check.hidden=true;
     if(error.notApplied&&error.status===409&&pendingKind==='advance'){
      preserveChoicesOnRefresh=true;
      invalidate();
-     check.hidden=true;
     }
+    showActionError(error.message+(error.notApplied?' Команда не применена. Сверь героя перед новым выбором.':' Для безопасного повтора используй ту же команду.'));
     nextFocus=error.notApplied?reconcile:retry;
    }finally{
     running=false;
@@ -502,6 +511,7 @@ el('p','Подтверждается прежний покровитель Ис�
    check.hidden=true;
    check.disabled=true;
    reconcile.setAttribute('aria-disabled','true');
+   clearActionError();
    status.textContent='Сверяю состояние героя…';
    try{
     const retained=await refresh({preserveSelection:preserveChoicesOnRefresh});
@@ -511,7 +521,10 @@ el('p','Подтверждается прежний покровитель Ис�
      restoreFocus(origin,retained?check:planTitle);
     }
    }catch(error){
-    if(!closed)status.textContent=error.message;
+    if(!closed){
+     showActionError(error.message);
+     restoreFocus(origin,reconcile);
+    }
    }finally{
     running=false;
     if(!closed)reconcile.removeAttribute('aria-disabled');
