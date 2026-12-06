@@ -346,7 +346,7 @@ const SkazStorage = (() => {
       ['place-create','place-update','quest-create','quest-update','proposal-create'].includes(command.operation);
   }
   const sameWorkspaceContext=context=>Boolean(activeContext&&['campaignId','characterId','sessionId'].every(key=>activeContext[key]===context?.[key]));
-  const advancementPages=['library','play','spells','inventory'];
+  const advancementPages=['library','play','spells','inventory','map','quests','journal'];
   function apply(payload,{retainPages=[]}={}) {
     requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;

@@ -1528,7 +1528,7 @@ test('a confirmed advancement updates the active sheet without reading again or 
  assert.equal(h.api.pendingCount(),1);
 });
 test('advancement updates compatible screens in place after confirmation and reconciliation',async()=>{
- for(const page of ['library','play','spells','inventory','hero']){
+ for(const page of ['library','play','spells','inventory','map','quests','journal','hero']){
   const initial={...payload(10),characterSheet:ownSheet()};
   const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
   const fresh={...saved,revision:12};
