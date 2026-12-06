@@ -1,0 +1,703 @@
+{
+  "candidate": "7f4e216",
+  "browser": "Chromium 94.0.4606.0 Win64",
+  "network": {
+    "downloadKbps": 900,
+    "uploadKbps": 400,
+    "latencyMs": 150
+  },
+  "summary": [
+    {
+      "gzip": "False",
+      "samples": 12,
+      "readyMs": 12648,
+      "decodedMs": 14607,
+      "bytes": 1157290,
+      "art": 19518,
+      "menuIndex": 118079
+    },
+    {
+      "gzip": "True",
+      "samples": 12,
+      "readyMs": 5562.5,
+      "decodedMs": 7680,
+      "bytes": 375617,
+      "art": 19518,
+      "menuIndex": 118079
+    }
+  ],
+  "series": [
+    {
+      "series": "identity",
+      "gzip": false,
+      "results": [
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 12682,
+            "visibleDecodedMs": 14651,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 12664,
+            "visibleDecodedMs": 14594,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 12660,
+            "visibleDecodedMs": 14585,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 12229,
+            "visibleDecodedMs": 14606,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 12671,
+            "visibleDecodedMs": 14608,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 12637,
+            "visibleDecodedMs": 14612,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        }
+      ]
+    },
+    {
+      "series": "gzip",
+      "gzip": true,
+      "results": [
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 5549,
+            "visibleDecodedMs": 7700,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 5546,
+            "visibleDecodedMs": 7692,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 5536,
+            "visibleDecodedMs": 7724,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 5577,
+            "visibleDecodedMs": 7739,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 5556,
+            "visibleDecodedMs": 7677,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 5546,
+            "visibleDecodedMs": 7663,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        }
+      ]
+    },
+    {
+      "series": "gzip-reverse",
+      "gzip": true,
+      "results": [
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 5572,
+            "visibleDecodedMs": 7663,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 5596,
+            "visibleDecodedMs": 7689,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 5559,
+            "visibleDecodedMs": 7681,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 5579,
+            "visibleDecodedMs": 7644,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 5566,
+            "visibleDecodedMs": 7666,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 5578,
+            "visibleDecodedMs": 7679,
+            "assets": {
+              "count": 53,
+              "encoded": 375617,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 700515
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        }
+      ]
+    },
+    {
+      "series": "identity-reverse",
+      "gzip": false,
+      "results": [
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 12233,
+            "visibleDecodedMs": 14577,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 1180,
+          "height": 820,
+          "theme": "polar",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 12646,
+            "visibleDecodedMs": 14610,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 12650,
+            "visibleDecodedMs": 14613,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "theme": "atlas",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 12613,
+            "visibleDecodedMs": 14562,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 1,
+          "startup": {
+            "firstActionMs": 12663,
+            "visibleDecodedMs": 14592,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "coal",
+          "repeat": 2,
+          "startup": {
+            "firstActionMs": 12243,
+            "visibleDecodedMs": 14620,
+            "assets": {
+              "count": 53,
+              "encoded": 1157290,
+              "decoded": 1157290
+            },
+            "all": {
+              "requests": 65,
+              "bytes": 1482188
+            },
+            "art": {
+              "requests": 2,
+              "bytes": 19518
+            },
+            "index": {
+              "encoding": "gzip",
+              "bytes": 118079
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

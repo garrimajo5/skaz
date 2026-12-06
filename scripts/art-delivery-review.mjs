@@ -7,8 +7,16 @@ import {createArtLibrary} from '../server/art-library.mjs';
 import {createArtLoadFixture} from './art-load-fixture.mjs';
 
 const [playwrightPackage,output,...modes] = process.argv.slice(2);
-if (!playwrightPackage || !output || modes.some(mode=>!['--constrained','--static-gzip'].includes(mode)) || new Set(modes).size!==modes.length) throw new Error(
-  'Usage: node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON [--constrained] [--static-gzip]');
+const executablePrefix = '--chromium-executable=';
+const executableArgument = modes.find(mode => mode.startsWith(executablePrefix));
+const chromiumExecutable = executableArgument?.slice(executablePrefix.length);
+const flags = modes.filter(mode => mode !== executableArgument);
+if (!playwrightPackage || !output || (executableArgument && !chromiumExecutable)
+  || flags.some(mode => !['--constrained','--static-gzip','--startup-only'].includes(mode))
+  || new Set(modes).size !== modes.length) {
+  throw new Error('Usage: node scripts/art-delivery-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_JSON [--constrained] [--static-gzip] [--startup-only] [--chromium-executable=PATH]');
+}
+const startupOnly = flags.includes('--startup-only');
 const staticGzip=modes.includes('--static-gzip');
 const network = modes.includes('--constrained') ? {
   offline:false,latency:150,downloadThroughput:112500,uploadThroughput:50000,
@@ -154,6 +162,12 @@ async function measure(browser,width,height,theme,repeat) {
     assert.ok(startup.art.bytes<2*32768);
     assert.equal(cachePaths.size,2);
 
+    if (startupOnly) {
+      results.push({width,height,theme,repeat,startup});
+      console.log(width+'×'+height, theme, repeat, firstActionMs, startupMs, assets.encoded);
+      return;
+    }
+
     await page.evaluate(() => {location.hash='library';});
     await page.locator('#catalog-search').waitFor();
     await page.waitForLoadState('networkidle');
@@ -243,12 +257,16 @@ try {
   await new Promise((resolveListen,reject) => {
     server.once('error',reject);server.listen(4337,'127.0.0.1',resolveListen);
   });
-  browser = await chromium.launch({channel:'msedge'});
+  browser = await chromium.launch(chromiumExecutable ? {
+    executablePath:resolve(chromiumExecutable),
+    chromiumSandbox:true,
+    args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
+  } : {channel:'msedge'});
   for (const [width,height,theme] of environments) {
     for (let repeat=1;repeat<=repeats;repeat++) await measure(browser,width,height,theme,repeat);
   }
   writeFileSync(output,JSON.stringify({browser:browser.version(),fixture:'synthetic SQLite :memory:',
-    librarySize:index.entries.length,origin,network,staticGzip,units:{bytes:'HTTP response bodies',time:'ms'},results},null,2)+'\n');
+    librarySize:index.entries.length,origin,network,staticGzip,...(startupOnly?{startupOnly}:{}),units:{bytes:'HTTP response bodies',time:'ms'},results},null,2)+'\n');
 } finally {
   await browser?.close();
   server.closeAllConnections();
