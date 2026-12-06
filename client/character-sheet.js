@@ -169,7 +169,7 @@ function validateCasting(value){
    if(value.textContent!==balance)value.textContent=balance;
   }
  }
- function edit({focusLevel=false}={}){
+ function edit({focusLevel=false,focusClass=false}={}){
   if(SkazStorage.profileEditorsAvailable?.()===false)return toast('Редакторы профиля временно отключены для восстановления.');
   if(!SkazStorage.editable()||location.protocol==='file:')return toast('Ручной класс доступен после подключения с правом изменения листа');
   const original=SkazStorage.sheet(),key=SkazStorage.snapshotKey();let busy=false;
@@ -189,7 +189,8 @@ function validateCasting(value){
   }
   function review(sheet,raw,draft){const warnings=SkazProfileRules.warnings({sheet});if(!current())return changed();if(!warnings.length&&JSON.stringify(sheet)===JSON.stringify(original))return toast('Ручной лист не изменился');modal(`<h2>${sheet?'Проверить ручной лист':'Вернуть барда 5 уровня?'}</h2><div class="sheet-review">${sheet?`<p>${esc(sheet.ancestry)} · ${esc(sheet.className)} · ${sheet.level} уровень${sheet.subclass?' · '+esc(sheet.subclass):''}</p><p>Заклинания: ${esc(({known:"Известные",prepared:"Подготавливаемые",spellbook:"Книга волшебника"})[sheet.spellLearning]||"Модель не задана")}</p><p>Спасброски с владением: ${sheet.saveProficiencies?.map(id=>abilityNames[id]).join(' · ')||'не заданы'}</p>${spellTiles(SkazStorage.stats(),sheet)}${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>`).join('')}`:'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>'}${SkazProfileRules.render(warnings,true,{sheet})}</div><div class="dialog-actions"><button id="sheet-confirm" class="primary">Подтвердить</button><button id="sheet-back">Исправить</button></div>`);$('#sheet-back').onclick=()=>show(raw,false);$('#sheet-confirm').onclick=async()=>{if(busy)return;if(!current())return changed();if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);busy=true;closeModal();try{await SkazStorage.saveSheet(sheet,key,draft.key);toast('Ручной лист сохранён');}catch(error){toast(error.message);}finally{busy=false;}};}
   show(original||{ruleset:'5e-2014',ancestry:'',className:'',subclass:'',level:'1',counters:[]});
-  if(focusLevel)$('#sheet-level')?.focus();
+  if(focusClass)document.getElementById('sheet-class')?.focus();
+  else if(focusLevel)$('#sheet-level')?.focus();
  }
  return {validate,validDraft,edit,view,refreshBalances,controls,spellStats,spellTiles,abilityFacts,abilityRow,overview,checks,tracker,bindTrackerGestures,suppressTrackerClick};
 })();

@@ -30,9 +30,15 @@ const SkazClassAdvancementShell=(()=>{
   const transport=SkazClassAdvancementTransport.create({scope:captured,isCurrent:()=>!closed&&same(captured,scope())});
   const wantsFocus=origin=>document.activeElement===origin||document.activeElement===document.body;
   const manualAvailable=()=>SkazStorage.profileEditorsAvailable?.()!==false;
-  const openManual=()=>{
-   if(!closed&&!loading&&same(captured,scope())&&manualAvailable())SkazCharacterSheet.edit({focusLevel:true});
-  };
+  function profileAction(label,openEditor){
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent=label;
+   button.onclick=()=>{
+    if(!closed&&!loading&&same(captured,scope())&&manualAvailable())openEditor();
+   };
+   return button;
+  }
 
   async function loadClasses(){
    const origin=document.activeElement;
@@ -40,20 +46,33 @@ const SkazClassAdvancementShell=(()=>{
    try{
     const info=await transport.classes();
     if(closed)return;
-    const manual=document.createElement('button');
-    manual.type='button';
-    manual.textContent='Изменить уровни вручную';
+    const manual=profileAction('Изменить уровни вручную',()=>SkazCharacterSheet.edit({focusLevel:true}));
     manual.hidden=!manualAvailable();
-    manual.onclick=openManual;
     if(info.automaticRestriction||!info.ready){
-     status.textContent=info.automaticRestriction||'Сначала сохрани свой класс, уровень и характеристики на листе героя.';
+     const missing=info.missingProfileParts??['sheet','stats'];
+     const needsSheet=missing.includes('sheet');
+     const needsStats=missing.includes('stats');
+     const fields=needsSheet?(needsStats?'класс, уровень и характеристики':'класс и уровень'):'характеристики';
+     status.textContent=info.automaticRestriction||'Перед повышением сохрани '+fields+'.';
      if(manual.hidden){
       status.textContent+=' Редактор листа сейчас недоступен.';
       status.tabIndex=-1;
+      if(wantsFocus(origin))status.focus?.();
+      return;
      }
-     manual.className='primary';
-     root.append(manual);
-     if(wantsFocus(origin))(manual.hidden?status:manual).focus?.();
+     const buttons=info.automaticRestriction?[manual]:[];
+     if(!info.automaticRestriction){
+      if(needsSheet)buttons.push(profileAction('Заполнить класс и уровень',()=>SkazCharacterSheet.edit({focusClass:true})));
+      if(needsStats)buttons.push(profileAction('Заполнить характеристики',()=>SkazStorage.editStats({focusFirstAbility:true})));
+     }
+     if(buttons.length){
+      const actions=document.createElement('div');
+      actions.className='dialog-actions';
+      buttons[0].className='primary';
+      actions.append(...buttons);
+      root.append(actions);
+      if(wantsFocus(origin))buttons[0].focus?.();
+     }
      return;
     }
     if(info.level>=20){
@@ -156,7 +175,7 @@ const SkazClassAdvancementShell=(()=>{
        },
        preview:command=>transport.preview(command),
        onBack:!info.classId?showPicker:undefined,
-       onManual:!info.classId&&manualAvailable()?openManual:undefined,
+       onManual:!info.classId&&manualAvailable()?manual.onclick:undefined,
        send:(body,kind)=>{refreshOnClose=true;return transport.send(body,kind);},
        onSaved:result=>{
         if(!same(captured,scope()))return;
