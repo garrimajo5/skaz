@@ -43,16 +43,30 @@ test('a rejected retry does not settle whether the original command was applied'
  assert.equal(sends,2);
 });
 test('a partial preview cannot show placeholder numbers or authorize confirmation',async()=>{
- const e=environment();let body={...summary(),hitPoints:{maximumDelta:8}},writes=0;
+ const e=environment();let body,writes=0;
  await e.mount(e.root,{load:async()=>data(),preview:async()=>body,send:async()=>{writes++;return saved();}});
- await e.button('Проверить повышение').onclick();
- assert.equal(e.button('Подтвердить повышение').hidden,true);
  const alert=walk(e.root).find(node=>node.role==='alert');
- assert.match(alert.textContent,/Сервер не подтвердил значения итога/);
- assert.equal(e.document.activeElement,alert);
- assert.equal(walk(e.root).some(node=>/Максимум хитов/.test(node.textContent)),false);
- await e.button('Подтвердить повышение').onclick();
- assert.equal(writes,0);
+ const panel=walk(e.root).find(node=>node.className==='advancement-summary panel');
+ const partialBodies=[
+  {...summary(),hitPoints:{maximumDelta:8}},
+  {...summary(),proficiency:{before:2}},
+  {...summary(),newResources:undefined},
+  {...summary(),newResources:[{name:'Ярость'}]},
+  {...summary(),unmanagedResources:null},
+  {...summary(),preparedSpells:[{}]},
+  {...summary(),primalChampion:{before:{str:20,con:20}}},
+  {...summary(),classSaveBenefits:{origin:{name:'Алмазная душа'},saveProficiencies:['unknown']}}
+ ];
+ for(body of partialBodies){
+  await e.button('Проверить повышение').onclick();
+  assert.equal(e.button('Подтвердить повышение').hidden,true);
+  assert.match(alert.textContent,/Сервер не подтвердил значения итога/);
+  assert.equal(e.document.activeElement,alert);
+  assert.equal(panel.hidden,true);
+  assert.equal(panel.children.length,0);
+  await e.button('Подтвердить повышение').onclick();
+  assert.equal(writes,0);
+ }
  body=summary();
  await e.button('Проверить повышение').onclick();
  assert.equal(alert.hidden,true);

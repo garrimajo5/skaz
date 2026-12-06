@@ -97,6 +97,21 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
+ function hasPreviewFacts(result){
+  const {hitPoints,abilityChanges,proficiency,newResources,unmanagedResources,preparedSpells,primalChampion,classSaveBenefits,classCheckBenefits}=result||{};
+  const integers=(...values)=>values.every(Number.isSafeInteger);
+  const items=(value,check)=>Array.isArray(value)&&value.every(check);
+  const name=value=>typeof value==='string'&&value.trim().length>0;
+  return integers(hitPoints?.beforeMaximum,hitPoints?.afterMaximum,hitPoints?.current,hitPoints?.fromLevel,hitPoints?.retroactive)&&
+   integers(proficiency?.before,proficiency?.after)&&
+   items(abilityChanges,choice=>Object.hasOwn(abilityNames,choice?.id)&&integers(choice.before,choice.after))&&
+   items(newResources,resource=>name(resource?.name)&&(resource.unlimited===true||integers(resource.max)))&&
+   items(unmanagedResources,name)&&
+   (preparedSpells==null||items(preparedSpells,spell=>name(spell?.name?.ru)))&&
+   (primalChampion==null||integers(primalChampion.before?.str,primalChampion.before?.con,primalChampion.after?.str,primalChampion.after?.con))&&
+   (classSaveBenefits==null||name(classSaveBenefits.origin?.name)&&items(classSaveBenefits.saveProficiencies,id=>Object.hasOwn(abilityNames,id))&&typeof classSaveBenefits.deathSaveProficiency==='boolean')&&
+   (classCheckBenefits==null||name(classCheckBenefits.origin?.name)&&integers(classCheckBenefits.bonus));
+ }
  function bindChoiceSearch(search,list,rows,empty){
   empty.setAttribute('role','status');
   function update(){
@@ -453,7 +468,7 @@ el('p','Подтверждается прежний покровитель Ис�
      restoreFocus(origin,actionError);
      return;
     }
-    let nextFocus=check;
+    let nextFocus=check,presenting=false;
     running=true;
     lock(true);
     invalidate();
@@ -471,13 +486,9 @@ el('p','Подтверждается прежний покровитель Ис�
     try{
      const result=await preview({...command,mutationId:newId()});
      if(closed)return;
-     const {hitPoints,abilityChanges}=result||{};
-     const measures=[hitPoints?.beforeMaximum,hitPoints?.afterMaximum,hitPoints?.current,hitPoints?.fromLevel,hitPoints?.retroactive];
-     if(!measures.every(Number.isSafeInteger)||!Array.isArray(abilityChanges)||
-        abilityChanges.some(change=>!Object.hasOwn(abilityNames,change?.id)||!Number.isSafeInteger(change.before)||!Number.isSafeInteger(change.after))){
-      throw Object.assign(Error('Сервер не подтвердил значения итога. Обнови приложение и повтори проверку.'),{status:422});
-     }
-     summary.hidden=false;
+     presenting=true;
+     if(!hasPreviewFacts(result))throw Error('Incomplete advancement preview');
+     const {hitPoints,abilityChanges}=result;
      nextFocus=el('h3','Итог повышения',summary);
      nextFocus.tabIndex=-1;
      if(data.manualAdvancementAvailable)el('p',classBindingNotice(data),summary);
@@ -504,12 +515,19 @@ el('p','Подтверждается прежний покровитель Ис�
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);
      for(const resource of result.newResources)el('p','Новый ресурс: '+resource.name+' — '+(resource.unlimited?'∞ — неограниченно, без конечного счётчика':resource.max)+'.',summary);
      if(result.unmanagedResources.length)el('p','Существующие ручные ресурсы не изменятся. Их максимумы нужно сверить отдельно.',summary);
+     summary.hidden=false;
      candidate=command;
      apply.hidden=false;
      check.className='';
      status.textContent='Итог проверен. Подтверди повышение.';
     }catch(error){
      if(closed)return;
+     if(presenting){
+      clearSummary();
+      showActionError('Сервер не подтвердил значения итога. Обнови приложение и повтори проверку.');
+      nextFocus=actionError;
+      return;
+     }
      const search=error.status===422?spellSearch.get(error.choiceId):undefined;
      showActionError(error.message,search&&{label:'К выбору заклинаний',target:search});
      if(error.status===422){
