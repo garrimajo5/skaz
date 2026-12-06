@@ -9,7 +9,10 @@ from pathlib import Path
 import pypdfium2
 from PIL import ImageChops, ImageStat
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import NameObject, TextStringObject
+from pypdf.generic import (
+    DecodedStreamObject, DictionaryObject, NameObject, NumberObject, RectangleObject,
+    TextStringObject,
+)
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
@@ -45,12 +48,12 @@ def transformed_pdf(filename, rotation, *, margin=False, crop_right=None):
     return stream.getvalue()
 
 
-def render(source, *, correction=0, form_fields=False):
+def render(source, *, correction=0, form_fields=False, annotations=True):
     with pypdfium2.PdfDocument(source) as document:
         if form_fields:
             document.init_forms()
         page = document[0]
-        bitmap = page.render(scale=SCALE, rotation=correction)
+        bitmap = page.render(scale=SCALE, rotation=correction, draw_annots=annotations)
         try:
             return bitmap.to_pil().convert("RGB")
         finally:
@@ -122,6 +125,31 @@ def hp_nested_form_pdf(value, *, clip_right=48):
     return stream.getvalue()
 
 
+def hp_annotation_pdf(*, no_view=False):
+    writer = PdfWriter(clone_from=io.BytesIO(hp_pdf("38")))
+    left, bottom, right, top = LAYER_VALUE_BOUNDS
+    width, height = right - left, top - bottom
+    appearance = DecodedStreamObject()
+    appearance.set_data(f"q 1 1 1 rg 0 0 {width} {height} re f Q".encode("ascii"))
+    appearance.update({
+        NameObject("/Type"): NameObject("/XObject"),
+        NameObject("/Subtype"): NameObject("/Form"),
+        NameObject("/BBox"): RectangleObject((0, 0, width, height)),
+        NameObject("/Resources"): DictionaryObject(),
+    })
+    print_flag, no_view_flag = 1 << 2, 1 << 5  # ISO 32000-1, Table 165.
+    writer.add_annotation(0, DictionaryObject({
+        NameObject("/Type"): NameObject("/Annot"),
+        NameObject("/Subtype"): NameObject("/Square"),
+        NameObject("/Rect"): RectangleObject(LAYER_VALUE_BOUNDS),
+        NameObject("/F"): NumberObject(print_flag | (no_view_flag if no_view else 0)),
+        NameObject("/AP"): DictionaryObject({NameObject("/N"): writer._add_object(appearance)}),
+    }))
+    stream = io.BytesIO()
+    writer.write(stream)
+    return stream.getvalue()
+
+
 def acroform_pdf(appearance_value, *, canonical_value=None):
     stream = io.BytesIO()
     page = Canvas(stream, pagesize=LAYER_TEST_PAGE, invariant=True)
@@ -171,6 +199,24 @@ class PdfVisibleRegions(unittest.TestCase):
                 else:
                     self.assertIsNotNone(ImageChops.difference(actual, prefix).getbbox())
                     self.assertIsNotNone(ImageChops.difference(actual, full).getbbox())
+
+    def test_annotation_options_can_change_the_visible_value_without_changing_text(self):
+        blank = render(hp_pdf())
+        visible = render(hp_pdf("38"))
+        covered = hp_annotation_pdf()
+        print_only = hp_annotation_pdf(no_view=True)
+
+        for source in (covered, print_only):
+            self.assertEqual(bounded_hp_value(source), "38")
+            self.assertIn("38", PdfReader(io.BytesIO(source)).pages[0].extract_text())
+            self.assertIsNone(ImageChops.difference(visible, render(source, annotations=False)).getbbox())
+
+        self.assertIsNone(ImageChops.difference(blank, render(covered, annotations=True)).getbbox())
+        self.assertIsNone(ImageChops.difference(visible, render(print_only, annotations=True)).getbbox())
+
+        zero_source = hp_pdf("0")
+        self.assertEqual(bounded_hp_value(zero_source), "0")
+        self.assertIsNotNone(ImageChops.difference(blank, render(zero_source)).getbbox())
 
     def test_acroform_value_can_disagree_with_the_visible_widget(self):
         def rendered_field(source):
