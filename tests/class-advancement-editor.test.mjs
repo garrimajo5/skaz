@@ -15,6 +15,40 @@ test('lost response preserves byte-identical command and double submit cannot du
  const retry=e.button('Повторить сохранение').onclick();await e.button('Повторить сохранение').onclick();assert.equal(bodies.length,2);assert.equal(bodies[0],bodies[1]);release(saved());await retry;assert.equal(editor.writeUnconfirmed,false);assert.match(e.status(),/Сохранено: уровень 5/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(message.hidden,true);assert.equal(message.textContent,'');
 });
 
+test('pending apply and exact retry retain their focused action and uncertainty',async()=>{
+ const e=environment(),commands=[];
+ let fail,finish;
+ const editor=await e.mount(e.root,{load:async()=>data(),preview:async()=>summary(),send:body=>{
+  commands.push(body);
+  return new Promise((resolve,reject)=>{finish=resolve;fail=reject;});
+ }});
+ await e.button('Проверить повышение').onclick();
+ const apply=e.button('Подтвердить повышение'),retry=e.button('Повторить сохранение');
+ apply.focus();
+ const first=apply.onclick();
+ assert.equal(e.document.activeElement,apply);
+ assert.equal(apply['data-advancement-waiting'],'Сохраняю повышение…');
+ assert.equal(apply.disabled,false);
+ assert.equal(editor.writeUnconfirmed,true);
+ await apply.onclick();
+ assert.equal(commands.length,1);
+ fail(Error('Ответ потерян'));
+ await first;
+ const alert=walk(e.root).find(node=>node.role==='alert');
+ assert.equal(e.document.activeElement,retry);
+ const second=retry.onclick();
+ assert.equal(retry['aria-disabled'],'true');
+ assert.equal(alert.hidden,false);
+ await retry.onclick();
+ assert.equal(commands.length,2);
+ assert.equal(commands[0],commands[1]);
+ finish(saved());
+ await second;
+ assert.equal(retry['aria-disabled'],undefined);
+ assert.equal(alert.hidden,true);
+ assert.equal(editor.writeUnconfirmed,false);
+});
+
 test('definite conflict requires explicit reconciliation, reloads revision and never auto-resubmits',async()=>{
  const e=environment();let loads=0,sends=0;const editor=await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
  await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(editor.writeUnconfirmed,false);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);assert.equal(loads,1);
@@ -150,7 +184,7 @@ test('a pending preview keeps the focused action and ignores repeated activation
  const work=check.onclick();
  assert.equal(check.disabled,false);
  assert.equal(check['aria-disabled'],'true');
- assert.equal(check['data-preview-status'],'Проверяю итог…');
+ assert.equal(check['data-advancement-waiting'],'Проверяю итог…');
  assert.equal(e.document.activeElement,check);
  assert.equal(e.button('Подтвердить повышение').hidden,true);
  await check.onclick();
@@ -158,7 +192,7 @@ test('a pending preview keeps the focused action and ignores repeated activation
  finish(summary());
  await work;
  assert.equal(check['aria-disabled'],undefined);
- assert.equal(check['data-preview-status'],undefined);
+ assert.equal(check['data-advancement-waiting'],undefined);
  assert.equal(e.document.activeElement.textContent,'Итог повышения · Воин 4 → 5');
  assert.equal(writes,0);
 });

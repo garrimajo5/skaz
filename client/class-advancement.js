@@ -147,11 +147,21 @@ el('p','Подтверждается прежний покровитель Ис�
   const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [goToChoice,check,apply,retry,reconcile])button.type='button';
   goToChoice.hidden=true;
-  check.setAttribute('aria-label',check.textContent);
+  for(const button of [check,apply,retry])button.setAttribute('aria-label',button.textContent);
   check.className='primary';apply.className='primary';
   apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
-  function lock(value,{previewing=false}={}){
+  let waitingAction;
+  function showWaiting(action,label){
+   waitingAction?.removeAttribute('aria-disabled');
+   waitingAction?.removeAttribute('data-advancement-waiting');
+   waitingAction=action;
+   if(action){
+    action.setAttribute('aria-disabled','true');
+    action.setAttribute('data-advancement-waiting',label);
+   }
+  }
+  function lock(value,{action,label}={}){
    for(const field of form.querySelectorAll('input,select,button')){
     if(value){
      if(!disabledBeforeLock.has(field))disabledBeforeLock.set(field,field.disabled);
@@ -161,16 +171,10 @@ el('p','Подтверждается прежний покровитель Ис�
      disabledBeforeLock.delete(field);
     }
    }
-   check.disabled=value&&!previewing;
-   if(previewing){
-    check.setAttribute('aria-disabled','true');
-    check.setAttribute('data-preview-status',previewWaiting);
-   }else{
-    check.removeAttribute('aria-disabled');
-    check.removeAttribute('data-preview-status');
-   }
-   apply.disabled=value;
-   retry.disabled=running;
+   check.disabled=value&&action!==check;
+   apply.disabled=value&&action!==apply;
+   retry.disabled=running&&action!==retry;
+   showWaiting(action,label);
   }
   let planTitle,displayedPlan,manual,back,bindingFields;
   let keepChoicesOnRefresh=null,invalidField;
@@ -510,7 +514,7 @@ el('p','Подтверждается прежний покровитель Ис�
     }
     let nextFocus=check,presenting=false;
     running=true;
-    lock(true,{previewing:true});
+    lock(true,{action:check,label:previewWaiting});
     invalidate();
     status.textContent=previewWaiting;
     const command={
@@ -594,19 +598,21 @@ el('p','Подтверждается прежний покровитель Ис�
     }
    };
   }
-  async function save(){
+  async function save(action){
    if(running||!pending||closed)return;
    const origin=document.activeElement;
+   const saving=pendingKind==='bind'?'Подключаю ресурсы…':'Сохраняю повышение…';
    let nextFocus=null;
    running=true;
-   lock(true);
-   clearActionError();
-   status.textContent=pendingKind==='bind'?'Подключаю ресурсы…':'Сохраняю повышение…';
+   lock(true,{action,label:saving});
+   if(action!==retry)clearActionError();
+   status.textContent=saving;
    const previousUnconfirmed=writeUnconfirmed;
    writeUnconfirmed=true;
    try{
     const result=await send(pending,pendingKind);
     if(closed)return;
+    clearActionError();
     writeUnconfirmed=false;
     pending=null;
     candidate=null;
@@ -659,6 +665,7 @@ el('p','Подтверждается прежний покровитель Ис�
     if(!closed){
      retry.disabled=false;
      if(pending)lock(true);
+     else showWaiting();
      restoreFocus(origin,nextFocus);
     }
    }
@@ -693,7 +700,7 @@ el('p','Подтверждается прежний покровитель Ис�
     if(!closed)reconcile.removeAttribute('aria-disabled');
    }
   };
-  apply.onclick=()=>{if(!candidate||pending||running||closed)return;pendingKind='advance';pending=JSON.stringify({...candidate,mutationId:newId()});return save();};retry.onclick=save;
+  apply.onclick=()=>{if(!candidate||pending||running||closed)return;pendingKind='advance';pending=JSON.stringify({...candidate,mutationId:newId()});return save(apply);};retry.onclick=()=>save(retry);
   try{await refresh();}catch(e){if(!closed)status.textContent=e.message;}
   return {
   get pending(){return !!pending||running;},
