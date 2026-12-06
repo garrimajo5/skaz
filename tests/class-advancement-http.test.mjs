@@ -78,10 +78,22 @@ test('invalid hit rolls identify the field without changing the saved character'
 test('scoped HTTP preview writes nothing, apply is atomic and exact retry is safe',async t=>{
  const f=await fixture(t),classes=await f.request(prefix+'classes');assert.equal(classes.status,200);assert.equal((await classes.json()).classes.length,12);
  const planResponse=await f.request(prefix+'plan?classId=fighter');assert.equal(planResponse.status,200);const plan=await planResponse.json();assert.equal(plan.fromLevel,1);
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ const potion='srd51:2014:item:potion-of-healing';
+ f.store.addInventory(f.command({catalogId:potion,quantity:2}));
  const q=f.command({classId:'fighter',fromLevel:1,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:plan.plan.requiresFeatureReview}),before=f.store.read();
  const preview=await f.request(prefix+'preview',q);assert.equal(preview.status,200);assert.equal((await preview.json()).hitPoints.maximumDelta,8);assert.deepEqual(f.store.read(),before);
- const saved=await f.request(prefix+'apply',q);assert.equal(saved.status,200);assert.equal((await saved.json()).characterSheet.level,2);
- assert.equal((await (await f.request(prefix+'apply',q)).json()).replayed,true);
+ const saved=await f.request(prefix+'apply',q);assert.equal(saved.status,200);
+ const receipt=await saved.json();
+ assert.equal(receipt.characterSheet.level,2);
+ assert.equal(receipt.inventory.find(item=>item.catalogId===potion).quantity,2);
+ assert.equal(receipt.revision,before.revision+1);
+ const replay=await (await f.request(prefix+'apply',q)).json();
+ assert.equal(replay.replayed,true);assert.equal(replay.revision,receipt.revision);
+ assert.deepEqual(replay.inventory,receipt.inventory);
+ const reconciled=await (await f.request('/api/workspace?include=inventory')).json();
+ assert.equal(reconciled.revision,receipt.revision);assert.deepEqual(reconciled.context,receipt.context);
+ assert.deepEqual(reconciled.inventory,receipt.inventory);
  assert.equal((await f.request(prefix+'apply',{...q,hpMethod:'roll',hpRoll:10})).status,409);
  const exported=await f.request('/api/export/active-v13');assert.equal(exported.status,200);assert.equal((await exported.json()).advancement.level,2);
  assert.equal((await f.request('/api/export/active-v12')).status,409);

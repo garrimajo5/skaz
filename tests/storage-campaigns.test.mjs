@@ -1527,26 +1527,31 @@ test('a confirmed advancement updates the active sheet without reading again or 
  assert.equal(h.api.acceptAdvancement({...saved,revision:12}),false);
  assert.equal(h.api.pendingCount(),1);
 });
-test('advancement preserves a mounted catalog on confirmed responses and reconciliation for the same sheet',async()=>{
- const initial={...payload(10),characterSheet:ownSheet()};
- const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
- const fresh={...saved,revision:12};
- let reply=initial;
- const h=harness(memory(),memory(),async()=>response(reply));
- h.advancementEnabled();
- h.document.body.dataset.page='library';
- await h.api.boot();
- const renders=[];
- h.setRender((change,options)=>renders.push([change,options?.resourceSettled]));
- assert.equal(h.api.acceptAdvancement(saved),true);
- assert.equal(h.api.sheet().level,2);
- reply=fresh;
- await h.api.refreshAfterAdvancement();
- assert.deepEqual(renders,[['resources',true],['resources',true]]);
- reply={...payload(13,'second'),characterSheet:ownSheet()};
- await h.api.refreshAfterAdvancement();
- assert.deepEqual(renders.at(-1),[undefined,undefined]);
- assert.equal(h.api.sheet().level,1);
+test('advancement updates compatible screens in place after confirmation and reconciliation',async()=>{
+ for(const page of ['library','play','hero']){
+  const initial={...payload(10),characterSheet:ownSheet()};
+  const saved={...initial,revision:11,characterSheet:{...initial.characterSheet,level:2}};
+  const fresh={...saved,revision:12};
+  let reply=initial;const requests=[];
+  const h=harness(memory(),memory(),async url=>{requests.push(url);return response(reply);});
+  h.advancementEnabled();
+  h.document.body.dataset.page=page;
+  await h.api.boot();
+  const renders=[];
+  h.setRender((change,options)=>renders.push([change,options?.resourceSettled]));
+  assert.equal(h.api.acceptAdvancement(saved),true);
+  assert.equal(h.api.sheet().level,2);
+  reply=fresh;
+  await h.api.refreshAfterAdvancement();
+  const expected=page==='hero'?[undefined,undefined]:['resources',true];
+  assert.deepEqual(renders,[expected,expected],page);
+  reply={...payload(13,'second'),characterSheet:ownSheet()};
+  await h.api.refreshAfterAdvancement();
+  assert.deepEqual(renders.at(-1),[undefined,undefined],page);
+  assert.equal(h.api.sheet().level,1);
+  const refreshUrl=page==='play'?'/api/workspace?include=inventory':'/api/workspace';
+  assert.deepEqual(requests,['/api/workspace',refreshUrl,refreshUrl],page);
+ }
 });
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
 test('own class editor keeps raw values through adding/removing counters, previews and saves one stable-ID command',async()=>{

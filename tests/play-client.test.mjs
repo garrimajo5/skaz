@@ -264,6 +264,47 @@ test('resource updates keep a completed partial error and restart only a pending
  }
 });
 
+test('adding a prepared spell keeps the existing rows and item buttons mounted',async()=>{
+ const h=harness({environment:{SkazIcons:{mount:node=>{node.iconsMounted=true;}}}});
+ const makeRow=(id,kind='spell')=>{
+  const button={dataset:{id,playRead:kind},querySelector:()=>null,classList:{contains:()=>false}};
+  const row={dataset:{},button,querySelector:selector=>selector==='[data-play-read="spell"]'?button:null};
+  button.parentElement=row;
+  return row;
+ };
+ const liveHeading={dataset:{playSpellGroup:'action'}},liveFirst=makeRow('first'),liveLast=makeRow('last');
+ const normalItem=makeRow('potion','item');
+ const nodes=[liveHeading,liveFirst,liveLast];
+ const into={children:nodes,insertBefore(node,anchor){
+  nodes.splice(anchor===null?nodes.length:nodes.indexOf(anchor),0,node);
+ }};
+ const draftHeading={dataset:{playSpellGroup:'action'}},added=makeRow('added');
+ const draft={children:[draftHeading,makeRow('first'),added,makeRow('last')]};
+ const section='[data-play-list="spells"]';
+ const mounted=h.get('play-content');
+ mounted.querySelector=selector=>selector===section?into:null;
+ mounted.querySelectorAll=()=>[...nodes.filter(node=>node.button).map(node=>node.button),normalItem.button];
+ h.document.createElement=()=>({content:{
+  querySelector:selector=>selector===section?draft:null,
+  querySelectorAll:()=>[...draft.children.filter(node=>node.button).map(node=>node.button),makeRow('potion','item').button],
+ }});
+ const potion={catalogId:'potion',quantity:1,entry:{name:{ru:'Зелье'},item:{type:'potion'}}};
+ await loaded(h,[spell('first'),spell('last')],[potion]);
+ h.setResourceLists({book:[spell('first'),spell('added'),spell('last')],items:[potion],status:'ready'});
+ h.context('after-advancement','hero-a');
+ const main={querySelector:()=>({querySelector:()=>null})};
+ h.document.activeElement=liveFirst.button;
+ assert.equal(h.api.updateResources(main,true),true);
+ assert.deepEqual(nodes,[liveHeading,liveFirst,added,liveLast]);
+ assert.equal(h.document.activeElement,liveFirst.button);
+ assert.equal(added.iconsMounted,true);
+ assert.equal(liveFirst.iconsMounted,undefined);
+
+ draft.children=[draftHeading,makeRow('last'),makeRow('first'),makeRow('added'),makeRow('later')];
+ assert.equal(h.api.updateResources(main,true),false);
+ assert.deepEqual(nodes,[liveHeading,liveFirst,added,liveLast]);
+});
+
 test('resource updates retain an unchanged recent note after normalizing its icon',async()=>{
  const h=harness({environment:{SkazIcons:{mount:node=>{node.iconReady=true;}}}});
  const root=h.get('play-content'),selector='[data-play-recent]';
@@ -851,7 +892,7 @@ test('cast price follows the selected command, with distinct free and manual pat
  assert.match(html,/Сотворить: Paid · 1 ячейка · 3 круг/);
  assert.match(html,/data-level="3" aria-pressed="true" aria-label="3 круг · осталось 1"/);
  assert.match(html,/<small class="play-price-caption" aria-hidden="true">Цена<\/small><small class="play-cost">1 ячейка<\/small><span class="play-command-label">Сотворить<\/span>/);
- assert.match(html,/<h3 class="play-action-heading">Действие<\/h3>/);
+ assert.match(html,/<h3 class="play-action-heading" data-play-spell-group="action">Действие<\/h3>/);
  assert.match(html,/<small class="play-action-kind" aria-hidden="true">Действие<\/small><strong>Paid<\/strong>/);
  assert.doesNotMatch(html,/<small class="play-price-caption" aria-hidden="true">Цена<\/small><small class="play-cost">нет ячеек/);
  await h.click('',{playCast:'Paid'});

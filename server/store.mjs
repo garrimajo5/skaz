@@ -253,6 +253,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       return next;
     });
   }
+  const withInventory=snapshot=>({...snapshot,inventory:readInventory(db,snapshot.context.characterId)});
   function mutate(request, hash, label, apply, operation, allowStale, afterAuthorization) {
     const { mutationId, expectedRevision } = request;
     // Receipts belong to the originating window; another window cannot replay them.
@@ -262,8 +263,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     if (typeof label !== 'string' || !label.trim() || label.length > 200) throw new AppError(400, 'Нужно описание изменения');
     const responseSnapshot=()=>{
       const snapshot=read();
-      return ['inventory-charges','inventory-remove','resource-undo'].includes(operation)
-        ? {...snapshot,inventory:readInventory(db,snapshot.context.characterId)} : snapshot;
+      return ['class-advancement','class-resource-binding','inventory-charges','inventory-remove','resource-undo'].includes(operation)
+        ? withInventory(snapshot) : snapshot;
     };
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -541,7 +542,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
     },
-    read, update, exportActive,
+    read, readWithInventory:()=>projectSnapshot(withInventory), update, exportActive,
     history: (scope='all') => {const current=read();const rows=scope==='session'?db.prepare(`SELECT c.* FROM changes c JOIN context_changes x ON x.mutation_id=c.mutation_id WHERE json_extract(x.after_json,'$.campaignId')=? AND json_extract(x.after_json,'$.characterId')=? AND json_extract(x.after_json,'$.sessionId')=? ORDER BY c.revision DESC LIMIT 50`).all(current.context.campaignId,current.context.characterId,current.context.sessionId):db.prepare('SELECT * FROM changes ORDER BY revision DESC LIMIT 50').all();return rows.map(row=>historyDetail(db,row,current));},
     backup: destination => backup(db, destination),
     close: () => db.close(),

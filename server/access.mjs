@@ -192,7 +192,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
   result.members=Object.freeze({list:()=>read(()=>access.management.list(userId,active().campaignId)),change:disabled});
-  for (const method of ['campaignPeople','campaignPerson','campaignPersonHistory','legacyExport']) {
+  for (const method of ['readWithInventory','campaignPeople','campaignPerson','campaignPersonHistory','legacyExport']) {
     result[method]=(...args)=>read(()=>view[method](...args),true);
   }
   result.campaigns=()=>read(()=>view.campaigns().filter(c=>db.prepare('SELECT 1 FROM campaign_memberships WHERE user_id=? AND campaign_id=?').get(userId,c.id)).map(c=>({...c,characters:c.characters.filter(h=>db.prepare('SELECT 1 FROM character_access WHERE user_id=? AND character_id=?').get(userId,h.id))})));
