@@ -1,5 +1,9 @@
 // Authenticated dialog transport. No command is persisted outside RAM.
 const SkazClassAdvancementTransport=(()=>{
+ const incompletePlanMessage='Не удалось получить полный план повышения. Повтори загрузку.';
+ const hasText=value=>typeof value==='string'&&value.trim().length>0;
+ const usableChoice=choice=>hasText(choice?.id)&&hasText(choice.kind)&&
+  Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
   const abort=new AbortController();let closed=false;
   function check(){if(closed||!isCurrent())throw Error('Герой, сеанс или права изменились. Открой повышение заново.');}
@@ -19,7 +23,20 @@ const SkazClassAdvancementTransport=(()=>{
    return value;
   }
   return {
-   classes:()=>call('classes'),plan:classId=>call('plan?classId='+encodeURIComponent(classId)),preview:q=>call('preview',q),
+   classes:()=>call('classes'),
+   async plan(classId){
+    const value=await call('plan?classId='+encodeURIComponent(classId));
+    const {plan,fromLevel}=value;
+    if(value.characterId!==scope.characterId||value.classId!==classId||!hasText(value.className)||
+       !Number.isSafeInteger(fromLevel)||fromLevel<1||!Number.isSafeInteger(value.revision)||value.revision<0||
+       value.atMaximum!==(fromLevel>=20)||
+       !Array.isArray(plan?.choices)||!plan.choices.every(usableChoice)||
+       !Array.isArray(plan.requiresFeatureReview)||!plan.requiresFeatureReview.every(hasText)){
+     throw Error(incompletePlanMessage);
+    }
+    return value;
+   },
+   preview:q=>call('preview',q),
    async send(body,kind){
     if(!['advance','bind'].includes(kind))throw Error('Неизвестная операция повышения.');
     const q=JSON.parse(body),value=await call(kind==='bind'?'bind':'apply',body,{write:true}),ledger=value?.advancement;
@@ -30,5 +47,5 @@ const SkazClassAdvancementTransport=(()=>{
    destroy(){closed=true;abort.abort();}
   };
  }
- return {create};
+ return {create,incompletePlanMessage};
 })();

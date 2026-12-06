@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(...items){this.children=[];this.append(...items);}addEventListener(type,listener){this['on'+type]=listener;}setAttribute(k,v){this[k]=v;}removeAttribute(k){delete this[k];}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
-function fixture({late=false,level=3,ready=true,missingProfileParts,failClasses=false,onClassRead,failPlanFor=null,onPlanRead,automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true}={}){
+function fixture({late=false,level=3,ready=true,missingProfileParts,failClasses=false,onClassRead,failPlanFor=null,onPlanRead,onPlanMount,automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true}={}){
  let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,accepted=0,finish,classReads=0,manualFocus,classFocus,statsFocus,destroyedEditors=0;
  const notices=[],planReads=[];
  const root=new Element('div'),dialog={open:true},transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));if(onClassRead&&classReads===2)return onClassRead();return late?new Promise(r=>finish=r):Promise.resolve({ready,missingProfileParts,level,classId,sheetClass,automaticRestriction,classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]});},plan:async id=>{planReads.push(id);if(id===failPlanFor)throw Error('Plan unavailable');return onPlanRead?onPlanRead():{};},preview:async()=>({}),send:async()=>({}),destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
- const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
+ const context=vm.createContext({SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{incompletePlanMessage:'Неполный план',create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {initialError:onPlanMount?.(host),destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(){},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
  const editorSource=readFileSync(new URL('../client/class-advancement.js',import.meta.url),'utf8');
  const editor=vm.runInNewContext(editorSource+'\nSkazClassAdvancement;');
  context.SkazClassAdvancement.classMismatchNotice=editor.classMismatchNotice;
@@ -88,6 +88,24 @@ test('plan loading keeps its button and previously visible status during retry',
  await retry;
  assert.equal(confirm['aria-disabled'],undefined);
  assert.ok(f.options);
+});
+
+test('a malformed next plan keeps the original mounted draft available from the picker',async()=>{
+ let mounts=0;
+ const f=fixture({onPlanMount:()=>++mounts===2?Error('Invalid data'):null});
+ await f.api.open();
+ const picker=[...f.root.children];
+ await f.choose('fighter');
+ const oldHost=f.root.children[0],back=f.options.onBack;
+ back();
+ await f.choose('wizard');
+ assert.deepEqual(f.root.children,picker);
+ assert.equal(f.root.children[0].textContent,'Неполный план');
+ assert.equal(f.destroyedEditors,1);
+ await f.choose('fighter');
+ assert.equal(f.root.children[0],oldHost);
+ assert.deepEqual(f.planReads,['fighter','wizard']);
+ assert.equal(mounts,2);
 });
 
 test('a late class retry failure leaves the new character focus alone',async()=>{

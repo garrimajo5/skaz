@@ -176,13 +176,9 @@ const SkazClassAdvancementShell=(()=>{
      try{
       const first=await transport.plan(classId);
       if(closed||!same(captured,scope()))return;
-      editor?.destroy();
-      editor=null;
-      planHost=document.createElement('div');
-      planClass=classId;
-      root.replaceChildren(planHost);
+      const nextHost=document.createElement('div');
       let initial=first;
-      const nextEditor=await SkazClassAdvancement.mount(planHost,{
+      const nextEditor=await SkazClassAdvancement.mount(nextHost,{
        load:()=>{
         if(initial){const value=initial;initial=null;return Promise.resolve(value);}
         return transport.plan(classId);
@@ -199,14 +195,22 @@ const SkazClassAdvancementShell=(()=>{
         if(!document.getElementById('dialog')?.open)toast('Уровень '+result.characterSheet.level+' сохранён');
        }
       });
-      if(closed||!same(captured,scope()))nextEditor.destroy();
-      else{
-       editor=nextEditor;
-       if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
+      if(closed||!same(captured,scope())){
+       nextEditor.destroy();
+       return;
       }
+      if(nextEditor.initialError){
+       nextEditor.destroy();
+       throw Error(SkazClassAdvancementTransport.incompletePlanMessage);
+      }
+      editor?.destroy();
+      editor=nextEditor;
+      planHost=nextHost;
+      planClass=classId;
+      root.replaceChildren(planHost);
+      if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
      }catch(error){
       if(!closed&&same(captured,scope())){
-       if(!editor&&root.children[0]===planHost)root.replaceChildren(...picker);
        status.textContent=error.message;
       }
      }finally{
