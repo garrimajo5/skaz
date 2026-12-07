@@ -264,6 +264,30 @@ test('book distinguishes same-name buttons without changing names when results a
  });
 });
 
+test('book distinguishes exact translations from separate sources and stable copies within a source',async()=>{
+ const h=harness();h.view();h.tasks.shift()();
+ const original=item(0),firstCopy=item(3),secondCopy=item(6);
+ for(const spell of [original,firstCopy,secondCopy]){
+  spell.entry.name={ru:'Волшебная рука',en:'Mage Hand'};
+ }
+ original.entry.source={title:'SRD 5.1'};
+ for(const spell of [firstCopy,secondCopy])spell.entry.source={title:'Личные заметки <3'};
+ h.requests[0].resolve({entries:[secondCopy,original,firstCopy]});
+ await settle();
+ const labels=/data-personal-spell="([^"]+)"\s+aria-label="([^"]+)"/g;
+ const readLabels=()=>Object.fromEntries([...h.region.innerHTML.matchAll(labels)].map(([,id,label])=>[id,label]));
+ const expected={
+  'spell:0':'Описание и отметка: Волшебная рука · Заговор · Mage Hand · SRD 5.1',
+  'spell:3':'Описание и отметка: Волшебная рука · Заговор · Mage Hand · Личные заметки &lt;3 · Карточка 1',
+  'spell:6':'Описание и отметка: Волшебная рука · Заговор · Mage Hand · Личные заметки &lt;3 · Карточка 2'
+ };
+ assert.deepEqual(readLabels(),expected);
+ h.setQueuedBook({entries:[original,firstCopy,secondCopy],spellLearning:null});
+ h.setKey('hero:1');
+ assert.equal(h.updateResources(true),true);
+ assert.deepEqual(readLabels(),expected);
+});
+
 test('book groups cards by circle and keeps a single accessible reader with short facts',async()=>{
  const h=harness();h.view();h.tasks.shift()();const a=item(2),b=item(1),c=item(0);a.entry.text='<script>unsafe</script>';h.requests[0].resolve({entries:[a,b,c]});await settle();
  const html=h.region.innerHTML;

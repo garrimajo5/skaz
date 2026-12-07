@@ -16,8 +16,17 @@ const SkazUI = (()=>{
   const variants=entries.filter(other=>other.kind==='spell'&&other.id!==entry.id&&other.name.ru===name);
   if(!variants.length)return name;
   const circle=spellCircleLabel(entry.spell?.level);
-  const sameCircle=variants.some(other=>spellCircleLabel(other.spell?.level)===circle);
-  return [name,circle,sameCircle&&entry.name.en].filter(Boolean).join(' · ');
+  const parts=[name,circle];
+  const sameCircle=variants.filter(other=>spellCircleLabel(other.spell?.level)===circle);
+  if(sameCircle.length)parts.push(entry.name.en);
+  const sameEnglish=sameCircle.filter(other=>(other.name.en||'')===(entry.name.en||''));
+  if(sameEnglish.length)parts.push(entry.source?.title);
+  const sameSource=sameEnglish.filter(other=>(other.source?.title||'')===(entry.source?.title||''));
+  if(sameSource.length){
+   const earlierIds=new Set(sameSource.filter(other=>other.id<entry.id).map(other=>other.id));
+   parts.push('Карточка '+(earlierIds.size+1));
+  }
+  return parts.filter(Boolean).join(' · ');
  }
  function spellIdentityMarkup(entry){
   const level=escape(spellCircleLabel(entry.spell?.level));
