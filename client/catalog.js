@@ -195,6 +195,13 @@ const SkazCatalog = (() => {
     if(selected&&!choices.has(selected))choices.set(selected,selected);
     return [...choices];
   }
+  function spellClassChoices() {
+    const choices = Object.entries(classLabels);
+    for (const {id,classId,source} of coverage?.filters?.spellClassVariants || []) {
+      if (source === 'tce' && Object.hasOwn(classLabels,classId)) choices.push([id,classLabels[classId]+' с опциями Tasha']);
+    }
+    return choices;
+  }
   const subclassChoices = classId => (coverage?.filters?.spellSubclasses || [])
     .filter(option => !classId || option.classId === classId).map(option => [option.id,option.name]);
   function optionsMarkup(choices,current,all='Все') {
@@ -252,6 +259,7 @@ const SkazCatalog = (() => {
       if(field.value!==(selected||''))field.value=selected||'';
     };
     update('source',sourceChoices(draft.kind,draft.source),draft.source);
+    update('spellClass',spellClassChoices(),draft.spellClass);
     update('spellSubclass',subclassChoices(draft.spellClass),draft.spellSubclass);
     update('language',languageChoices(),draft.language);
     update('habitat',habitatChoices(),draft.habitat);
@@ -264,7 +272,7 @@ const SkazCatalog = (() => {
     const select=selectFilter;
     const invalidRange=category==='monster'&&reversedChallengeRange(value,extra.challengeMax);
     const spells=category==='spell'?select('school','Школа',Object.entries(schools),extra.school)
-      +select('spellClass','Класс · проверенные списки',Object.entries(classLabels),extra.spellClass)
+      +select('spellClass','Класс · проверенные списки',spellClassChoices(),extra.spellClass)
       +select('spellSubclass','Подкласс · дополнительные списки',subclassChoices(extra.spellClass),extra.spellSubclass)
       +select('castingGroup','Время накладывания',Object.entries(castingLabels),extra.castingGroup)
       +select('component','Содержит компоненты',Object.entries(componentLabels),extra.component)

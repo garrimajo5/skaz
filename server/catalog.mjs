@@ -123,6 +123,12 @@ for (const file of classListFiles) {
     spellsByClass.set(classId, ids);
   }
 }
+const optionalSpellLists = JSON.parse(readFileSync(new URL('../catalog/tce-2014-optional-spell-lists.json', import.meta.url), 'utf8')).classes;
+const spellClassVariants = optionalSpellLists.map(({classId, rows}) => {
+  const id = classId + '-tce';
+  spellsByClass.set(id, new Set([...spellsByClass.get(classId), ...rows.map(row => row.spellId)]));
+  return {id, classId, source:'tce'};
+});
 const subclassReference = JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json', import.meta.url), 'utf8'));
 const subclassLists = subclassReference.subclasses.flatMap(({id, classId, name, spellTables = []}) =>
   spellTables.map(table => ({
@@ -598,6 +604,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       sources: Object.fromEntries(['spell','monster','item','artifact'].map(kind => [kind,
         [...new Set(entries.filter(entry => entry.kind === kind).map(entry => entry.source.title))]
           .sort((a,b) => a.localeCompare(b, 'ru'))])),
+      spellClassVariants,
       spellSubclasses: subclassLists.map(({id,classId,name}) => ({id,classId,name})),
       monsterLanguages: [...monstersByLanguage.keys()].sort(),
       monsterHabitats: [...habitatFilters].sort(),

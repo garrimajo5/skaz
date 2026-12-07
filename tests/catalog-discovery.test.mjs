@@ -420,6 +420,75 @@ test('published Fizban, Strixhaven and Spelljammer cards match the verified clas
   assert.deepEqual(store.spellbook(),book);
 });
 
+test('explicit Tasha class variants add only the 65 verified optional relationships', t => {
+  const store = fixture(t);
+  const registry = new URL('../catalog/tce-2014-optional-spell-lists.json',import.meta.url);
+  const {classes} = JSON.parse(readFileSync(registry,'utf8'));
+  const allRows = classes.flatMap(group => group.rows);
+  const ids = new Set(allRows.map(row=>row.spellId));
+  assert.equal(ids.size,54);
+  assert.equal(allRows.length,65);
+  installAdditionalSpellCards(store,ids);
+  const base = {kind:'spell',sort:'level-desc',limit:'20'};
+  const before = store.read();
+  const book = store.spellbook();
+  const counts = {bard:13,cleric:6,druid:13,paladin:3,ranger:11,sorcerer:10,warlock:5,wizard:4};
+
+  function readAll(spellClass) {
+    const filters = {...base,spellClass};
+    const first = search(store,filters);
+    const entries = [...first.entries];
+    for(let offset=first.entries.length;offset<first.total;offset+=20) {
+      entries.push(...search(store,{...filters,offset:String(offset)}).entries);
+    }
+    assert.equal(new Set(entries.map(card=>card.id)).size,first.total);
+    assert.deepEqual(entries.map(card=>card.spell.level),entries.map(card=>card.spell.level).sort((a,b)=>b-a));
+    return entries;
+  }
+
+  assert.deepEqual(classes.map(group=>group.classId),Object.keys(counts));
+  assert.deepEqual(store.catalog.coverage().filters.spellClassVariants,classes.map(({classId})=>({id:classId+'-tce',classId,source:'tce'})));
+  for(const {classId,sourceUrl,rows} of classes) {
+    assert.equal(new URL(sourceUrl).origin,'https://dnd.su');
+    const standard = new Set(readAll(classId).map(card=>card.id));
+    const withOptions = readAll(classId+'-tce');
+    const extras = withOptions.filter(card=>!standard.has(card.id));
+    const expanded = new Set(withOptions.map(card=>card.id));
+    assert.ok([...standard].every(id=>expanded.has(id)),classId);
+    assert.equal(extras.length,counts[classId],classId);
+    assert.deepEqual(extras.map(card=>card.id).sort(),rows.map(row=>row.spellId).sort(),classId);
+    const details = new Map(extras.map(card=>[card.id,card]));
+    for(const row of rows) {
+      assert.equal(details.get(row.spellId).spell.level,row.level);
+      assert.equal(details.get(row.spellId).source.url,row.reviewedSourceUrl);
+    }
+  }
+
+  const augury = {kind:'spell',q:'Гадание',level:'2',ritual:'true',source:'System Reference Document 5.1'};
+  assert.equal(search(store,{...augury,spellClass:'wizard'}).total,0);
+  assert.deepEqual(search(store,{...augury,spellClass:'wizard-tce'}).entries.map(card=>card.id), ['srd51:2014:spell:augury']);
+  assert.throws(()=>search(store,{kind:'spell',spellClass:'artificer-tce'}),{status:400});
+  assert.throws(()=>search(store,{kind:'item',spellClass:'wizard-tce'}),{status:400});
+  assert.throws(()=>search(store,{kind:'spell',spellClass:'warlock-tce',spellSubclass:'warlock-fiend'}),{status:400});
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
+test('the optional class filter stays scoped to reviewed cards', t => {
+  const original = fixture(t);
+  const augury = search(original,{kind:'spell',q:'Augury'}).entries[0];
+  const enhance = search(original,{kind:'spell',q:'Enhance Ability'}).entries[0];
+  const edited = {...augury,text:'Иная вымышленная версия.'};
+  const {url,title,version} = enhance.source;
+  const personal = {...enhance,text:'Личное вымышленное правило.',links:[],
+    source:{url,title,version,usage:'personal',terms:'Вымышленная проверка.'}};
+  const store = openStore(':memory:');
+  t.after(()=>store.close());
+  assert.equal(store.catalog.importEntries({schemaVersion:1,entries:[edited,personal]},{apply:true}).added,2);
+  assert.equal(search(store,{kind:'spell'}).total,2);
+  assert.equal(search(store,{kind:'spell',spellClass:'wizard-tce'}).total,0);
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
