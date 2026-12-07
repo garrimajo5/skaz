@@ -359,14 +359,14 @@ const SkazStorage = (() => {
     if(pending?.formDraftKey&&['campaignId','characterId','sessionId'].some(k=>payload.context[k]!==activeContext?.[k]))throw new Error('Сервер подтвердил другую игру. Черновик сохранён.');
     const operation=pending?.operation,removedItemId=operation==='inventory-remove'?pending.catalogId:undefined;
     const destination=document.body?.dataset.page;
-    const inventoryResourceWrite=['inventory-charges','inventory-remove'].includes(operation);
-    const playInventory=inventoryResourceWrite&&destination==='play';
-    const inventoryPageWrite=destination==='inventory'&&['inventory-add','inventory-remove','inventory-undo','inventory-charges'].includes(operation);
+    const inventoryWrite=['inventory-add','inventory-remove','inventory-undo','inventory-charges'].includes(operation);
+    const playInventory=inventoryWrite&&destination==='play';
+    const inventoryPageWrite=inventoryWrite&&destination==='inventory';
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
-    const catalogAfterWrite=(operation==='spell-set'||inventoryResourceWrite)&&destination==='library';
+    const catalogAfterWrite=(operation==='spell-set'||inventoryWrite)&&destination==='library';
     const bookSpellWrite=operation==='spell-set'&&destination==='spells'&&Array.isArray(payload.spellbook)&&payload.revision>=revision;
-    const bookAfterWrite=(sectionForm||inventoryResourceWrite)&&destination==='spells'&&Array.isArray(payload.spellbook);
+    const bookAfterWrite=(sectionForm||inventoryWrite)&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=sameWorkspaceContext(payload.context);
     const refreshAfterWrite=(browseAfterForm||bookAfterWrite||catalogAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
