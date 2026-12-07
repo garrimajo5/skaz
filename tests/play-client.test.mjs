@@ -486,6 +486,30 @@ test('returning from a chosen spell restores the same results without reopening 
  assert.equal(h.requests.length,1);
 });
 
+test('quick spell reading and casting distinguish identical personal copies and keep the chosen slot',async()=>{
+ const h=harness();
+ const copies=['a','b'].map(id=>{
+  const item=spell(id,2);
+  Object.assign(item.entry,{kind:'spell',name:{ru:'Заклинание',en:'Same spell'},source:{title:'Личные заметки'}});
+  Object.assign(item.entry.spell,{castingTime:'1 действие',range:{type:'feet',feet:30}});
+  return item;
+ });
+ await loaded(h,copies);
+ const html=h.get('play-content').innerHTML;
+ assert.match(html,/data-play-read="spell" data-id="a" aria-label="Заклинание · 2 круг · Same spell · Личные заметки · Карточка 1 · 30 фт"/);
+ assert.match(html,/data-play-read="spell" data-id="b" aria-label="Заклинание · 2 круг · Same spell · Личные заметки · Карточка 2 · 30 фт"/);
+ assert.match(html,/data-play-cast="a"[^>]+aria-label="Сотворить: Заклинание · 2 круг · Same spell · Личные заметки · Карточка 1 · 1 ячейка · 2 круг"/);
+ assert.match(html,/data-play-cast="b"[^>]+aria-label="Сотворить: Заклинание · 2 круг · Same spell · Личные заметки · Карточка 2 · 1 ячейка · 2 круг"/);
+ assert.match(html,/data-play-cast-select="b" aria-label="Круг ячейки для Заклинание · 2 круг · Same spell · Личные заметки · Карточка 2"/);
+ h.selectCast('b','3');
+ const selected=h.get('play-content').innerHTML;
+ assert.match(selected,/data-play-cast="b"[^>]+aria-label="Сотворить: Заклинание · 2 круг · Same spell · Личные заметки · Карточка 2 · 1 ячейка · 3 круг"/);
+ await h.click('',{playCast:'b'});
+ assert.equal(h.casts.length,1);
+ assert.equal(h.casts[0][0],'b');
+ assert.equal(h.casts[0][1].level,3);
+});
+
 test('spell choice exposes circle and school for same-name entries and labels unknown levels',async()=>{
  const h=harness();
  h.api.findSpell(()=>{});
@@ -724,7 +748,8 @@ test('compact slot picker sets the same circle for later casting and rejects sta
 });
 test('choosing a circle patches the current controls instead of refreshing the game list',async()=>{
  const patches=[];
- const h=harness({environment:{SkazUI:{patchButton:(prior,next)=>patches.push([prior,next])}}});
+ const h=harness();
+ h.ui.patchButton=(prior,next)=>patches.push([prior,next]);
  const item=spell('Shield',1),root=h.get('play-content');
  await loaded(h,[item]);
  const priorMarkup=root.innerHTML;
