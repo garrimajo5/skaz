@@ -278,13 +278,35 @@ function concentrationQuestion(){
   const answers=[['pass','Прошёл'],['fail','Провалил']].map(([answer,label])=>
     `<button data-concentration-answer="${answer}" data-check-id="${esc(check.id)}" data-snapshot="${snapshot}" ${enabled?'':'disabled'}>${label}</button>`
   ).join('');
-  return `<div class="concentration-question" role="status">
-    <div class="concentration-copy">
+  return `<div class="concentration-question" role="status" data-check-id="${esc(check.id)}">
+    <div class="concentration-copy" tabindex="-1" role="group" aria-label="Проверка концентрации · СЛ ${check.dc} · Урон ${check.damage}">
       <strong><span>Проверка концентрации</span> <span class="concentration-difficulty">СЛ ${check.dc}</span></strong>
       <span>Урон ${check.damage} · осталось ${checks.length}</span>
     </div>
     <div class="concentration-answers">${answers}</div>
   </div>`;
+}
+function concentrationFocus(){
+ const control=document.activeElement;
+ const question=control?.closest?.('.concentration-question');
+ if(!question)return null;
+ const answer=control.dataset.concentrationAnswer;
+ if(!answer&&control!==question.querySelector('.concentration-copy'))return null;
+ return {control,answer,checkId:question.dataset.checkId};
+}
+function restoreConcentrationFocus(previous,host){
+ if(!previous)return;
+ const active=document.activeElement;
+ if(active!==document.body&&(active!==previous.control||!active.disabled))return;
+ const question=host.querySelector('.concentration-question');
+ const sameAnswer=previous.answer&&question?.dataset.checkId===previous.checkId
+  ?[...question.querySelectorAll('[data-concentration-answer]')]
+    .find(button=>button.dataset.concentrationAnswer===previous.answer&&!button.disabled)
+  :null;
+ const target=sameAnswer||question?.querySelector('.concentration-copy')||$('#workspace-health:not(:disabled)')||$('#main');
+ target?.focus({preventScroll:true});
+ revealQuickControl(target);
+ if(target?.id==='workspace-health')revealBelowFixedCrest(target);
 }
 function answerConcentration(answer,id,snapshot){if(!['pass','fail'].includes(answer)||snapshot!==SkazStorage.snapshotKey()||state.concentrationChecks?.[0]?.id!==id)return toast('Проверка изменилась. Открой текущую игру');return resourceAction({kind:'health',operation:answer,checkId:id,temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration},1,answer==='pass'?'Концентрация сохранена':'Концентрация провалена');}
 function deathDialog(){const d=SkazHealth.deathState(state.hp,state.deathSaves),key=SkazStorage.snapshotKey();if(state.hp!==0)return;modal(`<h2>Спасброски от смерти</h2><p>${SkazPlayPresentation.healthStatusLabel(d.status)}</p><p>Успехи: ${d.successes}/3 · Провалы: ${d.failures}/3</p><div class="death-actions">${[['death-success','Успех (итог ≥10)'],['death-failure','Провал (итог <10)'],['death-1','Натуральная 1 · два провала'],['death-20','Натуральная 20 · 1 хит'],['death-stabilize','Стабилизировать']].map(([op,label])=>`<button data-death-operation="${op}" ${d.status!=='dying'?'disabled':''}>${label}</button>`).join('')}<button id="death-damage" ${d.status==='dead'?'disabled':''}>Урон при 0 хитов</button><button id="death-critical" ${d.status==='dead'?'disabled':''}>Критический урон при 0 хитов</button><button id="death-heal" ${d.status==='dead'?'disabled':''}>Лечение — очнуться</button></div><p>Бросок выполняется вручную. При 0 хитов урон означает провал, критический — два. Натуральная 20 восстанавливает 1 хит. Обычное лечение не воскрешает погибшего.</p>`);
@@ -497,6 +519,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   :null;
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
+ const checkFocus=updateResources?concentrationFocus():null;
  const updatePlayResources=updateResources&&page==='play';
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
  const retainQuickPanel=updatePlayResources;
@@ -596,6 +619,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
+ restoreConcentrationFocus(checkFocus,quick.hidden?concentrationHost:quick);
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
  if(enteringCharacterTabs)revealCharacterTabsAtTop();
  document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));

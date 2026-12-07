@@ -584,9 +584,10 @@ nav i[hidden]{display:none}
  padding-block: 2px;
 }
 
-.quick-concentration-row.concentration-pending{border:1px solid var(--warn);border-radius:var(--radius-m);padding:8px;flex-wrap:wrap}.concentration-question{display:grid;gap:6px;color:var(--warn);min-width:230px;font-size:14px}.concentration-question>.concentration-answers{display:flex;gap:8px}.concentration-question button{min-width:44px;min-height:44px;flex:1;color:var(--text);background:var(--panel);white-space:normal;overflow-wrap:anywhere}
+.quick-concentration-row.concentration-pending{border:1px solid var(--warn);border-radius:var(--radius-m);padding:8px;flex-wrap:wrap}.concentration-question{display:grid;gap:6px;color:var(--warn);min-width:230px;font-size:14px}.concentration-question>.concentration-answers{display:flex;flex-wrap:wrap;gap:8px}.concentration-question button{min-width:44px;min-height:44px;flex:1 0 auto;color:var(--text);background:var(--panel);white-space:nowrap}
 .concentration-question strong{color:var(--warn)!important;font-size:14px!important;white-space:normal!important}.concentration-question span{font-size:12px}
 .concentration-copy { display: grid; gap: 6px; min-width: 0; }
+.concentration-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .concentration-question .concentration-copy strong > span { color: inherit; font-size: inherit !important; }
 .concentration-difficulty { white-space: nowrap; }
 .concentration-difficulty::before { content: "· "; }
