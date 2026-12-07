@@ -1,0 +1,1703 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-08",
+  "rulesetScope": "5e-2014-publication-candidates",
+  "scope": "Selected public publisher spell filters, not a catalog of book contents",
+  "approvedDenominator": null,
+  "fullBookTextsChecked": false,
+  "inputSha256": {
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c",
+    "catalog/d07-phb2014-complete-spell-index.json": "f0ae69302febb2da7bb7c8f74075a78c783d543548211597b7591245a0c160e7",
+    "catalog/spell-catalog-gap-2014.json": "015b4424ae1d347e661aa7a941c7ab814d83814bb3aff2b3a5afdbcc88864f28",
+    "catalog/xge-eepc-spell-locators-2014.json": "5e154d05ba627546739b6b2a2c2fe6e29b691bf9f5a7c6273b02b62a3b906f17"
+  },
+  "sourceFilters": [
+    {
+      "filterValue": 1,
+      "filterOptionId": "filter-source-basic-rules-2014",
+      "selectedTitle": "Basic Rules (2014)",
+      "url": "https://www.dndbeyond.com/spells?filter-source=1",
+      "rows": 319,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "8a055ecc4fe664254edd0ce7dbbe25053af5a8c29a1fb2434473e4ca1845d967"
+        },
+        {
+          "number": 2,
+          "rows": 20,
+          "sha256": "358eba88608184f74fd84b64b639a09f67bc12550365bb022d1de421029f1fc5"
+        },
+        {
+          "number": 3,
+          "rows": 20,
+          "sha256": "d4d6a7cc98df895c9900fdedeb392f670c4a8149cf307b4a34f421f0d87ff5ca"
+        },
+        {
+          "number": 4,
+          "rows": 20,
+          "sha256": "3fc8617fd8cbf45c557a1dcb59b2ba91b12346b70cdee2e636c6e93f13020935"
+        },
+        {
+          "number": 5,
+          "rows": 20,
+          "sha256": "cd279a0a6f883836648116cc4f3309db76c785cb60d39562a5c3eb936392d731"
+        },
+        {
+          "number": 6,
+          "rows": 20,
+          "sha256": "57553c26e1d48aa78195da37cbf909957184c084e4397e45706412a5b8fd2542"
+        },
+        {
+          "number": 7,
+          "rows": 20,
+          "sha256": "159794fd73fd35b7a47112f09087eec90aa4ac5dab5863feee57fe604722713b"
+        },
+        {
+          "number": 8,
+          "rows": 20,
+          "sha256": "1927346567e28fe2a77ff020c5cbee2c677ebd79391168aa730d0e590b1278b2"
+        },
+        {
+          "number": 9,
+          "rows": 20,
+          "sha256": "e04ba50dfcbb1788a2e2191c1099f7635bde435e825fb2223df37b5c6444f420"
+        },
+        {
+          "number": 10,
+          "rows": 20,
+          "sha256": "d0fff45354d99c1f7547728923aeb15c06e4695c3d566c83180501816dd1a2f8"
+        },
+        {
+          "number": 11,
+          "rows": 20,
+          "sha256": "b18206f49bc315c737beafdb0a59e8d88384c7c2eb98285a6f5a20141d6ada0b"
+        },
+        {
+          "number": 12,
+          "rows": 20,
+          "sha256": "0405fc66f5842e8cc73159fd57b3a7b9e5531df432fc86428a2e737225fe206f"
+        },
+        {
+          "number": 13,
+          "rows": 20,
+          "sha256": "6c694a281509a9687d5e4eb2e5e9eae4e59cc47235cc6557298f90cb21c41eae"
+        },
+        {
+          "number": 14,
+          "rows": 20,
+          "sha256": "a32e5083046a82f9ae1702b908d8276c2ff347e9851065c39948a7ca53a35742"
+        },
+        {
+          "number": 15,
+          "rows": 20,
+          "sha256": "9080f4555784a7f763fda5edfb0a9aedf7668b2d888834a166c5eeda51a80e1f"
+        },
+        {
+          "number": 16,
+          "rows": 19,
+          "sha256": "42f140f48668aa9fd5dfa7356af343bb627010882be9730ce96acd9584046e53"
+        }
+      ]
+    },
+    {
+      "filterValue": 2,
+      "filterOptionId": "filter-source-players-handbook-2014",
+      "selectedTitle": "Player’s Handbook (2014)",
+      "url": "https://www.dndbeyond.com/spells?filter-source=2",
+      "rows": 376,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "bdc55316483af108b842441f6b92bff7e0341664a1a6af33feaa1d69347b7800"
+        },
+        {
+          "number": 2,
+          "rows": 20,
+          "sha256": "ca9b7c3d679d3fefe37ed73714c6a44ebf6cfcc94da873b96e1662dfe291afe2"
+        },
+        {
+          "number": 3,
+          "rows": 20,
+          "sha256": "59699989d82789675df1d1151d7420a002ee76cc782b05a440b233743491a18f"
+        },
+        {
+          "number": 4,
+          "rows": 20,
+          "sha256": "b3ee6f68fc3ca7035e0a864af9124be99f826df1a4972b049ab90e84bf9288ba"
+        },
+        {
+          "number": 5,
+          "rows": 20,
+          "sha256": "dfeb477d4e1944f03ad7f961e62a6506853ec6346d307cfbd94d93928898dd1e"
+        },
+        {
+          "number": 6,
+          "rows": 20,
+          "sha256": "112f4934b13192add043d7fe518aa167b0e18a6c966ba0d079ea5599224560df"
+        },
+        {
+          "number": 7,
+          "rows": 20,
+          "sha256": "589931d2b80ec4106d21956524e31d945c44cfcf0dbd484649d54ee03a1541ad"
+        },
+        {
+          "number": 8,
+          "rows": 20,
+          "sha256": "15dea0eb0457e21e025aff006a600c96d32ed5bdcbe9da851183ca4f653f3f32"
+        },
+        {
+          "number": 9,
+          "rows": 20,
+          "sha256": "0fa76484f5d7575b3b1863aa5d889c749345c0f7cbd844d9edc1fe0bac67692d"
+        },
+        {
+          "number": 10,
+          "rows": 20,
+          "sha256": "f50419267e61600c06458fdf781921dbcde4bf6037238003110e6c77fd02af83"
+        },
+        {
+          "number": 11,
+          "rows": 20,
+          "sha256": "6085360a2054ec65bd25b76bc590f42aa467f74e0a1328cabc328d492a0b8395"
+        },
+        {
+          "number": 12,
+          "rows": 20,
+          "sha256": "17682009a54665f6bb6cfee84cbc6a3582fd32842cdd552b4214d2e588e20d32"
+        },
+        {
+          "number": 13,
+          "rows": 20,
+          "sha256": "71ee65fdcb423684e5969ee1bc31adf2d7762f01e1563828553bce095d3ef339"
+        },
+        {
+          "number": 14,
+          "rows": 20,
+          "sha256": "855dfb0ac464626afa36018dfbbda5e9d7a8840b226bebd0a26d0f4ecace5fb0"
+        },
+        {
+          "number": 15,
+          "rows": 20,
+          "sha256": "6bd77c9dfd3802f8c1931a82c24fb033a7311895ba5c8e1a6891cedaf7b7bb86"
+        },
+        {
+          "number": 16,
+          "rows": 20,
+          "sha256": "44d20beed28fc357b06287482b72861551d9179bd6949cd13dc7d7df7bc9110b"
+        },
+        {
+          "number": 17,
+          "rows": 20,
+          "sha256": "38f184be35b7b87653dc08b16f2580a51bd4f9e4aaeceea81cfb8e06494400e7"
+        },
+        {
+          "number": 18,
+          "rows": 20,
+          "sha256": "1abfcf3cdd217bfb4bfc163e1cc2a9e5b5d32e6443ee1f1ad6bb149c444612e0"
+        },
+        {
+          "number": 19,
+          "rows": 16,
+          "sha256": "ee3ca7c9def69f82167dab8043119dd94b5f6ba3a43781093bb322a878ba1931"
+        }
+      ]
+    },
+    {
+      "filterValue": 3,
+      "filterOptionId": "filter-source-dungeon-masters-guide-2014",
+      "selectedTitle": "Dungeon Master’s Guide (2014)",
+      "url": "https://www.dndbeyond.com/spells?filter-source=3",
+      "rows": 319,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "62330eafdceace4dce7b090149f679ef24c50c98a1300545c27eb6fa06f6a392"
+        },
+        {
+          "number": 2,
+          "rows": 20,
+          "sha256": "3eb46850d0606762289a2a2cade4e491dc9df8d9e56e1f0bfefcc55f60a07e98"
+        },
+        {
+          "number": 3,
+          "rows": 20,
+          "sha256": "e5c5bb85f46090c1605673750ad5b988d59043f3cdf7fc8e3d6207b4267cf45d"
+        },
+        {
+          "number": 4,
+          "rows": 20,
+          "sha256": "9396773846b416ce4d266efb8bc73f5fd5dec0be5a05e606e5d084821d774823"
+        },
+        {
+          "number": 5,
+          "rows": 20,
+          "sha256": "280b499fbc0cef142afa549430b0b8edb6c27eb37e18d6eddbe017cf46fb01fc"
+        },
+        {
+          "number": 6,
+          "rows": 20,
+          "sha256": "52fafcf54ad112b45821910f8e0260c51de684d9170fba9bd3a038e6b4934fc9"
+        },
+        {
+          "number": 7,
+          "rows": 20,
+          "sha256": "77b77b40a9e19fc0751ee8646dcae2704dcd7cdb1fdcf4d8fbb2545efd5dbe95"
+        },
+        {
+          "number": 8,
+          "rows": 20,
+          "sha256": "cc81a331dc6f78282df0aa4a99915342ca2d2ba271593131e01c4f356cb44799"
+        },
+        {
+          "number": 9,
+          "rows": 20,
+          "sha256": "c72f3ea5672cb621d90b98709147c6b9a11cee41dee335ac347f3cb666e2b673"
+        },
+        {
+          "number": 10,
+          "rows": 20,
+          "sha256": "ad7dbbad72e20bbcd2e171c0f72f3daa10886152fc15d842181e090af15f6f28"
+        },
+        {
+          "number": 11,
+          "rows": 20,
+          "sha256": "3a764ab9305b052d441e6dc828404ac09155b18a7e86dd1082b19641227259ee"
+        },
+        {
+          "number": 12,
+          "rows": 20,
+          "sha256": "12fa698869a98b80c6a7e645a52d21225061e4fde5da5fe2c3b487be0631ab61"
+        },
+        {
+          "number": 13,
+          "rows": 20,
+          "sha256": "149659f4247d2645028265874cdbbf6c0f54598050abf242516d421db8531d57"
+        },
+        {
+          "number": 14,
+          "rows": 20,
+          "sha256": "272782dafe1b3ce660bb82a75a0c101a80af34cf487cba3dd593b7ac7ae33fb7"
+        },
+        {
+          "number": 15,
+          "rows": 20,
+          "sha256": "316786dbaad88faab069fa1d1e5a1f3d6c99fee897f26ad47d1571c9e6142cc6"
+        },
+        {
+          "number": 16,
+          "rows": 19,
+          "sha256": "463cea2281c1f4b6bc418af232f00ba1c4a2b122e00dea405386331734740b55"
+        }
+      ]
+    },
+    {
+      "filterValue": 4,
+      "filterOptionId": "filter-source-elemental-evil-players-companion",
+      "selectedTitle": "Elemental Evil Player's Companion",
+      "url": "https://www.dndbeyond.com/spells?filter-source=4",
+      "rows": 43,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "d3f9fc8084a03d89aedb58c29e1f4fd968e12a3a1d6c3bbcf4b8fc1d12019dcf"
+        },
+        {
+          "number": 2,
+          "rows": 20,
+          "sha256": "f18c4ac0a6285c8796c83b06a5c20f359a495a6b871e19dd3f9ea779fe0d240a"
+        },
+        {
+          "number": 3,
+          "rows": 3,
+          "sha256": "c18c853c95863e58037f85f801f1c6ad72c56a7217978b3389d00716841b99a2"
+        }
+      ]
+    },
+    {
+      "filterValue": 5,
+      "filterOptionId": "filter-source-monster-manual-2014",
+      "selectedTitle": "Monster Manual (2014)",
+      "url": "https://www.dndbeyond.com/spells?filter-source=5",
+      "rows": 319,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "70b7e4c55fb623d54718946bad21401c659e297900b66572bd25f480a5175d17"
+        },
+        {
+          "number": 2,
+          "rows": 20,
+          "sha256": "e8f433c61bd5dc7f11272732b1689f7fc52b7ea575c5f0893e75db1b23bb3302"
+        },
+        {
+          "number": 3,
+          "rows": 20,
+          "sha256": "941ed148bdaa1c425c874a0e86188e3661f7e30997b15d3373bcb0fcd71f4c4a"
+        },
+        {
+          "number": 4,
+          "rows": 20,
+          "sha256": "a36cc9ff6910bc8d05a799710c5ad322ee58b665b121828f56e0c18ac310bcae"
+        },
+        {
+          "number": 5,
+          "rows": 20,
+          "sha256": "34e5e6fb65d7ba79fbf597b6c82cf679f7e566dd651ee2300788fd0247d57840"
+        },
+        {
+          "number": 6,
+          "rows": 20,
+          "sha256": "5ffdd70918538470696bcd7f0a7f0713051d80eff714fad492ed31b6a1171e6d"
+        },
+        {
+          "number": 7,
+          "rows": 20,
+          "sha256": "86409cb0a1eb895d504b7b996356d06d8142552752eaa17f07d4e24f1690e30f"
+        },
+        {
+          "number": 8,
+          "rows": 20,
+          "sha256": "f4b0174f0fa8ffe7e560361630f46d786d0b7407166ff9754799c697abc55975"
+        },
+        {
+          "number": 9,
+          "rows": 20,
+          "sha256": "0fd4981eec672a797e3a6b186a67fb60355d3d247d9813e0e4b2a4842b0d7017"
+        },
+        {
+          "number": 10,
+          "rows": 20,
+          "sha256": "cf85ecc3d77c35568861fd0e1152b8ec48f839b1fc6dc6f3e16ba2e64570a586"
+        },
+        {
+          "number": 11,
+          "rows": 20,
+          "sha256": "b27420589462898bee328501abc05acb8d0bc0d9976a111202b1259995348495"
+        },
+        {
+          "number": 12,
+          "rows": 20,
+          "sha256": "52c1ff7878b965447f687a35cca3a0804ad5392f1c630c00d3b0ad10b7eebbf7"
+        },
+        {
+          "number": 13,
+          "rows": 20,
+          "sha256": "450bbab6a09fcff6d2de941bf5242a2eb007dff93cb7ea953b44306c24d4eb6a"
+        },
+        {
+          "number": 14,
+          "rows": 20,
+          "sha256": "afba5e5c3d66c28d0348bb3f2c02dcdc02bc4e7f58784a8745f854c59571f22b"
+        },
+        {
+          "number": 15,
+          "rows": 20,
+          "sha256": "40a49c76ec5764dc86cbfe5dab4e121456b24e51f5bb7a898e2c7c7d97bb5cb9"
+        },
+        {
+          "number": 16,
+          "rows": 19,
+          "sha256": "55fdd1894540fff5fcac93b7a483562c94da3b9c79c659e31a8beb2a578dce52"
+        }
+      ]
+    },
+    {
+      "filterValue": 6,
+      "filterOptionId": "filter-source-curse-of-strahd",
+      "selectedTitle": "Curse of Strahd",
+      "url": "https://www.dndbeyond.com/spells?filter-source=6",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "405681c4b18431796d13cf797c603607731df0ca335c091c1116e03a8748c385"
+        }
+      ]
+    },
+    {
+      "filterValue": 8,
+      "filterOptionId": "filter-source-lost-mine-of-phandelver",
+      "selectedTitle": "Lost Mine of Phandelver",
+      "url": "https://www.dndbeyond.com/spells?filter-source=8",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "c64fb4a8c36147d6d2d2c5facb20ad0729fc19a5e888bb91b67c6a8e2df0bc36"
+        }
+      ]
+    },
+    {
+      "filterValue": 9,
+      "filterOptionId": "filter-source-out-of-the-abyss",
+      "selectedTitle": "Out of the Abyss",
+      "url": "https://www.dndbeyond.com/spells?filter-source=9",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "6f3e775f7a6206d821688b05624e1737975316d6ecf2070fd6fd40f7b18267a3"
+        }
+      ]
+    },
+    {
+      "filterValue": 10,
+      "filterOptionId": "filter-source-princes-of-the-apocalypse",
+      "selectedTitle": "Princes of the Apocalypse",
+      "url": "https://www.dndbeyond.com/spells?filter-source=10",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "0840621667874051efe5c4d6289b4e9495f5352d0b991a119cd4133ca475c7ff"
+        }
+      ]
+    },
+    {
+      "filterValue": 12,
+      "filterOptionId": "filter-source-storm-kings-thunder",
+      "selectedTitle": "Storm King's Thunder",
+      "url": "https://www.dndbeyond.com/spells?filter-source=12",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "91e40700e0a56cd34a41bfa99963cb6c87b3494a3b1f7776ce2b2b7a2f7f4fee"
+        }
+      ]
+    },
+    {
+      "filterValue": 13,
+      "filterOptionId": "filter-source-sword-coast-adventurers-guide",
+      "selectedTitle": "Sword Coast Adventurer's Guide",
+      "url": "https://www.dndbeyond.com/spells?filter-source=13",
+      "rows": 4,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 4,
+          "sha256": "465f4a035b7f58b70b7834c2dc9b2cf0634192414100ce2a3687043671bc7d57"
+        }
+      ]
+    },
+    {
+      "filterValue": 14,
+      "filterOptionId": "filter-source-tales-from-the-yawning-portal",
+      "selectedTitle": "Tales from the Yawning Portal",
+      "url": "https://www.dndbeyond.com/spells?filter-source=14",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "499c7333bc6c933f38454aa80eca1ba9128e42205856140cf177531620f65aaf"
+        }
+      ]
+    },
+    {
+      "filterValue": 15,
+      "filterOptionId": "filter-source-volos-guide-to-monsters",
+      "selectedTitle": "Volo's Guide to Monsters",
+      "url": "https://www.dndbeyond.com/spells?filter-source=15",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "767b4c619c0a217e3adde0132999a3b70a5df7c871322480fef43cf0be54752c"
+        }
+      ]
+    },
+    {
+      "filterValue": 25,
+      "filterOptionId": "filter-source-tomb-of-annihilation",
+      "selectedTitle": "Tomb of Annihilation",
+      "url": "https://www.dndbeyond.com/spells?filter-source=25",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "1c357d1c5fae5f9a60151a8adfb0a05b051a5d069f1b70a2281f20c0939436dc"
+        }
+      ]
+    },
+    {
+      "filterValue": 26,
+      "filterOptionId": "filter-source-curse-of-strahd-character-options",
+      "selectedTitle": "Curse of Strahd: Character Options",
+      "url": "https://www.dndbeyond.com/spells?filter-source=26",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "63b273e728f51811ba3b1e1a9121efb1e53fe6f7e7855421fbaba25f9f7ed459"
+        }
+      ]
+    },
+    {
+      "filterValue": 27,
+      "filterOptionId": "filter-source-xanathars-guide-to-everything",
+      "selectedTitle": "Xanathar's Guide to Everything",
+      "url": "https://www.dndbeyond.com/spells?filter-source=27",
+      "rows": 95,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "0c7c6d5d87eb66bd7564045de8f9c35c1bccd9bf6cfc47f61207c8855334cfa0"
+        },
+        {
+          "number": 2,
+          "rows": 20,
+          "sha256": "35d87d004ac01b6336993092c4054000e3f1951c24904b2892843b0a89fc4855"
+        },
+        {
+          "number": 3,
+          "rows": 20,
+          "sha256": "c09435a09027c806034348b4a46cf62373098f3621932a3b9ffcb5752c74da90"
+        },
+        {
+          "number": 4,
+          "rows": 20,
+          "sha256": "1c90d02bd899e3ae52c7d63c8ace77211d8d66c4a512962c312b177ea164da9e"
+        },
+        {
+          "number": 5,
+          "rows": 15,
+          "sha256": "c74e707b5c933ae69729ad890a3e04ba464b797b4d66971d2c3bf1bb9af8f127"
+        }
+      ]
+    },
+    {
+      "filterValue": 28,
+      "filterOptionId": "filter-source-the-tortle-package",
+      "selectedTitle": "The Tortle Package",
+      "url": "https://www.dndbeyond.com/spells?filter-source=28",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "33bd5b86a147e11c8a5da11593637afc1b53824b2e36b89838f4aa51dc4983f7"
+        }
+      ]
+    },
+    {
+      "filterValue": 33,
+      "filterOptionId": "filter-source-mordenkainens-tome-of-foes",
+      "selectedTitle": "Mordenkainen’s Tome of Foes",
+      "url": "https://www.dndbeyond.com/spells?filter-source=33",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "0c67d6be26d091966a0cdcfd52461d2d4ed4fbbcb912a55b8beecbca6bff6ccb"
+        }
+      ]
+    },
+    {
+      "filterValue": 34,
+      "filterOptionId": "filter-source-rrakkma",
+      "selectedTitle": "Rrakkma",
+      "url": "https://www.dndbeyond.com/spells?filter-source=34",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "d63d5296faa476f639a06b040b89f68a740374efa7456328db6fc52481a88b8a"
+        }
+      ]
+    },
+    {
+      "filterValue": 35,
+      "filterOptionId": "filter-source-waterdeep-dragon-heist",
+      "selectedTitle": "Waterdeep: Dragon Heist",
+      "url": "https://www.dndbeyond.com/spells?filter-source=35",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "4815637018b2bf61fcf516a2a56a9de943761b600fd705689251032a947b3b35"
+        }
+      ]
+    },
+    {
+      "filterValue": 36,
+      "filterOptionId": "filter-source-waterdeep-dungeon-of-the-mad-mage",
+      "selectedTitle": "Waterdeep: Dungeon of the Mad Mage",
+      "url": "https://www.dndbeyond.com/spells?filter-source=36",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "a379bc34e82e14b77b0b57db11205555b9e16dfb3a37642e8da683ce59060c87"
+        }
+      ]
+    },
+    {
+      "filterValue": 37,
+      "filterOptionId": "filter-source-wayfinders-guide-to-eberron",
+      "selectedTitle": "Wayfinder's Guide to Eberron",
+      "url": "https://www.dndbeyond.com/spells?filter-source=37",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "ded926d56c7be87fd5ef3755e443ffb545069998a82690ad2f86e094e861a294"
+        }
+      ]
+    },
+    {
+      "filterValue": 38,
+      "filterOptionId": "filter-source-guildmasters-guide-to-ravnica",
+      "selectedTitle": "Guildmasters’ Guide to Ravnica",
+      "url": "https://www.dndbeyond.com/spells?filter-source=38",
+      "rows": 2,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 2,
+          "sha256": "b26b25251de4052a3bd508e5c39585cb4e0809995c49be4bbf40109de10ee273"
+        }
+      ]
+    },
+    {
+      "filterValue": 40,
+      "filterOptionId": "filter-source-lost-laboratory-of-kwalish",
+      "selectedTitle": "Lost Laboratory of Kwalish",
+      "url": "https://www.dndbeyond.com/spells?filter-source=40",
+      "rows": 3,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 3,
+          "sha256": "5292c5db45c268454a51ac63b54615fa04bb41a41e06e5df86cf86fb582a680e"
+        }
+      ]
+    },
+    {
+      "filterValue": 41,
+      "filterOptionId": "filter-source-dragon-of-icespire-peak",
+      "selectedTitle": "Dragon of Icespire Peak",
+      "url": "https://www.dndbeyond.com/spells?filter-source=41",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "dc63026fb9f1a30d1e389677c0020c93dbb6ebda2accbe721de92c6a9d94e30d"
+        }
+      ]
+    },
+    {
+      "filterValue": 43,
+      "filterOptionId": "filter-source-ghosts-of-saltmarsh",
+      "selectedTitle": "Ghosts of Saltmarsh",
+      "url": "https://www.dndbeyond.com/spells?filter-source=43",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "a2f2b3a583a94b465d51ceaa79c143ad43c741d4c8d49f9dd2a88f9824aa3cb2"
+        }
+      ]
+    },
+    {
+      "filterValue": 44,
+      "filterOptionId": "filter-source-acquisitions-incorporated",
+      "selectedTitle": "Acquisitions Incorporated",
+      "url": "https://www.dndbeyond.com/spells?filter-source=44",
+      "rows": 7,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 7,
+          "sha256": "c82fa846e31999195bd3ab7f946f93388b4224285d908ae2f7726c5bc90e560b"
+        }
+      ]
+    },
+    {
+      "filterValue": 47,
+      "filterOptionId": "filter-source-hunt-for-the-thessalhydra",
+      "selectedTitle": "Hunt for the Thessalhydra",
+      "url": "https://www.dndbeyond.com/spells?filter-source=47",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "7316ff448c44abcf9b9a7b489a314fdccd04cd54a9c89d780fc3fefa74c808e8"
+        }
+      ]
+    },
+    {
+      "filterValue": 48,
+      "filterOptionId": "filter-source-baldurs-gate-descent-into-avernus",
+      "selectedTitle": "Baldur’s Gate: Descent into Avernus",
+      "url": "https://www.dndbeyond.com/spells?filter-source=48",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "b89b4dc6f77ca54e4fe16d2e367fd3d87e7c71fb9a74233d8e280e713c518e91"
+        }
+      ]
+    },
+    {
+      "filterValue": 49,
+      "filterOptionId": "filter-source-eberron-rising-from-the-last-war",
+      "selectedTitle": "Eberron: Rising from the Last War",
+      "url": "https://www.dndbeyond.com/spells?filter-source=49",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "e65b970eff93b6de6e3b0aba74226e7d8df3bbef1a48550234a0c210a288c8c3"
+        }
+      ]
+    },
+    {
+      "filterValue": 50,
+      "filterOptionId": "filter-source-storm-lords-wrath",
+      "selectedTitle": "Storm Lord’s Wrath",
+      "url": "https://www.dndbeyond.com/spells?filter-source=50",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "4fcc2eadbace088fa6763ef0776d3f5697839da7a758522536b6a452f1d5438d"
+        }
+      ]
+    },
+    {
+      "filterValue": 51,
+      "filterOptionId": "filter-source-sleeping-dragons-wake",
+      "selectedTitle": "Sleeping Dragon’s Wake",
+      "url": "https://www.dndbeyond.com/spells?filter-source=51",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "c308cc037821661cf67abbc081459eb3d5da949f11caaf23d47c6e36c91de833"
+        }
+      ]
+    },
+    {
+      "filterValue": 52,
+      "filterOptionId": "filter-source-divine-contention",
+      "selectedTitle": "Divine Contention",
+      "url": "https://www.dndbeyond.com/spells?filter-source=52",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "90734738e4bf290a69117c7866ea676b604b31346fe188a9d4a700d3b0ff7b56"
+        }
+      ]
+    },
+    {
+      "filterValue": 54,
+      "filterOptionId": "filter-source-dungeons-dragons-vs-rick-and-morty",
+      "selectedTitle": "Dungeons & Dragons vs. Rick and Morty",
+      "url": "https://www.dndbeyond.com/spells?filter-source=54",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "e75c6c6394e09cee39e4d80b4616dcf64dcda70a7b459b221bed033028576a42"
+        }
+      ]
+    },
+    {
+      "filterValue": 55,
+      "filterOptionId": "filter-source-locathah-rising",
+      "selectedTitle": "Locathah Rising",
+      "url": "https://www.dndbeyond.com/spells?filter-source=55",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "8cf8dfbb806aec059308f2fa4014c83f15d39d5c2d8063fe89d62c848cd6b712"
+        }
+      ]
+    },
+    {
+      "filterValue": 56,
+      "filterOptionId": "filter-source-infernal-machine-rebuild",
+      "selectedTitle": "Infernal Machine Rebuild",
+      "url": "https://www.dndbeyond.com/spells?filter-source=56",
+      "rows": 2,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 2,
+          "sha256": "61d2d18b6c75828e099745fa533a04da6adbd5cb7a42e02dbd734a3f9e9a56d3"
+        }
+      ]
+    },
+    {
+      "filterValue": 57,
+      "filterOptionId": "filter-source-mordenkainens-fiendish-folio-volume-1",
+      "selectedTitle": "Mordenkainen's Fiendish Folio Volume 1",
+      "url": "https://www.dndbeyond.com/spells?filter-source=57",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "d6a21d8d5d7ca374b0e0982103c76904f8004d08bd65def665335ba10fd60eea"
+        }
+      ]
+    },
+    {
+      "filterValue": 59,
+      "filterOptionId": "filter-source-explorers-guide-to-wildemount",
+      "selectedTitle": "Explorer's Guide to Wildemount",
+      "url": "https://www.dndbeyond.com/spells?filter-source=59",
+      "rows": 1,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 1,
+          "sha256": "a142435bafae34b01d61aecc48cb397a879d06b6d31c9d0b090a4bf4f9aaaf97"
+        }
+      ]
+    },
+    {
+      "filterValue": 60,
+      "filterOptionId": "filter-source-one-grung-above",
+      "selectedTitle": "One Grung Above",
+      "url": "https://www.dndbeyond.com/spells?filter-source=60",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "42b1dc8214a40cc9457b62caef3ba1340f537cbfb8279a2266fdb2fe81096399"
+        }
+      ]
+    },
+    {
+      "filterValue": 61,
+      "filterOptionId": "filter-source-mythic-odysseys-of-theros",
+      "selectedTitle": "Mythic Odysseys of Theros",
+      "url": "https://www.dndbeyond.com/spells?filter-source=61",
+      "rows": 8,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 8,
+          "sha256": "2be6ccb2fcf3d6f8f284d6f0e22a32bbdd8b3e992b21da33a4697a1c7a9561f0"
+        }
+      ]
+    },
+    {
+      "filterValue": 62,
+      "filterOptionId": "filter-source-frozen-sick",
+      "selectedTitle": "Frozen Sick",
+      "url": "https://www.dndbeyond.com/spells?filter-source=62",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "13b0570769066b973ad53019c900ca45a378594914297e5e2d1b462d42f432ea"
+        }
+      ]
+    },
+    {
+      "filterValue": 66,
+      "filterOptionId": "filter-source-icewind-dale-rime-of-the-frostmaiden",
+      "selectedTitle": "Icewind Dale: Rime of the Frostmaiden",
+      "url": "https://www.dndbeyond.com/spells?filter-source=66",
+      "rows": 3,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 3,
+          "sha256": "95dc63022044decf081dbc948dcf63b90647614e4bccc250637e9dea929c4d32"
+        }
+      ]
+    },
+    {
+      "filterValue": 67,
+      "filterOptionId": "filter-source-tashas-cauldron-of-everything",
+      "selectedTitle": "Tasha’s Cauldron of Everything",
+      "url": "https://www.dndbeyond.com/spells?filter-source=67",
+      "rows": 21,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 20,
+          "sha256": "bff04fe7e458b9198ef365f4891390696f2e9d80dc85d20556a699f5ace6e211"
+        },
+        {
+          "number": 2,
+          "rows": 1,
+          "sha256": "b15a14e111c9e568f2e665f718268c94f52b22c32f17627a7986830af176c00b"
+        }
+      ]
+    },
+    {
+      "filterValue": 68,
+      "filterOptionId": "filter-source-candlekeep-mysteries",
+      "selectedTitle": "Candlekeep Mysteries",
+      "url": "https://www.dndbeyond.com/spells?filter-source=68",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "ae97f07a11383ccb59ab76107d134b0de50e5adff49bf042b550b583f224b7df"
+        }
+      ]
+    },
+    {
+      "filterValue": 69,
+      "filterOptionId": "filter-source-van-richtens-guide-to-ravenloft",
+      "selectedTitle": "Van Richten’s Guide to Ravenloft",
+      "url": "https://www.dndbeyond.com/spells?filter-source=69",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "bb217100b441253bf1b72baecc11b34b327097ca84b9e79bd5382ce205af8af2"
+        }
+      ]
+    },
+    {
+      "filterValue": 79,
+      "filterOptionId": "filter-source-the-wild-beyond-the-witchlight",
+      "selectedTitle": "The Wild Beyond the Witchlight",
+      "url": "https://www.dndbeyond.com/spells?filter-source=79",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "022cefe3a8680eb7aae05370811ef3051a358a0e7a893f5d047ba606e645d77e"
+        }
+      ]
+    },
+    {
+      "filterValue": 80,
+      "filterOptionId": "filter-source-strixhaven-a-curriculum-of-chaos",
+      "selectedTitle": "Strixhaven: A Curriculum of Chaos",
+      "url": "https://www.dndbeyond.com/spells?filter-source=80",
+      "rows": 5,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 5,
+          "sha256": "6c38740463f87a67363285c19f74ee19a3c539d739da9c7f83c49374465c8fdd"
+        }
+      ]
+    },
+    {
+      "filterValue": 81,
+      "filterOptionId": "filter-source-fizbans-treasury-of-dragons",
+      "selectedTitle": "Fizban's Treasury of Dragons",
+      "url": "https://www.dndbeyond.com/spells?filter-source=81",
+      "rows": 7,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 7,
+          "sha256": "3dbe89ee6dffec4f42642f53c45cac62a36663e4bd34fad85a468df19fa61bd3"
+        }
+      ]
+    },
+    {
+      "filterValue": 83,
+      "filterOptionId": "filter-source-critical-role-call-of-the-netherdeep",
+      "selectedTitle": "Critical Role: Call of the Netherdeep",
+      "url": "https://www.dndbeyond.com/spells?filter-source=83",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "4fc217703fd563ba59512b43f2bc9538d52e95d3d6f820fbc46645e7bbe4c612"
+        }
+      ]
+    },
+    {
+      "filterValue": 85,
+      "filterOptionId": "filter-source-mordenkainen-presents-monsters-of-the-multiverse",
+      "selectedTitle": "Mordenkainen Presents: Monsters of the Multiverse",
+      "url": "https://www.dndbeyond.com/spells?filter-source=85",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "f8306006cfd5f22142697f4fc245f023eaf35939f7d67a42db815c3c367f6696"
+        }
+      ]
+    },
+    {
+      "filterValue": 87,
+      "filterOptionId": "filter-source-journeys-through-the-radiant-citadel",
+      "selectedTitle": "Journeys through the Radiant Citadel",
+      "url": "https://www.dndbeyond.com/spells?filter-source=87",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "c936cf7f533e25eb57573b17b93dd6c28d6d9f671527a2ded40c532a0b47aead"
+        }
+      ]
+    },
+    {
+      "filterValue": 89,
+      "filterOptionId": "filter-source-monstrous-compendium-vol-1-spelljammer-creatures",
+      "selectedTitle": "Monstrous Compendium Vol. 1: Spelljammer Creatures",
+      "url": "https://www.dndbeyond.com/spells?filter-source=89",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "ae646734af47e3dc418d1805a29880a4c33a31c292e879179ad9e1210648223e"
+        }
+      ]
+    },
+    {
+      "filterValue": 90,
+      "filterOptionId": "filter-source-spelljammer-adventures-in-space",
+      "selectedTitle": "Spelljammer: Adventures in Space",
+      "url": "https://www.dndbeyond.com/spells?filter-source=90",
+      "rows": 2,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 2,
+          "sha256": "5089a9d34cc9fc3cca80cac8e2d5ee483fe3882b6d573f4f868692c1f3fccbcf"
+        }
+      ]
+    },
+    {
+      "filterValue": 91,
+      "filterOptionId": "filter-source-the-vecna-dossier",
+      "selectedTitle": "The Vecna Dossier",
+      "url": "https://www.dndbeyond.com/spells?filter-source=91",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "dcf4cba52a507453fc1742787bd5eca0340672f6f07911b472219d5730c7f165"
+        }
+      ]
+    },
+    {
+      "filterValue": 93,
+      "filterOptionId": "filter-source-spelljammer-academy",
+      "selectedTitle": "Spelljammer Academy",
+      "url": "https://www.dndbeyond.com/spells?filter-source=93",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "c09fb96da301bcd077a1c9b15fb94c60ee8384e36e58db7b5faf4f99aeb1ce5d"
+        }
+      ]
+    },
+    {
+      "filterValue": 94,
+      "filterOptionId": "filter-source-dragons-of-stormwreck-isle",
+      "selectedTitle": "Dragons of Stormwreck Isle",
+      "url": "https://www.dndbeyond.com/spells?filter-source=94",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "0ee02280e81404a7a1918a405ac33e08ff03258a22f7a1895bd74eb64af7e42c"
+        }
+      ]
+    },
+    {
+      "filterValue": 95,
+      "filterOptionId": "filter-source-dragonlance-shadow-of-the-dragon-queen",
+      "selectedTitle": "Dragonlance: Shadow of the Dragon Queen",
+      "url": "https://www.dndbeyond.com/spells?filter-source=95",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "2eff7bcc7ef843f1acf13b63b6bf914e0ab32624c1c07b73aa5f7c35768335cf"
+        }
+      ]
+    },
+    {
+      "filterValue": 101,
+      "filterOptionId": "filter-source-monstrous-compendium-vol-2-dragonlance-creatures",
+      "selectedTitle": "Monstrous Compendium Vol. 2: Dragonlance Creatures",
+      "url": "https://www.dndbeyond.com/spells?filter-source=101",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "3342ccd28e04753979bfe2b199edc7ef9f37c3b3c7c934fe0aca96ad2ffeb28e"
+        }
+      ]
+    },
+    {
+      "filterValue": 102,
+      "filterOptionId": "filter-source-tyranny-of-dragons",
+      "selectedTitle": "Tyranny of Dragons",
+      "url": "https://www.dndbeyond.com/spells?filter-source=102",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "2d6b54bb9036a2b18320ed4d958a4d107fa0ce14eb9e60db5d654161df168b16"
+        }
+      ]
+    },
+    {
+      "filterValue": 103,
+      "filterOptionId": "filter-source-keys-from-the-golden-vault",
+      "selectedTitle": "Keys from the Golden Vault",
+      "url": "https://www.dndbeyond.com/spells?filter-source=103",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "efa83cd10c96650cdecf68a5cb06d4dd668dc0598267b64fc1887d618d518df9"
+        }
+      ]
+    },
+    {
+      "filterValue": 104,
+      "filterOptionId": "filter-source-thieves-gallery",
+      "selectedTitle": "Thieves’ Gallery",
+      "url": "https://www.dndbeyond.com/spells?filter-source=104",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "dcb0f70d5e58aa76e38f1257fb2d47c97e93420967aa8018c812f9b0dfed1d65"
+        }
+      ]
+    },
+    {
+      "filterValue": 105,
+      "filterOptionId": "filter-source-prisoner-13",
+      "selectedTitle": "Prisoner 13",
+      "url": "https://www.dndbeyond.com/spells?filter-source=105",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "662b83ea7633fc0e900d269b006d817e0681e80e6341dedb907467af849f6828"
+        }
+      ]
+    },
+    {
+      "filterValue": 109,
+      "filterOptionId": "filter-source-the-book-of-many-things",
+      "selectedTitle": "The Book of Many Things",
+      "url": "https://www.dndbeyond.com/spells?filter-source=109",
+      "rows": 6,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 6,
+          "sha256": "b7fd02b0d227e27b08aa5a6bf24ccdfbad285a27791b27f6cd271b806fa64f59"
+        }
+      ]
+    },
+    {
+      "filterValue": 110,
+      "filterOptionId": "filter-source-bigby-presents-glory-of-the-giants",
+      "selectedTitle": "Bigby Presents: Glory of the Giants",
+      "url": "https://www.dndbeyond.com/spells?filter-source=110",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "97e5553cf46cea240add205433528470eb2dd340ec31e325f71348a8adc2b806"
+        }
+      ]
+    },
+    {
+      "filterValue": 112,
+      "filterOptionId": "filter-source-misplaced-monsters-volume-one",
+      "selectedTitle": "Misplaced Monsters: Volume One",
+      "url": "https://www.dndbeyond.com/spells?filter-source=112",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "c47f831b034d79c7ec7af578990f3c97dae2690df37fdd520b8ee007752822bb"
+        }
+      ]
+    },
+    {
+      "filterValue": 113,
+      "filterOptionId": "filter-source-phandelver-and-below-the-shattered-obelisk",
+      "selectedTitle": "Phandelver and Below: The Shattered Obelisk",
+      "url": "https://www.dndbeyond.com/spells?filter-source=113",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "9c8eb9ffe54375f17a2366467c8e4f7412b88e15e44efaa490172cea379dae86"
+        }
+      ]
+    },
+    {
+      "filterValue": 114,
+      "filterOptionId": "filter-source-planescape-adventures-in-the-multiverse",
+      "selectedTitle": "Planescape: Adventures in the Multiverse",
+      "url": "https://www.dndbeyond.com/spells?filter-source=114",
+      "rows": 2,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 2,
+          "sha256": "d63ba2034a6fcd2301d2866d24899cca6afaf6ff3ba87dbdb1e0d3b816408530"
+        }
+      ]
+    },
+    {
+      "filterValue": 115,
+      "filterOptionId": "filter-source-monstrous-compendium-vol-3-minecraft-creatures",
+      "selectedTitle": "Monstrous Compendium Vol. 3: Minecraft Creatures",
+      "url": "https://www.dndbeyond.com/spells?filter-source=115",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "d343e028ba7b93a9042cef8b40b742234f7d15adafeeff526f47baae23179269"
+        }
+      ]
+    },
+    {
+      "filterValue": 116,
+      "filterOptionId": "filter-source-domains-of-delight-a-feywild-accessory",
+      "selectedTitle": "Domains of Delight: A Feywild Accessory",
+      "url": "https://www.dndbeyond.com/spells?filter-source=116",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "0492509492813228017917b79074a7ef4a23524f72f1344143386dc288ed99d9"
+        }
+      ]
+    },
+    {
+      "filterValue": 121,
+      "filterOptionId": "filter-source-giants-of-the-star-forge",
+      "selectedTitle": "Giants of the Star Forge",
+      "url": "https://www.dndbeyond.com/spells?filter-source=121",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "79c248d6f1ce8fb23f209a8a84b399b6ee4441b05ee92024063a8c86f9fde046"
+        }
+      ]
+    },
+    {
+      "filterValue": 122,
+      "filterOptionId": "filter-source-baldurs-gate-gazetteer",
+      "selectedTitle": "Baldur’s Gate Gazetteer",
+      "url": "https://www.dndbeyond.com/spells?filter-source=122",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "4bb5b9577db9af32752edaeb0edc38dc7434544164a7a5e746eee5f7ae8fe183"
+        }
+      ]
+    },
+    {
+      "filterValue": 124,
+      "filterOptionId": "filter-source-monstrous-compendium-vol-4-eldraine-creatures",
+      "selectedTitle": "Monstrous Compendium Vol. 4: Eldraine Creatures",
+      "url": "https://www.dndbeyond.com/spells?filter-source=124",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "93736edb071d9aa4be3fb92802492ac38a7ced5789696613996ac4dfd52220c4"
+        }
+      ]
+    },
+    {
+      "filterValue": 125,
+      "filterOptionId": "filter-source-adventure-atlas-the-mortuary",
+      "selectedTitle": "Adventure Atlas: The Mortuary",
+      "url": "https://www.dndbeyond.com/spells?filter-source=125",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "5bb9d73e8db3deca54f6f681543c7351f982954c27974517cbad9569e0c0f361"
+        }
+      ]
+    },
+    {
+      "filterValue": 126,
+      "filterOptionId": "filter-source-lightning-keep",
+      "selectedTitle": "Lightning Keep",
+      "url": "https://www.dndbeyond.com/spells?filter-source=126",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "910f784bee8777ded0629dbc1d918a2171b27652318eeef90df8422f1b6b4f34"
+        }
+      ]
+    },
+    {
+      "filterValue": 128,
+      "filterOptionId": "filter-source-intro-to-stormwreck-isle",
+      "selectedTitle": "Intro to Stormwreck Isle",
+      "url": "https://www.dndbeyond.com/spells?filter-source=128",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "8647b85ba2bbe98f8ca537b05e1360ad6bed3f961594c78190099d242989c92d"
+        }
+      ]
+    },
+    {
+      "filterValue": 129,
+      "filterOptionId": "filter-source-heroes-feast-saving-the-childrens-menu",
+      "selectedTitle": "Heroes’ Feast: Saving the Children’s Menu",
+      "url": "https://www.dndbeyond.com/spells?filter-source=129",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "0dc3182dd0792cba04509e0643aa5452b71317f11c87895f2da91d6ef4118b14"
+        }
+      ]
+    },
+    {
+      "filterValue": 132,
+      "filterOptionId": "filter-source-vecna-eve-of-ruin",
+      "selectedTitle": "Vecna: Eve of Ruin",
+      "url": "https://www.dndbeyond.com/spells?filter-source=132",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "fdb44184c6a570967dec682938250e61ab5071df1cce36080790470a29012b47"
+        }
+      ]
+    },
+    {
+      "filterValue": 135,
+      "filterOptionId": "filter-source-vecna-nest-of-the-eldritch-eye",
+      "selectedTitle": "Vecna: Nest of the Eldritch Eye",
+      "url": "https://www.dndbeyond.com/spells?filter-source=135",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "fc2065f588df6a0ec42ed39315fd839f9f890346a9568678edcfca36c4515464"
+        }
+      ]
+    },
+    {
+      "filterValue": 136,
+      "filterOptionId": "filter-source-descent-into-the-lost-caverns-of-tsojcanth",
+      "selectedTitle": "Descent into the Lost Caverns of Tsojcanth",
+      "url": "https://www.dndbeyond.com/spells?filter-source=136",
+      "rows": 0,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 0,
+          "sha256": "0d75ed704418f174fcb2dee4089d06f965869efcf1f0a67a943b572c68471be4"
+        }
+      ]
+    },
+    {
+      "filterValue": 137,
+      "filterOptionId": "filter-source-quests-from-the-infinite-staircase",
+      "selectedTitle": "Quests from the Infinite Staircase",
+      "url": "https://www.dndbeyond.com/spells?filter-source=137",
+      "rows": 1,
+      "pages": [
+        {
+          "number": 1,
+          "rows": 1,
+          "sha256": "c8e323470d4089e394cc7776b516fdf0994a77b8df8a4d218f9e92cd6abe5a25"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "sourceFilters": 80,
+    "pages": 150,
+    "emptyFilters": 59,
+    "rowOccurrences": 1545,
+    "identicalNonemptyFilters": [
+      [
+        1,
+        3,
+        5
+      ]
+    ],
+    "uniquePublisherCards": 524,
+    "exactPublisherCards": 509,
+    "exactPinnedObservations": 509,
+    "exactPinnedObservationsThroughFifth": 393,
+    "pairedGenericPublisherCards": [
+      {
+        "genericPublisherId": "1988",
+        "namedPublisherId": "2330",
+        "namedObservationId": "dndsu:spells:159",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2002",
+        "namedPublisherId": "2352",
+        "namedObservationId": "dndsu:spells:57",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2005",
+        "namedPublisherId": "2331",
+        "namedObservationId": "dndsu:spells:188",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2014",
+        "namedPublisherId": "2344",
+        "namedObservationId": "dndsu:spells:67",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2092",
+        "namedPublisherId": "2347",
+        "namedObservationId": "dndsu:spells:17",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2110",
+        "namedPublisherId": "2321",
+        "namedObservationId": "dndsu:spells:346",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2117",
+        "namedPublisherId": "2360",
+        "namedObservationId": "dndsu:spells:215",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2145",
+        "namedPublisherId": "2320",
+        "namedObservationId": "dndsu:spells:79",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2158",
+        "namedPublisherId": "2359",
+        "namedObservationId": "dndsu:spells:68",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2179",
+        "namedPublisherId": "2362",
+        "namedObservationId": "dndsu:spells:16",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2216",
+        "namedPublisherId": "2348",
+        "namedObservationId": "dndsu:spells:128",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2230",
+        "namedPublisherId": "2349",
+        "namedObservationId": "dndsu:spells:216",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2240",
+        "namedPublisherId": "2346",
+        "namedObservationId": "dndsu:spells:142",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2274",
+        "namedPublisherId": "2356",
+        "namedObservationId": "dndsu:spells:160",
+        "rulesIdentityEstablished": false
+      },
+      {
+        "genericPublisherId": "2280",
+        "namedPublisherId": "2340",
+        "namedObservationId": "dndsu:spells:143",
+        "rulesIdentityEstablished": false
+      }
+    ],
+    "unresolvedPublisherCards": [],
+    "pinnedWithoutExactListing": [
+      {
+        "observationId": "dndsu:spells:2441",
+        "level": 0,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2442",
+        "level": 1,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2444",
+        "level": 1,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2445",
+        "level": 2,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2446",
+        "level": 2,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2447",
+        "level": 2,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2448",
+        "level": 3,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2449",
+        "level": 4,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2450",
+        "level": 5,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2451",
+        "level": 6,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2452",
+        "level": 7,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2453",
+        "level": 8,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2454",
+        "level": 8,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2455",
+        "level": 9,
+        "sourceIds": [
+          "116"
+        ]
+      },
+      {
+        "observationId": "dndsu:spells:2456",
+        "level": 9,
+        "sourceIds": [
+          "116"
+        ]
+      }
+    ]
+  }
+}
