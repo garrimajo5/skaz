@@ -9,12 +9,12 @@ import {catalogWithSpellSourceLinks} from '../server/spell-source-links.mjs';
 import {openStore} from '../server/store.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url), 'utf8'));
-const packageFile = 'phb-2014-low-circle-summaries';
-const pack = read(packageFile);
+const packages = ['phb-2014-low-circle-summaries','phb-2014-spell-summaries-2-5'].map(read);
+const entries = packages.flatMap(pack => pack.entries);
 const edition = '5e-2014';
 const spellId = slug => 'phb:2014:spell:' + slug;
 const fold = name => name.toLowerCase();
-const bySlug = slug => pack.entries.find(card => card.id === spellId(slug));
+const bySlug = slug => entries.find(card => card.id === spellId(slug));
 
 function ownerOf(store) {
   const {campaignId, characterId} = store.read().context;
@@ -31,14 +31,14 @@ function search(owner, card) {
 
 const mutation = (owner, fields) => ({mutationId:randomUUID(), expectedRevision:owner.read().revision, ...fields});
 
-test('the first PHB package covers the 16 indexed gaps and preserves edition metadata', () => {
-  const cards = validateCatalog(pack);
-  const scopes = read('d07-phb2014-srd-spell-gap').open.filter(row => row.level <= 1);
+test('the PHB packages cover the 38 indexed gaps through circle five and preserve edition metadata', () => {
+  const cards = packages.flatMap(validateCatalog);
+  const scopes = read('d07-phb2014-srd-spell-gap').open.filter(row => row.level <= 5);
   const witnesses = new Map(read('dndsu-spell-index-metadata').records.map(row => [row.pageId,row]));
   const known = new Set(bundledCatalog().bundle.entries.map(card => card.id));
   const names = new Set();
   assert.equal(known.size, 977);
-  assert.equal(cards.length, 16);
+  assert.equal(cards.length, 38);
   assert.equal(scopes.length, cards.length);
   for (const card of cards) {
     const resolved = scopes.find(row => fold(row.name) === fold(card.name.en));
@@ -47,6 +47,7 @@ test('the first PHB package covers the 16 indexed gaps and preserves edition met
     assert.ok(!known.has(card.id));
     assert.ok(!names.has(resolved.observationId));
     names.add(resolved.observationId);
+    known.add(card.id);
     assert.equal(card.ruleset, edition);
     assert.equal(card.name.ru, witness.ru);
     assert.equal(card.source.url, resolved.cardUrl);
@@ -57,8 +58,8 @@ test('the first PHB package covers the 16 indexed gaps and preserves edition met
     assert.ok(isReviewedCatalogEntry(card));
     assert.equal(isReviewedCatalogEntry({...card,text:card.text+' Иная редакция.'}), false);
   }
-  assert.equal(cards.filter(card => card.spell.level === 0).length, 3);
-  assert.equal(cards.filter(card => card.spell.level === 1).length, 13);
+  const byCircle = [0,1,2,3,4,5].map(level => cards.filter(card => card.spell.level === level).length);
+  assert.deepEqual(byCircle, [3,13,5,8,4,5]);
   assert.equal(bySlug('armor-of-agathys').spell.castingTime, '1 действие');
   assert.match(bySlug('armor-of-agathys').text, /именно от него/);
   assert.equal(bySlug('witch-bolt').spell.range.feet, 30);
@@ -66,6 +67,10 @@ test('the first PHB package covers the 16 indexed gaps and preserves edition met
   assert.match(bySlug('wrathful-smite').text, /проверку Мудрости/);
   assert.match(bySlug('chromatic-orb').text, /50 зм/);
   assert.match(bySlug('hail-of-thorns').text, /6к10/);
+  assert.equal(bySlug('beast-sense').spell.ritual, true);
+  assert.equal(bySlug('feign-death').spell.ritual, true);
+  assert.match(bySlug('banishing-smite').text, /до 50 или меньше/);
+  assert.match(bySlug('swift-quiver').text, /бонусным действием сделать две атаки/);
 });
 
 test('protected PHB search prefers exact installed cards and keeps the publisher link for a modified card', () => {
@@ -85,24 +90,28 @@ test('protected PHB search prefers exact installed cards and keeps the publisher
   }
 });
 
-test('all 16 PHB cards join the protected book and export with EEPC, and normal casting is atomic', () => {
+test('all 38 PHB cards join the protected book and export with EEPC, and normal casting is atomic', () => {
   const store = openStore(':memory:');
   try {
     for (const file of ['eepc-2014-spell-summaries', 'eepc-2014-low-circle-summaries', 'eepc-2014-spell-summaries-2-5'])
       store.catalog.importEntries(read(file), {apply:true});
     const before = store.read();
     assert.equal(store.catalog.coverage().total, 35);
-    const preview = store.catalog.importEntries(pack);
-    assert.equal(preview.applied, false);
-    assert.equal(preview.added, 16);
-    assert.equal(store.catalog.coverage().total, 35);
-    assert.equal(store.catalog.importEntries(pack, {apply:true}).added, 16);
-    assert.equal(store.catalog.importEntries(pack, {apply:true}).unchanged, 16);
-    assert.equal(store.catalog.coverage().total, 51);
+    let total = 35;
+    for (const pack of packages) {
+      const preview = store.catalog.importEntries(pack);
+      assert.equal(preview.applied, false);
+      assert.equal(preview.added, pack.entries.length);
+      assert.equal(store.catalog.coverage().total, total);
+      assert.equal(store.catalog.importEntries(pack, {apply:true}).added, pack.entries.length);
+      assert.equal(store.catalog.importEntries(pack, {apply:true}).unchanged, pack.entries.length);
+      total += pack.entries.length;
+    }
+    assert.equal(store.catalog.coverage().total, 73);
     assert.deepEqual(store.read(), before);
     const owner = ownerOf(store);
     const {characterId} = before.context;
-    for (const card of pack.entries) {
+    for (const card of entries) {
       const found = search(owner, card);
       assert.ok(found.entries.some(entry => entry.id === card.id && entry.text === card.text), card.id);
       assert.ok(!found.spellSourceLinks.items.some(link => link.source.url === card.source.url), card.id);
@@ -111,8 +120,8 @@ test('all 16 PHB cards join the protected book and export with EEPC, and normal 
     const earlier = 'eepc:2014:spell:flame-arrows';
     owner.setSpell(mutation(owner,{characterId,catalogId:earlier,status:'prepared'}));
     const exported = owner.exportActive(15);
-    assert.equal(exported.spellbook.length, 17);
-    assert.equal(exported.catalog.entries.length, 17);
+    assert.equal(exported.spellbook.length, 39);
+    assert.equal(exported.catalog.entries.length, 39);
     assert.equal(exported.spellbook.filter(spell => spell.status === 'known').length, 3);
     const cast = (slug, cost = null) => {
       const game = owner.read();
@@ -131,6 +140,11 @@ test('all 16 PHB cards join the protected book and export with EEPC, and normal 
     const witchBolt = cast('witch-bolt', {kind:'slot',level:1});
     assert.equal(witchBolt.slots[1], slotBefore-1);
     assert.equal(witchBolt.concentration, 'Ведьмин снаряд');
+    owner.saveCharacterSheet(mutation(owner,{characterId, sheet:{ruleset:edition,ancestry:'',
+      className:'Учебный следопыт',subclass:'',level:17,counters:[{id:'slot-fifth',name:'Ячейки 5 круга',current:2,max:2}]}}));
+    const volley = cast('conjure-volley', {kind:'counter',counterId:'slot-fifth',level:5});
+    assert.equal(owner.read().characterSheet.counters.find(counter => counter.id === 'slot-fifth').current, 1);
+    assert.equal(volley.concentration, 'Ведьмин снаряд');
   } finally {
     store.close();
   }
