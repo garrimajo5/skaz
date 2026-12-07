@@ -454,8 +454,9 @@ const SkazPlay = (()=>{
   replacePlayPart(controls,draft.content,'[data-play-cast]');
   return true;
  }
- function castLevelControls(item,levels,circle){
-  const id=escape(item.catalogId),name=escape('Круг ячейки для '+item.entry.name.ru);
+ const spellActionName=item=>SkazUI.spellControlName(item.entry,book.map(({entry})=>entry));
+ function castLevelControls(item,levels,circle,spellName){
+  const id=escape(item.catalogId),name=escape('Круг ячейки для '+spellName);
   const label=level=>level+' круг · осталось '+state.slots[level];
   const buttons=levels.map(level=>'<button data-play-cast-level="'+id+'" data-level="'+level+'" aria-pressed="'+(level===circle)+'" aria-label="'+label(level)+'">'+level+'</button>').join('');
   const options=levels.map(level=>'<option value="'+level+'" aria-label="'+label(level)+'"'+(level===circle?' selected':'')+'>Кр.'+level+'</option>').join('');
@@ -463,7 +464,7 @@ const SkazPlay = (()=>{
    '<span class="play-cast-picker"><select class="play-cast-select" data-play-cast-select="'+id+'" aria-label="'+name+'">'+options+'</select><span class="play-cast-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></span>';
  }
  const queueReviewHint=()=>SkazStorage.resourceConflictInContext?.()?' · Сначала сверь очередь':'';
- function castControls(item){
+ function castControls(item,name=spellActionName(item)){
   const spell=item.entry.spell,level=spell?.level,snapshot=castingSnapshot(),sheet=snapshot.characterSheet;
   const {levels,counters}=SkazCasting.choices(snapshot,level);
   const manual=level>0&&!levels.length&&!counters.length;
@@ -473,12 +474,12 @@ const SkazPlay = (()=>{
   const label=!Number.isInteger(level)?'круг не указан':manual?'Записать вручную':state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
   const warning=!manual&&spell?.concentration&&state.concentration?'Сменит концентрацию «'+state.concentration+'»':'';
   const circle=selectedLevel(item);
-  const choices=!sheet&&level>0&&levels.length>1?castLevelControls(item,levels,circle):'';
+  const choices=!sheet&&level>0&&levels.length>1?castLevelControls(item,levels,circle,name):'';
   const agreement=manual&&SkazCasting.manualAgreement(snapshot,item.catalogId,level);
   const showCost=enabled||Boolean(reviewHint)&&canCast;
   const cost=manual?(agreement?'Согласовано с мастером':sheet?'нет доступного счётчика':'нет ячеек '+level+'+'):SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
   const visibleCost=choices?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
-  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+item.entry.name.ru+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
+  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
   const {catalogId,entry}=item,level=entry.spell.level;
@@ -531,11 +532,28 @@ const SkazPlay = (()=>{
   for(const button of document.querySelectorAll('[data-cast-circle]'))button.onclick=()=>{circle=Number(button.dataset.castCircle);for(const b of document.querySelectorAll('[data-cast-circle]'))b.setAttribute('aria-pressed',String(b===button));};
   document.getElementById('play-cast-form').onsubmit=event=>{event.preventDefault();if(submitted)return;try{if(!active()||captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой сотворение заново');const cost=spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};SkazStorage.castSpell(item.catalogId,cost,captured);submitted=true;closeModal();}catch(error){toast(error.message);}};
  }
+ function spellAction(item,group,label,level){
+  const {entry,catalogId}=item,spell=entry.spell;
+  const on=spell?.concentration&&state.concentration===entry.name.ru;
+  const facts=typeof SkazSpellFacts!=='undefined'?SkazSpellFacts.summary(entry,level):null;
+  const summary=[spellSummary(spell),facts].filter(Boolean).join(' · ');
+  const name=spellActionName(item);
+  const readLabel=name===entry.name.ru?'':' aria-label="'+escape([name,on?'действует':'',summary].filter(Boolean).join(' · '))+'"';
+  const circle=spell?.level===0?'Заговор':spell?.level===undefined?'Круг не указан':spell.level+' круг';
+  const art=typeof SkazArt!=='undefined'?SkazArt.markup(entry):'';
+  const marker=on?'<span class="play-concentration-marker" data-ui-icon="focus" aria-hidden="true"></span>':'';
+  return '<div class="play-spell-action" data-play-action-kind="'+group+'">'+
+   '<button class="play-row play-spell-row'+(on?' is-concentrating':'')+'" data-play-read="spell" data-id="'+escape(catalogId)+'"'+readLabel+'>'+
+   '<span class="play-art">'+art+marker+'<span class="play-spell-level" aria-label="'+circle+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span>'+
+   '<span class="play-spell-copy"><small class="play-action-kind" aria-hidden="true">'+label+'</small><strong>'+escape(entry.name.ru)+'</strong>'+
+   '<small title="'+escape(summary)+'">'+(on?'<span data-ui-icon="focus"></span> действует · ':'')+escape(summary)+'</small></span></button>'+
+   castControls(item,name)+'</div>';
+ }
  function spellPanel(spells,showConsumablesLink,level){
   if(!spells.length)return '<section class="panel play-empty" data-play-section="book"><button id="play-prepare-spells" data-play-prepare="spells">'+(SkazStorage.spellLearningMode?.()==='known'?'Добавить известные заклинания':'Подготовить заклинания')+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>';
   const visible=spells.filter(x=>inSpellScope(x.entry.spell,spellScope));
   const groups=[['action','Действие'],['bonus','Бонусное действие'],['reaction','Реакция'],['long','Длительное сотворение'],['other','Прочее']];
-  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" data-play-list="scopes" role="group" aria-label="Заклинания по ситуации">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+(showConsumablesLink?'<button id="play-show-consumables">Расходники <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(x=>{const spell=x.entry.spell,on=spell?.concentration&&state.concentration===x.entry.name.ru,facts=typeof SkazSpellFacts!=='undefined'?SkazSpellFacts.summary(x.entry,level):null,summary=[spellSummary(spell),facts].filter(Boolean).join(' · ');return '<div class="play-spell-action" data-play-action-kind="'+id+'"><button class="play-row play-spell-row'+(on?' is-concentrating':'')+'" data-play-read="spell" data-id="'+escape(x.catalogId)+'"><span class="play-art">'+(typeof SkazArt!=='undefined'?SkazArt.markup(x.entry):'')+(on?'<span class="play-concentration-marker" data-ui-icon="focus" aria-hidden="true"></span>':'')+'<span class="play-spell-level" aria-label="'+(spell?.level===0?'Заговор':spell?.level===undefined?'Круг не указан':spell.level+' круг')+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span><span class="play-spell-copy"><small class="play-action-kind" aria-hidden="true">'+label+'</small><strong>'+escape(x.entry.name.ru)+'</strong><small title="'+escape(summary)+'">'+(on?'<span data-ui-icon="focus"></span> действует · ':'')+escape(summary)+'</small></span></button>'+castControls(x)+'</div>';}).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
+  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" data-play-list="scopes" role="group" aria-label="Заклинания по ситуации">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+(showConsumablesLink?'<button id="play-show-consumables">Расходники <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
  }
 
  function consumableRow(item){
@@ -704,6 +722,7 @@ const SkazPlay = (()=>{
   for(const [index,row] of sharedRows.entries()){
    const updated=nextRows[index];
    if(row.dataset.playRead==='spell'){
+    patchActionName(row,updated);
     const concentrating=updated.classList.contains('is-concentrating');
     if(row.classList.contains('is-concentrating')!==concentrating){
      row.classList.toggle('is-concentrating',concentrating);
@@ -734,6 +753,13 @@ const SkazPlay = (()=>{
   }
   return true;
  }
+ function patchActionName(current,incoming){
+  if(!current||!incoming)return;
+  const name=incoming.getAttribute('aria-label');
+  if(current.getAttribute('aria-label')===name)return;
+  if(name===null)current.removeAttribute('aria-label');
+  else current.setAttribute('aria-label',name);
+ }
  function patchCastChoices(current,incoming){
   const picker=current.querySelector('[data-play-cast-select]');
   const nextPicker=incoming.querySelector('[data-play-cast-select]');
@@ -744,6 +770,8 @@ const SkazPlay = (()=>{
   if(choices.length!==nextChoices.length||options.length!==nextOptions.length||
      choices.some((choice,index)=>choice.dataset.level!==nextChoices[index].dataset.level)||
      options.some((option,index)=>option.value!==nextOptions[index].value))return false;
+  patchActionName(current.querySelector('.play-cast-levels'),incoming.querySelector('.play-cast-levels'));
+  patchActionName(picker,nextPicker);
   choices.forEach((choice,index)=>SkazUI.patchButton(choice,nextChoices[index]));
   options.forEach((option,index)=>{
    const updated=nextOptions[index],label=updated.getAttribute('aria-label');
