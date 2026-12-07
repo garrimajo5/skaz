@@ -2940,31 +2940,52 @@ test('a section write refreshes the current catalog in place only for a new cons
   }
 });
 
-test('a late charge confirmation retains the catalog on the next revision in the same game',async()=>{
- for(const [revision,replayed,retained] of [[1,false,true],[1,true,false],[2,false,false]]){
-  const gate=Promise.withResolvers(),renders=[];
-  const item={catalogId:'test:wand',quantity:1,chargeCounts:[null],entry:{id:'test:wand',name:{ru:'Палочка',en:'Wand'},item:{charges:{max:7,recharge:'Вручную'}}}};
-  const h=harness(memory(),memory(),async(url,options)=>{
-   if(url==='/api/inventory/charges'&&options?.method==='POST'){
-    await gate.promise;
-    return response({...payload(revision),replayed});
+for(const operation of ['charges','remove']){
+ for(const destination of ['library','spells']){
+  test(`a late inventory ${operation} confirmation preserves ${destination} only for a consistent new snapshot`,async()=>{
+   const responses=[
+    {label:'consecutive',revision:1,spellbook:[],retained:true},
+    {label:'replay',revision:1,replayed:true,spellbook:[],retained:false},
+    {label:'skipped revision',revision:2,spellbook:[],retained:false},
+    {label:'different game',revision:1,campaignId:'other',spellbook:[],retained:false},
+    ...(destination==='spells'?[{label:'missing spellbook',revision:1,retained:false}]:[]),
+   ];
+   for(const {label,revision,campaignId,replayed,spellbook,retained} of responses){
+    const gate=Promise.withResolvers(),renders=[],writes=[];
+    const postUrl='/api/inventory/'+operation;
+    const wand={catalogId:'test:wand',quantity:1,chargeCounts:[null],entry:{id:'test:wand',name:{ru:'Палочка',en:'Wand'},item:{charges:{max:7,recharge:'Вручную'}}}};
+    const potion={catalogId:'test:potion',quantity:1,entry:{item:{type:'potion'}}};
+    const h=harness(memory(),memory(),async(url,options)=>{
+     if(url===postUrl&&options?.method==='POST'){
+      writes.push(JSON.parse(options.body));
+      await gate.promise;
+      return response({...payload(revision,campaignId),replayed,...(spellbook?{spellbook}:{})});
+     }
+     return response(payload(0));
+    });
+    await h.api.boot();
+    h.document.body={dataset:{page:'play'}};
+    h.setRender((name,options)=>renders.push([name,options?.resourceSettled]));
+    let save;
+    if(operation==='charges'){
+     h.api.editCharges(wand,{fromQuickAccess:true});
+     h.get('#charges-unit').value='0';
+     h.get('#charges-operation').value='set';
+     h.get('#charges-amount').value='2';
+     save=h.get('#charges-form').onsubmit({preventDefault(){}});
+    }else{
+     save=h.api.spendInventoryOne(potion,h.api.snapshotKey());
+    }
+    h.document.body.dataset.page=destination;
+    gate.resolve();
+    await save;
+    assert.equal(writes.length,1,label);
+    assert.equal(writes[0].expectedRevision,0,label);
+    assert.deepEqual(renders,retained?[['resources',true]]:[[undefined,undefined]],label);
    }
-   return response(payload(0));
   });
-  await h.api.boot();
-  h.document.body={dataset:{page:'play'}};
-  h.setRender((name,options)=>renders.push([name,options?.resourceSettled]));
-  h.api.editCharges(item,{fromQuickAccess:true});
-  h.get('#charges-unit').value='0';
-  h.get('#charges-operation').value='set';
-  h.get('#charges-amount').value='2';
-  const save=h.get('#charges-form').onsubmit({preventDefault(){}});
-  h.document.body.dataset.page='library';
-  gate.resolve();
-  await save;
-  assert.deepEqual(renders,retained?[['resources',true]]:[[undefined,undefined]]);
  }
-});
+}
 
 test('a live section form permits only a read of the in-page inventory during its save', async () => {
   for (const sectionForm of [true, false]) {
