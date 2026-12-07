@@ -88,3 +88,62 @@ test('all 53 fourth-circle spells appear, and the 14 new cards work in the prote
     assert.equal(owner.read().characterSheet.counters[0].current,game.characterSheet.counters[0].current-1);
   } finally {store.close();}
 });
+
+test('reviewed spell import installs only missing canonical links and keeps existing editions', () => {
+  const store = openStore(':memory:');
+  try {
+    const steed = bySlug('find-greater-steed');
+    const griffon = 'srd51:2014:monster:griffon';
+    const stock = bundledCatalog().bundle.entries;
+    const existing = stock.find(entry => entry.id === griffon);
+    const unrelated = stock.find(entry => entry.name.en === 'Zombie').id;
+    const get = id => store.catalog.lookup(new URLSearchParams({id})).entry;
+    store.catalog.importEntries({schemaVersion:1,entries:[existing]},{apply:true});
+    const options = {withBundledLinks:true};
+    assert.throws(() => store.catalog.importEntries(current,{apply:true}),{status:422});
+    assert.equal(store.catalog.coverage().total,1);
+    const changed = {...current,entries:[{...steed,text:steed.text+' Другая версия.'}]};
+    assert.throws(() => store.catalog.importEntries(changed,{...options,apply:true}),{status:422});
+    const links = [
+      ...steed.links.filter(id => id !== griffon), ...bySlug('gate-seal').links,
+      'srd51:2014:mechanic:prone','srd51:2014:spell:conjure-animals',
+      'srd51:2014:monster:camel','srd51:2014:monster:elk','srd51:2014:monster:mastiff',
+      'srd51:2014:monster:pony','srd51:2014:monster:warhorse','srd51:2014:mechanic:concentration',
+      'srd51:2014:spell:teleportation-circle','srd51:2014:mechanic:incapacitated',
+    ];
+    const preview = store.catalog.importEntries(current,options);
+    assert.deepEqual(new Set(preview.bundledLinks),new Set(links));
+    assert.equal(preview.bundledLinks.length,links.length);
+    assert.equal(preview.added,current.entries.length+links.length);
+    assert.equal(store.catalog.coverage().total,1);
+    const first = store.catalog.importEntries(current,{...options,apply:true});
+    assert.equal(first.added,preview.added);
+    assert.deepEqual(first.bundledLinks,preview.bundledLinks);
+    assert.deepEqual(get(griffon),existing);
+    for(const id of links) assert.equal(get(id).id,id);
+    const {campaignId,characterId}=store.read().context;
+    store.access.apply({action:'bootstrap-owner',userId:'linked-owner',displayName:'Учебный круг',campaignId,characterId});
+    const owner=store.forUser('linked-owner','linked-view',{write:true});
+    const detail=owner.catalog.lookup(new URLSearchParams({id:steed.id}));
+    assert.deepEqual(new Set(detail.related.map(card=>card.id)),new Set(steed.links));
+    assert.throws(() => get(unrelated),{status:404});
+    const again = store.catalog.importEntries(current,{...options,apply:true});
+    assert.equal(again.added,0);
+    assert.equal(again.unchanged,current.entries.length);
+    assert.deepEqual(again.bundledLinks,[]);
+  } finally {store.close();}
+});
+
+test('reviewed spell import rejects an installed link hidden from the protected reader', () => {
+  const store = openStore(':memory:');
+  try {
+    const griffon = bundledCatalog().bundle.entries.find(entry => entry.id === 'srd51:2014:monster:griffon');
+    const changed = {...griffon, text:'Ранее изменённая карточка'};
+    store.catalog.importEntries({schemaVersion:1,entries:[changed]},{apply:true});
+    for (const apply of [false,true]) {
+      assert.throws(() => store.catalog.importEntries(current,{apply,withBundledLinks:true}),{status:409});
+    }
+    assert.equal(store.catalog.coverage().total,1);
+    assert.deepEqual(store.catalog.lookup(new URLSearchParams({id:changed.id})).entry,changed);
+  } finally {store.close();}
+});
