@@ -232,6 +232,38 @@ test('book labels only writable cards as editable',async()=>{
  }
 });
 
+test('book distinguishes same-name buttons without changing names when results are filtered',async()=>{
+ const h=harness();h.view();h.tasks.shift()();
+ const disguise=item(1),seeming=item(2),sameCircle=item(3),other=item(4);
+ disguise.entry.name={ru:'Маскировка',en:'Disguise Self'};
+ seeming.entry.name={ru:'Маскировка',en:'Seeming'};
+ seeming.entry.spell.level=5;
+ sameCircle.entry.name={ru:'Маскировка',en:'Another & Mask'};
+ sameCircle.entry.spell.level=1;
+ sameCircle.alwaysPrepared=true;
+ h.requests[0].resolve({entries:[disguise,seeming,sameCircle,other]});
+ await settle();
+ const labels=/data-personal-spell="([^"]+)"\s+aria-label="([^"]+)"/g;
+ const readLabels=()=>Object.fromEntries([...h.region.innerHTML.matchAll(labels)].map(([,id,label])=>[id,label]));
+ const expected={
+  'spell:1':'Описание и отметка: Маскировка · 1 круг · Disguise Self',
+  'spell:2':'Описание и отметка: Маскировка · 5 круг',
+  'spell:3':'Описание: Маскировка · 1 круг · Another &amp; Mask',
+  'spell:4':'Описание и отметка: Заклинание 4'
+ };
+ assert.deepEqual(readLabels(),expected);
+ h.search('Disguise Self','all');
+ assert.deepEqual(readLabels(),{'spell:1':expected['spell:1']});
+ h.setQueuedBook({entries:[seeming,other],spellLearning:null});
+ h.setKey('hero:1');
+ assert.equal(h.updateResources(true),true);
+ h.search('','all');
+ assert.deepEqual(readLabels(),{
+  'spell:2':'Описание и отметка: Маскировка',
+  'spell:4':expected['spell:4']
+ });
+});
+
 test('book groups cards by circle and keeps a single accessible reader with short facts',async()=>{
  const h=harness();h.view();h.tasks.shift()();const a=item(2),b=item(1),c=item(0);a.entry.text='<script>unsafe</script>';h.requests[0].resolve({entries:[a,b,c]});await settle();
  const html=h.region.innerHTML;
