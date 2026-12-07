@@ -548,6 +548,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const checkFocus=updateResources||sameCheckScope?concentrationFocus():null;
  const healthMayBeCovered=document.activeElement?.id==='workspace-health'&&!$('.concentration-question');
  const updatePlayResources=updateResources&&page==='play';
+ const itemFocus=updatePlayResources&&removedItemId&&document.activeElement?.closest?.('[data-play-section="items"]')
+  ?document.activeElement:null;
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
@@ -647,6 +649,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
+ revealConsumablesFocus(itemFocus);
  const activeConcentrationHost=quick.hidden?concentrationHost:quick;
  restoreConcentrationFocus(checkFocus,activeConcentrationHost);
  if(healthMayBeCovered)focusConcentrationCoveringHealth(activeConcentrationHost);
@@ -900,7 +903,7 @@ function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowCl
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button',
+ play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, #play-consumables-title:focus, #play-prepare-inventory:focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -967,6 +970,21 @@ function revealQuickControl(control){
  if(!control?.getClientRects().length)return;
  control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  revealAboveWorkspaceDock(control);
+}
+function revealConsumablesFocus(previous){
+ if(!previous||previous.isConnected)return;
+ const target=document.activeElement;
+ if(!target?.matches?.('#play-consumables-title, #play-prepare-inventory'))return;
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const bounds=target.getBoundingClientRect();
+ const margin=4;
+ const start=bounds.top-margin-top;
+ const end=bounds.bottom+margin-bottom;
+ if(bounds.height+margin*2<=bottom-top){
+  const shift=start<0?Math.floor(start):Math.max(0,Math.ceil(end));
+  if(shift)window.scrollBy({top:shift,behavior:'instant'});
+ }
+ revealBelowFixedCrest(target);
 }
 function revealCharacterTabsAtTop(){
  if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
