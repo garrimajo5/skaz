@@ -43,13 +43,15 @@ test('the 8 entries close the indexed seventh circle with internal magen statist
   assert.deepEqual(observed,new Set(gap.map(row=>row.id)));
   const magen = bySlug('create-magen');
   assert.match(magen.text,/Демос.*51 хит.*Гальван.*68 хитов.*Гипнос.*34 хита/s);
-  assert.match(magen.text,/максимум хитов уменьшается.*минимум 1/);
+  assert.match(magen.text,/максимум хитов уменьшается.*снижение не меньше 1/);
   assert.deepEqual(magen.links, ['srd51:2014:spell:wish', 'srd51:2014:spell:suggestion']);
   assert.match(bySlug('crown-of-stars').text,/выше 7-го добавляет две звезды/);
   assert.equal(bySlug('crown-of-stars').spell.concentration,false);
   assert.equal(bySlug('dream-of-the-blue-veil').spell.concentration,false);
   assert.match(bySlug('tether-essence').text,/не больше 30 фт.*с помехой/);
   assert.equal(bySlug('temple-of-the-gods').links.length,3);
+  assert.match(bySlug('temple-of-the-gods').text,/открывать и закрывать.*Эфирный план/s);
+  assert.match(bySlug('whirlwind').text,/незакреплённые предметы.*первом за ход.*само входит.*смерч появляется либо перемещается/s);
   assert.match(bySlug('whirlwind').text,/10к6 дробящего.*спасается Силой.*3к6 × 10 фт/s);
 });
 
@@ -74,7 +76,7 @@ test('all 478 indexed spells through the seventh circle appear, and the 8 new ca
     assert.equal(before.spellSourceLinks.items.length,1);
     assert.equal(store.catalog.importEntries(current,{apply:true}).added,8);
     assert.equal(store.catalog.importEntries(current,{apply:true}).unchanged,8);
-    assertPlayableIndexedSpells(owner.catalog,[46,79,88,74,53,62,48]);
+    assertPlayableIndexedSpells(owner.catalog,[46,79,88,74,53,62,48,28]);
     for(const card of current.entries) {
       const result=search(card);
       assert.ok(result.entries.some(entry=>entry.id===card.id&&entry.text===card.text),card.id);
