@@ -130,6 +130,58 @@ test('closing a workspace action reveals its button only when the fixed crest hi
  assert.deepEqual(JSON.parse(result),[-42,'focus',-42,'focus',-42]);
 });
 
+test('a deferred dialog return clears the crest after the keyboard leaves only for the same focus',()=>{
+ const h=harness({hash:'#spells'});
+ const result=h.run(`(()=>{
+  const calls=[],button=$('#book-add-spell'),brand=$('#sync-status'),dialog=$('#dialog');
+  const rect=(top,bottom)=>({left:20,right:155,top,bottom,height:bottom-top});
+  $('#session-menu-trigger').getBoundingClientRect=()=>({left:8,right:52,top:8,bottom:52});
+  $('.bottomnav').getBoundingClientRect=()=>({top:120,height:92});
+  getComputedStyle=element=>({position:element===brand?'fixed':'static'});
+  window.innerHeight=212;
+  window.visualViewport={height:92,offsetTop:0,scale:1};
+  window.scrollBy=options=>calls.push(options.top);
+  button.isConnected=true;
+  let bounds=rect(18,62),scope='original';
+  button.getBoundingClientRect=()=>bounds;
+  SkazStorage.contextKey=()=>scope;
+  const start=()=>{
+   document.activeElement=button;
+   window.visualViewport.height=92;
+   revealBelowFixedCrest(button);
+  };
+  const expose=()=>{
+   window.visualViewport.height=212;
+   revealDeferredCrest();
+  };
+  start();
+  window.visualViewport.height=100;
+  revealDeferredCrest();
+  expose();
+  expose();
+  start();
+  document.activeElement=document.body;
+  rememberWorkspaceResizeFocus({target:document.body});
+  document.activeElement=button;
+  expose();
+  start();
+  routeVersion++;
+  expose();
+  start();
+  scope='changed';
+  expose();
+  start();
+  dialog.open=true;
+  expose();
+  dialog.open=false;
+  start();
+  bounds=rect(80,124);
+  expose();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-42]);
+});
+
 test('a reduced keyboard viewport reveals catalog search without moving a visible field',()=>{
  const h=harness();
  const result=h.run(`

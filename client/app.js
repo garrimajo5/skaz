@@ -694,6 +694,7 @@ function restDialog() {
 }
 
 let workspaceDialogTrigger = null;
+let deferredCrestReveal = null;
 let modalCancel = null;
 function syncDialogViewport(){
  const viewport=globalThis.visualViewport;
@@ -726,6 +727,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null}={}){
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
+  deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id]');
   const trigger = action || active?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
@@ -793,8 +795,19 @@ function revealBelowFixedCrest(target){
  const bounds=target.getBoundingClientRect();
  if(bounds.left>=crest.right||bounds.right<=crest.left||bounds.bottom<=crest.top||bounds.top>=crest.bottom)return;
  const clearTop=crest.bottom+8;
- const {bottom}=workspaceVerticalBounds(window.visualViewport);
- if(clearTop+bounds.height<=bottom)window.scrollBy({top:Math.floor(bounds.top-clearTop),behavior:'instant'});
+ const viewport=window.visualViewport;
+ const {bottom}=workspaceVerticalBounds(viewport);
+ if(clearTop+bounds.height<=bottom){
+  window.scrollBy({top:Math.floor(bounds.top-clearTop),behavior:'instant'});
+ }else if(SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
+  deferredCrestReveal={target,route:routeVersion,context:SkazStorage.contextKey()};
+ }
+}
+function revealDeferredCrest(){
+ const pending=deferredCrestReveal;
+ deferredCrestReveal=null;
+ if(!pending||pending.route!==routeVersion||pending.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
+ if(pending.target===document.activeElement&&pending.target.isConnected)revealBelowFixedCrest(pending.target);
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
@@ -1331,6 +1344,7 @@ function revealWorkspaceDialogControl(){
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
 function rememberWorkspaceResizeFocus(event){
+ if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted');
  const target=resourceControl||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
@@ -1370,6 +1384,7 @@ document.addEventListener('focusout',clearWorkspaceResizeFocus);
 function revealWorkspaceAfterResize(){
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
+ revealDeferredCrest();
  if(page==='play'&&!$('#dialog')?.open){
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
  }
