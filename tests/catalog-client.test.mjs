@@ -314,6 +314,25 @@ test('catalog card uses distinct add and edit actions backed by the current spel
   assert.deepEqual(h.marks,[]);
 });
 
+test('catalog cards and list distinguish two spells with the same Russian name',async()=>{
+  const h=harness('http:',true);h.submit('Маскировка',{kind:'spell'});
+  const spells=[
+    {...entry,kind:'spell',id:'srd:disguise',name:{ru:'Маскировка',en:'Disguise Self'},spell:{level:1}},
+    {...entry,kind:'spell',id:'srd:seeming',name:{ru:'Маскировка',en:'Seeming'},spell:{level:5}}
+  ];
+  respond(h.requests[0],{entries:spells,total:spells.length});respond(h.requests[1],coverage);
+  await settle();
+  h.requests.find(request=>request.book).resolve({entries:[{catalogId:spells[0].id,status:'prepared'}]});
+  await settle();
+  assert.match(h.region.innerHTML,/data-catalog-entry="0" aria-label="Открыть: Маскировка · 1 круг"/);
+  assert.match(h.region.innerHTML,/data-catalog-entry="1" aria-label="Открыть: Маскировка · 5 круг"/);
+  assert.match(h.region.innerHTML,/data-catalog-book="0"[^>]+aria-label="Изменить отметку: Маскировка · 1 круг"/);
+  assert.match(h.region.innerHTML,/data-catalog-book="1"[^>]+aria-label="В книгу заклинаний: Маскировка · 5 круг"/);
+  h.click('',{catalogLayout:'list'});
+  assert.match(h.region.innerHTML,/class="entry-primary" data-catalog-entry="0" aria-label="Открыть: Маскировка · 1 круг"/);
+  assert.match(h.region.innerHTML,/class="entry-primary" data-catalog-entry="1" aria-label="Открыть: Маскировка · 5 круг"/);
+});
+
 test('description editor waits for the current spell status and stays disabled when unavailable', async () => {
   const h = harness('http:',true); h.submit('spell',{kind:'spell'});
   const spell = { ...entry, kind: 'spell', id: 'test:spell' };

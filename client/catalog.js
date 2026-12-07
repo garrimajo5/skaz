@@ -570,12 +570,12 @@ const SkazCatalog = (() => {
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
     const pages=bottom=>`<nav class="catalog-pages" aria-label="${bottom?'Страницы каталога внизу':'Страницы каталога'}"><button id="catalog-prev${bottom?'-bottom':''}" ${offset === 0 ? 'disabled' : ''}><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> Назад</button><span>${Math.floor(offset/limit)+1} / ${Math.ceil(result.total/limit)}</span><button id="catalog-next${bottom?'-bottom':''}" ${offset + limit >= result.total ? 'disabled' : ''}>Далее <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></nav>`;
-    return `${bookNotice}<p class="catalog-count catalog-result-caption" id="catalog-result-heading" tabindex="-1">${retainedCaption(`Найдено: ${result.total} · ${offset + 1}–${offset + result.entries.length}`)}</p><div class="catalog-grid catalog-view-${cardLayout}">${result.entries.map((entry,index)=>row(entry,index)).join('')}</div>${result.total>limit?pages(true):''}`;
+    return `${bookNotice}<p class="catalog-count catalog-result-caption" id="catalog-result-heading" tabindex="-1">${retainedCaption(`Найдено: ${result.total} · ${offset + 1}–${offset + result.entries.length}`)}</p><div class="catalog-grid catalog-view-${cardLayout}">${result.entries.map((entry,index,entries)=>row(entry,index,entries)).join('')}</div>${result.total>limit?pages(true):''}`;
   }
   const bookWaitsForResources=()=>!SkazStorage.can('character')&&
     (SkazStorage.canResource?.()||SkazStorage.resourceConflictInContext?.());
   const bookWriteUnavailable='Сначала дождись сохранения или сверь очередь в меню СКАЗ.';
-  function cardSpellAction(entry,index){
+  function cardSpellAction(entry,index,name){
     if(entry.kind!=='spell'||typeof SkazStorage.spellbookData!=='function')return '';
     const allowed=SkazStorage.can('character');
     const hasResourceAccess=SkazStorage.canResource?.()||
@@ -584,7 +584,7 @@ const SkazCatalog = (() => {
     const owned=cardBook?.get(entry.id);
     const label=owned?'Изменить отметку':'В книгу заклинаний';
     const action=cardBookState==='ready'&&!owned?.alwaysPrepared
-      ? `<button data-catalog-book="${index}" data-catalog-book-id="${escape(entry.id)}" aria-label="${label}: ${escape(entry.name.ru)}"><span class="ui-inline-icon" data-ui-icon="${owned?'note':'add'}"></span> ${label}</button>`
+      ? `<button data-catalog-book="${index}" data-catalog-book-id="${escape(entry.id)}" aria-label="${label}: ${escape(name)}"><span class="ui-inline-icon" data-ui-icon="${owned?'note':'add'}"></span> ${label}</button>`
       : '';
     return `<div class="catalog-tile-spell-action">${action}</div>`;
   }
@@ -622,18 +622,21 @@ const SkazCatalog = (() => {
     if(!facts.length)tags.push('Характеристики не импортированы');
     return {subtitle,facts,tags,effect,levelLabel,componentNote};
   }
-  function row(entry,index){
+  function row(entry,index,entries){
+    const name=SkazUI.spellControlName(entry,entries);
+    const readLabel='Открыть: '+name;
     if(cardLayout==='cards'&&['spell','monster','item','artifact'].includes(entry.kind)){
       const {subtitle,facts,tags,effect,levelLabel,componentNote}=tileData(entry),mark=bookMark(entry);
-      return `<article class="catalog-tile"><button class="catalog-tile-open" data-catalog-entry="${index}" aria-label="Открыть: ${escape(entry.name.ru)}" aria-describedby="catalog-tile-type-${index} catalog-tile-tags-${index}${facts.length?` catalog-tile-facts-${index}`:''}${effect?` catalog-tile-effect-${index}`:''}${levelLabel?` catalog-tile-level-${index}`:''}${componentNote?` catalog-tile-components-${index}`:''}${mark?` catalog-tile-owned-${index}`:''}">${levelLabel?`<span class="catalog-tile-top"><span class="catalog-tile-level" id="catalog-tile-level-${index}">${escape(levelLabel)}</span>${mark?`<span class="catalog-tile-owned" id="catalog-tile-owned-${index}">${escape(mark)}</span>`:''}</span>`:''}<span class="catalog-tile-heading">${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'thumbnail'):''}<span><strong>${escape(entry.name.ru)}</strong><small>${escape(entry.name.en||'')}</small><span class="catalog-tile-school" id="catalog-tile-type-${index}">${escape(subtitle)}</span></span></span>${facts.length?`<span class="catalog-tile-facts" id="catalog-tile-facts-${index}">${facts.map(([label,value])=>`<span class="catalog-tile-fact${label==="Материалы · стоимость"?" catalog-tile-fact-material":""}"><small>${escape(label)}</small><span>${escape(value)}</span></span>`).join('')}</span>`:''}${effect?`<span class="catalog-tile-effect" id="catalog-tile-effect-${index}">${escape(effect)}</span>`:''}<span class="catalog-tile-tags" id="catalog-tile-tags-${index}">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</span>${componentNote?`<span class="catalog-tile-components" id="catalog-tile-components-${index}">${escape(componentNote)}</span>`:''}${searchExcerpt(entry)}<span class="catalog-tile-read">Описание и правила <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></span></button>${cardSpellAction(entry,index)}</article>`;
+      return `<article class="catalog-tile"><button class="catalog-tile-open" data-catalog-entry="${index}" aria-label="${escape(readLabel)}" aria-describedby="catalog-tile-type-${index} catalog-tile-tags-${index}${facts.length?` catalog-tile-facts-${index}`:''}${effect?` catalog-tile-effect-${index}`:''}${levelLabel?` catalog-tile-level-${index}`:''}${componentNote?` catalog-tile-components-${index}`:''}${mark?` catalog-tile-owned-${index}`:''}">${levelLabel?`<span class="catalog-tile-top"><span class="catalog-tile-level" id="catalog-tile-level-${index}">${escape(levelLabel)}</span>${mark?`<span class="catalog-tile-owned" id="catalog-tile-owned-${index}">${escape(mark)}</span>`:''}</span>`:''}<span class="catalog-tile-heading">${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'thumbnail'):''}<span><strong>${escape(entry.name.ru)}</strong><small>${escape(entry.name.en||'')}</small><span class="catalog-tile-school" id="catalog-tile-type-${index}">${escape(subtitle)}</span></span></span>${facts.length?`<span class="catalog-tile-facts" id="catalog-tile-facts-${index}">${facts.map(([label,value])=>`<span class="catalog-tile-fact${label==="Материалы · стоимость"?" catalog-tile-fact-material":""}"><small>${escape(label)}</small><span>${escape(value)}</span></span>`).join('')}</span>`:''}${effect?`<span class="catalog-tile-effect" id="catalog-tile-effect-${index}">${escape(effect)}</span>`:''}<span class="catalog-tile-tags" id="catalog-tile-tags-${index}">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</span>${componentNote?`<span class="catalog-tile-components" id="catalog-tile-components-${index}">${escape(componentNote)}</span>`:''}${searchExcerpt(entry)}<span class="catalog-tile-read">Описание и правила <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></span></button>${cardSpellAction(entry,index,name)}</article>`;
     }
-    return SkazUI.entryRow({entry,name:entry.name,metadata:cardSummary(entry),description:entry.text,preview:searchExcerpt(entry),className:"catalog-card catalog-row",primary:{attribute:"data-catalog-entry",value:index},actions:`<button data-catalog-entry="${index}" aria-label="Открыть: ${escape(entry.name.ru)}">Читать</button>`});
+    return SkazUI.entryRow({entry,name:entry.name,metadata:cardSummary(entry),description:entry.text,preview:searchExcerpt(entry),className:"catalog-card catalog-row",primary:{attribute:"data-catalog-entry",value:index,label:readLabel}});
   }
   function homeResults(){
     let index=0;
+    const entries=homeGroups.flatMap(group=>group.entries);
     const groups=homeGroups.map(group=>{
       const content=group.entries.length
-        ? group.entries.map(entry=>row(entry,index++)).join('')
+        ? group.entries.map(entry=>row(entry,index++,entries)).join('')
         : '<p class="small">'+group.empty+'</p>'+(group.retry?'<button id="catalog-retry">Повторить загрузку книги</button>':'');
       return '<section class="catalog-home-group"><h2>'+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+content+'</div></section>';
     });

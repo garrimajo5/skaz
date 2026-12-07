@@ -78,7 +78,8 @@ const SkazSpellbook = (() => {
   function filtered(){const q=query.toLocaleLowerCase('ru');return data.filter(item=>(scope==='all'||(knownCaster()?'known':item.status)===scope)&&(!level||(level==='unknown'?item.entry.spell?.level===undefined:item.entry.spell?.level===Number(level)))&&(!ritual||item.entry.spell?.ritual===(ritual==='true'))&&(!concentration||item.entry.spell?.concentration===(concentration==='true'))&&(item.entry.name.ru+' '+item.entry.name.en).toLocaleLowerCase('ru').includes(q)).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));}
   function spellCardName(item){
     const editable=!item.alwaysPrepared&&SkazStorage.can('character');
-    return (editable?'Описание и отметка':'Описание')+': '+item.entry.name.ru;
+    const name=SkazUI.spellControlName(item.entry,data.map(({entry})=>entry));
+    return (editable?'Описание и отметка':'Описание')+': '+name;
   }
   function spellCard(item){
     const {entry}=item;

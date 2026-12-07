@@ -10,6 +10,24 @@ const SkazUI = (()=>{
   if(level===0)return 'Заговор';
   return Number.isInteger(level)?level+' круг':'Круг не указан';
  }
+ function spellControlName(entry,entries){
+  const name=entry.name.ru;
+  if(entry.kind!=='spell')return name;
+  const variants=entries.filter(other=>other.kind==='spell'&&other.id!==entry.id&&other.name.ru===name);
+  if(!variants.length)return name;
+  const circle=spellCircleLabel(entry.spell?.level);
+  const parts=[name,circle];
+  const sameCircle=variants.filter(other=>spellCircleLabel(other.spell?.level)===circle);
+  if(sameCircle.length)parts.push(entry.name.en);
+  const sameEnglish=sameCircle.filter(other=>(other.name.en||'')===(entry.name.en||''));
+  if(sameEnglish.length)parts.push(entry.source?.title);
+  const sameSource=sameEnglish.filter(other=>(other.source?.title||'')===(entry.source?.title||''));
+  if(sameSource.length){
+   const earlierIds=new Set(sameSource.filter(other=>other.id<entry.id).map(other=>other.id));
+   parts.push('Карточка '+(earlierIds.size+1));
+  }
+  return parts.filter(Boolean).join(' · ');
+ }
  function spellIdentityMarkup(entry){
   const level=escape(spellCircleLabel(entry.spell?.level));
   const circle=Number.isInteger(entry.spell?.level)?`<span class="spell-circle-label">${level}</span>`:level;
@@ -23,7 +41,8 @@ const SkazUI = (()=>{
  function entryRow({entry,name,metadata='',badge='',description='',extra='',actions='',className='',detailsClass='',primary=null,preview=''}){
   if(primary){
    if(!['data-personal-spell','data-catalog-entry'].includes(primary.attribute))throw new Error('Unsupported row action');
-   return `<article class="entry-row ${escape(className)}"><button class="entry-primary" ${primary.attribute}="${escape(primary.value)}" aria-label="Открыть: ${escape(name?.ru)}">${entry&&typeof SkazArt!=='undefined'?SkazArt.markup(entry):''}<span class="entry-name"><strong>${escape(name?.ru)}</strong><small>${escape(name?.en)}</small></span><span class="entry-metadata">${metadata}</span>${badge?`<span class="entry-badge">${escape(badge)}</span>`:''}${preview}</button></article>`;
+   const label=primary.label??('Открыть: '+(name?.ru??''));
+   return `<article class="entry-row ${escape(className)}"><button class="entry-primary" ${primary.attribute}="${escape(primary.value)}" aria-label="${escape(label)}">${entry&&typeof SkazArt!=='undefined'?SkazArt.markup(entry):''}<span class="entry-name"><strong>${escape(name?.ru)}</strong><small>${escape(name?.en)}</small></span><span class="entry-metadata">${metadata}</span>${badge?`<span class="entry-badge">${escape(badge)}</span>`:''}${preview}</button></article>`;
   }
   return `<article class="entry-row ${escape(className)}"><details class="entry-description ${escape(detailsClass)}"><summary>${entry&&typeof SkazArt!=='undefined'?SkazArt.markup(entry):''}<span class="entry-name"><strong>${escape(name?.ru)}</strong><small>${escape(name?.en)}</small></span><span class="entry-metadata">${metadata}</span>${badge?`<span class="entry-badge">${escape(badge)}</span>`:''}<span class="ui-inline-icon entry-disclosure-icon" data-ui-icon="chevron-down"></span></summary><div class="entry-expanded"><p class="session-text">${escape(description||'Сохранена справочная ссылка; описание не импортировано.')}</p>${extra}</div></details><div class="entry-actions">${actions}</div></article>`;
  }
@@ -136,5 +155,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();
