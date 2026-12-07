@@ -1330,6 +1330,7 @@ body[data-page="play"] .play-layout { display: block; }
   list-style: none;
 }
 #quick-state .quick-tools summary::-webkit-details-marker { display: none; }
+#quick-state .quick-tools summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #quick-state .quick-tools-panel {
   position: absolute;
   z-index: 18;
