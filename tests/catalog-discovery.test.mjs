@@ -489,6 +489,57 @@ test('the optional class filter stays scoped to reviewed cards', t => {
   assert.equal(search(store,{kind:'spell',spellClass:'wizard-tce'}).total,0);
 });
 
+test('Wildemount search keeps the two marked traditions and their shared spells distinct', t => {
+  const store = fixture(t);
+  const registry = new URL('../catalog/wildemount-2014-subclass-spells.json',import.meta.url);
+  const {cards,subclasses} = JSON.parse(readFileSync(registry,'utf8'));
+  const ids = new Set(cards.map(row=>row.spellId));
+  assert.equal(ids.size,15);
+  installAdditionalSpellCards(store,ids);
+  const base={kind:'spell',source:'Explorer’s Guide to Wildemount',sort:'level'};
+  const before=store.read();
+  const book=store.spellbook();
+  const all=search(store,base);
+  assert.equal(all.total,15);
+  const byId=new Map(all.entries.map(card=>[card.id,card]));
+  assert.deepEqual([...byId.keys()].sort(),[...ids].sort());
+  assert.equal(search(store,{...base,spellClass:'wizard'}).total,0);
+  assert.equal(search(store,{...base,spellClass:'wizard-tce'}).total,0);
+  for(const row of cards){
+    const card=byId.get(row.spellId);
+    assert.equal(card.source.url,row.legacyCardUrl);
+    assert.equal(card.spell.level,row.level);
+  }
+
+  const counts={'wizard-chronurgy':9,'wizard-graviturgy':11};
+  const overlaps=new Map();
+  for(const {id,classId,spellTables} of subclasses){
+    const expected=spellTables.flatMap(table=>table.rows.flatMap(row=>row.spellIds)).sort();
+    const filter={...base,spellClass:classId,spellSubclass:id};
+    const result=search(store,filter);
+    assert.equal(result.total,counts[id]);
+    assert.deepEqual(result.entries.map(card=>card.id).sort(),expected);
+    assert.deepEqual(search(store,{...filter,limit:'3',offset:'3'}).entries,result.entries.slice(3,6));
+    for(const card of result.entries){
+      overlaps.set(card.id,(overlaps.get(card.id)??0)+1);
+    }
+  }
+  assert.equal(overlaps.size,15);
+  assert.deepEqual([...overlaps].filter(([,n])=>n===2).map(([id])=>id).sort(),cards.filter(row=>row.traditions.length===2).map(row=>row.spellId).sort());
+
+  for(const {q,level,allowed,excluded,id} of [
+    {q:'Gift of Alacrity',level:'1',allowed:'wizard-chronurgy',excluded:'wizard-graviturgy',id:'legacy:2014:spell:gift-of-alacrity'},
+    {q:'Magnify Gravity',level:'1',allowed:'wizard-graviturgy',excluded:'wizard-chronurgy',id:'legacy:2014:spell:magnify-gravity'},
+  ]){
+    assert.deepEqual(search(store,{...base,q,level,spellSubclass:allowed}).entries.map(card=>card.id),[id]);
+    assert.equal(search(store,{...base,q,level,spellSubclass:excluded}).total,0);
+  }
+  assert.throws(()=>search(store,{...base,spellClass:'wizard-tce',spellSubclass:'wizard-chronurgy'}),{status:400});
+  assert.throws(()=>search(store,{...base,spellClass:'cleric',spellSubclass:'wizard-graviturgy'}),{status:400});
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
