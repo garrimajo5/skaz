@@ -351,14 +351,24 @@ export function createCatalog(db, { visible, preferred } = {}) {
       if (withBundledLinks) {
         const { bundle: stock } = bundledCatalog();
         const stockById = new Map(validateCatalog(stock).map(entry => [entry.id, entry]));
-        // Include only missing canonical links and their dependencies in this transaction.
-        for (const entry of entries) {
+        // Resolve links with the same trust check as the protected catalogue.
+        const queue = [...entries];
+        const scheduled = new Set(entries.map(entry => entry.id));
+        for (const entry of queue) {
           for (const link of entry.links) {
-            if (available.has(link)) continue;
+            if (scheduled.has(link)) continue;
+            scheduled.add(link);
+            const installed = existing.get(link);
+            if (installed) {
+              if (!isReviewedCatalogEntry(installed)) throw new AppError(409, `Связь ${link} указывает на непроверенную карточку; замена не выполнена`);
+              queue.push(installed);
+              continue;
+            }
             const dependency = stockById.get(link);
-            if (!dependency || dependency.source.usage !== 'cc-by-4.0') continue;
+            if (!dependency || dependency.source.usage !== 'cc-by-4.0') fail(`Не найдена проверенная связь ${entry.id} → ${link}`);
             if (entries.length >= 1000) fail('Пакет со связанными материалами превышает 1000 записей');
             entries.push(dependency);
+            queue.push(dependency);
             available.add(link);
             bundledLinks.push(link);
           }
