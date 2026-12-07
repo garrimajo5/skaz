@@ -144,6 +144,55 @@ test('reviewed PHB class lists cover 66 base memberships and preserve all 42 unf
   assert.deepEqual(store.spellbook(),book);
 });
 
+test('reviewed EEPC class lists use book evidence and preserve all 43 unfiltered cards', t => {
+  const store = fixture(t);
+  const title = 'Elemental Evil Player’s Companion';
+  const readPack = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8'));
+  const {classes, sourceUrl, sourceSha256} = readPack('eepc-2014-class-spells');
+  const publisher = readPack('eepc-spell-inventory-2014').publisherSources.find(row => row.id==='ee2016');
+  assert.equal(sourceUrl,publisher.url);
+  assert.equal(sourceSha256,publisher.sha256);
+  const packs = ['eepc-2014-spell-summaries', 'eepc-2014-low-circle-summaries', 'eepc-2014-spell-summaries-2-5',
+    'legacy-2014-sixth-circle-summaries', 'legacy-2014-seventh-circle-summaries', 'legacy-2014-upper-circle-summaries'];
+  const cards = packs.flatMap(name => readPack(name).entries).filter(card => card.id.startsWith('eepc:'));
+  assert.equal(cards.length,43);
+  assert.ok(cards.every(card=>card.source.title===title));
+  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:cards}, {apply:true}).added,43);
+  const before = store.read();
+  const book = store.spellbook();
+  const byId = new Map(cards.map(card=>[card.id,card]));
+  const totals = {bard:5, druid:32, ranger:3, sorcerer:31, warlock:10, wizard:37};
+  const base = {kind:'spell', source:title, sort:'level'};
+  const confirmed = new Set();
+
+  assert.deepEqual(Object.keys(classes).sort(),Object.keys(totals));
+  for (const [spellClass, expectedTotal] of Object.entries(totals)) {
+    const evidence = classes[spellClass];
+    const expectedIds = evidence.map(row=>row.spellId);
+    assert.equal(new Set(expectedIds).size,expectedTotal,spellClass);
+    const filters = {...base, spellClass};
+    const all = search(store,filters);
+    assert.equal(all.total,expectedTotal,spellClass);
+    assert.deepEqual(all.entries.map(card=>card.id).sort(),expectedIds.sort(),spellClass);
+    assert.deepEqual(search(store,{...filters,limit:'7',offset:'7'}).entries,all.entries.slice(7,14),spellClass);
+    for(const {spellId,level,sourcePage} of evidence){
+      confirmed.add(spellId);
+      assert.equal(byId.get(spellId)?.spell.level,level,spellId);
+      assert.ok([12,13,14].includes(sourcePage),spellId);
+    }
+  }
+
+  assert.equal(confirmed.size,43);
+  assert.equal(search(store,base).total,43);
+  assert.equal(search(store,{...base,spellClass:'cleric'}).total,0);
+  assert.equal(search(store,{...base,spellClass:'paladin'}).total,0);
+  assert.deepEqual(search(store,{...base,spellClass:'bard',q:'Skywrite',level:'2',ritual:'true'}).entries.map(card=>card.id),['eepc:2014:spell:skywrite']);
+  assert.deepEqual(search(store,{...base,spellClass:'ranger',q:'Absorb Elements',level:'1'}).entries.map(card=>card.id),['eepc:2014:spell:absorb-elements']);
+  assert.equal(search(store,{...base,spellClass:'sorcerer',q:'Absorb Elements',level:'1'}).total,0);
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
