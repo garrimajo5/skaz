@@ -79,23 +79,24 @@ const damageSources = [
   'srd51-level-four-spell-damage', 'srd51-level-five-spell-damage',
   'srd51-level-six-spell-damage', 'srd51-level-seven-spell-damage',
   'srd51-level-eight-spell-damage', 'srd51-level-nine-spell-damage',
+  'eepc-2014-spell-damage',
 ];
 const spellsByDamageType = new Map();
 
 for (const name of damageSources) {
   const {entries,sourceUrl} = JSON.parse(readFileSync(new URL('../catalog/' + name + '.json', import.meta.url), 'utf8'));
-  for (const [id, {page,damage}] of Object.entries(entries)) {
+  for (const [id, {page,cardSourceUrl = sourceUrl + '#page=' + page,damage}] of Object.entries(entries)) {
     if (damage.kind !== 'direct') continue;
     for (const type of damage.types) {
       if (!spellsByDamageType.has(type)) spellsByDamageType.set(type, new Map());
-      spellsByDamageType.get(type).set(id, {sourceUrl,page});
+      spellsByDamageType.get(type).set(id, cardSourceUrl);
     }
   }
 }
 
 function matchesDamageType(entry, candidates) {
-  const source = candidates.get(entry.id);
-  return source !== undefined && matchesReviewedPage(entry, source.sourceUrl, source.page);
+  const sourceUrl = candidates.get(entry.id);
+  return sourceUrl !== undefined && entry.source.url === sourceUrl && isReviewedCatalogEntry(entry);
 }
 
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];

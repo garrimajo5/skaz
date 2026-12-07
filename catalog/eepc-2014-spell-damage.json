@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "eepc-2016-publisher-pdf-all-spells",
+  "sourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+  "sourceSha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+  "counts": {
+    "direct": 26,
+    "weapon-modifier": 2,
+    "protection": 3,
+    "none": 12
+  },
+  "entries": {
+    "eepc:2014:spell:control-flames": {
+      "observationId": "dndsu:spells:374",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=16",
+      "page": 16,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:create-bonfire": {
+      "observationId": "dndsu:spells:410",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2373-create-bonfire",
+      "page": 17,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "eepc:2014:spell:frostbite": {
+      "observationId": "dndsu:spells:396",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=18",
+      "page": 18,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "eepc:2014:spell:gust": {
+      "observationId": "dndsu:spells:415",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=19",
+      "page": 19,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:magic-stone": {
+      "observationId": "dndsu:spells:378",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+      "page": 20,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:mold-earth": {
+      "observationId": "dndsu:spells:389",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=21",
+      "page": 21,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:shape-water": {
+      "observationId": "dndsu:spells:414",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=21",
+      "page": 21,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:thunderclap": {
+      "observationId": "dndsu:spells:407",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2401-thunderclap",
+      "page": 22,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "thunder"
+        ]
+      }
+    },
+    "eepc:2014:spell:absorb-elements": {
+      "observationId": "dndsu:spells:401",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+      "page": 15,
+      "damage": {
+        "kind": "weapon-modifier",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ]
+      }
+    },
+    "eepc:2014:spell:beast-bond": {
+      "observationId": "dndsu:spells:382",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+      "page": 15,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:catapult": {
+      "observationId": "dndsu:spells:386",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2372-catapult",
+      "page": 15,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:earth-tremor": {
+      "observationId": "dndsu:spells:379",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2378-earth-tremor",
+      "page": 17,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:ice-knife": {
+      "observationId": "dndsu:spells:388",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=19",
+      "page": 19,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold",
+          "piercing"
+        ]
+      }
+    },
+    "eepc:2014:spell:aganazzars-scorcher": {
+      "observationId": "dndsu:spells:397",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+      "page": 15,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "eepc:2014:spell:dust-devil": {
+      "observationId": "dndsu:spells:406",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+      "page": 17,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:earthbind": {
+      "observationId": "dndsu:spells:413",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+      "page": 17,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:maximilians-earthen-grasp": {
+      "observationId": "dndsu:spells:383",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2392-maximilians-earthen-grasp",
+      "page": 20,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:pyrotechnics": {
+      "observationId": "dndsu:spells:400",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2396-pyrotechnics",
+      "page": 21,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:skywrite": {
+      "observationId": "dndsu:spells:391",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+      "page": 22,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:snillocs-snowball-swarm": {
+      "observationId": "dndsu:spells:409",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+      "page": 22,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "eepc:2014:spell:warding-wind": {
+      "observationId": "dndsu:spells:381",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2407-warding-wind",
+      "page": 23,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:erupting-earth": {
+      "observationId": "dndsu:spells:384",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+      "page": 17,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:flame-arrows": {
+      "observationId": "dndsu:spells:405",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2381-flame-arrows",
+      "page": 18,
+      "damage": {
+        "kind": "weapon-modifier",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "eepc:2014:spell:melfs-minute-meteors": {
+      "observationId": "dndsu:spells:390",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2393-melfs-minute-meteors",
+      "page": 20,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "eepc:2014:spell:tidal-wave": {
+      "observationId": "dndsu:spells:403",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2402-tidal-wave",
+      "page": 22,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:wall-of-sand": {
+      "observationId": "dndsu:spells:399",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2405-wall-of-sand",
+      "page": 23,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:wall-of-water": {
+      "observationId": "dndsu:spells:376",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2406-wall-of-water",
+      "page": 23,
+      "damage": {
+        "kind": "protection",
+        "types": [
+          "fire",
+          "cold"
+        ]
+      }
+    },
+    "eepc:2014:spell:elemental-bane": {
+      "observationId": "dndsu:spells:404",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2379-elemental-bane",
+      "page": 17,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ]
+      }
+    },
+    "eepc:2014:spell:storm-sphere": {
+      "observationId": "dndsu:spells:411",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+      "page": 22,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning",
+          "lightning"
+        ]
+      }
+    },
+    "eepc:2014:spell:vitriolic-sphere": {
+      "observationId": "dndsu:spells:380",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2404-vitriolic-sphere",
+      "page": 23,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid"
+        ]
+      }
+    },
+    "eepc:2014:spell:watery-sphere": {
+      "observationId": "dndsu:spells:377",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2408-watery-sphere",
+      "page": 23,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:control-winds": {
+      "observationId": "dndsu:spells:373",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2375-control-winds",
+      "page": 16,
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "eepc:2014:spell:immolation": {
+      "observationId": "dndsu:spells:385",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2385-immolation",
+      "page": 19,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "eepc:2014:spell:maelstrom": {
+      "observationId": "dndsu:spells:375",
+      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+      "page": 20,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:transmute-rock": {
+      "observationId": "dndsu:spells:402",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2403-transmute-rock",
+      "page": 22,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:bones-of-the-earth": {
+      "observationId": "dndsu:spells:387",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2371-bones-of-the-earth",
+      "page": 15,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:investiture-of-flame": {
+      "observationId": "dndsu:spells:395",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2386-investiture-of-flame",
+      "page": 19,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "eepc:2014:spell:investiture-of-ice": {
+      "observationId": "dndsu:spells:394",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2387-investiture-of-ice",
+      "page": 19,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "eepc:2014:spell:investiture-of-stone": {
+      "observationId": "dndsu:spells:393",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2388-investiture-of-stone",
+      "page": 19,
+      "damage": {
+        "kind": "protection",
+        "types": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ]
+      }
+    },
+    "eepc:2014:spell:investiture-of-wind": {
+      "observationId": "dndsu:spells:392",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2389-investiture-of-wind",
+      "page": 20,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:primordial-ward": {
+      "observationId": "dndsu:spells:398",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2395-primordial-ward",
+      "page": 21,
+      "damage": {
+        "kind": "protection",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ]
+      }
+    },
+    "eepc:2014:spell:whirlwind": {
+      "observationId": "dndsu:spells:408",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2409-whirlwind",
+      "page": 24,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "bludgeoning"
+        ]
+      }
+    },
+    "eepc:2014:spell:abi-dalzims-horrid-wilting": {
+      "observationId": "dndsu:spells:412",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2367-abi-dalzims-horrid-wilting",
+      "page": 15,
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    }
+  }
+}

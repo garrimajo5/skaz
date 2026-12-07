@@ -289,7 +289,7 @@ const SkazCatalog = (() => {
     const items=typeChoices?select('itemType',category==='artifact'?'Тип артефакта':'Тип предмета',Object.entries(typeChoices),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item','artifact'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
-    const spellDamage=category==='spell'?select('damageType','Прямой урон · SRD 5.1, круги 0–9',spellDamageChoices(),extra.damageType):'';
+    const spellDamage=category==='spell'?select('damageType','Прямой урон · проверено',spellDamageChoices(),extra.damageType):'';
     const primary=key?select(key,label,options,value,invalidRange):'';
     return primary+spells+monsters+items+source+spellDamage
       +(category==='monster'?`<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p><span id="${challengeRangeHint}" class="visually-hidden"${invalidRange?'':' hidden'}>${challengeRangeError}</span>`:'');
