@@ -264,7 +264,7 @@ const SkazCatalog = (() => {
     const select=selectFilter;
     const invalidRange=category==='monster'&&reversedChallengeRange(value,extra.challengeMax);
     const spells=category==='spell'?select('school','Школа',Object.entries(schools),extra.school)
-      +select('spellClass','Класс · SRD 5.1',Object.entries(classLabels),extra.spellClass)
+      +select('spellClass','Класс · проверенные списки',Object.entries(classLabels),extra.spellClass)
       +select('spellSubclass','Подкласс · дополнительные списки',subclassChoices(extra.spellClass),extra.spellSubclass)
       +select('castingGroup','Время накладывания',Object.entries(castingLabels),extra.castingGroup)
       +select('component','Содержит компоненты',Object.entries(componentLabels),extra.component)

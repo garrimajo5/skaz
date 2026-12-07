@@ -107,7 +107,10 @@ const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equi
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
 const classLists = JSON.parse(readFileSync(new URL('../catalog/srd51-class-spells.json', import.meta.url), 'utf8')).classes;
 const subclassReference = JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json', import.meta.url), 'utf8'));
-const spellsByClass = new Map(Object.entries(classLists).map(([id, spells]) => [id, new Set(spells.map(row => row.spellId))]));
+const phbClassLists = JSON.parse(readFileSync(new URL('../catalog/phb-2014-class-spells.json', import.meta.url), 'utf8')).classes;
+const spellsByClass = new Map(Object.entries(classLists).map(([id, spells]) => [
+  id, new Set([...spells, ...(phbClassLists[id] ?? [])].map(row => row.spellId)),
+]));
 const subclassLists = subclassReference.subclasses.flatMap(({id, classId, name, spellTables = []}) =>
   spellTables.map(table => ({
     id: spellTables.length === 1 ? id : id + ':' + table.sourceHeading.toLowerCase().replace(/[^a-z0-9]+/g, '-'),

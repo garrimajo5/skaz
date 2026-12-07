@@ -43,6 +43,60 @@ test('class filters accept reviewed predecessors and reject a differently named 
   assert.equal(search(store,{kind:'spell',q:'counterspell',spellClass:'wizard'}).entries[0]?.id,counterspell.id);
 });
 
+test('legacy PHB class filters find verified cards without adding spells to the character', t => {
+  const store = fixture(t);
+  const title = "Player's Handbook";
+  const packs = ['phb-2014-low-circle-summaries', 'phb-2014-spell-summaries-2-5', 'legacy-2014-upper-circle-summaries'];
+  const entries = packs.flatMap(name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8')).entries);
+  const cases = [
+    {spellId:'phb:2014:spell:tsunami', name:'Tsunami', level:'8', spellClass:'druid', otherClass:'wizard'},
+    {spellId:'phb:2014:spell:power-word-heal', name:'Power Word Heal', level:'9', spellClass:'bard', otherClass:'cleric'},
+    {spellId:"phb:2014:spell:blade-ward", name:"Blade Ward", level:"0", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:friends", name:"Friends", level:"0", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:chromatic-orb", name:"Chromatic Orb", level:"1", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:ray-of-sickness", name:"Ray of Sickness", level:"1", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:witch-bolt", name:"Witch Bolt", level:"1", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:cloud-of-daggers", name:"Cloud of Daggers", level:"2", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:crown-of-madness", name:"Crown of Madness", level:"2", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:phantasmal-force", name:"Phantasmal Force", level:"2", spellClass:'wizard', otherClass:'paladin'},
+    {spellId:"phb:2014:spell:feign-death", name:"Feign Death", level:"3", spellClass:'wizard', otherClass:'paladin'},
+  ];
+  const phbCards = cases.map(({spellId}) => entries.find(row => row.id === spellId));
+  assert.equal(search(store, {kind:'spell', source:title, spellClass:'druid'}).total, 0);
+  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:phbCards}, {apply:true}).added, cases.length);
+  const before = store.read();
+  const spellbook = store.spellbook();
+
+  for (const {spellId, name, level, spellClass, otherClass} of cases) {
+    const filters = {kind:'spell', q:name, level, source:title, spellClass};
+    assert.deepEqual(search(store, filters).entries.map(row => row.id), [spellId]);
+    assert.equal(search(store, {...filters, spellClass:otherClass}).total, 0);
+    assert.equal(search(store, {...filters, level:'7'}).total, 0);
+    assert.equal(search(store, {...filters, source:'System Reference Document 5.1'}).total, 0);
+  }
+
+  assert.equal(search(store, {kind:'spell', q:'Gust of Wind', spellClass:'druid'}).entries[0]?.id, 'srd51:2014:spell:gust-of-wind');
+  assert.deepEqual(store.read(), before);
+  assert.deepEqual(store.spellbook(), spellbook);
+});
+
+test('a same-ID personal or changed PHB card does not get a verified class match', t => {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  const {entries} = JSON.parse(readFileSync(new URL('../catalog/legacy-2014-upper-circle-summaries.json', import.meta.url), 'utf8'));
+  const tsunami = entries.find(row => row.id === 'phb:2014:spell:tsunami');
+  const changedTsunami = {...tsunami, text:'Вымышленная версия с другими правилами.'};
+  const powerWord = entries.find(row => row.id === 'phb:2014:spell:power-word-heal');
+  const personalPowerWord = {...powerWord, source:{...powerWord.source, usage:'personal'}};
+  store.catalog.importEntries({schemaVersion:1, entries:[changedTsunami,personalPowerWord]}, {apply:true});
+
+  for (const {card, spellClass} of [{card:changedTsunami,spellClass:'druid'},{card:personalPowerWord,spellClass:'bard'}]) {
+    const filters = {kind:'spell', q:card.name.en};
+    assert.deepEqual(search(store, filters).entries.map(row => row.id), [card.id]);
+    assert.equal(search(store, {...filters, spellClass}).total, 0);
+  }
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
