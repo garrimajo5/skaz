@@ -169,6 +169,8 @@ export function isReviewedCatalogEntry(entry) {
       'eepc-2014-spell-summaries.json',
       'eepc-2014-low-circle-summaries.json',
       'eepc-2014-spell-summaries-2-5.json',
+      'phb-2014-low-circle-summaries.json',
+      'phb-2014-spell-summaries-2-5.json',
     ];
     for (const file of packages) {
       const pack = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
