@@ -540,6 +540,89 @@ test('Wildemount search keeps the two marked traditions and their shared spells 
   assert.deepEqual(store.spellbook(),book);
 });
 
+test('five additional official sources filter by verified base class and keep the Dimir card searchable', t => {
+  const store = fixture(t);
+  const registry = new URL('../catalog/additional-2014-class-spells.json',import.meta.url);
+  const {classes,backgroundOnly} = JSON.parse(readFileSync(registry,'utf8'));
+  const allRows = Object.values(classes).flat();
+  const ids = new Set(allRows.map(row=>row.spellId));
+  assert.equal(allRows.length,41);
+  assert.equal(ids.size,17);
+  for(const row of backgroundOnly)ids.add(row.spellId);
+  installAdditionalSpellCards(store,ids);
+  const cases = [
+    {source:'Acquisitions Incorporated',total:7,links:17},
+    {source:'Icewind Dale: Rime of the Frostmaiden',total:2,links:2},
+    {source:'Lost Laboratory of Kwalish',total:3,links:5},
+    {source:'Planescape: Adventures in the Multiverse',total:2,links:6},
+    {source:'The Book of Many Things',total:3,links:11},
+  ];
+  const before=store.read();
+  const book=store.spellbook();
+  for(const {source,total,links} of cases) {
+    const filters = {kind:'spell',source,sort:'level'};
+    const all=search(store,filters);
+    assert.equal(all.total,total);
+    assert.equal(allRows.filter(row=>row.sourceTitle===source).length,links);
+    const byId=new Map(all.entries.map(card=>[card.id,card]));
+    for(const [spellClass,rows] of Object.entries(classes)) {
+      const expected=rows.filter(row=>row.sourceTitle===source);
+      for(const row of expected){
+        const card=byId.get(row.spellId);
+        assert.equal(card?.source.url,row.legacyCardUrl);
+        const url=new URL(row.evidenceUrl);
+        assert.equal(url.origin,'https://www.dndbeyond.com');
+        assert.equal(url.pathname,'/spells');
+        assert.equal(url.searchParams.get('filter-search'),card.name.en);
+        assert.equal(url.searchParams.get('filter-level'),String(card.spell.level));
+      }
+      const result=search(store,{...filters,spellClass});
+      assert.deepEqual(result.entries.map(card=>card.id).sort(),expected.map(row=>row.spellId).sort());
+    }
+  }
+
+  const frost = {kind:'spell',q:'Frost Fingers',source:'Icewind Dale: Rime of the Frostmaiden',level:'1'};
+  assert.deepEqual(search(store,{...frost,spellClass:'wizard'}).entries.map(card=>card.id), ['legacy:2014:spell:frost-fingers']);
+  assert.equal(search(store,{...frost,spellClass:'sorcerer'}).total,0);
+  const dimir={kind:'spell',q:'Encode Thoughts',source:'Guildmasters’ Guide to Ravnica',level:'0'};
+  assert.deepEqual(search(store,dimir).entries.map(card=>card.id), ['legacy:2014:spell:encode-thoughts']);
+  assert.equal(search(store,{...dimir,spellClass:'wizard'}).total,0);
+  assert.equal(search(store,{...dimir,spellClass:'wizard-tce'}).total,0);
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
+test('published supplemental spell cards have a checked class, tradition or background scope', t => {
+  const store=fixture(t);
+  const catalog=new URL('../catalog/',import.meta.url);
+  const packs=readdirSync(catalog).filter(name=>/^(legacy|phb|eepc)-2014-.*summaries.*\.json$/.test(name));
+  const supplements = new Set(packs.flatMap(name=>JSON.parse(readFileSync(new URL(name,catalog),'utf8')).entries)
+    .filter(card=>card.source.usage==='original-summary').map(card=>card.id));
+  assert.equal(supplements.size,205);
+  installAdditionalSpellCards(store,supplements);
+
+  const found=new Set();
+  for(const spellClass of ['artificer','bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard']) {
+    const filters={kind:'spell',spellClass,sort:'level',limit:'100'};
+    let offset=0;
+    for(;;) {
+      const result=search(store,{...filters,offset:String(offset)});
+      for(const row of result.entries) if(supplements.has(row.id))found.add(row.id);
+      offset+=result.entries.length;
+      if(offset>=result.total) break;
+      assert.ok(result.entries.length>0,spellClass);
+    }
+  }
+  assert.equal(found.size,189);
+  for(const spellSubclass of ['wizard-chronurgy','wizard-graviturgy']) {
+    const result=search(store,{kind:'spell',spellSubclass,limit:'100'});
+    for(const row of result.entries) found.add(row.id);
+  }
+  assert.equal(found.size,204);
+  const {backgroundOnly}=JSON.parse(readFileSync(new URL('additional-2014-class-spells.json',catalog),'utf8'));
+  assert.deepEqual([...supplements].filter(id=>!found.has(id)),backgroundOnly.map(row=>row.spellId));
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
