@@ -375,6 +375,51 @@ test('Tasha base class filters keep the 21 cards distinct from optional and subc
   }
 });
 
+test('published Fizban, Strixhaven and Spelljammer cards match the verified class lists', t => {
+  const store = fixture(t);
+  const registry = new URL('../catalog/fizban-strixhaven-spelljammer-2014-class-spells.json',import.meta.url);
+  const {classes} = JSON.parse(readFileSync(registry,'utf8'));
+  const allRows = Object.values(classes).flat();
+  const ids = new Set(allRows.map(row=>row.spellId));
+  assert.equal(allRows.length,40);
+  assert.equal(ids.size,14);
+  installAdditionalSpellCards(store,ids);
+  const cases = [
+    {source:'Fizban’s Treasury of Dragons',total:7,links:20,artificer:1},
+    {source:'Strixhaven: A Curriculum of Chaos',total:5,links:15,artificer:2},
+    {source:'Spelljammer: Adventures in Space',total:2,links:5,artificer:2},
+  ];
+  const before = store.read();
+  const book = store.spellbook();
+  for (const {source,total,links,artificer} of cases) {
+    const filters = {kind:'spell',source,sort:'level'};
+    const all = search(store,filters);
+    assert.equal(all.total,total);
+    assert.equal(allRows.filter(row=>row.sourceTitle===source).length,links);
+    const cards = new Map(all.entries.map(card=>[card.id,card]));
+    for (const [spellClass, rows] of Object.entries(classes)) {
+      const expected = rows.filter(row=>row.sourceTitle===source);
+      for(const row of expected) {
+        const card=cards.get(row.spellId);
+        assert.equal(card?.source.url,row.legacyCardUrl);
+        const url=new URL(row.evidenceUrl);
+        assert.equal(url.origin,'https://www.dndbeyond.com');
+        assert.equal(url.pathname,'/spells');
+        assert.equal(url.searchParams.get('filter-search'),card.name.en);
+        assert.equal(url.searchParams.get('filter-level'),String(card.spell.level));
+      }
+      const result = search(store,{...filters,spellClass});
+      assert.deepEqual(result.entries.map(card=>card.id).sort(),expected.map(row=>row.spellId).sort());
+    }
+    assert.equal(search(store,{...filters,spellClass:'artificer'}).total,artificer);
+  }
+  const silveryBarbs={kind:'spell',q:'Silvery Barbs',source:'Strixhaven: A Curriculum of Chaos',level:'1',castingGroup:'reaction'};
+  assert.deepEqual(search(store,{...silveryBarbs,spellClass:'bard'}).entries.map(card=>card.id), ['legacy:2014:spell:silvery-barbs']);
+  assert.equal(search(store,{...silveryBarbs,spellClass:'cleric'}).total,0);
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};

@@ -112,6 +112,7 @@ const classListFiles = [
   'xge-2014-class-spells.json',
   'tce-2014-class-spells.json',
   'artificer-2014-class-spells.json',
+  'fizban-strixhaven-spelljammer-2014-class-spells.json',
 ];
 const spellsByClass = new Map();
 for (const file of classListFiles) {
