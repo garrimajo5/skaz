@@ -81,6 +81,7 @@ const damageSources = [
   'srd51-level-eight-spell-damage', 'srd51-level-nine-spell-damage',
   'eepc-2014-spell-damage',
   'wildemount-2014-spell-damage',
+  'phb-2014-spell-damage',
 ];
 const spellsByDamageType = new Map();
 
