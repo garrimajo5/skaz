@@ -773,9 +773,9 @@ function restoreWorkspaceDialogFocus() {
  }
  if (focused !== document.body && !dialog.contains(focused)) return;
  let replacement=document.getElementById(trigger.id);
- if(!replacement&&trigger.dataset?.playRead){
-  const {playRead,id}=trigger.dataset;
-  replacement=$('.play-screen [data-play-read='+CSS.escape(playRead)+'][data-id='+CSS.escape(id)+']');
+ if(!replacement&&workspaceAction&&trigger.dataset){
+  const selector=SkazPlay.focusSelector(trigger);
+  if(selector)replacement=$('.play-screen '+selector);
  }
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
@@ -788,7 +788,7 @@ function restoreWorkspaceDialogFocus() {
  }
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
- if(target.id==='rest'||target.dataset?.playRead)revealAboveWorkspaceDock(target);
+ if(target.id==='rest'||target.dataset?.playRead||target.dataset?.playCast)revealAboveWorkspaceDock(target);
  if(workspaceAction)revealBelowFixedCrest(target);
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
  else revealPlayDialogTrigger(target);

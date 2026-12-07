@@ -345,9 +345,7 @@ const SkazPlay = (()=>{
   return false;
  }
 
- function captureFocus(){
-  const focused=document.activeElement;
-  if(!focused?.closest('.play-screen'))return;
+ function focusSelector(focused){
   const data=focused.dataset;
   let selector=focused.id?'#'+CSS.escape(focused.id):'';
   for(const name of ['playCast','playCastLevel','playCastSelect','playRead','playCharges','playSpend','playSpellScope']){
@@ -358,6 +356,12 @@ const SkazPlay = (()=>{
    if(name==='playRead')selector+='[data-id='+CSS.escape(data.id)+']';
    break;
   }
+  return selector;
+ }
+ function captureFocus(){
+  const focused=document.activeElement;
+  if(!focused?.closest('.play-screen'))return;
+  const selector=focusSelector(focused);
   if(selector)returnFocus={selector,context:SkazStorage.contextKey(),
    fallback:focused.closest('.play-spell-action')?'[data-play-list="spells"]':null};
  }
@@ -476,7 +480,7 @@ const SkazPlay = (()=>{
   const visibleCost=choices?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
   return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+item.entry.name.ru+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
  }
- function openManualCast(item,captured,snapshot){
+ function openManualCast(item,captured,snapshot,trigger){
   const {catalogId,entry}=item,level=entry.spell.level;
   const agreed=SkazCasting.manualAgreement(snapshot,catalogId,level);
   const shortage=snapshot.characterSheet?'У доступных счётчиков нет остатка. Обычно списывается 1 единица из выбранного счётчика.':'Доступно 0 ячеек для '+level+' круга и выше. Обычно нужна 1 ячейка.';
@@ -488,7 +492,7 @@ const SkazPlay = (()=>{
    '<label for="play-manual-cast-reason">Пояснение (необязательно)</label><textarea id="play-manual-cast-reason" maxlength="500">'+escape(agreed?.reason||'')+'</textarea>'+
    '<label class="manual-cast-agreement"><input id="play-manual-cast-agreed" type="checkbox" '+(agreed?'checked':'')+'> Согласовано с мастером (необязательно)</label>'+
    '<p id="play-manual-cast-error" class="red" role="alert" hidden></p>'+
-   '<div class="dialog-actions"><button class="primary" type="submit">Записать без расхода</button></div></form>');
+   '<div class="dialog-actions"><button class="primary" type="submit">Записать без расхода</button></div></form>',{focusReturn:trigger});
   const form=document.getElementById('play-manual-cast-form');
   let submitted=false;
   form.onsubmit=event=>{
@@ -510,11 +514,11 @@ const SkazPlay = (()=>{
    }
   };
  }
- function openCast(item){
+ function openCast(item,trigger){
   const captured=SkazStorage.snapshotKey(),spell=item.entry.spell,snapshot=castingSnapshot(),manual=!!snapshot.characterSheet;
   if(!Number.isInteger(spell?.level)||!SkazStorage.canResource?.())return;
   const {levels,counters}=SkazCasting.choices(snapshot,spell.level);
-  if(spell.level>0&&!levels.length&&!counters.length)return openManualCast(item,captured,snapshot);
+  if(spell.level>0&&!levels.length&&!counters.length)return openManualCast(item,captured,snapshot,trigger);
   if(state.hp<=0)return;
   const changingFocus=spell.concentration&&state.concentration;
   const directCost=spell.level===0?null:{kind:'slot',level:selectedLevel(item)};
@@ -522,7 +526,7 @@ const SkazPlay = (()=>{
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
   const warning=changingFocus?'<p class="cast-warning">Сменит концентрацию «'+escape(state.concentration)+'» и завершит её ожидающие проверки.</p>':'';
   const choices=spell.level>0&&manual?'<p>Укажи счётчик ячеек и круг вручную. Правила класса автоматически не проверяются.</p><fieldset><legend>Счётчик ячеек</legend>'+counters.map(c=>'<button type="button" data-cast-counter="'+escape(c.id)+'" aria-pressed="'+(c.id===counterId)+'">'+escape(c.name)+' · '+c.current+'/'+c.max+'</button>').join('')+'</fieldset><fieldset><legend>Круг выбранной ячейки</legend>'+Array.from({length:10-spell.level},(_,i)=>i+spell.level).map(n=>'<button type="button" data-cast-circle="'+n+'" aria-pressed="'+(n===circle)+'">'+n+'</button>').join('')+'</fieldset>':spell.level===0?'<p>Заговор — ячейка не требуется.</p>':'<p>Ячейка '+circle+' круга · осталось '+state.slots[circle]+'</p>';
-  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form">'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>');
+  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form">'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger});
   for(const button of document.querySelectorAll('[data-cast-counter]'))button.onclick=()=>{counterId=button.dataset.castCounter;for(const b of document.querySelectorAll('[data-cast-counter]'))b.setAttribute('aria-pressed',String(b===button));};
   for(const button of document.querySelectorAll('[data-cast-circle]'))button.onclick=()=>{circle=Number(button.dataset.castCircle);for(const b of document.querySelectorAll('[data-cast-circle]'))b.setAttribute('aria-pressed',String(b===button));};
   document.getElementById('play-cast-form').onsubmit=event=>{event.preventDefault();if(submitted)return;try{if(!active()||captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой сотворение заново');const cost=spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};SkazStorage.castSpell(item.catalogId,cost,captured);submitted=true;closeModal();}catch(error){toast(error.message);}};
@@ -1007,10 +1011,10 @@ const SkazPlay = (()=>{
   }
   if(['spells','inventory'].includes(b.dataset.playPrepare)){go(b.dataset.playPrepare);return;}
   if(b.dataset.playCastLevel){if(changeCastLevel(b.dataset.playCastLevel,Number(b.dataset.level),b))b.focus?.({preventScroll:true});return;}
-  if(b.dataset.playCast){const item=book.find(x=>x.catalogId===b.dataset.playCast);if(item&&SkazStorage.canResource?.())openCast(item);return;}
+  if(b.dataset.playCast){const item=book.find(x=>x.catalogId===b.dataset.playCast);if(item&&SkazStorage.canResource?.())openCast(item,b);return;}
   if(b.dataset.playRead){const item=(b.dataset.playRead==='spell'?book:items).find(x=>x.catalogId===b.dataset.id),captured=key;if(item)SkazCatalog.readSnapshot(item.entry,closeModal,()=>active()&&captured===SkazStorage.snapshotKey(),'К игре',{focusReturn:b});}
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан один предмет. Эффект не применён автоматически.');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
 })();
