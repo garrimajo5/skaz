@@ -43,13 +43,19 @@ test('the 15 entries close circles eight and nine with in-app rules and links', 
     for (const id of card.links) assert.ok(standardIds.has(id),id);
   }
   assert.deepEqual(observed,new Set(gap.map(row=>row.id)));
-  assert.match(bySlug('tsunami').text,/6к10.*5к10.*раза за раунд.*проверки Силы/s);
+  assert.match(bySlug('tsunami').text,/6к10.*5к10.*раза за раунд.*проверку Силы/s);
   assert.equal(bySlug('tsunami').spell.range.type,'sight');
   assert.equal(bySlug('telepathy').spell.range.type,'unlimited');
   assert.match(bySlug('reality-break').text,/1–2.*3–5.*6–8.*9–10/s);
   assert.match(bySlug('blade-of-disaster').text,/18–20.*12к12/);
   assert.match(bySlug('mass-polymorph').text,/сохраняет свои хиты.*нельзя заменить/s);
   assert.match(bySlug('ravenous-void').text,/первом входе за ход.*5к10/);
+  assert.match(bySlug('ravenous-void').text,/твоего хода, незакреплённые предметы.*Существо.*в начале каждого своего хода/s);
+  assert.match(bySlug('tsunami').text,/не может двигаться само, но волна продолжает его нести/);
+  assert.match(bySlug('dark-star').text,/оглохшие, пока целиком находятся в сфере/);
+  assert.match(bySlug('mass-polymorph').text,/действия цели ограничены возможностями её нового облика/i);
+  assert.match(bySlug('time-ravage').text,/скорость ходьбы цели вдвое меньше/);
+  assert.match(bySlug('illusory-dragon').text,/нет прямой линии видимости до дракона/);
   assert.match(bySlug('time-ravage').text,/30 дней.*«Желание» или «Высшее восстановление».*9-го круга/s);
 });
 
