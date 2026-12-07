@@ -904,6 +904,40 @@ test('resource rendering restores a rebuilt quick action in its own panel',()=>{
  assert.deepEqual(JSON.parse(result),[true]);
 });
 
+test('ending concentration restores the originating menu or the shared health control',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const calls=[];
+  const health=$('#workspace-health:not(:disabled)');
+  health.id='workspace-health';
+  health.focus=()=>calls.push('health');
+  const summary={focus:()=>calls.push('tools')},tools={open:false};
+  const action=$('#quick-end-concentration');
+  action.id='quick-end-concentration';
+  action.focus=()=>calls.push('end');
+  const activeMenu=()=>tools;
+  action.closest=selector=>selector==='.quick-tools'?activeMenu():selector.includes('summary')?action:null;
+  const panel={contains:node=>node===action,querySelector:()=>summary};
+  quickResourceView={context:SkazStorage.contextKey()};
+  document.activeElement=action;
+  const fromTools=quickResourceFocus();
+  action.closest=selector=>selector.includes('summary')?action:null;
+  const fromQuestion=quickResourceFocus();
+  action.closest=activeMenu;
+  document.activeElement=document.body;
+  revealQuickControl=()=>{};
+  revealBelowFixedCrest=()=>{};
+  restoreQuickResourceFocus(panel,fromTools);
+  action.disabled=true;
+  restoreQuickResourceFocus(panel,fromTools);
+  restoreQuickResourceFocus(panel,fromQuestion);
+  document.activeElement={id:'unrelated'};
+  restoreQuickResourceFocus(panel,fromQuestion);
+  return JSON.stringify({calls,open:tools.open});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{calls:['end','tools','health'],open:true});
+});
+
 test('workspace sidebar tracks the session and leaves the hero identity in the shared strip',()=>{
  const h=harness();
  h.run("SkazStorage.readyToDisplay=()=>false;render();");
@@ -1542,6 +1576,27 @@ test('concentration focus preserves an unanswered control and moves safely after
   restoreConcentrationFocus(previous,host);
  `);
  assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['pass','next question']));
+});
+
+test('a newly displayed concentration check only takes focus from covered health controls',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  const calls=[];
+  const health={id:'workspace-health',getBoundingClientRect:()=>({left:20,right:60,top:50,bottom:90})};
+  const copy={focus:()=>calls.push('question')};
+  const question={querySelector:()=>copy,contains:element=>element===copy};
+  const host={querySelector:()=>question};
+  revealQuickControl=()=>{};
+  document.activeElement=health;
+  document.elementFromPoint=()=>health;
+  focusConcentrationCoveringHealth(host);
+  document.elementFromPoint=()=>copy;
+  focusConcentrationCoveringHealth(host);
+  document.activeElement={id:'other'};
+  focusConcentrationCoveringHealth(host);
+  return calls;
+ })()`);
+ assert.deepEqual([...result],['question']);
 });
 
 test('profile entered during a resource save shows the advance control disabled until a write scope is available',()=>{

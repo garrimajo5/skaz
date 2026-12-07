@@ -308,6 +308,18 @@ function restoreConcentrationFocus(previous,host){
  revealQuickControl(target);
  if(target?.id==='workspace-health')revealBelowFixedCrest(target);
 }
+function focusConcentrationCoveringHealth(host){
+ const health=document.activeElement;
+ if(health?.id!=='workspace-health')return;
+ const question=host.querySelector('.concentration-question');
+ const copy=question?.querySelector('.concentration-copy');
+ if(!copy)return;
+ const box=health.getBoundingClientRect();
+ const hit=document.elementFromPoint((box.left+box.right)/2,(box.top+box.bottom)/2);
+ if(!question.contains(hit))return;
+ copy.focus({preventScroll:true});
+ revealQuickControl(copy);
+}
 function answerConcentration(answer,id,snapshot){if(!['pass','fail'].includes(answer)||snapshot!==SkazStorage.snapshotKey()||state.concentrationChecks?.[0]?.id!==id)return toast('Проверка изменилась. Открой текущую игру');return resourceAction({kind:'health',operation:answer,checkId:id,temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration},1,answer==='pass'?'Концентрация сохранена':'Концентрация провалена');}
 function deathDialog(){const d=SkazHealth.deathState(state.hp,state.deathSaves),key=SkazStorage.snapshotKey();if(state.hp!==0)return;modal(`<h2>Спасброски от смерти</h2><p>${SkazPlayPresentation.healthStatusLabel(d.status)}</p><p>Успехи: ${d.successes}/3 · Провалы: ${d.failures}/3</p><div class="death-actions">${[['death-success','Успех (итог ≥10)'],['death-failure','Провал (итог <10)'],['death-1','Натуральная 1 · два провала'],['death-20','Натуральная 20 · 1 хит'],['death-stabilize','Стабилизировать']].map(([op,label])=>`<button data-death-operation="${op}" ${d.status!=='dying'?'disabled':''}>${label}</button>`).join('')}<button id="death-damage" ${d.status==='dead'?'disabled':''}>Урон при 0 хитов</button><button id="death-critical" ${d.status==='dead'?'disabled':''}>Критический урон при 0 хитов</button><button id="death-heal" ${d.status==='dead'?'disabled':''}>Лечение — очнуться</button></div><p>Бросок выполняется вручную. При 0 хитов урон означает провал, критический — два. Натуральная 20 восстанавливает 1 хит. Обычное лечение не воскрешает погибшего.</p>`);
  $$('[data-death-operation]').forEach(b=>b.onclick=()=>{if(key!==SkazStorage.snapshotKey())return toast('Игра изменилась. Открой спасброски заново');const r={kind:'health',operation:b.dataset.deathOperation,temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration,deathBefore:SkazHealth.deathState(state.hp,state.deathSaves)},p=SkazHealth.project(state.hp,state.maxHp,state.tempHp||0,r,1);const apply=()=>{if(resourceAction(r,1,b.textContent)){closeModal();}};if(p.deathSaves.status==='dead')confirmDeath(apply,key);else apply();});$('#death-damage').onclick=()=>hpDialog(false,false);$('#death-critical').onclick=()=>hpDialog(false,true);$('#death-heal').onclick=()=>hpDialog(true);}
@@ -468,6 +480,10 @@ function quickResourceFocus(){
  const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
  if(!button){
   const action=document.activeElement?.closest?.('#quick-state :is(button[id], summary[id])');
+  if(action?.id==='quick-end-concentration'){
+   if(page!=='play'||quickResourceView?.context!==SkazStorage.contextKey())return null;
+   return {actionId:action.id,endInTools:Boolean(action.closest('.quick-tools'))};
+  }
   return action?{actionId:action.id}:null;
  }
  const field=button.dataset.counterId?'counterId':'resource';
@@ -486,7 +502,12 @@ function quickResourceTarget(quick,position){
  const actionId=position.conditionId?'quick-conditions':position.actionId;
  if(actionId){
   const action=document.getElementById(actionId);
-  return action&&quick.contains(action)&&!action.disabled?action:undefined;
+  if(action&&quick.contains(action)&&!action.disabled)return action;
+  if(actionId==='quick-end-concentration'){
+   const fallback=position.endInTools?quick.querySelector('#quick-tools-toggle'):$('#workspace-health:not(:disabled)');
+   return fallback||$('#main');
+  }
+  return;
  }
  const {field,id,index}=position;
  const buttons=[...quick.querySelectorAll('.resource-dots button')].filter(button=>button.dataset[field]===id);
@@ -498,10 +519,13 @@ function restoreQuickResourceFocus(quick,position){
  if(active===document.body||active?.disabled&&quick?.contains(active)){
   const target=quickResourceTarget(quick,position);
   const condition=quickConditionFocus(target);
-  const menu=condition&&target.closest('.quick-tools');
+  const ending=position?.actionId==='quick-end-concentration';
+  const restoreMenu=condition||(ending&&target?.id==='quick-end-concentration');
+  const menu=restoreMenu&&target.closest('.quick-tools');
   if(menu)menu.open=true;
   target?.focus({preventScroll:true});
-  if(condition)revealQuickControl(target);
+  if(condition||ending)revealQuickControl(target);
+  if(ending&&target?.id==='workspace-health')revealBelowFixedCrest(target);
  }
 }
 function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId}={}){
@@ -519,14 +543,18 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   :null;
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
- const checkFocus=updateResources?concentrationFocus():null;
+ const checkContext=page==='play'?quickResourceView?.context:mountedPreparation?.context;
+ const sameCheckScope=document.body.dataset.page===page&&checkContext===SkazStorage.contextKey();
+ const checkFocus=updateResources||sameCheckScope?concentrationFocus():null;
+ const healthMayBeCovered=document.activeElement?.id==='workspace-health'&&!$('.concentration-question');
  const updatePlayResources=updateResources&&page==='play';
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
  const capturedResourceFocus=quickResourceFocus();
  const conditionFocus=capturedResourceFocus?.conditionId||capturedResourceFocus?.actionId==='quick-conditions';
- const resourceFocus=updateResources||conditionFocus?capturedResourceFocus:null;
+ const concentrationEndFocus=capturedResourceFocus?.actionId==='quick-end-concentration';
+ const resourceFocus=updateResources||conditionFocus||concentrationEndFocus?capturedResourceFocus:null;
  const resourceViewport=quick.querySelector('.quick-resources')||quick;
  const resourceScroll=updateResources?{top:resourceViewport.scrollTop,left:resourceViewport.scrollLeft}:null;
  if(!retainQuickPanel&&quick.parentElement!==home) home.append(quick);
@@ -619,7 +647,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
- restoreConcentrationFocus(checkFocus,quick.hidden?concentrationHost:quick);
+ const activeConcentrationHost=quick.hidden?concentrationHost:quick;
+ restoreConcentrationFocus(checkFocus,activeConcentrationHost);
+ if(healthMayBeCovered)focusConcentrationCoveringHealth(activeConcentrationHost);
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
  if(enteringCharacterTabs)revealCharacterTabsAtTop();
  document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));
