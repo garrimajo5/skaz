@@ -175,6 +175,7 @@ export function isReviewedCatalogEntry(entry) {
       'legacy-2014-first-circle-summaries.json',
       'legacy-2014-second-circle-summaries.json',
       'legacy-2014-third-circle-summaries.json',
+      'legacy-2014-fourth-circle-summaries.json',
     ];
     for (const file of packages) {
       const pack = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
