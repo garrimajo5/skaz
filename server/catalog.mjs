@@ -173,6 +173,7 @@ export function isReviewedCatalogEntry(entry) {
       'phb-2014-spell-summaries-2-5.json',
       'legacy-2014-cantrip-summaries.json',
       'legacy-2014-first-circle-summaries.json',
+      'legacy-2014-second-circle-summaries.json',
     ];
     for (const file of packages) {
       const pack = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
