@@ -182,9 +182,9 @@ function orderMatches(matches, sort) {
 
 function hasInstalledSummary(catalog, link) {
   const verifiedId = summaryIdsByLink.get(link);
-  const legacyCantripSlug = link.level === 0 && publisherSpellUrl.test(link.source.url)
+  const legacySpellSlug = link.level <= 1 && publisherSpellUrl.test(link.source.url)
     ? new URL(link.source.url).pathname.replace(/^\/spells\/\d+-/, '') : null;
-  const id = verifiedId ?? (legacyCantripSlug ? 'legacy:2014:spell:' + legacyCantripSlug : null);
+  const id = verifiedId ?? (legacySpellSlug ? 'legacy:2014:spell:' + legacySpellSlug : null);
   if (!id) return false;
   try {
     const {entry} = catalog.lookup(new URLSearchParams({id}));
