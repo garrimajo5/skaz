@@ -1,0 +1,90 @@
+{
+  "pypdf": "6.21.4",
+  "pdfium": "5.13.0",
+  "poppler": "pdftoppm version 26.11.0",
+  "rasterDpi": 144,
+  "fieldRasterSha256": {
+    "pdfium": "13558f02c3a24a083ec99e43eb79f6142184c44f8bda6af57c1d6dac0eb0d85b",
+    "poppler": "1124ca1130b25db150fda2a9e5cd9dc8109b725d2992fda681a5778b8891e511"
+  },
+  "cases": [
+    {
+      "id": "plain",
+      "sourceBytes": 1262,
+      "pages": 1,
+      "pageText": "MAX HP: 38",
+      "catalogNamedAttachments": 0,
+      "catalogAssociatedFiles": 0,
+      "pageAssociatedFiles": 0,
+      "fileAttachmentAnnotations": 0,
+      "linkAnnotations": 0,
+      "fieldMatchesPlain": true,
+      "expectedIntakeResult": "continue"
+    },
+    {
+      "id": "external-link",
+      "sourceBytes": 1481,
+      "pages": 1,
+      "pageText": "MAX HP: 38",
+      "catalogNamedAttachments": 0,
+      "catalogAssociatedFiles": 0,
+      "pageAssociatedFiles": 0,
+      "fileAttachmentAnnotations": 0,
+      "linkAnnotations": 1,
+      "fieldMatchesPlain": true,
+      "expectedIntakeResult": "continue"
+    },
+    {
+      "id": "catalog-embedded-files",
+      "sourceBytes": 1664,
+      "pages": 1,
+      "pageText": "MAX HP: 38",
+      "catalogNamedAttachments": 1,
+      "catalogAssociatedFiles": 0,
+      "pageAssociatedFiles": 0,
+      "fileAttachmentAnnotations": 0,
+      "linkAnnotations": 0,
+      "fieldMatchesPlain": true,
+      "expectedIntakeResult": "reject-embedded-attachment"
+    },
+    {
+      "id": "catalog-associated-file",
+      "sourceBytes": 1686,
+      "pages": 1,
+      "pageText": "MAX HP: 38",
+      "catalogNamedAttachments": 0,
+      "catalogAssociatedFiles": 1,
+      "pageAssociatedFiles": 0,
+      "fileAttachmentAnnotations": 0,
+      "linkAnnotations": 0,
+      "fieldMatchesPlain": true,
+      "expectedIntakeResult": "reject-embedded-attachment"
+    },
+    {
+      "id": "page-associated-file",
+      "sourceBytes": 1686,
+      "pages": 1,
+      "pageText": "MAX HP: 38",
+      "catalogNamedAttachments": 0,
+      "catalogAssociatedFiles": 0,
+      "pageAssociatedFiles": 1,
+      "fileAttachmentAnnotations": 0,
+      "linkAnnotations": 0,
+      "fieldMatchesPlain": true,
+      "expectedIntakeResult": "reject-embedded-attachment"
+    },
+    {
+      "id": "page-attachment-annotation",
+      "sourceBytes": 1792,
+      "pages": 1,
+      "pageText": "MAX HP: 38",
+      "catalogNamedAttachments": 0,
+      "catalogAssociatedFiles": 0,
+      "pageAssociatedFiles": 0,
+      "fileAttachmentAnnotations": 1,
+      "linkAnnotations": 0,
+      "fieldMatchesPlain": true,
+      "expectedIntakeResult": "reject-embedded-attachment"
+    }
+  ]
+}
