@@ -53,6 +53,9 @@ test('damage search handles Xanathar spell actions, damage options and secondary
     assert.deepEqual(byName('shadow of moil','radiant'), []);
     assert.deepEqual(byName('wrath of nature','bludgeoning'), [id('wrath-of-nature')]);
     assert.deepEqual(byName('wrath of nature','slashing'), [id('wrath-of-nature')]);
+    assert.deepEqual(byName('druid grove','piercing'), []);
+    assert.deepEqual(byName('druid grove','bludgeoning'), []);
+    assert.deepEqual(byName('druid grove'), [id('druid-grove')]);
     for (const [name, type, slug] of [
       ['shadow blade','psychic','shadow-blade'], ['life transference','necrotic','life-transference'],
       ['create homunculus','piercing','create-homunculus'], ['zephyr strike','force','zephyr-strike'],
@@ -73,4 +76,3 @@ test('Xanathar damage is omitted after an otherwise searchable same-ID manual ed
     assert.equal(query(store, {q:'chaos bolt', damageType:'force'}).total, 0);
   } finally {store.close();}
 });
-

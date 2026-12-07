@@ -7,12 +7,13 @@
   "counts": {
     "direct": 23,
     "summon-stat-block": 6,
-    "none": 14,
+    "none": 13,
     "attack-modifier": 3,
     "creates-weapon": 1,
     "self-hazard": 2,
     "causes-attack": 1,
-    "protection": 2
+    "protection": 2,
+    "linked-spell-effect": 1
   },
   "entries": {
     "legacy:2014:spell:infestation": {
@@ -402,7 +403,7 @@
       "evidenceUrl": "https://5e14.dnd.su/spells/498-druid-grove/",
       "evidenceSha256": "a03563a6e7586f3b88857376267eb25cf856353ef43deee325ab60fa866ce11c",
       "damage": {
-        "kind": "none"
+        "kind": "linked-spell-effect"
       }
     },
     "legacy:2014:spell:mental-prison": {
