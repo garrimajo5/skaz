@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "xge-2014-supplemental-spell-cards",
+  "sourceUrl": "https://www.dndbeyond.com/sources/dnd/xgte",
+  "evidence": "public 5e14 descriptions checked by exact heading identity; SHA-256 of parsed article text",
+  "counts": {
+    "direct": 23,
+    "summon-stat-block": 6,
+    "none": 13,
+    "attack-modifier": 3,
+    "creates-weapon": 1,
+    "self-hazard": 2,
+    "causes-attack": 1,
+    "protection": 2,
+    "linked-spell-effect": 1
+  },
+  "entries": {
+    "legacy:2014:spell:infestation": {
+      "observationId": "dndsu:spells:456",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14878-infestation",
+      "evidenceUrl": "https://5e14.dnd.su/spells/456-infestation/",
+      "evidenceSha256": "8b991e85dc29b25e63f9a122a6109d1a1c393e891c16622a3fca52e4bca4ffe9",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "poison"
+        ]
+      }
+    },
+    "legacy:2014:spell:primal-savagery": {
+      "observationId": "dndsu:spells:454",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14558-primal-savagery",
+      "evidenceUrl": "https://5e14.dnd.su/spells/454-primal-savagery/",
+      "evidenceSha256": "4cf7c63791defa8faf3e5023f975610ef77c5cf981c5cf0551c6164303967a16",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid"
+        ]
+      }
+    },
+    "legacy:2014:spell:toll-the-dead": {
+      "observationId": "dndsu:spells:457",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14615-toll-the-dead",
+      "evidenceUrl": "https://5e14.dnd.su/spells/457-toll-the-dead/",
+      "evidenceSha256": "8c2fc43fc1cc897cbc67a48f4df7ca1ec6a53ef270734f5142b7a89df0de63d2",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "legacy:2014:spell:word-of-radiance": {
+      "observationId": "dndsu:spells:455",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14618-word-of-radiance",
+      "evidenceUrl": "https://5e14.dnd.su/spells/455-word-of-radiance/",
+      "evidenceSha256": "f1f0f12afb334c5c47c5c1584aa0fd5ba4557606e25024b981d5a999b1c10461",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "legacy:2014:spell:danse-macabre": {
+      "observationId": "dndsu:spells:487",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14830-danse-macabre",
+      "evidenceUrl": "https://5e14.dnd.su/spells/487-danse-macabre/",
+      "evidenceSha256": "b4cdefe859f7e5de9a41a52852e332301ef6b6fa094e98bf5d77dc6648d4228d",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:dawn": {
+      "observationId": "dndsu:spells:489",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14831-dawn",
+      "evidenceUrl": "https://5e14.dnd.su/spells/489-dawn/",
+      "evidenceSha256": "ad8c7fca0a175892dc9d06798d77994e80c32d0b4fc026deb1bb44cb94e1b671",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "legacy:2014:spell:enervation": {
+      "observationId": "dndsu:spells:486",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14869-enervation",
+      "evidenceUrl": "https://5e14.dnd.su/spells/486-enervation/",
+      "evidenceSha256": "e7e1132f954f363aed324d84cbde632831db77a9229ede59b346a274780852af",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "legacy:2014:spell:far-step": {
+      "observationId": "dndsu:spells:484",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14870-far-step",
+      "evidenceUrl": "https://5e14.dnd.su/spells/484-far-step/",
+      "evidenceSha256": "2d8af259598eed5acfe0e22c75986b44f8f42864f80682f3408591d647379559",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:holy-weapon": {
+      "observationId": "dndsu:spells:490",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14874-holy-weapon",
+      "evidenceUrl": "https://5e14.dnd.su/spells/490-holy-weapon/",
+      "evidenceSha256": "8cbff139512e225653ae2d320d2e3e4b478e059cd7b937a62a17a1f66404d2a6",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "legacy:2014:spell:infernal-calling": {
+      "observationId": "dndsu:spells:485",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14877-infernal-calling",
+      "evidenceUrl": "https://5e14.dnd.su/spells/485-infernal-calling/",
+      "evidenceSha256": "8387adcebd4fc7831cd7b60af327609221b1799e97368a221f6b5d9ffc9a893e",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:negative-energy-flood": {
+      "observationId": "dndsu:spells:488",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14519-negative-energy-flood",
+      "evidenceUrl": "https://5e14.dnd.su/spells/488-negative-energy-flood/",
+      "evidenceSha256": "f97c368529123aa0005d6c7ac9d664bde6fc44180e70696ef3c6f25d6f759cd7",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "legacy:2014:spell:skill-empowerment": {
+      "observationId": "dndsu:spells:494",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14599-skill-empowerment",
+      "evidenceUrl": "https://5e14.dnd.su/spells/494-skill-empowerment/",
+      "evidenceSha256": "8ffd0b6699b8ea11cf1af06fe742838578592aebff4d21da9a9a52967a6df388",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:steel-wind-strike": {
+      "observationId": "dndsu:spells:493",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14602-steel-wind-strike",
+      "evidenceUrl": "https://5e14.dnd.su/spells/493-steel-wind-strike/",
+      "evidenceSha256": "5126b7789f8d367bc480e65f428968fe53bacff689090ce1d0810b61e28b963e",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:synaptic-static": {
+      "observationId": "dndsu:spells:491",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14605-synaptic-static",
+      "evidenceUrl": "https://5e14.dnd.su/spells/491-synaptic-static/",
+      "evidenceSha256": "3b753e9a54f77b5b6a44da89628795d7dbd15e61b5bfb53ec2bd804531084af2",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:wall-of-light": {
+      "observationId": "dndsu:spells:492",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14616-wall-of-light",
+      "evidenceUrl": "https://5e14.dnd.su/spells/492-wall-of-light/",
+      "evidenceSha256": "643e724cf11557d3861a41e9a60bbd50b77b5e85fc2ea23c0a6d0b6bd5cc0b80",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "legacy:2014:spell:wrath-of-nature": {
+      "observationId": "dndsu:spells:483",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14619-wrath-of-nature",
+      "evidenceUrl": "https://5e14.dnd.su/spells/483-wrath-of-nature/",
+      "evidenceSha256": "71f455701b878563f359948335d083a8858d66b4a36749d2211a1a81dd5ecd4e",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "slashing",
+          "bludgeoning"
+        ]
+      }
+    },
+    "legacy:2014:spell:cause-fear": {
+      "observationId": "dndsu:spells:462",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14758-cause-fear",
+      "evidenceUrl": "https://5e14.dnd.su/spells/462-cause-fear/",
+      "evidenceSha256": "916bf2d6a29550f55d24c1963d4c48cc1a8e628a83fd9abba81476f0b84185b1",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:ceremony": {
+      "observationId": "dndsu:spells:465",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14760-ceremony",
+      "evidenceUrl": "https://5e14.dnd.su/spells/465-ceremony/",
+      "evidenceSha256": "0a5e2a1c21cd659e9892fab9a4e9e3b748cf48bf1203615c955f31f4fd9db335",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:chaos-bolt": {
+      "observationId": "dndsu:spells:464",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14761-chaos-bolt",
+      "evidenceUrl": "https://5e14.dnd.su/spells/464-chaos-bolt/",
+      "evidenceSha256": "82baf77c7c0591ca21462c3cfd6355691b475825235112ab38af762e8ad9a02a",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "thunder",
+          "acid",
+          "fire",
+          "psychic",
+          "force",
+          "cold",
+          "lightning",
+          "poison"
+        ]
+      }
+    },
+    "legacy:2014:spell:snare": {
+      "observationId": "dndsu:spells:463",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14600-snare",
+      "evidenceUrl": "https://5e14.dnd.su/spells/463-snare/",
+      "evidenceSha256": "d66170bc1804ce4bb273f914839e669737b108c39f61bfa767dd898e7b6749d6",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:zephyr-strike": {
+      "observationId": "dndsu:spells:466",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14622-zephyr-strike",
+      "evidenceUrl": "https://5e14.dnd.su/spells/466-zephyr-strike/",
+      "evidenceSha256": "0c57259bda890b91d7c0d657797297f61aca38d8c83ac8bcf6c979240b513895",
+      "damage": {
+        "kind": "attack-modifier"
+      }
+    },
+    "legacy:2014:spell:charm-monster": {
+      "observationId": "dndsu:spells:479",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14763-charm-monster",
+      "evidenceUrl": "https://5e14.dnd.su/spells/479-charm-monster/",
+      "evidenceSha256": "a855b1759c13a119167305ca5df6c36e8843a07b5d566527937f382b16ec54a7",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:find-greater-steed": {
+      "observationId": "dndsu:spells:480",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14871-find-greater-steed",
+      "evidenceUrl": "https://5e14.dnd.su/spells/480-find-greater-steed/",
+      "evidenceSha256": "f053ecb4e054b6c5a86eabf356d15934ed49341bd4a90fb3166410a8bc09a088",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:guardian-of-nature": {
+      "observationId": "dndsu:spells:482",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14872-guardian-of-nature",
+      "evidenceUrl": "https://5e14.dnd.su/spells/482-guardian-of-nature/",
+      "evidenceSha256": "460df17da50e401804d38321daf940c775af1bf4ecc0583912a9fdedbbb7d0f2",
+      "damage": {
+        "kind": "attack-modifier"
+      }
+    },
+    "legacy:2014:spell:shadow-of-moil": {
+      "observationId": "dndsu:spells:478",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14596-shadow-of-moil",
+      "evidenceUrl": "https://5e14.dnd.su/spells/478-shadow-of-moil/",
+      "evidenceSha256": "5e71768439c87ade79200200fce2e7df925995ff78e1ef5af7e77a1ed36fca56",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "legacy:2014:spell:sickening-radiance": {
+      "observationId": "dndsu:spells:477",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14597-sickening-radiance",
+      "evidenceUrl": "https://5e14.dnd.su/spells/477-sickening-radiance/",
+      "evidenceSha256": "111a3ad19c79d7cc35f50c134c6405238aa41a1013a9c601de9692279009bca7",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "legacy:2014:spell:summon-greater-demon": {
+      "observationId": "dndsu:spells:481",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14603-summon-greater-demon",
+      "evidenceUrl": "https://5e14.dnd.su/spells/481-summon-greater-demon/",
+      "evidenceSha256": "f332bcf6259175ed89f1b4c22625a5f1d58da558df4dcad21dad677eeeb06c1f",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:dragons-breath": {
+      "observationId": "dndsu:spells:467",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14832-dragons-breath",
+      "evidenceUrl": "https://5e14.dnd.su/spells/467-dragons-breath/",
+      "evidenceSha256": "04f4eec78bebe46f774613d6388ca35209b51a82e8c5eff36e6907542dca8878",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "poison"
+        ]
+      }
+    },
+    "legacy:2014:spell:healing-spirit": {
+      "observationId": "dndsu:spells:468",
+      "cardSourceUrl": "https://media.wizards.com/2020/dnd/downloads/XGtE-Errata.pdf#page=1",
+      "evidenceUrl": "https://5e14.dnd.su/spells/468-healing-spirit/",
+      "evidenceSha256": "23b96515471273f3569e350d9ebafda78870994f9512b7a4a7d4e36092b5d99c",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:mind-spike": {
+      "observationId": "dndsu:spells:469",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14482-mind-spike",
+      "evidenceUrl": "https://5e14.dnd.su/spells/469-mind-spike/",
+      "evidenceSha256": "2ab5be549c1bb6e67d2459faf4fa49ccf94e6b4fbe1bb1cc8b79d9c49c79b7bd",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:shadow-blade": {
+      "observationId": "dndsu:spells:470",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14595-shadow-blade",
+      "evidenceUrl": "https://5e14.dnd.su/spells/470-shadow-blade/",
+      "evidenceSha256": "e32dbc799cc3b99ffa90a20a7db093e83be5b1377d80cade860969a107c1665e",
+      "damage": {
+        "kind": "creates-weapon"
+      }
+    },
+    "legacy:2014:spell:crown-of-stars": {
+      "observationId": "dndsu:spells:501",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14827-crown-of-stars",
+      "evidenceUrl": "https://5e14.dnd.su/spells/501-crown-of-stars/",
+      "evidenceSha256": "5bb6a8f41ee5fbb7f42f9bf73357c4b1b56fbd55ec383726d21e58da2a01084d",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "radiant"
+        ]
+      }
+    },
+    "legacy:2014:spell:power-word-pain": {
+      "observationId": "dndsu:spells:502",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14520-power-word-pain",
+      "evidenceUrl": "https://5e14.dnd.su/spells/502-power-word-pain/",
+      "evidenceSha256": "8629ac00483a1ba8fb3b7f45e5176aeff80b6fd43c4b2ee91b3d4d5b0839d754",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:temple-of-the-gods": {
+      "observationId": "dndsu:spells:503",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14606-temple-of-the-gods",
+      "evidenceUrl": "https://5e14.dnd.su/spells/503-temple-of-the-gods/",
+      "evidenceSha256": "fe45ff9f505e73b03f68b626d9661cc71b387f4eb8b0257beec1459bcbf7cbc8",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:create-homunculus": {
+      "observationId": "dndsu:spells:499",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14765-create-homunculus",
+      "evidenceUrl": "https://5e14.dnd.su/spells/499-create-homunculus/",
+      "evidenceSha256": "6b13500a31d1e47f679f936b6617c1aeaf3b4806429b1d20e72197f26c5d98e2",
+      "damage": {
+        "kind": "self-hazard"
+      }
+    },
+    "legacy:2014:spell:druid-grove": {
+      "observationId": "dndsu:spells:498",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14834-druid-grove",
+      "evidenceUrl": "https://5e14.dnd.su/spells/498-druid-grove/",
+      "evidenceSha256": "a03563a6e7586f3b88857376267eb25cf856353ef43deee325ab60fa866ce11c",
+      "damage": {
+        "kind": "linked-spell-effect"
+      }
+    },
+    "legacy:2014:spell:mental-prison": {
+      "observationId": "dndsu:spells:496",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14883-mental-prison",
+      "evidenceUrl": "https://5e14.dnd.su/spells/496-mental-prison/",
+      "evidenceSha256": "3b9fd833a2d00848cb671c2a468b5bfc11b9cb5e55ead22bcea3221d312324e3",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:scatter": {
+      "observationId": "dndsu:spells:497",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14593-scatter",
+      "evidenceUrl": "https://5e14.dnd.su/spells/497-scatter/",
+      "evidenceSha256": "83f93046cbb21105686d214fed962864d72cde8117e35a45f407c6bef397b5c0",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:soul-cage": {
+      "observationId": "dndsu:spells:495",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14601-soul-cage",
+      "evidenceUrl": "https://5e14.dnd.su/spells/495-soul-cage/",
+      "evidenceSha256": "61e07bc5b81dd118631b03b75a17d1c3af233c16b047b53139436661659d8238",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:tensers-transformation": {
+      "observationId": "dndsu:spells:500",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14612-tensers-transformation",
+      "evidenceUrl": "https://5e14.dnd.su/spells/500-tensers-transformation/",
+      "evidenceSha256": "092a416fa51b1eef26c6b3afecdc2e9b48d098b9f8ccd544d57a57be7c6388bd",
+      "damage": {
+        "kind": "attack-modifier"
+      }
+    },
+    "legacy:2014:spell:catnap": {
+      "observationId": "dndsu:spells:472",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14754-catnap",
+      "evidenceUrl": "https://5e14.dnd.su/spells/472-catnap/",
+      "evidenceSha256": "a7a27a0ada81a08e2a4c715f6703999aae43b78206d08fe890185ed0f2d828ac",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:enemies-abound": {
+      "observationId": "dndsu:spells:473",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14836-enemies-abound",
+      "evidenceUrl": "https://5e14.dnd.su/spells/473-enemies-abound/",
+      "evidenceSha256": "6cdff30682c6e05e876a050d311a21704ee70f6ed1672578341afa2a7e3fd45f",
+      "damage": {
+        "kind": "causes-attack"
+      }
+    },
+    "legacy:2014:spell:life-transference": {
+      "observationId": "dndsu:spells:475",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14880-life-transference",
+      "evidenceUrl": "https://5e14.dnd.su/spells/475-life-transference/",
+      "evidenceSha256": "744de5820440b47268cfa5c9a43b0f8c1c4adee4ed34180e077d4c0a4478e404",
+      "damage": {
+        "kind": "self-hazard"
+      }
+    },
+    "legacy:2014:spell:summon-lesser-demons": {
+      "observationId": "dndsu:spells:2202",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14604-summon-lesser-demons",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2202-summon-lesser-demons/",
+      "evidenceSha256": "45e42bc40db8427187f67a048c33047c50971b9eea81c3f34c94d347a9b9e59c",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:thunder-step": {
+      "observationId": "dndsu:spells:471",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14613-thunder-step",
+      "evidenceUrl": "https://5e14.dnd.su/spells/471-thunder-step/",
+      "evidenceSha256": "ef0da382da0256b2bcce349337419e552596f5645d66650842bc0d172a7a46aa",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "thunder"
+        ]
+      }
+    },
+    "legacy:2014:spell:tiny-servant": {
+      "observationId": "dndsu:spells:474",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14614-tiny-servant",
+      "evidenceUrl": "https://5e14.dnd.su/spells/474-tiny-servant/",
+      "evidenceSha256": "178771b6d845af6bc0fc165c9ddfd19a86505bb7e5db8b3b11116db2b3180b6d",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:illusory-dragon": {
+      "observationId": "dndsu:spells:504",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14876-illusory-dragon",
+      "evidenceUrl": "https://5e14.dnd.su/spells/504-illusory-dragon/",
+      "evidenceSha256": "32c797b029bd51d96360c1c62681bdbf150d78de199454795ff9df07d65fa24c",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid",
+          "necrotic",
+          "fire",
+          "cold",
+          "lightning",
+          "poison"
+        ]
+      }
+    },
+    "legacy:2014:spell:maddening-darkness": {
+      "observationId": "dndsu:spells:506",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14881-maddening-darkness",
+      "evidenceUrl": "https://5e14.dnd.su/spells/506-maddening-darkness/",
+      "evidenceSha256": "ed45eaa84aa4f0fc3a415fd86feaeb8fc9d45451399e72ff805ec5bd661bf8ce",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:mighty-fortress": {
+      "observationId": "dndsu:spells:505",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14474-mighty-fortress",
+      "evidenceUrl": "https://5e14.dnd.su/spells/505-mighty-fortress/",
+      "evidenceSha256": "119f30d646986b4bc5ff3cd36bc53cce9f426cdedaaf15a47166dd5412b5c002",
+      "damage": {
+        "kind": "protection"
+      }
+    },
+    "legacy:2014:spell:invulnerability": {
+      "observationId": "dndsu:spells:508",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14879-invulnerability",
+      "evidenceUrl": "https://5e14.dnd.su/spells/508-invulnerability/",
+      "evidenceSha256": "330e912a5e9a2ca63b1d454ff194b300ec1792aa325dc4d056723819d9ce4088",
+      "damage": {
+        "kind": "protection"
+      }
+    },
+    "legacy:2014:spell:mass-polymorph": {
+      "observationId": "dndsu:spells:507",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14882-mass-polymorph",
+      "evidenceUrl": "https://5e14.dnd.su/spells/507-mass-polymorph/",
+      "evidenceSha256": "22399cac7336224255746233d62b20388e7bdef8c4608a539e8f407d9a51fb44",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:psychic-scream": {
+      "observationId": "dndsu:spells:509",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/14592-psychic-scream",
+      "evidenceUrl": "https://5e14.dnd.su/spells/509-psychic-scream/",
+      "evidenceSha256": "287d4e0aaef84afe9e696e7a18105fe8bb745c65b322635cef3147a3fb5688f5",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    }
+  }
+}

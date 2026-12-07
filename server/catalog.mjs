@@ -82,6 +82,7 @@ const damageSources = [
   'eepc-2014-spell-damage',
   'wildemount-2014-spell-damage',
   'phb-2014-spell-damage',
+  'xge-2014-spell-damage',
 ];
 const spellsByDamageType = new Map();
 
