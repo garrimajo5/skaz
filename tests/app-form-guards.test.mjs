@@ -82,10 +82,10 @@ test('closing a play dialog reveals the focused command only when the dock cover
  assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
 });
 
-test('closing the book picker reveals its button only when the fixed crest hides it',()=>{
+test('closing a workspace action reveals its button only when the fixed crest hides it',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`(()=>{
-  const calls=[],dialog=$('#dialog'),original=$('#book-add-spell'),brand=$('#sync-status');
+  const calls=[],dialog=$('#dialog'),original=$('#new-place'),brand=$('#sync-status');
   const crest=$('#session-menu-trigger'),nav=$('.bottomnav'),elsewhere={tagName:'INPUT'};
   const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,width,height});
   let fixed=true,scope='first',buttonBounds=rect(20,18,140,44),navTop=120;
@@ -95,7 +95,7 @@ test('closing the book picker reveals its button only when the fixed crest hides
   getComputedStyle=element=>({position:element===brand&&fixed?'fixed':'static'});
   window.scrollBy=options=>calls.push(options.top);
   SkazStorage.contextKey=()=>scope;
-  original.id='book-add-spell';
+  original.id='new-place';
   original.getBoundingClientRect=()=>buttonBounds;
   original.focus=()=>{calls.push('focus');document.activeElement=original;};
   const close=({changedRoute=false,changedContext=false,focus=original,connected=true}={})=>{
@@ -103,7 +103,7 @@ test('closing the book picker reveals its button only when the fixed crest hides
    const trigger=connected?original:{id:original.id,isConnected:false};
    original.isConnected=true;
    document.activeElement=focus;
-   workspaceDialogTrigger={trigger,route:routeVersion,context:scope};
+   workspaceDialogTrigger={trigger,workspaceAction:true,route:routeVersion,context:scope};
    if(changedRoute)routeVersion++;
    if(changedContext)scope='other';
    dialog.open=false;

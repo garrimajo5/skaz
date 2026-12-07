@@ -726,8 +726,10 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null}={}){
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = focusReturn || document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
-  workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
+  const active = document.activeElement;
+  const action = focusReturn || active?.closest('#main .workspace-actions button[id]');
+  const trigger = action || active?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
  if(typeof html==='string')content.innerHTML=html;
@@ -758,13 +760,13 @@ function restoreWorkspaceDialogFocus() {
  workspaceDialogTrigger = null;
  // The server can refresh the panel while this dialog is open.
  if (!previous || previous.route !== routeVersion || previous.context !== SkazStorage.contextKey()) return;
- const {trigger}=previous;
+ const {trigger,workspaceAction}=previous;
  const focused = document.activeElement;
  if(trigger.isConnected&&!trigger.disabled){
-  if(trigger.id==='book-add-spell'&&(focused===document.body||dialog.contains(focused))){
+  if(workspaceAction&&(focused===document.body||dialog.contains(focused))){
    trigger.focus({preventScroll:true});
   }
-  if(trigger===document.activeElement)revealWorkspaceDialogTrigger(trigger);
+  if(trigger===document.activeElement)revealWorkspaceDialogTrigger(trigger,workspaceAction);
   return;
  }
  if (focused !== document.body && !dialog.contains(focused)) return;
@@ -772,19 +774,19 @@ function restoreWorkspaceDialogFocus() {
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
   if(trigger.id==='quick-note')revealQuickControl(replacement);
-  else revealWorkspaceDialogTrigger(replacement);
+  else revealWorkspaceDialogTrigger(replacement,workspaceAction);
  }else if(trigger.id==='quick-note'){
   const menu=$('#quick-tools-toggle');
   menu?.focus({preventScroll:true});
   revealQuickControl(menu);
  }
 }
-function revealWorkspaceDialogTrigger(target){
+function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(workspaceAction)revealBelowFixedCrest(target);
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
- else if(target.id==='book-add-spell')revealBookDialogTrigger(target);
  else revealPlayDialogTrigger(target);
 }
-function revealBookDialogTrigger(target){
+function revealBelowFixedCrest(target){
  const brand=$('#sync-status');
  if(getComputedStyle(brand).position!=='fixed')return;
  const crest=$('#session-menu-trigger').getBoundingClientRect();

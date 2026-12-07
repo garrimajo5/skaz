@@ -37,7 +37,7 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,3);
 });
 
-for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action']) test(id+' dialog restores focus only on the same screen and game', () => {
+for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action','new-place']) test(id+' dialog restores focus only on the same screen and game', () => {
  const original = {id,isConnected:true};
  const newerFocus = {};
  const body = {};
@@ -48,14 +48,17 @@ for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block',
  const replacement = {focus(options) {focusOptions.push({...options});}};
  const context = vm.createContext({
   document,
-  page: 'spells', routeVersion: 0, revealPlayDialogTrigger(){},
+  page: 'spells', routeVersion: 0, revealPlayDialogTrigger(){}, getComputedStyle:()=>({position:'static'}),
   SkazStorage: {contextKey: () => 'campaign A'},
   $: id => ({'#dialog':dialog,'#dialog-content':content,'#toast':{}})[id]
  });
  vm.runInContext(modal, context);
  const openActorDialog = () => {
   original.isConnected = true;
-  const triggerSelector = id==='play-turn-action'?'[data-play-turn-counter]':'#'+id;
+  const triggerSelector={
+   'play-turn-action':'[data-play-turn-counter]',
+   'new-place':'#main .workspace-actions button[id]',
+  }[id]??'#'+id;
   document.activeElement = {closest: selector => selector.split(', ').includes(triggerSelector)?original:null};
   vm.runInContext('modal("health")', context);
   original.isConnected = false;
