@@ -331,19 +331,39 @@ export function createCatalog(db, { visible, preferred } = {}) {
   db.exec('CREATE TABLE IF NOT EXISTS catalog_entries (id TEXT PRIMARY KEY, entry_json TEXT NOT NULL)');
   const canRead = visible ?? (() => true);
   const all = () => db.prepare('SELECT entry_json FROM catalog_entries ORDER BY id').all().map(row => JSON.parse(row.entry_json)).filter(canRead);
-  function importEntries(bundle, { apply = false } = {}) {
+  function importEntries(bundle, { apply = false, withBundledLinks = false } = {}) {
     // Personal imports never receive permission to replace an existing ID.
-    return importRecords(bundle,{apply});
+    return importRecords(bundle,{apply,withBundledLinks});
   }
-  function importRecords(bundle, { apply = false, upgrades = [] } = {}) {
+  function importRecords(bundle, { apply = false, upgrades = [], withBundledLinks = false } = {}) {
     if (visible) throw new AppError(403,'Изменение ограниченного каталога запрещено');
     const entries = validateCatalog(bundle);
+    if (withBundledLinks && entries.some(entry => entry.source.usage !== 'original-summary' || !isReviewedCatalogEntry(entry))) {
+      fail('Связи из штатной подборки доступны только для проверенного пакета заклинаний');
+    }
     const targets=new Map(entries.map(entry=>[entry.id,entry]));
     for(const rule of upgrades)if(!targets.has(rule.id)||fingerprint(targets.get(rule.id))!==rule.toSha256)throw new AppError(500,'Обновление не соответствует проверенной карточке');
     db.exec('BEGIN IMMEDIATE');
     try {
       const existing = new Map(all().map(entry => [entry.id, entry]));
       const available = new Set([...existing.keys(), ...entries.map(entry => entry.id)]);
+      const bundledLinks = [];
+      if (withBundledLinks) {
+        const { bundle: stock } = bundledCatalog();
+        const stockById = new Map(validateCatalog(stock).map(entry => [entry.id, entry]));
+        // Include only missing canonical links and their dependencies in this transaction.
+        for (const entry of entries) {
+          for (const link of entry.links) {
+            if (available.has(link)) continue;
+            const dependency = stockById.get(link);
+            if (!dependency || dependency.source.usage !== 'cc-by-4.0') continue;
+            if (entries.length >= 1000) fail('Пакет со связанными материалами превышает 1000 записей');
+            entries.push(dependency);
+            available.add(link);
+            bundledLinks.push(link);
+          }
+        }
+      }
       let added = 0, unchanged = 0;
       const updates=[];
       for (const entry of entries) {
@@ -365,7 +385,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
         }
       }
       db.exec('COMMIT');
-      return { applied: apply, added, unchanged, total: existing.size + (apply ? added : 0), ...(upgrades.length?{updated:updates.length,updates}:{}) };
+      return { applied: apply, added, unchanged, total: existing.size + (apply ? added : 0),
+        ...(upgrades.length?{updated:updates.length,updates}:{}), ...(withBundledLinks ? { bundledLinks } : {}) };
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function search(params = new URLSearchParams(), preferredIds) {
