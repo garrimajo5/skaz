@@ -899,8 +899,9 @@ function revealDeferredCrest(){
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
+const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button',
+ play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -968,6 +969,20 @@ function revealQuickControl(control){
  control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  revealAboveWorkspaceDock(control);
 }
+function revealConsumablesFocus(target){
+ if(target!==document.activeElement||!target?.matches?.(consumablesFocusSelector))return;
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const bounds=target.getBoundingClientRect();
+ const margin=4;
+ const start=bounds.top-margin-top;
+ const end=bounds.bottom+margin-bottom;
+ if(bounds.height+margin*2<=bottom-top){
+  const shift=start<0?Math.floor(start):Math.max(0,Math.ceil(end));
+  if(shift)window.scrollBy({top:shift,behavior:'instant'});
+ }
+ revealBelowFixedCrest(target);
+ scheduleWorkspaceNotice();
+}
 function revealCharacterTabsAtTop(){
  if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
  const route=routeVersion;
@@ -1000,6 +1015,7 @@ function positionWorkspaceNotice(campaign=false){
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
   shift=offset();
+  if(shift===undefined&&page==='play'&&document.activeElement?.matches?.(consumablesFocusSelector))shift=offset(0);
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
  }
  if(shift===undefined&&message.querySelector('#undo')){

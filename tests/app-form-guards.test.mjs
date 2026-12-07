@@ -938,6 +938,35 @@ test('ending concentration restores the originating menu or the shared health co
  assert.deepEqual(JSON.parse(result),{calls:['end','tools','health'],open:true});
 });
 
+test('removing a consumable reveals only its replacement focus in the available workspace',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const calls=[];
+  window.innerHeight=212;
+  $('.bottomnav').getBoundingClientRect=()=>({top:144,height:68});
+  window.scrollBy=options=>calls.push(options);
+  getComputedStyle=()=>({position:'static'});
+  const replacement=(id,top,bottom)=>({
+   id,matches:selector=>selector.split(', ').includes('#'+id),
+   getBoundingClientRect:()=>({top,bottom,height:bottom-top}),
+  });
+  for(const [target,ownsFocus] of [
+   [replacement('play-prepare-inventory',-11,35),true],
+   [replacement('play-consumables-title',120,152),true],
+   [replacement('play-prepare-inventory',36,82),true],
+   [replacement('play-prepare-inventory',-20,160),true],
+   [replacement('library-search',-11,35),true],
+   [replacement('play-consumables-title',-3,29),false],
+   [null,false],
+  ]){
+   document.activeElement=ownsFocus?target:document.body;
+   revealConsumablesFocus(target);
+  }
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[{top:-15,behavior:'instant'},{top:12,behavior:'instant'}]);
+});
+
 test('workspace sidebar tracks the session and leaves the hero identity in the shared strip',()=>{
  const h=harness();
  h.run("SkazStorage.readyToDisplay=()=>false;render();");

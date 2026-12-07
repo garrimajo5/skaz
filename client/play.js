@@ -362,8 +362,10 @@ const SkazPlay = (()=>{
   const focused=document.activeElement;
   if(!focused?.closest('.play-screen'))return;
   const selector=focusSelector(focused);
-  if(selector)returnFocus={selector,context:SkazStorage.contextKey(),
-   fallback:focused.closest('.play-spell-action')?'[data-play-list="spells"]':null};
+  if(!selector)return;
+  const fallback=focused.closest('.play-spell-action')?()=>document.querySelector?.('.play-screen [data-play-list="spells"]'):
+   focused.closest('.play-item')?consumablesTarget:null;
+  returnFocus={selector,context:SkazStorage.contextKey(),fallback};
  }
  function consumablesTarget(){
   return document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
@@ -374,12 +376,13 @@ const SkazPlay = (()=>{
    let target=document.querySelector?.('.play-screen '+returnFocus.selector);
    if(!target&&returnFocus.selector==='#play-consumables-title')target=consumablesTarget();
    if(!target&&(status==='loading'||status==='retrying'))return;
-   if(!target&&returnFocus.fallback)target=document.querySelector?.('.play-screen '+returnFocus.fallback);
+   if(!target)target=returnFocus.fallback?.();
    if(!target||target.disabled){
     const row=target?.closest('.play-spell-action,.play-item');
     target=row?.querySelector('[data-play-read]')||document.getElementById('play-content');
    }
    target?.focus({preventScroll:true});
+   revealConsumablesFocus(target);
   }
   returnFocus=null;
  }
@@ -705,8 +708,9 @@ const SkazPlay = (()=>{
   if(gone){
    const item=gone.closest('.play-item');
    const focus=document.activeElement;
+   let replaceFocus=false;
    if(fragment.querySelector('[data-play-list=items]')){
-    if(item?.contains(focus))document.getElementById('play-consumables-title')?.focus({preventScroll:true});
+    replaceFocus=item?.contains(focus);
     item?.remove();
    }else{
     const section='[data-play-section=items]';
@@ -715,8 +719,13 @@ const SkazPlay = (()=>{
     const bookMoved=(root.querySelector(bookSection)?.parentElement===root)!==(fragment.querySelector(bookSection)?.parentNode===fragment);
     if(!current||!replacement||bookMoved)return false;
     SkazIcons.mount(replacement);
+    replaceFocus=current.contains(focus);
     current.replaceWith(replacement);
-    if(current.contains(focus))consumablesTarget()?.focus({preventScroll:true});
+   }
+   if(replaceFocus){
+    const target=consumablesTarget();
+    target?.focus({preventScroll:true});
+    revealConsumablesFocus(target);
    }
   }
   for(const [index,row] of sharedRows.entries()){
@@ -1042,7 +1051,7 @@ const SkazPlay = (()=>{
   if(b.dataset.playCast){const item=book.find(x=>x.catalogId===b.dataset.playCast);if(item&&SkazStorage.canResource?.())openCast(item,b);return;}
   if(b.dataset.playRead){const item=(b.dataset.playRead==='spell'?book:items).find(x=>x.catalogId===b.dataset.id),captured=key;if(item)SkazCatalog.readSnapshot(item.entry,closeModal,()=>active()&&captured===SkazStorage.snapshotKey(),'К игре',{focusReturn:b});}
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true});return;}
-  if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан один предмет. Эффект не применён автоматически.');}catch(error){toast(error.message);}}
+  if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
  });
  return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
 })();
