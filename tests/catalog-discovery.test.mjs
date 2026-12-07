@@ -97,7 +97,7 @@ test('a same-ID personal or changed PHB card does not get a verified class match
   }
 });
 
-test('reviewed PHB class lists cover 66 base memberships and preserve all 42 unfiltered cards', t => {
+test('reviewed PHB class lists cover 67 base memberships and preserve all 42 unfiltered cards', t => {
   const store = fixture(t);
   const title = "Player's Handbook";
   const readPack = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8'));
@@ -110,7 +110,7 @@ test('reviewed PHB class lists cover 66 base memberships and preserve all 42 unf
   const before = store.read();
   const book = store.spellbook();
   const cardsById = new Map(phbCards.map(card => [card.id,card]));
-  const totals = {bard:8, cleric:1, druid:5, paladin:14, ranger:9, sorcerer:9, warlock:10, wizard:10};
+  const totals = {bard:8, cleric:1, druid:5, paladin:14, ranger:9, sorcerer:9, warlock:10, wizard:11};
   const base = {kind:'spell', source:title, sort:'level'};
   const confirmed = new Set();
 
@@ -130,16 +130,21 @@ test('reviewed PHB class lists cover 66 base memberships and preserve all 42 unf
       assert.equal(cardsById.get(spellId)?.source.url,legacyCardUrl,spellId);
       const url = new URL(classListUrl);
       assert.equal(url.origin,'https://www.dndbeyond.com');
-      assert.match(url.pathname,new RegExp('^/spells/class/[1-8]-'+spellClass+'$'));
+      if (spellId === 'phb:2014:spell:telepathy') {
+        assert.equal(spellClass,'wizard');
+        assert.equal(classListUrl,'https://www.dndbeyond.com/spells?filter-class=8&filter-search=Telepathy&filter-level=8');
+      } else {
+        assert.match(url.pathname,new RegExp('^/spells/class/[1-8]-'+spellClass+'$'));
+      }
     }
   }
 
-  assert.equal(confirmed.size,41);
+  assert.equal(confirmed.size,42);
   assert.ok(phbCards.filter(card => card.spell.level<=5).every(card => confirmed.has(card.id)));
   assert.equal(search(store,base).total,42);
-  assert.deepEqual(phbCards.filter(card => !confirmed.has(card.id)).map(card => card.id), ['phb:2014:spell:telepathy']);
   assert.equal(search(store, {...base, q:'Telepathy'}).entries[0]?.id,'phb:2014:spell:telepathy');
-  assert.equal(search(store, {...base, q:'Telepathy',spellClass:'wizard'}).total,0);
+  assert.deepEqual(search(store, {...base, q:'Телепатия',spellClass:'wizard',level:'8'}).entries.map(card => card.id), ['phb:2014:spell:telepathy']);
+  assert.equal(search(store, {...base, q:'Telepathy',spellClass:'paladin'}).total,0);
   assert.deepEqual(store.read(),before);
   assert.deepEqual(store.spellbook(),book);
 });
@@ -191,6 +196,84 @@ test('reviewed EEPC class lists use book evidence and preserve all 43 unfiltered
   assert.equal(search(store,{...base,spellClass:'sorcerer',q:'Absorb Elements',level:'1'}).total,0);
   assert.deepEqual(store.read(),before);
   assert.deepEqual(store.spellbook(),book);
+});
+
+test('reviewed Xanathar lists cover 117 base memberships for 52 spell cards', t => {
+  const store = fixture(t);
+  const title = 'Xanathar’s Guide to Everything';
+  const readPack = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8'));
+  const {classes} = readPack('xge-2014-class-spells');
+  const packs = ['cantrip-summaries', 'first-circle-summaries', 'second-circle-summaries',
+    'third-circle-summaries', 'fourth-circle-summaries', 'fifth-circle-summaries',
+    'sixth-circle-summaries', 'seventh-circle-summaries', 'upper-circle-summaries'];
+  const cards = packs.flatMap(pack => readPack('legacy-2014-'+pack).entries)
+    .filter(card => card.source.title === title);
+  assert.equal(cards.length,52);
+  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:cards}, {apply:true}).added,52);
+  const before = store.read();
+  const book = store.spellbook();
+  const byId = new Map(cards.map(card => [card.id,card]));
+  const totals = {bard:7, cleric:7, druid:8, paladin:3, ranger:6, sorcerer:21, warlock:26, wizard:39};
+  const base = {kind:'spell', source:title, sort:'level'};
+  const covered = new Set();
+  let lowMemberships = 0;
+
+  assert.deepEqual(Object.keys(classes).sort(),Object.keys(totals));
+  for (const [spellClass, expectedTotal] of Object.entries(totals)) {
+    const rows = classes[spellClass];
+    const expectedIds = rows.map(row => row.spellId);
+    assert.equal(new Set(expectedIds).size,expectedTotal,spellClass);
+    const filter = {...base, spellClass};
+    const all = search(store,filter);
+    assert.equal(all.total,expectedTotal,spellClass);
+    assert.deepEqual(all.entries.map(card => card.id).sort(),expectedIds.sort(),spellClass);
+    assert.deepEqual(search(store,{...filter,limit:'7',offset:'7'}).entries,all.entries.slice(7,14),spellClass);
+    for (const {spellId,classListUrl,legacyCardUrl,reviewedSourceUrl} of rows) {
+      const card = byId.get(spellId);
+      assert.equal(card?.source.url,reviewedSourceUrl ?? legacyCardUrl,spellId);
+      covered.add(spellId);
+      if (card.spell.level <= 5) lowMemberships++;
+      const url = new URL(classListUrl);
+      assert.equal(url.origin,'https://www.dndbeyond.com');
+      if (url.pathname === '/spells') {
+        assert.equal(spellClass,'wizard');
+        assert.equal(url.searchParams.get('filter-class'),'8');
+        assert.equal(url.searchParams.get('filter-search'),card.name.en);
+        assert.equal(url.searchParams.get('filter-level'),String(card.spell.level));
+      } else {
+        assert.match(url.pathname,new RegExp('^/spells/class/[1-8]-'+spellClass+'$'));
+      }
+    }
+  }
+
+  assert.equal(covered.size,52);
+  assert.equal(lowMemberships,87);
+  assert.equal(search(store,base).total,52);
+  const healingSpirit = {...base,q:'Исцеляющий дух',level:'2'};
+  for (const spellClass of ['druid','ranger']) {
+    assert.deepEqual(search(store,{...healingSpirit,spellClass}).entries.map(card => card.id), ['legacy:2014:spell:healing-spirit']);
+  }
+  assert.equal(search(store,{...healingSpirit,spellClass:'wizard'}).total,0);
+  const psychicScream = {...base,q:'Psychic Scream',level:'9',spellClass:'wizard'};
+  assert.deepEqual(search(store,psychicScream).entries.map(card => card.id), ['legacy:2014:spell:psychic-scream']);
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
+test('edited and personal Xanathar spell cards stay visible without getting a reviewed class', t => {
+  const store = fixture(t);
+  const {entries:second} = JSON.parse(readFileSync(new URL('../catalog/legacy-2014-second-circle-summaries.json', import.meta.url),'utf8'));
+  const {entries:upper} = JSON.parse(readFileSync(new URL('../catalog/legacy-2014-upper-circle-summaries.json', import.meta.url),'utf8'));
+  const healingSpirit = second.find(card => card.id === 'legacy:2014:spell:healing-spirit');
+  const psychicScream = upper.find(card => card.id === 'legacy:2014:spell:psychic-scream');
+  const edited = {...healingSpirit,text:'Вымышленная версия с другими правилами.'};
+  const personal = {...psychicScream,source:{...psychicScream.source,usage:'personal'}};
+  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:[edited,personal]}, {apply:true}).added,2);
+  for (const {card,spellClass} of [{card:edited,spellClass:'druid'},{card:personal,spellClass:'wizard'}]) {
+    const filters = {kind:'spell',q:card.name.en};
+    assert.deepEqual(search(store,filters).entries.map(row => row.id),[card.id]);
+    assert.equal(search(store,{...filters,spellClass}).total,0);
+  }
 });
 
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {

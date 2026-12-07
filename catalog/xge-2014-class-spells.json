@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Confirmed base class memberships for Xanathar’s Guide to Everything spell cards. Elemental Evil Player’s Companion reprints use their existing catalog IDs and class registry.",
+  "classes": {
+    "bard": [
+      {
+        "spellId": "legacy:2014:spell:catnap",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14754-catnap",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:charm-monster",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14763-charm-monster",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enemies-abound",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14836-enemies-abound",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:mass-polymorph",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14882-mass-polymorph",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:psychic-scream",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14592-psychic-scream",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:skill-empowerment",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14599-skill-empowerment",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:synaptic-static",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14605-synaptic-static",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "cleric": [
+      {
+        "spellId": "legacy:2014:spell:ceremony",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14760-ceremony",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:dawn",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14831-dawn",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:holy-weapon",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14874-holy-weapon",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:life-transference",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14880-life-transference",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:temple-of-the-gods",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14606-temple-of-the-gods",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:toll-the-dead",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14615-toll-the-dead",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:word-of-radiance",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14618-word-of-radiance",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "druid": [
+      {
+        "spellId": "legacy:2014:spell:charm-monster",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14763-charm-monster",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:druid-grove",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14834-druid-grove",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:guardian-of-nature",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14872-guardian-of-nature",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:healing-spirit",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14873-healing-spirit",
+        "reviewedSourceUrl": "https://media.wizards.com/2020/dnd/downloads/XGtE-Errata.pdf#page=1",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:infestation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14878-infestation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:primal-savagery",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14558-primal-savagery",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:snare",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14600-snare",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:wrath-of-nature",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14619-wrath-of-nature",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "paladin": [
+      {
+        "spellId": "legacy:2014:spell:ceremony",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14760-ceremony",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:find-greater-steed",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14871-find-greater-steed",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:holy-weapon",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14874-holy-weapon",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "ranger": [
+      {
+        "spellId": "legacy:2014:spell:guardian-of-nature",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14872-guardian-of-nature",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:healing-spirit",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14873-healing-spirit",
+        "reviewedSourceUrl": "https://media.wizards.com/2020/dnd/downloads/XGtE-Errata.pdf#page=1",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:snare",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14600-snare",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:steel-wind-strike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14602-steel-wind-strike",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:wrath-of-nature",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14619-wrath-of-nature",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:zephyr-strike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14622-zephyr-strike",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "sorcerer": [
+      {
+        "spellId": "legacy:2014:spell:catnap",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14754-catnap",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:chaos-bolt",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14761-chaos-bolt",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:charm-monster",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14763-charm-monster",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:crown-of-stars",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14827-crown-of-stars",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:dragons-breath",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14832-dragons-breath",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enemies-abound",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14836-enemies-abound",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enervation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14869-enervation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:far-step",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14870-far-step",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:infestation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14878-infestation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:mass-polymorph",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14882-mass-polymorph",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:mental-prison",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14883-mental-prison",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:mind-spike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14482-mind-spike",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:power-word-pain",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14520-power-word-pain",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:psychic-scream",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14592-psychic-scream",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:scatter",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14593-scatter",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:shadow-blade",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14595-shadow-blade",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:sickening-radiance",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14597-sickening-radiance",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:skill-empowerment",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14599-skill-empowerment",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:synaptic-static",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14605-synaptic-static",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:thunder-step",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14613-thunder-step",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:wall-of-light",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14616-wall-of-light",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "warlock": [
+      {
+        "spellId": "legacy:2014:spell:cause-fear",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14758-cause-fear",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:charm-monster",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14763-charm-monster",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:crown-of-stars",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14827-crown-of-stars",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:danse-macabre",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14830-danse-macabre",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enemies-abound",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14836-enemies-abound",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enervation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14869-enervation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:far-step",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14870-far-step",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:infernal-calling",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14877-infernal-calling",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:infestation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14878-infestation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:maddening-darkness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14881-maddening-darkness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:mental-prison",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14883-mental-prison",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:mind-spike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14482-mind-spike",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:negative-energy-flood",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14519-negative-energy-flood",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:power-word-pain",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14520-power-word-pain",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:psychic-scream",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14592-psychic-scream",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:scatter",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14593-scatter",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:shadow-blade",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14595-shadow-blade",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:shadow-of-moil",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14596-shadow-of-moil",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:sickening-radiance",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14597-sickening-radiance",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:soul-cage",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14601-soul-cage",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-greater-demon",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14603-summon-greater-demon",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-lesser-demons",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14604-summon-lesser-demons",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:synaptic-static",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14605-synaptic-static",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:thunder-step",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14613-thunder-step",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:toll-the-dead",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14615-toll-the-dead",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:wall-of-light",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14616-wall-of-light",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "legacy:2014:spell:catnap",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14754-catnap",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:cause-fear",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14758-cause-fear",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:charm-monster",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14763-charm-monster",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:create-homunculus",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14765-create-homunculus",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:crown-of-stars",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Crown+of+Stars&filter-level=7",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14827-crown-of-stars",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:danse-macabre",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14830-danse-macabre",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:dawn",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14831-dawn",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:dragons-breath",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14832-dragons-breath",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enemies-abound",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14836-enemies-abound",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:enervation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14869-enervation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:far-step",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14870-far-step",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:illusory-dragon",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Illusory+Dragon&filter-level=8",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14876-illusory-dragon",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:infernal-calling",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14877-infernal-calling",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:infestation",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14878-infestation",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:invulnerability",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Invulnerability&filter-level=9",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14879-invulnerability",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:life-transference",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14880-life-transference",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:maddening-darkness",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Maddening+Darkness&filter-level=8",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14881-maddening-darkness",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mass-polymorph",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Mass+Polymorph&filter-level=9",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14882-mass-polymorph",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mental-prison",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Mental+Prison&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14883-mental-prison",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mighty-fortress",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Mighty+Fortress&filter-level=8",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14474-mighty-fortress",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mind-spike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14482-mind-spike",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:negative-energy-flood",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14519-negative-energy-flood",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:power-word-pain",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Power+Word+Pain&filter-level=7",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14520-power-word-pain",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:psychic-scream",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Psychic+Scream&filter-level=9",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14592-psychic-scream",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:scatter",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Scatter&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14593-scatter",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:shadow-blade",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14595-shadow-blade",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:sickening-radiance",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14597-sickening-radiance",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:skill-empowerment",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14599-skill-empowerment",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:snare",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14600-snare",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:soul-cage",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Soul+Cage&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14601-soul-cage",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:steel-wind-strike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14602-steel-wind-strike",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-greater-demon",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14603-summon-greater-demon",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-lesser-demons",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14604-summon-lesser-demons",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:synaptic-static",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14605-synaptic-static",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:tensers-transformation",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Tenser%27s+Transformation&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14612-tensers-transformation",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:thunder-step",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14613-thunder-step",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:tiny-servant",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14614-tiny-servant",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:toll-the-dead",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14615-toll-the-dead",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "legacy:2014:spell:wall-of-light",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14616-wall-of-light",
+        "verifiedOn": "2026-12-07"
+      }
+    ]
+  }
+}

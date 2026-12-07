@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "Confirmed base class memberships for selected Player’s Handbook spells.",
+  "scope": "Confirmed base class memberships for Player’s Handbook spell cards beyond the SRD.",
   "classes": {
     "bard": [
       {
@@ -406,6 +406,12 @@
         "spellId": "phb:2014:spell:ray-of-sickness",
         "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
         "legacyCardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:telepathy",
+        "classListUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Telepathy&filter-level=8",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2364-telepathy",
         "verifiedOn": "2026-12-07"
       },
       {
