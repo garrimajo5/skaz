@@ -16,6 +16,7 @@ const aberrationTypeIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-aber
 const fiendTypeIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-fiend-inventory.json',import.meta.url),'utf8'));
 const dragonTypeIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-dragon-inventory.json',import.meta.url),'utf8'));
 const sourceCreatureSections=[...creatureTypeIndex.sections,...constructTypeIndex.sections,{monsterType:'undead',expectedCount:undeadIndex.expectedCount,entries:undeadIndex.entries},...celestialTypeIndex.sections,...giantTypeIndex.sections,...aberrationTypeIndex.sections,...fiendTypeIndex.sections,...dragonTypeIndex.sections];
+const sourceUsages = ['reference-only', 'personal', 'cc-by-4.0', 'original-summary'];
 const monsterTypes = ['aberration', 'beast', 'celestial', 'construct', 'dragon', 'elemental', 'fey', 'fiend', 'giant', 'humanoid', 'monstrosity', 'ooze', 'plant', 'undead'];
 const alignmentIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-alignments.json', import.meta.url), 'utf8'));
 const alignmentsById = new Map(Object.entries(alignmentIndex.entries));
@@ -161,7 +162,11 @@ let reviewedBundle;
 export function isReviewedCatalogEntry(entry) {
   if (!reviewedBundle) {
     const {bundle, upgrades} = bundledCatalog();
-    reviewedBundle = {byId: new Map(validateCatalog(bundle).map(card => [card.id, card])), upgrades};
+    // Compatibility fallback for games that already reference the production spell package.
+    // The fallback never installs it or replaces an existing record.
+    const retainedPack = JSON.parse(readFileSync(new URL('../catalog/eepc-2014-spell-summaries.json', import.meta.url), 'utf8'));
+    const cards = [...validateCatalog(bundle), ...validateCatalog(retainedPack)];
+    reviewedBundle = {byId: new Map(cards.map(card => [card.id, card])), upgrades};
   }
   const current = reviewedBundle.byId.get(entry?.id);
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, reviewedBundle.upgrades)));
@@ -275,8 +280,9 @@ export function validateCatalog(bundle) {
     if (entry.ruleset !== '5e-2014' || !kinds.includes(entry.kind)) fail('Нужны категория и редакция 5e-2014');
     object(entry.name, ['ru', 'en']);
     object(entry.source, ['url', 'title', 'version', 'usage', 'terms', 'attribution', 'changes']);
-    if (!['reference-only', 'personal', 'cc-by-4.0'].includes(entry.source.usage)) fail('Неизвестный режим использования');
+    if (!sourceUsages.includes(entry.source.usage)) fail('Неизвестный режим использования');
     if (entry.source.usage === 'reference-only' && (entry.text !== undefined || entry.spell !== undefined || entry.item !== undefined || entry.monster !== undefined || entry.mechanic !== undefined || entry.artifact !== undefined)) fail('Справочная ссылка не должна содержать копию текста или характеристики');
+    if (entry.source.usage === 'original-summary' && (entry.kind !== 'spell' || entry.text === undefined || entry.spell === undefined)) fail('Авторской сводке нужны описание и характеристики заклинания');
     if (entry.spell !== undefined && entry.kind !== 'spell') fail('Характеристики заклинания допустимы только для spell');
     if (entry.item !== undefined && entry.kind !== 'item') fail('Характеристики предмета допустимы только для item');
     if (entry.monster !== undefined && entry.kind !== 'monster') fail('Характеристики существа допустимы только для monster');
@@ -456,7 +462,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const version=createHash('sha256').update(JSON.stringify(bundle)).digest('hex');
     if(apply&&request.version!==version)throw new AppError(409,'Состав файла отличается от предпросмотра');
     const report=importEntries(bundle,{apply});
-    return {...report,version,records:entries.length,categories:Object.fromEntries(kinds.map(kind=>[kind,entries.filter(e=>e.kind===kind).length])),usage:Object.fromEntries(['reference-only','personal','cc-by-4.0'].map(usage=>[usage,entries.filter(e=>e.source.usage===usage).length])),sample:entries.slice(0,10).map(e=>({id:e.id,name:e.name,source:e.source}))};
+    return {...report,version,records:entries.length,categories:Object.fromEntries(kinds.map(kind=>[kind,entries.filter(e=>e.kind===kind).length])),usage:Object.fromEntries(sourceUsages.map(usage=>[usage,entries.filter(e=>e.source.usage===usage).length])),sample:entries.slice(0,10).map(e=>({id:e.id,name:e.name,source:e.source}))};
   }
   function previewBundled() {
     const {bundle,version,categories,upgrades}=bundledCatalog();
