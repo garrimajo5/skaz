@@ -181,11 +181,15 @@ function orderMatches(matches, sort) {
 }
 
 function hasInstalledSummary(catalog, link) {
-  const id = summaryIdsByLink.get(link);
+  const verifiedId = summaryIdsByLink.get(link);
+  const legacyCantripSlug = link.level === 0 && publisherSpellUrl.test(link.source.url)
+    ? new URL(link.source.url).pathname.replace(/^\/spells\/\d+-/, '') : null;
+  const id = verifiedId ?? (legacyCantripSlug ? 'legacy:2014:spell:' + legacyCantripSlug : null);
   if (!id) return false;
   try {
     const {entry} = catalog.lookup(new URLSearchParams({id}));
-    return entry.source.usage === 'original-summary' && entry.spell?.level === link.level && isReviewedCatalogEntry(entry);
+    return entry.source.usage === 'original-summary' && entry.spell?.level === link.level &&
+      (verifiedId || entry.source.title === link.source.title) && isReviewedCatalogEntry(entry);
   } catch (error) {
     if (error instanceof AppError && error.status === 404) return false;
     throw error;
