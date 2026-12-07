@@ -1520,6 +1520,30 @@ test('a pending concentration check remains actionable on Map without the resour
  assert.match(h.get("#quick-state").innerHTML,/data-check-id="check-1"/);
 });
 
+test('concentration focus preserves an unanswered control and moves safely after the check changes',()=>{
+ const h=harness();
+ h.run(`
+  const focused=[];
+  const answer=(value)=>({dataset:{concentrationAnswer:value},focus(){focused.push(value);}});
+  const pass=answer('pass');
+  const copy={focus(){focused.push('next question');}};
+  const question={dataset:{checkId:'check-1'},querySelector:()=>copy,querySelectorAll:()=>[pass]};
+  const host={querySelector:()=>question};
+  const source={...answer('pass'),closest:()=>question};
+  revealQuickControl=()=>{};
+  revealBelowFixedCrest=()=>{};
+  document.activeElement=source;
+  const previous=concentrationFocus();
+  document.activeElement=document.body;
+  restoreConcentrationFocus(previous,host);
+  question.dataset.checkId='check-2';
+  restoreConcentrationFocus(previous,host);
+  document.activeElement={id:'unrelated'};
+  restoreConcentrationFocus(previous,host);
+ `);
+ assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['pass','next question']));
+});
+
 test('profile entered during a resource save shows the advance control disabled until a write scope is available',()=>{
  const h=harness();
  h.run("SkazStorage.advancementScope=()=>null;SkazStorage.advancementAvailable=()=>true;render();");
