@@ -7,7 +7,7 @@ import {bundledCatalog} from '../server/bundled-catalog.mjs';
 import {isReviewedCatalogEntry, validateCatalog} from '../server/catalog.mjs';
 import {catalogWithSpellSourceLinks} from '../server/spell-source-links.mjs';
 import {openStore} from '../server/store.mjs';
-import {compareNames} from '../scripts/audit-dndsu-names.mjs';
+import {assertPlayableIndexedSpells} from './playable-indexed-spell-coverage-2014.mjs';
 
 const read = file=>JSON.parse(readFileSync(new URL('../catalog/'+file+'.json',import.meta.url),'utf8'));
 const current=read('legacy-2014-fifth-circle-summaries');
@@ -69,37 +69,7 @@ test('all 402 indexed spells through the fifth circle appear, and the 16 new car
     assert.equal(before.spellSourceLinks.items.length,1);
     assert.equal(store.catalog.importEntries(current,{apply:true}).added,16);
     assert.equal(store.catalog.importEntries(current,{apply:true}).unchanged,16);
-    const visible = [];
-    for (const [level,count] of [[0,46],[1,79],[2,88],[3,74],[4,53],[5,62]]) {
-      const page = owner.catalog.search(new URLSearchParams({kind:'spell',level:String(level),limit:'100'}));
-      assert.equal(page.entries.length,count,'Circle '+level);
-      visible.push(...page.entries);
-    }
-    const index = read('dndsu-spell-index-metadata').records.filter(row=>row.fields.level<=5);
-    const observations = index.map(({pageId,url,en})=>({id:pageId,url,en}));
-    const levels = new Map(index.map(row=>[row.pageId,row.fields.level]));
-    const urls = new Set(observations.map(row=>row.url));
-    const aliases = read('dndsu-name-aliases').filter(alias=>urls.has(alias.url));
-    const helm = index.find(row=>row.pageId==='dndsu:spells:4761');
-    assert.equal(helm.en,'Creating spelljamming helm');
-    aliases.push({url:helm.url,ids:[bySlug('create-spelljamming-helm').id],reason:'Publisher title Create Spelljamming Helm'});
-    const mapped = compareNames(observations,visible,aliases);
-    const matchedIds = new Set();
-    const visibleById = new Map(visible.map(card=>[card.id,card]));
-    assert.equal(visibleById.size,402);
-    assert.equal(mapped.length,402);
-    for(const row of mapped){
-      assert.equal(row.candidateIds.length,1,row.id);
-      const [id] = row.candidateIds;
-      const card = visibleById.get(id);
-      assert.equal(card.spell.level,levels.get(row.id),id);
-      assert.equal(typeof card.text,'string',id);
-      assert.ok(card.text.trim(),id);
-      assert.equal(card.ruleset,'5e-2014',id);
-      assert.ok(!matchedIds.has(id),id);
-      matchedIds.add(id);
-    }
-    assert.equal(matchedIds.size,402);
+    assertPlayableIndexedSpells(owner.catalog,[46,79,88,74,53,62]);
     for(const card of current.entries) {
       const result=search(card);
       assert.ok(result.entries.some(entry=>entry.id===card.id&&entry.text===card.text),card.id);
