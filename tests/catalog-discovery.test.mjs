@@ -97,6 +97,53 @@ test('a same-ID personal or changed PHB card does not get a verified class match
   }
 });
 
+test('reviewed PHB class lists cover 66 base memberships and preserve all 42 unfiltered cards', t => {
+  const store = fixture(t);
+  const title = "Player's Handbook";
+  const readPack = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8'));
+  const {classes} = readPack('phb-2014-class-spells');
+  const packs = ['phb-2014-low-circle-summaries', 'phb-2014-spell-summaries-2-5',
+    'legacy-2014-sixth-circle-summaries', 'legacy-2014-upper-circle-summaries'];
+  const phbCards = packs.flatMap(name => readPack(name).entries).filter(card => card.id.startsWith('phb:'));
+  assert.equal(phbCards.length,42);
+  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:phbCards}, {apply:true}).added,42);
+  const before = store.read();
+  const book = store.spellbook();
+  const cardsById = new Map(phbCards.map(card => [card.id,card]));
+  const totals = {bard:8, cleric:1, druid:5, paladin:14, ranger:9, sorcerer:9, warlock:10, wizard:10};
+  const base = {kind:'spell', source:title, sort:'level'};
+  const confirmed = new Set();
+
+  assert.deepEqual(Object.keys(classes).sort(),Object.keys(totals));
+  for (const [spellClass, expectedTotal] of Object.entries(totals)) {
+    const evidence = classes[spellClass];
+    const expectedIds = evidence.map(({spellId}) => spellId);
+    assert.equal(new Set(expectedIds).size,expectedTotal,spellClass);
+    const filters = {...base, spellClass};
+    const all = search(store, filters);
+    assert.equal(all.total,expectedTotal,spellClass);
+    assert.deepEqual(all.entries.map(card => card.id).sort(),expectedIds.sort(),spellClass);
+    assert.deepEqual(search(store, {...filters,limit:'3',offset:'3'}).entries,all.entries.slice(3,6),spellClass);
+
+    for (const {spellId,classListUrl,legacyCardUrl} of evidence) {
+      confirmed.add(spellId);
+      assert.equal(cardsById.get(spellId)?.source.url,legacyCardUrl,spellId);
+      const url = new URL(classListUrl);
+      assert.equal(url.origin,'https://www.dndbeyond.com');
+      assert.match(url.pathname,new RegExp('^/spells/class/[1-8]-'+spellClass+'$'));
+    }
+  }
+
+  assert.equal(confirmed.size,41);
+  assert.ok(phbCards.filter(card => card.spell.level<=5).every(card => confirmed.has(card.id)));
+  assert.equal(search(store,base).total,42);
+  assert.deepEqual(phbCards.filter(card => !confirmed.has(card.id)).map(card => card.id), ['phb:2014:spell:telepathy']);
+  assert.equal(search(store, {...base, q:'Telepathy'}).entries[0]?.id,'phb:2014:spell:telepathy');
+  assert.equal(search(store, {...base, q:'Telepathy',spellClass:'wizard'}).total,0);
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
 test('sorting covers every matched row before pagination and compares fractional challenge numerically', t => {
   const store = fixture(t);
   const movement = {kind: 'monster', movement: 'fly', challengeMin: '0', challengeMax: '2', sort: 'challenge', limit: '100'};
