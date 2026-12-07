@@ -165,7 +165,12 @@ export function isReviewedCatalogEntry(entry) {
     // Reviewed packages can be installed independently of the bundled library.
     // Reviewing a package only makes an exact installed card visible.
     const byId = new Map(validateCatalog(bundle).map(card => [card.id, card]));
-    for (const file of ['eepc-2014-spell-summaries.json', 'eepc-2014-low-circle-summaries.json']) {
+    const packages = [
+      'eepc-2014-spell-summaries.json',
+      'eepc-2014-low-circle-summaries.json',
+      'eepc-2014-spell-summaries-2-5.json',
+    ];
+    for (const file of packages) {
       const pack = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
       for (const card of validateCatalog(pack)) {
         if (card.source.usage !== 'original-summary' || byId.has(card.id)) {
