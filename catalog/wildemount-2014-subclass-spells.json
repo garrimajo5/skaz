@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Catalog lookup for the two Wildemount traditions. Shared and exclusive memberships follow the marked Dunamancy list, with exact card IDs and independent public receipts. The publisher chapter can require licensed access.",
+  "sources": {
+    "publisher": "https://www.dndbeyond.com/posts/757-spell-spotlight-dunamancy",
+    "publisherTable": "https://www.dndbeyond.com/sources/dnd/egtw/character-options-subclasses#DunamancySpells",
+    "publisherSupport": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/59558-support-thread-explorers-guide-to-wildemount#c18",
+    "tableReceipts": [
+      "https://www.dndbeyond.com/forums/class-forums/wizard/61004-dunamancy#c11",
+      "https://www.dndbeyond.com/forums/d-d-beyond-general/general-discussion/76819-what-classes-can-use-the-wildemount-spells#c2"
+    ]
+  },
+  "subclasses": [
+    {
+      "id": "wizard-chronurgy",
+      "classId": "wizard",
+      "name": "Магия хронургии",
+      "spellTables": [
+        {
+          "name": "Дунамантия",
+          "sourceHeading": "Dunamancy Spells",
+          "rows": [
+            {
+              "level": 0,
+              "spellIds": [
+                "legacy:2014:spell:sapping-sting"
+              ]
+            },
+            {
+              "level": 1,
+              "spellIds": [
+                "legacy:2014:spell:gift-of-alacrity"
+              ]
+            },
+            {
+              "level": 2,
+              "spellIds": [
+                "legacy:2014:spell:fortunes-favor",
+                "legacy:2014:spell:wristpocket"
+              ]
+            },
+            {
+              "level": 3,
+              "spellIds": [
+                "legacy:2014:spell:pulse-wave"
+              ]
+            },
+            {
+              "level": 5,
+              "spellIds": [
+                "legacy:2014:spell:temporal-shunt"
+              ]
+            },
+            {
+              "level": 7,
+              "spellIds": [
+                "legacy:2014:spell:tether-essence"
+              ]
+            },
+            {
+              "level": 8,
+              "spellIds": [
+                "legacy:2014:spell:reality-break"
+              ]
+            },
+            {
+              "level": 9,
+              "spellIds": [
+                "legacy:2014:spell:time-ravage"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wizard-graviturgy",
+      "classId": "wizard",
+      "name": "Магия гравитургии",
+      "spellTables": [
+        {
+          "name": "Дунамантия",
+          "sourceHeading": "Dunamancy Spells",
+          "rows": [
+            {
+              "level": 0,
+              "spellIds": [
+                "legacy:2014:spell:sapping-sting"
+              ]
+            },
+            {
+              "level": 1,
+              "spellIds": [
+                "legacy:2014:spell:magnify-gravity"
+              ]
+            },
+            {
+              "level": 2,
+              "spellIds": [
+                "legacy:2014:spell:fortunes-favor",
+                "legacy:2014:spell:immovable-object",
+                "legacy:2014:spell:wristpocket"
+              ]
+            },
+            {
+              "level": 3,
+              "spellIds": [
+                "legacy:2014:spell:pulse-wave"
+              ]
+            },
+            {
+              "level": 4,
+              "spellIds": [
+                "legacy:2014:spell:gravity-sinkhole"
+              ]
+            },
+            {
+              "level": 6,
+              "spellIds": [
+                "legacy:2014:spell:gravity-fissure"
+              ]
+            },
+            {
+              "level": 7,
+              "spellIds": [
+                "legacy:2014:spell:tether-essence"
+              ]
+            },
+            {
+              "level": 8,
+              "spellIds": [
+                "legacy:2014:spell:dark-star"
+              ]
+            },
+            {
+              "level": 9,
+              "spellIds": [
+                "legacy:2014:spell:ravenous-void"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "spellId": "legacy:2014:spell:sapping-sting",
+      "level": 0,
+      "observationId": "dndsu:spells:2441",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416808-sapping-sting",
+      "traditions": [
+        "chronurgy",
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:sapping-sting",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:gift-of-alacrity",
+      "level": 1,
+      "observationId": "dndsu:spells:2442",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/176233-gift-of-alacrity",
+      "traditions": [
+        "chronurgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:gift-of-alacrity",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:magnify-gravity",
+      "level": 1,
+      "observationId": "dndsu:spells:2444",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416804-magnify-gravity",
+      "traditions": [
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:magnify-gravity",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:fortunes-favor",
+      "level": 2,
+      "observationId": "dndsu:spells:2445",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/176232-fortunes-favor",
+      "traditions": [
+        "chronurgy",
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:fortunes-favor",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:immovable-object",
+      "level": 2,
+      "observationId": "dndsu:spells:2446",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416803-immovable-object",
+      "traditions": [
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:immovable-object",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:wristpocket",
+      "level": 2,
+      "observationId": "dndsu:spells:2447",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416812-wristpocket",
+      "traditions": [
+        "chronurgy",
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:wristpocket",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:pulse-wave",
+      "level": 3,
+      "observationId": "dndsu:spells:2448",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416805-pulse-wave",
+      "traditions": [
+        "chronurgy",
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:pulse-wave",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:gravity-sinkhole",
+      "level": 4,
+      "observationId": "dndsu:spells:2449",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416802-gravity-sinkhole",
+      "traditions": [
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:gravity-sinkhole",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:temporal-shunt",
+      "level": 5,
+      "observationId": "dndsu:spells:2450",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416809-temporal-shunt",
+      "traditions": [
+        "chronurgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:temporal-shunt",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:gravity-fissure",
+      "level": 6,
+      "observationId": "dndsu:spells:2451",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416801-gravity-fissure",
+      "traditions": [
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:gravity-fissure",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:tether-essence",
+      "level": 7,
+      "observationId": "dndsu:spells:2452",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416810-tether-essence",
+      "traditions": [
+        "chronurgy",
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:tether-essence",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:dark-star",
+      "level": 8,
+      "observationId": "dndsu:spells:2453",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416800-dark-star",
+      "traditions": [
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:dark-star",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:reality-break",
+      "level": 8,
+      "observationId": "dndsu:spells:2454",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416807-reality-break",
+      "traditions": [
+        "chronurgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:reality-break",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:ravenous-void",
+      "level": 9,
+      "observationId": "dndsu:spells:2455",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416806-ravenous-void",
+      "traditions": [
+        "graviturgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:ravenous-void",
+      "verifiedOn": "2026-12-08"
+    },
+    {
+      "spellId": "legacy:2014:spell:time-ravage",
+      "level": 9,
+      "observationId": "dndsu:spells:2456",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/416811-time-ravage",
+      "traditions": [
+        "chronurgy"
+      ],
+      "corroboratingUrl": "https://dnd5e.wikidot.com/spell:time-ravage",
+      "verifiedOn": "2026-12-08"
+    }
+  ]
+}

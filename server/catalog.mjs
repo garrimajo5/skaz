@@ -129,8 +129,10 @@ const spellClassVariants = optionalSpellLists.map(({classId, rows}) => {
   spellsByClass.set(id, new Set([...spellsByClass.get(classId), ...rows.map(row => row.spellId)]));
   return {id, classId, source:'tce'};
 });
-const subclassReference = JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json', import.meta.url), 'utf8'));
-const subclassLists = subclassReference.subclasses.flatMap(({id, classId, name, spellTables = []}) =>
+const subclassFiles = ['srd51-subclass-reference.json', 'wildemount-2014-subclass-spells.json'];
+const subclassReferences = subclassFiles.flatMap(file =>
+  JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).subclasses);
+const subclassLists = subclassReferences.flatMap(({id, classId, name, spellTables = []}) =>
   spellTables.map(table => ({
     id: spellTables.length === 1 ? id : id + ':' + table.sourceHeading.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     classId, name: spellTables.length === 1 ? name : name + ' · ' + table.name,
