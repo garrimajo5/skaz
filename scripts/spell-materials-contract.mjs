@@ -22,7 +22,7 @@ export function validateMaterialProposal(proposal,catalog,source){
  if(proposal.source.url!=='https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf'||proposal.source.sha256!==materialSourceSha256||proposal.source.license!=='CC-BY-4.0'||proposal.source.materialRulePage!==102)fail('Unpinned source');
  text(proposal.source.attribution,2000);text(proposal.source.changes,2000);
  exact(proposal.scope,['catalogSpellCount','reviewedCount','complete'],'scope');
- const spells=catalog.filter(e=>e.id.startsWith('srd51:2014:spell:')),byId=new Map(spells.map(e=>[e.id,e]));
+ const spells=catalog.filter(e=>e.kind==='spell'),byId=new Map(spells.map(e=>[e.id,e]));
  if(!Array.isArray(proposal.entries)||!proposal.entries.length||proposal.entries.length>1000||proposal.scope.reviewedCount!==proposal.entries.length||proposal.scope.catalogSpellCount!==spells.length||proposal.scope.complete!==false)fail('Invalid partial coverage');
  if(source&&(source.sourceSha256!==materialSourceSha256||source.sourceUrl!==proposal.source.url||!Array.isArray(source.entries)))fail('Unpinned review extraction');
  const seen=new Set();

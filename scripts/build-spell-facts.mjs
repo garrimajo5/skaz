@@ -71,5 +71,5 @@ const SkazSpellFacts = (()=>{
 })();
 if(typeof module!=='undefined')module.exports=SkazSpellFacts;
 `;}
-export function coverage(){const all=bundledCatalog().bundle.entries.filter(e=>e.id.startsWith('srd51:2014:spell:')).map(e=>e.id).sort(),covered=Object.keys(records()).sort();return {ruleset:'5e-2014',source:'SRD 5.1',usage:'cc-by-4.0',total:all.length,covered,uncovered:all.filter(id=>!covered.includes(id)),limitations:'Only exact saved source snapshots receive quick facts. Others retain range/concentration/ritual and their full source card. Effects and upcasting are not applied automatically.'};}
+export function coverage(){const all=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell').map(e=>e.id).sort(),covered=Object.keys(records()).sort();return {ruleset:'5e-2014',source:'SRD 5.1',usage:'cc-by-4.0',total:all.length,covered,uncovered:all.filter(id=>!covered.includes(id)),limitations:'Only exact saved source snapshots receive quick facts. Others retain range/concentration/ritual and their full source card. Effects and upcasting are not applied automatically.'};}
 if(process.argv[1]===fileURLToPath(import.meta.url)){await writeFile(new URL('../client/spell-facts.js',import.meta.url),render());await writeFile(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),JSON.stringify(coverage(),null,2)+'\n');}
