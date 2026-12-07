@@ -119,7 +119,7 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
 });
 
 test('returning from Campaign restores a captured resource pane only in the same game',()=>{
- const body=source.slice(source.indexOf('function campaignReturnTarget(){'),source.indexOf('function restDialog()'));
+ const body=source.slice(source.indexOf('function campaignReturnTarget(){'),source.indexOf('function restDialog('));
  const order=[],position={scope:'battle-a',positions:[{top:140,left:0}]};
  let current='hero-a';
  const context=vm.createContext({

@@ -82,6 +82,39 @@ test('closing a play dialog reveals the focused command only when the dock cover
  assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
 });
 
+test('rest returns to its own button and moves only enough to clear the crest or navigation',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const calls=[],button=$('#rest'),dialog=$('#dialog'),brand=$('#sync-status');
+  const box=(top,bottom)=>({left:18,right:62,top,bottom,height:bottom-top});
+  $('#session-menu-trigger').getBoundingClientRect=()=>({left:8,right:52,top:8,bottom:52});
+  $('.bottomnav').getBoundingClientRect=()=>({top:144,height:68});
+  getComputedStyle=element=>({position:element===brand?'fixed':'static'});
+  window.innerHeight=212;
+  let y=399;
+  button.id='rest';
+  button.isConnected=true;
+  button.getBoundingClientRect=()=>box(y,y+48);
+  button.focus=()=>{document.activeElement=button;calls.push('focus');};
+  window.scrollBy=options=>{y-=options.top;calls.push(options.top);};
+  const close=()=>{
+   dialog.open=false;
+   workspaceDialogTrigger={trigger:button,workspaceAction:true,route:routeVersion,context:SkazStorage.contextKey()};
+   restoreWorkspaceDialogFocus();
+  };
+  document.activeElement=document.body;
+  close();
+  close();
+  y=35;
+  close();
+  y=399;
+  document.activeElement={id:'play-summons'};
+  close();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['focus',307,-25]);
+});
+
 test('closing a workspace action reveals its button only when the fixed crest hides it',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`(()=>{
