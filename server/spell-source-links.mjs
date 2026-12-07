@@ -2,11 +2,13 @@ import {readFileSync} from 'node:fs';
 import {createSearchRank} from './catalog-search.mjs';
 import {catalogWithMaterialReferences} from './spell-material-references.mjs';
 import {AppError} from './state.mjs';
+import {isReviewedCatalogEntry} from './catalog.mjs';
 import {readPinnedCatalogJson as readPinned} from './catalog-evidence.mjs';
 import {additionalSpellSources, reviewedAdditionalSpellLinks} from './additional-spell-source-links.mjs';
 
 const phb = Object.freeze({id: 'phb-2014', title: "Player's Handbook", ruleset: '5e-2014'});
 const phbPublisherSourceId = '102';
+const summaryIdsByLink = new WeakMap();
 const eepc = Object.freeze({id: 'eepc-pdf-2016', title: 'Elemental Evil Player’s Companion', ruleset: '5e-2014'});
 const eepcPdf = {
   url: 'https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf',
@@ -80,13 +82,16 @@ export function reviewedEepcPublisherLinks(read = readFileSync) {
         !Number.isInteger(page) || page < 15 || page > 24) {
       throw new Error('Unmatched publisher record: ' + id);
     }
-    return {
+    const link = {
       referenceId: eepc.id + '/' + id,
       name: {ru: sourceRow.ru, en: spell.observedName},
       level: spell.level,
       ruleset: eepc.ruleset,
       source: {id: eepc.id, title: eepc.title, url: eepcPdf.url + '#page=' + page},
     };
+    const slug = sourceRow.url.split('/').at(-2).replace(/^\d+-/, '');
+    summaryIdsByLink.set(link, 'eepc:2014:spell:' + slug);
+    return link;
   });
   if (new Set(links.map(link => link.referenceId)).size !== 43) throw new Error('Duplicate spell reference');
   return links;
@@ -172,7 +177,19 @@ function orderMatches(matches, sort) {
   });
 }
 
-function linkGroup(query, readLinks) {
+function hasInstalledSummary(catalog, link) {
+  const id = summaryIdsByLink.get(link);
+  if (!id) return false;
+  try {
+    const {entry} = catalog.lookup(new URLSearchParams({id}));
+    return entry.source.usage === 'original-summary' && entry.spell?.level === link.level && isReviewedCatalogEntry(entry);
+  } catch (error) {
+    if (error instanceof AppError && error.status === 404) return false;
+    throw error;
+  }
+}
+
+function linkGroup(catalog, query, readLinks) {
   const q = (query.get('q') ?? '').trim();
   const source = query.get('source')?.trim();
   if (query.get('kind') !== 'spell' || !q || (source && !publishers.has(source)) ||
@@ -183,7 +200,7 @@ function linkGroup(query, readLinks) {
   const rank = createSearchRank(q);
   const matches = links.filter(link => level === null || link.level === Number(level))
     .map(link => ({link, rank: rankPublisherLink(link, rank)}))
-    .filter(match => Number.isFinite(match.rank));
+    .filter(match => Number.isFinite(match.rank) && !hasInstalledSummary(catalog, match.link));
   return {status: 'ready', items: structuredClone(orderMatches(matches, query.get('sort')).map(match => match.link))};
 }
 
@@ -195,5 +212,5 @@ export function catalogWithSpellSourceLinks(catalog, params, {readLinks = readRe
   }
   query.delete('includeSpellSourceLinks');
   const catalogPage = catalogWithMaterialReferences(catalog, query);
-  return flags.length ? {...catalogPage, spellSourceLinks: linkGroup(query, readLinks)} : catalogPage;
+  return flags.length ? {...catalogPage, spellSourceLinks: linkGroup(catalog, query, readLinks)} : catalogPage;
 }

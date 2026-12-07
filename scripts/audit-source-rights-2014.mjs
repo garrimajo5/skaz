@@ -17,7 +17,7 @@ const digest = value => createHash('sha256').update(JSON.stringify(value)).diges
 export function auditSourceRights({entries, evidence, numeric, bibliography, scope}) {
   if (evidence.schemaVersion !== 1 || evidence.srd51?.url !== srdUrl || evidence.srd51?.license !== 'CC-BY-4.0' || evidence.srd51?.pageCount !== 403) throw Error('Unexpected SRD evidence; review the new source/version explicitly');
   const seen = new Set();
-  const categories = Object.fromEntries(kinds.map(kind => [kind, {entries:0, declaredSrd51:0, referenceOnly:0, needsMetadataReview:0, textsIndependentlyClearedByThisAudit:0, approvedDenominator:null}]));
+  const categories = Object.fromEntries(kinds.map(kind => [kind, {entries:0, declaredSrd51:0, referenceOnly:0, originalSummaries:0, needsMetadataReview:0, textsIndependentlyClearedByThisAudit:0, approvedDenominator:null}]));
   const findings = [];
   for (const entry of entries) {
     if (typeof entry.id !== 'string' || !entry.id || seen.has(entry.id) || !kinds.includes(entry.kind)) throw Error('Invalid or duplicate bundled identity');
@@ -27,6 +27,17 @@ export function auditSourceRights({entries, evidence, numeric, bibliography, sco
     const problems = [];
     if (source.usage === 'reference-only') {
       category.referenceOnly++;
+    } else if (source.usage === 'original-summary') {
+      if (entry.kind !== 'spell' || !entry.spell || typeof entry.text !== 'string' || !entry.text.trim())
+        problems.push('missing-playable-summary');
+      for (const field of ['title','version','terms']) if (typeof source[field] !== 'string' || !source[field].trim())
+        problems.push('missing-' + field);
+      try {
+        if (new URL(source.url).protocol !== 'https:') problems.push('invalid-summary-source');
+      } catch {
+        problems.push('invalid-summary-source');
+      }
+      if (!problems.length) category.originalSummaries++;
     } else if (source.usage === 'cc-by-4.0') {
       let url;
       try { url = new URL(source.url); } catch { problems.push('invalid-source-url'); }
@@ -81,7 +92,8 @@ export function auditSourceRights({entries, evidence, numeric, bibliography, sco
     accepted:false, complete:false, approvedDenominator:null,
     bundleEntriesSha256:digest(entries),
     summary:{bundledEntries:entries.length, declaredSrd51:Object.values(categories).reduce((n,c)=>n+c.declaredSrd51,0),
-      referenceOnly:Object.values(categories).reduce((n,c)=>n+c.referenceOnly,0), metadataFindings:findings.length,
+      referenceOnly:Object.values(categories).reduce((n,c)=>n+c.referenceOnly,0),
+      originalSummaries:Object.values(categories).reduce((n,c)=>n+c.originalSummaries,0), metadataFindings:findings.length,
       publicationRecords:publications.length, referenceObservations:referenceIds.size, referenceFindings:referenceFindings.length, textsIndependentlyClearedByThisAudit:0},
     categories, findings, publications, referenceSections, referenceFindings,
     limitations:['Counts describe bundled metadata, not full catalog coverage or verified permissions.',

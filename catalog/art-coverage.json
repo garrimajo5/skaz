@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "total": 924,
+  "total": 934,
   "counts": {
     "spell": {
-      "total": 319,
+      "total": 329,
       "accepted": 319
     },
     "item": {
@@ -951,8 +951,30 @@
     "draft": [],
     "placeholder": []
   },
-  "missing": [],
-  "uncovered": [],
+  "missing": [
+    "eepc:2014:spell:absorb-elements",
+    "eepc:2014:spell:catapult",
+    "eepc:2014:spell:control-flames",
+    "eepc:2014:spell:erupting-earth",
+    "eepc:2014:spell:ice-knife",
+    "eepc:2014:spell:maelstrom",
+    "eepc:2014:spell:mold-earth",
+    "eepc:2014:spell:shape-water",
+    "eepc:2014:spell:snillocs-snowball-swarm",
+    "eepc:2014:spell:storm-sphere"
+  ],
+  "uncovered": [
+    "eepc:2014:spell:absorb-elements",
+    "eepc:2014:spell:catapult",
+    "eepc:2014:spell:control-flames",
+    "eepc:2014:spell:erupting-earth",
+    "eepc:2014:spell:ice-knife",
+    "eepc:2014:spell:maelstrom",
+    "eepc:2014:spell:mold-earth",
+    "eepc:2014:spell:shape-water",
+    "eepc:2014:spell:snillocs-snowball-swarm",
+    "eepc:2014:spell:storm-sphere"
+  ],
   "errors": [],
-  "complete": true
+  "complete": false
 }
