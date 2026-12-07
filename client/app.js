@@ -294,9 +294,9 @@ function conditionChips(){
  if(typeof SkazConditions==='undefined')return '';
  const names=SkazConditions.names(state.conditions);return names.length?'<div class="quick-conditions" role="group" aria-label="Отмеченные состояния">'+names.map(name=>'<button data-edit-conditions aria-label="Изменить состояние: '+esc(name)+'" '+(SkazStorage.editable()?'':'disabled')+'>'+esc(name)+'</button>').join('')+'</div>':'';
 }
-function editConditions(){
+function editConditions(trigger=null){
  if(!canChange())return;const key=SkazStorage.snapshotKey(),value=SkazConditions.validate(state.conditions);
- modal('<form id="conditions-form"><h2>Состояния персонажа</h2><p>Ручные отметки. Их эффекты, включая завершение концентрации и последствия истощения, проверь по правилам: здесь они не применяются автоматически.</p><fieldset class="condition-options"><legend>Отмеченные состояния</legend>'+Object.entries(SkazConditions.labels).map(([id,name])=>'<label><input type="checkbox" name="condition" value="'+id+'" '+(value.active.includes(id)?'checked':'')+'>'+name+'</label>').join('')+'</fieldset><label for="condition-exhaustion">Истощение</label><select id="condition-exhaustion">'+Array.from({length:7},(_,n)=>'<option value="'+n+'" '+(value.exhaustion===n?'selected':'')+'>'+(n?n+' уровень':'Нет')+'</option>').join('')+'</select><p id="conditions-error" role="alert"></p><div class="dialog-actions"><button type="submit" class="primary">Сохранить состояния</button></div></form>');
+ modal('<form id="conditions-form"><h2>Состояния персонажа</h2><p>Ручные отметки. Их эффекты, включая завершение концентрации и последствия истощения, проверь по правилам: здесь они не применяются автоматически.</p><fieldset class="condition-options"><legend>Отмеченные состояния</legend>'+Object.entries(SkazConditions.labels).map(([id,name])=>'<label><input type="checkbox" name="condition" value="'+id+'" '+(value.active.includes(id)?'checked':'')+'>'+name+'</label>').join('')+'</fieldset><label for="condition-exhaustion">Истощение</label><select id="condition-exhaustion">'+Array.from({length:7},(_,n)=>'<option value="'+n+'" '+(value.exhaustion===n?'selected':'')+'>'+(n?n+' уровень':'Нет')+'</option>').join('')+'</select><p id="conditions-error" role="alert"></p><div class="dialog-actions"><button type="submit" class="primary">Сохранить состояния</button></div></form>',{focusReturn:trigger});
  $('#conditions-form').onsubmit=event=>{event.preventDefault();try{if(key!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой состояния заново.');if(!canChange())return;const next=SkazConditions.validate({active:[...document.querySelectorAll('#conditions-form input:checked')].map(input=>input.value),exhaustion:Number($('#condition-exhaustion').value)});closeModal();if(JSON.stringify(value)===JSON.stringify(next))return;change('Состояния обновлены',()=>{state.conditions=next;log('Состояния',SkazConditions.names(next).join(', ')||'Отметки сняты');});}catch(error){$('#conditions-error').textContent=error.message;}};
 }
 let quickResourceView;
@@ -433,7 +433,14 @@ function patchQuickTracker(current,draft){
  }
  return true;
 }
+function quickConditionFocus(control){
+ if(control?.id==='quick-conditions')return {actionId:control.id};
+ if(control?.hasAttribute?.('data-edit-conditions'))return {conditionName:control.textContent};
+ return null;
+}
 function quickResourceFocus(){
+ const condition=quickConditionFocus(document.activeElement);
+ if(condition)return condition;
  const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
  if(!button){
   const action=document.activeElement?.closest?.('#quick-state :is(button[id], summary[id])');
@@ -447,8 +454,14 @@ function quickResourceFocus(){
 }
 function quickResourceTarget(quick,position){
  if(!position||!quick||quick.hidden)return;
- if(position.actionId){
-  const action=document.getElementById(position.actionId);
+ if(position.conditionName){
+  const marker=[...quick.querySelectorAll('[data-edit-conditions]')]
+   .find(button=>button.textContent===position.conditionName&&!button.disabled);
+  if(marker)return marker;
+ }
+ const actionId=position.conditionName?'quick-conditions':position.actionId;
+ if(actionId){
+  const action=document.getElementById(actionId);
   return action&&quick.contains(action)&&!action.disabled?action:undefined;
  }
  const {field,id,index}=position;
@@ -459,7 +472,12 @@ function quickResourceTarget(quick,position){
 function restoreQuickResourceFocus(quick,position){
  const active=document.activeElement;
  if(active===document.body||active?.disabled&&quick?.contains(active)){
-  quickResourceTarget(quick,position)?.focus({preventScroll:true});
+  const target=quickResourceTarget(quick,position);
+  const condition=quickConditionFocus(target);
+  const menu=condition&&target.closest('.quick-tools');
+  if(menu)menu.open=true;
+  target?.focus({preventScroll:true});
+  if(condition)revealQuickControl(target);
  }
 }
 function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId}={}){
@@ -481,7 +499,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
- const resourceFocus=updateResources?quickResourceFocus():null;
+ const active=document.activeElement;
+ const conditionFocus=page==='play'&&quickResourceView?.context===SkazStorage.contextKey()
+  &&quick.contains(active)&&quickConditionFocus(active);
+ const resourceFocus=conditionFocus||(updateResources?quickResourceFocus():null);
  const resourceViewport=quick.querySelector('.quick-resources')||quick;
  const resourceScroll=updateResources?{top:resourceViewport.scrollTop,left:resourceViewport.scrollLeft}:null;
  if(!retainQuickPanel&&quick.parentElement!==home) home.append(quick);
@@ -764,6 +785,12 @@ function restoreWorkspaceDialogFocus() {
  if (!previous || previous.route !== routeVersion || previous.context !== SkazStorage.contextKey()) return;
  const {trigger,workspaceAction}=previous;
  const focused = document.activeElement;
+ const condition=quickConditionFocus(trigger);
+ if(condition){
+  if(trigger===focused)revealQuickControl(trigger);
+  else restoreQuickResourceFocus($('#quick-state'),condition);
+  return;
+ }
  if(trigger.isConnected&&!trigger.disabled){
   if(workspaceAction&&(focused===document.body||dialog.contains(focused))){
    trigger.focus({preventScroll:true});
@@ -1270,7 +1297,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   return;
  }
  if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
-if(b.dataset?.editConditions!==undefined){editConditions();return;}switch(b.id){case'quick-conditions':editConditions();break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog(b);break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
+if(b.dataset?.editConditions!==undefined){editConditions(b);return;}switch(b.id){case'quick-conditions':editConditions(b);break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog(b);break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});

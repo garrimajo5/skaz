@@ -115,6 +115,47 @@ test('rest returns to its own button and moves only enough to clear the crest or
  assert.deepEqual(JSON.parse(result),['focus',307,-25]);
 });
 
+test('condition dialog reveals its marker or the general control when that marker is removed',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const actions=[],quick=$('#quick-state'),general=$('#quick-conditions'),menu={open:false};
+  const marker={textContent:'Парализован',hasAttribute:name=>name==='data-edit-conditions'};
+  const unrelated={id:'play-summons'};
+  let markers=[marker],scope='current';
+  SkazStorage.contextKey=()=>scope;
+  window.innerHeight=212;
+  $('.bottomnav').getBoundingClientRect=()=>({top:144,height:68});
+  getComputedStyle=()=>({position:'static'});
+  Object.assign(general,{id:'quick-conditions'});
+  for(const [label,target] of [['marker',marker],['conditions',general]]){
+   Object.assign(target,{
+    closest:()=>menu,
+    focus:()=>{document.activeElement=target;actions.push(label+' focus');},
+    scrollIntoView:()=>actions.push(label+' reveal'),
+    getClientRects:()=>[{}],
+    getBoundingClientRect:()=>({top:72,bottom:116,height:44}),
+   });
+  }
+  quick.contains=target=>target===general||target===marker;
+  quick.querySelectorAll=()=>markers;
+  const close=(focus,changedScope=false)=>{
+   workspaceDialogTrigger={trigger:marker,route:routeVersion,context:'current'};
+   scope=changedScope?'other':'current';
+   document.activeElement=focus;
+   restoreWorkspaceDialogFocus();
+  };
+  close(marker);
+  markers=[];
+  close(document.body);
+  close(unrelated);
+  close(document.body,true);
+  return JSON.stringify({actions,opened:menu.open});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{
+  actions:['marker reveal','conditions focus','conditions reveal'],opened:true
+ });
+});
+
 test('a quick reference returns to a replacement with the same kind and catalog ID',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
