@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Confirmed base spell memberships across five additional official sources in the pinned 5e14 catalog. Encode Thoughts is a background-specific reference, outside the base class lists.",
+  "classes": {
+    "bard": [
+      {
+        "spellId": "legacy:2014:spell:antagonize",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Antagonize&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:distort-value",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Distort+Value&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:fast-friends",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188104-fast-friends",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Fast+Friends&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:gift-of-gab",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188118-gift-of-gab",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Gift+of+Gab&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:motivational-speech",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188142-motivational-speech",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Motivational+Speech&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spray-of-cards",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Spray+of+Cards&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "cleric": [
+      {
+        "spellId": "legacy:2014:spell:fast-friends",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188104-fast-friends",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=2&filter-search=Fast+Friends&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:incite-greed",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=2&filter-search=Incite+Greed&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:motivational-speech",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188142-motivational-speech",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=2&filter-search=Motivational+Speech&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "sorcerer": [
+      {
+        "spellId": "legacy:2014:spell:antagonize",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Antagonize&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:distort-value",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Distort+Value&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:gate-seal",
+        "sourceTitle": "Planescape: Adventures in the Multiverse",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Gate+Seal&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:incite-greed",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Incite+Greed&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spirit-of-death",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Spirit+of+Death&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spray-of-cards",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Spray+of+Cards&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:warp-sense",
+        "sourceTitle": "Planescape: Adventures in the Multiverse",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Warp+Sense&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "warlock": [
+      {
+        "spellId": "legacy:2014:spell:antagonize",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Antagonize&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:distort-value",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Distort+Value&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:flock-of-familiars",
+        "sourceTitle": "Lost Laboratory of Kwalish",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Flock+of+Familiars&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:galders-speedy-courier",
+        "sourceTitle": "Lost Laboratory of Kwalish",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Galder%27s+Speedy+Courier&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:gate-seal",
+        "sourceTitle": "Planescape: Adventures in the Multiverse",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Gate+Seal&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:incite-greed",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Incite+Greed&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spirit-of-death",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Spirit+of+Death&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spray-of-cards",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Spray+of+Cards&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:warp-sense",
+        "sourceTitle": "Planescape: Adventures in the Multiverse",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Warp+Sense&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "legacy:2014:spell:antagonize",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Antagonize&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:create-magen",
+        "sourceTitle": "Icewind Dale: Rime of the Frostmaiden",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/654073-create-magen",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Create+Magen&filter-level=7",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:distort-value",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Distort+Value&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:fast-friends",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188104-fast-friends",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Fast+Friends&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:flock-of-familiars",
+        "sourceTitle": "Lost Laboratory of Kwalish",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Flock+of+Familiars&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:frost-fingers",
+        "sourceTitle": "Icewind Dale: Rime of the Frostmaiden",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/654074-frost-fingers",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Frost+Fingers&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:galders-speedy-courier",
+        "sourceTitle": "Lost Laboratory of Kwalish",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Galder%27s+Speedy+Courier&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:galders-tower",
+        "sourceTitle": "Lost Laboratory of Kwalish",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/92693-galders-tower",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Galder%27s+Tower&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:gate-seal",
+        "sourceTitle": "Planescape: Adventures in the Multiverse",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Gate+Seal&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:gift-of-gab",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188118-gift-of-gab",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Gift+of+Gab&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:incite-greed",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Incite+Greed&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:jims-glowing-coin",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188126-jims-glowing-coin",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Jim%27s+Glowing+Coin&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:jims-magic-missile",
+        "sourceTitle": "Acquisitions Incorporated",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/188129-jims-magic-missile",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Jim%27s+Magic+Missile&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spirit-of-death",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Spirit+of+Death&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spray-of-cards",
+        "sourceTitle": "The Book of Many Things",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Spray+of+Cards&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:warp-sense",
+        "sourceTitle": "Planescape: Adventures in the Multiverse",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Warp+Sense&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ]
+  },
+  "backgroundOnly": [
+    {
+      "spellId": "legacy:2014:spell:encode-thoughts",
+      "legacyCardUrl": "https://www.dndbeyond.com/spells/83532-encode-thoughts",
+      "background": "Dimir Operative",
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/ggtr",
+      "eligibilityEvidence": "https://www.dndbeyond.com/forums/d-d-beyond-general/bugs-support/63598-dimir-operative-spells#c9",
+      "verifiedOn": "2026-12-08"
+    }
+  ]
+}
