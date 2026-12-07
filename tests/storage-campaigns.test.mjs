@@ -2940,7 +2940,7 @@ test('a section write refreshes the current catalog in place only for a new cons
   }
 });
 
-for(const operation of ['charges','remove']){
+for(const operation of ['charges','remove','add','undo']){
  for(const destination of ['library','spells']){
   test(`a late inventory ${operation} confirmation preserves ${destination} only for a consistent new snapshot`,async()=>{
    const responses=[
@@ -2952,7 +2952,7 @@ for(const operation of ['charges','remove']){
    ];
    for(const {label,revision,campaignId,replayed,spellbook,retained} of responses){
     const gate=Promise.withResolvers(),renders=[],writes=[];
-    const postUrl='/api/inventory/'+operation;
+    const postUrl=operation==='add'?'/api/inventory':'/api/inventory/'+operation;
     const wand={catalogId:'test:wand',quantity:1,chargeCounts:[null],entry:{id:'test:wand',name:{ru:'Палочка',en:'Wand'},item:{charges:{max:7,recharge:'Вручную'}}}};
     const potion={catalogId:'test:potion',quantity:1,entry:{item:{type:'potion'}}};
     const h=harness(memory(),memory(),async(url,options)=>{
@@ -2961,10 +2961,13 @@ for(const operation of ['charges','remove']){
       await gate.promise;
       return response({...payload(revision,campaignId),replayed,...(spellbook?{spellbook}:{})});
      }
+     if(url==='/api/inventory')return response({revision:0,context:payload(0).context,entries:[],undo:{mutationId:'target-operation',label:'Списание'}});
      return response(payload(0));
     });
     await h.api.boot();
-    h.document.body={dataset:{page:'play'}};
+    const origin=['add','undo'].includes(operation)?'inventory':'play';
+    h.setPage(origin);
+    h.document.body={dataset:{page:origin}};
     h.setRender((name,options)=>renders.push([name,options?.resourceSettled]));
     let save;
     if(operation==='charges'){
@@ -2973,9 +2976,17 @@ for(const operation of ['charges','remove']){
      h.get('#charges-operation').value='set';
      h.get('#charges-amount').value='2';
      save=h.get('#charges-form').onsubmit({preventDefault(){}});
-    }else{
+    }else if(operation==='remove'){
      save=h.api.spendInventoryOne(potion,h.api.snapshotKey());
+    }else if(operation==='add'){
+     h.api.addInventory(inventoryEntry);
+     h.get('#inventory-quantity').value='1';
+     save=h.get('#inventory-add-form').onsubmit({preventDefault(){}});
+    }else{
+     await h.api.inventory();
+     save=h.get('#inventory-undo').onclick();
     }
+    h.setPage(destination);
     h.document.body.dataset.page=destination;
     gate.resolve();
     await save;
