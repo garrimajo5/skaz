@@ -292,7 +292,9 @@ function deathDialog(){const d=SkazHealth.deathState(state.hp,state.deathSaves),
 function confirmDeath(apply,key){modal('<h2>Подтвердить гибель?</h2><p>Это действие приведёт к состоянию «Погиб». Можно отменить его после применения.</p><button id="confirm-death" class="primary">Подтвердить гибель</button><button id="cancel-death">Отказаться</button>');let used=false;$('#confirm-death').onclick=()=>{if(used)return;if(key!==SkazStorage.snapshotKey())return toast('Игра изменилась. Проверь действие заново');used=true;apply();};$('#cancel-death').onclick=closeModal;}
 function conditionChips(){
  if(typeof SkazConditions==='undefined')return '';
- const names=SkazConditions.names(state.conditions);return names.length?'<div class="quick-conditions" role="group" aria-label="Отмеченные состояния">'+names.map(name=>'<button data-edit-conditions aria-label="Изменить состояние: '+esc(name)+'" '+(SkazStorage.editable()?'':'disabled')+'>'+esc(name)+'</button>').join('')+'</div>':'';
+ const markers=SkazConditions.markers(state.conditions);
+ return markers.length?'<div class="quick-conditions" role="group" aria-label="Отмеченные состояния">'+markers.map(({id,label})=>
+  '<button data-edit-conditions="'+id+'" aria-label="Изменить состояние: '+esc(label)+'" '+(SkazStorage.editable()?'':'disabled')+'>'+esc(label)+'</button>').join('')+'</div>':'';
 }
 function editConditions(trigger=null){
  if(!canChange())return;const key=SkazStorage.snapshotKey(),value=SkazConditions.validate(state.conditions);
@@ -435,12 +437,12 @@ function patchQuickTracker(current,draft){
 }
 function quickConditionFocus(control){
  if(control?.id==='quick-conditions')return {actionId:control.id};
- if(control?.hasAttribute?.('data-edit-conditions'))return {conditionName:control.textContent};
+ if(control?.dataset?.editConditions)return {conditionId:control.dataset.editConditions};
  return null;
 }
 function quickResourceFocus(){
  const condition=quickConditionFocus(document.activeElement);
- if(condition)return condition;
+ if(condition)return page==='play'&&quickResourceView?.context===SkazStorage.contextKey()?condition:null;
  const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
  if(!button){
   const action=document.activeElement?.closest?.('#quick-state :is(button[id], summary[id])');
@@ -454,12 +456,12 @@ function quickResourceFocus(){
 }
 function quickResourceTarget(quick,position){
  if(!position||!quick||quick.hidden)return;
- if(position.conditionName){
+ if(position.conditionId){
   const marker=[...quick.querySelectorAll('[data-edit-conditions]')]
-   .find(button=>button.textContent===position.conditionName&&!button.disabled);
+   .find(button=>button.dataset.editConditions===position.conditionId&&!button.disabled);
   if(marker)return marker;
  }
- const actionId=position.conditionName?'quick-conditions':position.actionId;
+ const actionId=position.conditionId?'quick-conditions':position.actionId;
  if(actionId){
   const action=document.getElementById(actionId);
   return action&&quick.contains(action)&&!action.disabled?action:undefined;
@@ -499,10 +501,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
- const active=document.activeElement;
- const conditionFocus=page==='play'&&quickResourceView?.context===SkazStorage.contextKey()
-  &&quick.contains(active)&&quickConditionFocus(active);
- const resourceFocus=conditionFocus||(updateResources?quickResourceFocus():null);
+ const capturedResourceFocus=quickResourceFocus();
+ const conditionFocus=capturedResourceFocus?.conditionId||capturedResourceFocus?.actionId==='quick-conditions';
+ const resourceFocus=updateResources||conditionFocus?capturedResourceFocus:null;
  const resourceViewport=quick.querySelector('.quick-resources')||quick;
  const resourceScroll=updateResources?{top:resourceViewport.scrollTop,left:resourceViewport.scrollLeft}:null;
  if(!retainQuickPanel&&quick.parentElement!==home) home.append(quick);

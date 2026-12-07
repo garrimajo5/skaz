@@ -119,7 +119,8 @@ test('condition dialog reveals its marker or the general control when that marke
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
   const actions=[],quick=$('#quick-state'),general=$('#quick-conditions'),menu={open:false};
-  const marker={textContent:'Парализован',hasAttribute:name=>name==='data-edit-conditions'};
+  const marker={textContent:'Истощение 1',dataset:{editConditions:'exhaustion'}};
+  const renamed={textContent:'Истощение 2',dataset:{editConditions:'exhaustion'}};
   const unrelated={id:'play-summons'};
   let markers=[marker],scope='current';
   SkazStorage.contextKey=()=>scope;
@@ -127,7 +128,7 @@ test('condition dialog reveals its marker or the general control when that marke
   $('.bottomnav').getBoundingClientRect=()=>({top:144,height:68});
   getComputedStyle=()=>({position:'static'});
   Object.assign(general,{id:'quick-conditions'});
-  for(const [label,target] of [['marker',marker],['conditions',general]]){
+  for(const [label,target] of [['marker',marker],['renamed',renamed],['conditions',general]]){
    Object.assign(target,{
     closest:()=>menu,
     focus:()=>{document.activeElement=target;actions.push(label+' focus');},
@@ -145,6 +146,8 @@ test('condition dialog reveals its marker or the general control when that marke
    restoreWorkspaceDialogFocus();
   };
   close(marker);
+  markers=[renamed];
+  close(document.body);
   markers=[];
   close(document.body);
   close(unrelated);
@@ -152,7 +155,7 @@ test('condition dialog reveals its marker or the general control when that marke
   return JSON.stringify({actions,opened:menu.open});
  })()`);
  assert.deepEqual(JSON.parse(result),{
-  actions:['marker reveal','conditions focus','conditions reveal'],opened:true
+  actions:['marker reveal','renamed focus','renamed reveal','conditions focus','conditions reveal'],opened:true
  });
 });
 

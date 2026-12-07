@@ -5,6 +5,8 @@ test('2014 manual conditions reject unknown ids, duplicates, malformed levels an
  assert.deepEqual(Conditions.validate(),{active:[],exhaustion:0});assert.equal(Object.keys(Conditions.labels).length,14);
  const source={active:['prone','poisoned'],exhaustion:6};assert.deepEqual(Conditions.validate(source),{active:['poisoned','prone'],exhaustion:6});assert.deepEqual(source.active,['prone','poisoned']);
  for(const bad of [null,[],{}, {active:['constructor'],exhaustion:0},{active:['prone','prone'],exhaustion:0},{active:[],exhaustion:7},{active:[],exhaustion:-1},{active:[],exhaustion:1.5},{active:[],exhaustion:'2'},{active:[],exhaustion:0,other:true}]){assert.throws(()=>Conditions.validate(bad));assert.throws(()=>validateState({...structuredClone(seed),conditions:bad}),{status:422});}
+ assert.deepEqual(Conditions.markers(marks).map(({id})=>id),['poisoned','prone','exhaustion']);
+ assert.deepEqual(Conditions.markers({active:[],exhaustion:3}),[{id:'exhaustion',label:'Истощение 3'}]);
  assert.deepEqual(Conditions.names(marks),['Отравлен','Сбит с ног','Истощение 2']);assert.equal(validateState(seed).conditions,undefined);
 });
 test('conditions survive restart and exact retry; stale or old clients cannot overwrite them; resources stay manual',()=>{
