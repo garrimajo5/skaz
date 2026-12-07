@@ -182,7 +182,7 @@ function orderMatches(matches, sort) {
 
 function hasInstalledSummary(catalog, link) {
   const verifiedId = summaryIdsByLink.get(link);
-  const legacySpellSlug = link.level <= 7 && publisherSpellUrl.test(link.source.url)
+  const legacySpellSlug = link.level <= 9 && publisherSpellUrl.test(link.source.url)
     ? new URL(link.source.url).pathname.replace(/^\/spells\/\d+-/, '') : null;
   const id = verifiedId ?? (legacySpellSlug ? 'legacy:2014:spell:' + legacySpellSlug : null);
   if (!id) return false;
