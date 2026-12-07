@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "wildemount-dunamancy-spells",
+  "sourceUrl": "https://www.dndbeyond.com/posts/757-spell-spotlight-dunamancy",
+  "counts": {
+    "direct": 9,
+    "transfer": 1,
+    "none": 5
+  },
+  "entries": {
+    "legacy:2014:spell:sapping-sting": {
+      "observationId": "dndsu:spells:2441",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416808-sapping-sting",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2441-sapping-sting/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "legacy:2014:spell:gift-of-alacrity": {
+      "observationId": "dndsu:spells:2442",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/176233-gift-of-alacrity",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2442-gift-of-alacrity/",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:magnify-gravity": {
+      "observationId": "dndsu:spells:2444",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416804-magnify-gravity",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2444-magnify-gravity/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:fortunes-favor": {
+      "observationId": "dndsu:spells:2445",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/176232-fortunes-favor",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2445-fortunes-favor/",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:immovable-object": {
+      "observationId": "dndsu:spells:2446",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416803-immovable-object",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2446-immovable-object/",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:wristpocket": {
+      "observationId": "dndsu:spells:2447",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416812-wristpocket",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2447-wristpocket/",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:pulse-wave": {
+      "observationId": "dndsu:spells:2448",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416805-pulse-wave",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2448-pulse-wave/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:gravity-sinkhole": {
+      "observationId": "dndsu:spells:2449",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416802-gravity-sinkhole",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2449-gravity-sinkhole/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:temporal-shunt": {
+      "observationId": "dndsu:spells:2450",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416809-temporal-shunt",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2450-temporal-shunt/",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:gravity-fissure": {
+      "observationId": "dndsu:spells:2451",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416801-gravity-fissure",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2451-gravity-fissure/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:tether-essence": {
+      "observationId": "dndsu:spells:2452",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416810-tether-essence",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2452-tether-essence/",
+      "damage": {
+        "kind": "transfer"
+      }
+    },
+    "legacy:2014:spell:dark-star": {
+      "observationId": "dndsu:spells:2453",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416800-dark-star",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2453-dark-star/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:reality-break": {
+      "observationId": "dndsu:spells:2454",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416807-reality-break",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2454-reality-break/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold",
+          "force",
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:ravenous-void": {
+      "observationId": "dndsu:spells:2455",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416806-ravenous-void",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2455-ravenous-void/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:time-ravage": {
+      "observationId": "dndsu:spells:2456",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/416811-time-ravage",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2456-time-ravage/",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    }
+  }
+}
