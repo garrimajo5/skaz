@@ -779,6 +779,21 @@ function restoreWorkspaceDialogFocus() {
   revealQuickControl(menu);
  }
 }
+function revealWorkspaceDialogTrigger(target){
+ if(target.id==='advance-class')revealAboveWorkspaceDock(target);
+ else if(target.id==='book-add-spell')revealBookDialogTrigger(target);
+ else revealPlayDialogTrigger(target);
+}
+function revealBookDialogTrigger(target){
+ const brand=$('#sync-status');
+ if(getComputedStyle(brand).position!=='fixed')return;
+ const crest=$('#session-menu-trigger').getBoundingClientRect();
+ const bounds=target.getBoundingClientRect();
+ if(bounds.left>=crest.right||bounds.right<=crest.left||bounds.bottom<=crest.top||bounds.top>=crest.bottom)return;
+ const clearTop=crest.bottom+8;
+ const {bottom}=workspaceVerticalBounds(window.visualViewport);
+ if(clearTop+bounds.height<=bottom)window.scrollBy({top:Math.floor(bounds.top-clearTop),behavior:'instant'});
+}
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
@@ -837,21 +852,6 @@ function revealPlayDialogTrigger(target){
  if(bottom>top&&(center<=top||center>=bottom)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
-}
-function revealWorkspaceDialogTrigger(target){
- if(target.id==='advance-class')revealAboveWorkspaceDock(target);
- else if(target.id==='book-add-spell')revealBookDialogTrigger(target);
- else revealPlayDialogTrigger(target);
-}
-function revealBookDialogTrigger(target){
- const brand=$('#sync-status');
- if(getComputedStyle(brand).position!=='fixed')return;
- const crest=$('#session-menu-trigger').getBoundingClientRect();
- const bounds=target.getBoundingClientRect();
- if(bounds.left>=crest.right||bounds.right<=crest.left||bounds.bottom<=crest.top||bounds.top>=crest.bottom)return;
- const clearTop=crest.bottom+8;
- const {bottom}=workspaceVerticalBounds(window.visualViewport);
- if(clearTop+bounds.height<=bottom)window.scrollBy({top:Math.floor(bounds.top-clearTop),behavior:'instant'});
 }
 function revealAboveWorkspaceDock(target){
  if(!target)return;
