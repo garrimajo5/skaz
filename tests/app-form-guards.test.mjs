@@ -82,6 +82,54 @@ test('closing a play dialog reveals the focused command only when the dock cover
  assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
 });
 
+test('closing the book picker reveals its button only when the fixed crest hides it',()=>{
+ const h=harness({hash:'#spells'});
+ const result=h.run(`(()=>{
+  const calls=[],dialog=$('#dialog'),original=$('#book-add-spell'),brand=$('#sync-status');
+  const crest=$('#session-menu-trigger'),nav=$('.bottomnav'),elsewhere={tagName:'INPUT'};
+  const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,width,height});
+  let fixed=true,scope='first',buttonBounds=rect(20,18,140,44),navTop=120;
+  window.innerHeight=212;
+  crest.getBoundingClientRect=()=>rect(8,8,44,44);
+  nav.getBoundingClientRect=()=>rect(0,navTop,700,212-navTop);
+  getComputedStyle=element=>({position:element===brand&&fixed?'fixed':'static'});
+  window.scrollBy=options=>calls.push(options.top);
+  SkazStorage.contextKey=()=>scope;
+  original.id='book-add-spell';
+  original.getBoundingClientRect=()=>buttonBounds;
+  original.focus=()=>{calls.push('focus');document.activeElement=original;};
+  const close=({changedRoute=false,changedContext=false,focus=original,connected=true}={})=>{
+   scope='first';
+   const trigger=connected?original:{id:original.id,isConnected:false};
+   original.isConnected=true;
+   document.activeElement=focus;
+   workspaceDialogTrigger={trigger,route:routeVersion,context:scope};
+   if(changedRoute)routeVersion++;
+   if(changedContext)scope='other';
+   dialog.open=false;
+   restoreWorkspaceDialogFocus();
+  };
+  close();
+  close({focus:document.body});
+  close({connected:false,focus:document.body});
+  close({changedRoute:true});
+  close({changedContext:true});
+  close({focus:elsewhere});
+  buttonBounds=rect(20,72,140,44);
+  close();
+  buttonBounds=rect(80,18,140,44);
+  close();
+  buttonBounds=rect(20,18,140,44);
+  fixed=false;
+  close();
+  fixed=true;
+  navTop=95;
+  close();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-42,'focus',-42,'focus',-42]);
+});
+
 test('a reduced keyboard viewport reveals catalog search without moving a visible field',()=>{
  const h=harness();
  const result=h.run(`

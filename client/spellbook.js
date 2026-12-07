@@ -257,7 +257,7 @@ const SkazSpellbook = (() => {
             document.getElementById('book-add-spell')?.focus({preventScroll:true});
           }
         },{returnToSearch});
-      });
+      },b);
       return;
     }
     if(['prepared','known','all'].includes(b.dataset.bookScope)){scope=b.dataset.bookScope;draft.scope=scope;offset=0;refreshFilters();return;}
