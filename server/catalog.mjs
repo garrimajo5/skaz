@@ -164,9 +164,17 @@ export function isReviewedCatalogEntry(entry) {
     const {bundle, upgrades} = bundledCatalog();
     // Reviewed packages can be installed independently of the bundled library.
     // Reviewing a package only makes an exact installed card visible.
-    const spellSummaryPack = JSON.parse(readFileSync(new URL('../catalog/eepc-2014-spell-summaries.json', import.meta.url), 'utf8'));
-    const cards = [...validateCatalog(bundle), ...validateCatalog(spellSummaryPack)];
-    reviewedBundle = {byId: new Map(cards.map(card => [card.id, card])), upgrades};
+    const byId = new Map(validateCatalog(bundle).map(card => [card.id, card]));
+    for (const file of ['eepc-2014-spell-summaries.json', 'eepc-2014-low-circle-summaries.json']) {
+      const pack = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
+      for (const card of validateCatalog(pack)) {
+        if (card.source.usage !== 'original-summary' || byId.has(card.id)) {
+          throw new AppError(500, 'Пакет сводок содержит неподходящую или повторную запись');
+        }
+        byId.set(card.id, card);
+      }
+    }
+    reviewedBundle = {byId, upgrades};
   }
   const current = reviewedBundle.byId.get(entry?.id);
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, reviewedBundle.upgrades)));

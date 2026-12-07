@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "eepc:2014:spell:create-bonfire",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Сотворение костра",
+        "en": "Create Bonfire"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2373-create-bonfire",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "Карточка издателя в D&D Beyond, ID 2373; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимое место на земле в пределах дистанции. Магический костёр занимает куб со стороной 5 фт до конца заклинания. Существо совершает спасбросок Ловкости, если находится в кубе при появлении огня, впервые за ход входит в куб или заканчивает там ход. При провале оно получает 1к8 урона огнём. Горючие предметы в кубе загораются, если их никто не носит и не держит.\nС 5-го уровня персонажа урон 2к8, с 11-го — 3к8, с 17-го — 4к8.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Концентрация, до 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:frostbite",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Обморожение",
+        "en": "Frostbite"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=18",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 18; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери одно видимое существо в пределах дистанции. Оно совершает спасбросок Телосложения. При провале получает 1к6 урона холодом и совершает с помехой свою следующую атаку оружием, если она произойдёт до конца его следующего хода.\nС 5-го уровня персонажа урон 2к6, с 11-го — 3к6, с 17-го — 4к6.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:gust",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Шквал",
+        "en": "Gust"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=19",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 19; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимую точку в пределах дистанции и один эффект.\n• Одно существо размером со Среднее или меньше совершает спасбросок Силы. При провале его отталкивает от тебя на расстояние до 5 фт.\n• Оттолкни от себя на расстояние до 10 фт предмет весом до 5 фунтов, который никто не носит и не держит. Толчок не наносит урона.\n• Создай безвредное движение воздуха, например шелест листвы или хлопок ставней.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:magic-stone",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Волшебный камень",
+        "en": "Magic Stone"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 20; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Коснись одного, двух или трёх камешков. Пока они зачарованы, ты или другое существо можете метнуть камешек рукой либо из пращи и совершить дальнобойную атаку заклинанием. При броске рукой дальность 60 фт. Другой метатель использует твой модификатор заклинательной характеристики для атаки. Попадание наносит 1к6 + твой модификатор заклинательной характеристики дробящего урона.\nПосле атаки зачарование потраченного камешка заканчивается при любом результате. Следующее наложение прекращает все оставшиеся эффекты прежнего.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "transmutation",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "1 минута",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:thunderclap",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Раскат грома",
+        "en": "Thunderclap"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2401-thunderclap",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "Карточка издателя в D&D Beyond, ID 2401; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Звук слышен на расстоянии до 100 фт. Каждое существо в пределах 5 фт от тебя, кроме тебя самого, совершает спасбросок Телосложения. При провале оно получает 1к6 урона громом.\nС 5-го уровня персонажа урон 2к6, с 11-го — 3к6, с 17-го — 4к6.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 5
+        },
+        "components": [
+          "S"
+        ],
+        "duration": "Мгновенно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:beast-bond",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Звериные узы",
+        "en": "Beast Bond"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 15; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Коснись дружелюбного к тебе или очарованного тобой зверя. Если его Интеллект 4 или выше, заклинание проваливается. Иначе до конца заклинания вы можете общаться мысленно, пока видите друг друга. Зверь понимает твои сообщения и может отвечать простыми эмоциями и образами. Пока связь действует, его броски атаки по существам в пределах 5 фт от тебя получают преимущество, если ты видишь эти существа.\nМатериальный компонент: кусочек меха, завёрнутый в ткань.",
+      "links": [],
+      "spell": {
+        "level": 1,
+        "school": "divination",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Концентрация, до 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:earth-tremor",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Дрожь земли",
+        "en": "Earth Tremor"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2378-earth-tremor",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "Карточка издателя в D&D Beyond, ID 2378; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Вызови толчок земли в радиусе 10 фт от себя. Все существа в области, кроме тебя, совершают спасбросок Ловкости. При провале существо получает 1к6 дробящего урона и падает ничком.\nЕсли грунт в затронутой области состоит из рыхлой земли или камня, эта область становится труднопроходимой, пока их не расчистят. Ручная расчистка каждого участка диаметром 5 фт занимает не меньше минуты.\nЗа каждый круг ячейки выше 1-го урон увеличивается на 1к6.",
+      "links": [],
+      "spell": {
+        "level": 1,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 10
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:aganazzars-scorcher",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Пекло Аганаззара",
+        "en": "Aganazzar’s Scorcher"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 15; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери направление. От тебя проходит полоса огня длиной 30 фт и шириной 5 фт. Каждое существо в полосе совершает спасбросок Ловкости. Провал означает 3к8 урона огнём, успех — половину выпавшего урона.\nЗа каждый круг ячейки выше 2-го урон растёт на 1к8.\nМатериальный компонент: чешуйка красного дракона.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Мгновенно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:dust-devil",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Пылевой вихрь",
+        "en": "Dust Devil"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 17; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимый незанятый куб воздуха со стороной 5 фт в пределах 60 фт. В нём появляется вихрь до конца заклинания. Если существо заканчивает ход в пределах 5 фт от вихря, оно совершает спасбросок Силы. При провале получает 1к8 дробящего урона и отлетает на 10 фт от вихря. При успехе получает половину урона и остаётся на месте.\nБонусным действием перемести вихрь до 30 фт в любом направлении. Если он проходит над песком, пылью, рыхлой землёй или мелким гравием, вокруг возникает облако радиусом 10 фт. Оно делает область сильно заслонённой до начала твоего следующего хода.\nЗа каждый круг ячейки выше 2-го урон растёт на 1к8. Материальный компонент: щепотка пыли.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Концентрация, до 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:earthbind",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Узы земли",
+        "en": "Earthbind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 17; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери одно видимое существо в пределах дистанции. При провале спасброска Силы его скорость полёта падает до 0 до конца заклинания. Существо в воздухе безопасно опускается на землю по 60 фт за раунд до приземления или окончания заклинания.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 300
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "Концентрация, до 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:maximilians-earthen-grasp",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Земляная хватка Максимилиана",
+        "en": "Maximilian’s Earthen Grasp"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2392-maximilians-earthen-grasp",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "Карточка издателя в D&D Beyond, ID 2392; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимый незанятый квадрат земли со стороной 5 фт в пределах 30 фт. Из него поднимается ладонь размером со Среднее и тянется к одному видимому существу в пределах 5 фт от руки. При провале спасброска Силы цель получает 2к6 дробящего урона и становится опутанной до конца заклинания.\nДействием прикажи сжать опутанную цель. Она совершает спасбросок Силы и получает 2к6 дробящего урона при провале или половину при успехе. Опутанная цель может потратить действие на проверку Силы против СЛ твоих заклинаний и при успехе высвободиться.\nДействием прикажи руке схватить другую цель либо переместиться на другой незанятый участок в пределах дистанции. В обоих случаях она отпускает прежнюю цель.\nМатериальный компонент: крошечная глиняная ладонь.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Концентрация, до 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:pyrotechnics",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Пиротехника",
+        "en": "Pyrotechnics"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2396-pyrotechnics",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "Карточка издателя в D&D Beyond, ID 2396; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимое немагическое пламя в пределах дистанции, которое умещается в куб со стороной 5 фт. Можешь погасить выбранное пламя. Если его погасить, выбери один результат.\n• Вспышка. Существа в пределах 10 фт от выбранной области пламени совершают спасбросок Телосложения. При провале они ослеплены до конца твоего следующего хода.\n• Дым. Густой дым заполняет область радиусом 20 фт от выбранной области пламени, огибая углы. Он делает область сильно заслонённой. Дым рассеивается через минуту или раньше от сильного ветра.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "eepc:2014:spell:skywrite",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Небесные письмена",
+        "en": "Skywrite"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "EEPC 2016, с. 22; проверено 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка игровых правил СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Запиши до десяти слов облаками в видимой части неба. Слова сохраняют форму и положение до конца заклинания. Сильный ветер может рассеять облака и досрочно прекратить эффект.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "sight"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Концентрация, до 1 часа",
+        "concentration": true,
+        "ritual": true
+      }
+    }
+  ]
+}
