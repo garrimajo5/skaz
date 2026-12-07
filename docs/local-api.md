@@ -557,7 +557,7 @@ targetMutationId. Обратное фактическое приращение �
 ### Фильтры и сортировка справочника 2014
 
 `GET /api/catalog` принимает `source` (точное название источника), для
-заклинаний — `spellClass` (проверенные списки SRD 5.1, подтверждённые карточки PHB 2014 и Elemental Evil), `spellSubclass` (проверенные
+заклинаний — `spellClass` (проверенные базовые списки, включая Изобретателя 2014, код `artificer`), `spellSubclass` (проверенные
 дополнительные списки), `component` (V, S, M через запятую, все выбранные
 должны присутствовать), `castingGroup` (action, bonus, reaction, long),
 для бестиария — `movement` (walk, fly, swim, climb, burrow) и `alignment`.
@@ -568,7 +568,7 @@ targetMutationId. Обратное фактическое приращение �
 подтверждённым содержимым и совпадающей страницей закреплённого SRD 5.1.
 Существа с неизвестным значением появляются при поиске без этого фильтра.
 
-Классовые связи перечислены в реестрах [PHB 2014](../catalog/phb-2014-class-spells.json), [Elemental Evil](../catalog/eepc-2014-class-spells.json) и [Xanathar](../catalog/xge-2014-class-spells.json). Фильтр применяет их к установленным карточкам проверенной версии. Он не меняет книгу, прогресс и доступ персонажа к заклинаниям. Дополнительные списки TCE и подклассовые списки проверяются отдельно.
+Классовые связи перечислены в реестрах [PHB 2014](../catalog/phb-2014-class-spells.json), [Elemental Evil](../catalog/eepc-2014-class-spells.json), [Xanathar](../catalog/xge-2014-class-spells.json), [Tasha](../catalog/tce-2014-class-spells.json) и [Изобретатель](../catalog/artificer-2014-class-spells.json). Фильтр применяет их к установленным карточкам проверенной версии. Он не меняет книгу, прогресс и доступ персонажа к заклинаниям. Дополнительные списки TCE и подклассовые списки проверяются отдельно.
 
 Для бестиария `language` принимает один вариант из `filters.monsterLanguages`.
 `speaks:common` означает явно названный язык речи, `understands:common` означает

@@ -105,13 +105,24 @@ const equipmentTypes = {item: itemTypes, artifact: artifactTypes};
 const equipmentDetails = entry => entry.item ?? entry.artifact;
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
-const classLists = JSON.parse(readFileSync(new URL('../catalog/srd51-class-spells.json', import.meta.url), 'utf8')).classes;
+const classListFiles = [
+  'srd51-class-spells.json',
+  'phb-2014-class-spells.json',
+  'eepc-2014-class-spells.json',
+  'xge-2014-class-spells.json',
+  'tce-2014-class-spells.json',
+  'artificer-2014-class-spells.json',
+];
+const spellsByClass = new Map();
+for (const file of classListFiles) {
+  const {classes} = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
+  for (const [classId, spells] of Object.entries(classes)) {
+    const ids = spellsByClass.get(classId) ?? new Set();
+    for (const {spellId} of spells) ids.add(spellId);
+    spellsByClass.set(classId, ids);
+  }
+}
 const subclassReference = JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json', import.meta.url), 'utf8'));
-const additionalClassLists = ['phb-2014-class-spells.json', 'eepc-2014-class-spells.json', 'xge-2014-class-spells.json']
-  .map(file => JSON.parse(readFileSync(new URL('../catalog/'+file, import.meta.url), 'utf8')).classes);
-const spellsByClass = new Map(Object.entries(classLists).map(([id, spells]) => [
-  id, new Set([...spells, ...additionalClassLists.flatMap(list => list[id] ?? [])].map(row => row.spellId)),
-]));
 const subclassLists = subclassReference.subclasses.flatMap(({id, classId, name, spellTables = []}) =>
   spellTables.map(table => ({
     id: spellTables.length === 1 ? id : id + ':' + table.sourceHeading.toLowerCase().replace(/[^a-z0-9]+/g, '-'),

@@ -1,0 +1,909 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Base Artificer memberships confirmed in the pinned DnD.su 5e14 index and by exact publisher card link. Subclass and optional memberships are separate.",
+  "classes": {
+    "artificer": [
+      {
+        "spellId": "eepc:2014:spell:create-bonfire",
+        "level": 0,
+        "observationId": "dndsu:spells:410",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2373-create-bonfire",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2373-create-bonfire",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:frostbite",
+        "level": 0,
+        "observationId": "dndsu:spells:396",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2382-frostbite",
+        "reviewedSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=18",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:magic-stone",
+        "level": 0,
+        "observationId": "dndsu:spells:378",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2391-magic-stone",
+        "reviewedSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:thunderclap",
+        "level": 0,
+        "observationId": "dndsu:spells:407",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2401-thunderclap",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2401-thunderclap",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:booming-blade",
+        "level": 0,
+        "observationId": "dndsu:spells:458",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2410-booming-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:green-flame-blade",
+        "level": 0,
+        "observationId": "dndsu:spells:459",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2411-green-flame-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:lightning-lure",
+        "level": 0,
+        "observationId": "dndsu:spells:460",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2412-lightning-lure",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:sword-burst",
+        "level": 0,
+        "observationId": "dndsu:spells:461",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2413-sword-burst",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "phb:2014:spell:thorn-whip",
+        "level": 0,
+        "observationId": "dndsu:spells:348",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:acid-splash",
+        "level": 0,
+        "observationId": "dndsu:spells:13",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1989-acid-splash",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:dancing-lights",
+        "level": 0,
+        "observationId": "dndsu:spells:234",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2057-dancing-lights",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=133",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:fire-bolt",
+        "level": 0,
+        "observationId": "dndsu:spells:204",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2103-fire-bolt",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=144",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:guidance",
+        "level": 0,
+        "observationId": "dndsu:spells:105",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2132-guidance",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=151",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:light",
+        "level": 0,
+        "observationId": "dndsu:spells:307",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2166-light",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=159",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:mage-hand",
+        "level": 0,
+        "observationId": "dndsu:spells:26",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2173-mage-hand",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=160",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:mending",
+        "level": 0,
+        "observationId": "dndsu:spells:258",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2187-mending",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=164",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:message",
+        "level": 0,
+        "observationId": "dndsu:spells:331",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2188-message",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=164",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:poison-spray",
+        "level": 0,
+        "observationId": "dndsu:spells:63",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2208-poison-spray",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=169",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:prestidigitation",
+        "level": 0,
+        "observationId": "dndsu:spells:91",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2213-prestidigitation",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=170",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:ray-of-frost",
+        "level": 0,
+        "observationId": "dndsu:spells:149",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2226-ray-of-frost",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=174",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:resistance",
+        "level": 0,
+        "observationId": "dndsu:spells:332",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2231-resistance",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:shocking-grasp",
+        "level": 0,
+        "observationId": "dndsu:spells:66",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2250-shocking-grasp",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=179",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:spare-the-dying",
+        "level": 0,
+        "observationId": "dndsu:spells:94",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=0&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2257-spare-the-dying",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=181",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:absorb-elements",
+        "level": 1,
+        "observationId": "dndsu:spells:401",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2368-absorb-elements",
+        "reviewedSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:catapult",
+        "level": 1,
+        "observationId": "dndsu:spells:386",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2372-catapult",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2372-catapult",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:snare",
+        "level": 1,
+        "observationId": "dndsu:spells:463",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14600-snare",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/14600-snare",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-caustic-brew",
+        "level": 1,
+        "observationId": "dndsu:spells:3047",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:alarm",
+        "level": 1,
+        "observationId": "dndsu:spells:313",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1991-alarm",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:cure-wounds",
+        "level": 1,
+        "observationId": "dndsu:spells:145",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2056-cure-wounds",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=132",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:detect-magic",
+        "level": 1,
+        "observationId": "dndsu:spells:195",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2065-detect-magic",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=134",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:disguise-self",
+        "level": 1,
+        "observationId": "dndsu:spells:157",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2069-disguise-self",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=135",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:expeditious-retreat",
+        "level": 1,
+        "observationId": "dndsu:spells:257",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2088-expeditious-retreat",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=141",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:faerie-fire",
+        "level": 1,
+        "observationId": "dndsu:spells:207",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2091-faerie-fire",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=141",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:false-life",
+        "level": 1,
+        "observationId": "dndsu:spells:287",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2093-false-life",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=142",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:feather-fall",
+        "level": 1,
+        "observationId": "dndsu:spells:223",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2095-feather-fall",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=142",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:grease",
+        "level": 1,
+        "observationId": "dndsu:spells:315",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2127-grease",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=150",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:identify",
+        "level": 1,
+        "observationId": "dndsu:spells:210",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2152-identify",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=155",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:jump",
+        "level": 1,
+        "observationId": "dndsu:spells:286",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2161-jump",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:longstrider",
+        "level": 1,
+        "observationId": "dndsu:spells:316",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2171-longstrider",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=160",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:purify-food-and-drink",
+        "level": 1,
+        "observationId": "dndsu:spells:222",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2223-purify-food-and-drink",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=173",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:sanctuary",
+        "level": 1,
+        "observationId": "dndsu:spells:354",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=1&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2237-sanctuary",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:pyrotechnics",
+        "level": 2,
+        "observationId": "dndsu:spells:400",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2396-pyrotechnics",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2396-pyrotechnics",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:skywrite",
+        "level": 2,
+        "observationId": "dndsu:spells:391",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2398-skywrite",
+        "reviewedSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:air-bubble",
+        "level": 2,
+        "observationId": "dndsu:spells:4760",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:kinetic-jaunt",
+        "level": 2,
+        "observationId": "dndsu:spells:3939",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:vortex-warp",
+        "level": 2,
+        "observationId": "dndsu:spells:3947",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:aid",
+        "level": 2,
+        "observationId": "dndsu:spells:236",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1990-aid",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:alter-self",
+        "level": 2,
+        "observationId": "dndsu:spells:323",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1992-alter-self",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:arcane-lock",
+        "level": 2,
+        "observationId": "dndsu:spells:29",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2003-arcane-lock",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=118",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:blur",
+        "level": 2,
+        "observationId": "dndsu:spells:295",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2020-blur",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:continual-flame",
+        "level": 2,
+        "observationId": "dndsu:spells:18",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2048-continual-flame",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=130",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:darkvision",
+        "level": 2,
+        "observationId": "dndsu:spells:368",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2059-darkvision",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=133",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:enhance-ability",
+        "level": 2,
+        "observationId": "dndsu:spells:103",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2083-enhance-ability",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=139",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:enlarge-reduce",
+        "level": 2,
+        "observationId": "dndsu:spells:355",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2084-enlarge-reduce",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:heat-metal",
+        "level": 2,
+        "observationId": "dndsu:spells:298",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2141-heat-metal",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=153",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:invisibility",
+        "level": 2,
+        "observationId": "dndsu:spells:183",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2159-invisibility",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=157",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:lesser-restoration",
+        "level": 2,
+        "observationId": "dndsu:spells:155",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2164-lesser-restoration",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:levitate",
+        "level": 2,
+        "observationId": "dndsu:spells:139",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2165-levitate",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:magic-mouth",
+        "level": 2,
+        "observationId": "dndsu:spells:28",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2177-magic-mouth",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=161",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:magic-weapon",
+        "level": 2,
+        "observationId": "dndsu:spells:153",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2178-magic-weapon",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=161",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:protection-from-poison",
+        "level": 2,
+        "observationId": "dndsu:spells:108",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2222-protection-from-poison",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=173",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:rope-trick",
+        "level": 2,
+        "observationId": "dndsu:spells:350",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2235-rope-trick",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:see-invisibility",
+        "level": 2,
+        "observationId": "dndsu:spells:20",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2242-see-invisibility",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=177",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:spider-climb",
+        "level": 2,
+        "observationId": "dndsu:spells:226",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2261-spider-climb",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:web",
+        "level": 2,
+        "observationId": "dndsu:spells:227",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=2&page=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2299-web",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=192",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:flame-arrows",
+        "level": 3,
+        "observationId": "dndsu:spells:405",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2381-flame-arrows",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2381-flame-arrows",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:ashardalons-stride",
+        "level": 3,
+        "observationId": "dndsu:spells:3813",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:catnap",
+        "level": 3,
+        "observationId": "dndsu:spells:472",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14754-catnap",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/14754-catnap",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:intellect-fortress",
+        "level": 3,
+        "observationId": "dndsu:spells:3049",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tiny-servant",
+        "level": 3,
+        "observationId": "dndsu:spells:474",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14614-tiny-servant",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/14614-tiny-servant",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "phb:2014:spell:elemental-weapon",
+        "level": 3,
+        "observationId": "dndsu:spells:339",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:blink",
+        "level": 3,
+        "observationId": "dndsu:spells:161",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2019-blink",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=122",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:create-food-and-water",
+        "level": 3,
+        "observationId": "dndsu:spells:335",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2052-create-food-and-water",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=131",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:dispel-magic",
+        "level": 3,
+        "observationId": "dndsu:spells:301",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2072-dispel-magic",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=136",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:fly",
+        "level": 3,
+        "observationId": "dndsu:spells:249",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2111-fly",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=146",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:glyph-of-warding",
+        "level": 3,
+        "observationId": "dndsu:spells:219",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2125-glyph-of-warding",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=149",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:haste",
+        "level": 3,
+        "observationId": "dndsu:spells:100",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2138-haste",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=153",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:protection-from-energy",
+        "level": 3,
+        "observationId": "dndsu:spells:106",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2220-protection-from-energy",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=173",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:revivify",
+        "level": 3,
+        "observationId": "dndsu:spells:24",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2234-revivify",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:water-breathing",
+        "level": 3,
+        "observationId": "dndsu:spells:235",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2297-water-breathing",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=191",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:water-walk",
+        "level": 3,
+        "observationId": "dndsu:spells:88",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=3&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2298-water-walk",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=191",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:elemental-bane",
+        "level": 4,
+        "observationId": "dndsu:spells:404",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2379-elemental-bane",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2379-elemental-bane",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-construct",
+        "level": 4,
+        "observationId": "dndsu:spells:3065",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4&page=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721195-summon-construct",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/721195-summon-construct",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:arcane-eye",
+        "level": 4,
+        "observationId": "dndsu:spells:151",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2001-arcane-eye",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=118",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:fabricate",
+        "level": 4,
+        "observationId": "dndsu:spells:118",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2090-fabricate",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=141",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:faithful-hound",
+        "level": 4,
+        "observationId": "dndsu:spells:17",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2347-mordenkainens-faithful-hound",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=142",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:freedom-of-movement",
+        "level": 4,
+        "observationId": "dndsu:spells:308",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2116-freedom-of-movement",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=147",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:private-sanctum",
+        "level": 4,
+        "observationId": "dndsu:spells:128",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2348-mordenkainens-private-sanctum",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=171",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:resilient-sphere",
+        "level": 4,
+        "observationId": "dndsu:spells:216",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:secret-chest",
+        "level": 4,
+        "observationId": "dndsu:spells:142",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2346-leomunds-secret-chest",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=177",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:stone-shape",
+        "level": 4,
+        "observationId": "dndsu:spells:121",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2267-stone-shape",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=183",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:stoneskin",
+        "level": 4,
+        "observationId": "dndsu:spells:129",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=4",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2266-stoneskin",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=183",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "eepc:2014:spell:transmute-rock",
+        "level": 5,
+        "observationId": "dndsu:spells:402",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2403-transmute-rock",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2403-transmute-rock",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:create-spelljamming-helm",
+        "level": 5,
+        "observationId": "dndsu:spells:4761",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:skill-empowerment",
+        "level": 5,
+        "observationId": "dndsu:spells:494",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/14599-skill-empowerment",
+        "reviewedSourceUrl": "https://www.dndbeyond.com/spells/14599-skill-empowerment",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:animate-objects",
+        "level": 5,
+        "observationId": "dndsu:spells:364",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1997-animate-objects",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=116",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:arcane-hand",
+        "level": 5,
+        "observationId": "dndsu:spells:57",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2352-bigbys-hand",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=118",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:creation",
+        "level": 5,
+        "observationId": "dndsu:spells:366",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2055-creation",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=132",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:greater-restoration",
+        "level": 5,
+        "observationId": "dndsu:spells:39",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2129-greater-restoration",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=150",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "srd51:2014:spell:wall-of-stone",
+        "level": 5,
+        "observationId": "dndsu:spells:130",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=252717&filter-level=5",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2294-wall-of-stone",
+        "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=190",
+        "verifiedOn": "2026-12-08"
+      }
+    ]
+  }
+}
