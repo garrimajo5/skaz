@@ -107,7 +107,7 @@ const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equi
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
 const classLists = JSON.parse(readFileSync(new URL('../catalog/srd51-class-spells.json', import.meta.url), 'utf8')).classes;
 const subclassReference = JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json', import.meta.url), 'utf8'));
-const additionalClassLists = ['phb-2014-class-spells.json', 'eepc-2014-class-spells.json']
+const additionalClassLists = ['phb-2014-class-spells.json', 'eepc-2014-class-spells.json', 'xge-2014-class-spells.json']
   .map(file => JSON.parse(readFileSync(new URL('../catalog/'+file, import.meta.url), 'utf8')).classes);
 const spellsByClass = new Map(Object.entries(classLists).map(([id, spells]) => [
   id, new Set([...spells, ...additionalClassLists.flatMap(list => list[id] ?? [])].map(row => row.spellId)),
