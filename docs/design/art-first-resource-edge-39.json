@@ -1,0 +1,151 @@
+{
+  "appCommit": "899670f",
+  "browser": "158.0.4370.61",
+  "fixture": "synthetic SQLite :memory:",
+  "transport": "local HTTP, static gzip",
+  "network": {
+    "offline": false,
+    "latency": 150,
+    "downloadThroughput": 112500,
+    "uploadThroughput": 50000
+  },
+  "results": [
+    {
+      "width": 1180,
+      "height": 820,
+      "theme": "polar",
+      "attempt": 1,
+      "readyMs": 5722,
+      "acknowledgedMs": 6427,
+      "actionMs": 705,
+      "undoMs": 323,
+      "sequence": [
+        3,
+        2,
+        3
+      ],
+      "writes": 2,
+      "artRequests": 0,
+      "totalBodyBytes": 699497
+    },
+    {
+      "width": 1180,
+      "height": 820,
+      "theme": "polar",
+      "attempt": 2,
+      "readyMs": 5669,
+      "acknowledgedMs": 6040,
+      "actionMs": 371,
+      "undoMs": 486,
+      "sequence": [
+        3,
+        2,
+        3
+      ],
+      "writes": 2,
+      "artRequests": 0,
+      "totalBodyBytes": 706908
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "attempt": 1,
+      "readyMs": 5664,
+      "acknowledgedMs": 6108,
+      "actionMs": 444,
+      "undoMs": 337,
+      "sequence": [
+        3,
+        2,
+        3
+      ],
+      "writes": 2,
+      "artRequests": 0,
+      "totalBodyBytes": 699352
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "atlas",
+      "attempt": 2,
+      "readyMs": 5673,
+      "acknowledgedMs": 6147,
+      "actionMs": 473,
+      "undoMs": 336,
+      "sequence": [
+        3,
+        2,
+        3
+      ],
+      "writes": 2,
+      "artRequests": 0,
+      "totalBodyBytes": 699358
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "attempt": 1,
+      "readyMs": 5633,
+      "acknowledgedMs": 6075,
+      "actionMs": 442,
+      "undoMs": 316,
+      "sequence": [
+        3,
+        2,
+        3
+      ],
+      "writes": 2,
+      "artRequests": 0,
+      "totalBodyBytes": 699360
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "attempt": 2,
+      "readyMs": 5653,
+      "acknowledgedMs": 6142,
+      "actionMs": 489,
+      "undoMs": 336,
+      "sequence": [
+        3,
+        2,
+        3
+      ],
+      "writes": 2,
+      "artRequests": 0,
+      "totalBodyBytes": 699360
+    }
+  ],
+  "separateDecodeCheck": {
+    "width": 820,
+    "height": 1180,
+    "theme": "atlas",
+    "attempt": 1,
+    "readyMs": 5654,
+    "acknowledgedMs": 6141,
+    "actionMs": 486,
+    "undoMs": 354,
+    "sequence": [
+      3,
+      2,
+      3
+    ],
+    "writes": 2,
+    "artRequests": 2,
+    "totalBodyBytes": 719015,
+    "artRequestsAtUndo": 0,
+    "decodedSizes": [
+      [
+        96,
+        96
+      ],
+      [
+        96,
+        96
+      ]
+    ]
+  }
+}
