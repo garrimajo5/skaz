@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {openStore} from '../server/store.mjs';
 
 function fixture(t) {
@@ -273,6 +273,105 @@ test('edited and personal Xanathar spell cards stay visible without getting a re
     const filters = {kind:'spell',q:card.name.en};
     assert.deepEqual(search(store,filters).entries.map(row => row.id),[card.id]);
     assert.equal(search(store,{...filters,spellClass}).total,0);
+  }
+});
+
+function installAdditionalSpellCards(store, ids) {
+  const directory = new URL('../catalog/', import.meta.url);
+  const packs = readdirSync(directory).filter(name => /^(legacy|phb|eepc)-2014-.*summaries.*\.json$/.test(name));
+  const distinct = new Map(packs.flatMap(name => JSON.parse(readFileSync(new URL(name,directory),'utf8')).entries)
+    .filter(card => ids.has(card.id)).map(card => [card.id,card]));
+  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:[...distinct.values()]},{apply:true}).added,distinct.size);
+}
+
+test('Artificer finds the 100 checked base spells through level five across their existing sources', t => {
+  const store = fixture(t);
+  const pack = new URL('../catalog/artificer-2014-class-spells.json',import.meta.url);
+  const {classes:{artificer}} = JSON.parse(readFileSync(pack,'utf8'));
+  const ids = new Set(artificer.map(row => row.spellId));
+  installAdditionalSpellCards(store,ids);
+  assert.equal(ids.size,100);
+  assert.equal(new Set(artificer.map(row => row.observationId)).size,100);
+
+  const filters = {kind:'spell',spellClass:'artificer',sort:'level',limit:'100'};
+  const before = store.read();
+  const book = store.spellbook();
+  const all = search(store,filters);
+  assert.equal(all.total,100);
+  assert.deepEqual(all.entries.map(card => card.id).sort(),[...ids].sort());
+  assert.deepEqual(search(store,{...filters,limit:'20',offset:'80'}).entries,all.entries.slice(80));
+
+  const counts = [23,18,24,16,11,8];
+  for (const [level,count] of counts.entries()) {
+    const expected = artificer.filter(row => row.level===level).map(({spellId})=>spellId).sort();
+    const found = search(store,{...filters,level:String(level)});
+    assert.equal(found.total,count);
+    assert.deepEqual(found.entries.map(card=>card.id).sort(),expected);
+  }
+  for (const card of all.entries) {
+    const evidence = artificer.find(row => row.spellId===card.id);
+    assert.equal(card.source.url,evidence.reviewedSourceUrl);
+    const url = new URL(evidence.evidenceUrl);
+    assert.equal(url.origin,'https://www.dndbeyond.com');
+    assert.equal(url.pathname,'/spells');
+    assert.equal(url.searchParams.get('filter-class'),'252717');
+    assert.equal(url.searchParams.get('filter-level'),String(card.spell.level));
+  }
+  assert.equal(search(store,{...filters,level:'6'}).total,0);
+  assert.deepEqual(search(store,{...filters,q:'Починка',level:'0'}).entries.map(card=>card.id), ['srd51:2014:spell:mending']);
+  assert.deepEqual(search(store,{...filters,q:'Absorb Elements',level:'1'}).entries.map(card=>card.id), ['eepc:2014:spell:absorb-elements']);
+  assert.deepEqual(search(store,{...filters,q:'Summon Construct',level:'4'}).entries.map(card=>card.id), ['legacy:2014:spell:summon-construct']);
+  assert.ok(search(store,{kind:'spell',q:'Gaseous Form'}).total>0);
+  assert.equal(search(store,{...filters,q:'Gaseous Form'}).total,0);
+  assert.deepEqual(store.read(),before);
+  assert.deepEqual(store.spellbook(),book);
+});
+
+test('Tasha base class filters keep the 21 cards distinct from optional and subclass access', t => {
+  const store = fixture(t);
+  const pack = new URL('../catalog/tce-2014-class-spells.json',import.meta.url);
+  const {classes} = JSON.parse(readFileSync(pack,'utf8'));
+  const ids = new Set(Object.values(classes).flat().map(row=>row.spellId));
+  installAdditionalSpellCards(store,ids);
+  const title = 'Tasha’s Cauldron of Everything';
+  const base = {kind:'spell',source:title,sort:'level'};
+  const all = search(store,base);
+  const byId = new Map(all.entries.map(card=>[card.id,card]));
+  assert.equal(ids.size,21);
+  assert.equal(all.total,21);
+  const totals = {bard:2,cleric:2,druid:3,paladin:2,ranger:3,sorcerer:11,warlock:15,wizard:19};
+  assert.deepEqual(Object.keys(classes).sort(),Object.keys(totals));
+  for (const [spellClass,count] of Object.entries(totals)) {
+    const rows = classes[spellClass];
+    const expected = rows.map(row=>row.spellId).sort();
+    assert.equal(new Set(expected).size,count,spellClass);
+    const filtered = search(store,{...base,spellClass});
+    assert.equal(filtered.total,count,spellClass);
+    assert.deepEqual(filtered.entries.map(card=>card.id).sort(),expected,spellClass);
+    for (const row of rows) {
+      assert.equal(byId.get(row.spellId)?.source.url,row.reviewedSourceUrl ?? row.legacyCardUrl);
+      const url = new URL(row.evidenceUrl);
+      assert.equal(url.origin,'https://www.dndbeyond.com');
+      if (url.pathname==='/spells') {
+        assert.equal(url.searchParams.get('filter-search'),byId.get(row.spellId).name.en);
+      } else {
+        assert.equal(url.pathname,'/posts/924-spell-spotlight-new-summoning-spells-from-tashas');
+      }
+    }
+  }
+  assert.equal(search(store,{...base,spellClass:'artificer'}).total,7);
+  const elemental = {...base,q:'Summon Elemental',level:'4'};
+  assert.deepEqual(search(store,{...elemental,spellClass:'druid'}).entries.map(card=>card.id), ['legacy:2014:spell:summon-elemental']);
+  assert.equal(search(store,{...elemental,spellClass:'warlock'}).total,0);
+  const edited = {...byId.get('legacy:2014:spell:summon-construct'),text:'Другая вымышленная версия.'};
+  const personal = {...byId.get('legacy:2014:spell:booming-blade')};
+  personal.source = {...personal.source,usage:'personal'};
+  const customStore = fixture(t);
+  assert.equal(customStore.catalog.importEntries({schemaVersion:1,entries:[edited,personal]},{apply:true}).added,2);
+  for (const card of [edited,personal]) {
+    assert.equal(search(customStore,{kind:'spell',q:card.name.en}).total,1);
+    assert.equal(search(customStore,{kind:'spell',q:card.name.en,spellClass:'artificer'}).total,0);
+    assert.equal(search(customStore,{kind:'spell',q:card.name.en,spellClass:'wizard'}).total,0);
   }
 });
 

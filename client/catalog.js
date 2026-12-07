@@ -119,7 +119,7 @@ const SkazCatalog = (() => {
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
-  const classLabels = {bard:'Бард',cleric:'Жрец',druid:'Друид',paladin:'Паладин',ranger:'Следопыт',sorcerer:'Чародей',warlock:'Колдун',wizard:'Волшебник'};
+  const classLabels = {bard:'Бард',cleric:'Жрец',druid:'Друид',artificer:'Изобретатель',paladin:'Паладин',ranger:'Следопыт',sorcerer:'Чародей',warlock:'Колдун',wizard:'Волшебник'};
   const castingLabels = {action:'Действие',bonus:'Бонусное действие',reaction:'Реакция',long:'Дольше действия'};
   const alignmentLabels = {
     'lawful-good':'Законно-доброе','neutral-good':'Нейтрально-доброе','chaotic-good':'Хаотично-доброе',

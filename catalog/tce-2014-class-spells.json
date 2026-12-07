@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Base class memberships for the 21 Tasha spell cards in the reviewed index. The Artificer list has its own registry. Optional Additional Class Spells and subclass grants are separate.",
+  "classes": {
+    "bard": [
+      {
+        "spellId": "legacy:2014:spell:dream-of-the-blue-veil",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Dream+of+the+Blue+Veil&filter-level=7",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:intellect-fortress",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Intellect+Fortress&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "cleric": [
+      {
+        "spellId": "legacy:2014:spell:spirit-shroud",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=2&filter-search=Spirit+Shroud&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-celestial",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721194-summon-celestial",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "druid": [
+      {
+        "spellId": "legacy:2014:spell:summon-beast",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721187-summon-beast",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-elemental",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721199-summon-elemental",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-fey",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "paladin": [
+      {
+        "spellId": "legacy:2014:spell:spirit-shroud",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=4&filter-search=Spirit+Shroud&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-celestial",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721194-summon-celestial",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "ranger": [
+      {
+        "spellId": "legacy:2014:spell:summon-beast",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721187-summon-beast",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-elemental",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721199-summon-elemental",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-fey",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "sorcerer": [
+      {
+        "spellId": "legacy:2014:spell:blade-of-disaster",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Blade+of+Disaster&filter-level=9",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/654072-blade-of-disaster",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:booming-blade",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Booming+Blade&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2410-booming-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:dream-of-the-blue-veil",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Dream+of+the+Blue+Veil&filter-level=7",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:green-flame-blade",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Green-Flame+Blade&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2411-green-flame-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:intellect-fortress",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Intellect+Fortress&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:lightning-lure",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Lightning+Lure&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2412-lightning-lure",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mind-sliver",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Mind+Sliver&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:sword-burst",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Sword+Burst&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2413-sword-burst",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-caustic-brew",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Tasha%27s+Caustic+Brew&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-mind-whip",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Tasha%27s+Mind+Whip&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719959-tashas-mind-whip",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-otherworldly-guise",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Tasha%27s+Otherworldly+Guise&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "warlock": [
+      {
+        "spellId": "legacy:2014:spell:blade-of-disaster",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Blade+of+Disaster&filter-level=9",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/654072-blade-of-disaster",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:booming-blade",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Booming+Blade&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2410-booming-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:dream-of-the-blue-veil",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Dream+of+the+Blue+Veil&filter-level=7",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:green-flame-blade",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Green-Flame+Blade&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2411-green-flame-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:intellect-fortress",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Intellect+Fortress&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:lightning-lure",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Lightning+Lure&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2412-lightning-lure",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mind-sliver",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Mind+Sliver&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spirit-shroud",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Spirit+Shroud&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-aberration",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718613-summon-aberration",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-fey",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-fiend",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719934-summon-fiend",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-shadowspawn",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719948-summon-shadowspawn",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-undead",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719951-summon-undead",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:sword-burst",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Sword+Burst&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2413-sword-burst",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-otherworldly-guise",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Tasha%27s+Otherworldly+Guise&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "legacy:2014:spell:blade-of-disaster",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Blade+of+Disaster&filter-level=9",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/654072-blade-of-disaster",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:booming-blade",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Booming+Blade&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2410-booming-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:dream-of-the-blue-veil",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Dream+of+the+Blue+Veil&filter-level=7",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:green-flame-blade",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Green-Flame+Blade&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2411-green-flame-blade",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:intellect-fortress",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Intellect+Fortress&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:lightning-lure",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Lightning+Lure&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2412-lightning-lure",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:mind-sliver",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Mind+Sliver&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:spirit-shroud",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Spirit+Shroud&filter-level=3",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-aberration",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/718613-summon-aberration",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-construct",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721195-summon-construct",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-elemental",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721199-summon-elemental",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-fey",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-fiend",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719934-summon-fiend",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-shadowspawn",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719948-summon-shadowspawn",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-undead",
+        "evidenceUrl": "https://www.dndbeyond.com/posts/924-spell-spotlight-new-summoning-spells-from-tashas#NewSpellsforSummoners",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719951-summon-undead",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:sword-burst",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Sword+Burst&filter-level=0",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2413-sword-burst",
+        "reviewedSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-caustic-brew",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Tasha%27s+Caustic+Brew&filter-level=1",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-mind-whip",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Tasha%27s+Mind+Whip&filter-level=2",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719959-tashas-mind-whip",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:tashas-otherworldly-guise",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Tasha%27s+Otherworldly+Guise&filter-level=6",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise",
+        "verifiedOn": "2026-12-08"
+      }
+    ]
+  }
+}
