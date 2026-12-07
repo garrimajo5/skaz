@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:spell:booming-blade",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Громовой клинок",
+        "en": "Booming Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "title": "Tasha’s Cauldron of Everything",
+        "version": "TCE и исправления SCAG 2.2, 2021; dndsu:spells:458; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Совершая заклинание, атакуй выбранное существо не дальше 5 фт рукопашным оружием, служащим компонентом. При попадании действуют обычные последствия атаки, и цель до начала твоего следующего хода окружает громовая энергия. Если она добровольно переместится хотя бы на 5 фт, энергия нанесёт 1к8 урона звуком и рассеется.\nУровни персонажа 5, 11 и 17 добавляют к попаданию 1к8, 2к8 и 3к8 урона звуком соответственно. Урон при добровольном движении на тех же уровнях равен 2к8, 3к8 и 4к8.\nМатериал: рукопашное оружие стоимостью не менее 1 см.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "M",
+          "S"
+        ],
+        "duration": "1 раунд",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:encode-thoughts",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Кодировка мыслей",
+        "en": "Encode Thoughts"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/83532-encode-thoughts",
+        "title": "Guildmasters’ Guide to Ravnica",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:741; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Преврати своё воспоминание, идею или сообщение в нить мысли. Это Крошечный невесомый предмет в свободном месте в пределах 5 фт. Он остаётся на месте, пока его не поднимут, и исчезает спустя 8 часов или при повторном сотворении.\nЕсли во время сотворения ты концентрируешься на возможности читать или изменять чужие мысли, можешь записать доступную тебе мысль или воспоминание другого существа. Сотвори этот заговор, держа нить, и сразу узнаешь её содержимое. «Обнаружение мыслей», наложенное на нить, тоже позволяет прочитать её.\nВ Ravnica этот заговор добавляет в список предыстория «Оперативник Димиров» при наличии умения «Использование заклинаний» или «Магия договора».",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "S"
+        ],
+        "duration": "До 8 часов",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:green-flame-blade",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Клинок зелёного пламени",
+        "en": "Green-Flame Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "title": "Tasha’s Cauldron of Everything",
+        "version": "TCE и исправления SCAG 2.2, 2021; dndsu:spells:459; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Возьми рукопашное оружие, служащее компонентом, и атакуй им существо в пределах 5 фт. При попадании примени обычные последствия атаки. Тогда же можешь перебросить пламя на другое видимое существо в пределах 5 фт от первой цели. Оно получит урон огнём, равный модификатору твоей заклинательной характеристики.\nНа уровнях персонажа 5, 11 и 17 попадание получает дополнительно 1к8, 2к8 и 3к8 огнём соответственно. Столько же костей добавь к урону второй цели сверх модификатора.\nМатериал: рукопашное оружие стоимостью не менее 1 см.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "M",
+          "S"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:infestation",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Нашествие",
+        "en": "Infestation"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14878-infestation",
+        "title": "Xanathar’s Guide to Everything",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:456; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Одно видимое существо в пределах 30 фт делает спасбросок Телосложения. При провале оно получает 1к6 урона ядом и перемещается на 5 фт, если может двигаться и его скорость не меньше 5 фт. Определи сторону броском к4: 1 — север, 2 — юг, 3 — восток, 4 — запад. Если путь закрыт, оно остаётся на месте. Это перемещение не провоцирует атак.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к6, 3к6 и 4к6 соответственно.\nМатериал: живая блоха.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:lightning-lure",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Лассо молнии",
+        "en": "Lightning Lure"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "title": "Tasha’s Cauldron of Everything",
+        "version": "TCE и исправления SCAG 2.2, 2021; dndsu:spells:460; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери одно видимое существо не дальше 15 фт от себя. При провале спасброска Силы притяни его по прямой к себе на расстояние до 10 фт. Если после этого оно оказалось не дальше 5 фт от тебя, нанеси 1к8 урона электричеством.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к8, 3к8 и 4к8 соответственно.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:mind-sliver",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Расщепление разума",
+        "en": "Mind Sliver"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+        "title": "Tasha’s Cauldron of Everything",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:3050; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Одно видимое существо не дальше 60 фт делает спасбросок Интеллекта. При провале цель получает 1к6 психического урона и вычитает 1к4 из своего следующего спасброска, если совершит его до конца твоего следующего хода.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к6, 3к6 и 4к6 соответственно. Штраф спасброска остаётся 1к4.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "1 раунд",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:primal-savagery",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Первобытная дикость",
+        "en": "Primal Savagery"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14558-primal-savagery",
+        "title": "Xanathar’s Guide to Everything",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:454; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "У зубов или ногтей временно появляются острые края. Сделай рукопашную атаку заклинанием по одному существу не дальше 5 фт. При попадании нанеси 1к10 урона кислотой. После атаки зубы или ногти возвращаются к обычному виду.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к10, 3к10 и 4к10 соответственно.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "S"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:sapping-sting",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Иссушающий укол",
+        "en": "Sapping Sting"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416808-sapping-sting",
+        "title": "Explorer’s Guide to Wildemount",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:2441; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимое существо в пределах 30 фт. При провале спасброска Телосложения оно получает 1к4 некротического урона и падает ничком.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к4, 3к4 и 4к4 соответственно.\nВ Wildemount заговор входит в дюнамантии волшебников школ хронургии и гравитургии. Другие заклинатели могут получить к нему доступ по решению мастера.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "necromancy",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "S",
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:sword-burst",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Вспышка мечей",
+        "en": "Sword Burst"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+        "title": "Tasha’s Cauldron of Everything",
+        "version": "TCE и исправления SCAG 2.2, 2021; dndsu:spells:461; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Призови круг призрачных клинков. Каждое другое существо не дальше 5 фт делает спасбросок Ловкости. Провал даёт 1к6 урона силовым полем, успех защищает от него.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к6, 3к6 и 4к6 соответственно.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:toll-the-dead",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Погребальный звон",
+        "en": "Toll the Dead"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14615-toll-the-dead",
+        "title": "Xanathar’s Guide to Everything",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:457; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери одно видимое существо в пределах 60 фт. При провале спасброска Мудрости оно получает 1к8 некротического урона. Если у существа не полный запас хитов, замени к8 на к12.\nНа уровнях персонажа 5, 11 и 17 используй две, три или четыре кости соответственно. Размер каждой кости определяется текущими хитами цели.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "necromancy",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "S",
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "legacy:2014:spell:word-of-radiance",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Слово сияния",
+        "en": "Word of Radiance"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14618-word-of-radiance",
+        "title": "Xanathar’s Guide to Everything",
+        "version": "Редакция 2014; издательский указатель и правила DnD.su 5e14, dndsu:spells:455; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Источник указан для сверки версии."
+      },
+      "text": "Выбери видимых существ в пределах 5 фт. Каждое делает спасбросок Телосложения и при провале получает 1к6 урона излучением.\nНа уровнях персонажа 5, 11 и 17 урон становится 2к6, 3к6 и 4к6 соответственно.\nМатериал: священный символ.",
+      "links": [],
+      "spell": {
+        "level": 0,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 5
+        },
+        "components": [
+          "M",
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    }
+  ]
+}
