@@ -5,13 +5,87 @@
   "classes": {
     "bard": [
       {
+        "spellId": "phb:2014:spell:blade-ward",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:cloud-of-daggers",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:crown-of-madness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:dissonant-whispers",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2314-dissonant-whispers",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:feign-death",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:friends",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:phantasmal-force",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+        "verifiedOn": "2026-12-07"
+      },
+      {
         "spellId": "phb:2014:spell:power-word-heal",
         "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
         "legacyCardUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
         "verifiedOn": "2026-12-07"
       }
     ],
+    "cleric": [
+      {
+        "spellId": "phb:2014:spell:feign-death",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/2-cleric",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
     "druid": [
+      {
+        "spellId": "phb:2014:spell:beast-sense",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2325-beast-sense",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:feign-death",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:grasping-vine",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2345-grasping-vine",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:thorn-whip",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+        "verifiedOn": "2026-12-07"
+      },
       {
         "spellId": "phb:2014:spell:tsunami",
         "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
@@ -19,7 +93,273 @@
         "verifiedOn": "2026-12-07"
       }
     ],
+    "paladin": [
+      {
+        "spellId": "phb:2014:spell:aura-of-life",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:aura-of-purity",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:aura-of-vitality",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:banishing-smite",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2351-banishing-smite",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:blinding-smite",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2334-blinding-smite",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:circle-of-power",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2353-circle-of-power",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:compelled-duel",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2313-compelled-duel",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:crusaders-mantle",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2336-crusaders-mantle",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:destructive-wave",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2355-destructive-wave",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:elemental-weapon",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:searing-smite",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2319-searing-smite",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:staggering-smite",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2350-staggering-smite",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:thunderous-smite",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2322-thunderous-smite",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:wrathful-smite",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/4-paladin",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2324-wrathful-smite",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "ranger": [
+      {
+        "spellId": "phb:2014:spell:beast-sense",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2325-beast-sense",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:conjure-barrage",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2335-conjure-barrage",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:conjure-volley",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2354-conjure-volley",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:cordon-of-arrows",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:ensnaring-strike",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2315-ensnaring-strike",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:grasping-vine",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2345-grasping-vine",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:hail-of-thorns",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2316-hail-of-thorns",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:lightning-arrow",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2341-lightning-arrow",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:swift-quiver",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/5-ranger",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2357-swift-quiver",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "sorcerer": [
+      {
+        "spellId": "phb:2014:spell:arcane-gate",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:blade-ward",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:chromatic-orb",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:cloud-of-daggers",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:crown-of-madness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:friends",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:phantasmal-force",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:ray-of-sickness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:witch-bolt",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/6-sorcerer",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "warlock": [
+      {
+        "spellId": "phb:2014:spell:arcane-gate",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:armor-of-agathys",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2310-armor-of-agathys",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:arms-of-hadar",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2311-arms-of-hadar",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:blade-ward",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:cloud-of-daggers",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:crown-of-madness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:friends",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:hex",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2317-hex",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:hunger-of-hadar",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:witch-bolt",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/7-warlock",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
     "wizard": [
+      {
+        "spellId": "phb:2014:spell:arcane-gate",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2358-arcane-gate",
+        "verifiedOn": "2026-12-07"
+      },
       {
         "spellId": "phb:2014:spell:blade-ward",
         "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
@@ -27,27 +367,9 @@
         "verifiedOn": "2026-12-07"
       },
       {
-        "spellId": "phb:2014:spell:friends",
-        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
-        "legacyCardUrl": "https://www.dndbeyond.com/spells/2308-friends",
-        "verifiedOn": "2026-12-07"
-      },
-      {
         "spellId": "phb:2014:spell:chromatic-orb",
         "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
         "legacyCardUrl": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
-        "verifiedOn": "2026-12-07"
-      },
-      {
-        "spellId": "phb:2014:spell:ray-of-sickness",
-        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
-        "legacyCardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
-        "verifiedOn": "2026-12-07"
-      },
-      {
-        "spellId": "phb:2014:spell:witch-bolt",
-        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
-        "legacyCardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
         "verifiedOn": "2026-12-07"
       },
       {
@@ -63,15 +385,33 @@
         "verifiedOn": "2026-12-07"
       },
       {
+        "spellId": "phb:2014:spell:feign-death",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:friends",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+        "verifiedOn": "2026-12-07"
+      },
+      {
         "spellId": "phb:2014:spell:phantasmal-force",
         "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
         "legacyCardUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
         "verifiedOn": "2026-12-07"
       },
       {
-        "spellId": "phb:2014:spell:feign-death",
+        "spellId": "phb:2014:spell:ray-of-sickness",
         "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
-        "legacyCardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:witch-bolt",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
         "verifiedOn": "2026-12-07"
       }
     ]
