@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Confirmed base class memberships for selected Player’s Handbook spells.",
+  "classes": {
+    "bard": [
+      {
+        "spellId": "phb:2014:spell:power-word-heal",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/1-bard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "druid": [
+      {
+        "spellId": "phb:2014:spell:tsunami",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/3-druid",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2365-tsunami",
+        "verifiedOn": "2026-12-07"
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "phb:2014:spell:blade-ward",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2307-blade-ward",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:friends",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2308-friends",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:chromatic-orb",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:ray-of-sickness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2318-ray-of-sickness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:witch-bolt",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:cloud-of-daggers",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:crown-of-madness",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2329-crown-of-madness",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:phantasmal-force",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+        "verifiedOn": "2026-12-07"
+      },
+      {
+        "spellId": "phb:2014:spell:feign-death",
+        "classListUrl": "https://www.dndbeyond.com/spells/class/8-wizard",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "verifiedOn": "2026-12-07"
+      }
+    ]
+  }
+}
