@@ -548,8 +548,6 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const checkFocus=updateResources||sameCheckScope?concentrationFocus():null;
  const healthMayBeCovered=document.activeElement?.id==='workspace-health'&&!$('.concentration-question');
  const updatePlayResources=updateResources&&page==='play';
- const itemFocus=updatePlayResources&&removedItemId&&document.activeElement?.closest?.('[data-play-section="items"]')
-  ?document.activeElement:null;
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
@@ -649,7 +647,6 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
- revealConsumablesFocus(itemFocus);
  const activeConcentrationHost=quick.hidden?concentrationHost:quick;
  restoreConcentrationFocus(checkFocus,activeConcentrationHost);
  if(healthMayBeCovered)focusConcentrationCoveringHealth(activeConcentrationHost);
@@ -902,8 +899,9 @@ function revealDeferredCrest(){
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
+const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, #play-consumables-title:focus, #play-prepare-inventory:focus',
+ play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -971,10 +969,8 @@ function revealQuickControl(control){
  control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  revealAboveWorkspaceDock(control);
 }
-function revealConsumablesFocus(previous){
- if(!previous||previous.isConnected)return;
- const target=document.activeElement;
- if(!target?.matches?.('#play-consumables-title, #play-prepare-inventory'))return;
+function revealConsumablesFocus(target){
+ if(target!==document.activeElement||!target?.matches?.(consumablesFocusSelector))return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const bounds=target.getBoundingClientRect();
  const margin=4;
@@ -985,6 +981,7 @@ function revealConsumablesFocus(previous){
   if(shift)window.scrollBy({top:shift,behavior:'instant'});
  }
  revealBelowFixedCrest(target);
+ scheduleWorkspaceNotice();
 }
 function revealCharacterTabsAtTop(){
  if(!shortCharacterLandscape?.matches||(page!=='hero'&&page!=='spells'))return;
@@ -1018,6 +1015,7 @@ function positionWorkspaceNotice(campaign=false){
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
   shift=offset();
+  if(shift===undefined&&page==='play'&&document.activeElement?.matches?.(consumablesFocusSelector))shift=offset(0);
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
  }
  if(shift===undefined&&message.querySelector('#undo')){

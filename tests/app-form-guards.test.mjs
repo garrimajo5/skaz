@@ -950,18 +950,17 @@ test('removing a consumable reveals only its replacement focus in the available 
    id,matches:selector=>selector.split(', ').includes('#'+id),
    getBoundingClientRect:()=>({top,bottom,height:bottom-top}),
   });
-  const departed={isConnected:false};
-  for(const [prior,target] of [
-   [departed,replacement('play-prepare-inventory',-11,35)],
-   [departed,replacement('play-consumables-title',120,152)],
-   [departed,replacement('play-prepare-inventory',36,82)],
-   [departed,replacement('play-prepare-inventory',-20,160)],
-   [departed,replacement('library-search',-11,35)],
-   [{isConnected:true},replacement('play-consumables-title',-3,29)],
-   [null,replacement('play-prepare-inventory',-11,35)],
+  for(const [target,ownsFocus] of [
+   [replacement('play-prepare-inventory',-11,35),true],
+   [replacement('play-consumables-title',120,152),true],
+   [replacement('play-prepare-inventory',36,82),true],
+   [replacement('play-prepare-inventory',-20,160),true],
+   [replacement('library-search',-11,35),true],
+   [replacement('play-consumables-title',-3,29),false],
+   [null,false],
   ]){
-   document.activeElement=target;
-   revealConsumablesFocus(prior);
+   document.activeElement=ownsFocus?target:document.body;
+   revealConsumablesFocus(target);
   }
   return JSON.stringify(calls);
  })()`);

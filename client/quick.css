@@ -198,6 +198,7 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
  body[data-page="play"] #toast.workspace-notice-compact { padding-block: 0; }
  body[data-page="play"] #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
+ body[data-page="play"] #toast.workspace-notice-compact > span:only-child { line-height: 1.1; }
 }
 #toast.workspace-notice-action-only { padding: 0 4px; }
 #toast.workspace-notice-icon-only #undo {
