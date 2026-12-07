@@ -36,13 +36,16 @@ export function loadReviewedPhbLinks(read = readFileSync) {
           !match || match.en !== row.name || match.level !== row.level ||
           match.publisher?.sourceId !== phbPublisherSourceId || match.publisher.url !== row.cardUrl ||
           !publisherSpellUrl.test(row.cardUrl)) throw Error('Unmatched publisher link');
-      return {
+      const link = {
         referenceId: phb.id + '/' + row.observationId,
         name: {ru: match.ru, en: row.name},
         level: row.level,
         ruleset: phb.ruleset,
         source: {id: phb.id, title: phb.title, url: row.cardUrl},
       };
+      const slug = new URL(row.cardUrl).pathname.replace(/^\/spells\/\d+-/, "");
+      summaryIdsByLink.set(link, 'phb:2014:spell:' + slug);
+      return link;
     });
     if (new Set(links.map(link => link.referenceId)).size !== links.length ||
         new Set(links.map(link => link.source.url)).size !== links.length) return null;
