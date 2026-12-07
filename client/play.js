@@ -722,6 +722,7 @@ const SkazPlay = (()=>{
   for(const [index,row] of sharedRows.entries()){
    const updated=nextRows[index];
    if(row.dataset.playRead==='spell'){
+    patchActionName(row,updated);
     const concentrating=updated.classList.contains('is-concentrating');
     if(row.classList.contains('is-concentrating')!==concentrating){
      row.classList.toggle('is-concentrating',concentrating);
@@ -752,6 +753,13 @@ const SkazPlay = (()=>{
   }
   return true;
  }
+ function patchActionName(current,incoming){
+  if(!current||!incoming)return;
+  const name=incoming.getAttribute('aria-label');
+  if(current.getAttribute('aria-label')===name)return;
+  if(name===null)current.removeAttribute('aria-label');
+  else current.setAttribute('aria-label',name);
+ }
  function patchCastChoices(current,incoming){
   const picker=current.querySelector('[data-play-cast-select]');
   const nextPicker=incoming.querySelector('[data-play-cast-select]');
@@ -762,6 +770,8 @@ const SkazPlay = (()=>{
   if(choices.length!==nextChoices.length||options.length!==nextOptions.length||
      choices.some((choice,index)=>choice.dataset.level!==nextChoices[index].dataset.level)||
      options.some((option,index)=>option.value!==nextOptions[index].value))return false;
+  patchActionName(current.querySelector('.play-cast-levels'),incoming.querySelector('.play-cast-levels'));
+  patchActionName(picker,nextPicker);
   choices.forEach((choice,index)=>SkazUI.patchButton(choice,nextChoices[index]));
   options.forEach((option,index)=>{
    const updated=nextOptions[index],label=updated.getAttribute('aria-label');

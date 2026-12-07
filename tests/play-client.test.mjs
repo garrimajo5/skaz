@@ -266,20 +266,22 @@ test('resource updates keep a completed partial error and restart only a pending
 
 test('adding a prepared spell keeps the existing rows and item buttons mounted',async()=>{
  const h=harness({environment:{SkazIcons:{mount:node=>{node.iconsMounted=true;}}}});
- const makeRow=(id,kind='spell')=>{
-  const button={dataset:{id,playRead:kind},querySelector:()=>null,classList:{contains:()=>false}};
+ const makeRow=(id,kind='spell',name=null)=>{
+  const button={dataset:{id,playRead:kind},querySelector:()=>null,classList:{contains:()=>false},
+   getAttribute:()=>name,setAttribute(attribute,value){assert.equal(attribute,'aria-label');name=value;},
+   removeAttribute(attribute){assert.equal(attribute,'aria-label');name=null;}};
   const row={dataset:{},button,querySelector:selector=>selector==='[data-play-read="spell"]'?button:null};
   button.parentElement=row;
   return row;
  };
- const liveHeading={dataset:{playSpellGroup:'action'}},liveFirst=makeRow('first'),liveLast=makeRow('last');
+ const liveHeading={dataset:{playSpellGroup:'action'}},liveFirst=makeRow('first','spell','Карточка 1'),liveLast=makeRow('last','spell','старое имя');
  const normalItem=makeRow('potion','item');
  const nodes=[liveHeading,liveFirst,liveLast];
  const into={children:nodes,insertBefore(node,anchor){
   nodes.splice(anchor===null?nodes.length:nodes.indexOf(anchor),0,node);
  }};
  const draftHeading={dataset:{playSpellGroup:'action'}},added=makeRow('added');
- const draft={children:[draftHeading,makeRow('first'),added,makeRow('last')]};
+ const draft={children:[draftHeading,makeRow('first','spell','Карточка 2'),added,makeRow('last')]};
  const section='[data-play-list="spells"]';
  const mounted=h.get('play-content');
  mounted.querySelector=selector=>selector===section?into:null;
@@ -299,6 +301,8 @@ test('adding a prepared spell keeps the existing rows and item buttons mounted',
  assert.equal(h.document.activeElement,liveFirst.button);
  assert.equal(added.iconsMounted,true);
  assert.equal(liveFirst.iconsMounted,undefined);
+ assert.equal(liveFirst.button.getAttribute('aria-label'),'Карточка 2');
+ assert.equal(liveLast.button.getAttribute('aria-label'),null);
 
  draft.children=[draftHeading,makeRow('last'),makeRow('first'),makeRow('added'),makeRow('later')];
  assert.equal(h.api.updateResources(main,true),false);
@@ -756,15 +760,21 @@ test('choosing a circle patches the current controls instead of refreshing the g
  const previousCast={tagName:'BUTTON',isEqualNode:()=>false},updatedCast={tagName:'BUTTON'};
  const priorLevel={tagName:'BUTTON',dataset:{level:'3'}},updatedLevel={dataset:{level:'3'}};
  const option=(value,defaultSelected,label)=>({value,defaultSelected,label,getAttribute(){return this.label;},setAttribute(name,text){this.label=text;}});
- const picker={value:'2',options:[option('2',true,'2 круг · осталось 2'),option('3',false,'3 круг · осталось 1')]};
- const nextPicker={value:'3',options:[option('2',false,'2 круг · осталось 1'),option('3',true,'3 круг · осталось 1')]};
+ const picker={...option('2',true,'Карточка 1'),options:[option('2',true,'2 круг · осталось 2'),option('3',false,'3 круг · осталось 1')]};
+ const nextPicker={...option('3',true,'Карточка 2'),options:[option('2',false,'2 круг · осталось 1'),option('3',true,'3 круг · осталось 1')]};
+ const group=option(null,false,'Карточка 1'),nextGroup=option(null,false,'Карточка 2');
  const controls={querySelectorAll:()=>[priorLevel],querySelector:selector=>({
   '[data-play-cast-select]':picker,
+  '.play-cast-levels':group,
   '[data-play-cast]':previousCast,
  })[selector]};
  const draft={content:{
   querySelectorAll:()=>[updatedLevel],
-  querySelector:selector=>selector==='[data-play-cast-select]'?nextPicker:updatedCast,
+  querySelector:selector=>({
+   '[data-play-cast-select]':nextPicker,
+   '.play-cast-levels':nextGroup,
+   '[data-play-cast]':updatedCast,
+  })[selector],
  }};
  h.document.createElement=()=>draft;
  let focusOptions;
@@ -777,6 +787,8 @@ test('choosing a circle patches the current controls instead of refreshing the g
  assert.equal(patches[1][0],previousCast);
  assert.equal(patches[1][1],updatedCast);
  assert.equal(picker.value,'3');
+ assert.equal(picker.label,'Карточка 2');
+ assert.equal(group.label,'Карточка 2');
  assert.deepEqual(picker.options.map(option=>option.defaultSelected),[false,true]);
  assert.equal(picker.options[0].label,'2 круг · осталось 1');
  assert.equal(focusOptions.preventScroll,true);
