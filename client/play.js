@@ -903,12 +903,12 @@ const SkazPlay = (()=>{
  }
 
 
- function findSpell(chooseSpell){
+ function findSpell(chooseSpell,focusReturn){
   const captured=SkazStorage.snapshotKey(),openedPage=page,instance=++searchSerial;
   const searchHint='Введи название заклинания.';
   let request=0,results=[],submittedQuery='';
   const valid=()=>instance===searchSerial&&page===openedPage&&captured===SkazStorage.snapshotKey();
-  modal(`<section id="play-search-panel" class="catalog-picker"><h2>Добавить заклинание</h2><form id="play-search-form"><label for="play-search-query">Название RU / EN</label><input id="play-search-query" type="search" maxlength="200"><button type="submit">Найти</button></form><div id="play-search-feedback" class="play-search-feedback catalog-picker-results"><div id="play-search-status" role="status"></div><div id="play-search-results"></div></div></section>`);
+  modal(`<section id="play-search-panel" class="catalog-picker"><h2>Добавить заклинание</h2><form id="play-search-form"><label for="play-search-query">Название RU / EN</label><input id="play-search-query" type="search" maxlength="200"><button type="submit">Найти</button></form><div id="play-search-feedback" class="play-search-feedback catalog-picker-results"><div id="play-search-status" role="status"></div><div id="play-search-results"></div></div></section>`,{focusReturn});
   const panel=document.getElementById('play-search-panel');
   const field=document.getElementById('play-search-query');
   field.focus({preventScroll:true});

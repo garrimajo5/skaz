@@ -721,12 +721,12 @@ function closeSessionMenuForAction(){
  menu.open=false;
  if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
 }
-function modal(html,{retainView=false,onCancel=null}={}){
+function modal(html,{retainView=false,onCancel=null,focusReturn=null}={}){
  closeSessionMenuForAction();
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
-  const trigger = document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = focusReturn || document.activeElement?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
@@ -761,10 +761,10 @@ function restoreWorkspaceDialogFocus() {
  const {trigger}=previous;
  const focused = document.activeElement;
  if(trigger.isConnected&&!trigger.disabled){
-  if(trigger===focused){
-   if(trigger.id==='advance-class')revealAboveWorkspaceDock(trigger);
-   else revealPlayDialogTrigger(trigger);
+  if(trigger.id==='book-add-spell'&&(focused===document.body||dialog.contains(focused))){
+   trigger.focus({preventScroll:true});
   }
+  if(trigger===document.activeElement)revealWorkspaceDialogTrigger(trigger);
   return;
  }
  if (focused !== document.body && !dialog.contains(focused)) return;
@@ -772,8 +772,7 @@ function restoreWorkspaceDialogFocus() {
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
   if(trigger.id==='quick-note')revealQuickControl(replacement);
-  else if(trigger.id==='advance-class')revealAboveWorkspaceDock(replacement);
-  else revealPlayDialogTrigger(replacement);
+  else revealWorkspaceDialogTrigger(replacement);
  }else if(trigger.id==='quick-note'){
   const menu=$('#quick-tools-toggle');
   menu?.focus({preventScroll:true});
@@ -838,6 +837,21 @@ function revealPlayDialogTrigger(target){
  if(bottom>top&&(center<=top||center>=bottom)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
+}
+function revealWorkspaceDialogTrigger(target){
+ if(target.id==='advance-class')revealAboveWorkspaceDock(target);
+ else if(target.id==='book-add-spell')revealBookDialogTrigger(target);
+ else revealPlayDialogTrigger(target);
+}
+function revealBookDialogTrigger(target){
+ const brand=$('#sync-status');
+ if(getComputedStyle(brand).position!=='fixed')return;
+ const crest=$('#session-menu-trigger').getBoundingClientRect();
+ const bounds=target.getBoundingClientRect();
+ if(bounds.left>=crest.right||bounds.right<=crest.left||bounds.bottom<=crest.top||bounds.top>=crest.bottom)return;
+ const clearTop=crest.bottom+8;
+ const {bottom}=workspaceVerticalBounds(window.visualViewport);
+ if(clearTop+bounds.height<=bottom)window.scrollBy({top:Math.floor(bounds.top-clearTop),behavior:'instant'});
 }
 function revealAboveWorkspaceDock(target){
  if(!target)return;
