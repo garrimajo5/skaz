@@ -25,7 +25,7 @@ test('the first ten authored cards close exact indexed gaps in every circle thro
   const bundled = bundledCatalog().bundle;
   assert.equal(validated.length, 10);
   for (const card of validated) {
-    assert.ok(bundled.entries.some(entry => entry.id === card.id));
+    assert.ok(!bundled.entries.some(entry => entry.id === card.id));
     assert.ok(isReviewedCatalogEntry(card));
     assert.equal(isReviewedCatalogEntry({...card, text:card.text + ' Личная правка.'}), false);
     assert.equal(card.source.usage, 'original-summary');

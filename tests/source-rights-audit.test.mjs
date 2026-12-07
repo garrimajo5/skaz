@@ -15,8 +15,7 @@ test('committed diagnostic reproduces the exact current bundle and source regist
   assert.deepEqual(actual,read('source-rights-audit-2014.json'));
   assert.deepEqual(actual.findings,[]);
   assert.equal(Object.values(actual.categories).reduce((n,c)=>n+c.entries,0),actual.summary.bundledEntries);
-  assert.equal(actual.summary.declaredSrd51+actual.summary.referenceOnly+actual.summary.originalSummaries,actual.summary.bundledEntries);
-  assert.equal(actual.categories.spell.originalSummaries,10);
+  assert.equal(actual.summary.declaredSrd51+actual.summary.referenceOnly,actual.summary.bundledEntries);
   assert.equal(actual.accepted,false);assert.equal(actual.complete,false);
   assert.equal(actual.approvedDenominator,null);
 });

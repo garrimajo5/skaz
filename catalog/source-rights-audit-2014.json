@@ -4,12 +4,11 @@
   "accepted": false,
   "complete": false,
   "approvedDenominator": null,
-  "bundleEntriesSha256": "72c5db4fb4565c8239ac6c123472b2506c595e77ef9d7ddfcacc9ca4854365fa",
+  "bundleEntriesSha256": "6614a0125df0a58184c13fe06bd213ddc7e95c202ba3dad97dad238af650e638",
   "summary": {
-    "bundledEntries": 987,
+    "bundledEntries": 977,
     "declaredSrd51": 976,
     "referenceOnly": 1,
-    "originalSummaries": 10,
     "metadataFindings": 0,
     "publicationRecords": 78,
     "referenceObservations": 4973,
@@ -21,16 +20,14 @@
       "entries": 53,
       "declaredSrd51": 52,
       "referenceOnly": 1,
-      "originalSummaries": 0,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,
       "approvedDenominator": null
     },
     "spell": {
-      "entries": 329,
+      "entries": 319,
       "declaredSrd51": 319,
       "referenceOnly": 0,
-      "originalSummaries": 10,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,
       "approvedDenominator": null
@@ -39,7 +36,6 @@
       "entries": 322,
       "declaredSrd51": 322,
       "referenceOnly": 0,
-      "originalSummaries": 0,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,
       "approvedDenominator": null
@@ -48,7 +44,6 @@
       "entries": 282,
       "declaredSrd51": 282,
       "referenceOnly": 0,
-      "originalSummaries": 0,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,
       "approvedDenominator": null
@@ -57,7 +52,6 @@
       "entries": 1,
       "declaredSrd51": 1,
       "referenceOnly": 0,
-      "originalSummaries": 0,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,
       "approvedDenominator": null

@@ -162,7 +162,11 @@ let reviewedBundle;
 export function isReviewedCatalogEntry(entry) {
   if (!reviewedBundle) {
     const {bundle, upgrades} = bundledCatalog();
-    reviewedBundle = {byId: new Map(validateCatalog(bundle).map(card => [card.id, card])), upgrades};
+    // Reviewed packages can be installed independently of the bundled library.
+    // Reviewing a package only makes an exact installed card visible.
+    const spellSummaryPack = JSON.parse(readFileSync(new URL('../catalog/eepc-2014-spell-summaries.json', import.meta.url), 'utf8'));
+    const cards = [...validateCatalog(bundle), ...validateCatalog(spellSummaryPack)];
+    reviewedBundle = {byId: new Map(cards.map(card => [card.id, card])), upgrades};
   }
   const current = reviewedBundle.byId.get(entry?.id);
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, reviewedBundle.upgrades)));
