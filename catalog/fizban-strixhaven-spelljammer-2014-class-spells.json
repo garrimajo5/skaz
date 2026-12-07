@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Confirmed base memberships for Fizban, Strixhaven and Spelljammer core spell cards in the reviewed index. Artificer memberships use the separate class registry.",
+  "classes": {
+    "bard": [
+      {
+        "spellId": "legacy:2014:spell:borrowed-knowledge",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Borrowed+Knowledge&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:kinetic-jaunt",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Kinetic+Jaunt&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:nathairs-mischief",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Nathair%27s+Mischief&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:raulothims-psychic-lance",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Raulothim%27s+Psychic+Lance&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:silvery-barbs",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239804-silvery-barbs",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=1&filter-search=Silvery+Barbs&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "cleric": [
+      {
+        "spellId": "legacy:2014:spell:borrowed-knowledge",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=2&filter-search=Borrowed+Knowledge&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "druid": [
+      {
+        "spellId": "legacy:2014:spell:air-bubble",
+        "sourceTitle": "Spelljammer: Adventures in Space",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=3&filter-search=Air+Bubble&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:draconic-transformation",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=3&filter-search=Draconic+Transformation&filter-level=7",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-draconic-spirit",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=3&filter-search=Summon+Draconic+Spirit&filter-level=5",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:wither-and-bloom",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=3&filter-search=Wither+and+Bloom&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "ranger": [
+      {
+        "spellId": "legacy:2014:spell:air-bubble",
+        "sourceTitle": "Spelljammer: Adventures in Space",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=5&filter-search=Air+Bubble&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:ashardalons-stride",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=5&filter-search=Ashardalon%27s+Stride&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "sorcerer": [
+      {
+        "spellId": "legacy:2014:spell:air-bubble",
+        "sourceTitle": "Spelljammer: Adventures in Space",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Air+Bubble&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:ashardalons-stride",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Ashardalon%27s+Stride&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:draconic-transformation",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Draconic+Transformation&filter-level=7",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:fizbans-platinum-shield",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Fizban%27s+Platinum+Shield&filter-level=6",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:kinetic-jaunt",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Kinetic+Jaunt&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:nathairs-mischief",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Nathair%27s+Mischief&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:raulothims-psychic-lance",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Raulothim%27s+Psychic+Lance&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:rimes-binding-ice",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Rime%27s+Binding+Ice&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:silvery-barbs",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239804-silvery-barbs",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Silvery+Barbs&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-draconic-spirit",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Summon+Draconic+Spirit&filter-level=5",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:vortex-warp",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Vortex+Warp&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:wither-and-bloom",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=6&filter-search=Wither+and+Bloom&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "warlock": [
+      {
+        "spellId": "legacy:2014:spell:borrowed-knowledge",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Borrowed+Knowledge&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:raulothims-psychic-lance",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=7&filter-search=Raulothim%27s+Psychic+Lance&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "legacy:2014:spell:air-bubble",
+        "sourceTitle": "Spelljammer: Adventures in Space",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Air+Bubble&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:ashardalons-stride",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Ashardalon%27s+Stride&filter-level=3",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:borrowed-knowledge",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Borrowed+Knowledge&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:create-spelljamming-helm",
+        "sourceTitle": "Spelljammer: Adventures in Space",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Create+Spelljamming+Helm&filter-level=5",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:draconic-transformation",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Draconic+Transformation&filter-level=7",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:fizbans-platinum-shield",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Fizban%27s+Platinum+Shield&filter-level=6",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:kinetic-jaunt",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Kinetic+Jaunt&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:nathairs-mischief",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Nathair%27s+Mischief&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:raulothims-psychic-lance",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Raulothim%27s+Psychic+Lance&filter-level=4",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:rimes-binding-ice",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Rime%27s+Binding+Ice&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:silvery-barbs",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239804-silvery-barbs",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Silvery+Barbs&filter-level=1",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:summon-draconic-spirit",
+        "sourceTitle": "Fizban’s Treasury of Dragons",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Summon+Draconic+Spirit&filter-level=5",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:vortex-warp",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Vortex+Warp&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      },
+      {
+        "spellId": "legacy:2014:spell:wither-and-bloom",
+        "sourceTitle": "Strixhaven: A Curriculum of Chaos",
+        "legacyCardUrl": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+        "evidenceUrl": "https://www.dndbeyond.com/spells?filter-class=8&filter-search=Wither+and+Bloom&filter-level=2",
+        "verifiedOn": "2026-12-08"
+      }
+    ]
+  }
+}
