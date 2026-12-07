@@ -484,6 +484,31 @@ test('structured search preserves filters across cards and paging, resets page o
  h.submit('',{kind:'monster',challengeMin:'1/4',level:'0'});assert.match(h.requests[4].url,/offset=0/);assert.match(h.requests[4].url,/challengeMin=1%2F4/);assert.doesNotMatch(h.requests[4].url,/level=/);
  h.click('catalog-reset');assert.doesNotMatch(h.requests[6].url,/kind=|level=|challenge=|rarity=/);assert.match(h.requests[6].url,/offset=0/);
 });
+test('class filters present explicit Tasha variants and keep them through paging',async()=>{
+ const h=harness();
+ h.submit('',{kind:'spell'});
+ assert.doesNotMatch(h.view(),/value="wizard-tce"/);
+ const filters={spellClassVariants:[{id:'wizard-tce',classId:'wizard',source:'tce'}],spellSubclasses:[{id:'wizard-test',classId:'wizard',name:'Учебный подкласс'}]};
+ respond(h.requests[0],{entries:[entry],total:21});
+ respond(h.requests[1],{...coverage,filters});
+ await settle();
+ assert.match(h.view(),/value="wizard-tce">Волшебник с опциями Tasha<\/option>/);
+ h.submit('',{kind:'spell',spellClass:'wizard-tce',sort:'level-desc'});
+ const submitted=new URL(h.requests[2].url,'http://localhost').searchParams;
+ assert.equal(submitted.get('spellClass'),'wizard-tce');
+ assert.equal(submitted.get('sort'),'level-desc');
+ assert.match(h.view(),/value="wizard-tce" selected/);
+ assert.doesNotMatch(h.view(),/value="wizard-test"/);
+ respond(h.requests[2],{entries:[entry],total:24});
+ respond(h.requests[3],{...coverage,filters});
+ await settle();
+ h.click('catalog-next');
+ assert.match(h.requests[4].url,/spellClass=wizard-tce/);
+ assert.match(h.requests[4].url,/offset=20/);
+ h.click('catalog-reset');
+ assert.doesNotMatch(h.requests[6].url,/spellClass=/);
+});
+
 test('category change exposes only applicable control without applying or losing draft search',()=>{
  const h=harness();h.changeKind('spell');assert.match(h.region.innerHTML,/name="level"/);assert.match(h.region.innerHTML,/Заговор/);h.changeKind('monster');assert.match(h.region.innerHTML,/1\/8/);assert.doesNotMatch(h.region.innerHTML,/name="level"/);h.changeKind('item');assert.match(h.region.innerHTML,/name="rarity"/);h.changeKind('artifact');assert.match(h.region.innerHTML,/Тип артефакта/);assert.doesNotMatch(h.region.innerHTML,/name="rarity"|name="challengeMin"/);assert.equal(h.requests.length,0);
 });

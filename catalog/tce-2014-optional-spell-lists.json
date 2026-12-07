@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Older spells added by the optional Additional Class Spells features of Tasha’s Cauldron of Everything. New spells and reprinted spells with broader base-class access are cataloged separately.",
+  "evidence": {
+    "classLists": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/87774-tashas-cauldron-of-everything-issues-and-support?page=108#c2791",
+    "scope": "https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/87774-tashas-cauldron-of-everything-issues-and-support?page=108#c2792",
+    "errata": "https://media.wizards.com/2021/dnd/downloads/TCE-Errata.pdf#page=1"
+  },
+  "classes": [
+    {
+      "classId": "bard",
+      "sourceUrl": "https://dnd.su/class/88-bard/#feature.extra-spells",
+      "tableSha256": "bd5796ed5a19a43aa5710a12a6df2a932ed23cbdfe049f0f3afb0aa93885a1c6",
+      "rows": [
+        {
+          "spellId": "srd51:2014:spell:aid",
+          "level": 2,
+          "observationId": "dndsu:spells:236",
+          "dndsuCardUrl": "https://dnd.su/spells/236-aid/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/1990-aid",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:antipathy-sympathy",
+          "level": 8,
+          "observationId": "dndsu:spells:2",
+          "dndsuCardUrl": "https://dnd.su/spells/2-antipathysympathy/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2000-antipathy-sympathy",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=117",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:color-spray",
+          "level": 1,
+          "observationId": "dndsu:spells:306",
+          "dndsuCardUrl": "https://dnd.su/spells/306-color-spray/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2031-color-spray",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=125",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:command",
+          "level": 1,
+          "observationId": "dndsu:spells:276",
+          "dndsuCardUrl": "https://dnd.su/spells/276-command/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2032-command",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=125",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:enlarge-reduce",
+          "level": 2,
+          "observationId": "dndsu:spells:355",
+          "dndsuCardUrl": "https://dnd.su/spells/355-enlargereduce/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2084-enlarge-reduce",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:heroes-feast",
+          "level": 6,
+          "observationId": "dndsu:spells:230",
+          "dndsuCardUrl": "https://dnd.su/spells/230-heroes-feast/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2143-heroes-feast",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=154",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:mass-healing-word",
+          "level": 3,
+          "observationId": "dndsu:spells:170",
+          "dndsuCardUrl": "https://dnd.su/spells/170-mass-healing-word/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2183-mass-healing-word",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=163",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:mirror-image",
+          "level": 2,
+          "observationId": "dndsu:spells:218",
+          "dndsuCardUrl": "https://dnd.su/spells/218-mirror-image/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2193-mirror-image",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=165",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:phantasmal-killer",
+          "level": 4,
+          "observationId": "dndsu:spells:32",
+          "dndsuCardUrl": "https://dnd.su/spells/32-phantasmal-killer/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2202-phantasmal-killer",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=167",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:prismatic-spray",
+          "level": 7,
+          "observationId": "dndsu:spells:291",
+          "dndsuCardUrl": "https://dnd.su/spells/291-prismatic-spray/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2214-prismatic-spray",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=170",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:prismatic-wall",
+          "level": 9,
+          "observationId": "dndsu:spells:290",
+          "dndsuCardUrl": "https://dnd.su/spells/290-prismatic-wall/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2215-prismatic-wall",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=171",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:slow",
+          "level": 3,
+          "observationId": "dndsu:spells:83",
+          "dndsuCardUrl": "https://dnd.su/spells/83-slow/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2256-slow",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=180",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:telepathic-bond",
+          "level": 5,
+          "observationId": "dndsu:spells:160",
+          "dndsuCardUrl": "https://dnd.su/spells/160-rarys-telepathic-bond/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2356-rarys-telepathic-bond",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=185",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "cleric",
+      "sourceUrl": "https://dnd.su/class/89-cleric/",
+      "tableSha256": "5425203234ef011518e09050dfe7857e5bcc6b10ba61977038330b3f8e9009e2",
+      "rows": [
+        {
+          "spellId": "phb:2014:spell:aura-of-life",
+          "level": 4,
+          "observationId": "dndsu:spells:4",
+          "dndsuCardUrl": "https://dnd.su/spells/4-aura-of-life/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2342-aura-of-life",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "phb:2014:spell:aura-of-purity",
+          "level": 4,
+          "observationId": "dndsu:spells:5",
+          "dndsuCardUrl": "https://dnd.su/spells/5-aura-of-purity/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2343-aura-of-purity",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "phb:2014:spell:aura-of-vitality",
+          "level": 3,
+          "observationId": "dndsu:spells:3",
+          "dndsuCardUrl": "https://dnd.su/spells/3-aura-of-vitality/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "phb:2014:spell:power-word-heal",
+          "level": 9,
+          "observationId": "dndsu:spells:320",
+          "dndsuCardUrl": "https://dnd.su/spells/320-power-word-heal/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2366-power-word-heal",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:sunbeam",
+          "level": 6,
+          "observationId": "dndsu:spells:329",
+          "dndsuCardUrl": "https://dnd.su/spells/329-sunbeam/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2270-sunbeam",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=184",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:sunburst",
+          "level": 8,
+          "observationId": "dndsu:spells:330",
+          "dndsuCardUrl": "https://dnd.su/spells/330-sunburst/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2271-sunburst",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=184",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "druid",
+      "sourceUrl": "https://dnd.su/class/90-druid/#feature.extra-spells",
+      "tableSha256": "af49c0169d9303b065bacccee4868640182dba530ee664946e6ef88d8d5f7f8d",
+      "rows": [
+        {
+          "spellId": "phb:2014:spell:aura-of-vitality",
+          "level": 3,
+          "observationId": "dndsu:spells:3",
+          "dndsuCardUrl": "https://dnd.su/spells/3-aura-of-vitality/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2333-aura-of-vitality",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "phb:2014:spell:elemental-weapon",
+          "level": 3,
+          "observationId": "dndsu:spells:339",
+          "dndsuCardUrl": "https://dnd.su/spells/339-elemental-weapon/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:augury",
+          "level": 2,
+          "observationId": "dndsu:spells:40",
+          "dndsuCardUrl": "https://dnd.su/spells/40-augury/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2007-augury",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=120",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:cone-of-cold",
+          "level": 5,
+          "observationId": "dndsu:spells:133",
+          "dndsuCardUrl": "https://dnd.su/spells/133-cone-of-cold/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2037-cone-of-cold",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=127",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:continual-flame",
+          "level": 2,
+          "observationId": "dndsu:spells:18",
+          "dndsuCardUrl": "https://dnd.su/spells/18-continual-flame/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2048-continual-flame",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=130",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:divination",
+          "level": 4,
+          "observationId": "dndsu:spells:266",
+          "dndsuCardUrl": "https://dnd.su/spells/266-divination/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2073-divination",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=136",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:enlarge-reduce",
+          "level": 2,
+          "observationId": "dndsu:spells:355",
+          "dndsuCardUrl": "https://dnd.su/spells/355-enlargereduce/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2084-enlarge-reduce",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:fire-shield",
+          "level": 4,
+          "observationId": "dndsu:spells:206",
+          "dndsuCardUrl": "https://dnd.su/spells/206-fire-shield/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2104-fire-shield",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=144",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:flesh-to-stone",
+          "level": 6,
+          "observationId": "dndsu:spells:209",
+          "dndsuCardUrl": "https://dnd.su/spells/209-flesh-to-stone/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2109-flesh-to-stone",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:incendiary-cloud",
+          "level": 8,
+          "observationId": "dndsu:spells:34",
+          "dndsuCardUrl": "https://dnd.su/spells/34-incendiary-cloud/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2155-incendiary-cloud",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=157",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:protection-from-evil-and-good",
+          "level": 1,
+          "observationId": "dndsu:spells:99",
+          "dndsuCardUrl": "https://dnd.su/spells/99-protection-from-evil-and-good/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2221-protection-from-evil-and-good",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=173",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:revivify",
+          "level": 3,
+          "observationId": "dndsu:spells:24",
+          "dndsuCardUrl": "https://dnd.su/spells/24-revivify/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2234-revivify",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:symbol",
+          "level": 7,
+          "observationId": "dndsu:spells:114",
+          "dndsuCardUrl": "https://dnd.su/spells/114-symbol/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2272-symbol",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=184",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "paladin",
+      "sourceUrl": "https://dnd.su/class/94-paladin/#feature.TCE-spells",
+      "tableSha256": "6821940a4e8cffd0276a3266305e2f8b9def4cf3133b786d3202ab64286654cd",
+      "rows": [
+        {
+          "spellId": "srd51:2014:spell:gentle-repose",
+          "level": 2,
+          "observationId": "dndsu:spells:186",
+          "dndsuCardUrl": "https://dnd.su/spells/186-gentle-repose/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2121-gentle-repose",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=148",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:prayer-of-healing",
+          "level": 2,
+          "observationId": "dndsu:spells:173",
+          "dndsuCardUrl": "https://dnd.su/spells/173-prayer-of-healing/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2212-prayer-of-healing",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=170",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:warding-bond",
+          "level": 2,
+          "observationId": "dndsu:spells:220",
+          "dndsuCardUrl": "https://dnd.su/spells/220-warding-bond/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2296-warding-bond",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=191",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "ranger",
+      "sourceUrl": "https://dnd.su/class/97-ranger/#feature.extra-spells",
+      "tableSha256": "519ad1ca0dda24f14fad6618e0b7bfc04a514f962e777109afe31a68e048fa3e",
+      "rows": [
+        {
+          "spellId": "phb:2014:spell:elemental-weapon",
+          "level": 3,
+          "observationId": "dndsu:spells:339",
+          "dndsuCardUrl": "https://dnd.su/spells/339-elemental-weapon/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2337-elemental-weapon",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "phb:2014:spell:searing-smite",
+          "level": 1,
+          "observationId": "dndsu:spells:224",
+          "dndsuCardUrl": "https://dnd.su/spells/224-searing-smite/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2319-searing-smite",
+          "reviewedSourceUrl": "https://www.dndbeyond.com/spells/2319-searing-smite",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:aid",
+          "level": 2,
+          "observationId": "dndsu:spells:236",
+          "dndsuCardUrl": "https://dnd.su/spells/236-aid/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/1990-aid",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:dominate-beast",
+          "level": 4,
+          "observationId": "dndsu:spells:239",
+          "dndsuCardUrl": "https://dnd.su/spells/239-dominate-beast/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2076-dominate-beast",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=137",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:enhance-ability",
+          "level": 2,
+          "observationId": "dndsu:spells:103",
+          "dndsuCardUrl": "https://dnd.su/spells/103-enhance-ability/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2083-enhance-ability",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=139",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:entangle",
+          "level": 1,
+          "observationId": "dndsu:spells:211",
+          "dndsuCardUrl": "https://dnd.su/spells/211-entangle/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2085-entangle",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:greater-restoration",
+          "level": 5,
+          "observationId": "dndsu:spells:39",
+          "dndsuCardUrl": "https://dnd.su/spells/39-greater-restoration/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2129-greater-restoration",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=150",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:gust-of-wind",
+          "level": 2,
+          "observationId": "dndsu:spells:255",
+          "dndsuCardUrl": "https://dnd.su/spells/255-gust-of-wind/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2134-gust-of-wind",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=152",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:magic-weapon",
+          "level": 2,
+          "observationId": "dndsu:spells:153",
+          "dndsuCardUrl": "https://dnd.su/spells/153-magic-weapon/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2178-magic-weapon",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=161",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:meld-into-stone",
+          "level": 3,
+          "observationId": "dndsu:spells:318",
+          "dndsuCardUrl": "https://dnd.su/spells/318-meld-into-stone/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2186-meld-into-stone",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=163",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:revivify",
+          "level": 3,
+          "observationId": "dndsu:spells:24",
+          "dndsuCardUrl": "https://dnd.su/spells/24-revivify/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2234-revivify",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "sorcerer",
+      "sourceUrl": "https://dnd.su/class/101-sorcerer/#feature.extra-spells",
+      "tableSha256": "20aa644812f12c73e41c22f80f2b210a27b495badee37c9f1a3445c498452a34",
+      "rows": [
+        {
+          "spellId": "srd51:2014:spell:arcane-hand",
+          "level": 5,
+          "observationId": "dndsu:spells:57",
+          "dndsuCardUrl": "https://dnd.su/spells/57-bigbys-hand/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2352-bigbys-hand",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=118",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:demiplane",
+          "level": 8,
+          "observationId": "dndsu:spells:55",
+          "dndsuCardUrl": "https://dnd.su/spells/55-demiplane/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2063-demiplane",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=134",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:fire-shield",
+          "level": 4,
+          "observationId": "dndsu:spells:206",
+          "dndsuCardUrl": "https://dnd.su/spells/206-fire-shield/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2104-fire-shield",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=144",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:flame-blade",
+          "level": 2,
+          "observationId": "dndsu:spells:48",
+          "dndsuCardUrl": "https://dnd.su/spells/48-flame-blade/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2106-flame-blade",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:flaming-sphere",
+          "level": 2,
+          "observationId": "dndsu:spells:289",
+          "dndsuCardUrl": "https://dnd.su/spells/289-flaming-sphere/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2108-flaming-sphere",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:flesh-to-stone",
+          "level": 6,
+          "observationId": "dndsu:spells:209",
+          "dndsuCardUrl": "https://dnd.su/spells/209-flesh-to-stone/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2109-flesh-to-stone",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:freezing-sphere",
+          "level": 6,
+          "observationId": "dndsu:spells:215",
+          "dndsuCardUrl": "https://dnd.su/spells/215-otilukes-freezing-sphere/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=147",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:grease",
+          "level": 1,
+          "observationId": "dndsu:spells:315",
+          "dndsuCardUrl": "https://dnd.su/spells/315-grease/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2127-grease",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=150",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:magic-weapon",
+          "level": 2,
+          "observationId": "dndsu:spells:153",
+          "dndsuCardUrl": "https://dnd.su/spells/153-magic-weapon/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2178-magic-weapon",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=161",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:vampiric-touch",
+          "level": 3,
+          "observationId": "dndsu:spells:277",
+          "dndsuCardUrl": "https://dnd.su/spells/277-vampiric-touch/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2289-vampiric-touch",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=189",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "warlock",
+      "sourceUrl": "https://dnd.su/class/104-warlock/#feature.extra-spells",
+      "tableSha256": "ba922cac17e40498e3be286c8b5a664b2fa32fb13623468d390a65c1739d314b",
+      "rows": [
+        {
+          "spellId": "srd51:2014:spell:gate",
+          "level": 9,
+          "observationId": "dndsu:spells:36",
+          "dndsuCardUrl": "https://dnd.su/spells/36-gate/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2119-gate",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=148",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:mislead",
+          "level": 5,
+          "observationId": "dndsu:spells:93",
+          "dndsuCardUrl": "https://dnd.su/spells/93-mislead/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2194-mislead",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=165",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:planar-binding",
+          "level": 5,
+          "observationId": "dndsu:spells:231",
+          "dndsuCardUrl": "https://dnd.su/spells/231-planar-binding/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2205-planar-binding",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=168",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:teleportation-circle",
+          "level": 5,
+          "observationId": "dndsu:spells:137",
+          "dndsuCardUrl": "https://dnd.su/spells/137-teleportation-circle/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2276-teleportation-circle",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=186",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:weird",
+          "level": 9,
+          "observationId": "dndsu:spells:324",
+          "dndsuCardUrl": "https://dnd.su/spells/324-weird/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2300-weird",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=192",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "classId": "wizard",
+      "sourceUrl": "https://dnd.su/class/105-wizard/#feature.extra-spells",
+      "tableSha256": "a78ed554c49ebcb1ce800ba55c3322e023e08d01722304fd4ecfce98aca96005",
+      "rows": [
+        {
+          "spellId": "srd51:2014:spell:augury",
+          "level": 2,
+          "observationId": "dndsu:spells:40",
+          "dndsuCardUrl": "https://dnd.su/spells/40-augury/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2007-augury",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=120",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:divination",
+          "level": 4,
+          "observationId": "dndsu:spells:266",
+          "dndsuCardUrl": "https://dnd.su/spells/266-divination/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2073-divination",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=136",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:enhance-ability",
+          "level": 2,
+          "observationId": "dndsu:spells:103",
+          "dndsuCardUrl": "https://dnd.su/spells/103-enhance-ability/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2083-enhance-ability",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=139",
+          "verifiedOn": "2026-12-08"
+        },
+        {
+          "spellId": "srd51:2014:spell:speak-with-dead",
+          "level": 3,
+          "observationId": "dndsu:spells:293",
+          "dndsuCardUrl": "https://dnd.su/spells/293-speak-with-dead/",
+          "legacyCardUrl": "https://www.dndbeyond.com/spells/2259-speak-with-dead",
+          "reviewedSourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=181",
+          "verifiedOn": "2026-12-08"
+        }
+      ]
+    }
+  ]
+}
