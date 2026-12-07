@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "tce-2014-supplemental-spell-cards",
+  "sourceUrl": "https://www.dndbeyond.com/sources/dnd/tcoe",
+  "evidence": "public 5e14 descriptions checked by exact heading identity; SHA-256 of parsed article text",
+  "counts": {
+    "direct": 8,
+    "summon-stat-block": 9,
+    "none": 1,
+    "protection": 2,
+    "attack-modifier": 1
+  },
+  "entries": {
+    "legacy:2014:spell:booming-blade": {
+      "observationId": "dndsu:spells:458",
+      "cardSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+      "evidenceUrl": "https://5e14.dnd.su/spells/458-booming-blade/",
+      "evidenceSha256": "7c62a0c0ca600dd83cbbfe0bb425f5026512748f53f1432f62b3e482484f213e",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "thunder"
+        ]
+      }
+    },
+    "legacy:2014:spell:green-flame-blade": {
+      "observationId": "dndsu:spells:459",
+      "cardSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+      "evidenceUrl": "https://5e14.dnd.su/spells/459-green-flame-blade/",
+      "evidenceSha256": "688b12fe6b7d3c1abcc0067ac80ea3202d9be9c5ca115f9cb3b48fc39d90bf6d",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "legacy:2014:spell:lightning-lure": {
+      "observationId": "dndsu:spells:460",
+      "cardSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+      "evidenceUrl": "https://5e14.dnd.su/spells/460-lightning-lure/",
+      "evidenceSha256": "f00d989c7a5d01b7629ddb808a9cd438bd1474fefcfe0249e27fe874451618ac",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "lightning"
+        ]
+      }
+    },
+    "legacy:2014:spell:mind-sliver": {
+      "observationId": "dndsu:spells:3050",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/718568-mind-sliver",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3050-mind-sliver/",
+      "evidenceSha256": "5c2c4700994d14d2d195dbeb24e119b770536165c49a729753e502769e0c2f8f",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:sword-burst": {
+      "observationId": "dndsu:spells:461",
+      "cardSourceUrl": "https://media.wizards.com/2021/dnd/downloads/SCAG-Errata.pdf#page=2",
+      "evidenceUrl": "https://5e14.dnd.su/spells/461-sword-burst/",
+      "evidenceSha256": "4d91368dde0d9352968e4b00949560685ed5492c1168bf5c9b8e304ef6b1de32",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:summon-celestial": {
+      "observationId": "dndsu:spells:3066",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/721194-summon-celestial",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3066-summon-celestial/",
+      "evidenceSha256": "64746bbcd629fae222b416dcca55fd61acf22787454c156ec20ca139a7dea6e8",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:tashas-caustic-brew": {
+      "observationId": "dndsu:spells:3047",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/719953-tashas-caustic-brew",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3047-tashas-caustic-brew/",
+      "evidenceSha256": "4117900ed429d0c5bf719867d090c75f1c0964efcc8f39960e10638fa6360ec6",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "acid"
+        ]
+      }
+    },
+    "legacy:2014:spell:summon-aberration": {
+      "observationId": "dndsu:spells:3062",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/718613-summon-aberration",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3062-summon-aberration/",
+      "evidenceSha256": "de9709ec1b79d1183e486a1f760aa31a65023699b41a5992a38c4e1276fa345f",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:summon-construct": {
+      "observationId": "dndsu:spells:3065",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/721195-summon-construct",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3065-summon-construct/",
+      "evidenceSha256": "312bb11df42d0f9300e3af23be95f95585b8b26a80f46451a6a4a5b0c9423440",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:summon-elemental": {
+      "observationId": "dndsu:spells:3068",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/721199-summon-elemental",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3068-summon-elemental/",
+      "evidenceSha256": "fd77c1b52b0cb695a99e196aa98705cf072b96da28e1f5220a968245a2f11abd",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:summon-beast": {
+      "observationId": "dndsu:spells:3063",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/721187-summon-beast",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3063-summon-beast/",
+      "evidenceSha256": "b3197edbd3a90f328dbf078c80b34bc682ba943a5ec953ab09c97e142d9b8dda",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:tashas-mind-whip": {
+      "observationId": "dndsu:spells:3053",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/719959-tashas-mind-whip",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3053-tashas-mind-whip/",
+      "evidenceSha256": "6cd56fa460d000a3bb1632c35cbeac8967d020aa8b5c347c1ec8aabd1e5739ca",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:dream-of-the-blue-veil": {
+      "observationId": "dndsu:spells:3054",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/717915-dream-of-the-blue-veil",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3054-dream-of-the-blue-veil/",
+      "evidenceSha256": "0ec93df1b08ab84436f2b63a44cbdebf9585c611b1d81a680f591f5302a99784",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:summon-fiend": {
+      "observationId": "dndsu:spells:3064",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/719934-summon-fiend",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3064-summon-fiend/",
+      "evidenceSha256": "b837c65fe9194d17ba68b6badf6db706fda62c94114ee3d6258e32d6dbba8a59",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:tashas-otherworldly-guise": {
+      "observationId": "dndsu:spells:3052",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/719961-tashas-otherworldly-guise",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3052-tashas-otherworldly-guise/",
+      "evidenceSha256": "4d85c3b7c716ccca9cf4cfdbb27e7c480f309f35121ca8801dd9e49cc9e591de",
+      "damage": {
+        "kind": "protection"
+      }
+    },
+    "legacy:2014:spell:intellect-fortress": {
+      "observationId": "dndsu:spells:3049",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/718549-intellect-fortress",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3049-intellect-fortress/",
+      "evidenceSha256": "ca779d8702cacdbfbda20db81336f1fae39f583d621dfbcb151676074a36bc3b",
+      "damage": {
+        "kind": "protection"
+      }
+    },
+    "legacy:2014:spell:spirit-shroud": {
+      "observationId": "dndsu:spells:3051",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/718581-spirit-shroud",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3051-spirit-shroud/",
+      "evidenceSha256": "416c7e6aad76ee764f4fc8e25b49037be80b44fd89abadb687a831131f5e8bc6",
+      "damage": {
+        "kind": "attack-modifier"
+      }
+    },
+    "legacy:2014:spell:summon-fey": {
+      "observationId": "dndsu:spells:3070",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/721204-summon-fey",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3070-summon-fey/",
+      "evidenceSha256": "4f2bc3e46680a76d39810cc1cc781cab66e17467214f626401b3ed5883e8d301",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:summon-shadowspawn": {
+      "observationId": "dndsu:spells:3069",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/719948-summon-shadowspawn",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3069-summon-shadowspawn/",
+      "evidenceSha256": "36d299255d6c5c8434bee6d29b61a74d21aa711beea72e6fcae61f776700d0f1",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:summon-undead": {
+      "observationId": "dndsu:spells:3067",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/719951-summon-undead",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3067-summon-undead/",
+      "evidenceSha256": "5c74d1be64426b91a99e0ea5a6f516f0dac93f1ddda33a86c1127d26dc61f0d3",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:blade-of-disaster": {
+      "observationId": "dndsu:spells:3048",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/654072-blade-of-disaster",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3048-blade-of-disaster/",
+      "evidenceSha256": "c521f8a7a67972609a35172e210bc52596db8a301841addfbe503b48b3c9dcdf",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    }
+  }
+}
