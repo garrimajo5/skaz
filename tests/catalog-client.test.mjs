@@ -1326,6 +1326,44 @@ test('catalog never retains visible text across a different character or account
  }
 });
 
+test('a selected private source stays with its original catalog view when old search replies arrive late', async () => {
+ const label = 'Источник прежнего персонажа';
+ const publicLabel = 'Общий справочный источник';
+ for (const [nextContext, nextUser] of [['hero-two:0', 'user-a'], ['hero:0', 'user-b']]) {
+  const h = harness('http:', true);
+  const own = {...entry, kind:'item', name:{ru:'Вымышленная учётная карточка', en:'Fixture card'},
+    source:{...entry.source, title:label}};
+  const privateCoverage = {...coverage, filters:{sources:{item:[label, publicLabel]}}};
+  const publicCoverage = {...coverage, filters:{sources:{item:[publicLabel]}}};
+
+  h.submit('', {kind:'item', source:label, sort:'name'});
+  respond(h.requests[0], {entries:[own], total:1});
+  respond(h.requests[1], privateCoverage);
+  await settle();
+  assert.match(h.view(), new RegExp('value="' + label + '" selected'));
+
+  h.submit('fixture', {kind:'item', source:label, sort:'name-desc'});
+  assert.equal(new URL(h.requests[2].url, 'http://fixture.invalid').searchParams.get('source'), label);
+  h.setOwner(nextContext, nextUser);
+  h.updateResources();
+  assert.ok(h.requests.length >= 6, 'The changed context requests a fresh catalog');
+  const currentSearch = new URL(h.requests[4].url, 'http://fixture.invalid').searchParams;
+  assert.equal(currentSearch.get('sort'), 'name-desc');
+  assert.equal(currentSearch.get('q'), 'fixture');
+  assert.equal(currentSearch.has('source'), false);
+  assert.doesNotMatch(h.view(), new RegExp(label));
+
+  respond(h.requests[4], {entries:[], total:0});
+  respond(h.requests[5], publicCoverage);
+  await settle();
+  respond(h.requests[2], {entries:[own], total:1});
+  respond(h.requests[3], privateCoverage);
+  await settle();
+  assert.match(h.view(), new RegExp(publicLabel));
+  assert.doesNotMatch(h.view() + h.region.innerHTML, new RegExp(label + '|Вымышленная учётная карточка'));
+ }
+});
+
 test('catalog home keeps its current cards after a resource revision in the same game',async()=>{
  const h=harness('http:',true);
  const spell={...entry,name:{ru:'Заклинание дома',en:'Home spell'}};

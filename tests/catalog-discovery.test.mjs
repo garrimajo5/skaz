@@ -65,6 +65,67 @@ test('sorting covers every matched row before pagination and compares fractional
   assert.equal(new Set(firstAndSecond.map(row=>row.id)).size, firstAndSecond.length);
 });
 
+test('complete sorted categories keep every card and the same order at different page boundaries', t => {
+  const store = fixture(t);
+  const title = 'System Reference Document 5.1';
+  const schoolsByRussianName = [
+    'evocation','conjuration','illusion','necromancy','abjuration',
+    'enchantment','transmutation','divination',
+  ];
+  const rarities = ['common','uncommon','rare','very-rare','legendary'];
+  const rank = (order, value) => order.includes(value) ? order.indexOf(value) : undefined;
+  const numberOf = challenge => {
+    if (challenge === undefined) return undefined;
+    const [numerator, denominator = 1] = challenge.split('/').map(Number);
+    return numerator / denominator;
+  };
+  const names = row => row.name.ru;
+  const variants = {
+    spell: {name:names, level:row=>row.spell?.level, school:row=>rank(schoolsByRussianName,row.spell?.school)},
+    monster: {name:names, challenge:row=>numberOf(row.monster?.challenge)},
+    item: {name:names, rarity:row=>rank(rarities,row.item?.rarity), 'item-type':row=>row.item?.type},
+  };
+
+  function collect(fields, pageSize) {
+    const rows = [];
+    let total;
+    do {
+      const page = search(store, {...fields, limit:String(pageSize), offset:String(rows.length)});
+      total ??= page.total;
+      assert.equal(page.total, total);
+      assert.equal(page.entries.length, Math.min(pageSize, total - rows.length));
+      rows.push(...page.entries);
+    } while (rows.length < total);
+    return rows;
+  }
+
+  for (const [kind, fields] of Object.entries(variants)) {
+    const filter = {kind, source:title};
+    const originalIds = collect(filter, 100).map(row=>row.id).sort();
+    assert.ok(originalIds.length > 40, kind);
+    for (const [key, value] of Object.entries(fields)) {
+      for (const suffix of ['', '-desc']) {
+        const sort = key + suffix;
+        const use = {...filter, sort};
+        const pages = collect(use, 20);
+        const ids = pages.map(row=>row.id);
+        const label = kind + ' ' + sort;
+        assert.deepEqual(ids, collect(use, 37).map(row=>row.id), label);
+        assert.deepEqual([...ids].sort(), originalIds, label);
+        assert.equal(new Set(ids).size, ids.length, label);
+
+        const values = pages.map(value);
+        const present = values.filter(item=>item !== undefined);
+        assert.deepEqual(values.slice(0, present.length), present, label + ' undefined values last');
+        const compare = (a,b) => typeof a === 'number' ? a-b : a.localeCompare(b,'ru');
+        const ordered = [...present].sort(suffix ? (a,b)=>compare(b,a) : compare);
+        assert.deepEqual(present, ordered, label);
+      }
+    }
+    t.diagnostic(kind + ' · ' + originalIds.length + ' records');
+  }
+});
+
 test('item facets preserve rarity and attunement and source choices are scoped before listing', t => {
   const store = fixture(t);
   const options = {kind:'item', itemType:'ring', attunement:'true', sort:'rarity-desc', source:'System Reference Document 5.1'};
