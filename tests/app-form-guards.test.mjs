@@ -115,6 +115,45 @@ test('rest returns to its own button and moves only enough to clear the crest or
  assert.deepEqual(JSON.parse(result),['focus',307,-25]);
 });
 
+test('a quick reference returns to a replacement with the same kind and catalog ID',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const calls=[],dialog=$('#dialog');
+  const original={id:'',isConnected:false,dataset:{playRead:'spell',id:'fireball'}};
+  const replacement={
+   dataset:{playRead:'spell',id:'fireball'},
+   getBoundingClientRect:()=>({top:80,bottom:124,height:44}),
+   focus:()=>{document.activeElement=replacement;calls.push('focus');},
+  };
+  CSS={escape:value=>value};
+  const query=document.querySelector;
+  document.querySelector=selector=>{
+   if(!selector.startsWith('.play-screen [data-play-read='))return query(selector);
+   calls.push(selector);
+   return selector==='.play-screen [data-play-read=spell][data-id=fireball]'?replacement:null;
+  };
+  document.getElementById=id=>id?query('#'+id):null;
+  $('.bottomnav').getBoundingClientRect=()=>({top:144,height:68});
+  getComputedStyle=()=>({position:'static'});
+  window.innerHeight=212;
+  let scope='original';
+  SkazStorage.contextKey=()=>scope;
+  const close=({otherGame=false,otherFocus=false}={})=>{
+   scope='original';
+   workspaceDialogTrigger={trigger:original,workspaceAction:true,route:routeVersion,context:scope};
+   if(otherGame)scope='different';
+   document.activeElement=otherFocus?{id:'play-summons'}:document.body;
+   dialog.open=false;
+   restoreWorkspaceDialogFocus();
+  };
+  close();
+  close({otherGame:true});
+  close({otherFocus:true});
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['.play-screen [data-play-read=spell][data-id=fireball]','focus']);
+});
+
 test('closing a workspace action reveals its button only when the fixed crest hides it',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`(()=>{
