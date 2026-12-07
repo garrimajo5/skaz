@@ -1,23 +1,47 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
-// Independently reviewed subset. Never merged into stored/exported catalog entries.
+// Independently reviewed subsets. References stay outside stored/exported entries.
 export const reviewedMaterialSetSha256='48f518251495e6fd8b9eaf44d39106108793f854c1e28a18b470c445eb982588';
-export function readReviewedMaterialSet(text){
- try{const normalized=text.replaceAll('\r\n','\n');if(createHash('sha256').update(normalized).digest('hex')!==reviewedMaterialSetSha256)return null;return JSON.parse(normalized);}catch{return null;}
+const reviewedPhbMaterialsSha256='493915e4bd08178af1eb4bd791027f0d60744dd641156b771a59b58c1ec7e52e';
+const hash=text=>createHash('sha256').update(text).digest('hex');
+
+function readPinnedSet(text, expectedSha256){
+ const normalized=text.replaceAll('\r\n','\n');
+ return hash(normalized)===expectedSha256 ? JSON.parse(normalized) : null;
 }
+
+export function readReviewedMaterialSet(text){
+ try{return readPinnedSet(text,reviewedMaterialSetSha256);}catch{return null;}
+}
+
 export function loadReviewedMaterialSet(read=readFileSync){
  try{return readReviewedMaterialSet(read(new URL('../catalog/spell-materials.proposal.json',import.meta.url),'utf8'));}catch{return null;}
 }
+
+export function loadReviewedPhbMaterials(read=readFileSync){
+ try{
+  return readPinnedSet(read(new URL('../catalog/phb-2014-spell-material-references.json',import.meta.url),'utf8'),reviewedPhbMaterialsSha256);
+ }catch{return null;}
+}
+
 const proposal=loadReviewedMaterialSet();
-const references=new Map((proposal?.entries||[]).map(row=>[row.id,row]));
-const hash=entry=>createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+const references=new Map((proposal?.entries??[]).map(row=>[row.id,{...row,source:{
+ url:proposal.source.url+'#page='+row.sourcePages[0],
+ title:'System Reference Document 5.1',ruleset:'5e-2014',
+ pages:row.sourcePages,sha256:proposal.source.sha256,bodySha256:row.sourceBodySha256,
+ materialRulePage:proposal.source.materialRulePage,license:proposal.source.license,
+ attribution:proposal.source.attribution,changes:proposal.source.changes,
+}}]));
+for(const row of loadReviewedPhbMaterials()?.entries??[])references.set(row.id,row);
+
 export function spellMaterialReferences(entries){
  const result=[];
  for(const entry of entries){
   const row=references.get(entry?.id);
-  if(!row||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!entry.spell?.components?.includes('M')||hash(entry)!==row.entrySha256)continue;
-  result.push({catalogId:row.id,entrySha256:row.entrySha256,materials:structuredClone(row.materials),source:{url:proposal.source.url+'#page='+row.sourcePages[0],title:'System Reference Document 5.1',ruleset:'5e-2014',pages:[...row.sourcePages],sha256:proposal.source.sha256,bodySha256:row.sourceBodySha256,materialRulePage:proposal.source.materialRulePage,license:proposal.source.license,attribution:proposal.source.attribution,changes:proposal.source.changes},checkedOn:row.checkedOn});
+  if(!row||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!entry.spell?.components?.includes('M')||hash(JSON.stringify(entry))!==row.entrySha256)continue;
+  const {entrySha256,materials,source,checkedOn}=row;
+  result.push(structuredClone({catalogId:row.id,entrySha256,materials,source,checkedOn}));
  }
  return result;
 }

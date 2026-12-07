@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "kind": "spell-material-references",
+  "ruleset": "5e-2014",
+  "scope": "published supplemental Player Handbook 2014 cards with material components",
+  "entries": [
+    {
+      "id": "phb:2014:spell:telepathy",
+      "entrySha256": "4a7854a1746a4dddbf23d36a683fa5ab3c78f57767c5ac54397680ccafaf1649",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2364-telepathy",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:345",
+        "evidenceUrl": "https://5e14.dnd.su/spells/345-telepathy/",
+        "bodySha256": "19e56ea91922df007768448369b28c4dd87c962dd4508c27412116ec19da8462"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Два переплетённых серебряных кольца.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Кольца не расходуются."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:friends",
+      "entrySha256": "e663c9fc55944a9a8b3a10b8d529dd78d3f5b476ce30ecac35abb53db0520931",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2308-friends",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:71",
+        "evidenceUrl": "https://5e14.dnd.su/spells/71-friends/",
+        "bodySha256": "29c72cea9fb771bee9e8415b1ef3aa0d954c16d730a66579c77295d3e68e4b9b"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Немного грима. Нанеси его на лицо при накладывании.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Грим не указан как расходуемый."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:thorn-whip",
+      "entrySha256": "d0f97315069689c1ef79c4d54d05746a86c49c893f22d3eeb7fddd934f1fd3a1",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2309-thorn-whip",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:348",
+        "evidenceUrl": "https://5e14.dnd.su/spells/348-thorn-whip/",
+        "bodySha256": "cc2b3210b9003deefbf2fb33b31f4e9381971fe6c59401210a6747e3ce68fb67"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Стебель колючего растения.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Стебель не расходуется."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:armor-of-agathys",
+      "entrySha256": "67e00430908663637788c56b63998c1d9811d47901d854428999f733f47dc9d7",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2310-armor-of-agathys",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:59",
+        "evidenceUrl": "https://5e14.dnd.su/spells/59-armor-of-agathys/",
+        "bodySha256": "0c65a57ce9e86fca9b5c8240e1e9c2de2e03ce29dd84c7d94f37f3f253e1dced"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Чашка воды.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Вода не указана как расходуемый компонент."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:chromatic-orb",
+      "entrySha256": "4e07132d7fc252e90ad6c7b7d60127fe62b6dc59f1494076a043fa1bbe69e6d3",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2312-chromatic-orb",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:86",
+        "evidenceUrl": "https://5e14.dnd.su/spells/86-chromatic-orb/",
+        "bodySha256": "04d32bcbb67f8c404ce5ad2fc30b18d114358b0caa93d560d17b047e3c663a12"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Алмаз.",
+        "price": {
+          "kind": "stated",
+          "text": "Алмаз стоимостью не менее 50 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Алмаз не расходуется."
+        },
+        "note": "Алмаз нужен при накладывании, даже если доступен заклинательный фокус."
+      }
+    },
+    {
+      "id": "phb:2014:spell:hex",
+      "entrySha256": "fe82576367e0309540a34ca47bf06e4bbe935474cf602f9bb3b4c5e01cdec2a1",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2317-hex",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:312",
+        "evidenceUrl": "https://5e14.dnd.su/spells/312-hex/",
+        "bodySha256": "fbee82c5c5e2838fb7810d58fd424f1301c844e5d5cef89ac35911b50d87a7e2"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Окаменевший глаз тритона.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Компонент не расходуется."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:witch-bolt",
+      "entrySha256": "12b4a7ea3a5cc6fa2130328b3532400a8465f678667a4cae28ddd2e7b825b5d7",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2323-witch-bolt",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:15",
+        "evidenceUrl": "https://5e14.dnd.su/spells/15-witch-bolt/",
+        "bodySha256": "d276f8cb95e74f31269c73b8d5657796bdc3ac6eaa7c3e459613a9269ca48c29"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Ветка дерева, в которое ударила молния.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Ветка не расходуется."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:cloud-of-daggers",
+      "entrySha256": "04aec4df7000a9bb48b205c584fa28936a6e83d756d13c045832e7cf808daeaf",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:190",
+        "evidenceUrl": "https://5e14.dnd.su/spells/190-cloud-of-daggers/",
+        "bodySha256": "ee8f0ab01a1b59f11e9b3bfea40c93367de99ddb6b4a9b8ee4335d007b1a02ef"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Осколок стекла.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Осколок не расходуется."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:cordon-of-arrows",
+      "entrySha256": "021d446d03e33c535ab353b5f22138126eb0716d1ecb93df63193aac6c808e8c",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2328-cordon-of-arrows",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:81",
+        "evidenceUrl": "https://5e14.dnd.su/spells/81-cordon-of-arrows/",
+        "bodySha256": "95ee986891718793ee7a5420d076989ec89dad0f7090332b45b16055955a0634"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Четыре немагические стрелы или арбалетных болта. За каждый круг ячейки выше второго добавь два боеприпаса.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "conditional",
+          "text": "Каждый боеприпас уничтожается, когда срабатывает."
+        },
+        "note": "Уничтожение происходит при срабатывании, а не при накладывании."
+      }
+    },
+    {
+      "id": "phb:2014:spell:phantasmal-force",
+      "entrySha256": "0604b36b26c2219598b8e9f4584b45c6c105f7f6145737939e351bb57e2627f9",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2332-phantasmal-force",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:31",
+        "evidenceUrl": "https://5e14.dnd.su/spells/31-phantasmal-force/",
+        "bodySha256": "3c10972eac7dac5c95ca85fb16ee4a25ebbc2f28c9c3bd7dd196c73792de2cdc"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кусочек овечьей шерсти.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Шерсть не расходуется."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:conjure-barrage",
+      "entrySha256": "d2d0bfa61b9c8466c3826e94f3e5cd693950beeea30c3220e29b0b3ad0ddbb48",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2335-conjure-barrage",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:268",
+        "evidenceUrl": "https://5e14.dnd.su/spells/268-conjure-barrage/",
+        "bodySha256": "61e86f776041a131073325087e24b6893aa81a202cf8a6c21882940ca1fac1ea"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Немагическое метательное оружие или один немагический боеприпас.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не устанавливает отдельный расход исходного компонента."
+        },
+        "note": "Оружие метают или боеприпас выпускают при накладывании. Созданные копии исчезают, а тип урона зависит от исходного компонента."
+      }
+    },
+    {
+      "id": "phb:2014:spell:feign-death",
+      "entrySha256": "8bd1acf1a18d2ec85307578f423ef3a085a9e00bfd021bd335b2d381095a8124",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2338-feign-death",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:280",
+        "evidenceUrl": "https://5e14.dnd.su/spells/280-feign-death/",
+        "bodySha256": "76a4b6099e60711be83b53717eb4fefd4a2a3232388c0ade57ca1be534540cd5"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Немного земли с кладбища.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Земля не указана как расходуемый компонент."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:hunger-of-hadar",
+      "entrySha256": "3971290a35c095f23668529b005f9e4e543620ab6c8035f002ec93e93e89150f",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:47",
+        "evidenceUrl": "https://5e14.dnd.su/spells/47-hunger-of-hadar/",
+        "bodySha256": "439b8c25aba038ec9eea78504ab9136e3cfab012d6c54996872ba2d86e71f8c8"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Маринованное щупальце осьминога.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Компонент не расходуется."
+        }
+      }
+    },
+    {
+      "id": "phb:2014:spell:conjure-volley",
+      "entrySha256": "b16122916b0f6183c4f0b1ebbc1a44360f476c9b85738b626d07159f9a30371b",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2354-conjure-volley",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:269",
+        "evidenceUrl": "https://5e14.dnd.su/spells/269-conjure-volley/",
+        "bodySha256": "07f05a689fa2fad17bc8ec8c3d8a1803e3e995750e57b570c669fbba891b714b"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Немагическое метательное оружие или один немагический боеприпас.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не устанавливает отдельный расход исходного компонента."
+        },
+        "note": "Оружие метают или боеприпас выпускают при накладывании. Созданный залп исчезает, а тип урона зависит от исходного компонента."
+      }
+    },
+    {
+      "id": "phb:2014:spell:swift-quiver",
+      "entrySha256": "5a90333edf984056c61d14cf93fcc13b2bed68878395c4778b2373e0096bdfc2",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2357-swift-quiver",
+        "title": "Player’s Handbook 2014",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:14",
+        "evidenceUrl": "https://5e14.dnd.su/spells/14-swift-quiver/",
+        "bodySha256": "abb2ba92a3c1704b1c33317423cdf380184b7161dfd2dfb855b1af817d5ebb72"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Колчан хотя бы с одним боеприпасом.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Колчан и его содержимое не расходуются при накладывании."
+        },
+        "note": "При атаках снаряды из колчана заменяются магией. Созданные заклинанием боеприпасы распадаются при его окончании."
+      }
+    }
+  ]
+}
