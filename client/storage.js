@@ -363,11 +363,11 @@ const SkazStorage = (() => {
     const inventoryPageWrite=destination==='inventory'&&['inventory-add','inventory-remove','inventory-undo','inventory-charges'].includes(operation);
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
-    const spellAfterWrite=operation==='spell-set'&&destination==='library';
+    const catalogAfterWrite=['spell-set','inventory-charges'].includes(operation)&&destination==='library';
     const bookSpellWrite=operation==='spell-set'&&destination==='spells'&&Array.isArray(payload.spellbook)&&payload.revision>=revision;
     const spellbookAfterForm=sectionForm&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=sameWorkspaceContext(payload.context);
-    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||spellAfterWrite||pending?.walletOnly||
+    const refreshAfterWrite=(browseAfterForm||spellbookAfterForm||catalogAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
     const questStepWrite=destination==='quests'&&operation==='quest-update'&&!pending?.formDraftKey;
