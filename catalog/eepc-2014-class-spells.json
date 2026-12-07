@@ -1,0 +1,611 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+  "sourceSha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+  "scope": "Base class lists in Elemental Evil Player’s Companion, revision pinned to pages 12–14.",
+  "classes": {
+    "bard": [
+      {
+        "spellId": "eepc:2014:spell:thunderclap",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:earth-tremor",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:pyrotechnics",
+        "level": 2,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:skywrite",
+        "level": 2,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:warding-wind",
+        "level": 2,
+        "sourcePage": 12
+      }
+    ],
+    "druid": [
+      {
+        "spellId": "eepc:2014:spell:control-flames",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:create-bonfire",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:frostbite",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:gust",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:magic-stone",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:mold-earth",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:shape-water",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:thunderclap",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:absorb-elements",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:beast-bond",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:earth-tremor",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:ice-knife",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:dust-devil",
+        "level": 2,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:earthbind",
+        "level": 2,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:skywrite",
+        "level": 2,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:warding-wind",
+        "level": 2,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:erupting-earth",
+        "level": 3,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:flame-arrows",
+        "level": 3,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:tidal-wave",
+        "level": 3,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:wall-of-water",
+        "level": 3,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:elemental-bane",
+        "level": 4,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:watery-sphere",
+        "level": 4,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:control-winds",
+        "level": 5,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:maelstrom",
+        "level": 5,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:transmute-rock",
+        "level": 5,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:bones-of-the-earth",
+        "level": 6,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-flame",
+        "level": 6,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-ice",
+        "level": 6,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-stone",
+        "level": 6,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-wind",
+        "level": 6,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:primordial-ward",
+        "level": 6,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:whirlwind",
+        "level": 7,
+        "sourcePage": 12
+      }
+    ],
+    "ranger": [
+      {
+        "spellId": "eepc:2014:spell:absorb-elements",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:beast-bond",
+        "level": 1,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:flame-arrows",
+        "level": 3,
+        "sourcePage": 12
+      }
+    ],
+    "sorcerer": [
+      {
+        "spellId": "eepc:2014:spell:control-flames",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:create-bonfire",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:frostbite",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:gust",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:mold-earth",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:shape-water",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:thunderclap",
+        "level": 0,
+        "sourcePage": 12
+      },
+      {
+        "spellId": "eepc:2014:spell:catapult",
+        "level": 1,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:earth-tremor",
+        "level": 1,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:ice-knife",
+        "level": 1,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:aganazzars-scorcher",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:dust-devil",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:earthbind",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:maximilians-earthen-grasp",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:pyrotechnics",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:snillocs-snowball-swarm",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:warding-wind",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:erupting-earth",
+        "level": 3,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:flame-arrows",
+        "level": 3,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:melfs-minute-meteors",
+        "level": 3,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:wall-of-water",
+        "level": 3,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:storm-sphere",
+        "level": 4,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:vitriolic-sphere",
+        "level": 4,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:watery-sphere",
+        "level": 4,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:control-winds",
+        "level": 5,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:immolation",
+        "level": 5,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-flame",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-ice",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-stone",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-wind",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:abi-dalzims-horrid-wilting",
+        "level": 8,
+        "sourcePage": 13
+      }
+    ],
+    "warlock": [
+      {
+        "spellId": "eepc:2014:spell:create-bonfire",
+        "level": 0,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:frostbite",
+        "level": 0,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:magic-stone",
+        "level": 0,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:thunderclap",
+        "level": 0,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:earthbind",
+        "level": 2,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:elemental-bane",
+        "level": 4,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-flame",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-ice",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-stone",
+        "level": 6,
+        "sourcePage": 13
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-wind",
+        "level": 6,
+        "sourcePage": 13
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "eepc:2014:spell:control-flames",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:create-bonfire",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:frostbite",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:gust",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:mold-earth",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:shape-water",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:thunderclap",
+        "level": 0,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:absorb-elements",
+        "level": 1,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:catapult",
+        "level": 1,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:earth-tremor",
+        "level": 1,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:ice-knife",
+        "level": 1,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:aganazzars-scorcher",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:dust-devil",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:earthbind",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:maximilians-earthen-grasp",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:pyrotechnics",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:skywrite",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:snillocs-snowball-swarm",
+        "level": 2,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:erupting-earth",
+        "level": 3,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:flame-arrows",
+        "level": 3,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:melfs-minute-meteors",
+        "level": 3,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:tidal-wave",
+        "level": 3,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:wall-of-sand",
+        "level": 3,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:wall-of-water",
+        "level": 3,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:elemental-bane",
+        "level": 4,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:storm-sphere",
+        "level": 4,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:vitriolic-sphere",
+        "level": 4,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:watery-sphere",
+        "level": 4,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:control-winds",
+        "level": 5,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:immolation",
+        "level": 5,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:transmute-rock",
+        "level": 5,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-flame",
+        "level": 6,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-ice",
+        "level": 6,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-stone",
+        "level": 6,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:investiture-of-wind",
+        "level": 6,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:whirlwind",
+        "level": 7,
+        "sourcePage": 14
+      },
+      {
+        "spellId": "eepc:2014:spell:abi-dalzims-horrid-wilting",
+        "level": 8,
+        "sourcePage": 14
+      }
+    ]
+  }
+}
