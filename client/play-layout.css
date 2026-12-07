@@ -1196,6 +1196,10 @@ body[data-page="play"] .play-layout { display: block; }
   background: transparent;
   white-space: normal;
 }
+.play-turn-counts button:not(:disabled):not(:hover) {
+  border-color: var(--muted);
+  border-color: color-mix(in srgb, var(--muted) 78%, var(--line));
+}
 .play-turn-counts button [data-ui-icon] { grid-column: 1; grid-row: 1; color: var(--accent); }
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
