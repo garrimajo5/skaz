@@ -2940,6 +2940,32 @@ test('a section write refreshes the current catalog in place only for a new cons
   }
 });
 
+test('a late charge confirmation retains the catalog on the next revision in the same game',async()=>{
+ for(const [revision,replayed,retained] of [[1,false,true],[1,true,false],[2,false,false]]){
+  const gate=Promise.withResolvers(),renders=[];
+  const item={catalogId:'test:wand',quantity:1,chargeCounts:[null],entry:{id:'test:wand',name:{ru:'Палочка',en:'Wand'},item:{charges:{max:7,recharge:'Вручную'}}}};
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(url==='/api/inventory/charges'&&options?.method==='POST'){
+    await gate.promise;
+    return response({...payload(revision),replayed});
+   }
+   return response(payload(0));
+  });
+  await h.api.boot();
+  h.document.body={dataset:{page:'play'}};
+  h.setRender((name,options)=>renders.push([name,options?.resourceSettled]));
+  h.api.editCharges(item,{fromQuickAccess:true});
+  h.get('#charges-unit').value='0';
+  h.get('#charges-operation').value='set';
+  h.get('#charges-amount').value='2';
+  const save=h.get('#charges-form').onsubmit({preventDefault(){}});
+  h.document.body.dataset.page='library';
+  gate.resolve();
+  await save;
+  assert.deepEqual(renders,retained?[['resources',true]]:[[undefined,undefined]]);
+ }
+});
+
 test('a live section form permits only a read of the in-page inventory during its save', async () => {
   for (const sectionForm of [true, false]) {
     const gate = Promise.withResolvers();

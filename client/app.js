@@ -870,6 +870,10 @@ function restoreWorkspaceDialogFocus() {
  }
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.dataset?.playCharges){
+  revealConsumablesFocus(target);
+  return;
+ }
  if(target.id==='rest'||target.dataset?.playRead||target.dataset?.playCast)revealAboveWorkspaceDock(target);
  if(workspaceAction)revealBelowFixedCrest(target);
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
@@ -899,7 +903,7 @@ function revealDeferredCrest(){
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .workspace-actions button';
-const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory';
+const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const workspaceNoticeControls={
  play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
@@ -1003,19 +1007,25 @@ function positionWorkspaceNotice(campaign=false){
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
+ const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
+ const itemDetails=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
-  return intersectsViewport&&getComputedStyle(control).visibility==='visible'?[rect]:[];
+  if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
+  if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
+  return [rect];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
- const offset=gap=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom},controls,gap);
+ const offset=(gap,obstacles=controls)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom},obstacles,gap);
  let shift=offset();
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
   shift=offset();
   if(shift===undefined&&page==='play'&&document.activeElement?.matches?.(consumablesFocusSelector))shift=offset(0);
+  // In a short viewport keep the focused charge command clear before the read-only row.
+  if(shift===undefined&&itemDetails.length)shift=offset(0,controls.filter(rect=>!itemDetails.includes(rect)));
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
  }
  if(shift===undefined&&message.querySelector('#undo')){
