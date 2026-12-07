@@ -6,6 +6,10 @@ const source=readFileSync(new URL('../client/app.js',import.meta.url),'utf8');
 const dialogStart=source.indexOf('let workspaceDialogTrigger = null;');
 const dialogEnd=source.indexOf('function closeModal(');
 assert.ok(dialogStart>=0&&dialogEnd>dialogStart,'dialog fixture source is present');
+const conditionFocusStart=source.indexOf('function quickConditionFocus(');
+const conditionFocusEnd=source.indexOf('function quickResourceFocus(');
+assert.ok(conditionFocusStart>=0&&conditionFocusEnd>conditionFocusStart,'condition focus helper is present');
+const conditionFocus=source.slice(conditionFocusStart,conditionFocusEnd);
 const modal=source.slice(dialogStart,dialogEnd);
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
  let opened=0,focused=0;
@@ -52,7 +56,7 @@ for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block',
   SkazStorage: {contextKey: () => 'campaign A'},
   $: id => ({'#dialog':dialog,'#dialog-content':content,'#toast':{}})[id]
  });
- vm.runInContext(modal, context);
+ vm.runInContext(conditionFocus+modal, context);
  const openActorDialog = () => {
   original.isConnected = true;
   const triggerSelector={
