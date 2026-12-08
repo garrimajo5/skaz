@@ -266,6 +266,12 @@ const batches = {
     'srd51:2014:spell:gust-of-wind',
     'srd51:2014:spell:blur',
   ],
+  'travel-and-dash': [
+    'srd51:2014:spell:expeditious-retreat',
+    'srd51:2014:spell:longstrider',
+    'srd51:2014:spell:floating-disk',
+    'srd51:2014:spell:phantom-steed',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

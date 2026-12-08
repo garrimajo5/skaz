@@ -13424,13 +13424,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=141",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one support subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one support subset v1; проверка путешествия и рывка 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 141.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "f1d103d1afaf6780cf418c9d723beb021615f2cd2fb302a6763f2010daccbe9d"
+    "contentSha256": "f326c0201988fed66663e960444f501c9d3a9bd2a017bde34b20e3eea69b60de"
   },
   {
     "id": "srd51:2014:spell:eyebite",
@@ -13842,13 +13842,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=146",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; проверка путешествия и рывка 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 146.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "07bf75a03721050d2e1bd1c28219db66caa6f59ac911e7827285463ff4f995b4"
+    "contentSha256": "4d27de9ba4c2bdc226f52db124f9bf951a95ad92d20eb7e1759aca09cc9147af"
   },
   {
     "id": "srd51:2014:spell:fly",
@@ -15001,13 +15001,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=160",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; проверка путешествия и рывка 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 160.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "486eb1a2d08a016d6042a884da0d342b316fbe86d886f3b549a42865d09a7a35"
+    "contentSha256": "a9fba674c49b2bf8b46bf6a174c341f7c305b4ec3ab9af6377aebe36564cec4d"
   },
   {
     "id": "srd51:2014:spell:mage-armor",
@@ -15609,13 +15609,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=167",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка путешествия и рывка 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 167, 168.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "673750dbbba00cb1c90ab29e5bf6286f5e1081b7a9cbf7ebf32b643103e8ed17"
+    "contentSha256": "8f57dc5acefc1faea25641981f4bce0caa2b08f394cd3c9036bd079bf190c880"
   },
   {
     "id": "srd51:2014:spell:planar-ally",
