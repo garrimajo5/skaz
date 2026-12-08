@@ -12151,13 +12151,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1; проверка форм области и предметов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 123.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "6100ffd921a657c1a3ca7be6aa4c482606732b4e3d043bf341116ec76e5d080d"
+    "contentSha256": "c12495924764f2c1495d6678974657ad7325c84c43c954aec11b73cbf57ab425"
   },
   {
     "id": "srd51:2014:spell:call-lightning",
@@ -14925,13 +14925,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=159",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка форм области и предметов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 159.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "bd9e38c66880c1621313fc5313c90a4c8583d6ad91270701b55c6fd45b73e644"
+    "contentSha256": "ff8ead8ba44d643ab99180ac7f533a139ebb508db8d89ab556355b210bb64110"
   },
   {
     "id": "srd51:2014:spell:locate-animals-or-plants",
@@ -16426,13 +16426,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=178",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка форм области и предметов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 178, 179.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "3b8df55f8d2238f3349e10a4e0cdc01f80ed74e7c2f328a4fd93461d8aafd1c0"
+    "contentSha256": "8b097fc139c2929116990414054d8c9c261d472a75566cd20258f628d32e2dad"
   },
   {
     "id": "srd51:2014:spell:shield",
@@ -17034,13 +17034,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=187",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1; проверка форм области и предметов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 187.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "222be77b6bfb09cb1967d3817e90f8fc89a27ab74b2e33b245535b2936c864ac"
+    "contentSha256": "cf793bda43e93aacd285004440a9f5fb24a0a9776e573d83c42950c653d7e246"
   },
   {
     "id": "srd51:2014:spell:time-stop",

@@ -346,6 +346,12 @@ const batches = {
     'srd51:2014:spell:commune-with-nature',
     'srd51:2014:spell:contact-other-plane',
   ],
+  'spell-area-and-object-effects': [
+    'srd51:2014:spell:thunderwave',
+    'srd51:2014:spell:shatter',
+    'srd51:2014:spell:burning-hands',
+    'srd51:2014:spell:lightning-bolt',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

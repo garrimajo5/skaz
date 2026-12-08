@@ -1054,5 +1054,29 @@
     "fromSha256": "8bee4607115645a62aefd41dfdcc2e913f48a581d638e9680e039742abd1852c",
     "toSha256": "5d81f5964abf6f535f18eb6dee460e91930becbae73fd3fff3f353c66757ea5b",
     "reason": "Отличает спасбросок, число вопросов и срок или средство прекращения состояния."
+  },
+  {
+    "id": "srd51:2014:spell:thunderwave",
+    "fromSha256": "84ff2e0c441e19dc0cb84c6c73e9f20a1443858a82f19dcfd34ad6582b913e73",
+    "toSha256": "62d9b3d23d9b968093d7697d934936739b953359082faee29d650018c271dcfd",
+    "reason": "Различает область куба, результат спасброска, положение предмета и дальность звука."
+  },
+  {
+    "id": "srd51:2014:spell:shatter",
+    "fromSha256": "ff784805dbc6007eda86dd3526692df09d88fb8bac7407b6eb4d1ed8ac406aa3",
+    "toSha256": "1d83bbba5fb1489a5829b8160b0992ca4dc1f4a3e4cc9ab3fdc03ab0a7c45172",
+    "reason": "Отличает центр сферы, особое условие помехи и немагические предметы."
+  },
+  {
+    "id": "srd51:2014:spell:burning-hands",
+    "fromSha256": "e297b8c5a0675e8435a1226f94a41f6d04fd53da35a662d878b1b2a8986042de",
+    "toSha256": "d641d6480c9752f1bf949e8925241fce8ade84e970e9300021c42dda59d0eeed",
+    "reason": "Уточняет отдельные спасброски в конусе и границу поджигания объектов."
+  },
+  {
+    "id": "srd51:2014:spell:lightning-bolt",
+    "fromSha256": "bd9e38c66880c1621313fc5313c90a4c8583d6ad91270701b55c6fd45b73e644",
+    "toSha256": "ff8ead8ba44d643ab99180ac7f533a139ebb508db8d89ab556355b210bb64110",
+    "reason": "Различает линию, отдельные спасброски и поджигание предметов."
   }
 ]
