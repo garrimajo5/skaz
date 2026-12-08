@@ -4,7 +4,7 @@
   "entries": [
     {
       "id": "srd51:2014:spell:fireball",
-      "contentSha256": "d94495ee0983d7feeb335539a33229d6dcb893dc276ce4a7f3bba6964d39f87e",
+      "contentSha256": "1195cc04cfec41ff9f09946658c8536251527f3c662dcb58d00b5c68f3a99727",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -6428,7 +6428,7 @@
     },
     {
       "id": "srd51:2014:spell:counterspell",
-      "contentSha256": "ade1d21e09390a1decc2732e5eb53c0b4d480182156a2490e1859aa30c742190",
+      "contentSha256": "b0c3cb9f6cfce1ba088f3772f86a0af61132d915ec1b07bc02f8c661d41f752a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16152,7 +16152,7 @@
     },
     {
       "id": "srd51:2014:spell:spiritual-weapon",
-      "contentSha256": "102125fa3ab7d8848849bcce5781bf5f445a58d7cbecc04032afff67593ba11a",
+      "contentSha256": "353fcc2ff078b25ced614b380997afcbf30acf356e7f0c2ac495b825f201caef",
       "status": "accepted",
       "version": 1,
       "crop": {

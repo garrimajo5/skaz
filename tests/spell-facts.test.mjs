@@ -82,3 +82,15 @@ test('Chill Touch uses the same level thresholds for both reviewed card versions
  }
  assert.equal(Facts.calculate({...current,text:current.text+' Личная правка.'},5),null);
 });
+
+
+test('Fireball keeps one exact base summary for both reviewed source snapshots', () => {
+ const current=get('fireball');
+ const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const prior=history.entries.find(entry=>entry.id===current.id);
+ const expected='спас ЛОВ · 8к6 огонь (база) · успех: ½';
+ for(const entry of [prior,current]){
+  assert.equal(Facts.summary(entry,5),expected);
+  assert.equal(Facts.summary({...entry,text:entry.text+' Ручная правка.'},5),null);
+ }
+});
