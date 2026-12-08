@@ -48,6 +48,10 @@ const eepcDefinitions={
  'eepc:2014:spell:frostbite':{save:'con',damage:[1,6],type:'cold',cantrip:true},
  'eepc:2014:spell:earth-tremor':{save:'dex',damage:[1,6],type:'bludgeoning'},
  'eepc:2014:spell:tidal-wave':{save:'dex',damage:[4,8],type:'bludgeoning',half:true},
+ 'eepc:2014:spell:thunderclap':{save:'con',damage:[1,6],type:'thunder',cantrip:true},
+ 'eepc:2014:spell:dust-devil':{save:'str',damage:[1,8],type:'bludgeoning',half:true},
+ 'eepc:2014:spell:snillocs-snowball-swarm':{save:'dex',damage:[3,6],type:'cold',half:true},
+ 'eepc:2014:spell:erupting-earth':{save:'dex',damage:[3,12],type:'bludgeoning',half:true},
 };
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
@@ -112,7 +116,7 @@ const SkazSpellFacts = (()=>{
  function format(facts){
   if(!facts)return null;
   const ru={
-   save:'спас ',abilities:{dex:'ЛОВ',con:'ТЕЛ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
+   save:'спас ',abilities:{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
    types:{acid:'кислота',bludgeoning:'дробящий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{'humanoid-paralysis':'паралич гуманоида'},die:'к',separator:' · ',
