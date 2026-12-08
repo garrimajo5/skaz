@@ -231,13 +231,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=169",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка спасбросков заговоров 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 169.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 10 футов. Компоненты: V, S. Длительность: Мгновенно.\nВидимое существо в пределах дистанции должно преуспеть в спасброске Телосложения, иначе получает 1d12 урона ядом. Урон растёт с уровнем персонажа: 5-й — 2d12, 11-й — 3d12, 17-й — 4d12.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 10 футов. Компоненты: V, S. Длительность: Мгновенно.\nВидимое существо в пределах дистанции должно преуспеть в спасброске Телосложения, иначе получает 1d12 урона ядом. Урон растёт с уровнем персонажа: 5-й — 2d12, 11-й — 3d12, 17-й — 4d12.\nУточнение правил 2014. Выбери одно видимое существо в пределах 10 футов. При успешном спасброске Телосложения существо избегает урона целиком. Провал даёт только урон ядом. Например, на 9-м уровне персонажа цель при провале получает 2к12 урона ядом.",
       "links": [],
       "spell": {
         "level": 0,
@@ -376,13 +376,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка спасбросков заговоров 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 176.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: Мгновенно.\nВидимое существо в пределах дистанции совершает спасбросок Ловкости; при провале получает 1d8 урона излучением. Укрытие не даёт преимуществ для этого спасброска. Урон растёт с уровнем персонажа: 5-й — 2d8, 11-й — 3d8, 17-й — 4d8.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: Мгновенно.\nВидимое существо в пределах дистанции совершает спасбросок Ловкости; при провале получает 1d8 урона излучением. Укрытие не даёт преимуществ для этого спасброска. Урон растёт с уровнем персонажа: 5-й — 2d8, 11-й — 3d8, 17-й — 4d8.\nУточнение правил 2014. Выбери видимое существо в пределах 60 футов. Например, видимая цель за половинным укрытием не добавляет обычные +2 к этому спасброску Ловкости. Успех избавляет от всего урона. На 9-м уровне персонажа провал даёт 2к8 урона излучением.",
       "links": [],
       "spell": {
         "level": 0,

@@ -463,6 +463,11 @@ const batches = {
     'srd51:2014:spell:produce-flame',
     'srd51:2014:spell:shocking-grasp',
   ],
+  'saving-throw-cantrip-conditions': [
+    'srd51:2014:spell:poison-spray',
+    'srd51:2014:spell:sacred-flame',
+    'srd51:2014:spell:vicious-mockery',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

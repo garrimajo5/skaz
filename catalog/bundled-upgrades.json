@@ -1438,5 +1438,23 @@
     "fromSha256": "4b5e056f9473bdcf7eabb3e0eb7cc6503a6ef0e8723b917dc0215b7b691f7d71",
     "toSha256": "e1f5c262fb3ad07e2819700f39a85bc72f0e9c861d3114cc62399a7b07fa66bf",
     "reason": "Выделяет металлический доспех, попадание и отсчёт по ходу цели."
+  },
+  {
+    "id": "srd51:2014:spell:poison-spray",
+    "fromSha256": "9660f22ac3b4fd2c299af8a0c2887cba21b73f4b7ce8d84d926e33c08cfe4f06",
+    "toSha256": "c46ed5033507f45400c09e7f5cee3ce4e43f420527a1b405e98edeae4b17d080",
+    "reason": "Объясняет дальность, полное избегание урона и результат провала."
+  },
+  {
+    "id": "srd51:2014:spell:sacred-flame",
+    "fromSha256": "6a46c488026f113f2948b4fec1577ec9732f6b9410548e10acf893cd40c51293",
+    "toSha256": "fc9cd6591fdce80637380deb76cc209ca7004e71c294592bb7ba9f88d1984b01",
+    "reason": "Выделяет видимость, исключение для бонуса укрытия и результат спасброска."
+  },
+  {
+    "id": "srd51:2014:spell:vicious-mockery",
+    "fromSha256": "7f49736b89a8da10f4a4c282f47f6078867fabf1c7599d47378eb74e36bebbdd",
+    "toSha256": "650ce792fd121516fe8360f1ec2544c1a268f981b6d83b163287c9653583fbdc",
+    "reason": "Объясняет слышимость, полный успех спасброска и срок одной помехи."
   }
 ]
