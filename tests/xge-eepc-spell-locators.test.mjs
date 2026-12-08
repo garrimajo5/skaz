@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { openStore } from '../server/store.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const report = JSON.parse(read('catalog/xge-eepc-spell-locators-2014.json'));
@@ -63,4 +64,33 @@ test('XGE print errata binds four pages to source 109 while digital cards stay r
   assert.equal(errata.runtimeChanged, false);
   assert.equal(errata.textReusePermission, 'not-established');
   assert.equal(errata.approvedDenominator, null);
+});
+
+test('all four publisher corrections are readable in the installed 2014 rules', t => {
+  const report = JSON.parse(read('catalog/xge-spell-errata-2014.json'));
+  const rules = {
+    'healing-use-limit': { slug: 'healing-spirit', text: /1 \+ модификатор.*минимум два раза/ },
+    'dismissal-origin': { slug: 'holy-weapon', text: /в радиусе 30 фт от оружия/ },
+    'unreducible-self-damage': { slug: 'life-transference', text: /некротического урона, который нельзя уменьшить/ },
+    'upcast-die-size': { slug: 'mind-spike', text: /выше 2-го прибавляет 1к8 к урону/ },
+  };
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  const ids = new Set(Object.values(rules).map(({ slug }) => 'legacy:2014:spell:' + slug));
+  for (const circle of ['second', 'third', 'fifth']) {
+    const pack = JSON.parse(read('catalog/legacy-2014-' + circle + '-circle-summaries.json'));
+    store.catalog.importEntries({ ...pack, entries: pack.entries.filter(card => ids.has(card.id)) }, { apply: true });
+  }
+  for (const row of report.records) {
+    const { slug, text } = rules[row.correctionScope];
+    const id = 'legacy:2014:spell:' + slug;
+    const { entry } = store.catalog.lookup(new URLSearchParams({ id }));
+    const source = row.correctionScope === 'healing-use-limit'
+      ? report.publisherSource.url + '#page=' + report.publisherSource.pdfPage
+      : row.digitalLocator;
+    assert.equal(entry.ruleset, '5e-2014');
+    assert.equal(entry.source.usage, 'original-summary');
+    assert.equal(entry.source.url, source);
+    assert.match(entry.text, text, row.observationId);
+  }
 });
