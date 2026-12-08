@@ -444,7 +444,7 @@
     },
     {
       "id": "srd51:2014:spell:shield",
-      "contentSha256": "6ab3e40b60e601af8fff5ffbd51611e32784807d11249c3aca7b3f58fb571367",
+      "contentSha256": "9f361bbe9884abdf3e56275a903c260f0e22b9fe768d97ba157f20c47871c4f3",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -5240,7 +5240,7 @@
     },
     {
       "id": "srd51:2014:spell:barkskin",
-      "contentSha256": "41a768e3fd9a7807d00162dd0ac97fbb1ed083ed1b89a90038414e4b38b0b537",
+      "contentSha256": "3ebe202ffe13896010642ca45ed86e33811df88d6992db46744844571f64d260",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13512,7 +13512,7 @@
     },
     {
       "id": "srd51:2014:spell:shield-of-faith",
-      "contentSha256": "bece5d02a491e6d08438579a66fcf480ea9a267b3833c92cf80740b49a1982ca",
+      "contentSha256": "b750479186e697ad2b57a8227f7721008d4dcb00175b272d04a57f1f5f99623c",
       "status": "accepted",
       "version": 1,
       "crop": {
