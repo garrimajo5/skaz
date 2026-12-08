@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sourceUrl": "https://media.wizards.com/2016/downloads/DND/PotA-Errata.pdf",
+  "sourceSha256": "bb61b0aa9eb57e35938dba0cb629dd2986f1c7dcef8e956d983631beecca4dd2",
+  "sourceVersion": "1.5",
+  "targetPrinting": "5th",
+  "sourcePdfPage": 2,
+  "scope": "additions-to-class-lists-in-appendix-b",
+  "classes": {
+    "sorcerer": [
+      {
+        "spellId": "eepc:2014:spell:absorb-elements",
+        "level": 1,
+        "printedPage": 231,
+        "observationId": "dndsu:spells:401"
+      },
+      {
+        "spellId": "eepc:2014:spell:tidal-wave",
+        "level": 3,
+        "printedPage": 231,
+        "observationId": "dndsu:spells:403"
+      },
+      {
+        "spellId": "eepc:2014:spell:whirlwind",
+        "level": 7,
+        "printedPage": 231,
+        "observationId": "dndsu:spells:408"
+      }
+    ],
+    "wizard": [
+      {
+        "spellId": "eepc:2014:spell:warding-wind",
+        "level": 2,
+        "printedPage": 232,
+        "observationId": "dndsu:spells:381"
+      }
+    ]
+  }
+}
