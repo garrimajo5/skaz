@@ -7352,7 +7352,7 @@
     },
     {
       "id": "srd51:2014:spell:charm-person",
-      "contentSha256": "44f80762c285b6ee6b1cabb0f9e6d94775fe1dfb8752736cfaca292df9dabb2e",
+      "contentSha256": "5d416a536684dc516eecbb4780573773957da18c6f94e48c4df4303b64989b2e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -7396,7 +7396,7 @@
     },
     {
       "id": "srd51:2014:spell:calm-emotions",
-      "contentSha256": "ba719738b28ff5753d29f7aa9584c7112383df6632935454942918bb86a61634",
+      "contentSha256": "e0442961637439b024990bff1033182d3263e64bbc4ecfddb25c49b9bdf1193c",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8144,7 +8144,7 @@
     },
     {
       "id": "srd51:2014:spell:fear",
-      "contentSha256": "ae77d86fa0a638ac70625ed2d26d3b925451be3250dbb3b460b4f29a83629cfd",
+      "contentSha256": "932539d03120291e79e0c0362ccb12f1506ec9cb13bd7f7219fce9dbef4ade35",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14040,7 +14040,7 @@
     },
     {
       "id": "srd51:2014:spell:enthrall",
-      "contentSha256": "e5c0d59a3f8bab6801097816eb1825f2f99b78b3f2fc2dfba8a59369915f172d",
+      "contentSha256": "d82d7650528dd81d82925fbf77c139e5b8de1ab8dce465ec85667276fd40174f",
       "status": "accepted",
       "version": 1,
       "crop": {
