@@ -20,6 +20,7 @@ test('support import requires condition links, is atomic on conflicts, repeatabl
  const historicalSupportIds=new Set([
   'srd51:2014:spell:detect-poison-and-disease',
   'srd51:2014:spell:expeditious-retreat',
+  'srd51:2014:spell:comprehend-languages',
  ]);
  const originalSupport=new Map(read('history/2026-11-28/bundled-catalog.json').entries
   .filter(entry=>historicalSupportIds.has(entry.id)).map(entry=>[entry.id,entry]));

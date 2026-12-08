@@ -778,5 +778,35 @@
     "fromSha256": "a02c29b8eeb5be66352b9a80b1c318b932f51d7dd55461ee12b0314ae4d81182",
     "toSha256": "fc2985d61b2db65a1a330ce564047a17c208e60d2af6e825eda379043ce73cf3",
     "reason": "Показывает условия выбора места и отличие от подвижного сенсора."
+  },
+  {
+    "id": "srd51:2014:spell:message",
+    "fromSha256": "6f23be3efa648035fa40d2e2ad19be044ccb559856c4a5afebc6ebfe341eee9c",
+    "toSha256": "d51740da741ed94844f7901707c0d899d0756564448870781d08e753d4ba03ad",
+    "reason": "Объясняет условия обращения через преграду и получателя ответа."
+  },
+  {
+    "id": "srd51:2014:spell:sending",
+    "fromSha256": "7034995dbf6b79bfdb8ba205baa3351b69eb3c89c4f525d992ca0da9217c6595",
+    "toSha256": "c2ab5c72da6e4751d17707e8cc6f59b463a75832658a118e1cdd18c39964c44b",
+    "reason": "Отличает послание между планами, узнавание отправителя и условия ответа."
+  },
+  {
+    "id": "srd51:2014:spell:comprehend-languages",
+    "fromSha256": "e69d3785daa6efedb80da41dfb7de07b5a104efcc08fe77ec2342d6fa4713ba5",
+    "toSha256": "7d466cc53cb1107f518bff342e7f98e3a957b53fbfd468c486959d2b6101c07b",
+    "reason": "Различает чтение, расшифровку и взаимное понимание устной речи."
+  },
+  {
+    "id": "srd51:2014:spell:tongues",
+    "fromSha256": "952618131bc77f77ea3f5d23ab0b49651d831f655c739a4f285f36b09fb0db5b",
+    "toSha256": "f60a44d463f01d9d146803021e534dfd80af35ed9d3e44e99d143d492dc49cc1",
+    "reason": "Показывает условия для говорящего и слушателя, а также отличие чтения."
+  },
+  {
+    "id": "srd51:2014:spell:magic-mouth",
+    "fromSha256": "926ff8d9a661c6e9d6357e08a97b32fc0e3245d3e4053525e7d6bbb99a0d0e2f",
+    "toSha256": "5d8d646532b8b84003d0fc277f8a2311b9794ac544db3db640d347b4d844a8f4",
+    "reason": "Пример слышимого события, опорная точка дистанции и выбор повтора."
   }
 ]

@@ -443,7 +443,7 @@
         "ru": "Сообщение",
         "en": "Message"
       },
-      "entrySha256": "6f23be3efa648035fa40d2e2ad19be044ccb559856c4a5afebc6ebfe341eee9c",
+      "entrySha256": "d51740da741ed94844f7901707c0d899d0756564448870781d08e753d4ba03ad",
       "sourcePages": [
         164
       ],
@@ -588,7 +588,7 @@
         "ru": "Понимание языков",
         "en": "Comprehend Languages"
       },
-      "entrySha256": "e69d3785daa6efedb80da41dfb7de07b5a104efcc08fe77ec2342d6fa4713ba5",
+      "entrySha256": "7d466cc53cb1107f518bff342e7f98e3a957b53fbfd468c486959d2b6101c07b",
       "sourcePages": [
         126
       ],
@@ -1559,7 +1559,7 @@
         "ru": "Волшебные уста",
         "en": "Magic Mouth"
       },
-      "entrySha256": "926ff8d9a661c6e9d6357e08a97b32fc0e3245d3e4053525e7d6bbb99a0d0e2f",
+      "entrySha256": "5d8d646532b8b84003d0fc277f8a2311b9794ac544db3db640d347b4d844a8f4",
       "sourcePages": [
         161
       ],
@@ -2097,7 +2097,7 @@
         "ru": "Послание",
         "en": "Sending"
       },
-      "entrySha256": "7034995dbf6b79bfdb8ba205baa3351b69eb3c89c4f525d992ca0da9217c6595",
+      "entrySha256": "c2ab5c72da6e4751d17707e8cc6f59b463a75832658a118e1cdd18c39964c44b",
       "sourcePages": [
         177,
         178
@@ -2268,7 +2268,7 @@
         "ru": "Языки",
         "en": "Tongues"
       },
-      "entrySha256": "952618131bc77f77ea3f5d23ab0b49651d831f655c739a4f285f36b09fb0db5b",
+      "entrySha256": "f60a44d463f01d9d146803021e534dfd80af35ed9d3e44e99d143d492dc49cc1",
       "sourcePages": [
         187,
         188
