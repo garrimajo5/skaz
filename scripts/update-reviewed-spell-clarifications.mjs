@@ -47,6 +47,12 @@ export const sageAdviceSpellDetailIds = [
   'srd51:2014:spell:suggestion',
   'srd51:2014:spell:hideous-laughter',
 ];
+export const sageAdviceConjurationSpellIds = [
+  'srd51:2014:spell:conjure-animals',
+  'srd51:2014:spell:conjure-minor-elementals',
+  'srd51:2014:spell:conjure-woodland-beings',
+  'srd51:2014:spell:animate-dead',
+];
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
@@ -58,6 +64,7 @@ const batches = {
   'darkvision-reference': darkvisionReferenceIds,
   'sage-advice-dispel-and-heroism': sageAdviceSpellIds,
   'sage-advice-spell-details': sageAdviceSpellDetailIds,
+  'sage-advice-conjuration': sageAdviceConjurationSpellIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {

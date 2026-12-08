@@ -196,5 +196,29 @@
     "fromSha256": "44f626ee161c68eece4d9995b03b87592578ce9f19da6c080eadc39e49e3ddbd",
     "toSha256": "f80c1a9b18bf042b761e6c770fd0a6b436d0bf8bf4cfb514f76fd4c484531713",
     "reason": "В карточке разъяснена недееспособность без падения по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-animals",
+    "fromSha256": "84bb927222f05615072dfa81d63614adcf6c16dcc7e7c6f0b0cb27c302b0c0b2",
+    "toSha256": "f80051ec71d5f8c532e7bba67fae851c2f868ced928bc299bf51832107ff3c6d",
+    "reason": "В карточке разъяснены выбор зверей, отдельные существа и тип урона по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-minor-elementals",
+    "fromSha256": "9d070631fc260f4a576b396177a3ea64d227b45db9c6756770c378d88cc8474b",
+    "toSha256": "79ee319984d1720a3776b4560ce8a5959c2040638845a58f4eda39155c51ec91",
+    "reason": "В карточке разделён выбор группы и выбор конкретных элементалей по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-woodland-beings",
+    "fromSha256": "acd59b1a511457df00ec2262b0aa3bbaa1644f141aa58a14175002851f45ca23",
+    "toSha256": "eedadd3e9542a9ad103d8d5f22b345997029437bb3c3e9cb9052b6e09a21b46f",
+    "reason": "В карточке разделён выбор группы и выбор конкретных фей по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:animate-dead",
+    "fromSha256": "984ffd5c0f7c6c7767dd2a3c03c8a57f8c7845f41ee117e2a118347a081d7cff",
+    "toSha256": "889641d57d472b0c43425246ff6fb512eda3a95f5aa960a8c9f93420a8d37248",
+    "reason": "В карточке разъяснён мгновенный результат оживления по Sage Advice 2.7; добавлены внутренние ссылки для сверки."
   }
 ]
