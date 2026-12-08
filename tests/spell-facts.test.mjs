@@ -298,7 +298,7 @@ test('Toll the Dead retains both dice and their condition at the same cantrip ti
   });
   assert.equal(facts.onSuccessfulSave,null);
   assert.equal(Facts.format(facts),'спас МДР · '+count+'к8 некротический'+
-   (level?'':' (база)')+' · '+count+'к12 при неполных хитах цели');
+   ' или '+count+'к12 при неполных хитах цели'+(level?'':' (база)'));
  }
  assert.equal(Facts.summary({...card,ruleset:'5e-2024'},17),null);
  assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},17),null);

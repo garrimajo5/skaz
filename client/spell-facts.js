@@ -44,15 +44,16 @@ const SkazSpellFacts = (()=>{
    types:{acid:'кислота',bludgeoning:'дробящий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{'humanoid-paralysis':'паралич гуманоида'},die:'к',separator:' · ',
-   damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
+   or:' или ',damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
   };
   const dice=value=>value.count+ru.die+value.sides,parts=[];
   if(facts.savingThrow)parts.push(ru.save+ru.abilities[facts.savingThrow]);
   if(ru.attacks[facts.attack])parts.push(ru.attacks[facts.attack]);
   if(facts.damage){const d=facts.damage,roll=dice(d.dice)+(d.bonus?'+'+d.bonus:'');
    const alternative=d.alternative;
-   parts.push((d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type]+(d.basis==='base'?ru.base:''));
-   if(alternative)parts.push(dice(alternative.dice)+' '+ru.damageConditions[alternative.when]);
+   const label=(d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type];
+   const alternativeLabel=alternative?ru.or+dice(alternative.dice)+' '+ru.damageConditions[alternative.when]:'';
+   parts.push(label+alternativeLabel+(d.basis==='base'?ru.base:''));
   }
   if(facts.healing){const h=facts.healing;parts.push(ru.healing+dice(h.dice)+(h.addSpellcastingModifier?ru.modifier:'')+ru.base);}
   if(facts.onSuccessfulSave?.damageMultiplier===0.5)parts.push(ru.half);
