@@ -248,14 +248,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=127",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+        "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка смешанного урона и областей 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 127.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nКонус 60 футов. Каждое существо делает спасбросок Телосложения: 8d8 холодом при провале, половина при успехе. Убитое этим заклинанием существо становится ледяной статуей до оттаивания. Ячейка выше 5-го: +1d8 за уровень.\nМатериальный компонент: маленький хрустальный или стеклянный конус.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nКонус 60 футов. Каждое существо делает спасбросок Телосложения: 8d8 холодом при провале, половина при успехе. Убитое этим заклинанием существо становится ледяной статуей до оттаивания. Ячейка выше 5-го: +1d8 за уровень.\nМатериальный компонент: маленький хрустальный или стеклянный конус.\nУточнение правил 2014. Конус длиной 60 футов начинается у тебя. Каждое существо в области делает собственный спасбросок Телосложения. Ледяной статуей становится существо, убитое этим заклинанием. Если цель ещё жива после урона, это правило о статуе не срабатывает. Статуя сохраняется до оттаивания.",
+      "links": [
+        "srd51:2014:spell:ice-storm"
+      ],
       "spell": {
         "level": 5,
         "school": "evocation",
@@ -564,14 +566,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+        "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка смешанного урона и областей 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 145.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЦилиндр радиусом 10 и высотой 40 футов. Каждое существо внутри делает спасбросок Ловкости: 4d6 огнём и 4d6 излучением при провале, половина при успехе. Ячейка выше 5-го повышает один выбранный вид урона на 1d6 за уровень, а не оба.\nМатериальный компонент: щепотка серы.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nЦилиндр радиусом 10 и высотой 40 футов. Каждое существо внутри делает спасбросок Ловкости: 4d6 огнём и 4d6 излучением при провале, половина при успехе. Ячейка выше 5-го повышает один выбранный вид урона на 1d6 за уровень, а не оба.\nМатериальный компонент: щепотка серы.\nУточнение правил 2014. Выбери центр в пределах 60 футов. Каждое существо в цилиндре радиусом 10 и высотой 40 футов делает один спасбросок Ловкости против огня и излучения. При усилении выбери, какой из этих видов урона увеличить. Например, ячейка шестого круга при выборе огня даёт 5к6 огнём и 4к6 излучением при провале.",
+      "links": [
+        "srd51:2014:spell:ice-storm"
+      ],
       "spell": {
         "level": 5,
         "school": "evocation",

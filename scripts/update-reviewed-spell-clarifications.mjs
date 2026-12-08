@@ -377,6 +377,11 @@ const batches = {
     'srd51:2014:spell:locate-animals-or-plants',
     'srd51:2014:spell:awaken',
   ],
+  'mixed-damage-and-cold-areas': [
+    'srd51:2014:spell:ice-storm',
+    'srd51:2014:spell:flame-strike',
+    'srd51:2014:spell:cone-of-cold',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
