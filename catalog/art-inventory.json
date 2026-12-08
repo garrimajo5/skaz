@@ -12360,13 +12360,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=125",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one support subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one support subset v1; проверка приказа, сна и обета 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 125, 126.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "e0178b9bc41f69e6063faaf22afd28a5f3a17719c480bdac01ad8965d008d9f5"
+    "contentSha256": "0e2a307dc1fc1bfd0236e2a01de9dfb96ddd103a3a244d9ca05cbf7e3097e6fb"
   },
   {
     "id": "srd51:2014:spell:commune",
@@ -14032,13 +14032,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=148",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка приказа, сна и обета 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 148.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "eb956adfc09aeefbff674c07d240d5a47799a8043e0af1adb313d273f4ed7778"
+    "contentSha256": "1f46283365e894a7e9fb39a6c11eabc07bbe7c0c68cb76d76baad4fb1bb948d9"
   },
   {
     "id": "srd51:2014:spell:gentle-repose",
@@ -16578,13 +16578,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=180",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1; проверка приказа, сна и обета 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 180.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "73f666d7822c25283625072da0f7314cf75185767be00fb219aa8abde3b2f604"
+    "contentSha256": "1975051debeaa9056cfe0e30ffe19e0d1ccb34c4903062583627893a5fa62eb0"
   },
   {
     "id": "srd51:2014:spell:sleet-storm",

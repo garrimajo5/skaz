@@ -357,6 +357,11 @@ const batches = {
     'srd51:2014:spell:confusion',
     'srd51:2014:spell:dominate-beast',
   ],
+  'spoken-orders-and-sleep-thresholds': [
+    'srd51:2014:spell:command',
+    'srd51:2014:spell:sleep',
+    'srd51:2014:spell:geas',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

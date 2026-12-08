@@ -644,3 +644,9 @@ Edge подтвердил 14 строк таблицы в «Справочник
 Три карточки 2014 различают, когда цель может повторить спасбросок, как работают реакции при обычном ходе под «Смятением» и какие реакции расходуются при точном контроле зверя. [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#Compulsion) · [Принуждение](https://5e14.dnd.su/spells/278-compulsion/) · [Смятение](https://5e14.dnd.su/spells/325-confusion/).
 
 Пакет `compulsion-confusion-and-beast-control` сохраняет старые точные снимки для отката, компоненты и внутренние переходы.
+
+### Приказ, Усыпление и Обет
+
+Три карточки 2014 уточняют расстояние между целями, расчёт запаса по текущим хитам и предел урона Обета. Усыпление приводит пример с точным исчерпанием запаса. [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#Command) · [Приказ](https://5e14.dnd.su/spells/276-command/).
+
+Пакет `spoken-orders-and-sleep-thresholds` сохраняет компоненты, прежние ID и точный откат.
