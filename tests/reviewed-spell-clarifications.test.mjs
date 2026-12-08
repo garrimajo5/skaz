@@ -5,11 +5,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { spellIds, teleportationAndControlSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, spellIds, teleportationAndControlSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId]);
 const selected = entry => reviewedIds.has(entry.id);
 const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
 const prerequisites = ['concentration', 'incapacitated', 'reactions', 'charmed', 'frightened']
@@ -126,4 +126,36 @@ test('a personal edit rejects the three-card update atomically', t => {
   assert.throws(() => updateReviewedSpellClarifications(database, '--apply', 'teleportation-and-control'),
     /Unreviewed version/);
   assert.deepEqual(rows(), old);
+});
+
+
+test('Animal Friendship restores the higher-slot rule and safely updates only its published card', t => {
+  const { database, catalog, rows } = fixture(t);
+  const old = rows();
+  const card = bundledSpells.find(entry => entry.id === animalFriendshipSpellId);
+  const previous = priorEntries.find(entry => entry.id === card.id);
+  const apply = mode => updateReviewedSpellClarifications(database, mode, 'animal-friendship');
+  assert.match(card.text, /За каждый круг ячейки выше первого можно выбрать ещё одного зверя/);
+  assert.match(card.text, /При Интеллекте 4 или выше заклинание не действует/);
+  assert.deepEqual(card.spell, previous.spell);
+  assert.deepEqual(card.links, previous.links);
+  assert.equal(card.source.url, previous.source.url);
+  assert.ok(isReviewedCatalogEntry(card));
+  assert.match(spellMaterialReferences([card])[0].materials.description, /Кусочек еды/);
+  assert.deepEqual(apply('--preview').pending, [animalFriendshipSpellId]);
+  assert.deepEqual(rows(), old);
+  assert.equal(apply('--apply').changed, 1);
+  assert.equal(apply('--apply').changed, 0);
+  assert.deepEqual(catalog.lookup(new URLSearchParams({ id: card.id })).entry, card);
+  const other = row => row.id !== animalFriendshipSpellId;
+  assert.deepEqual(rows().filter(other), old.filter(other));
+  assert.equal(apply('--rollback').changed, 1);
+  assert.deepEqual(rows(), old);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === card.id
+    ? { ...entry, text: 'Ручное уточнение.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'animal-friendship'),
+    /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
 });

@@ -64,5 +64,11 @@
     "fromSha256": "df013f0a4a98affd6607f29bf0ce22439a844ca8110c0be6a4f23fdf39f8fdf2",
     "toSha256": "51caf930ebdbc18d998c4817da74ea9ec60c787105c2b7d9cdc0413dddd969b9",
     "reason": "Уточнены точный контроль до конца следующего хода и расход собственной реакции для реакции цели."
+  },
+  {
+    "id": "srd51:2014:spell:animal-friendship",
+    "fromSha256": "926220aad96f365cbcffe043a50b7b0bfadcc8befbe16f780a45f6c6663cc7f4",
+    "toSha256": "64a875e760927dee02ec9b36ac8ee6d2c92c1a96b2f70d15afde4d6a274841fd",
+    "reason": "Правило Basic Rules 2014 и Hoard of the Dragon Queen уточняет, сколько зверей можно выбрать при повышении ячейки."
   }
 ]
