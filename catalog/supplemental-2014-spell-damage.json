@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "remaining-published-spell-index-cards",
+  "evidence": "public 5e14 descriptions checked by exact heading identity; SHA-256 of parsed article text",
+  "counts": {
+    "none": 16,
+    "direct": 9,
+    "max-hp-cost": 1,
+    "protection": 1,
+    "summon-stat-block": 3,
+    "protection-of-effect": 1,
+    "self-hazard": 1
+  },
+  "entries": {
+    "legacy:2014:spell:encode-thoughts": {
+      "observationId": "dndsu:spells:741",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/83532-encode-thoughts",
+      "evidenceUrl": "https://5e14.dnd.su/spells/741-encode-thoughts/",
+      "evidenceSha256": "e55302bc0702c9081ff8dd907d5d78637abb9b6b247e707791e8af4bf5ab0128",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:fast-friends": {
+      "observationId": "dndsu:spells:1921",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188104-fast-friends",
+      "evidenceUrl": "https://5e14.dnd.su/spells/1921-fast-friends/",
+      "evidenceSha256": "f7c2183e73cb08e4b03946fa840168ea7c126c94b038b67ede86c5c6a3e4c259",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:gift-of-gab": {
+      "observationId": "dndsu:spells:1922",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188118-gift-of-gab",
+      "evidenceUrl": "https://5e14.dnd.su/spells/1922-gift-of-gab/",
+      "evidenceSha256": "b3f5b71f103b76c9250015101fbe3aae1cc146a7a1273a9b02a06dbe43aac947",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:incite-greed": {
+      "observationId": "dndsu:spells:1923",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188121-incite-greed",
+      "evidenceUrl": "https://5e14.dnd.su/spells/1923-incite-greed/",
+      "evidenceSha256": "3ea3d94ea91a9032a4e1488284f3b8a973c999c3e03a869415fbd8c1b6ade8d0",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:distort-value": {
+      "observationId": "dndsu:spells:2018",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188092-distort-value",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2018-distort-value/",
+      "evidenceSha256": "89fc924c2012f30c4901a1eeb2e36e6398fb3cda0a9694a1a817237ab2d1e795",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:jims-glowing-coin": {
+      "observationId": "dndsu:spells:2340",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188126-jims-glowing-coin",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2340-jims-glowing-coin/",
+      "evidenceSha256": "f862e4ac5158d93086932d9420b7a4ffbd148137a79b44172072e4803731bfa6",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:jims-magic-missile": {
+      "observationId": "dndsu:spells:2341",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188129-jims-magic-missile",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2341-jims-magic-missile/",
+      "evidenceSha256": "a98e9df7327db865ea5d90f09d3d9077faf45716e3da5332d47ae1f53cfb6087",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:motivational-speech": {
+      "observationId": "dndsu:spells:2344",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/188142-motivational-speech",
+      "evidenceUrl": "https://5e14.dnd.su/spells/2344-motivational-speech/",
+      "evidenceSha256": "9d7492088421d30f56e2bcd98c112383fd6030957e8bf56ad9002d8134fe266d",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:frost-fingers": {
+      "observationId": "dndsu:spells:3022",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/654074-frost-fingers",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3022-frost-fingers/",
+      "evidenceSha256": "517902183964af30785e569826a41afe238b1963b3349ea3577845b2dcf31408",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "legacy:2014:spell:create-magen": {
+      "observationId": "dndsu:spells:3023",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/654073-create-magen",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3023-create-magen/",
+      "evidenceSha256": "39115f072f58941bc56f31dcd2415a36c6786c816c8d7acd25ba8dd224b86826",
+      "damage": {
+        "kind": "max-hp-cost"
+      }
+    },
+    "legacy:2014:spell:ashardalons-stride": {
+      "observationId": "dndsu:spells:3813",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183862-ashardalons-stride",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3813-ashardalons-stride/",
+      "evidenceSha256": "4cd3a8d5d36393552409942976c6e1b7bdb63d52f2609fb1b259822e44c8ab72",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "fire"
+        ]
+      }
+    },
+    "legacy:2014:spell:draconic-transformation": {
+      "observationId": "dndsu:spells:3814",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3814-draconic-transformation/",
+      "evidenceSha256": "c8815445b86ede31f0f95101d260bc23a31d6d825ea8bc42f3b5d7f39e0ef704",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:fizbans-platinum-shield": {
+      "observationId": "dndsu:spells:3815",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3815-fizbans-platinum-shield/",
+      "evidenceSha256": "6f3e90600bc8cac4a06051ac01d3c30d09c1e2735b06e3fa0085cf2d81117610",
+      "damage": {
+        "kind": "protection"
+      }
+    },
+    "legacy:2014:spell:nathairs-mischief": {
+      "observationId": "dndsu:spells:3816",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3816-nathairs-mischief/",
+      "evidenceSha256": "3663d2f97e04ff8e67f2109718f1677d119616725698af304d93ea2f291c28d4",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:raulothims-psychic-lance": {
+      "observationId": "dndsu:spells:3817",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183866-raulothims-psychic-lance",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3817-raulothims-psychic-lance/",
+      "evidenceSha256": "9deaa67e63653626e5f8cedd63f89bbd5dd8de61a4aee42362095c67c0b0b98d",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:rimes-binding-ice": {
+      "observationId": "dndsu:spells:3818",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3818-rimes-binding-ice/",
+      "evidenceSha256": "4b3ac686f0737395c9c4434dfc5382f07b32acefcea9013fa09a95e3c9735a56",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "cold"
+        ]
+      }
+    },
+    "legacy:2014:spell:summon-draconic-spirit": {
+      "observationId": "dndsu:spells:3819",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3819-summon-draconic-spirit/",
+      "evidenceSha256": "7059ca888ce49fde97c4fcab4c3a32344135448cf33781ff0fc0f1547e49e145",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:flock-of-familiars": {
+      "observationId": "dndsu:spells:3847",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/92691-flock-of-familiars",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3847-flock-of-familiars/",
+      "evidenceSha256": "d0530baae558f303581a9fe79ddba2cf9041950f25582aaedb66ec259361874c",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:galders-speedy-courier": {
+      "observationId": "dndsu:spells:3848",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3848-galders-speedy-courier/",
+      "evidenceSha256": "6c53db21861362477394d9330899eed310277b28cf51c8a29872ce031dbb20f1",
+      "damage": {
+        "kind": "protection-of-effect"
+      }
+    },
+    "legacy:2014:spell:galders-tower": {
+      "observationId": "dndsu:spells:3849",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/92693-galders-tower",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3849-galders-tower/",
+      "evidenceSha256": "4b9d9b18b94c1ee05313584d5bd5e71521f144a77a0de19f066155f3b0e86665",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:borrowed-knowledge": {
+      "observationId": "dndsu:spells:3938",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3938-borrowed-knowledge/",
+      "evidenceSha256": "4c0605d892cf8026c3c8ce198ebf1aefbb0c5c955462ab3e49416051778cb01d",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:kinetic-jaunt": {
+      "observationId": "dndsu:spells:3939",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1239803-kinetic-jaunt",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3939-kinetic-jaunt/",
+      "evidenceSha256": "b441afcc5f5f1fb34560e86317dd3e49677e16fa49e917abb48c6dbf4b32db9c",
+      "damage": {
+        "kind": "self-hazard"
+      }
+    },
+    "legacy:2014:spell:silvery-barbs": {
+      "observationId": "dndsu:spells:3946",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1239804-silvery-barbs",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3946-silvery-barbs/",
+      "evidenceSha256": "d144a80a466e0c3174a8bff00e113b99fc12a8d1917ade4902b69e21e601b4b1",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:vortex-warp": {
+      "observationId": "dndsu:spells:3947",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1239805-vortex-warp",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3947-vortex-warp/",
+      "evidenceSha256": "9f19375fddd02027d9e4e160442cc731eeb0e562e0a1965ef31c4dd5cef7871a",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:wither-and-bloom": {
+      "observationId": "dndsu:spells:3948",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+      "evidenceUrl": "https://5e14.dnd.su/spells/3948-wither-and-bloom/",
+      "evidenceSha256": "9f275f8f1274abbc8adf834d33d69a173e1b65917d8eaa953f8b168af241be2b",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "necrotic"
+        ]
+      }
+    },
+    "legacy:2014:spell:antagonize": {
+      "observationId": "dndsu:spells:4660",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2158656-antagonize",
+      "evidenceUrl": "https://5e14.dnd.su/spells/4660-antagonize/",
+      "evidenceSha256": "c58655bb1e7cf8dfbdba46012590d6a55dbe74185f6a9cf4e57d18a7077138f6",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "psychic"
+        ]
+      }
+    },
+    "legacy:2014:spell:spirit-of-death": {
+      "observationId": "dndsu:spells:4663",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+      "evidenceUrl": "https://5e14.dnd.su/spells/4663-spirit-of-death/",
+      "evidenceSha256": "b3e0df5e90c8a82acd1c7a54c75a8eebf57aae4e1dedb3434d17058f5b721c31",
+      "damage": {
+        "kind": "summon-stat-block"
+      }
+    },
+    "legacy:2014:spell:spray-of-cards": {
+      "observationId": "dndsu:spells:4664",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+      "evidenceUrl": "https://5e14.dnd.su/spells/4664-spray-of-cards/",
+      "evidenceSha256": "748a3de06ccf0a3a9b241bf2e80edc518696f7d77b6e80bb9ad7ff0a256073dc",
+      "damage": {
+        "kind": "direct",
+        "types": [
+          "force"
+        ]
+      }
+    },
+    "legacy:2014:spell:air-bubble": {
+      "observationId": "dndsu:spells:4760",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1585025-air-bubble",
+      "evidenceUrl": "https://5e14.dnd.su/spells/4760-air-bubble/",
+      "evidenceSha256": "ee7f93570416a6dcf2b6d8fcdbd2d12d8fcc2db2b6eca87baa423ab3b46d147c",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:create-spelljamming-helm": {
+      "observationId": "dndsu:spells:4761",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+      "evidenceUrl": "https://5e14.dnd.su/spells/4761-creating-spelljamming-helm/",
+      "evidenceSha256": "a88f0b437a6031a4fa2b6b237917f58eb8e776283ecf2280fac6bb952837674e",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:gate-seal": {
+      "observationId": "dndsu:spells:6578",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+      "evidenceUrl": "https://5e14.dnd.su/spells/6578-gate-seal/",
+      "evidenceSha256": "4c68d9ea786fa747a8e476344ec3d49693e12d2db0d1962206b573041d56075f",
+      "damage": {
+        "kind": "none"
+      }
+    },
+    "legacy:2014:spell:warp-sense": {
+      "observationId": "dndsu:spells:6579",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+      "evidenceUrl": "https://5e14.dnd.su/spells/6579-warp-sense/",
+      "evidenceSha256": "7a0bab005359e0c2c64407d7d3a304143cc0807abce510b9f2924b110d1da77c",
+      "damage": {
+        "kind": "none"
+      }
+    }
+  }
+}
