@@ -93,8 +93,12 @@ for (const [level, count] of counts.entries()) {
     const request = {
       mutationId: randomUUID(), expectedRevision: restored.read().revision, destination: 'new-campaign', file: exported,
     };
+    const originalCampaigns = restored.campaigns();
     restored.importActive(request);
+    const importedCampaigns = restored.campaigns();
+    assert.equal(importedCampaigns.length, originalCampaigns.length + 1);
     assert.equal(restored.importActive(request).replayed, true);
+    assert.deepEqual(restored.campaigns(), importedCampaigns);
     assert.deepEqual(restored.spellbook().entries, spellbook);
     for (const card of cards) {
       const { entry } = restored.catalog.lookup(new URLSearchParams({ id: card.id }));
