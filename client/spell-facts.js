@@ -50,7 +50,7 @@ const SkazSpellFacts = (()=>{
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{
     'humanoid-paralysis':'паралич гуманоида','both-on-collision':'обоим при столкновении',
-    'shadow-weapon-low-light':'преимущество против цели в полумраке или темноте',
+    'shadow-weapon-low-light':'преимущество атаки клинком по цели в полумраке или темноте',
     'frightened-of-caster':'испуг перед заклинателем при провале',
     'frightened-immunity-auto-success':'иммунитет к испугу: автоматический успех',
    },die:'к',separator:' · ',

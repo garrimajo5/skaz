@@ -338,7 +338,7 @@ test('Xanathar spell summaries retain chosen damage and condition boundaries wit
   assert.equal(Facts.format(facts),'спас ЛОВ · 3к6 (база) · тип урона на выбор · успех: ½');
   assert.equal(Facts.calculate(blade,level).attack,null);
   assert.equal(Facts.calculate(blade,level).effect,'shadow-weapon-low-light');
-  assert.equal(Facts.summary(blade,level),'2к8 психический (база) · преимущество против цели в полумраке или темноте');
+  assert.equal(Facts.summary(blade,level),'2к8 психический (база) · преимущество атаки клинком по цели в полумраке или темноте');
   assert.equal(Facts.calculate(fear,level).damage,null);
   assert.equal(Facts.summary(fear,level),'спас МДР · испуг перед заклинателем при провале');
   assert.equal(Facts.calculate(enemies,level).onSuccessfulSave,null);

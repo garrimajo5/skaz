@@ -79,7 +79,7 @@ test('all four publisher corrections are readable in the 2014 rules installed in
   const ids = new Set(Object.values(rules).map(({ slug }) => 'legacy:2014:spell:' + slug));
   for (const circle of ['second', 'third', 'fifth']) {
     const pack = JSON.parse(read('catalog/legacy-2014-' + circle + '-circle-summaries.json'));
-    store.catalog.importEntries({ ...pack, entries: pack.entries.filter(card => ids.has(card.id)) }, { apply: true });
+    store.catalog.importEntries({ ...pack, entries: pack.entries.filter(card => ids.has(card.id)) }, { apply: true, withBundledLinks: true });
   }
   for (const row of report.records) {
     const { slug, text } = rules[row.correctionScope];
