@@ -12246,13 +12246,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=124",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 124.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "62a54629e3c21659a5ebccfa4a249a904dc67c725349b68aece6c66408b9ce19"
+    "contentSha256": "fde51ecefb7ec48f691e95575864404bc2f66b86652fca85d9b331f3337bd4d5"
   },
   {
     "id": "srd51:2014:spell:circle-of-death",
@@ -14222,13 +14222,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=150",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 150, 151.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "3c58e66e1fe29906354e8b67d7361489036817ef286c754062a639428e503e7a"
+    "contentSha256": "f3768e361a8846c9e4342b6757b1c2f58e4690ebf2c86078485d21e1edbf2676"
   },
   {
     "id": "srd51:2014:spell:guards-and-wards",
@@ -16787,13 +16787,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 182, 183.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "fc5a5e44c26b3b984d6895543416c0d51ced40dc48c3240a236410cb1f1f0b89"
+    "contentSha256": "2fbcd7ee12dbfdec3d39d2a70e1addcc2e5e7bd2a89a031146317c229394aa80"
   },
   {
     "id": "srd51:2014:spell:stone-shape",

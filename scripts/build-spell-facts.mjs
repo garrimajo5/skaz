@@ -26,17 +26,17 @@ export const definitions={
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const acidId='srd51:2014:spell:acid-splash';
- const previousAcid=history.entries.find(entry=>entry.id===acidId);
+ const withReviewedPredecessor=['acid-splash','chill-touch'];
  return Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);
   if(!entry||entry.ruleset!=='5e-2014'||entry.source.usage!=='cc-by-4.0')throw Error('Missing licensed source '+id);
   const record={source:entry.source,level:entry.spell.level,text:entry.text,facts};
-  if(id===acidId){
-   const [before,after]=[previousAcid,entry].map(card=>validateCatalog({schemaVersion:1,entries:[card]})[0]);
+  if(withReviewedPredecessor.includes(slug)){
+   const previous=history.entries.find(card=>card.id===id);
+   const [before,after]=[previous,entry].map(card=>validateCatalog({schemaVersion:1,entries:[card]})[0]);
    if(before.spell.level!==after.spell.level||!isKnownBundledUpgrade(before,after,upgrades)){
-    throw Error('Missing verified Acid Splash snapshot pair');
+    throw Error('Missing verified spell snapshot pair: '+id);
    }
    record.predecessor={source:before.source,text:before.text};
   }
