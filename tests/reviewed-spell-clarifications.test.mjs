@@ -5,17 +5,17 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds, ...phbSpellBoundaryIds]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds, ...phbSpellBoundaryIds, ...darkvisionReferenceIds]);
 const selected = entry => reviewedIds.has(entry.id);
-const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
+const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
 const priorById = new Map(priorBundleEntries.map(entry => [entry.id, entry]));
 const fixtureIds = new Set(priorBundleEntries.filter(selected).map(entry => entry.id));
-for (const spell of bundledSpells) for (const link of spell.links) fixtureIds.add(link);
+for (const card of reviewedCards) for (const link of card.links) fixtureIds.add(link);
 // A Set also visits IDs added during iteration, so links to linked rules are included.
 for (const id of fixtureIds) {
   for (const link of priorById.get(id).links) fixtureIds.add(link);
@@ -31,8 +31,51 @@ function fixture(t, changes = entries => entries) {
   return { database, catalog, rows };
 }
 
+test('Darkvision opens the shared rule and its magical darkness exception', t => {
+  const [spellId, ruleId] = darkvisionReferenceIds;
+  const [spell, rule] = darkvisionReferenceIds.map(id => reviewedCards.find(entry => entry.id === id));
+  const oldSpell = priorById.get(spellId);
+  const oldRule = priorById.get(ruleId);
+  const darknessId = 'srd51:2014:spell:darkness';
+
+  assert.equal(spell.text, oldSpell.text);
+  assert.match(spell.text, /60 футов/);
+  assert.deepEqual(spell.spell, oldSpell.spell);
+  assert.deepEqual(spell.links, [ruleId]);
+  assert.match(spellMaterialReferences([spell])[0].materials.description, /морков/);
+  assert.ok(rule.text.startsWith(oldRule.text + '\nИсправление Книги игрока 2014. '));
+  assert.match(rule.text, /тусклый свет виден как яркий, а темнота — как тусклый свет/);
+  assert.match(rule.text, /зрительное Восприятие всё ещё с помехой/);
+  assert.match(rule.text, /не позволяет видеть сквозь заклинание «Тьма»/);
+  assert.deepEqual(rule.mechanic, oldRule.mechanic);
+  assert.deepEqual(rule.links, [...oldRule.links, darknessId].sort());
+
+  const { database, catalog, rows } = fixture(t);
+  updateReviewedSpellClarifications(database, '--apply', 'phb-spell-boundaries');
+  const before = rows();
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'darkvision-reference');
+  assert.deepEqual(new Set(update('--preview').pending), new Set(darkvisionReferenceIds));
+  assert.deepEqual(rows(), before);
+  assert.equal(update('--apply').changed, 2);
+  assert.equal(update('--apply').changed, 0);
+  const lookup = id => catalog.lookup(new URLSearchParams({ id }));
+  assert.deepEqual(lookup(spellId).related.map(card => card.id), [ruleId]);
+  assert.ok(lookup(ruleId).related.some(card => card.id === darknessId));
+  assert.deepEqual(lookup(darknessId).entry, priorById.get(darknessId));
+  assert.equal(update('--rollback').changed, 2);
+  assert.deepEqual(rows(), before);
+  assert.equal(update('--rollback').changed, 0);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === ruleId
+    ? { ...entry, text: 'Условие мастера о тёмном зрении.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'darkvision-reference'),
+    /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
+});
+
 test('2014 spell boundaries show the alternative rule and keep the original card data', () => {
-  const [contagion, levitate, sanctuary] = phbSpellBoundaryIds.map(id => bundledSpells.find(entry => entry.id === id));
+  const [contagion, levitate, sanctuary] = phbSpellBoundaryIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(contagion.text, /цель сразу получает выбранную болезнь/);
   assert.match(contagion.text, /сначала отравляет цель.*в конце каждого своего хода.*Три успеха снимают отравление.*После трёх провалов отравление проходит.*одну из перечисленных болезней/i);
   assert.match(levitate.text, /предмет, он должен быть незакреплённым.*500 фунтов/);
@@ -65,7 +108,7 @@ test('the 2014 spell boundaries install together, preserve other cards and roll 
   const unrelated = row => !phbSpellBoundaryIds.includes(row.id);
   assert.deepEqual(rows().filter(unrelated), previous.filter(unrelated));
   for (const id of phbSpellBoundaryIds) {
-    assert.deepEqual(catalog.lookup(new URLSearchParams({ id })).entry, bundledSpells.find(entry => entry.id === id));
+    assert.deepEqual(catalog.lookup(new URLSearchParams({ id })).entry, reviewedCards.find(entry => entry.id === id));
   }
   assert.equal(update('--rollback').changed, 3);
   assert.deepEqual(rows(), previous);
@@ -79,7 +122,7 @@ test('the 2014 spell boundaries install together, preserve other cards and roll 
 });
 
 test('the 2014 cards explain aura visibility and sensing through the scrying sensor', () => {
-  const [detect, scrying] = spellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  const [detect, scrying] = spellIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(detect.text, /слабую ауру видимых в этой области существ и предметов, на которых есть магия/);
   assert.match(detect.text, /Присутствие магии можно почувствовать через большинство преград/);
   assert.match(scrying.text, /Через сенсор видишь и слышишь происходящее/);
@@ -88,7 +131,7 @@ test('the 2014 cards explain aura visibility and sensing through the scrying sen
   const [material] = spellMaterialReferences([scrying]);
   assert.equal(material.catalogId, scrying.id);
   assert.match(material.materials.price.text, /1000 зм/);
-  for (const card of bundledSpells.filter(allowlisted)) {
+  for (const card of reviewedCards.filter(allowlisted)) {
     const old = priorEntries.find(entry => entry.id === card.id);
     assert.deepEqual(card.spell, old.spell);
     assert.deepEqual(card.links, old.links);
@@ -108,7 +151,7 @@ test('release update and rollback affect only the reviewed pair, including on re
   assert.equal(updateReviewedSpellClarifications(database, '--apply').changed, 0);
   assert.deepEqual(rows().filter(row => !allowlisted(row)), old.filter(row => !allowlisted(row)));
   assert.equal(rows().length, old.length);
-  for (const card of bundledSpells.filter(allowlisted)) {
+  for (const card of reviewedCards.filter(allowlisted)) {
     assert.deepEqual(catalog.lookup(new URLSearchParams({ id: card.id })).entry, card);
   }
   assert.equal(updateReviewedSpellClarifications(database, '--rollback').changed, 2);
@@ -123,13 +166,13 @@ test('an absent or edited card stops the complete update before any write', t =>
   ]) {
     const { database, rows } = fixture(t, changes);
     const old = rows();
-    assert.throws(() => updateReviewedSpellClarifications(database, '--apply'), /Missing installed spell|Unreviewed version/);
+    assert.throws(() => updateReviewedSpellClarifications(database, '--apply'), /Missing installed catalog card|Unreviewed version/);
     assert.deepEqual(rows(), old);
   }
 });
 
 test('teleportation and control cards explain their respective action and destination boundaries', () => {
-  const [circle, door, dominate] = teleportationAndControlSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  const [circle, door, dominate] = teleportationAndControlSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(circle.text, /При сотворении можно развернуть действие круга/);
   assert.match(circle.text, /те же ограничения действуют при выходе/);
   assert.match(circle.text, /целям снаружи ту же защиту/);
@@ -162,7 +205,7 @@ test('the three-card update replays and rolls back without touching the previous
   assert.equal(move('--apply').changed, 3);
   assert.equal(move('--apply').changed, 0);
   assert.deepEqual(rows().filter(row => !affected(row)), old.filter(row => !affected(row)));
-  for (const card of bundledSpells.filter(affected)) {
+  for (const card of reviewedCards.filter(affected)) {
     assert.deepEqual(catalog.lookup(new URLSearchParams({ id: card.id })).entry, card);
   }
   assert.equal(move('--rollback').changed, 3);
@@ -185,7 +228,7 @@ test('a personal edit rejects the three-card update atomically', t => {
 test('Animal Friendship restores the higher-slot rule and safely updates only its published card', t => {
   const { database, catalog, rows } = fixture(t);
   const old = rows();
-  const card = bundledSpells.find(entry => entry.id === animalFriendshipSpellId);
+  const card = reviewedCards.find(entry => entry.id === animalFriendshipSpellId);
   const previous = priorEntries.find(entry => entry.id === card.id);
   const apply = mode => updateReviewedSpellClarifications(database, mode, 'animal-friendship');
   assert.match(card.text, /За каждый круг ячейки выше первого можно выбрать ещё одного зверя/);
@@ -215,7 +258,7 @@ test('Animal Friendship restores the higher-slot rule and safely updates only it
 
 
 test('Glyph of Warding and Slow distinguish trigger, target and casting outcomes in 2014', () => {
-  const [ward, slow] = wardAndSlowSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  const [ward, slow] = wardAndSlowSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(ward.text, /сдвинуть поверхность или предмет более чем на 10 футов/);
   assert.match(ward.text, /Эффект появится только после срабатывания руны/);
   assert.match(ward.text, /ею становится существо, активировавшее руну/);
@@ -267,7 +310,7 @@ test('the ward-and-slow batch updates exactly two published cards, preserving ea
 
 
 test('PHB 2014 corrections are signed notes alongside the original SRD rules', () => {
-  const [lightning, colors, sleet] = phbErrataNoteSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  const [lightning, colors, sleet] = phbErrataNoteSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(lightning.text, /Молния бьёт по видимой точке под облаком/);
   assert.match(lightning.text, /в пределах дистанции/i);
   assert.match(colors.text, /Ослепление длится до конца твоего следующего хода/);
@@ -314,7 +357,7 @@ test('PHB notes have an isolated exact SQLite update and preserve personal spell
 
 
 test('target and summoning corrections preserve forms, materials and earlier published changes', t => {
-  const [acid, familiar, steed, servant] = phbTargetsAndSummonsSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  const [acid, familiar, steed, servant] = phbTargetsAndSummonsSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(acid.text, /одно видимое существо или два видимых существа/);
   assert.match(acid.text, /между ними должно быть не больше 5 футов/);
   assert.match(familiar.text, /уходит в карманное измерение, всё, что было на нём или что он нёс, остаётся там, где он исчез/);
