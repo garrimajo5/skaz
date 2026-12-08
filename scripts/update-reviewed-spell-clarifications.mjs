@@ -112,6 +112,9 @@ const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
 const conjurationBatch = 'sage-advice-conjuration';
 const minorElementalsBatch = 'minor-elemental-forms';
+const spellOptionsBatch = 'sage-advice-spell-options';
+const planarBindingTimingBatch = 'planar-binding-timing';
+const planarBindingId = 'srd51:2014:spell:planar-binding';
 const minorElementalsId = 'srd51:2014:spell:conjure-minor-elementals';
 const installableReferenceIds = {
   [minorElementalsBatch]: [
@@ -130,6 +133,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [planarBindingTimingBatch]: areaHistory + 'planar-binding-timing-prior.json',
   [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
   [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
   [areaEffectsBatch]: areaHistory + 'spell-area-effects-prior.json',
@@ -137,6 +141,11 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  [spellOptionsBatch]: {
+    id: planarBindingId,
+    snapshot: priorFiles[planarBindingTimingBatch],
+    upgrades: areaHistory + 'planar-binding-timing-historic-upgrades.json',
+  },
   [conjurationBatch]: {
     id: minorElementalsId,
     snapshot: priorFiles[minorElementalsBatch],
@@ -169,7 +178,8 @@ const batches = {
   'sage-advice-damage-and-actions': sageAdviceDamageAndActionSpellIds,
   [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
-  'sage-advice-spell-options': sageAdviceSpellOptionIds,
+  [spellOptionsBatch]: sageAdviceSpellOptionIds,
+  [planarBindingTimingBatch]: ['srd51:2014:spell:conjure-elemental', planarBindingId],
   [castingBatch]: sageAdviceSpellCastingIds,
   [magicItemBatch]: magicItemSpellReferenceIds,
   [giantInsectBatch]: ['srd51:2014:spell:giant-insect'],

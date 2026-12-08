@@ -308,7 +308,7 @@
   {
     "id": "srd51:2014:spell:planar-binding",
     "fromSha256": "9ce55288d05a3d13996ed65df7a4f6bc46450e9faea4e0e5854fc6e137f161e3",
-    "toSha256": "52dd4a0ba4765b5777611d5fa698445ed022f5ac7b6437171a426403e3220bf9",
+    "toSha256": "543dae48cdda553dd4817736b0e1e0d1fb6ebf4a9583803777a54da1a0d0ad2e",
     "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
   },
   {
@@ -424,5 +424,17 @@
     "fromSha256": "79ee319984d1720a3776b4560ce8a5959c2040638845a58f4eda39155c51ec91",
     "toSha256": "00e12d1da5ffc226506fcf41a2d16e61b0cdaccdf9fdb2b096ec6b9213bc4270",
     "reason": "Уточняет поведение и усиление заклинания 2014 и добавляет семь проверенных статблоков внутри справочника."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-elemental",
+    "fromSha256": "20d16f66ef9b5f9823fc800b49851b0645296ddeee9f7ffb99b8c80a5a1d7b50",
+    "toSha256": "01c424de8dd6d7a27d21ec563a179b81b3596c1ba6dacbef80e281af0214415e",
+    "reason": "Различает исчезновение и потерю контроля, связывает с отдельным заклинанием подчинения."
+  },
+  {
+    "id": "srd51:2014:spell:planar-binding",
+    "fromSha256": "52dd4a0ba4765b5777611d5fa698445ed022f5ac7b6437171a426403e3220bf9",
+    "toSha256": "543dae48cdda553dd4817736b0e1e0d1fb6ebf4a9583803777a54da1a0d0ad2e",
+    "reason": "Отделяет требования часового накладывания и удержания уже призванной цели от длительности самих уз."
   }
 ]

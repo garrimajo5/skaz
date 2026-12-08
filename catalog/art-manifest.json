@@ -16636,7 +16636,7 @@
     },
     {
       "id": "srd51:2014:spell:conjure-elemental",
-      "contentSha256": "20d16f66ef9b5f9823fc800b49851b0645296ddeee9f7ffb99b8c80a5a1d7b50",
+      "contentSha256": "01c424de8dd6d7a27d21ec563a179b81b3596c1ba6dacbef80e281af0214415e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18132,7 +18132,7 @@
     },
     {
       "id": "srd51:2014:spell:planar-binding",
-      "contentSha256": "159508df28f6dfb911afc1bb8d46b19c423b23bd0295337c062503ba37b952b8",
+      "contentSha256": "e36ec93c2e59af06f031c9a91b35e5749795a32a0594de21b79ada12e1eb5565",
       "status": "accepted",
       "version": 1,
       "crop": {
