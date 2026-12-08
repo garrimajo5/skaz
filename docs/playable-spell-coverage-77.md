@@ -668,3 +668,9 @@ Edge подтвердил 14 строк таблицы в «Справочник
 «Почтовое животное», «Поиск животных или растений» и «Пробуждение разума» различают подходящую цель, эффект, срок и продолжение общения. [Почтовое животное](https://5e14.dnd.su/spells/259-animal-messenger/) · [Поиск животных или растений](https://5e14.dnd.su/spells/242-locate-animals-or-plants/) · [Пробуждение разума](https://5e14.dnd.su/spells/282-awaken/).
 
 Пакет `animal-messenger-and-awakening` сохраняет компоненты, прежние ID и точный откат.
+
+### Град, Небесный огонь и Конус холода
+
+Три карточки 2014 различают форму области, спасброски, усиление разных видов урона и остающийся эффект после мгновенного удара. [Град](https://5e14.dnd.su/spells/49-ice-storm/) · [Конус холода](https://5e14.dnd.su/spells/133-cone-of-cold/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#FlameStrike).
+
+Пакет `mixed-damage-and-cold-areas` сохраняет компоненты, прежние ID и точный откат.
