@@ -483,6 +483,9 @@ const batches = {
     'srd51:2014:spell:hellish-rebuke',
     'srd51:2014:spell:alter-self',
   ],
+  'wall-of-force-escape-limits': [
+    'srd51:2014:spell:wall-of-force',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
