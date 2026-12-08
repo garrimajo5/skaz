@@ -916,16 +916,17 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=167",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка сновидений и двойника 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 167.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 4. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: S, V. Длительность: Концентрация, До 1 минуты.\nВидимая цель делает спасбросок Мудрости: провал пугает. В конце каждого её хода новый спасбросок Мудрости: провал наносит 4d10 психического урона, успех заканчивает эффект. Ячейка выше 4-го: +1d10 за уровень. Урон не наносится сразу при первоначальном провале.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 4. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: S, V. Длительность: Концентрация, До 1 минуты.\nВидимая цель делает спасбросок Мудрости: провал пугает. В конце каждого её хода новый спасбросок Мудрости: провал наносит 4d10 психического урона, успех заканчивает эффект. Ячейка выше 4-го: +1d10 за уровень. Урон не наносится сразу при первоначальном провале.\nУточнение правил 2014. Первый провал вызывает страх, а не урон. По 2014 цель делает новый спасбросок Мудрости в конце каждого своего хода, пока эффект действует. Провал этого спасброска наносит психический урон, успех заканчивает заклинание. На пятом круге урон при таком провале составляет 5к10.",
       "links": [
         "srd51:2014:mechanic:frightened",
-        "srd51:2014:mechanic:concentration"
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:spell:fear"
       ],
       "spell": {
         "level": 4,
