@@ -12984,7 +12984,7 @@
     },
     {
       "id": "srd51:2014:spell:shillelagh",
-      "contentSha256": "85305d6735505cd6c4b1eb1ca53f2fe5e1825634b758f38bf705627c3684e851",
+      "contentSha256": "dc293aa59b51a6f7e4c3985ef838418e1852b58624123bbc98e680394974997e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18308,7 +18308,7 @@
     },
     {
       "id": "srd51:2014:spell:resilient-sphere",
-      "contentSha256": "6cffe2e892cd56debb1a5c720a77c0402574aa9fb9b02aa83ac0cd958599d486",
+      "contentSha256": "3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18572,7 +18572,7 @@
     },
     {
       "id": "srd51:2014:spell:telekinesis",
-      "contentSha256": "c553b8d5d9a89982f8750cf18f059ee1c3cba5dc51ff7e7a8cd4d59e806fb91f",
+      "contentSha256": "7c1f3da4a0f89e4371927721aa673db3e2f3e2f951036a41556c5ff62a8d131d",
       "status": "accepted",
       "version": 1,
       "crop": {

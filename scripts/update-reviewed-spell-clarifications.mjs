@@ -86,6 +86,11 @@ export const magicItemSpellReferenceIds = [
   'srd51:2014:spell:identify',
   'srd51:2014:spell:silence',
 ];
+export const coverAndAttackSpellIds = [
+  'srd51:2014:spell:resilient-sphere',
+  'srd51:2014:spell:telekinesis',
+  'srd51:2014:spell:shillelagh',
+];
 const magicItemBatch = 'magic-item-spell-references';
 const castingBatch = 'sage-advice-spell-casting';
 const areaEntryBatch = 'sage-advice-area-entry';
@@ -114,6 +119,7 @@ const batches = {
   'sage-advice-spell-options': sageAdviceSpellOptionIds,
   [castingBatch]: sageAdviceSpellCastingIds,
   [magicItemBatch]: magicItemSpellReferenceIds,
+  'sage-advice-cover-and-attacks': coverAndAttackSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
