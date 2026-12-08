@@ -51,7 +51,7 @@ test('charged item transfer preserves snapshots and dependencies, replays once a
   target.importActive(request);assert.equal(target.importActive(request).replayed,true);
   assert.equal(target.campaigns().length,2);assert.deepEqual(target.inventory().entries,source.inventory().entries);
   assert.deepEqual(target.read().state,before.state);assert.deepEqual(target.exportActive(6).catalog,file.catalog);
-  const copy=structuredClone(file);copy.catalog.entries.find(e=>e.kind==='item').item.charges.current=3;
+  const copy=structuredClone(file);copy.catalog.entries.find(e=>e.id==='srd51:2014:item:wand-of-web').item.charges.current=3;
   const stable=target.read(),count=target.catalog.coverage().total;
   assert.throws(()=>target.importActive({...request,mutationId:randomUUID(),expectedRevision:stable.revision,file:copy}),{status:422});
   assert.deepEqual(target.read(),stable);assert.equal(target.campaigns().length,2);assert.equal(target.catalog.coverage().total,count);
