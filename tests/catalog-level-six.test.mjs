@@ -13,7 +13,10 @@ test('sixth-level package matches all 31 pinned SRD headings and records precise
 });
 test('sixth-level edition-sensitive triggers and costs stay explicit without automatic effects',()=>{
  const get=en=>pack.entries.find(e=>e.name.en===en);
- assert.match(get('Disintegrate').text,/10d6\+40/);assert.match(get('Disintegrate').text,/при успехе урона нет/);assert.match(get('Disintegrate').text,/закреплённого PDF/);
+ assert.match(get('Disintegrate').text,/10d6\+40/);assert.match(get('Disintegrate').text,/при успехе урона нет/);
+ assert.match(get('Disintegrate').text,/после учёта этого урона у цели остаётся 0 хитов/);
+ assert.match(get('Disintegrate').text,/носит на себе и несёт, кроме магических предметов/);
+ assert.match(get('Disintegrate').text,/по поправке к Книге игрока 2014/);
  assert.match(get('Harm').text,/не снижает хиты ниже 1/);assert.match(get('Harm').text,/Только при провале/);
  assert.match(get('Heal').text,/70 хитов/);assert.equal(get('Mass Suggestion').spell.concentration,false);
  assert.match(get('Irresistible Dance').text,/без начального спасброска/);assert.match(get('Irresistible Dance').text,/действием сделать/);
