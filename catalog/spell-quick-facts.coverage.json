@@ -384,9 +384,14 @@
     "total": 52,
     "covered": [
       "legacy:2014:spell:dawn",
+      "legacy:2014:spell:infestation",
       "legacy:2014:spell:mind-spike",
+      "legacy:2014:spell:primal-savagery",
+      "legacy:2014:spell:sickening-radiance",
       "legacy:2014:spell:synaptic-static",
-      "legacy:2014:spell:thunder-step"
+      "legacy:2014:spell:thunder-step",
+      "legacy:2014:spell:toll-the-dead",
+      "legacy:2014:spell:word-of-radiance"
     ],
     "uncovered": [
       "legacy:2014:spell:catnap",
@@ -408,7 +413,6 @@
       "legacy:2014:spell:holy-weapon",
       "legacy:2014:spell:illusory-dragon",
       "legacy:2014:spell:infernal-calling",
-      "legacy:2014:spell:infestation",
       "legacy:2014:spell:invulnerability",
       "legacy:2014:spell:life-transference",
       "legacy:2014:spell:maddening-darkness",
@@ -417,12 +421,10 @@
       "legacy:2014:spell:mighty-fortress",
       "legacy:2014:spell:negative-energy-flood",
       "legacy:2014:spell:power-word-pain",
-      "legacy:2014:spell:primal-savagery",
       "legacy:2014:spell:psychic-scream",
       "legacy:2014:spell:scatter",
       "legacy:2014:spell:shadow-blade",
       "legacy:2014:spell:shadow-of-moil",
-      "legacy:2014:spell:sickening-radiance",
       "legacy:2014:spell:skill-empowerment",
       "legacy:2014:spell:snare",
       "legacy:2014:spell:soul-cage",
@@ -432,9 +434,7 @@
       "legacy:2014:spell:temple-of-the-gods",
       "legacy:2014:spell:tensers-transformation",
       "legacy:2014:spell:tiny-servant",
-      "legacy:2014:spell:toll-the-dead",
       "legacy:2014:spell:wall-of-light",
-      "legacy:2014:spell:word-of-radiance",
       "legacy:2014:spell:wrath-of-nature",
       "legacy:2014:spell:zephyr-strike"
     ]

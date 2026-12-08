@@ -60,6 +60,11 @@ const legacySpellPacks=['cantrip','first-circle','second-circle','third-circle',
 const xgeEntries=legacySpellPacks.flatMap(pack=>readEntries('legacy-2014-'+pack+'-summaries'))
  .filter(entry=>entry.kind==='spell'&&entry.source.title===xgeTitle);
 const xgeDefinitions={
+ 'legacy:2014:spell:word-of-radiance':{save:'con',damage:[1,6],type:'radiant',cantrip:true},
+ 'legacy:2014:spell:primal-savagery':{attack:'melee',damage:[1,10],type:'acid',cantrip:true},
+ 'legacy:2014:spell:infestation':{save:'con',damage:[1,6],type:'poison',cantrip:true},
+ 'legacy:2014:spell:sickening-radiance':{save:'con',damage:[4,10],type:'radiant'},
+ 'legacy:2014:spell:toll-the-dead':{save:'wis',damage:[1,8],type:'necrotic',cantrip:true,damageAlternative:{when:'target-missing-hit-points',sides:12}},
  'legacy:2014:spell:mind-spike':{save:'wis',damage:[3,8],type:'psychic',half:true},
  'legacy:2014:spell:thunder-step':{save:'con',damage:[3,10],type:'thunder',half:true},
  'legacy:2014:spell:synaptic-static':{save:'int',damage:[8,6],type:'psychic',half:true},
@@ -108,6 +113,7 @@ const SkazSpellFacts = (()=>{
  /** Pure calculation for exact checked snapshots; unknown level retains base dice.
   * Dice are {count, sides} per hit; projectiles count separately resolved attacks.
   * Damage basis is character-level or base; healing remains a base spell effect.
+  * Damage alternatives state the condition; the calculation does not assume target HP.
   */
  function matchesSnapshot(entry,snapshot){
   return !!snapshot&&entry.source?.usage===snapshot.source.usage&&entry.source?.version===snapshot.source.version&&
@@ -124,7 +130,12 @@ const SkazSpellFacts = (()=>{
   return {
    savingThrow:f.save??null,
    attack:f.attack??null,
-   damage:f.damage?{dice:{count:damageDiceCount,sides:f.damage[1]},bonus:f.bonus??0,type:f.type,projectiles,basis:scale!==null?'character-level':'base'}:null,
+   damage:f.damage?{
+    dice:{count:damageDiceCount,sides:f.damage[1]},bonus:f.bonus??0,type:f.type,projectiles,basis:scale!==null?'character-level':'base',
+    ...(f.damageAlternative&&{alternative:{
+     when:f.damageAlternative.when,dice:{count:damageDiceCount,sides:f.damageAlternative.sides},
+    }}),
+   }:null,
    healing:f.healing?{dice:{count:f.healing[0],sides:f.healing[1]},addSpellcastingModifier:!!f.modifier,basis:'base'}:null,
    onSuccessfulSave:f.half?{damageMultiplier:0.5}:null,
    effect:f.effect??null,
@@ -138,12 +149,16 @@ const SkazSpellFacts = (()=>{
    types:{acid:'кислота',bludgeoning:'дробящий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{'humanoid-paralysis':'паралич гуманоида'},die:'к',separator:' · ',
+   damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
   };
   const dice=value=>value.count+ru.die+value.sides,parts=[];
   if(facts.savingThrow)parts.push(ru.save+ru.abilities[facts.savingThrow]);
   if(ru.attacks[facts.attack])parts.push(ru.attacks[facts.attack]);
   if(facts.damage){const d=facts.damage,roll=dice(d.dice)+(d.bonus?'+'+d.bonus:'');
-   parts.push((d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type]+(d.basis==='base'?ru.base:''));}
+   const alternative=d.alternative;
+   parts.push((d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type]+(d.basis==='base'?ru.base:''));
+   if(alternative)parts.push(dice(alternative.dice)+' '+ru.damageConditions[alternative.when]);
+  }
   if(facts.healing){const h=facts.healing;parts.push(ru.healing+dice(h.dice)+(h.addSpellcastingModifier?ru.modifier:'')+ru.base);}
   if(facts.onSuccessfulSave?.damageMultiplier===0.5)parts.push(ru.half);
   if(facts.effect)parts.push(ru.effects[facts.effect]);
