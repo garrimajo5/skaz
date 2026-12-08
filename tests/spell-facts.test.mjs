@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
 test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,37);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.equal(Facts.count,42);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
@@ -222,8 +222,10 @@ test('four Xanathar summaries describe the checked base spell and retain an inde
  ];
  const group=coverage().xanathar;
  assert.equal(group.total,52);
- assert.equal(group.uncovered.length,48);
- assert.deepEqual(group.covered,samples.map(([slug])=>'legacy:2014:spell:'+slug).sort());
+ assert.equal(group.uncovered.length,43);
+ const explicitlyReviewed=['word-of-radiance','primal-savagery','infestation','sickening-radiance','toll-the-dead'];
+ assert.deepEqual(group.covered,[...samples.map(([slug])=>slug),...explicitlyReviewed]
+  .map(slug=>'legacy:2014:spell:'+slug).sort());
  for(const [slug,level,save,type,count,sides,text] of samples){
   const card=packs.find(entry=>entry.id==='legacy:2014:spell:'+slug);
   assert.equal(card.spell.level,level);
@@ -249,4 +251,55 @@ test('four Xanathar summaries describe the checked base spell and retain an inde
   }
  }
  assert.equal(Facts.summary(packs.find(card=>card.id==='legacy:2014:spell:summon-lesser-demons'),9),null);
+});
+
+test('Xanathar cantrip damage scales by total level and Sickening Radiance uses base dice on a failed save', () => {
+ const packs=['cantrip','fourth-circle'].flatMap(part=>
+  JSON.parse(readFileSync(new URL('../catalog/legacy-2014-'+part+'-summaries.json',import.meta.url),'utf8')).entries);
+ const samples=[
+  ['word-of-radiance','con',null,'radiant','спас ТЕЛ','излучение',6],
+  ['primal-savagery',null,'melee','acid','рукоп. атака','кислота',10],
+  ['infestation','con',null,'poison','спас ТЕЛ','яд',6],
+ ];
+ for(const [slug,save,attack,type,label,dmg,sides] of samples){
+  const card=packs.find(entry=>entry.id==='legacy:2014:spell:'+slug);
+  for(const [level,count] of [[undefined,1],[4,1],[5,2],[10,2],[11,3],[16,3],[17,4]]){
+   const facts=Facts.calculate(card,level);
+   assert.equal(facts.savingThrow,save);
+   assert.equal(facts.attack,attack);
+   assert.deepEqual(facts.damage,{dice:{count,sides},bonus:0,type,projectiles:null,basis:level?'character-level':'base'});
+   assert.equal(facts.onSuccessfulSave,null);
+   assert.equal(Facts.summary(card,level),label+' · '+count+'к'+sides+' '+dmg+(level?'':' (база)'));
+  }
+  assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},9),null);
+ }
+ const card=packs.find(entry=>entry.id==='legacy:2014:spell:sickening-radiance');
+ assert.match(card.text,/впервые за ход/);
+ assert.match(card.text,/одну степень истощения/);
+ for(const level of [undefined,1,9,20]){
+  const facts=Facts.calculate(card,level);
+  assert.deepEqual(facts.damage.dice,{count:4,sides:10});
+  assert.equal(facts.savingThrow,'con');
+  assert.equal(facts.onSuccessfulSave,null);
+  assert.equal(Facts.summary(card,level),'спас ТЕЛ · 4к10 излучение (база)');
+ }
+});
+
+test('Toll the Dead retains both dice and their condition at the same cantrip tier', () => {
+ const {entries}=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-cantrip-summaries.json',import.meta.url),'utf8'));
+ const card=entries.find(entry=>entry.id==='legacy:2014:spell:toll-the-dead');
+ assert.match(card.text,/не полный запас хитов/);
+ for(const [level,count] of [[undefined,1],[0,1],[4,1],[5,2],[10,2],[11,3],[16,3],[17,4]]){
+  const facts=Facts.calculate(card,level);
+  assert.equal(facts.savingThrow,'wis');
+  assert.deepEqual(facts.damage,{
+   dice:{count,sides:8},bonus:0,type:'necrotic',projectiles:null,basis:level?'character-level':'base',
+   alternative:{when:'target-missing-hit-points',dice:{count,sides:12}},
+  });
+  assert.equal(facts.onSuccessfulSave,null);
+  assert.equal(Facts.format(facts),'спас МДР · '+count+'к8 некротический'+
+   ' или '+count+'к12 при неполных хитах цели'+(level?'':' (база)'));
+ }
+ assert.equal(Facts.summary({...card,ruleset:'5e-2024'},17),null);
+ assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},17),null);
 });
