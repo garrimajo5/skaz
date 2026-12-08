@@ -32,7 +32,7 @@
   {
     "id": "srd51:2014:spell:counterspell",
     "fromSha256": "6aa0ec4e4c36fdcbf1cccdefa3915006488bdef3472842641e4c1c31987e7abc",
-    "toSha256": "50efb38ebe7e1746fd35a3812e527bef1cbea0357d74f567b309f083d79d8d82",
+    "toSha256": "b0c3cb9f6cfce1ba088f3772f86a0af61132d915ec1b07bc02f8c661d41f752a",
     "reason": "Сохранено условие реакции в пределах 60 футов и добавлено разъяснение о реакции в свой ход"
   },
   {
@@ -326,7 +326,7 @@
   {
     "id": "srd51:2014:spell:counterspell",
     "fromSha256": "ade1d21e09390a1decc2732e5eb53c0b4d480182156a2490e1859aa30c742190",
-    "toSha256": "50efb38ebe7e1746fd35a3812e527bef1cbea0357d74f567b309f083d79d8d82",
+    "toSha256": "b0c3cb9f6cfce1ba088f3772f86a0af61132d915ec1b07bc02f8c661d41f752a",
     "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
   }
 ]

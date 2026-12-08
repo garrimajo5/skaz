@@ -650,6 +650,7 @@ test('three 2014 combat spell notes distinguish area, casting and later effects'
   assert.match(weapon.text, /В последующие ходы управление уже созданным оружием.*оставляет обычное действие для заклинания/);
   assert.match(counter.text, /видишь, как существо в пределах 60 футов от тебя накладывает заклинание/);
   assert.match(counter.text, /Реакцию можно потратить в свой ход при подходящем триггере/);
+  assert.match(counter.text, /в свой ход ты сотворяешь заклинание бонусным действием.*только заговор со временем накладывания 1 действие.*«Контрзаклинание» в этот ход реакцией применить нельзя/);
   for (const card of [fireball, weapon, counter]) {
     const old = predecessors.get(card.id);
     assert.ok(card.text.startsWith(old.text + '\nРазъяснение Sage Advice для правил 2014. '));
