@@ -36,6 +36,10 @@ export const darkvisionReferenceIds = [
   'srd51:2014:spell:darkvision',
   'srd51:2014:mechanic:darkvision',
 ];
+export const sageAdviceSpellIds = [
+  'srd51:2014:spell:dispel-magic',
+  'srd51:2014:spell:heroism',
+];
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
@@ -45,6 +49,7 @@ const batches = {
   'phb-targets-and-summons': phbTargetsAndSummonsSpellIds,
   'phb-spell-boundaries': phbSpellBoundaryIds,
   'darkvision-reference': darkvisionReferenceIds,
+  'sage-advice-dispel-and-heroism': sageAdviceSpellIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
