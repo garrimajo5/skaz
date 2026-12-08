@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
 test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,25);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.equal(Facts.count,29);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
- for(const[id,r]of Object.entries(records())){assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
+ const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
 test('2014 cantrips use total character thresholds, not class level or 2024 damage',()=>{
  for(const[level,dice]of[[1,'1к4'],[4,'1к4'],[5,'2к4'],[10,'2к4'],[11,'3к4'],[16,'3к4'],[17,'4к4'],[20,'4к4']])assert.equal(Facts.summary(get('vicious-mockery'),level),'спас МДР · '+dice+' психический');
@@ -165,4 +165,44 @@ test('ray, cold and necrotic damage retain exact base summaries on both reviewed
   assert.deepEqual(Facts.calculate(card,9),Facts.calculate(previous,9));
   assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},9),null);
  }
+});
+
+test('four EEPC summaries preserve exact provenance, structured damage and Russian output', () => {
+ const packs=['eepc-2014-spell-summaries','eepc-2014-low-circle-summaries','eepc-2014-spell-summaries-2-5'];
+ const supplement=packs.flatMap(name=>JSON.parse(readFileSync(new URL('../catalog/'+name+'.json',import.meta.url),'utf8')).entries);
+ const expected=[
+  ['create-bonfire','dex','fire',1,8,true,false,'спас ЛОВ · 1к8 огонь (база)','спас ЛОВ · 2к8 огонь'],
+  ['frostbite','con','cold',1,6,true,false,'спас ТЕЛ · 1к6 холод (база)','спас ТЕЛ · 2к6 холод'],
+  ['earth-tremor','dex','bludgeoning',1,6,false,false,'спас ЛОВ · 1к6 дробящий (база)','спас ЛОВ · 1к6 дробящий (база)'],
+  ['tidal-wave','dex','bludgeoning',4,8,false,true,'спас ЛОВ · 4к8 дробящий (база) · успех: ½','спас ЛОВ · 4к8 дробящий (база) · успех: ½'],
+ ];
+ const group=coverage().supplemental;
+ assert.equal(group.total,43);
+ assert.equal(group.uncovered.length,39);
+ assert.deepEqual(group.covered,expected.map(([slug])=>'eepc:2014:spell:'+slug).sort());
+ for(const [slug,save,type,count,sides,cantrip,half,baseText,levelNineText] of expected){
+  const card=supplement.find(entry=>entry.id==='eepc:2014:spell:'+slug);
+  assert.equal(card.source.usage,'original-summary');
+  assert.match(card.text,new RegExp(count+'к'+sides));
+  assert.equal(Facts.summary(card,undefined),baseText);
+  assert.equal(Facts.summary(card,9),levelNineText);
+  for(const [level,scaled] of [[4,1],[5,2],[10,2],[11,3],[16,3],[17,4]]){
+   const facts=Facts.calculate(card,level);
+   assert.equal(facts.savingThrow,save);
+   assert.deepEqual(facts.damage,{dice:{count:cantrip?scaled:count,sides},bonus:0,type,projectiles:null,basis:cantrip?'character-level':'base'});
+   assert.deepEqual(facts.onSuccessfulSave,half?{damageMultiplier:0.5}:null);
+  }
+  for(const change of [
+   item=>item.text+=' Личная заметка.',
+   item=>item.source.usage='personal',
+   item=>item.source.url='https://example.test/spell',
+   item=>item.source.version='Личное издание',
+   item=>item.spell.level++,
+   item=>item.ruleset='5e-2024',
+  ]){
+   const changed=structuredClone(card);change(changed);
+   assert.equal(Facts.summary(changed,9),null);
+  }
+ }
+ assert.equal(Facts.summary(supplement.find(card=>card.id.endsWith(':control-flames')),9),null);
 });
