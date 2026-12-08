@@ -1013,15 +1013,17 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=157",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка условий невидимости и видимости 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 157, 158.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nСущество становится невидимым вместе с носимым и переносимым снаряжением, пока оно при нём. Атака или накладывание заклинания этой целью заканчивает эффект на ней. Ячейка выше 2-го добавляет одну цель за каждый уровень.\nМатериальный компонент: ресница в гуммиарабике.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nСущество становится невидимым вместе с носимым и переносимым снаряжением, пока оно при нём. Атака или накладывание заклинания этой целью заканчивает эффект на ней. Ячейка выше 2-го добавляет одну цель за каждый уровень.\nМатериальный компонент: ресница в гуммиарабике.\nУточнение правил 2014. При нескольких целях проверь условие окончания отдельно для каждой. Например, из двух целей при усилении ячейкой 3-го круга атака одной цели завершает её невидимость, а другая сохраняет эффект при продолжающейся концентрации. Местоположение невидимой цели можно выдать шумом или следами.",
       "links": [
-        "srd51:2014:mechanic:invisible"
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:spell:greater-invisibility",
+        "srd51:2014:spell:see-invisibility"
       ],
       "spell": {
         "level": 2,
@@ -1633,15 +1635,17 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=177",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка условий невидимости и видимости 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 177.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: 1 час.\nВидишь невидимых существ и предметы как видимых, а также Эфирный план. Эфирные существа и предметы выглядят призрачными и полупрозрачными.\nМатериальный компонент: щепотка талька и немного серебряного порошка.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: 1 час.\nВидишь невидимых существ и предметы как видимых, а также Эфирный план. Эфирные существа и предметы выглядят призрачными и полупрозрачными.\nМатериальный компонент: щепотка талька и немного серебряного порошка.\nУточнение правил 2014. Эфирное зрение и обнаружение невидимых действуют на твоё зрение. Сама цель остаётся невидимой. «Огонь фей» подсвечивает цели и лишает их пользы невидимости. В «Мантии глаз» действуют свои условия настройки, зрения и ослепления.",
       "links": [
-        "srd51:2014:mechanic:invisible"
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:spell:faerie-fire",
+        "srd51:2014:item:robe-of-eyes"
       ],
       "spell": {
         "level": 2,

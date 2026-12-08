@@ -15,7 +15,11 @@ test('Robe of Eyes imports once with 2014 vision and two distinct blindness trig
   const store=openStore(':memory:');
   try {
     const bundle=bundledCatalog().bundle;
-    const earlier={...bundle,entries:bundle.entries.filter(row=>row.id!==entry.id)};
+    const previousSight=read('history/2026-11-28/bundled-catalog.json').entries
+      .find(row=>row.id==='srd51:2014:spell:see-invisibility');
+    const earlier={...bundle,entries:bundle.entries
+      .filter(row=>row.id!==entry.id)
+      .map(row=>row.id===previousSight.id?previousSight:row)};
     store.catalog.importEntries(earlier,{apply:true});
     const before=store.read();
     const lookup=id=>store.catalog.lookup(new URLSearchParams({id})).entry;
