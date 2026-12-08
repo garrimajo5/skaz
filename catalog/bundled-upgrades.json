@@ -826,5 +826,35 @@
     "fromSha256": "956e966110e9ed5e8c437abfc751decb74f773612f5c22b9d811a6fcbfb73267",
     "toSha256": "83a42cb40407f63f193c9a839ac33620b39b818c0b678b6195e679dc65926827",
     "reason": "Отличает зачарование существующего оружия от отдельной атаки заклинанием."
+  },
+  {
+    "id": "srd51:2014:spell:mage-hand",
+    "fromSha256": "11b47aded4669be19bf9eb5c0d60d622548370af4d19a60a22849dd191df7077",
+    "toSha256": "39df53ec09a387bb72542bb07c9293e0dec05ca562ee274ea0ea7dfafc0eac4a",
+    "reason": "Объясняет точку появления, предел нагрузки и потерю руки из-за расстояния."
+  },
+  {
+    "id": "srd51:2014:spell:mending",
+    "fromSha256": "2783d4ec9ae33cb0fe9e3b237175c7c95cff4729e42501f82da8201e5cc79dcb",
+    "toSha256": "113d43bb229b8e8994fe90e5fa759218898bf7399279d8bb5f864ffbc77fff0f",
+    "reason": "Пример ремонта одного повреждения и ограничение на восстановление магии."
+  },
+  {
+    "id": "srd51:2014:spell:prestidigitation",
+    "fromSha256": "d3b1ba50cd108e981a88affa909b6c045d41962f1fc5acf9e118ccabea208234",
+    "toSha256": "efc833a32bd2ff6b0d388a3d8f62831649d7541be661662c51fd858c03f37410",
+    "reason": "Отличает мгновенное действие от длительного и чистку от ремонта."
+  },
+  {
+    "id": "srd51:2014:spell:druidcraft",
+    "fromSha256": "d9bacaa945a71cd4de462fee385829059de434838901d7d1320914664b598958",
+    "toSha256": "eb56d1f1a5fdd7a78e2bad6bee82221a4eafcf8a5a0cf35e8a6ef8fab2b16728",
+    "reason": "Различает длительность знака и срок прогноза."
+  },
+  {
+    "id": "srd51:2014:spell:thaumaturgy",
+    "fromSha256": "d343d4e5b0ce3ac15286b8dd483cd6f3bf83f8da3c91900e351c98cb2aa8fa9d",
+    "toSha256": "6816acb2debe4063c09d5b83d948760e242d988eff9baef063eb4e62153c5fc4",
+    "reason": "Уточняет выбор эффекта, пример с незапертым проёмом и внутреннюю ссылку на нужное заклинание."
   }
 ]

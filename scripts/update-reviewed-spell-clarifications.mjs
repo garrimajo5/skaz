@@ -290,6 +290,13 @@ const batches = {
     'srd51:2014:spell:flaming-sphere',
     'srd51:2014:spell:magic-weapon',
   ],
+  'everyday-cantrip-options': [
+    'srd51:2014:spell:mage-hand',
+    'srd51:2014:spell:mending',
+    'srd51:2014:spell:prestidigitation',
+    'srd51:2014:spell:druidcraft',
+    'srd51:2014:spell:thaumaturgy',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

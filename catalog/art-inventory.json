@@ -13272,13 +13272,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=138",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка бытовых заговоров 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 138, 139.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "db202487ffcb09231cfc536b20290fe25d81de1350d3eac815fdf5054047fb7e"
+    "contentSha256": "61c7e859a7ea50ade27153543489ee786d3de9e5a6d554ac49c88d61d07976df"
   },
   {
     "id": "srd51:2014:spell:earthquake",
@@ -15039,13 +15039,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=160",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz utility subset v1",
+      "version": "5.1; checked 2026-10-19; skaz utility subset v1; проверка бытовых заговоров 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 160.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "1197010936c6a7b7390b9ff3fbf14ab76122b652b8f60eb037e1630df1a43cbf"
+    "contentSha256": "c9b8c907126767b687433291ae31cf0978b078cc2c6db336f30752564b0e4ccf"
   },
   {
     "id": "srd51:2014:spell:magic-circle",
@@ -15305,13 +15305,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=164",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz utility subset v1",
+      "version": "5.1; checked 2026-10-19; skaz utility subset v1; проверка бытовых заговоров 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 164.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "9ca4a9a00382ef4f7e3aca622035a8a3fb45bd681f5cc780d650b5a224820723"
+    "contentSha256": "7302918e3b7c9da4a82d911e9eddaea10ad201e1e6a2ed98d0416996c795a78a"
   },
   {
     "id": "srd51:2014:spell:message",
@@ -15799,13 +15799,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=170",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz utility subset v1",
+      "version": "5.1; checked 2026-10-19; skaz utility subset v1; проверка бытовых заговоров 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 170.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "fe79bf920f3aa61fa8b0c51d086441358fd6eec75ab4b7f10d7fbd9c0fec955e"
+    "contentSha256": "dcce87a2cf5fb71dbd3b4f7e7d28dd37c119d127788039cdaa904794f3c3969a"
   },
   {
     "id": "srd51:2014:spell:prismatic-spray",
@@ -17015,13 +17015,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=187",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка бытовых заговоров 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 187.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d343d4e5b0ce3ac15286b8dd483cd6f3bf83f8da3c91900e351c98cb2aa8fa9d"
+    "contentSha256": "6816acb2debe4063c09d5b83d948760e242d988eff9baef063eb4e62153c5fc4"
   },
   {
     "id": "srd51:2014:spell:thunderwave",

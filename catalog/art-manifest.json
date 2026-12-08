@@ -2600,7 +2600,7 @@
     },
     {
       "id": "srd51:2014:spell:mage-hand",
-      "contentSha256": "1197010936c6a7b7390b9ff3fbf14ab76122b652b8f60eb037e1630df1a43cbf",
+      "contentSha256": "c9b8c907126767b687433291ae31cf0978b078cc2c6db336f30752564b0e4ccf",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -2644,7 +2644,7 @@
     },
     {
       "id": "srd51:2014:spell:mending",
-      "contentSha256": "9ca4a9a00382ef4f7e3aca622035a8a3fb45bd681f5cc780d650b5a224820723",
+      "contentSha256": "7302918e3b7c9da4a82d911e9eddaea10ad201e1e6a2ed98d0416996c795a78a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -2996,7 +2996,7 @@
     },
     {
       "id": "srd51:2014:spell:prestidigitation",
-      "contentSha256": "fe79bf920f3aa61fa8b0c51d086441358fd6eec75ab4b7f10d7fbd9c0fec955e",
+      "contentSha256": "dcce87a2cf5fb71dbd3b4f7e7d28dd37c119d127788039cdaa904794f3c3969a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -3128,7 +3128,7 @@
     },
     {
       "id": "srd51:2014:spell:druidcraft",
-      "contentSha256": "db202487ffcb09231cfc536b20290fe25d81de1350d3eac815fdf5054047fb7e",
+      "contentSha256": "61c7e859a7ea50ade27153543489ee786d3de9e5a6d554ac49c88d61d07976df",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13072,7 +13072,7 @@
     },
     {
       "id": "srd51:2014:spell:thaumaturgy",
-      "contentSha256": "d343d4e5b0ce3ac15286b8dd483cd6f3bf83f8da3c91900e351c98cb2aa8fa9d",
+      "contentSha256": "6816acb2debe4063c09d5b83d948760e242d988eff9baef063eb4e62153c5fc4",
       "status": "accepted",
       "version": 1,
       "crop": {
