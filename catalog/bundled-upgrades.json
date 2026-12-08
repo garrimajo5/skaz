@@ -1046,7 +1046,7 @@
   {
     "id": "srd51:2014:spell:commune-with-nature",
     "fromSha256": "7b177c9e8c57a8319ecd80cd1fd2ce443ad42654b8ff46bdbdb1609b8e6818cd",
-    "toSha256": "95377c83bd5e265b0638528b46c797d22cd645b05ee1eef10caa9dec97db3b17",
+    "toSha256": "4706091a4fb1ffd4a485aa9e92a3fb485e435c3af68dd7068eb3578f8c0b1e84",
     "reason": "Показывает пределы среды, объём ответа и различие с разговором."
   },
   {
