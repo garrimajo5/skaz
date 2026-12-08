@@ -17120,7 +17120,7 @@
     },
     {
       "id": "srd51:2014:spell:dream",
-      "contentSha256": "a6e02ccde1329a8405bc3d3b08c108929e59abb6faf57b2fbbcbe2645dc5e423",
+      "contentSha256": "640537857a596af450cb9b42f4ce0d755dc206ddb529d26c7bfab8e0e43f51e0",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17956,7 +17956,7 @@
     },
     {
       "id": "srd51:2014:spell:mislead",
-      "contentSha256": "2a99bbced5fc90ede8b8903c4a7e6c1b8fd72e6ba4f0f67ce12657e18f913734",
+      "contentSha256": "45c3481723828d8ee387bbd8a065ad4bb495210ea987b5b530b038eae4702539",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18088,7 +18088,7 @@
     },
     {
       "id": "srd51:2014:spell:phantasmal-killer",
-      "contentSha256": "f3708b90a9d979d3ef0e929ccbf2fd0260b5ffa6a1f70ac4ae0688e7b175a1c4",
+      "contentSha256": "627feac2939970558fc4b0a8bbff835bc3dec98a189243bf57c1f8cf853df4cd",
       "status": "accepted",
       "version": 1,
       "crop": {

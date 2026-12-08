@@ -362,6 +362,11 @@ const batches = {
     'srd51:2014:spell:sleep',
     'srd51:2014:spell:geas',
   ],
+  'dreams-and-illusory-double': [
+    'srd51:2014:spell:dream',
+    'srd51:2014:spell:phantasmal-killer',
+    'srd51:2014:spell:mislead',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
