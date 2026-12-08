@@ -12100,7 +12100,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "3d236a0917c7844e44ee85a078e9161f101adf405fd09a5a868088ddc6d6bc00"
+    "contentSha256": "a8b253437df8927333be57ef2407f6f57351ddf510c979ec3370ebda24fd9e71"
   },
   {
     "id": "srd51:2014:spell:blur",
@@ -16318,7 +16318,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "1702ed0144f821ad2adf2751827791342a67eeabd5e4025653e70564cc0db45e"
+    "contentSha256": "10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0"
   },
   {
     "id": "srd51:2014:spell:see-invisibility",

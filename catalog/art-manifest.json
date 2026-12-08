@@ -11840,7 +11840,7 @@
     },
     {
       "id": "srd51:2014:spell:blink",
-      "contentSha256": "3d236a0917c7844e44ee85a078e9161f101adf405fd09a5a868088ddc6d6bc00",
+      "contentSha256": "a8b253437df8927333be57ef2407f6f57351ddf510c979ec3370ebda24fd9e71",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18396,7 +18396,7 @@
     },
     {
       "id": "srd51:2014:spell:secret-chest",
-      "contentSha256": "1702ed0144f821ad2adf2751827791342a67eeabd5e4025653e70564cc0db45e",
+      "contentSha256": "10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0",
       "status": "accepted",
       "version": 1,
       "crop": {
