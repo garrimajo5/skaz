@@ -28,7 +28,7 @@ function fixture(t) {
 
 test('2014 creature wards distinguish preventing an effect, ending it, and banishing different targets', () => {
   assert.match(stock.get(protect).text, /аберрации любого мировоззрения.*злой гуманоид вне перечисленных типов/);
-  assert.match(stock.get(protect).text, /фея уже очаровала цель.*преимущество на последующий спасбросок/);
+  assert.match(stock.get(protect).text, /фея уже очаровала цель и этот эффект даёт новый спасбросок, бросай его с преимуществом/);
   assert.match(stock.get(dispel).text, /защитная помеха при атаках пяти перечисленных типов действует только на тебя/);
   assert.match(stock.get(dispel).text, /коснись существа, до которого можешь дотянуться, и прекрати.*очарование, испуг или одержимость/);
   assert.match(stock.get(dispel).text, /рукопашную атаку заклинанием и при попадании потребуй спасбросок Харизмы/);
