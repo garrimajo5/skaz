@@ -31,7 +31,7 @@ test('the 2014 cube and ranged sphere distinguish saves, positioning and objects
   assert.match(current.get(wave).text, /исходная точка лежит на одной его грани/);
   assert.match(current.get(wave).text, /Незакреплённый предмет отталкивается на 10 футов от тебя без спасброска, если целиком находится в кубе/);
   assert.match(current.get(wave).text, /Грохот.*300 футов/);
-  assert.match(current.get(shatter).text, /В радиусе 10 футов существо из камня, кристалла или металла.*с помехой/);
+  assert.match(current.get(shatter).text, /В радиусе 10 футов существо из неорганического материала, например из камня, кристалла или металла.*с помехой/);
   assert.match(current.get(shatter).text, /немагические предметы.*никто не несёт и не носит/);
 });
 

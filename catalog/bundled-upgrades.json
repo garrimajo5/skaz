@@ -1064,7 +1064,7 @@
   {
     "id": "srd51:2014:spell:shatter",
     "fromSha256": "ff784805dbc6007eda86dd3526692df09d88fb8bac7407b6eb4d1ed8ac406aa3",
-    "toSha256": "c96e1e2ca7f8e37a5b77d08271f26050d7103ff20a0926df2912b93252d477f0",
+    "toSha256": "1d83bbba5fb1489a5829b8160b0992ca4dc1f4a3e4cc9ab3fdc03ab0a7c45172",
     "reason": "Отличает центр сферы, особое условие помехи и немагические предметы."
   },
   {
