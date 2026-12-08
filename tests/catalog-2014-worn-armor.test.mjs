@@ -58,7 +58,10 @@ test('the 21 armor forms match the pinned inventory and each new piece imports s
   assert.equal(armor.length,21);
   const store=openStore(':memory:');
   try{
-    const {baseline,dependents}=withoutCatalogRecords(bundle,packs.map(pack=>pack.entries[0]));
+    // The earlier catalog could import the armor before Identify linked back to it.
+    const priorIdentify=read('history/2026-11-28/bundled-catalog').entries.find(entry=>entry.id==='srd51:2014:spell:identify');
+    const beforeArmor={...bundle,entries:bundle.entries.map(entry=>entry.id===priorIdentify.id?priorIdentify:entry)};
+    const {baseline,dependents}=withoutCatalogRecords(beforeArmor,packs.map(pack=>pack.entries[0]));
     store.catalog.importEntries(baseline,{apply:true});
     const before=store.read(),history=store.history();
     const preview=store.catalog.previewBundled();
@@ -75,7 +78,10 @@ test('the 21 armor forms match the pinned inventory and each new piece imports s
       assert.equal(store.catalog.importEntries(pack,{apply:true}).unchanged,1);
       assert.deepEqual(store.catalog.lookup(new URLSearchParams({id:entry.id})).related.map(row=>row.id).sort(),entry.links.toSorted());
     }
-    assert.equal(store.catalog.installBundled({version:preview.version}).added,dependents.length);
+    const installed=store.catalog.installBundled({version:preview.version});
+    assert.equal(installed.added,dependents.length);
+    assert.equal(installed.updated,1);
+    assert.ok(store.catalog.lookup(new URLSearchParams({id:priorIdentify.id})).entry.links.includes('srd51:2014:item:armor-of-vulnerability'));
     assert.deepEqual(store.read(),before);
     assert.deepEqual(store.history(),history);
     for(const {entries:[entry]} of packs){

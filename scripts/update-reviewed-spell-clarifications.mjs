@@ -82,6 +82,11 @@ export const sageAdviceSpellCastingIds = [
   'srd51:2014:spell:spiritual-weapon',
   'srd51:2014:spell:counterspell',
 ];
+export const magicItemSpellReferenceIds = [
+  'srd51:2014:spell:identify',
+  'srd51:2014:spell:silence',
+];
+const magicItemBatch = 'magic-item-spell-references';
 const castingBatch = 'sage-advice-spell-casting';
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
@@ -108,6 +113,7 @@ const batches = {
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
   'sage-advice-spell-options': sageAdviceSpellOptionIds,
   [castingBatch]: sageAdviceSpellCastingIds,
+  [magicItemBatch]: magicItemSpellReferenceIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
@@ -140,6 +146,10 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
   });
   if (targets.length !== ids.length) throw new Error('Missing bundled catalog card');
   const proposed = new Map(targets.map(({to}) => [to.id, to]));
+  const armorId = 'srd51:2014:item:armor-of-vulnerability';
+  const publishedArmor = batch === magicItemBatch && mode !== '--rollback'
+    ? validateCatalog({ schemaVersion: 1, entries: bundle.entries.filter(entry => entry.id === armorId) })[0]
+    : undefined;
 
   database.exec('BEGIN IMMEDIATE');
   try {
@@ -153,22 +163,33 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
       return true;
     });
     const newLinks = new Set(targets.flatMap(({from, to}) => to.links.filter(link => !from.links.includes(link))));
-    // As with catalogue reads, linked cards must remain readable after applying the batch.
     // Only traverse paths introduced by this batch, so rollback can remove a broken link.
+    // The published armor may be installed by this batch. Never replace or delete an installed item.
+    const pendingReferences = [];
     for (const link of newLinks) {
       const row = read.get(link);
-      if (!row) throw new Error('Missing linked catalog card ' + link);
-      const entry = proposed.get(link) ?? JSON.parse(row.entry_json);
+      const entry = row
+        ? proposed.get(link) ?? JSON.parse(row.entry_json)
+        : link === publishedArmor?.id ? publishedArmor : undefined;
+      if (!entry) throw new Error('Missing linked catalog card ' + link);
       if (entry.id !== link || !isReviewedCatalogEntry(entry)) throw new Error('Unreviewed linked catalog card ' + link);
+      if (!row) pendingReferences.push(entry);
       for (const next of entry.links) newLinks.add(next);
     }
     if (mode !== '--preview') {
+      const insert = database.prepare('INSERT INTO catalog_entries (id, entry_json) VALUES (?, ?)');
+      for (const entry of pendingReferences) insert.run(entry.id, JSON.stringify(entry));
       for (const {to} of pending) {
         if (write.run(JSON.stringify(to), to.id).changes !== 1) throw new Error('Unable to update ' + to.id);
       }
     }
     database.exec('COMMIT');
-    return {mode, pending: pending.map(({to}) => to.id), changed: mode === '--preview' ? 0 : pending.length};
+    const result = {mode, pending: pending.map(({to}) => to.id), changed: mode === '--preview' ? 0 : pending.length};
+    if (batch === magicItemBatch) {
+      result.pendingReferences = pendingReferences.map(entry => entry.id);
+      result.addedReferences = mode === '--preview' ? 0 : pendingReferences.length;
+    }
+    return result;
   } catch (error) {
     database.exec('ROLLBACK');
     throw error;

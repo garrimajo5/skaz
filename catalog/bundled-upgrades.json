@@ -328,5 +328,17 @@
     "fromSha256": "ade1d21e09390a1decc2732e5eb53c0b4d480182156a2490e1859aa30c742190",
     "toSha256": "b0c3cb9f6cfce1ba088f3772f86a0af61132d915ec1b07bc02f8c661d41f752a",
     "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:identify",
+    "fromSha256": "772c188c0110aed52a3cdfbead56ceb13856e924c1a6574f8067b2bc523e04be",
+    "toSha256": "e2d11cfbc3abc0773db7d102c535e2e669723fedfc0dc9f85c785820cef0d526",
+    "reason": "Уточнены длительность ритуала и исключение для проклятого предмета"
+  },
+  {
+    "id": "srd51:2014:spell:silence",
+    "fromSha256": "6438687bbc73ec13c6e8a308357e90514cc6f81d2266e4fa58aa26441ea337f8",
+    "toSha256": "6e2854188e05291f69d37c4041ac2c7583b3168c4a8179e74dcf7e7c848649e2",
+    "reason": "Добавлено правило активации предметов с командным словом"
   }
 ]

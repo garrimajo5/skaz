@@ -2908,7 +2908,7 @@
     },
     {
       "id": "srd51:2014:spell:identify",
-      "contentSha256": "7f06b3bf27cbfa09f414828716fa5aa90d0f2f2b54bd5a37061d478efdb412a3",
+      "contentSha256": "e3ae89a13dab99e4c5073251541d69632c9d1bca8d12523e7d4f5acb49e828c8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15756,7 +15756,7 @@
     },
     {
       "id": "srd51:2014:spell:silence",
-      "contentSha256": "cbd8a7d3caada37fbb565c9215cd816e6c9542ecca95c731ae0a713a84867075",
+      "contentSha256": "f936b5591e09fb193e26cec3e43dcff7f15cb7b5a5a4c1898ee4f069364cccea",
       "status": "accepted",
       "version": 1,
       "crop": {
