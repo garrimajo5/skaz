@@ -1100,7 +1100,7 @@
   {
     "id": "srd51:2014:spell:command",
     "fromSha256": "e0178b9bc41f69e6063faaf22afd28a5f3a17719c480bdac01ad8965d008d9f5",
-    "toSha256": "0e2a307dc1fc1bfd0236e2a01de9dfb96ddd103a3a244d9ca05cbf7e3097e6fb",
+    "toSha256": "423a2af99975c8eb9c55a6b62662c80547b583feaac1e1a99e5c9141fd16ac6f",
     "reason": "Отличает условие языка и невыполнимый приказ от иммунитета к очарованию, уточняет расстояние для группы."
   },
   {

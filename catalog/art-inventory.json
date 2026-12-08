@@ -12366,7 +12366,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "0e2a307dc1fc1bfd0236e2a01de9dfb96ddd103a3a244d9ca05cbf7e3097e6fb"
+    "contentSha256": "423a2af99975c8eb9c55a6b62662c80547b583feaac1e1a99e5c9141fd16ac6f"
   },
   {
     "id": "srd51:2014:spell:commune",
