@@ -443,6 +443,11 @@ const batches = {
     'srd51:2014:spell:water-breathing',
     'srd51:2014:spell:water-walk',
   ],
+  'tree-stone-and-circle-travel': [
+    'srd51:2014:spell:teleportation-circle',
+    'srd51:2014:spell:tree-stride',
+    'srd51:2014:spell:meld-into-stone',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
