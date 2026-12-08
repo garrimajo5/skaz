@@ -1,0 +1,1149 @@
+{
+  "schemaVersion": 1,
+  "scope": "selected-empty-publisher-filters-spell-evidence",
+  "approvedDenominator": null,
+  "fullBookTextsChecked": false,
+  "runtimeRulesChanged": false,
+  "generatorSha256": "571e9940bc1fd9b0db8ff9c6fcb58ddb8574bfa0e6108eec5aeef26360781708",
+  "inputsSha256": {
+    "catalog/publisher-spell-filter-coverage-2014.json": "4d6080dd6d5542aca5b8ac344906354064931efee46f422d1f3af5d7ff9aaf8f",
+    "catalog/eepc-spell-inventory-2014.json": "157c22d98ca38eec8f3139f76f8bb630490163877b61e09ea416847523910a88",
+    "catalog/pota-spell-errata-locators-2014.json": "73c70cf1fc092d1c4f5103af8646c6d24da9c336d0478b957f3c50c6b9baa31a",
+    "catalog/skt-selected-errata-comparison-2014.json": "dcd25bc0eec365b77bc722dd214e0f541d722928881b5fa0909d565d034b2b89",
+    "scripts/audit-class-multisource-toc-2014.py": "74855310270f1614870492cfcea0a4ca3a910b588704ca1b88f4e0144ab42e6a",
+    "scripts/audit-prisoner13-component-2014.py": "5f19428fb4a6d387a09ed38a21871d8f44b8b319f2192d9c731e08784865a124",
+    "scripts/audit-frozen-sick-component-2014.py": "9c0c37af2ffe5c9958589138ed49d28a624afee89e89fdd4a53be4ee31611670",
+    "catalog/srd51-cantrips.json": "6f0826d2f8102acb31b526c44544b8213277cfd7090c82578cc92f09e297f5e7",
+    "catalog/srd51-utility-spells.json": "a83e4b3cab02f7d114632bfe5e3c9a8c3dd9a3a63c7562070364798c57a90103",
+    "catalog/srd51-level-one-support.json": "9916c69120e59af1542a4f91ed8040f7f57d57ce1051d92e2df2867ba0b4ae13",
+    "catalog/srd51-level-two.json": "f9fb95f97a7dbb6b8f3807168564e7ff660f0fbed22e22b49b055d5d37fa4956",
+    "catalog/srd51-level-four.json": "0518a7cf44d31a4159e20589d5712efd49a6d3c728dd765406c77912338a0988",
+    "catalog/srd51-level-five-support.json": "1615cfa3bb08485ad6e2fce7d1d76fbdb648aeb6e3ae5cb6b96853b2097e83e4",
+    "catalog/srd51-level-five.json": "ceac91cc6cc4a86713ab2aae546382547e822e540b88dfa940a7e910bb79c40c",
+    "catalog/srd51-level-six.json": "8b62107366dde3450231b6b60f5ddddeb9b1acc2eedccfcf8a203357205bdaa0",
+    "catalog/srd51-level-seven.json": "e5341790e8c311d523797b08d41ee14a257f62e8b2496e48d2483bc804735159",
+    "catalog/srd51-level-eight.json": "e5f32e807796ed354e2a3429ee7e359bd3dc7151fca49a53fdef6672469dc96a",
+    "catalog/eepc-2014-spell-summaries.json": "fb1b94385e6c86ba1687ac248f8fc60b1e66482bd6bee092d3985d1ebe658527",
+    "catalog/eepc-2014-spell-summaries-2-5.json": "0f0ea0da654fe52aab687c48dc5806451522612a550fcdfcf2841c99c10a7e4b",
+    "catalog/eepc-2014-low-circle-summaries.json": "665595f3691c0fd7505532045cebf792f46b216db5e0f5002a6736f9ec0ca131",
+    "catalog/phb-2014-spell-summaries-2-5.json": "495191bd764bd1f16472b333ea77228501f829eff7aac06ce77972e75ee941d9",
+    "catalog/legacy-2014-cantrip-summaries.json": "548b64653774138090b253b099d16d9aeba384261f0868f107db0cd6e7559dce",
+    "catalog/legacy-2014-first-circle-summaries.json": "ac60b6a1087acf7d4d708ee56ba0b962288ffe3eaf56d19d97143eac495da186",
+    "catalog/legacy-2014-second-circle-summaries.json": "821b25c31b223c6a019eaa6656d21c1b1b14cf41b63b2a34727df8ac9b2734e6",
+    "catalog/legacy-2014-third-circle-summaries.json": "833686235413020915cd5deed96134e12c99fca50e0b34a3b7ab169f01608ce3",
+    "catalog/legacy-2014-fourth-circle-summaries.json": "0938a616b580cdc62c6f5379d6559b322df9b53e07688f764b8280b430fa2862",
+    "catalog/legacy-2014-fifth-circle-summaries.json": "0dbaa83f3eac15b2af699ab199a3222e82b5ccabdd1c9f4a2ccb6cf69455eb5f",
+    "catalog/legacy-2014-sixth-circle-summaries.json": "e34e437481372ce54cf9ebbc2f7db4eccaee05ad5ad20813d61801aafc683f77",
+    "catalog/legacy-2014-seventh-circle-summaries.json": "00fddcb97e8a86b3e9b819467ad538a6b9891145aa200d5b71454b34635a2af0",
+    "catalog/legacy-2014-upper-circle-summaries.json": "8f40f1ee3c44369137ee3ab46f620a610d324223f3b997b259e53113f933e636"
+  },
+  "books": [
+    {
+      "slug": "cos",
+      "filter": {
+        "filterValue": 6,
+        "selectedTitle": "Curse of Strahd",
+        "url": "https://www.dndbeyond.com/spells?filter-source=6",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 81,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/cos",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/cos",
+        "status": 200,
+        "bytes": 243188,
+        "sha256": "50e11b99391d481aee594186c0e962675607740677aa3ef0e069935aa77bf00c",
+        "capturedAt": "2026-12-08T00:55:16.620330+00:00"
+      }
+    },
+    {
+      "slug": "lmop",
+      "filter": {
+        "filterValue": 8,
+        "selectedTitle": "Lost Mine of Phandelver",
+        "url": "https://www.dndbeyond.com/spells?filter-source=8",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 37,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/lmop",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/lmop",
+        "status": 200,
+        "bytes": 238440,
+        "sha256": "b839e3fc144189dcfcbfdda91701a79df3ba1f22b0e7167817a4a8afa8c3d4fe",
+        "capturedAt": "2026-12-08T00:55:16.620843+00:00"
+      }
+    },
+    {
+      "slug": "oota",
+      "filter": {
+        "filterValue": 9,
+        "selectedTitle": "Out of the Abyss",
+        "url": "https://www.dndbeyond.com/spells?filter-source=9",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 153,
+        "selectedHeadings": [
+          {
+            "label": "Halls of Sacred Spells",
+            "url": "https://www.dndbeyond.com/compendium/adventures/oota/gracklstugh#HallsofSacredSpells",
+            "kind": "location"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/oota",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/oota",
+        "status": 200,
+        "bytes": 252638,
+        "sha256": "2383860cbab947fce99cb7ddd387113d3e0bf9c0d5401c6facec113aa875270a",
+        "capturedAt": "2026-12-08T00:55:17.070852+00:00"
+      }
+    },
+    {
+      "slug": "pota",
+      "filter": {
+        "filterValue": 10,
+        "selectedTitle": "Princes of the Apocalypse",
+        "url": "https://www.dndbeyond.com/spells?filter-source=10",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 93,
+        "selectedHeadings": [
+          {
+            "label": "Appendix B: Spells",
+            "url": "https://www.dndbeyond.com/sources/pota/appendix-b-spells",
+            "kind": "standalone-spell-appendix"
+          },
+          {
+            "label": "Spell Lists",
+            "url": "https://www.dndbeyond.com/sources/pota/appendix-b-spells#SpellLists",
+            "kind": "spell-list"
+          },
+          {
+            "label": "Spell Descriptions",
+            "url": "https://www.dndbeyond.com/sources/pota/appendix-b-spells#SpellDescriptionsAF",
+            "kind": "spell-descriptions"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/pota",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/pota",
+        "status": 200,
+        "bytes": 245585,
+        "sha256": "8eae6611c9e1f3126ee206f83287a3bd5f79897aec81e8408c8dcc7d3f09a016",
+        "capturedAt": "2026-12-08T00:55:17.070852+00:00"
+      }
+    },
+    {
+      "slug": "skt",
+      "filter": {
+        "filterValue": 12,
+        "selectedTitle": "Storm King's Thunder",
+        "url": "https://www.dndbeyond.com/spells?filter-source=12",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 307,
+        "selectedHeadings": [
+          {
+            "label": "Sidebar: Tribal Spells",
+            "url": "https://www.dndbeyond.com/sources/skt/creatures#UthgardtShamanTribalSpells",
+            "kind": "creature-trait"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/skt",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/skt",
+        "status": 200,
+        "bytes": 263217,
+        "sha256": "73ed4f19557b9536f68e3dcfc5e01ff84b5b6b6687b5051a71b2c2a41ad345d8",
+        "capturedAt": "2026-12-08T00:55:17.555000+00:00"
+      }
+    },
+    {
+      "slug": "tftyp",
+      "filter": {
+        "filterValue": 14,
+        "selectedTitle": "Tales from the Yawning Portal",
+        "url": "https://www.dndbeyond.com/spells?filter-source=14",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 47,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/tftyp",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/tftyp",
+        "status": 200,
+        "bytes": 240378,
+        "sha256": "ac3b160884f9819a080ae224a8f6ad66e6efbcfa253ac8c41614c9dae06263c2",
+        "capturedAt": "2026-12-08T00:55:17.563497+00:00"
+      }
+    },
+    {
+      "slug": "toa",
+      "filter": {
+        "filterValue": 25,
+        "selectedTitle": "Tomb of Annihilation",
+        "url": "https://www.dndbeyond.com/spells?filter-source=25",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 109,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/toa",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/toa",
+        "status": 200,
+        "bytes": 245295,
+        "sha256": "e108742d8b132771c01d1aee9cb1c58ae52f4cba03ce6c4fea8a1dffa7e582e6",
+        "capturedAt": "2026-12-08T00:55:17.964636+00:00"
+      }
+    },
+    {
+      "slug": "wdh",
+      "filter": {
+        "filterValue": 35,
+        "selectedTitle": "Waterdeep: Dragon Heist",
+        "url": "https://www.dndbeyond.com/spells?filter-source=35",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 88,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/wdh",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/wdh",
+        "status": 200,
+        "bytes": 246761,
+        "sha256": "2d97f3bdba632c8dd0228100e2f70f1484dec6474691415de950f2b3958e543a",
+        "capturedAt": "2026-12-08T00:55:18.046866+00:00"
+      }
+    },
+    {
+      "slug": "wdotmm",
+      "filter": {
+        "filterValue": 36,
+        "selectedTitle": "Waterdeep: Dungeon of the Mad Mage",
+        "url": "https://www.dndbeyond.com/spells?filter-source=36",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 118,
+        "selectedHeadings": [
+          {
+            "label": "Magic of Wyllowwood",
+            "url": "https://www.dndbeyond.com/compendium/adventures/wdotmm/wyllowwood#MagicofWyllowwood",
+            "kind": "location-rules"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/wdotmm",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/wdotmm",
+        "status": 200,
+        "bytes": 255969,
+        "sha256": "d346e0979b4dbbe4f6454b99692c463fd2138831e02096e7a7a001fb319b9044",
+        "capturedAt": "2026-12-08T00:55:18.317214+00:00"
+      }
+    },
+    {
+      "slug": "doip",
+      "filter": {
+        "filterValue": 41,
+        "selectedTitle": "Dragon of Icespire Peak",
+        "url": "https://www.dndbeyond.com/spells?filter-source=41",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 67,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/doip",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/doip",
+        "status": 200,
+        "bytes": 241992,
+        "sha256": "e5eef472c8f5a7c498b17d999324943b40305a138917ea28849ec29427c0b6a6",
+        "capturedAt": "2026-12-08T00:55:18.442801+00:00"
+      }
+    },
+    {
+      "slug": "gos",
+      "filter": {
+        "filterValue": 43,
+        "selectedTitle": "Ghosts of Saltmarsh",
+        "url": "https://www.dndbeyond.com/spells?filter-source=43",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 87,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/gos",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/gos",
+        "status": 200,
+        "bytes": 243697,
+        "sha256": "466fdee8bd04b95274068a21c48f89446991457c69da0835edbaad41a44804e5",
+        "capturedAt": "2026-12-08T00:55:18.772075+00:00"
+      }
+    },
+    {
+      "slug": "bgdia",
+      "filter": {
+        "filterValue": 48,
+        "selectedTitle": "Baldur’s Gate: Descent into Avernus",
+        "url": "https://www.dndbeyond.com/spells?filter-source=48",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 141,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/bgdia",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/bgdia",
+        "status": 200,
+        "bytes": 254191,
+        "sha256": "e9ff20115d787da5f20a2215bbd6a27ddf2232ba04da90903ed5c79a8d6eb8ae",
+        "capturedAt": "2026-12-08T00:55:18.817878+00:00"
+      }
+    },
+    {
+      "slug": "slw",
+      "filter": {
+        "filterValue": 50,
+        "selectedTitle": "Storm Lord’s Wrath",
+        "url": "https://www.dndbeyond.com/spells?filter-source=50",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 38,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/slw",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/slw",
+        "status": 200,
+        "bytes": 236556,
+        "sha256": "44a2f677975ed499b68e3e1ac6fcaa61fc14c744ac1c73eaf49b7d73c62fe7c3",
+        "capturedAt": "2026-12-08T00:56:37.215383+00:00"
+      }
+    },
+    {
+      "slug": "sdw",
+      "filter": {
+        "filterValue": 51,
+        "selectedTitle": "Sleeping Dragon’s Wake",
+        "url": "https://www.dndbeyond.com/spells?filter-source=51",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 31,
+        "selectedHeadings": [
+          {
+            "label": "Appendix C: Necromancer's Journal",
+            "url": "https://www.dndbeyond.com/sources/sdw/necromancers-journal",
+            "kind": "journal-appendix"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sdw",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/sdw",
+        "status": 200,
+        "bytes": 235828,
+        "sha256": "7fad55f1adcde928acae0a581bf7b174cf62294ad9d3ec8f5fca7c6827a2760e",
+        "capturedAt": "2026-12-08T00:56:37.215899+00:00"
+      }
+    },
+    {
+      "slug": "dc",
+      "filter": {
+        "filterValue": 52,
+        "selectedTitle": "Divine Contention",
+        "url": "https://www.dndbeyond.com/spells?filter-source=52",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 37,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/dc",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/dc",
+        "status": 200,
+        "bytes": 236257,
+        "sha256": "23c7a2cde9c6ef6f7d7f27ecc1055235698b59c00c228602b767780cea3d455a",
+        "capturedAt": "2026-12-08T00:56:37.661322+00:00"
+      }
+    },
+    {
+      "slug": "cm",
+      "filter": {
+        "filterValue": 68,
+        "selectedTitle": "Candlekeep Mysteries",
+        "url": "https://www.dndbeyond.com/spells?filter-source=68",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 128,
+        "selectedHeadings": [
+          {
+            "label": "Alkazaar's Appendix",
+            "url": "https://www.dndbeyond.com/sources/cm/alkazaars-appendix",
+            "kind": "chapter-title"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/cm",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/cm",
+        "status": 200,
+        "bytes": 248896,
+        "sha256": "e49468538e886d04d2bd57ecb9f369754bb30044829c4625e543807317febf5d",
+        "capturedAt": "2026-12-08T00:56:37.688809+00:00"
+      }
+    },
+    {
+      "slug": "vrgtr",
+      "filter": {
+        "filterValue": 69,
+        "selectedTitle": "Van Richten’s Guide to Ravenloft",
+        "url": "https://www.dndbeyond.com/spells?filter-source=69",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 150,
+        "selectedHeadings": [
+          {
+            "label": "Magic and Metaphysics",
+            "url": "https://www.dndbeyond.com/sources/vrgtr/domains-of-ravenloft#MagicandMetaphysics",
+            "kind": "setting-rules"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/vrgtr",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/vrgtr",
+        "status": 200,
+        "bytes": 253006,
+        "sha256": "8e5a42f4a209da3e9b7449806fae9fb88761d1a4255cacfa92f700c37f145a86",
+        "capturedAt": "2026-12-08T00:56:38.057249+00:00"
+      }
+    },
+    {
+      "slug": "twbtw",
+      "filter": {
+        "filterValue": 79,
+        "selectedTitle": "The Wild Beyond the Witchlight",
+        "url": "https://www.dndbeyond.com/spells?filter-source=79",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 77,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/twbtw",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/twbtw",
+        "status": 200,
+        "bytes": 242746,
+        "sha256": "294230c034fa827318779d6a01ba516f2045cf5e2512e3243e1ec68eaa068a94",
+        "capturedAt": "2026-12-08T00:56:38.146149+00:00"
+      }
+    },
+    {
+      "slug": "cotn",
+      "filter": {
+        "filterValue": 83,
+        "selectedTitle": "Critical Role: Call of the Netherdeep",
+        "url": "https://www.dndbeyond.com/spells?filter-source=83",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 88,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/cotn",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/cotn",
+        "status": 200,
+        "bytes": 244262,
+        "sha256": "12b5bd6f55f7d0c60666de961ab29e1f87d44bfa93932e4df46a2e4a2367806e",
+        "capturedAt": "2026-12-08T00:56:38.456884+00:00"
+      }
+    },
+    {
+      "slug": "jttrc",
+      "filter": {
+        "filterValue": 87,
+        "selectedTitle": "Journeys through the Radiant Citadel",
+        "url": "https://www.dndbeyond.com/spells?filter-source=87",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 149,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/jttrc",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/jttrc",
+        "status": 200,
+        "bytes": 249808,
+        "sha256": "72efa8600216c908b0282983d682402e049bf3fb4dcd76f03d56175691dcb5a9",
+        "capturedAt": "2026-12-08T00:56:38.625775+00:00"
+      }
+    },
+    {
+      "slug": "dosi",
+      "filter": {
+        "filterValue": 94,
+        "selectedTitle": "Dragons of Stormwreck Isle",
+        "url": "https://www.dndbeyond.com/spells?filter-source=94",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 59,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/dosi",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/dosi",
+        "status": 200,
+        "bytes": 241359,
+        "sha256": "ba6f179e060071a5da8ab91397b829b7d14c20a6294254c29ef6e19221d3cbc8",
+        "capturedAt": "2026-12-08T00:56:38.900974+00:00"
+      }
+    },
+    {
+      "slug": "sotdq",
+      "filter": {
+        "filterValue": 95,
+        "selectedTitle": "Dragonlance: Shadow of the Dragon Queen",
+        "url": "https://www.dndbeyond.com/spells?filter-source=95",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 156,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sotdq",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/sotdq",
+        "status": 200,
+        "bytes": 251216,
+        "sha256": "00c93ac0b035486c1a983163bc6977f077b370128a9d51c084600b3ddaf66a11",
+        "capturedAt": "2026-12-08T00:56:39.105912+00:00"
+      }
+    },
+    {
+      "slug": "kftgv",
+      "filter": {
+        "filterValue": 103,
+        "selectedTitle": "Keys from the Golden Vault",
+        "url": "https://www.dndbeyond.com/spells?filter-source=103",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 188,
+        "selectedHeadings": [
+          {
+            "label": "Magic Item: Constantori's Portrait",
+            "url": "https://www.dndbeyond.com/sources/kftgv/masterpiece-imbroglio#ConstantorisPortrait",
+            "kind": "magic-item"
+          },
+          {
+            "label": "Magic Item: Shard of Xeluan",
+            "url": "https://www.dndbeyond.com/sources/kftgv/shard-of-the-accursed#ShardofXeluan",
+            "kind": "magic-item"
+          },
+          {
+            "label": "Magic Item: Shard Solitaire",
+            "url": "https://www.dndbeyond.com/sources/kftgv/party-at-paliset-hall#ShardSolitaire",
+            "kind": "magic-item"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/kftgv",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/kftgv",
+        "status": 200,
+        "bytes": 258232,
+        "sha256": "2d46d60ef504e63839bb837ec8b491fca850632b3ff683b14a970219f632817e",
+        "capturedAt": "2026-12-08T00:56:39.391139+00:00"
+      }
+    },
+    {
+      "slug": "pbtso",
+      "filter": {
+        "filterValue": 113,
+        "selectedTitle": "Phandelver and Below: The Shattered Obelisk",
+        "url": "https://www.dndbeyond.com/spells?filter-source=113",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 180,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/pbtso",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/pbtso",
+        "status": 200,
+        "bytes": 255080,
+        "sha256": "09b8d608568133ffce1233a7cf796fca4a8515cd3284193c136be1781d795453",
+        "capturedAt": "2026-12-08T00:56:39.585705+00:00"
+      }
+    },
+    {
+      "slug": "veor",
+      "filter": {
+        "filterValue": 132,
+        "selectedTitle": "Vecna: Eve of Ruin",
+        "url": "https://www.dndbeyond.com/spells?filter-source=132",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 156,
+        "selectedHeadings": [],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/veor",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/veor",
+        "status": 200,
+        "bytes": 251169,
+        "sha256": "fa485c597eea9709573d4499e15716f6f3e9940e85f9369424dfdea347af0f4a",
+        "capturedAt": "2026-12-08T00:56:39.940512+00:00"
+      }
+    },
+    {
+      "slug": "erftlw",
+      "filter": {
+        "filterValue": 49,
+        "selectedTitle": "Eberron: Rising from the Last War",
+        "url": "https://www.dndbeyond.com/spells?filter-source=49",
+        "rows": 0
+      },
+      "contents": {
+        "scopedLinkCount": 167,
+        "selectedHeadings": [
+          {
+            "label": "Living Spells",
+            "url": "https://www.dndbeyond.com/sources/dnd/erftlw/friends-and-foes#LivingSpells",
+            "kind": "creature-section"
+          }
+        ],
+        "fullBookBodyCompared": false
+      },
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/erftlw",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/erftlw",
+        "status": 200,
+        "bytes": 253849,
+        "sha256": "600d2ccdd5640cbb85f20c37b268c00e0485d7b4a35a8fced7e7f014dde94dca",
+        "capturedAt": "2026-12-08T00:56:39.971034+00:00"
+      }
+    }
+  ],
+  "standaloneAppendix": {
+    "filterValue": 10,
+    "book": "pota",
+    "companion": {
+      "id": "ee2015",
+      "url": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf",
+      "sha256": "c520bf96adb66923113abe2931fb068fca06f5ac075a6298f8af45c07d4c197c",
+      "pageCount": 25
+    },
+    "companionIntroPdfPage": 2,
+    "companionPlayableCards": [
+      {
+        "observationId": "dndsu:spells:412",
+        "localSpellId": "eepc:2014:spell:abi-dalzims-horrid-wilting"
+      },
+      {
+        "observationId": "dndsu:spells:401",
+        "localSpellId": "eepc:2014:spell:absorb-elements"
+      },
+      {
+        "observationId": "dndsu:spells:397",
+        "localSpellId": "eepc:2014:spell:aganazzars-scorcher"
+      },
+      {
+        "observationId": "dndsu:spells:382",
+        "localSpellId": "eepc:2014:spell:beast-bond"
+      },
+      {
+        "observationId": "dndsu:spells:387",
+        "localSpellId": "eepc:2014:spell:bones-of-the-earth"
+      },
+      {
+        "observationId": "dndsu:spells:386",
+        "localSpellId": "eepc:2014:spell:catapult"
+      },
+      {
+        "observationId": "dndsu:spells:374",
+        "localSpellId": "eepc:2014:spell:control-flames"
+      },
+      {
+        "observationId": "dndsu:spells:373",
+        "localSpellId": "eepc:2014:spell:control-winds"
+      },
+      {
+        "observationId": "dndsu:spells:410",
+        "localSpellId": "eepc:2014:spell:create-bonfire"
+      },
+      {
+        "observationId": "dndsu:spells:406",
+        "localSpellId": "eepc:2014:spell:dust-devil"
+      },
+      {
+        "observationId": "dndsu:spells:379",
+        "localSpellId": "eepc:2014:spell:earth-tremor"
+      },
+      {
+        "observationId": "dndsu:spells:413",
+        "localSpellId": "eepc:2014:spell:earthbind"
+      },
+      {
+        "observationId": "dndsu:spells:404",
+        "localSpellId": "eepc:2014:spell:elemental-bane"
+      },
+      {
+        "observationId": "dndsu:spells:384",
+        "localSpellId": "eepc:2014:spell:erupting-earth"
+      },
+      {
+        "observationId": "dndsu:spells:405",
+        "localSpellId": "eepc:2014:spell:flame-arrows"
+      },
+      {
+        "observationId": "dndsu:spells:396",
+        "localSpellId": "eepc:2014:spell:frostbite"
+      },
+      {
+        "observationId": "dndsu:spells:415",
+        "localSpellId": "eepc:2014:spell:gust"
+      },
+      {
+        "observationId": "dndsu:spells:388",
+        "localSpellId": "eepc:2014:spell:ice-knife"
+      },
+      {
+        "observationId": "dndsu:spells:385",
+        "localSpellId": "eepc:2014:spell:immolation"
+      },
+      {
+        "observationId": "dndsu:spells:395",
+        "localSpellId": "eepc:2014:spell:investiture-of-flame"
+      },
+      {
+        "observationId": "dndsu:spells:394",
+        "localSpellId": "eepc:2014:spell:investiture-of-ice"
+      },
+      {
+        "observationId": "dndsu:spells:393",
+        "localSpellId": "eepc:2014:spell:investiture-of-stone"
+      },
+      {
+        "observationId": "dndsu:spells:392",
+        "localSpellId": "eepc:2014:spell:investiture-of-wind"
+      },
+      {
+        "observationId": "dndsu:spells:375",
+        "localSpellId": "eepc:2014:spell:maelstrom"
+      },
+      {
+        "observationId": "dndsu:spells:378",
+        "localSpellId": "eepc:2014:spell:magic-stone"
+      },
+      {
+        "observationId": "dndsu:spells:383",
+        "localSpellId": "eepc:2014:spell:maximilians-earthen-grasp"
+      },
+      {
+        "observationId": "dndsu:spells:390",
+        "localSpellId": "eepc:2014:spell:melfs-minute-meteors"
+      },
+      {
+        "observationId": "dndsu:spells:389",
+        "localSpellId": "eepc:2014:spell:mold-earth"
+      },
+      {
+        "observationId": "dndsu:spells:398",
+        "localSpellId": "eepc:2014:spell:primordial-ward"
+      },
+      {
+        "observationId": "dndsu:spells:400",
+        "localSpellId": "eepc:2014:spell:pyrotechnics"
+      },
+      {
+        "observationId": "dndsu:spells:414",
+        "localSpellId": "eepc:2014:spell:shape-water"
+      },
+      {
+        "observationId": "dndsu:spells:391",
+        "localSpellId": "eepc:2014:spell:skywrite"
+      },
+      {
+        "observationId": "dndsu:spells:409",
+        "localSpellId": "eepc:2014:spell:snillocs-snowball-swarm"
+      },
+      {
+        "observationId": "dndsu:spells:411",
+        "localSpellId": "eepc:2014:spell:storm-sphere"
+      },
+      {
+        "observationId": "dndsu:spells:407",
+        "localSpellId": "eepc:2014:spell:thunderclap"
+      },
+      {
+        "observationId": "dndsu:spells:403",
+        "localSpellId": "eepc:2014:spell:tidal-wave"
+      },
+      {
+        "observationId": "dndsu:spells:402",
+        "localSpellId": "eepc:2014:spell:transmute-rock"
+      },
+      {
+        "observationId": "dndsu:spells:380",
+        "localSpellId": "eepc:2014:spell:vitriolic-sphere"
+      },
+      {
+        "observationId": "dndsu:spells:399",
+        "localSpellId": "eepc:2014:spell:wall-of-sand"
+      },
+      {
+        "observationId": "dndsu:spells:376",
+        "localSpellId": "eepc:2014:spell:wall-of-water"
+      },
+      {
+        "observationId": "dndsu:spells:381",
+        "localSpellId": "eepc:2014:spell:warding-wind"
+      },
+      {
+        "observationId": "dndsu:spells:377",
+        "localSpellId": "eepc:2014:spell:watery-sphere"
+      },
+      {
+        "observationId": "dndsu:spells:408",
+        "localSpellId": "eepc:2014:spell:whirlwind"
+      }
+    ],
+    "allBookPrintingsCompared": false
+  },
+  "frozenSick": {
+    "canonicalUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+    "articleBodyAvailable": true,
+    "officialLinkedSpells": [
+      "https://www.dndbeyond.com/spells/2035-comprehend-languages",
+      "https://www.dndbeyond.com/spells/2048-continual-flame",
+      "https://www.dndbeyond.com/spells/2065-detect-magic"
+    ],
+    "frigidWoe": {
+      "kind": "adventure-disease",
+      "requiresSpecificAntidote": true,
+      "changeToSharedHealingSpells": false
+    },
+    "bookChapterCompared": false,
+    "unlinkedReferencesExhaustive": false,
+    "filter": {
+      "filterValue": 62,
+      "selectedTitle": "Frozen Sick",
+      "url": "https://www.dndbeyond.com/spells?filter-source=62",
+      "rows": 0
+    },
+    "snapshot": {
+      "requestedUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "finalUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "status": 200,
+      "bytes": 372950,
+      "sha256": "e214ee1a15103abdf6efcbff4d6a2e679c7c529e5a5ad7eb09d5d8695ce32981",
+      "capturedAt": "2026-12-08T00:56:40.360596+00:00"
+    },
+    "resolvedSpellLinks": [
+      {
+        "providerCardId": 2035,
+        "name": "Comprehend Languages",
+        "sourceLabel": "Basic Rules (2014), pg. 224",
+        "localSpellId": "srd51:2014:spell:comprehend-languages",
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2035-comprehend-languages",
+          "finalUrl": "https://www.dndbeyond.com/spells/2035-comprehend-languages",
+          "status": 200,
+          "bytes": 363230,
+          "sha256": "abb2992d7a757c8cc74c16623bca3193049b18feb8fe845586c20d9f0fc0d493",
+          "capturedAt": "2026-12-08T01:01:54.952905+00:00"
+        }
+      },
+      {
+        "providerCardId": 2048,
+        "name": "Continual Flame",
+        "sourceLabel": "Basic Rules (2014), pg. 227",
+        "localSpellId": "srd51:2014:spell:continual-flame",
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2048-continual-flame",
+          "finalUrl": "https://www.dndbeyond.com/spells/2048-continual-flame",
+          "status": 200,
+          "bytes": 366139,
+          "sha256": "63076e7d1374785532bfaff0ebbf7ef880686f7fa25dd283cca8ac0e8f142cad",
+          "capturedAt": "2026-12-08T01:01:54.952905+00:00"
+        }
+      },
+      {
+        "providerCardId": 2065,
+        "name": "Detect Magic",
+        "sourceLabel": "Basic Rules (2014), pg. 231",
+        "localSpellId": "srd51:2014:spell:detect-magic",
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/spells/2065-detect-magic",
+          "finalUrl": "https://www.dndbeyond.com/spells/2065-detect-magic",
+          "status": 200,
+          "bytes": 363392,
+          "sha256": "d684342ab53f67a07475a7e750cae2de1f68fb4cc1235e4b032e5c148eb40f3c",
+          "capturedAt": "2026-12-08T01:01:54.945526+00:00"
+        }
+      }
+    ]
+  },
+  "errata": {
+    "pdf": {
+      "cos": {
+        "requestedUrl": "https://media.wizards.com/2020/dnd/downloads/CoS-Errata.pdf",
+        "finalUrl": "https://media.wizards.com/2020/dnd/downloads/CoS-Errata.pdf",
+        "status": 200,
+        "bytes": 317948,
+        "sha256": "42fa2f4037d662d7f6ac2091c06c4196b1495d70b158d8e25fc291d7b6f388b4",
+        "capturedAt": "2026-12-08T00:55:19.222926+00:00"
+      },
+      "pota": {
+        "requestedUrl": "https://media.wizards.com/2016/downloads/DND/PotA-Errata.pdf",
+        "finalUrl": "https://media.wizards.com/2016/downloads/DND/PotA-Errata.pdf",
+        "status": 200,
+        "bytes": 484144,
+        "sha256": "bb61b0aa9eb57e35938dba0cb629dd2986f1c7dcef8e956d983631beecca4dd2",
+        "capturedAt": "2026-12-08T00:55:19.226548+00:00"
+      },
+      "skt": {
+        "requestedUrl": "https://media.wizards.com/2020/dnd/downloads/SKT-Errata.pdf",
+        "finalUrl": "https://media.wizards.com/2020/dnd/downloads/SKT-Errata.pdf",
+        "status": 200,
+        "bytes": 420907,
+        "sha256": "7be9a8709571785f9db1bec87a921afcac11712e9f8a85009f3c1229c983c61d",
+        "capturedAt": "2026-12-08T00:55:19.923543+00:00"
+      },
+      "toa": {
+        "requestedUrl": "https://media.wizards.com/2020/dnd/downloads/ToA-Errata.pdf",
+        "finalUrl": "https://media.wizards.com/2020/dnd/downloads/ToA-Errata.pdf",
+        "status": 200,
+        "bytes": 307863,
+        "sha256": "cf4203736f243c3e757794366a7a2317f94e2dbbee43a8fdb14dd1729786a1be",
+        "capturedAt": "2026-12-08T00:55:19.931873+00:00"
+      }
+    },
+    "html": {
+      "sotdq": {
+        "selectedHeadings": [
+          "Lunar Boons (p. 34)"
+        ],
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sae/dragonlance-shadow-of-the-dragon-queen",
+          "finalUrl": "https://www.dndbeyond.com/sources/dnd/sae/dragonlance-shadow-of-the-dragon-queen",
+          "status": 200,
+          "bytes": 234554,
+          "sha256": "8c10d3939a4993fa01640794814fd6bbd7f3488f5f8c4939c0cb2a5e45653ad9",
+          "capturedAt": "2026-12-08T01:01:54.502559+00:00"
+        }
+      },
+      "gos": {
+        "selectedHeadings": [],
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sae/ghosts-of-saltmarsh",
+          "finalUrl": "https://www.dndbeyond.com/sources/dnd/sae/ghosts-of-saltmarsh",
+          "status": 200,
+          "bytes": 239587,
+          "sha256": "f18464a1a754fdd500e0af48fd83639f49006dee0dbaf9fd4ca2f13bdadfede5",
+          "capturedAt": "2026-12-08T01:01:54.502559+00:00"
+        }
+      },
+      "oota": {
+        "selectedHeadings": [],
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sae/out-of-the-abyss",
+          "finalUrl": "https://www.dndbeyond.com/sources/dnd/sae/out-of-the-abyss",
+          "status": 200,
+          "bytes": 234826,
+          "sha256": "69a1004a014ad715155a5f2efa662120da6c6a8511f03c4deb57d66da3b2a9e6",
+          "capturedAt": "2026-12-08T01:01:54.503558+00:00"
+        }
+      },
+      "tftyp": {
+        "selectedHeadings": [],
+        "snapshot": {
+          "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sae/tales-from-the-yawning-portal",
+          "finalUrl": "https://www.dndbeyond.com/sources/dnd/sae/tales-from-the-yawning-portal",
+          "status": 200,
+          "bytes": 234098,
+          "sha256": "8fa1043c1be45e7996dde760ec196bc1ffa9611a2af881916a49ace665d1d697",
+          "capturedAt": "2026-12-08T01:01:54.503558+00:00"
+        }
+      }
+    },
+    "selectedContextualCorrections": [
+      {
+        "source": "cos",
+        "scope": "npc-spellbook",
+        "actor": "Victor",
+        "pdfPage": 1,
+        "baseSpellIds": [
+          "srd51:2014:spell:acid-splash",
+          "srd51:2014:spell:mending"
+        ]
+      },
+      {
+        "source": "cos",
+        "scope": "npc-spellbook",
+        "actor": "Kasimir",
+        "pdfPage": 1,
+        "baseSpellIds": [
+          "srd51:2014:spell:ray-of-frost"
+        ]
+      },
+      {
+        "source": "skt",
+        "scope": "npc-spellcasting-action",
+        "actor": "Zephyros",
+        "pdfPage": 1,
+        "baseSpellIds": [
+          "srd51:2014:spell:contact-other-plane"
+        ]
+      },
+      {
+        "source": "skt",
+        "scope": "npc-spellcasting-action",
+        "actor": "Klauth",
+        "pdfPage": 1,
+        "baseSpellIds": [
+          "srd51:2014:spell:find-the-path",
+          "srd51:2014:spell:mirage-arcane"
+        ]
+      },
+      {
+        "source": "skt",
+        "scope": "npc-spellcasting-action",
+        "actor": "Claugiyliamatar",
+        "pdfPage": 2,
+        "baseSpellIds": [
+          "srd51:2014:spell:legend-lore"
+        ]
+      },
+      {
+        "source": "skt",
+        "scope": "npc-spellcasting-action",
+        "actor": "Slarkrethel",
+        "pdfPage": 2,
+        "baseSpellIds": [
+          "srd51:2014:spell:control-weather",
+          "srd51:2014:spell:scrying"
+        ]
+      },
+      {
+        "source": "skt",
+        "scope": "npc-spellcasting-action",
+        "actor": "Turlang",
+        "pdfPage": 2,
+        "baseSpellIds": [
+          "srd51:2014:spell:commune-with-nature",
+          "srd51:2014:spell:hallucinatory-terrain"
+        ]
+      },
+      {
+        "source": "toa",
+        "scope": "trap",
+        "name": "Wailing Winds",
+        "pdfPage": 1
+      }
+    ],
+    "dragonlancePdfAttempt": {
+      "requestedUrl": "https://media.dndbeyond.com/compendium-images/errata/DSotDQ/DSotDQ-errata.pdf",
+      "finalUrl": "https://media.dndbeyond.com/compendium-images/errata/DSotDQ/DSotDQ-errata.pdf",
+      "status": 200,
+      "outcome": "capture-error",
+      "errorType": "TimeoutError",
+      "capturedAt": "2026-12-08T00:56:40.405275+00:00"
+    }
+  },
+  "bookBodyAttempts": {
+    "pota-spells": {
+      "requestedUrl": "https://www.dndbeyond.com/sources/pota/appendix-b-spells",
+      "finalUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00010",
+      "status": 200,
+      "outcome": "capture-error",
+      "errorType": "TimeoutError",
+      "capturedAt": "2026-12-08T00:57:10.774548+00:00"
+    },
+    "oota-gracklstugh": {
+      "requestedUrl": "https://www.dndbeyond.com/compendium/adventures/oota/gracklstugh",
+      "finalUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00009",
+      "status": 200,
+      "outcome": "capture-error",
+      "errorType": "TimeoutError",
+      "capturedAt": "2026-12-08T00:57:10.774548+00:00"
+    },
+    "skt-creatures": {
+      "requestedUrl": "https://www.dndbeyond.com/sources/skt/creatures",
+      "finalUrl": "https://marketplace.dndbeyond.com/adventures/storm-kings-thunder",
+      "status": 200,
+      "outcome": "capture-error",
+      "errorType": "TimeoutError",
+      "capturedAt": "2026-12-08T00:57:27.758916+00:00"
+    },
+    "wdotmm-wyllowwood": {
+      "requestedUrl": "https://www.dndbeyond.com/compendium/adventures/wdotmm/wyllowwood",
+      "finalUrl": "https://marketplace.dndbeyond.com/adventures/waterdeep-dungeon-of-the-mad-mage",
+      "status": 200,
+      "outcome": "capture-error",
+      "errorType": "TimeoutError",
+      "capturedAt": "2026-12-08T00:57:27.821403+00:00"
+    }
+  }
+}
