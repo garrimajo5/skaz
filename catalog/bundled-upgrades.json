@@ -176,7 +176,7 @@
   {
     "id": "srd51:2014:spell:polymorph",
     "fromSha256": "b57333d661c40571ecefb6e6804ed0c933e228d24b6958ef0ac3411597ec6fd4",
-    "toSha256": "a398008de8a56e89e502b2c0527c97000704ef2b4ce8243e5fb9686f50ac5b9b",
+    "toSha256": "cc23254925f71bbd98e7fecbd6f123118c0a2f595134d1043aa76c317655a265",
     "reason": "В карточке разъяснено сохранение действующих эффектов и концентрации по Sage Advice 2.7."
   },
   {

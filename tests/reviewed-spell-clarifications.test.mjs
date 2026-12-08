@@ -38,7 +38,7 @@ test('2014 Sage Advice preserves five spells and explains their specific limits'
   const [mistyStep, polymorph, illusion, suggestion, laughter] = cards;
   assert.match(mistyStep.text, /Вместе с тобой телепортируется надетое и несомое снаряжение/);
   assert.match(polymorph.text, /может продолжать концентрацию на заклинании, наложенном до превращения/);
-  assert.match(polymorph.text, /уже действующие на цели, сохраняются при замене её характеристик/);
+  assert.match(polymorph.text, /Другие действующие на цели эффекты, в том числе заклинания, сохраняются при замене её характеристик/);
   assert.match(illusion.text, /неподвижный предмет.*Туман и другие атмосферные явления/);
   assert.match(suggestion.text, /Вначале произнеси словесный компонент.*Само внушение произнеси отдельно следом/);
   assert.match(laughter.text, /становится недееспособной, даже если она не может упасть ничком/);
