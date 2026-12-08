@@ -77,12 +77,19 @@ export const sageAdviceSpellOptionIds = [
   'srd51:2014:spell:haste',
   'srd51:2014:spell:planar-binding',
 ];
+export const sageAdviceSpellCastingIds = [
+  'srd51:2014:spell:fireball',
+  'srd51:2014:spell:spiritual-weapon',
+  'srd51:2014:spell:counterspell',
+];
+const castingBatch = 'sage-advice-spell-casting';
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
   [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
   [areaEffectsBatch]: areaHistory + 'spell-area-effects-prior.json',
+  [castingBatch]: areaHistory + 'spell-casting-boundaries-prior.json',
 };
 const batches = {
   divination: spellIds,
@@ -100,6 +107,7 @@ const batches = {
   [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
   'sage-advice-spell-options': sageAdviceSpellOptionIds,
+  [castingBatch]: sageAdviceSpellCastingIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {

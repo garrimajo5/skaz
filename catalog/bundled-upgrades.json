@@ -32,8 +32,8 @@
   {
     "id": "srd51:2014:spell:counterspell",
     "fromSha256": "6aa0ec4e4c36fdcbf1cccdefa3915006488bdef3472842641e4c1c31987e7abc",
-    "toSha256": "ade1d21e09390a1decc2732e5eb53c0b4d480182156a2490e1859aa30c742190",
-    "reason": "Уточнено условие реакции Контрзаклинания: существо должно накладывать заклинание в пределах 60 футов от тебя (SRD 5.1, с. 131)."
+    "toSha256": "50efb38ebe7e1746fd35a3812e527bef1cbea0357d74f567b309f083d79d8d82",
+    "reason": "Сохранено условие реакции в пределах 60 футов и добавлено разъяснение о реакции в свой ход"
   },
   {
     "id": "srd51:2014:spell:detect-magic",
@@ -309,6 +309,24 @@
     "id": "srd51:2014:spell:planar-binding",
     "fromSha256": "9ce55288d05a3d13996ed65df7a4f6bc46450e9faea4e0e5854fc6e137f161e3",
     "toSha256": "52dd4a0ba4765b5777611d5fa698445ed022f5ac7b6437171a426403e3220bf9",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:fireball",
+    "fromSha256": "d94495ee0983d7feeb335539a33229d6dcb893dc276ce4a7f3bba6964d39f87e",
+    "toSha256": "1195cc04cfec41ff9f09946658c8536251527f3c662dcb58d00b5c68f3a99727",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:spiritual-weapon",
+    "fromSha256": "4ae2c4ff963464392d69377b9cd3cef40201aa0049ee7aa36dfd751172814988",
+    "toSha256": "499b1845dfd2ddd494b466422a870e38acaa360a1d9ea17639f3a1de6e26d784",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:counterspell",
+    "fromSha256": "ade1d21e09390a1decc2732e5eb53c0b4d480182156a2490e1859aa30c742190",
+    "toSha256": "50efb38ebe7e1746fd35a3812e527bef1cbea0357d74f567b309f083d79d8d82",
     "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
   }
 ]

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='1b51b076122cfd2494f93d3b83d00d6e7519dac4feac40ca5ca5a9ccd884090d';
+export const reviewedMaterialSetSha256='9efb3efe01288ffc0147f5bc8a535c59ce21bde5627f95c8496104221cfab123';
 const reviewedSupplementalMaterialSets={
  phb:'9c22585b2fc6256e3ca9093ad65b8be7318b1a69bfbdd40be6abbebb592d6ab9',
  eepc:'8611e6cf7d43d40d639e6851ee61917590bb2931e8dc0c86d91188ea9d562501',

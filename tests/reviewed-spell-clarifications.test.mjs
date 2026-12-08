@@ -5,14 +5,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceConjurationSpellIds, sageAdviceDamageAndActionSpellIds, sageAdviceSpellDetailIds, sageAdviceSpellIds, sageAdviceSpellOptionIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceConjurationSpellIds, sageAdviceDamageAndActionSpellIds, sageAdviceSpellDetailIds, sageAdviceSpellIds, sageAdviceSpellOptionIds, sageAdviceSpellCastingIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
 const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId,
   ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds,
   ...phbSpellBoundaryIds, ...darkvisionReferenceIds, ...sageAdviceSpellIds, ...sageAdviceSpellDetailIds,
-  ...sageAdviceConjurationSpellIds, ...sageAdviceDamageAndActionSpellIds, ...sageAdviceSpellOptionIds]);
+  ...sageAdviceConjurationSpellIds, ...sageAdviceDamageAndActionSpellIds, ...sageAdviceSpellOptionIds, ...sageAdviceSpellCastingIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
@@ -638,4 +638,39 @@ test('the spell option batch updates exactly five cards and preserves other publ
   assert.equal(update('--rollback').changed, 5);
   assert.equal(update('--rollback').changed, 0);
   assert.deepEqual(rows(), previous);
+});
+
+
+test('three 2014 combat spell notes distinguish area, casting and later effects', t => {
+  const snapshot = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/spell-casting-boundaries-prior.json', import.meta.url), 'utf8'));
+  const predecessors = new Map(validateCatalog(snapshot).map(card => [card.id, card]));
+  const [fireball, weapon, counter] = sageAdviceSpellCastingIds.map(id => reviewedCards.find(card => card.id === id));
+  assert.match(fireball.text, /Огонь может огибать углы внутри области.*предел остаётся 20 футов от точки происхождения/);
+  assert.match(weapon.text, /В ход сотворения бонусным действием.*заговор со временем накладывания 1 действие/);
+  assert.match(weapon.text, /В последующие ходы управление уже созданным оружием.*оставляет обычное действие для заклинания/);
+  assert.match(counter.text, /видишь, как существо в пределах 60 футов от тебя накладывает заклинание/);
+  assert.match(counter.text, /Реакцию можно потратить в свой ход при подходящем триггере/);
+  for (const card of [fireball, weapon, counter]) {
+    const old = predecessors.get(card.id);
+    assert.ok(card.text.startsWith(old.text + '\nРазъяснение Sage Advice для правил 2014. '));
+    assert.deepEqual({ ...card, text: old.text, source: { ...card.source, version: old.source.version } }, old);
+    assert.ok(isReviewedCatalogEntry(old), old.id);
+  }
+  assert.ok(isReviewedCatalogEntry(priorById.get(counter.id)));
+  const materials = spellMaterialReferences([fireball, weapon, counter]);
+  assert.deepEqual(materials.map(ref => ref.catalogId), [fireball.id]);
+  assert.match(materials[0].materials.description, /сер[аы]/);
+
+  const { database, catalog, rows } = fixture(t, entries => entries.map(card => predecessors.get(card.id) ?? card));
+  const previous = rows();
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'sage-advice-spell-casting');
+  assert.deepEqual(new Set(update('--preview').pending), new Set(sageAdviceSpellCastingIds));
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--apply').changed, 3);
+  assert.equal(update('--apply').changed, 0);
+  assert.deepEqual(catalog.lookup(new URLSearchParams({ id: counter.id })).entry, counter);
+  assert.equal(update('--rollback').changed, 3);
+  assert.equal(update('--rollback').changed, 0);
+  assert.deepEqual(rows(), previous);
+  assert.match(catalog.lookup(new URLSearchParams({ id: counter.id })).entry.text, /в пределах 60 футов от тебя/);
 });
