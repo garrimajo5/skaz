@@ -1388,7 +1388,7 @@
   {
     "id": "srd51:2014:spell:augury",
     "fromSha256": "4a0608baa88f7dada6a28fb6674572604c0eecf03f76d415208a1aa47c2db916",
-    "toSha256": "18147ed747de841c78693a2585d3b5c53dfa63bf2cafea8262e57d0047054a08",
+    "toSha256": "a8f4b6be388d6288328f72bd07f7cf848b7ff7a1aace3b0af659ddb4f456a2c3",
     "reason": "Объясняет четыре ответа, горизонт плана и накопительный риск повторов."
   },
   {
