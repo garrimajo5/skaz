@@ -448,6 +448,11 @@ const batches = {
     'srd51:2014:spell:tree-stride',
     'srd51:2014:spell:meld-into-stone',
   ],
+  'omens-weapon-and-temporary-hits': [
+    'srd51:2014:spell:augury',
+    'srd51:2014:spell:false-life',
+    'srd51:2014:spell:divine-favor',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

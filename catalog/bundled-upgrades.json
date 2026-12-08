@@ -1384,5 +1384,23 @@
     "fromSha256": "d2a79d6bd4b26fead33935b0115ae6a0362d5bc1bd376856aee2846ceee15dc4",
     "toSha256": "616746bc0115ae13b589e42adca40c2704fd415d04dbc2827ef7873623135b3f",
     "reason": "Отличает добровольный выход, принудительное выталкивание и тип фиксированного урона."
+  },
+  {
+    "id": "srd51:2014:spell:augury",
+    "fromSha256": "4a0608baa88f7dada6a28fb6674572604c0eecf03f76d415208a1aa47c2db916",
+    "toSha256": "a8f4b6be388d6288328f72bd07f7cf848b7ff7a1aace3b0af659ddb4f456a2c3",
+    "reason": "Объясняет четыре ответа, горизонт плана и накопительный риск повторов."
+  },
+  {
+    "id": "srd51:2014:spell:false-life",
+    "fromSha256": "bbfceb325286efc08da1ffd13345ea57bd26a963f72d0e0824c48d72752e8c74",
+    "toSha256": "8bf6712e0cf019e04451ea559dd04aee7d50d099123f251febded9cb55ba4694",
+    "reason": "Показывает действие временных хитов, выбор запаса и усиление."
+  },
+  {
+    "id": "srd51:2014:spell:divine-favor",
+    "fromSha256": "d12cd6335767612dd97790f7806bcf525b9180af920f7857c4c8f6d2023aa9df",
+    "toSha256": "00f90e01095c1f60802af90371e6d03d4bf293de9abeeca20c854ddc8b53e89d",
+    "reason": "Различает попадания оружием, промахи и атаки заклинаниями."
   }
 ]

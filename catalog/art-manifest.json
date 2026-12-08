@@ -8100,7 +8100,7 @@
     },
     {
       "id": "srd51:2014:spell:false-life",
-      "contentSha256": "d141b215764d672aa5a05a5895a447cf6045e53b809ca0f18ebc259311aea861",
+      "contentSha256": "fdb66f52d2c7c352b749b8dc51db94ea200f10dd0621aea040258cd635babf9e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -10916,7 +10916,7 @@
     },
     {
       "id": "srd51:2014:spell:divine-favor",
-      "contentSha256": "ab3467e45c176ede72a59bb7648aa8a15413b788d90c6a9d4a301f95c5c91599",
+      "contentSha256": "8e19f330e3dafce7bf98267f1688df1d2e66fb64a7e20d2dfe67277c371c6dce",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -11708,7 +11708,7 @@
     },
     {
       "id": "srd51:2014:spell:augury",
-      "contentSha256": "0822d98a12a128b7b054f8eae7da179109b75f456b146e6cea8c0c454581c8f1",
+      "contentSha256": "e10bf65753f25444f22d96f2015c85208963da4078990003f170971a75a52b54",
       "status": "accepted",
       "version": 1,
       "crop": {
