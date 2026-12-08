@@ -143,11 +143,13 @@ const supplementalFiles = {
   [eepcEffectsBatch]: ['eepc-2014-spell-summaries.json'],
   'demon-summon-references': ['legacy-2014-third-circle-summaries.json', 'legacy-2014-fourth-circle-summaries.json'],
   'dawn-sunlight': ['legacy-2014-fifth-circle-summaries.json'],
+  'xge-visibility-and-concentration': ['legacy-2014-second-circle-summaries.json', 'legacy-2014-fourth-circle-summaries.json', 'legacy-2014-fifth-circle-summaries.json'],
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
   'demon-summon-references': 'history/2026-12-09/demon-summon-references-prior.json',
   'dawn-sunlight': 'history/2026-12-09/dawn-sunlight-prior.json',
+  'xge-visibility-and-concentration': 'history/2026-12-09/xge-visibility-and-concentration-prior.json',
   [woodlandFormsBatch]: areaHistory + 'woodland-and-animal-forms-prior.json',
   [planarBindingTimingBatch]: areaHistory + 'planar-binding-timing-prior.json',
   [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
@@ -492,6 +494,7 @@ const batches = {
   ],
   'demon-summon-references': ['legacy:2014:spell:summon-lesser-demons', 'legacy:2014:spell:summon-greater-demon'],
   'dawn-sunlight': ['legacy:2014:spell:dawn'],
+  'xge-visibility-and-concentration': ['legacy:2014:spell:mind-spike', 'legacy:2014:spell:sickening-radiance', 'legacy:2014:spell:synaptic-static'],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

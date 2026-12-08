@@ -40,5 +40,23 @@
     "fromSha256": "d97b84b19c30d44674d4471917916b5f4300fa866daea7478b30244db92f8a7a",
     "toSha256": "5843190372b1417b239f627309f0dac52bbd47c321a7bea5e50cb226e7bb9e04",
     "reason": "2014 Dawn bright sunlight with short comparison and internal references"
+  },
+  {
+    "id": "legacy:2014:spell:mind-spike",
+    "fromSha256": "d0a85caaf9cc9f096a0fbbe7372de637d62257b9f890b3abaf36c50422e40ca9",
+    "toSha256": "df824aeb9ff5adfa250f0956402a8317425bd41b5c063776d6dcfcd1d1c585ee",
+    "reason": "In-app 2014 rules for related visibility, exhaustion or concentration condition"
+  },
+  {
+    "id": "legacy:2014:spell:sickening-radiance",
+    "fromSha256": "db3d2e6f72a957752edd6853b959148e91c381891728d7bc830ef2018579659c",
+    "toSha256": "85747b7ec9eab4b897ec1c7c7af59194e9df64967fb10177b9b25fd780c74aa2",
+    "reason": "In-app 2014 rules for related visibility, exhaustion or concentration condition"
+  },
+  {
+    "id": "legacy:2014:spell:synaptic-static",
+    "fromSha256": "e3bc60dbda7a8d6944adf8b83d83b6298a80c0648e5d4f5718c541db82031c55",
+    "toSha256": "47776108fceb8af4fe5527a3bf297e0358264ac0884fad866c45e28799cb5b0c",
+    "reason": "In-app 2014 rules for related visibility, exhaustion or concentration condition"
   }
 ]
