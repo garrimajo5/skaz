@@ -8496,7 +8496,7 @@
     },
     {
       "id": "srd51:2014:spell:animal-messenger",
-      "contentSha256": "6d518c782d28dca09c944f574c1816ba03c74d9d703a84112835f5404bc262cf",
+      "contentSha256": "dcefff6480eda432fac0baa2eafc8c9ea33e66783c97e412ad6e1ef793356b4c",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8672,7 +8672,7 @@
     },
     {
       "id": "srd51:2014:spell:awaken",
-      "contentSha256": "fd869efcd0ae486621a426b0db812fda09c7d4058b1baf952f61af622aacf4bb",
+      "contentSha256": "b575081a1a43a29e09b461d17f7843451ae0f0dd02f9b9ef4488f6ad7ef8b673",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8760,7 +8760,7 @@
     },
     {
       "id": "srd51:2014:spell:locate-animals-or-plants",
-      "contentSha256": "e5b476db6b0db0cd4285135df26d1aa76a5509bd4fc32da0587385b896e66a2f",
+      "contentSha256": "0feb7cae54c596b27de54d071a2110ad7f1f30ed4d80d5b41474b3601dc6ea29",
       "status": "accepted",
       "version": 1,
       "crop": {
