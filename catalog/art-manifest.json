@@ -12896,7 +12896,7 @@
     },
     {
       "id": "srd51:2014:spell:disguise-self",
-      "contentSha256": "aa14ce2cfb3888668b180a590b2c7e9c1be53cc6e53320877ad5d7a92098cdff",
+      "contentSha256": "9dcca22326da17ab653b207d98548cafe920ecf89622383d02eb61bf187e4482",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15800,7 +15800,7 @@
     },
     {
       "id": "srd51:2014:spell:silent-image",
-      "contentSha256": "a4b652508343c992494e6564714b72547cff6ebf5da0ab29192c478e754c3720",
+      "contentSha256": "064817967dab14f7abf0d702546964cee0a5a7879f64740c55ca84b7158a1235",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18440,7 +18440,7 @@
     },
     {
       "id": "srd51:2014:spell:seeming",
-      "contentSha256": "528ae18799ef07e072b38a64bf5ee6c36f60e44486cbcff8aa68eb568306fc75",
+      "contentSha256": "90ee390270b1447a9afdc35a3fb0d94dc3a9a962c7c694df3727008b57e2d192",
       "status": "accepted",
       "version": 1,
       "crop": {
