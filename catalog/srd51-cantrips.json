@@ -158,13 +158,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=144",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка быстрых заговоров и времени 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 144.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: Мгновенно.\nДальнобойная атака заклинанием по существу или предмету. При попадании — 1d10 урона огнём. Поражённый горючий предмет воспламеняется, если его никто не носит и не несёт. Урон растёт с уровнем персонажа: 5-й — 2d10, 11-й — 3d10, 17-й — 4d10.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: Мгновенно.\nДальнобойная атака заклинанием по существу или предмету. При попадании — 1d10 урона огнём. Поражённый горючий предмет воспламеняется, если его никто не носит и не несёт. Урон растёт с уровнем персонажа: 5-й — 2d10, 11-й — 3d10, 17-й — 4d10.\nУточнение правил 2014. При попадании по горючему предмету проверь, носит ли его кто-нибудь или несёт. Например, поражённая сухая ткань, лежащая на земле, загорается. Ткань на существе от попадания этим заговором не воспламеняется. На 9-м уровне персонажа одно попадание наносит 2к10 урона огнём.",
       "links": [],
       "spell": {
         "level": 0,
@@ -302,13 +302,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=174",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка быстрых заговоров и времени 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 174.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: Мгновенно.\nДальнобойная атака заклинанием по существу. Попадание наносит 1d8 урона холодом и уменьшает скорость цели на 10 футов до начала твоего следующего хода. Урон растёт с уровнем персонажа: 5-й — 2d8, 11-й — 3d8, 17-й — 4d8.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: Мгновенно.\nДальнобойная атака заклинанием по существу. Попадание наносит 1d8 урона холодом и уменьшает скорость цели на 10 футов до начала твоего следующего хода. Урон растёт с уровнем персонажа: 5-й — 2d8, 11-й — 3d8, 17-й — 4d8.\nУточнение правил 2014. Снижение скорости на 10 футов действует только при попадании и заканчивается в начале твоего следующего хода. Например, скорость цели 30 футов становится 20. На 9-м уровне персонажа попадание наносит 2к8 урона холодом. С ростом уровня меняется урон, снижение скорости остаётся 10 футов.",
       "links": [],
       "spell": {
         "level": 0,
@@ -557,13 +557,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=189",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка быстрых заговоров и времени 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 189.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: S. Длительность: Концентрация, до 1 раунда.\nУкажи пальцем на цель в пределах дистанции. На своём следующем ходу получаешь преимущество на первый бросок атаки по этой цели, если заклинание к тому моменту не закончилось.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: S. Длительность: Концентрация, до 1 раунда.\nУкажи пальцем на цель в пределах дистанции. На своём следующем ходу получаешь преимущество на первый бросок атаки по этой цели, если заклинание к тому моменту не закончилось.\nУточнение правил 2014. Преимущество действует на первую атаку по выбранной цели в твой следующий ход, если концентрация сохранилась. Например, если на следующем ходу ты совершаешь две атаки по этой цели, заговор даёт преимущество первой. Атака в ход накладывания с помощью заговора преимущества не получает.",
       "links": [],
       "spell": {
         "level": 0,
