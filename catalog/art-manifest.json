@@ -10960,7 +10960,7 @@
     },
     {
       "id": "srd51:2014:spell:magic-circle",
-      "contentSha256": "62cbc419f27e35e37e87f28bb296ade930095f62faab3c84ab476070973f3440",
+      "contentSha256": "cf7bbab461692e23a7ae9cdd1837a0445a40863f0b4aac7e4e38467916ebe0ee",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16944,7 +16944,7 @@
     },
     {
       "id": "srd51:2014:spell:dimension-door",
-      "contentSha256": "ee057b0988a2120eddcaecb8d93fe97aa1cded0b104e2fd871c4f1bb920ff50f",
+      "contentSha256": "9108b0beaf14edb2d8d63dcb0b47ae86935d1f6d4b0a5f534e0264d7332df98a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17076,7 +17076,7 @@
     },
     {
       "id": "srd51:2014:spell:dominate-person",
-      "contentSha256": "71f92a7e8aa0045b95a78fe111eeb6a7623ef6a8322890e94bdeb34846fd0b9c",
+      "contentSha256": "5bd6627b4ae03c02e3646b650f765c5cf358f8ec8eab28192dbeaa0634d7d691",
       "status": "accepted",
       "version": 1,
       "crop": {
