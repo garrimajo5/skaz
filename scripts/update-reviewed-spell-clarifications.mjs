@@ -110,7 +110,17 @@ export const illusionEffectSpellIds = [
 ];
 const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
+const conjurationBatch = 'sage-advice-conjuration';
+const minorElementalsBatch = 'minor-elemental-forms';
+const minorElementalsId = 'srd51:2014:spell:conjure-minor-elementals';
 const installableReferenceIds = {
+  [minorElementalsBatch]: [
+    'srd51:2014:monster:magmin',
+    'srd51:2014:monster:dust-mephit',
+    'srd51:2014:monster:ice-mephit',
+    'srd51:2014:monster:magma-mephit',
+    'srd51:2014:monster:steam-mephit',
+  ],
   [magicItemBatch]: ['srd51:2014:item:armor-of-vulnerability'],
   [giantInsectBatch]: ['srd51:2014:monster:giant-centipede', 'srd51:2014:monster:giant-wasp'],
 };
@@ -120,12 +130,18 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
   [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
   [areaEffectsBatch]: areaHistory + 'spell-area-effects-prior.json',
   [castingBatch]: areaHistory + 'spell-casting-boundaries-prior.json',
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  [conjurationBatch]: {
+    id: minorElementalsId,
+    snapshot: priorFiles[minorElementalsBatch],
+    upgrades: areaHistory + 'conjure-minor-elementals-historic-upgrades.json',
+  },
   'phb-errata-notes': {
     id: 'srd51:2014:spell:sleet-storm',
     snapshot: priorFiles[areaEffectsBatch],
@@ -148,7 +164,8 @@ const batches = {
   'darkvision-reference': darkvisionReferenceIds,
   'sage-advice-dispel-and-heroism': sageAdviceSpellIds,
   'sage-advice-spell-details': sageAdviceSpellDetailIds,
-  'sage-advice-conjuration': sageAdviceConjurationSpellIds,
+  [conjurationBatch]: sageAdviceConjurationSpellIds,
+  [minorElementalsBatch]: [minorElementalsId],
   'sage-advice-damage-and-actions': sageAdviceDamageAndActionSpellIds,
   [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,

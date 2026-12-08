@@ -12569,13 +12569,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=128",
       "title": "System Reference Document 5.1",
-      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08; проверка вариантов и статблоков 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 128, 129.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "79ee319984d1720a3776b4560ce8a5959c2040638845a58f4eda39155c51ec91"
+    "contentSha256": "7f4fd187d66445d555a3e9a4526674f905872d2ebe9567eee3243d339673b250"
   },
   {
     "id": "srd51:2014:spell:conjure-woodland-beings",

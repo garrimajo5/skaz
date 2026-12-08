@@ -206,7 +206,7 @@
   {
     "id": "srd51:2014:spell:conjure-minor-elementals",
     "fromSha256": "9d070631fc260f4a576b396177a3ea64d227b45db9c6756770c378d88cc8474b",
-    "toSha256": "79ee319984d1720a3776b4560ce8a5959c2040638845a58f4eda39155c51ec91",
+    "toSha256": "00e12d1da5ffc226506fcf41a2d16e61b0cdaccdf9fdb2b096ec6b9213bc4270",
     "reason": "В карточке разделён выбор группы и выбор конкретных элементалей по Sage Advice 2.7."
   },
   {
@@ -418,5 +418,11 @@
     "fromSha256": "0ddc0dd6a11eee2b897f18e0ae40cd395c162b8f15b679f0b9f7d6cc558880c2",
     "toSha256": "c477748c840ccfed8d607ad2ae09a584750071ed4e7f8c323bb1dded665a7d59",
     "reason": "Восстанавливает возможность менять звуки и уточняет расстояние и русский навык при распознавании."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-minor-elementals",
+    "fromSha256": "79ee319984d1720a3776b4560ce8a5959c2040638845a58f4eda39155c51ec91",
+    "toSha256": "00e12d1da5ffc226506fcf41a2d16e61b0cdaccdf9fdb2b096ec6b9213bc4270",
+    "reason": "Уточняет поведение и усиление заклинания 2014 и добавляет семь проверенных статблоков внутри справочника."
   }
 ]
