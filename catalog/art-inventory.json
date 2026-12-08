@@ -12974,7 +12974,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "56b000edfc202692b9a2f9f1724c24e9cbd36cecc48a8690c31b31fcf2c325d6"
+    "contentSha256": "f4cf2ef72bf7d8900eba45ed8b6946af008cc824797ca8d385079fbf53118bbd"
   },
   {
     "id": "srd51:2014:spell:detect-magic",

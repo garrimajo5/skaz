@@ -1136,7 +1136,7 @@
   {
     "id": "srd51:2014:spell:detect-evil-and-good",
     "fromSha256": "569fe9c4f5e04ce4f305e41ad86382dcbf2baa98be0976d750a5e2c5aa6b4fd9",
-    "toSha256": "dfebce76e1ee78ac90fe7a033edebbcb09f7973a26767c6032b95ab1c2d62857",
+    "toSha256": "dffe7d7ffa78d7d9bdbde0c5cf3ad077619b89b4e800d0d9fcc9b32e5a67e755",
     "reason": "Отличает перечисленные типы от мировоззрения, предмет от существа, и сохраняет самостоятельный пакет первого круга."
   },
   {
