@@ -11048,7 +11048,7 @@
     },
     {
       "id": "srd51:2014:spell:protection-from-energy",
-      "contentSha256": "ad0ddca32a9c51726ddcef91313c4b3799e9d3078223622b5cfc24822cd3d51a",
+      "contentSha256": "a234132fd7dccf185d839bfd910da60c5acdb939c2c57711c027ba1a308b231b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -11136,7 +11136,7 @@
     },
     {
       "id": "srd51:2014:spell:warding-bond",
-      "contentSha256": "ddedc4956eebbfea5f06bee09f6733f65e8da69d6f5bf64bd88b09fe17c03887",
+      "contentSha256": "64fd3670a120b3d117b6a83f3714c8215a946f37fe0919fe76eab1e7e8c88432",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18528,7 +18528,7 @@
     },
     {
       "id": "srd51:2014:spell:stoneskin",
-      "contentSha256": "9c00559751e302d8903f363214e1dcc62b8a128a58a365c4c09d60442f5be812",
+      "contentSha256": "088cf71fae45ef47c30f116172c098c48d4fc560c748a0a64b78c6b5039fd90d",
       "status": "accepted",
       "version": 1,
       "crop": {
