@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "kind": "spell-material-references",
+  "ruleset": "5e-2014",
+  "scope": "published Xanathar’s Guide to Everything cards with material components",
+  "entries": [
+    {
+      "id": "legacy:2014:spell:infestation",
+      "entrySha256": "a8c65e529fc5a425d2f5ebf2ba58a8b118a2b8d834e3953458fb6212126d1b63",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14878-infestation",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:456",
+        "evidenceUrl": "https://5e14.dnd.su/spells/456-infestation/",
+        "bodySha256": "8b991e85dc29b25e63f9a122a6109d1a1c393e891c16622a3fca52e4bca4ffe9"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Живая блоха.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:word-of-radiance",
+      "entrySha256": "61d5bb2dc0d8761672b55437c2c00737a9c702ea72435a4208b852a3242f6517",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14618-word-of-radiance",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:455",
+        "evidenceUrl": "https://5e14.dnd.su/spells/455-word-of-radiance/",
+        "bodySha256": "f1f0f12afb334c5c47c5c1584aa0fd5ba4557606e25024b981d5a999b1c10461"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Священный символ.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:dawn",
+      "entrySha256": "d97b84b19c30d44674d4471917916b5f4300fa866daea7478b30244db92f8a7a",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14831-dawn",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:489",
+        "evidenceUrl": "https://5e14.dnd.su/spells/489-dawn/",
+        "bodySha256": "ad8c7fca0a175892dc9d06798d77994e80c32d0b4fc026deb1bb44cb94e1b671"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Подвеска в виде солнца с лучами.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 100 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:infernal-calling",
+      "entrySha256": "07554a1ece9555435b27f629eedb97f00f722a1f82e0215fa755ec5ea1420732",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14877-infernal-calling",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:485",
+        "evidenceUrl": "https://5e14.dnd.su/spells/485-infernal-calling/",
+        "bodySha256": "8387adcebd4fc7831cd7b60af327609221b1799e97368a221f6b5d9ffc9a893e"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Рубин.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 999 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:negative-energy-flood",
+      "entrySha256": "9f709af4f5bfae2dae2150355b2b565e7d80e31191ea551e598cf93244cfba72",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14519-negative-energy-flood",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:488",
+        "evidenceUrl": "https://5e14.dnd.su/spells/488-negative-energy-flood/",
+        "bodySha256": "f97c368529123aa0005d6c7ac9d664bde6fc44180e70696ef3c6f25d6f759cd7"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Сломанная кость и квадрат чёрного шёлка.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:steel-wind-strike",
+      "entrySha256": "a1a488181a284dcad8fb055d9de1c6443d7c3098317f04384ae5d554b2db57b8",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14602-steel-wind-strike",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:493",
+        "evidenceUrl": "https://5e14.dnd.su/spells/493-steel-wind-strike/",
+        "bodySha256": "5126b7789f8d367bc480e65f428968fe53bacff689090ce1d0810b61e28b963e"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Рукопашное оружие.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 1 см."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:wall-of-light",
+      "entrySha256": "01f62d3c827838de78657979ad966bb224476c4823f9d172e598d887db2b31db",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14616-wall-of-light",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:492",
+        "evidenceUrl": "https://5e14.dnd.su/spells/492-wall-of-light/",
+        "bodySha256": "643e724cf11557d3861a41e9a60bbd50b77b5e85fc2ea23c0a6d0b6bd5cc0b80"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Небольшое ручное зеркало.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:ceremony",
+      "entrySha256": "e6cb6ab110a4d32f926a4d285d38217f2da99bccc819a1ef45c2a0e73c466d36",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14760-ceremony",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:465",
+        "evidenceUrl": "https://5e14.dnd.su/spells/465-ceremony/",
+        "bodySha256": "0a5e2a1c21cd659e9892fab9a4e9e3b748cf48bf1203615c955f31f4fd9db335"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Серебряный порошок.",
+        "price": {
+          "kind": "stated",
+          "text": "Серебряный порошок стоимостью 25 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Серебряный порошок расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:snare",
+      "entrySha256": "1abc263416941e90a32e86a79046e9d7b465d80638e13bf2be9e3bc86b719cec",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14600-snare",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:463",
+        "evidenceUrl": "https://5e14.dnd.su/spells/463-snare/",
+        "bodySha256": "d66170bc1804ce4bb273f914839e669737b108c39f61bfa767dd898e7b6749d6"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "25 футов верёвки.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Верёвка расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:shadow-of-moil",
+      "entrySha256": "9300757971d99302df0018d99ff1f64e3c6d999a19f08f062c28a7daee663f0f",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14596-shadow-of-moil",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:478",
+        "evidenceUrl": "https://5e14.dnd.su/spells/478-shadow-of-moil/",
+        "bodySha256": "5e71768439c87ade79200200fce2e7df925995ff78e1ef5af7e77a1ed36fca56"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Глаз нежити внутри драгоценного камня.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 150 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:summon-greater-demon",
+      "entrySha256": "1b6774cb586e3e8b75c59bd73772a06c43741500dacbc82e1f35754f3809c686",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14603-summon-greater-demon",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:481",
+        "evidenceUrl": "https://5e14.dnd.su/spells/481-summon-greater-demon/",
+        "bodySha256": "f332bcf6259175ed89f1b4c22625a5f1d58da558df4dcad21dad677eeeb06c1f"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Сосуд с кровью гуманоида, убитого в последние 24 часа.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "conditional",
+          "text": "Если кровью начертили защитный круг, она расходуется при окончании заклинания."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:dragons-breath",
+      "entrySha256": "7d246f772fa073bc41ae5e725245a9137b8567128ff76ea96f2e7f5d68707aaa",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14832-dragons-breath",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:467",
+        "evidenceUrl": "https://5e14.dnd.su/spells/467-dragons-breath/",
+        "bodySha256": "04f4eec78bebe46f774613d6388ca35209b51a82e8c5eff36e6907542dca8878"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Острый перец.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:temple-of-the-gods",
+      "entrySha256": "5cebc696d49bfb5c4a74e208417e3d0d6382b1b83f3fa24b4f196857067392b3",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14606-temple-of-the-gods",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:503",
+        "evidenceUrl": "https://5e14.dnd.su/spells/503-temple-of-the-gods/",
+        "bodySha256": "fe45ff9f505e73b03f68b626d9661cc71b387f4eb8b0257beec1459bcbf7cbc8"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Священный символ.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 5 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:create-homunculus",
+      "entrySha256": "29b895a0ee70a3a5d61a48992f1edb28d693ec1b33d98ce61011f30a4a5cfd6f",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14765-create-homunculus",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:499",
+        "evidenceUrl": "https://5e14.dnd.su/spells/499-create-homunculus/",
+        "bodySha256": "6b13500a31d1e47f679f936b6617c1aeaf3b4806429b1d20e72197f26c5d98e2"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Глина, пепел, корень мандрагоры и кинжал с инкрустацией драгоценными камнями.",
+        "price": {
+          "kind": "stated",
+          "text": "Кинжал стоимостью не менее 1000 зм."
+        },
+        "consumption": {
+          "kind": "partial",
+          "text": "Глина, пепел и корень расходуются. Кинжал сохраняется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:druid-grove",
+      "entrySha256": "9f9805f638319f6e3aa6e0a6f3c68abcd020e11e492945f8e7b34117e4fde0e6",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14834-druid-grove",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:498",
+        "evidenceUrl": "https://5e14.dnd.su/spells/498-druid-grove/",
+        "bodySha256": "a03563a6e7586f3b88857376267eb25cf856353ef43deee325ab60fa866ce11c"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Омела, собранная золотым серпом при свете полной луны.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Омела расходуется."
+        },
+        "note": "Золотой серп нужен для сбора омелы."
+      }
+    },
+    {
+      "id": "legacy:2014:spell:soul-cage",
+      "entrySha256": "71dd84c1b887dac251a37f943853bfaaf0998602a0d332ebabc136876d76c378",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14601-soul-cage",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:495",
+        "evidenceUrl": "https://5e14.dnd.su/spells/495-soul-cage/",
+        "bodySha256": "61e07bc5b81dd118631b03b75a17d1c3af233c16b047b53139436661659d8238"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Крошечная серебряная клетка.",
+        "price": {
+          "kind": "stated",
+          "text": "Серебряная клетка стоимостью 100 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:tensers-transformation",
+      "entrySha256": "0dd384b8913eb1a6731162cb6de7b49cf65805cd7c6880d6c5cb99fcf10d4025",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14612-tensers-transformation",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:500",
+        "evidenceUrl": "https://5e14.dnd.su/spells/500-tensers-transformation/",
+        "bodySha256": "092a416fa51b1eef26c6b3afecdc2e9b48d098b9f8ccd544d57a57be7c6388bd"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Несколько волосков быка.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:catnap",
+      "entrySha256": "3ff358885e6e660ca8d2f88ab9506ab3deedb735ec90cf4a4a6654373af8c76b",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14754-catnap",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:472",
+        "evidenceUrl": "https://5e14.dnd.su/spells/472-catnap/",
+        "bodySha256": "a7a27a0ada81a08e2a4c715f6703999aae43b78206d08fe890185ed0f2d828ac"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Щепотка песка.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:summon-lesser-demons",
+      "entrySha256": "d6b2281bff5e6fca4496576e9767bfe781b4551946d8e7ffe9b2dbfc3182a0e4",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14604-summon-lesser-demons",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2202",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2202-summon-lesser-demons/",
+        "bodySha256": "45e42bc40db8427187f67a048c33047c50971b9eea81c3f34c94d347a9b9e59c"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Сосуд с кровью гуманоида, убитого в последние 24 часа.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "conditional",
+          "text": "Если кровью начертили защитный круг, она расходуется при окончании заклинания."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:maddening-darkness",
+      "entrySha256": "660a2026e37454e66782c18c073cc99871eba07825ccc671be611c9ae81bcb08",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14881-maddening-darkness",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:506",
+        "evidenceUrl": "https://5e14.dnd.su/spells/506-maddening-darkness/",
+        "bodySha256": "ed45eaa84aa4f0fc3a415fd86feaeb8fc9d45451399e72ff805ec5bd661bf8ce"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Капля смолы, смешанная с каплей ртути.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:mighty-fortress",
+      "entrySha256": "315ddba6f2e145bee1d4c4d008ef607c342eeb547d88806df02fa569567f65a4",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14474-mighty-fortress",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:505",
+        "evidenceUrl": "https://5e14.dnd.su/spells/505-mighty-fortress/",
+        "bodySha256": "119f30d646986b4bc5ff3cd36bc53cce9f426cdedaaf15a47166dd5412b5c002"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Алмаз.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 500 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Алмаз расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:invulnerability",
+      "entrySha256": "d18da119b75d225da992eb87af35d37fb0170d6873649b5df5e31b1d254560e1",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14879-invulnerability",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:508",
+        "evidenceUrl": "https://5e14.dnd.su/spells/508-invulnerability/",
+        "bodySha256": "330e912a5e9a2ca63b1d454ff194b300ec1792aa325dc4d056723819d9ce4088"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Небольшой кусочек адамантина.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 500 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Адамантин расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:mass-polymorph",
+      "entrySha256": "c98754dac80d7d34bae4a682ba5787fc70d1bd45266f47a21215f36a7b568bd2",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/14882-mass-polymorph",
+        "title": "Xanathar’s Guide to Everything",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:507",
+        "evidenceUrl": "https://5e14.dnd.su/spells/507-mass-polymorph/",
+        "bodySha256": "22399cac7336224255746233d62b20388e7bdef8c4608a539e8f407d9a51fb44"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кокон гусеницы.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    }
+  ]
+}
