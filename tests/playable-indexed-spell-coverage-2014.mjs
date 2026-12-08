@@ -16,7 +16,7 @@ export function assertPlayableIndexedSpells(catalog, circleCounts) {
   const expectedTotal = circleCounts.reduce((total,count)=>total+count,0);
   const index = read('dndsu-spell-index-metadata').records.filter(row=>row.fields.level<=maximumLevel);
   const observations = index.map(({pageId,url,en})=>({id:pageId,url,en}));
-  const levels = new Map(index.map(row=>[row.pageId,row.fields.level]));
+  const sourceById = new Map(index.map(row => [row.pageId,row]));
   const urls = new Set(observations.map(row=>row.url));
   const aliases = read('dndsu-name-aliases').filter(alias=>urls.has(alias.url));
   const helm = index.find(row=>row.pageId==='dndsu:spells:4761');
@@ -27,6 +27,7 @@ export function assertPlayableIndexedSpells(catalog, circleCounts) {
 
   const mapped = compareNames(observations,visible,aliases);
   const matchedIds = new Set();
+  const matched = [];
   const visibleById = new Map(visible.map(card=>[card.id,card]));
   assert.equal(visibleById.size,expectedTotal);
   assert.equal(mapped.length,expectedTotal);
@@ -34,12 +35,15 @@ export function assertPlayableIndexedSpells(catalog, circleCounts) {
     assert.equal(row.candidateIds.length,1,row.id);
     const [id] = row.candidateIds;
     const card = visibleById.get(id);
-    assert.equal(card.spell.level,levels.get(row.id),id);
+    const {fields} = sourceById.get(row.id);
+    assert.equal(card.spell.level,fields.level,id);
     assert.equal(typeof card.text,'string',id);
     assert.ok(card.text.trim(),id);
     assert.equal(card.ruleset,'5e-2014',id);
     assert.ok(!matchedIds.has(id),id);
     matchedIds.add(id);
+    matched.push({card, fields});
   }
   assert.equal(matchedIds.size,expectedTotal);
+  return matched;
 }

@@ -6,7 +6,7 @@ import Casting from '../client/casting.js';
 import { openStore } from '../server/store.mjs';
 import { assertPlayableIndexedSpells } from './playable-indexed-spell-coverage-2014.mjs';
 
-const counts = [46, 79, 88, 74, 53, 62];
+const counts = [46, 79, 88, 74, 53, 62, 48, 28, 24, 22];
 const packs = [
   'eepc-2014-spell-summaries',
   'eepc-2014-low-circle-summaries',
@@ -19,14 +19,48 @@ const packs = [
   'legacy-2014-third-circle-summaries',
   'legacy-2014-fourth-circle-summaries',
   'legacy-2014-fifth-circle-summaries',
+  'legacy-2014-sixth-circle-summaries',
+  'legacy-2014-seventh-circle-summaries',
+  'legacy-2014-upper-circle-summaries',
 ].map(name => JSON.parse(readFileSync(new URL('../catalog/' + name + '.json', import.meta.url), 'utf8')));
+
+function installedStore(t) {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  store.catalog.installBundled({ version: store.catalog.previewBundled().version });
+  for (const pack of packs) store.catalog.importEntries(pack, { apply: true });
+  return store;
+}
+
+test('all 524 indexed spell headers match or retain one of four reviewed source differences', t => {
+  const store = installedStore(t);
+  const matched = assertPlayableIndexedSpells(store.catalog, counts);
+  const keys = ['level', 'school', 'components', 'ritual', 'concentration'];
+  const differences = [];
+  for (const { card, fields } of matched) {
+    for (const field of keys) {
+      if (JSON.stringify(card.spell[field]) !== JSON.stringify(fields[field])) {
+        differences.push([card.id, field, fields[field], card.spell[field]]);
+      }
+    }
+  }
+  // The Acquisitions Incorporated royalty is displayed as R in the description.
+  // The two other differences follow the spell headers of the English supplements.
+  assert.deepEqual(differences, [
+    ['legacy:2014:spell:gift-of-gab', 'components', ['M', 'S', 'V'], ['S', 'V']],
+    ['legacy:2014:spell:jims-magic-missile', 'components', ['M', 'S', 'V'], ['S', 'V']],
+    ['legacy:2014:spell:wristpocket', 'school', 'transmutation', 'conjuration'],
+    ['legacy:2014:spell:nathairs-mischief', 'components', ['M', 'V'], ['M', 'S']],
+  ]);
+  const byId = new Map(matched.map(({card}) => [card.id, card]));
+  for (const slug of ['gift-of-gab', 'jims-magic-missile']) {
+    assert.match(byId.get('legacy:2014:spell:' + slug).text, /компонент R/i);
+  }
+});
 
 for (const [level, count] of counts.entries()) {
   test('circle ' + level + ': every indexed card can be prepared, cast, replayed and transferred', t => {
-    const store = openStore(':memory:');
-    t.after(() => store.close());
-    store.catalog.installBundled({ version: store.catalog.previewBundled().version });
-    for (const pack of packs) store.catalog.importEntries(pack, { apply: true });
+    const store = installedStore(t);
 
     const { campaignId, characterId } = store.read().context;
     const userId = 'qa-circle-' + level;
@@ -34,7 +68,6 @@ for (const [level, count] of counts.entries()) {
       action: 'bootstrap-owner', userId, displayName: 'Учебный круг ' + level, campaignId, characterId,
     });
     const owner = store.forUser(userId, userId + '-view', { write: true });
-    if (level === 0) assertPlayableIndexedSpells(owner.catalog, counts);
     const params = new URLSearchParams({ kind: 'spell', level: String(level), limit: '100' });
     const cards = owner.catalog.search(params).entries;
     assert.equal(cards.length, count);
@@ -44,7 +77,7 @@ for (const [level, count] of counts.entries()) {
     owner.saveCharacterSheet({
       mutationId: randomUUID(), expectedRevision: owner.read().revision, characterId,
       sheet: {
-        ruleset: '5e-2014', ancestry: '', className: 'Проверочный заклинатель', subclass: '', level: 9,
+        ruleset: '5e-2014', ancestry: '', className: 'Проверочный заклинатель', subclass: '', level: 20,
         counters: cost ? [{ id: counterId, name: 'Ячейки учебного круга', current: count, max: count }] : [],
       },
     });
