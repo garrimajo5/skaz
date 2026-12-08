@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "kind": "spell-material-references",
+  "ruleset": "5e-2014",
+  "scope": "remaining official material spells from the pinned 5e14 index",
+  "entries": [
+    {
+      "id": "legacy:2014:spell:create-spelljamming-helm",
+      "entrySha256": "420970a6cdeb675e1622a5083799855d75b21002c6608905195b83008acb93c9",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1585026-create-spelljamming-helm",
+        "title": "Spelljammer: Adventures in Space",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:4761",
+        "evidenceUrl": "https://5e14.dnd.su/spells/4761-creating-spelljamming-helm/",
+        "bodySha256": "a88f0b437a6031a4fa2b6b237917f58eb8e776283ecf2280fac6bb952837674e"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кристаллический жезл.",
+        "price": {
+          "kind": "stated",
+          "text": "Жезл стоимостью не менее 5000 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Жезл расходуется при сотворении магического руля."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:summon-draconic-spirit",
+      "entrySha256": "a4740a3786542179a7bc27b2674f8834d71b681649a7e540368aa5d0784036f9",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1183868-summon-draconic-spirit",
+        "title": "Fizban’s Treasury of Dragons",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3819",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3819-summon-draconic-spirit/",
+        "bodySha256": "7059ca888ce49fde97c4fcab4c3a32344135448cf33781ff0fc0f1547e49e145"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Предмет с выгравированным изображением дракона.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 500 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:galders-speedy-courier",
+      "entrySha256": "dcaf4cc76134b36df31da6f0bf28c8406b3ef99a88021084a8c4c66be003dddd",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/92692-galders-speedy-courier",
+        "title": "Lost Laboratory of Kwalish",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3848",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3848-galders-speedy-courier/",
+        "bodySha256": "6c53db21861362477394d9330899eed310277b28cf51c8a29872ce031dbb20f1"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Золотые монеты или минералы на ту же сумму.",
+        "price": {
+          "kind": "stated",
+          "text": "25 зм или минералы на эту сумму."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Монеты или минералы расходуются."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:gate-seal",
+      "entrySha256": "584ff9dd08363806bfe907d9d7e3ceffdaf50f0bce0ba1dfbf7e5e55a01e05b5",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2119578-gate-seal",
+        "title": "Planescape: Adventures in the Multiverse",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:6578",
+        "evidenceUrl": "https://5e14.dnd.su/spells/6578-gate-seal/",
+        "bodySha256": "4c68d9ea786fa747a8e476344ec3d49693e12d2db0d1962206b573041d56075f"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Сломанный ключ от портала.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Ключ расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:gravity-sinkhole",
+      "entrySha256": "31a1a8889c2cbfa0e20c131021ea6afc09b5234ef3dfb9a8b55a941bc78c179d",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416802-gravity-sinkhole",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2449",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2449-gravity-sinkhole/",
+        "bodySha256": "d0e5d5cf403eda62aa34ebf3b039635e3a870205382185fe72b006ed97b11dc5"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Шарик из чёрного мрамора.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:spirit-of-death",
+      "entrySha256": "b683305cea1662c6c114fc261fc2aca795a94cd21b7de1ab438e35aae5867df5",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2158657-spirit-of-death",
+        "title": "The Book of Many Things",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:4663",
+        "evidenceUrl": "https://5e14.dnd.su/spells/4663-spirit-of-death/",
+        "bodySha256": "b3e0df5e90c8a82acd1c7a54c75a8eebf57aae4e1dedb3434d17058f5b721c31"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Позолоченная игральная карта с изображением аватара смерти.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 400 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:borrowed-knowledge",
+      "entrySha256": "b7bd74842b8aba609b52acc0753350a4ec1dc9f2091cd4db006024cd10b588a6",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1239802-borrowed-knowledge",
+        "title": "Strixhaven: A Curriculum of Chaos",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3938",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3938-borrowed-knowledge/",
+        "bodySha256": "4c0605d892cf8026c3c8ce198ebf1aefbb0c5c955462ab3e49416051778cb01d"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Книга.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 25 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:fortunes-favor",
+      "entrySha256": "69959812d3409ae3610b719fc74be27ab78a8215d8abc31d453b1b0dd6261985",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/176232-fortunes-favor",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2445",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2445-fortunes-favor/",
+        "bodySha256": "02cc7b178ffee1189e154671721a519d302a19ca7d91a4aa98ef226357e3f85e"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Жемчужина.",
+        "price": {
+          "kind": "stated",
+          "text": "Жемчужина стоимостью не менее 100 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Жемчужина расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:immovable-object",
+      "entrySha256": "fd50fc705f3d097b03cba965ccb0eb9a1bbb34697e86e259a1d01ec1a239087e",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416803-immovable-object",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2446",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2446-immovable-object/",
+        "bodySha256": "0faf8d9eab2085c772f47f276e437bd7e8bd8b0bfa39095c11ecd6562837bd0b"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Золотая пыль.",
+        "price": {
+          "kind": "stated",
+          "text": "Золотая пыль стоимостью не менее 25 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Золотая пыль расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:jims-glowing-coin",
+      "entrySha256": "359d3949c8f8129e325e349ada07cb5f3987fbdf3757c87cd71dea5709862fe9",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/188126-jims-glowing-coin",
+        "title": "Acquisitions Incorporated",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2340",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2340-jims-glowing-coin/",
+        "bodySha256": "f862e4ac5158d93086932d9420b7a4ffbd148137a79b44172072e4803731bfa6"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Монета.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        },
+        "note": "Отдельное авторское отчисление при накладывании — 2 зм. Фокус его не заменяет."
+      }
+    },
+    {
+      "id": "legacy:2014:spell:nathairs-mischief",
+      "entrySha256": "8a5c363ab847d86ab5b567b19a816e0a1e63a43b1391c64cee7c77066f26c9b4",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1183865-nathairs-mischief",
+        "title": "Fizban’s Treasury of Dragons",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3816",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3816-nathairs-mischief/",
+        "bodySha256": "3663d2f97e04ff8e67f2109718f1677d119616725698af304d93ea2f291c28d4"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кусочек корочки яблочного пирога.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:rimes-binding-ice",
+      "entrySha256": "495eb87d37071cdc65c71ab8ecada8dd9ebee3e7453687e231fb02ec15f2fced",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1183867-rimes-binding-ice",
+        "title": "Fizban’s Treasury of Dragons",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3818",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3818-rimes-binding-ice/",
+        "bodySha256": "4b3ac686f0737395c9c4434dfc5382f07b32acefcea9013fa09a95e3c9735a56"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Флакон талой воды.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:spray-of-cards",
+      "entrySha256": "8f9c9c6a41229d048bc2609a27b10e34c89a805a76d0a294d63e6f9b0d4f0344",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2158658-spray-of-cards",
+        "title": "The Book of Many Things",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:4664",
+        "evidenceUrl": "https://5e14.dnd.su/spells/4664-spray-of-cards/",
+        "bodySha256": "748a3de06ccf0a3a9b241bf2e80edc518696f7d77b6e80bb9ad7ff0a256073dc"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Колода игральных карт.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:warp-sense",
+      "entrySha256": "78d506a6f2895d28c0b63a12e98dffa947d990928bcaa7fdc8ea64ab33c590ad",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2119579-warp-sense",
+        "title": "Planescape: Adventures in the Multiverse",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:6579",
+        "evidenceUrl": "https://5e14.dnd.su/spells/6579-warp-sense/",
+        "bodySha256": "7a0bab005359e0c2c64407d7d3a304143cc0807abce510b9f2924b110d1da77c"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Лист бритвенной лозы.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:wither-and-bloom",
+      "entrySha256": "52a63b8b7735de3e9c37f8705c67897eccadd1a4a317a637991a49631363d9c7",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1239806-wither-and-bloom",
+        "title": "Strixhaven: A Curriculum of Chaos",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3948",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3948-wither-and-bloom/",
+        "bodySha256": "9f275f8f1274abbc8adf834d33d69a173e1b65917d8eaa953f8b168af241be2b"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Увядшая виноградная лоза, свёрнутая кольцом.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:create-magen",
+      "entrySha256": "85b4d0251b8a32f19bb12891d18bb518ef3cd471dde16382ef14e386e3347dde",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/654073-create-magen",
+        "title": "Icewind Dale: Rime of the Frostmaiden",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3023",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3023-create-magen/",
+        "bodySha256": "39115f072f58941bc56f31dcd2415a36c6786c816c8d7acd25ba8dd224b86826"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Флакон ртути, человеческая кукла в натуральную величину и затейливый хрустальный жезл.",
+        "price": {
+          "kind": "stated",
+          "text": "Ртуть стоимостью 500 зм и хрустальный жезл стоимостью не менее 1500 зм."
+        },
+        "consumption": {
+          "kind": "partial",
+          "text": "Ртуть и кукла расходуются. Хрустальный жезл сохраняется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:draconic-transformation",
+      "entrySha256": "becd278242716356f8f840cdbec9a937f92c0c2371196c1821bb7f27241e2ff0",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1183863-draconic-transformation",
+        "title": "Fizban’s Treasury of Dragons",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3814",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3814-draconic-transformation/",
+        "bodySha256": "c8815445b86ede31f0f95101d260bc23a31d6d825ea8bc42f3b5d7f39e0ef704"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Статуэтка дракона.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 500 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:tether-essence",
+      "entrySha256": "52b0fd3d3d4543d89588ae57a261d7fb6cca00f4507fd56d2584cd79d8d50f5e",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416810-tether-essence",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2452",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2452-tether-essence/",
+        "bodySha256": "482fc34910dc6a23900152d7afdbd5830a9c6b689d7cd9e93059cb6242a3e2aa"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Катушка платинового шнура.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 250 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Катушка со шнуром расходуется."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:fizbans-platinum-shield",
+      "entrySha256": "d83aa674d493a6b5b7e1a750fd6718c30a027b2df8c89488a5bb55f5e354f033",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/1183864-fizbans-platinum-shield",
+        "title": "Fizban’s Treasury of Dragons",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3815",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3815-fizbans-platinum-shield/",
+        "bodySha256": "6f3e90600bc8cac4a06051ac01d3c30d09c1e2735b06e3fa0085cf2d81117610"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Покрытая платиной чешуйка дракона.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 500 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:gravity-fissure",
+      "entrySha256": "b6b0850ecc4040131b285563879c443e909d115b505a871b579fd3ae68ed3df1",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416801-gravity-fissure",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2451",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2451-gravity-fissure/",
+        "bodySha256": "437a3f218cf58a0118ed167627219435335d14ab4d6e3a92709962016bba48cb"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Горсть железных опилок.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:antagonize",
+      "entrySha256": "5bda774731a8c6ed512a2736facf9cc9a3471f7c931b2e3e20ebc8d445a2285e",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2158656-antagonize",
+        "title": "The Book of Many Things",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:4660",
+        "evidenceUrl": "https://5e14.dnd.su/spells/4660-antagonize/",
+        "bodySha256": "c58655bb1e7cf8dfbdba46012590d6a55dbe74185f6a9cf4e57d18a7077138f6"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Игральная карта с изображением плута.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:galders-tower",
+      "entrySha256": "53b6dd344664495d59185a0d28419fe4537655d7a3ab9c99d7acd969d58addc3",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/92693-galders-tower",
+        "title": "Lost Laboratory of Kwalish",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:3849",
+        "evidenceUrl": "https://5e14.dnd.su/spells/3849-galders-tower/",
+        "bodySha256": "4b9d9b18b94c1ee05313584d5bd5e71521f144a77a0de19f066155f3b0e86665"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кусочек камня, дерева или другого строительного материала.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:incite-greed",
+      "entrySha256": "2e8fc2a2b9b39bfd9bca4fbbfbbd6ff71e3bdbca0780aafb90af03fdb4c668c7",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/188121-incite-greed",
+        "title": "Acquisitions Incorporated",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:1923",
+        "evidenceUrl": "https://5e14.dnd.su/spells/1923-incite-greed/",
+        "bodySha256": "3ea3d94ea91a9032a4e1488284f3b8a973c999c3e03a869415fbd8c1b6ade8d0"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Драгоценный камень.",
+        "price": {
+          "kind": "stated",
+          "text": "Не менее 50 зм."
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:dark-star",
+      "entrySha256": "9eb4dc30d14744f54f01e169f64f66fab0c7b6e46965c915fab0c97accaba05f",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416800-dark-star",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2453",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2453-dark-star/",
+        "bodySha256": "565565d8c5c56f5ae5fe7ec379ae3e02f463cb515b470d40586f8494bd350f5d"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Осколок оникса и капля крови заклинателя.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Оба компонента расходуются."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:reality-break",
+      "entrySha256": "55b78567c9999033286884e7e3eaa6134920c41adc4204789869731838eadcd8",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416807-reality-break",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2454",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2454-reality-break/",
+        "bodySha256": "28c28d5e6dcea8bfb2d95a913b73b4f0337c9afb3549ccd611972192fa74265f"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кристаллическая призма.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:ravenous-void",
+      "entrySha256": "83d421263d3ce21cc9d3547cd7442427429ed0bf989812cbff3765c461b32e6a",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416806-ravenous-void",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2455",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2455-ravenous-void/",
+        "bodySha256": "376229a7887e280e53b1ddfe794935665111fe1ee9e12ce2656aeea20d8734bf"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Маленькая железная звезда с девятью лучами.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "legacy:2014:spell:time-ravage",
+      "entrySha256": "f026155d1abf1f0d81ead29c3c11c32d025b01990b8394a38e0ed93e0823f56e",
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/416811-time-ravage",
+        "title": "Explorer’s Guide to Wildemount",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:2456",
+        "evidenceUrl": "https://5e14.dnd.su/spells/2456-time-ravage/",
+        "bodySha256": "185acd1cab70c6934530909b5dc63ff193f3926370673c7e7ad7128ffa4b5d01"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Песочные часы с алмазной пылью.",
+        "price": {
+          "kind": "stated",
+          "text": "Алмазная пыль стоимостью не менее 5000 зм."
+        },
+        "consumption": {
+          "kind": "consumed",
+          "text": "Часы с алмазной пылью расходуются."
+        }
+      }
+    }
+  ]
+}
