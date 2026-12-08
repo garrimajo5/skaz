@@ -238,6 +238,12 @@ const batches = {
     'srd51:2014:spell:dispel-evil-and-good',
     'srd51:2014:spell:banishment',
   ],
+  'air-movement-and-falling': [
+    'srd51:2014:spell:fly',
+    'srd51:2014:spell:feather-fall',
+    'srd51:2014:spell:spider-climb',
+    'srd51:2014:spell:gaseous-form',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
