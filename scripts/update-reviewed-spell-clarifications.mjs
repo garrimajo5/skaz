@@ -352,6 +352,11 @@ const batches = {
     'srd51:2014:spell:burning-hands',
     'srd51:2014:spell:lightning-bolt',
   ],
+  'compulsion-confusion-and-beast-control': [
+    'srd51:2014:spell:compulsion',
+    'srd51:2014:spell:confusion',
+    'srd51:2014:spell:dominate-beast',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
