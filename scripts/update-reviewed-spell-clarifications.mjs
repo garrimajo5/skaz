@@ -228,6 +228,11 @@ const batches = {
     'srd51:2014:spell:mass-cure-wounds',
     'srd51:2014:spell:aid',
   ],
+  'armor-class-protection': [
+    'srd51:2014:spell:shield',
+    'srd51:2014:spell:shield-of-faith',
+    'srd51:2014:spell:barkskin',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

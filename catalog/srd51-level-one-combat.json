@@ -413,13 +413,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=179",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1; проверка защиты и класса доспеха 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 179.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 реакция, когда по тебе попадает атака или ты становишься целью Волшебной стрелы. Дистанция: на себя. Компоненты: V, S. Длительность: 1 раунд.\nДо начала твоего следующего хода получаешь +5 к КД, в том числе против вызвавшей реакцию атаки, и не получаешь урон от Волшебной стрелы.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 реакция, когда по тебе попадает атака или ты становишься целью Волшебной стрелы. Дистанция: на себя. Компоненты: V, S. Длительность: 1 раунд.\nДо начала твоего следующего хода получаешь +5 к КД, в том числе против вызвавшей реакцию атаки, и не получаешь урон от Волшебной стрелы.\nУточнение правил 2014. При обычном КД 16 реакция поднимает его до 21. Обычная атака с итогом 19, которая вызвала реакцию, становится промахом. Натуральная 20 попадает по общему правилу. Для «Волшебной стрелы» действует отдельное правило: ты не получаешь от неё урон, пока действует «Щит».",
       "links": [
         "srd51:2014:spell:magic-missile"
       ],
@@ -450,14 +450,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=179",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1; проверка защиты и класса доспеха 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 179.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 бонусное действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nВыбранное существо в пределах дистанции получает +2 к КД на время действия.\nМатериальный компонент: небольшой пергамент с отрывком священного текста.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 бонусное действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nВыбранное существо в пределах дистанции получает +2 к КД на время действия.\nМатериальный компонент: небольшой пергамент с отрывком священного текста.\nУточнение правил 2014. Бонус +2 применяется к КД выбранного существа. Например, КД 15 становится 17. Цель должна быть в пределах 60 футов при накладывании, а эффект длится при продолжающейся концентрации, максимум 10 минут. «Щит» даёт краткий бонус реакцией самому заклинателю.",
+      "links": [
+        "srd51:2014:spell:shield"
+      ],
       "spell": {
         "level": 1,
         "school": "abjuration",
