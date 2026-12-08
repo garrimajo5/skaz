@@ -249,6 +249,11 @@ const batches = {
     'srd51:2014:spell:arcane-lock',
     'srd51:2014:spell:knock',
   ],
+  'disguises-and-silent-image': [
+    'srd51:2014:spell:disguise-self',
+    'srd51:2014:spell:seeming',
+    'srd51:2014:spell:silent-image',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
