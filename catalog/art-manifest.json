@@ -16856,7 +16856,7 @@
     },
     {
       "id": "srd51:2014:spell:control-water",
-      "contentSha256": "8376f4cbabc2f5606d1b1ba8c2e7075f8c24c1fd4a10da3744696522229ad5c1",
+      "contentSha256": "b7887278cc55bf73dbe753135182ff6634e25535fc94d2b9ce973050e65ae8f4",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17340,7 +17340,7 @@
     },
     {
       "id": "srd51:2014:spell:freedom-of-movement",
-      "contentSha256": "b1655a1f2bef5c4a4bfe47828e482b5130d900d8a3783c49467ed7fdccc0489e",
+      "contentSha256": "029448aea00913b48f4b5eda91560a7c21edd21107d79bf9f38712fc11f9e782",
       "status": "accepted",
       "version": 1,
       "crop": {

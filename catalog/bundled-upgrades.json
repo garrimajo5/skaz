@@ -394,5 +394,17 @@
     "fromSha256": "326c5d9097f4fbbeeda14f69c071f2c1377eb789ebf2cba37fa69c3790ff7f38",
     "toSha256": "9888dc0984d331e7744f0f828cbcac6807bedb70c6f7bf97706c14f1a2b34ab0",
     "reason": "Показывает разный результат отмены мгновенной смерти и защиты от урона."
+  },
+  {
+    "id": "srd51:2014:spell:control-water",
+    "fromSha256": "8376f4cbabc2f5606d1b1ba8c2e7075f8c24c1fd4a10da3744696522229ad5c1",
+    "toSha256": "b7887278cc55bf73dbe753135182ff6634e25535fc94d2b9ce973050e65ae8f4",
+    "reason": "Раскрывает все варианты воздействия, повтор волны и отдельные условия существ и предметов из SRD 5.1."
+  },
+  {
+    "id": "srd51:2014:spell:freedom-of-movement",
+    "fromSha256": "46c2f4d162537ae5ed44b8ed243bb7303aa8cd805c0000b88faac4046e2fb4ac",
+    "toSha256": "f1e32c52f1d69b4537e589c4cecb71f8a691b6e430eca983a518c552f85dca1f",
+    "reason": "Различает отсутствие подводных штрафов, способ дыхания и перемещение по поверхности."
   }
 ]

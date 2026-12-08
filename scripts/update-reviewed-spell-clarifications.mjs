@@ -100,6 +100,10 @@ export const stabilizationSpellIds = [
   'srd51:2014:spell:gentle-repose',
   'srd51:2014:spell:death-ward',
 ];
+export const waterOptionSpellIds = [
+  'srd51:2014:spell:control-water',
+  'srd51:2014:spell:freedom-of-movement',
+];
 const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
 const installableReferenceIds = {
@@ -151,6 +155,7 @@ const batches = {
   'sage-advice-cover-and-attacks': coverAndAttackSpellIds,
   [hitPointBatch]: hitPointSpellIds,
   'stabilization-and-death-ward': stabilizationSpellIds,
+  'water-options-and-movement': waterOptionSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
