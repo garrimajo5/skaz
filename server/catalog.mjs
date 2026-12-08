@@ -1,4 +1,4 @@
-import {createSearchRank} from './catalog-search.mjs';
+import {createSearchRank, reviewedSpellSearchIds} from './catalog-search.mjs';
 import Casting from '../client/casting.js';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -532,7 +532,11 @@ export function createCatalog(db, { visible, preferred } = {}) {
 
     const personal = preferredIds ?? preferred?.() ?? new Set();
     const rank = createSearchRank(q, scope === 'text');
-    const matches = eligible.map(entry => ({ entry, rank: rank(entry) }))
+    const aliasIds = kind === null || kind === 'spell' ? reviewedSpellSearchIds(q) : undefined;
+    const matches = eligible.map(entry => ({
+      entry,
+      rank: aliasIds?.has(entry.id) && isReviewedCatalogEntry(entry) ? 0 : rank(entry),
+    }))
       .filter(match => Number.isFinite(match.rank));
     matches.sort(({entry:a,rank:rankA},{entry:b,rank:rankB}) => order ? order(a,b) : rankA - rankB
       || Number(personal.has(b.id)) - Number(personal.has(a.id))

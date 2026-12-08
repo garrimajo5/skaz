@@ -42,7 +42,7 @@ export function assertPlayableIndexedSpells(catalog, circleCounts) {
     assert.equal(card.ruleset,'5e-2014',id);
     assert.ok(!matchedIds.has(id),id);
     matchedIds.add(id);
-    matched.push({card, fields});
+    matched.push({card, fields, observationId: row.id});
   }
   assert.equal(matchedIds.size,expectedTotal);
   return matched;
