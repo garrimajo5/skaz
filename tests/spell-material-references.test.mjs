@@ -9,7 +9,22 @@ import {spellMaterialReferences,catalogWithMaterialReferences} from '../server/s
 const entries=validateCatalog(bundledCatalog().bundle),identify=entries.find(e=>e.name.en==='Identify'),nonMaterial=entries.find(e=>e.name.en==='Magic Missile');
 const command=(store,fields)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
 async function fixture(t,{authenticated=false,modified=false}={}){
- const store=openStore(':memory:');const p=store.catalog.previewBundled();if(!modified)store.catalog.installBundled({version:p.version});else store.catalog.importEntries({schemaVersion:1,entries:[{...identify,text:identify.text+' Личное исключение'}]},{apply:true});
+ const store=openStore(':memory:');
+ if(modified){
+  const selected=new Map([[identify.id,{...identify,text:identify.text+' Личное исключение'}]]);
+  for(const card of selected.values()){
+   for(const id of card.links){
+    if(selected.has(id))continue;
+    const related=entries.find(entry=>entry.id===id);
+    assert.ok(related,id);
+    selected.set(id,related);
+   }
+  }
+  store.catalog.importEntries({schemaVersion:1,entries:[...selected.values()]},{apply:true});
+ }else{
+  const preview=store.catalog.previewBundled();
+  store.catalog.installBundled({version:preview.version});
+ }
  const context=store.read().context;
  if(authenticated)store.access.apply({action:'bootstrap-owner',userId:'material-qa',displayName:'Material QA',campaignId:context.campaignId,characterId:context.characterId});
  const server=createApp(store,authenticated?{authenticate:req=>req.headers['x-test-user']==='material-qa'?'material-qa':null}:{});
@@ -32,7 +47,7 @@ test('catalog envelope is opt-in, limited to visible page and preserves base ent
  assert.deepEqual(store.read(),before);assert.deepEqual(store.history(),history);
 });
 test('modified same-ID spell remains readable locally but receives no shared material rule',async t=>{
- const {base}=await fixture(t,{modified:true});const result=await fetch(base+'/api/catalog?includeMaterials=1').then(r=>r.json());assert.equal(result.entries.length,1);assert.match(result.entries[0].text,/Личное исключение/);assert.deepEqual(result.materialReferences,[]);
+ const {base}=await fixture(t,{modified:true});const result=await fetch(base+'/api/catalog?q=Identify&includeMaterials=1').then(r=>r.json());assert.equal(result.entries.length,1);assert.match(result.entries[0].text,/Личное исключение/);assert.deepEqual(result.materialReferences,[]);
 });
 test('material enrichment cannot bypass sign-in, Origin, private entries or revoked character access',async t=>{
  const {store,base,context}=await fixture(t,{authenticated:true});const headers={'x-test-user':'material-qa'};
