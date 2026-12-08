@@ -8628,7 +8628,7 @@
     },
     {
       "id": "srd51:2014:spell:dominate-beast",
-      "contentSha256": "d9d8ef53d9bdd51266fab93d9667eee964a25f9037f99e150139a1448c7fc3f0",
+      "contentSha256": "41a1840c4129781f0a4d4d0e5639543790c0eddb7be026c6fdda720ea46e43b3",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16548,7 +16548,7 @@
     },
     {
       "id": "srd51:2014:spell:compulsion",
-      "contentSha256": "f655222a4a5b6130335372d61cb084e86f9c9829f014bc319e82a873f527e039",
+      "contentSha256": "c68f0e212e0563b2c06fc02173b28b5424157471907ef042bb7ad3c871f2a675",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16592,7 +16592,7 @@
     },
     {
       "id": "srd51:2014:spell:confusion",
-      "contentSha256": "4d69958622dc4d78488bdf037b4a0b364967dfc754ca1a376f4ee695eac25d1f",
+      "contentSha256": "ec1846feed915fc8babae1678e137fb90fc7e6a7ee5c90ee23ecd1b70afc2113",
       "status": "accepted",
       "version": 1,
       "crop": {
