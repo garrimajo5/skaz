@@ -120,7 +120,9 @@ const planarBindingId = 'srd51:2014:spell:planar-binding';
 const minorElementalsId = 'srd51:2014:spell:conjure-minor-elementals';
 const restorationAndCursesIds = ['srd51:2014:spell:greater-restoration', 'srd51:2014:spell:remove-curse'];
 const curseOptionsAndMemoryIds = ['srd51:2014:spell:bestow-curse', 'srd51:2014:spell:modify-memory'];
+const invisibilityReferencesBatch = 'invisibility-and-sight';
 const installableReferenceIds = {
+  [invisibilityReferencesBatch]: ['srd51:2014:item:robe-of-eyes'],
   [minorElementalsBatch]: [
     'srd51:2014:monster:magmin',
     'srd51:2014:monster:dust-mephit',
@@ -200,6 +202,12 @@ const batches = {
   'reincarnation-reference': ['srd51:2014:spell:reincarnate'],
   'restoration-and-curses': restorationAndCursesIds,
   'curse-options-and-memory': curseOptionsAndMemoryIds,
+  [invisibilityReferencesBatch]: [
+    'srd51:2014:spell:faerie-fire',
+    'srd51:2014:spell:invisibility',
+    'srd51:2014:spell:greater-invisibility',
+    'srd51:2014:spell:see-invisibility',
+  ],
   'restoration-curses-and-memory': [...restorationAndCursesIds, ...curseOptionsAndMemoryIds],
   'water-options-and-movement': waterOptionSpellIds,
   'illusion-effect-boundaries': illusionEffectSpellIds,

@@ -488,7 +488,7 @@
     },
     {
       "id": "srd51:2014:spell:invisibility",
-      "contentSha256": "706db7a2d4a67f34008ae29a8349290604127b7b123a13d9d157468472c916c6",
+      "contentSha256": "f1d6734cd5119c4a27925d4b0c31b07b14544e3317df289ecc3cb35b0f9c7c43",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8056,7 +8056,7 @@
     },
     {
       "id": "srd51:2014:spell:faerie-fire",
-      "contentSha256": "8f60494d65bc294e9a89ca11e034bea7263ac1686df29263b59267fe80ca3015",
+      "contentSha256": "cd222a07a64129cdc7f102df1235abde5d5d9302b4917617015aeb43abddb7cb",
       "status": "accepted",
       "version": 2,
       "crop": {
@@ -15668,7 +15668,7 @@
     },
     {
       "id": "srd51:2014:spell:see-invisibility",
-      "contentSha256": "4fbe18f4f7f9938ebfad23dab137be315cbe8b0b310ebe1060647cd72855edb2",
+      "contentSha256": "d7bf1b5a89f658a24870954bbcfd0d3447cc554a296a093d1be2b24758eb7262",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17472,7 +17472,7 @@
     },
     {
       "id": "srd51:2014:spell:greater-invisibility",
-      "contentSha256": "9473f706f6e01c51db93f60a1feb2f736126023fd2bc6c38f952ad318177eeb4",
+      "contentSha256": "309f2f72364785710860d5dabb9453bb5fad635e88d72d501b0fd0a2b26432e7",
       "status": "accepted",
       "version": 1,
       "crop": {
