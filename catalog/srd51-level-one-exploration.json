@@ -104,14 +104,18 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=146",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; проверка видимости и направления ветра 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 146.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: Концентрация, до 1 часа.\nСоздаёт сферу тумана радиусом 20 футов вокруг выбранной точки. Туман огибает углы, область сильно заслонена. Сохраняется до конца длительности или пока ветер со скоростью не менее 10 миль в час не рассеет его.\nЯчейка 2 уровня и выше: радиус увеличивается на 20 футов за каждый уровень ячейки выше первого.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: Концентрация, до 1 часа.\nСоздаёт сферу тумана радиусом 20 футов вокруг выбранной точки. Туман огибает углы, область сильно заслонена. Сохраняется до конца длительности или пока ветер со скоростью не менее 10 миль в час не рассеет его.\nЯчейка 2 уровня и выше: радиус увеличивается на 20 футов за каждый уровень ячейки выше первого.\nУточнение правил 2014. Туман закрывает обзор и при ярком свете. Тёмное зрение помогает при слабом освещении и обычной темноте, но само по себе не даёт видеть сквозь плотный туман. Радиус сферы составляет 20 футов при ячейке 1-го круга, 40 футов при ячейке 2-го и 60 футов при ячейке 3-го.",
+      "links": [
+        "srd51:2014:mechanic:vision-light",
+        "srd51:2014:spell:darkness",
+        "srd51:2014:spell:gust-of-wind"
+      ],
       "spell": {
         "level": 1,
         "school": "conjuration",
