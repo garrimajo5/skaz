@@ -200,7 +200,7 @@
   {
     "id": "srd51:2014:spell:conjure-animals",
     "fromSha256": "84bb927222f05615072dfa81d63614adcf6c16dcc7e7c6f0b0cb27c302b0c0b2",
-    "toSha256": "72758d0d9d58e1556fa9b920821750f347e339b60d075bc2219313d3425bca4c",
+    "toSha256": "43b062fea2cfb75acd326023db5a2bcd3af1e3997f76dd00279b38056097d0b9",
     "reason": "В карточке разъяснены выбор зверей, отдельные существа и тип урона по Sage Advice 2.7."
   },
   {
@@ -440,7 +440,7 @@
   {
     "id": "srd51:2014:spell:conjure-animals",
     "fromSha256": "f80051ec71d5f8c532e7bba67fae851c2f868ced928bc299bf51832107ff3c6d",
-    "toSha256": "72758d0d9d58e1556fa9b920821750f347e339b60d075bc2219313d3425bca4c",
+    "toSha256": "43b062fea2cfb75acd326023db5a2bcd3af1e3997f76dd00279b38056097d0b9",
     "reason": "Показывает четыре порога опасности на открываемых примерах и уточняет общие ходы призыва."
   },
   {

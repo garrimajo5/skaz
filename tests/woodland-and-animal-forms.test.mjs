@@ -34,6 +34,7 @@ test('the 2014 group summons retain distinct types, slot bonuses, materials, and
   const beastSpell = stock.get(animals);
   const feySpell = stock.get(woodland);
   assert.match(beastSpell.text, /звери также считаются феями/);
+  assert.match(beastSpell.text, /в видимых свободных местах в пределах дистанции/);
   assert.match(beastSpell.text, /5-го круга удваивает.*7-го — утраивает, 9-го — увеличивает вчетверо/);
   assert.match(beastSpell.text, /Конкретных зверей определяет мастер.*рой не подходит/);
   assert.match(feySpell.text, /6-го круга удваивает.*ячейка 8-го — утраивает/);
