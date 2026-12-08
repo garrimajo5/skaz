@@ -12676,7 +12676,7 @@
     },
     {
       "id": "srd51:2014:spell:commune",
-      "contentSha256": "840a56a9b53e4347fb893fd0354706b39a0e6f0e4694d9c7eab5d272f10232a7",
+      "contentSha256": "3add4a3869bdf1566a6c54edc08d222c2caaa271b0ed62e07147fcefc757c3d3",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12720,7 +12720,7 @@
     },
     {
       "id": "srd51:2014:spell:commune-with-nature",
-      "contentSha256": "7b177c9e8c57a8319ecd80cd1fd2ce443ad42654b8ff46bdbdb1609b8e6818cd",
+      "contentSha256": "4706091a4fb1ffd4a485aa9e92a3fb485e435c3af68dd7068eb3578f8c0b1e84",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16768,7 +16768,7 @@
     },
     {
       "id": "srd51:2014:spell:contact-other-plane",
-      "contentSha256": "8b9077854ef4e46a19ce375d29f6f9556458224a8461547d6a1a5f6f18230a3f",
+      "contentSha256": "79a034386316f351a602db180159190f7225a704b3ffde794e7aa01564d099c8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17032,7 +17032,7 @@
     },
     {
       "id": "srd51:2014:spell:divination",
-      "contentSha256": "c045bc0967ec6a8194648113518f7538284cd94484e1663cccae88c88c70496f",
+      "contentSha256": "f80015af10f363071078e1f6a264b322d0acf03d7429587d94150b25b1174440",
       "status": "accepted",
       "version": 1,
       "crop": {

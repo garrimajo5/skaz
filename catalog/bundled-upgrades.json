@@ -1030,5 +1030,29 @@
     "fromSha256": "739a0b734510c3eb0c8618aa73082b35f8eab78b9dad6f7a96010a845aecb9c9",
     "toSha256": "4f7a50d215d4a0782f58203fe836f3d63c4586c7a16116292188af5ce4e2c835",
     "reason": "Отличает направление движения и границы, включая форму и воду."
+  },
+  {
+    "id": "srd51:2014:spell:divination",
+    "fromSha256": "c045bc0967ec6a8194648113518f7538284cd94484e1663cccae88c88c70496f",
+    "toSha256": "f80015af10f363071078e1f6a264b322d0acf03d7429587d94150b25b1174440",
+    "reason": "Отличает правдивый исход от случайного ответа, срок события и расход."
+  },
+  {
+    "id": "srd51:2014:spell:commune",
+    "fromSha256": "840a56a9b53e4347fb893fd0354706b39a0e6f0e4694d9c7eab5d272f10232a7",
+    "toSha256": "2f0e65f720881ea3de348b3f41a3979a0b4e7b4ad635650a0b87d7cfe17a9bf0",
+    "reason": "Различает отсутствие ответа, границу знания и повторное прорицание."
+  },
+  {
+    "id": "srd51:2014:spell:commune-with-nature",
+    "fromSha256": "7b177c9e8c57a8319ecd80cd1fd2ce443ad42654b8ff46bdbdb1609b8e6818cd",
+    "toSha256": "4706091a4fb1ffd4a485aa9e92a3fb485e435c3af68dd7068eb3578f8c0b1e84",
+    "reason": "Показывает пределы среды, объём ответа и различие с разговором."
+  },
+  {
+    "id": "srd51:2014:spell:contact-other-plane",
+    "fromSha256": "8bee4607115645a62aefd41dfdcc2e913f48a581d638e9680e039742abd1852c",
+    "toSha256": "5d81f5964abf6f535f18eb6dee460e91930becbae73fd3fff3f353c66757ea5b",
+    "reason": "Отличает спасбросок, число вопросов и срок или средство прекращения состояния."
   }
 ]
