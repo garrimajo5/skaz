@@ -40,6 +40,13 @@ export const sageAdviceSpellIds = [
   'srd51:2014:spell:dispel-magic',
   'srd51:2014:spell:heroism',
 ];
+export const sageAdviceSpellDetailIds = [
+  'srd51:2014:spell:misty-step',
+  'srd51:2014:spell:polymorph',
+  'srd51:2014:spell:minor-illusion',
+  'srd51:2014:spell:suggestion',
+  'srd51:2014:spell:hideous-laughter',
+];
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
@@ -50,6 +57,7 @@ const batches = {
   'phb-spell-boundaries': phbSpellBoundaryIds,
   'darkvision-reference': darkvisionReferenceIds,
   'sage-advice-dispel-and-heroism': sageAdviceSpellIds,
+  'sage-advice-spell-details': sageAdviceSpellDetailIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {

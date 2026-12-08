@@ -14507,13 +14507,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=154",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 154.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "7ef67f07031f6baf1e4177f50074ff50d9b0f5a57499fc6afff751199f2db3f6"
+    "contentSha256": "2fdc5624225d9d87e76f4e34ec458211ac00472e3e7e39ea167b23c240ad3bde"
   },
   {
     "id": "srd51:2014:spell:hold-monster",
@@ -15381,13 +15381,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=164",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz utility subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 164, 165.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "0d427b85ae798f700d6612779e7ac5c245d18612ad0bd5aa6e2ad507b0500faa"
+    "contentSha256": "aff370f4143c64bedcf6b1072717915786faa1b92ba86cc70504476cd17b208c"
   },
   {
     "id": "srd51:2014:spell:mirage-arcane",
@@ -15457,13 +15457,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=165",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 165, 166.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "73348d41a657a9af50d2441678dcbf5c6efb3bd2b6c032a30aef8f223cad09b8"
+    "contentSha256": "b5d3b090f36f560e29a7b72a3e191005d39c27a85260f1e23d351744ad6bdaeb"
   },
   {
     "id": "srd51:2014:spell:modify-memory",
@@ -15723,13 +15723,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=169",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 169.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "b57333d661c40571ecefb6e6804ed0c933e228d24b6958ef0ac3411597ec6fd4"
+    "contentSha256": "a398008de8a56e89e502b2c0527c97000704ef2b4ce8243e5fb9686f50ac5b9b"
   },
   {
     "id": "srd51:2014:spell:power-word-kill",
@@ -16863,13 +16863,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=183",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 183, 184.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "62efd7dfae01938b4b67a2850c85cf2fc38f6b23cc1739cf54c710e1b643ec85"
+    "contentSha256": "65b1991b6fbec731b927ccc4abb485ac9010fa616e9515fdc702dcd4dfa48057"
   },
   {
     "id": "srd51:2014:spell:sunbeam",

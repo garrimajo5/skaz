@@ -5,13 +5,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceSpellDetailIds, sageAdviceSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
 const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId,
   ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds,
-  ...phbSpellBoundaryIds, ...darkvisionReferenceIds, ...sageAdviceSpellIds]);
+  ...phbSpellBoundaryIds, ...darkvisionReferenceIds, ...sageAdviceSpellIds, ...sageAdviceSpellDetailIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
@@ -32,6 +32,52 @@ function fixture(t, changes = entries => entries) {
   const rows = () => database.prepare('SELECT * FROM catalog_entries ORDER BY id').all();
   return { database, catalog, rows };
 }
+
+test('2014 Sage Advice preserves five spells and explains their specific limits', t => {
+  const cards = sageAdviceSpellDetailIds.map(id => reviewedCards.find(entry => entry.id === id));
+  const [mistyStep, polymorph, illusion, suggestion, laughter] = cards;
+  assert.match(mistyStep.text, /Вместе с тобой телепортируется надетое и несомое снаряжение/);
+  assert.match(polymorph.text, /может продолжать концентрацию на заклинании, наложенном до превращения/);
+  assert.match(polymorph.text, /уже действующие на цели, сохраняются при замене её характеристик/);
+  assert.match(illusion.text, /неподвижный предмет.*Туман и другие атмосферные явления/);
+  assert.match(suggestion.text, /Вначале произнеси словесный компонент.*Само внушение произнеси отдельно следом/);
+  assert.match(laughter.text, /становится недееспособной, даже если она не может упасть ничком/);
+  for (const card of cards) {
+    const old = priorById.get(card.id);
+    assert.ok(card.text.startsWith(old.text + '\nРазъяснение Sage Advice для правил 2014. '));
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual(card.links, old.links);
+    assert.deepEqual({ ...card.source, version: old.source.version }, old.source);
+  }
+  const materials = new Map(spellMaterialReferences(cards).map(item => [item.catalogId, item.materials.description]));
+  assert.deepEqual(new Set(materials.keys()), new Set(cards.slice(1).map(card => card.id)));
+  assert.equal(materials.get(polymorph.id), 'Кокон гусеницы.');
+  assert.match(materials.get(illusion.id), /шерст/i);
+  assert.match(materials.get(suggestion.id), /язык змеи/i);
+  assert.match(materials.get(laughter.id), /перо/i);
+
+  const { database, catalog, rows } = fixture(t);
+  updateReviewedSpellClarifications(database, '--apply', 'sage-advice-dispel-and-heroism');
+  const previous = rows();
+  const batch = 'sage-advice-spell-details';
+  const update = mode => updateReviewedSpellClarifications(database, mode, batch);
+  assert.deepEqual(new Set(update('--preview').pending), new Set(sageAdviceSpellDetailIds));
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--apply').changed, 5);
+  assert.equal(update('--apply').changed, 0);
+  const lookup = id => catalog.lookup(new URLSearchParams({ id }));
+  for (const card of cards) assert.deepEqual(lookup(card.id).entry, card);
+  assert.deepEqual(lookup(polymorph.id).related.map(item => item.id), ['srd51:2014:mechanic:concentration']);
+  assert.equal(update('--rollback').changed, 5);
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--rollback').changed, 0);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === polymorph.id
+    ? { ...entry, text: 'Условие мастера о превращении.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', batch), /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
+});
 
 test('2014 Sage Advice explains dispelling one target and suppression of fright', t => {
   const [dispel, heroism] = sageAdviceSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
