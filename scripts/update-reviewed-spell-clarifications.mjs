@@ -63,7 +63,20 @@ export const sageAdviceAreaEntrySpellIds = [
   'phb:2014:spell:cloud-of-daggers',
   'srd51:2014:spell:spirit-guardians',
 ];
+export const sageAdviceAreaEffectSpellIds = [
+  'srd51:2014:spell:sleet-storm',
+  'srd51:2014:spell:black-tentacles',
+  'srd51:2014:spell:cloudkill',
+  'srd51:2014:spell:blade-barrier',
+  'srd51:2014:spell:forbiddance',
+];
 const areaEntryBatch = 'sage-advice-area-entry';
+const areaEffectsBatch = 'sage-advice-area-effects';
+const areaHistory = 'history/2026-12-08/';
+const priorFiles = {
+  [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
+  [areaEffectsBatch]: areaHistory + 'spell-area-effects-prior.json',
+};
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
@@ -78,6 +91,7 @@ const batches = {
   'sage-advice-conjuration': sageAdviceConjurationSpellIds,
   'sage-advice-damage-and-actions': sageAdviceDamageAndActionSpellIds,
   [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
+  [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
@@ -87,15 +101,21 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
 
   const { bundle, upgrades } = bundledCatalog();
   const readCatalog = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
-  const prior = readCatalog(batch === areaEntryBatch
-    ? 'history/2026-12-08/spell-area-entry-prior.json'
-    : 'history/2026-11-28/bundled-catalog.json');
-  const currentEntries = batch === areaEntryBatch
-    ? [...bundle.entries, ...readCatalog('phb-2014-spell-summaries-2-5.json').entries]
-    : bundle.entries;
+  const prior = readCatalog(priorFiles[batch] ?? 'history/2026-11-28/bundled-catalog.json');
+  let currentEntries = bundle.entries;
+  let knownUpgrades = upgrades;
+  if (batch === areaEntryBatch) {
+    currentEntries = [...currentEntries, ...readCatalog('phb-2014-spell-summaries-2-5.json').entries];
+    knownUpgrades = [...upgrades, ...reviewedSupplementalUpgrades()];
+  }
+  if (batch === 'phb-errata-notes') {
+    // The earlier batch stops at the exact Sleet Storm version that preceded Sage Advice.
+    const sleet = readCatalog(priorFiles[areaEffectsBatch]).entries.find(entry => entry.id === 'srd51:2014:spell:sleet-storm');
+    currentEntries = currentEntries.map(entry => entry.id === sleet.id ? sleet : entry);
+    knownUpgrades = [...upgrades, ...readCatalog(areaHistory + 'spell-area-effects-historic-upgrades.json')];
+  }
   const selected = entries => validateCatalog({ schemaVersion: 1, entries: entries.filter(entry => ids.includes(entry.id)) });
   const previousCards = selected(prior.entries);
-  const knownUpgrades = batch === areaEntryBatch ? [...upgrades, ...reviewedSupplementalUpgrades()] : upgrades;
   const targets = selected(currentEntries).map(next => {
     const previous = previousCards.find(entry => entry.id === next.id);
     if (!isKnownBundledUpgrade(previous, next, knownUpgrades)) throw new Error('Missing reviewed version pair for ' + next.id);

@@ -11999,13 +11999,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=121",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; Sage Advice v2.7: области; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 121.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "6888c7c60ac771d35154bf2dd961d22da482016ac2435b4770243996761c1dfc"
+    "contentSha256": "305223abf28d6cc32be5cc5b503a1cf2f91e3dfb4a8b5cef5892473945b97880"
   },
   {
     "id": "srd51:2014:spell:blade-barrier",
@@ -12018,13 +12018,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=122",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-six v1",
+      "version": "5.1; checked 2026-10-19; skaz level-six v1; Sage Advice v2.7: области; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 122.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "b3e4feab587c27161a65aa680a5471ff66c24c51cd97f6074b7cd1f671a818c2"
+    "contentSha256": "30999e81b5bec136a75430de42680fbaf6bfd4904669b7f9fa3448e7f4f58b14"
   },
   {
     "id": "srd51:2014:spell:bless",
@@ -12322,13 +12322,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=125",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; Sage Advice v2.7: области; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 125.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "c5d26093f1fa7b68768aeed958f3b8904f1f473cae9216c2e8c323a6c3a38cba"
+    "contentSha256": "2d96be91f844cadce99bbad5ddf26a5d754bb4600398e7dbe89477476ee531c3"
   },
   {
     "id": "srd51:2014:spell:color-spray",
@@ -13899,13 +13899,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=146",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-six v1",
+      "version": "5.1; checked 2026-10-19; skaz level-six v1; Sage Advice v2.7: области; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 146.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "fb4430f23e789ade5419b2ec6559a388726b98004e4bdf090e9780c89dbbc195"
+    "contentSha256": "e1741ee3e097ed089ac55d480969919e823ca2e82fdd31aa1f836e06d0158945"
   },
   {
     "id": "srd51:2014:spell:forcecage",
@@ -16597,13 +16597,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=180",
       "title": "System Reference Document 5.1",
-      "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
+      "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08; Sage Advice v2.7: области; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 180.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "c6df3889f0408badcc616512a3042ee3640b70ea72dfd82259a6ee99f83a3381"
+    "contentSha256": "3ff383073a7a6117970cd213256aa70bcff1667cec74126ca95a748f8cf0e275"
   },
   {
     "id": "srd51:2014:spell:slow",

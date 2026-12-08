@@ -5,8 +5,8 @@
   "inputSha256": {
     "catalog/resource-rule-source-evidence-2014.json": "053ca09778a83a15e45bf19436da893e3155fde268b99d34c2c47442d82b601a",
     "catalog/srd51-level-one-combat.json": "29e3642152ddb13c1f7692f9ca263e55eb5694d130e89775d01f249ab9ca8b87",
-    "catalog/srd51-level-three.json": "627b156233dd2f05f539aaa5f402dfd978bb05a029ac16bb79e7d6fa5562a119",
-    "catalog/srd51-level-four.json": "a0f6b4e7ddc1a833391d73eac5edee88e5c45f6dfabf24b9ee5b04c1cc46f85f"
+    "catalog/srd51-level-three.json": "d1c176f14d9899cf69e53fa889260c551c5855714969bf7b0e4c66447836a6f5",
+    "catalog/srd51-level-four.json": "52db73a03f9bb7b6bd0f95ee5f9b756ef2fbca12551ceae2fb666b844541748a"
   },
   "srdPdfSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
   "itemSpellGeneral": {
