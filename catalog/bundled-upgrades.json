@@ -238,5 +238,17 @@
     "fromSha256": "fc5a5e44c26b3b984d6895543416c0d51ced40dc48c3240a236410cb1f1f0b89",
     "toSha256": "2fbcd7ee12dbfdec3d39d2a70e1addcc2e5e7bd2a89a031146317c229394aa80",
     "reason": "В карточке разъяснены доступные действия после провала по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:moonbeam",
+    "fromSha256": "9f2739a42a159cb8583efd1f486b7f5c4d8fdbe9520af17b0b3787c1e6f2f179",
+    "toSha256": "ff659cb307c23092130e2a7b8f3de38dc2d433adeba7b0f03b13059c9cca0aef",
+    "reason": "2014 Sage Advice: distinguish entering an area from an area moving to the creature"
+  },
+  {
+    "id": "srd51:2014:spell:spirit-guardians",
+    "fromSha256": "ba12487ffc8e086e013af2b4529e4417294fd2db5302fa7b32ef06d317ae2acc",
+    "toSha256": "d84116891da019c6b98764f9dc8af951e57a6fcbeb4455220c1d7bfd8d37b422",
+    "reason": "2014 Sage Advice: distinguish entering an area from an area moving to the creature"
   }
 ]
