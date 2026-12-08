@@ -1,0 +1,8 @@
+[
+  {
+    "id": "srd51:2014:spell:conjure-minor-elementals",
+    "fromSha256": "9d070631fc260f4a576b396177a3ea64d227b45db9c6756770c378d88cc8474b",
+    "toSha256": "79ee319984d1720a3776b4560ce8a5959c2040638845a58f4eda39155c51ec91",
+    "reason": "В карточке разделён выбор группы и выбор конкретных элементалей по Sage Advice 2.7."
+  }
+]
