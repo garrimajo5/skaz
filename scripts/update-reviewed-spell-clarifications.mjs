@@ -322,6 +322,13 @@ const batches = {
     'srd51:2014:spell:enthrall',
     'srd51:2014:spell:fear',
   ],
+  'questions-thoughts-and-truth': [
+    'srd51:2014:spell:detect-thoughts',
+    'srd51:2014:spell:zone-of-truth',
+    'srd51:2014:spell:speak-with-dead',
+    'srd51:2014:spell:speak-with-animals',
+    'srd51:2014:spell:speak-with-plants',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
