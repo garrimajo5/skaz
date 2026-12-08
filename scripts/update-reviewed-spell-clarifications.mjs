@@ -95,6 +95,11 @@ export const hitPointSpellIds = [
   'srd51:2014:spell:polymorph',
   'srd51:2014:spell:disintegrate',
 ];
+export const stabilizationSpellIds = [
+  'srd51:2014:spell:spare-the-dying',
+  'srd51:2014:spell:gentle-repose',
+  'srd51:2014:spell:death-ward',
+];
 const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
 const installableReferenceIds = {
@@ -145,6 +150,7 @@ const batches = {
   [giantInsectBatch]: ['srd51:2014:spell:giant-insect'],
   'sage-advice-cover-and-attacks': coverAndAttackSpellIds,
   [hitPointBatch]: hitPointSpellIds,
+  'stabilization-and-death-ward': stabilizationSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 

@@ -12911,13 +12911,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=133",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка границ стабилизации и защиты 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 133.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "326c5d9097f4fbbeeda14f69c071f2c1377eb789ebf2cba37fa69c3790ff7f38"
+    "contentSha256": "9888dc0984d331e7744f0f828cbcac6807bedb70c6f7bf97706c14f1a2b34ab0"
   },
   {
     "id": "srd51:2014:spell:delayed-blast-fireball",
@@ -14051,13 +14051,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=148",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ стабилизации и защиты 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 148, 149.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "5ff9e35d927efce095de28cb01ef9f272b48f889a052e6e72bdd5fe4f675ec7c"
+    "contentSha256": "8be37f71c04e98a54d6a0ea82624e74acc0568c870c273e4740313944ccb3e4e"
   },
   {
     "id": "srd51:2014:spell:giant-insect",
@@ -16635,13 +16635,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=181",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка границ стабилизации и защиты 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 181.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "0a305c1b0fc531aec350f66b71dd414d65fa5cefa2f3e40bea0915df9c3ee779"
+    "contentSha256": "ba0bbe78dc5b8a4e020a6a581221068aa9b3950ea300322ae96598cd5d8db848"
   },
   {
     "id": "srd51:2014:spell:speak-with-animals",

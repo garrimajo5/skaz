@@ -477,14 +477,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=181",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка границ стабилизации и защиты 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 181.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S. Длительность: Мгновенно.\nЖивое существо с 0 хитов, которого касаешься, становится стабильным. На нежить и конструктов не действует.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S. Длительность: Мгновенно.\nЖивое существо с 0 хитов, которого касаешься, становится стабильным. На нежить и конструктов не действует.\nУточнение правил 2014. У стабильной цели остаётся 0 хитов. Оба счётчика спасбросков от смерти сбрасываются. Пока цель стабильна, она не бросает эти спасброски. Получение урона прекращает стабильность.",
+      "links": [
+        "srd51:2014:mechanic:death-saving-throws"
+      ],
       "spell": {
         "level": 0,
         "school": "necromancy",
