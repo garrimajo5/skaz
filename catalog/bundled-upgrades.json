@@ -1016,7 +1016,7 @@
   {
     "id": "srd51:2014:spell:find-traps",
     "fromSha256": "607b2369a7656b7db98392d7e017d917a264c4983ec68e8cf3560169276329b3",
-    "toSha256": "35bdedf752e947289f6d2684419f734d281afb4feacf18af01b572bfe6bdf6e1",
+    "toSha256": "b23e04c61fa35438d0b4e36bc37ca89e2da901524a372ca7225c534d684f7a83",
     "reason": "Отличает наличие и характер опасности от её точной позиции."
   },
   {
