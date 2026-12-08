@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "published-Rise-of-Tiamat-supplement-spell-sections",
+  "sources": [
+    {
+      "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf",
+      "sha256": "d0a2214144644ef6d32bba86ac14b35325993904de6cb89092e1d00c5b3fe161",
+      "bytes": 1105040,
+      "release": "October 2014 (version 1)",
+      "spellPages": [
+        29,
+        37
+      ]
+    },
+    {
+      "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement_Printer.pdf",
+      "sha256": "59d549ebcf6cd92d6ea658ec83e040873af96240ac88c2f45c4cbe2947474761",
+      "bytes": 903122,
+      "release": "October 2014 (version 1)",
+      "spellPages": [
+        29,
+        37
+      ]
+    },
+    {
+      "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplementv0.2.pdf",
+      "sha256": "2c62ba3605753f6e0e8c825a4a4ac4c816d4c6e4f38370c9edc5152364083e60",
+      "bytes": 852183,
+      "release": "November 5, 2014 (version 2)",
+      "spellPages": [
+        30,
+        38
+      ]
+    }
+  ],
+  "normalizedSpellPageSha256": [
+    "736ea68435f914bf4dd003f5c37dafb572149fe0358b57c2d392c61d78c4f8bc",
+    "1fcc84513e11999ce1498bb5af019210e52778955b1ba34ba8f7c1c9975a8522",
+    "be3eee86c21c32a1dd72f680834da874f28b3ae79ab5a38c72f6221e05ce8ec6",
+    "0ee1b1fad527cd053ca40c772ffac720ad6c05c444a38556d5ed4b212aa35038",
+    "69f2bb11faddc907de528f1893bf74a07dbe535079a2b9cbe15542d5bd777ba7",
+    "05c36bb0c58944e513aec3105003ab2a9c1e434292526d476bb32525779bfc4c",
+    "1256f88e6ab6f5947af549c1580e5ca0e88d240a05a84216dbdd6d2367b8d79f",
+    "2ec802e702d60d871dad311d9f642bdebeb196132fbe548c9ec690af1a26c720",
+    "f41737c796e8f2a53600cc5bab0d2157048b595cc593f0f5df1994b94a85165e"
+  ],
+  "spellHeadings": {
+    "Animal Messenger": {
+      "spellId": "srd51:2014:spell:animal-messenger",
+      "level": 2,
+      "pageOffset": 0
+    },
+    "Animate Dead": {
+      "spellId": "srd51:2014:spell:animate-dead",
+      "level": 3,
+      "pageOffset": 0
+    },
+    "Animate Objects": {
+      "spellId": "srd51:2014:spell:animate-objects",
+      "level": 5,
+      "pageOffset": 0
+    },
+    "Call Lightning": {
+      "spellId": "srd51:2014:spell:call-lightning",
+      "level": 3,
+      "pageOffset": 1
+    },
+    "Chromatic Orb": {
+      "spellId": "phb:2014:spell:chromatic-orb",
+      "level": 1,
+      "pageOffset": 1
+    },
+    "Cloud of Daggers": {
+      "spellId": "phb:2014:spell:cloud-of-daggers",
+      "level": 2,
+      "pageOffset": 1
+    },
+    "Cloudkill": {
+      "spellId": "srd51:2014:spell:cloudkill",
+      "level": 5,
+      "pageOffset": 1
+    },
+    "Color Spray": {
+      "spellId": "srd51:2014:spell:color-spray",
+      "level": 1,
+      "pageOffset": 1
+    },
+    "Confusion": {
+      "spellId": "srd51:2014:spell:confusion",
+      "level": 4,
+      "pageOffset": 2
+    },
+    "Continual Flame": {
+      "spellId": "srd51:2014:spell:continual-flame",
+      "level": 2,
+      "pageOffset": 2
+    },
+    "Detect Thoughts": {
+      "spellId": "srd51:2014:spell:detect-thoughts",
+      "level": 2,
+      "pageOffset": 2
+    },
+    "Divine Word": {
+      "spellId": "srd51:2014:spell:divine-word",
+      "level": 7,
+      "pageOffset": 2
+    },
+    "Enlarge/Reduce": {
+      "spellId": "srd51:2014:spell:enlarge-reduce",
+      "level": 2,
+      "pageOffset": 3
+    },
+    "Evard’s Black Tentacles": {
+      "spellId": "srd51:2014:spell:black-tentacles",
+      "level": 4,
+      "pageOffset": 3
+    },
+    "Feather Fall": {
+      "spellId": "srd51:2014:spell:feather-fall",
+      "level": 1,
+      "pageOffset": 3
+    },
+    "Fire Shield": {
+      "spellId": "srd51:2014:spell:fire-shield",
+      "level": 4,
+      "pageOffset": 3
+    },
+    "Gaseous Form": {
+      "spellId": "srd51:2014:spell:gaseous-form",
+      "level": 3,
+      "pageOffset": 3
+    },
+    "Glyph of Warding": {
+      "spellId": "srd51:2014:spell:glyph-of-warding",
+      "level": 3,
+      "pageOffset": 4
+    },
+    "Hold Monster": {
+      "spellId": "srd51:2014:spell:hold-monster",
+      "level": 5,
+      "pageOffset": 4
+    },
+    "Legend Lore": {
+      "spellId": "srd51:2014:spell:legend-lore",
+      "level": 5,
+      "pageOffset": 4
+    },
+    "Magic Jar": {
+      "spellId": "srd51:2014:spell:magic-jar",
+      "level": 6,
+      "pageOffset": 4
+    },
+    "Magic Mouth": {
+      "spellId": "srd51:2014:spell:magic-mouth",
+      "level": 2,
+      "pageOffset": 5
+    },
+    "Mirror Image": {
+      "spellId": "srd51:2014:spell:mirror-image",
+      "level": 2,
+      "pageOffset": 5
+    },
+    "Mislead": {
+      "spellId": "srd51:2014:spell:mislead",
+      "level": 5,
+      "pageOffset": 5
+    },
+    "Move Earth": {
+      "spellId": "srd51:2014:spell:move-earth",
+      "level": 6,
+      "pageOffset": 6
+    },
+    "Phantasmal Force": {
+      "spellId": "phb:2014:spell:phantasmal-force",
+      "level": 2,
+      "pageOffset": 6
+    },
+    "See Invisibility": {
+      "spellId": "srd51:2014:spell:see-invisibility",
+      "level": 2,
+      "pageOffset": 6
+    },
+    "Seeming": {
+      "spellId": "srd51:2014:spell:seeming",
+      "level": 5,
+      "pageOffset": 6
+    },
+    "Sending": {
+      "spellId": "srd51:2014:spell:sending",
+      "level": 3,
+      "pageOffset": 7
+    },
+    "Slow": {
+      "spellId": "srd51:2014:spell:slow",
+      "level": 3,
+      "pageOffset": 7
+    },
+    "Speak with Animals": {
+      "spellId": "srd51:2014:spell:speak-with-animals",
+      "level": 1,
+      "pageOffset": 7
+    },
+    "Speak with Plants": {
+      "spellId": "srd51:2014:spell:speak-with-plants",
+      "level": 3,
+      "pageOffset": 7
+    },
+    "Stinking Cloud": {
+      "spellId": "srd51:2014:spell:stinking-cloud",
+      "level": 3,
+      "pageOffset": 7
+    },
+    "Stone Shape": {
+      "spellId": "srd51:2014:spell:stone-shape",
+      "level": 4,
+      "pageOffset": 7
+    },
+    "Water Breathing": {
+      "spellId": "srd51:2014:spell:water-breathing",
+      "level": 3,
+      "pageOffset": 8
+    },
+    "Wish": {
+      "spellId": "srd51:2014:spell:wish",
+      "level": 9,
+      "pageOffset": 8
+    },
+    "Zone of Truth": {
+      "spellId": "srd51:2014:spell:zone-of-truth",
+      "level": 2,
+      "pageOffset": 8
+    }
+  },
+  "permanentImageCrossReference": {
+    "label": "Permanent Image",
+    "pageOffset": 6,
+    "spellId": "srd51:2014:spell:major-image",
+    "level": 3,
+    "section": "higher-slot-casting"
+  },
+  "counts": {
+    "spellHeadings": 37,
+    "throughFifthCircle": 33,
+    "separateCrossReferences": 1
+  },
+  "inputSha256": {
+    "scripts/audit-hotdq-spell-supplements-2014.py": "5a420448236158f63aa7974b583c7072b181fc56f2aea5cdac5bfff1f2d2b01c"
+  }
+}
