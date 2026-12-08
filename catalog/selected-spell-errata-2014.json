@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "selected-phb-errata-through-fifth-circle",
+  "scope": "phb-spell-section-errata-through-fifth-circle",
   "sources": {
     "srd": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
@@ -12,6 +12,18 @@
       "sha256": "0c49e2c9c90c9dede38346874c8fda9ff39ce8a715d71aedc5bd1d1e4321014e",
       "version": "3.0 (2021), Player Handbook 2014"
     }
+  },
+  "spellSectionCounts": {
+    "spellHeadings": 28,
+    "throughFifthCircle": 17,
+    "higherCircle": 11,
+    "spellListHeadings": 2
+  },
+  "darkvisionAdventuringRule": {
+    "mechanicId": "srd51:2014:mechanic:darkvision",
+    "errataPdfPage": 4,
+    "playerHandbookPage": 183,
+    "errataBlockSha256": "f65b2040600ad2c800d24cfc8551127c3bb951782daefee967e6ae05174b22c0"
   },
   "witnesses": [
     {
@@ -51,6 +63,20 @@
       "difference": "blindness-end-time",
       "srdBodySha256": "1373c1f6569150f15b85067fe43ffb1e631ee1c86ebc394e92e6a4e95a1de059",
       "errataBlockSha256": "394ba1d9d827ec6996679490bc8490495dda09a37b89f6b8faa0521c2943a6d2",
+      "disposition": "in-card-2014-variant"
+    },
+    {
+      "spellId": "srd51:2014:spell:contagion",
+      "level": 5,
+      "srdPages": [
+        129,
+        130
+      ],
+      "playerHandbookPage": 227,
+      "errataPdfPage": 4,
+      "difference": "poisoned-before-disease",
+      "srdBodySha256": "d095922d76962a8ddd9a0ee54ceb38441f5c098cf5a1abd32ab1a4d38ee85bd2",
+      "errataBlockSha256": "26852aedf72c98978a6fe0b7ba82530e59f3e8e955a2278d1a84716574dc2eea",
       "disposition": "in-card-2014-variant"
     },
     {
@@ -105,7 +131,7 @@
       "difference": "loose-object",
       "srdBodySha256": "dd08a4ea25a1417232749449b4fde5fecebd42e443449c5a07c5bd8de66c5862",
       "errataBlockSha256": "1cec9b9ed890f11ff8addafe32f84da154a0253e13e40a5547f0391d9e1213de",
-      "disposition": "awaiting-source-choice-78"
+      "disposition": "in-card-2014-variant"
     },
     {
       "spellId": "srd51:2014:spell:mass-cure-wounds",
@@ -160,6 +186,20 @@
       "disposition": "already-in-srd-card"
     },
     {
+      "spellId": "srd51:2014:spell:revivify",
+      "level": 3,
+      "srdPages": [
+        175,
+        176
+      ],
+      "playerHandbookPage": 272,
+      "errataPdfPage": 5,
+      "difference": "school-necromancy",
+      "srdBodySha256": "d5e56df1822abb7564e3041d5157c0466aa0e1d741ae1e5f083f9c562fde1503",
+      "errataBlockSha256": "07ee1681d90d35461e60874b40754806d12611cf33b0c91e8c432f5f337723b0",
+      "disposition": "already-in-srd-card"
+    },
+    {
       "spellId": "srd51:2014:spell:sanctuary",
       "level": 1,
       "srdPages": [
@@ -170,7 +210,7 @@
       "difference": "damage-ends-ward",
       "srdBodySha256": "8ae6e71ca0e0b9a6d20266411524a94d39e1d1f03aa4aac1b58ac97978600c15",
       "errataBlockSha256": "089d3c7c319b08340e34a3dde8c59cd3c9211471cc5a1ce205a8604de02f7d2e",
-      "disposition": "awaiting-source-choice-78"
+      "disposition": "in-card-2014-variant"
     },
     {
       "spellId": "srd51:2014:spell:sleet-storm",
@@ -213,7 +253,7 @@
       "disposition": "in-card-2014-variant"
     }
   ],
-  "selectedCount": 15,
+  "selectedCount": 17,
   "inputSha256": {
     "catalog/srd51-spells.index.json": "44715cba9472d30df8eafd3535422645dfea1d020e54522e299599a7995857ee"
   },

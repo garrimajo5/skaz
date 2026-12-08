@@ -5,16 +5,17 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, phbErrataNoteSpellIds, phbTargetsAndSummonsSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds, ...phbSpellBoundaryIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
 const priorById = new Map(priorBundleEntries.map(entry => [entry.id, entry]));
 const fixtureIds = new Set(priorBundleEntries.filter(selected).map(entry => entry.id));
+for (const spell of bundledSpells) for (const link of spell.links) fixtureIds.add(link);
 // A Set also visits IDs added during iteration, so links to linked rules are included.
 for (const id of fixtureIds) {
   for (const link of priorById.get(id).links) fixtureIds.add(link);
@@ -29,6 +30,53 @@ function fixture(t, changes = entries => entries) {
   const rows = () => database.prepare('SELECT * FROM catalog_entries ORDER BY id').all();
   return { database, catalog, rows };
 }
+
+test('2014 spell boundaries show the alternative rule and keep the original card data', () => {
+  const [contagion, levitate, sanctuary] = phbSpellBoundaryIds.map(id => bundledSpells.find(entry => entry.id === id));
+  assert.match(contagion.text, /цель сразу получает выбранную болезнь/);
+  assert.match(contagion.text, /сначала отравляет цель.*в конце каждого своего хода.*Три успеха снимают отравление.*После трёх провалов отравление проходит.*одну из перечисленных болезней/i);
+  assert.match(levitate.text, /предмет, он должен быть незакреплённым.*500 фунтов/);
+  assert.match(sanctuary.text, /защищённое существо наносит урон другому существу/);
+  for (const card of [contagion, levitate, sanctuary]) {
+    const old = priorById.get(card.id);
+    assert.ok(card.text.startsWith(old.text + '\nИсправление Книги игрока 2014. '));
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual(card.links, card === contagion ? [...old.links, 'srd51:2014:mechanic:poisoned'].sort() : old.links);
+    assert.deepEqual({ ...card.source, version: old.source.version }, old.source);
+    assert.ok(isReviewedCatalogEntry(old));
+    assert.ok(isReviewedCatalogEntry(card));
+  }
+  const materials = spellMaterialReferences([contagion, levitate, sanctuary]);
+  assert.deepEqual(materials.map(row => row.catalogId), [levitate.id, sanctuary.id]);
+  assert.match(materials[0].materials.description, /кожан/);
+  assert.match(materials[1].materials.description, /зеркал/);
+});
+
+test('the 2014 spell boundaries install together, preserve other cards and roll back exactly', t => {
+  const batch = 'phb-spell-boundaries';
+  const { database, catalog, rows } = fixture(t);
+  updateReviewedSpellClarifications(database, '--apply', 'phb-targets-and-summons');
+  const previous = rows();
+  const update = mode => updateReviewedSpellClarifications(database, mode, batch);
+  assert.deepEqual(new Set(update('--preview').pending), new Set(phbSpellBoundaryIds));
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--apply').changed, 3);
+  assert.equal(update('--apply').changed, 0);
+  const unrelated = row => !phbSpellBoundaryIds.includes(row.id);
+  assert.deepEqual(rows().filter(unrelated), previous.filter(unrelated));
+  for (const id of phbSpellBoundaryIds) {
+    assert.deepEqual(catalog.lookup(new URLSearchParams({ id })).entry, bundledSpells.find(entry => entry.id === id));
+  }
+  assert.equal(update('--rollback').changed, 3);
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--rollback').changed, 0);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === phbSpellBoundaryIds[2]
+    ? { ...entry, text: 'Условие мастера.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', batch), /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
+});
 
 test('the 2014 cards explain aura visibility and sensing through the scrying sensor', () => {
   const [detect, scrying] = spellIds.map(id => bundledSpells.find(entry => entry.id === id));
