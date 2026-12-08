@@ -10,7 +10,7 @@
 Для четырёх карточек Elemental Evil сохраняются источник, версия и авторское
 изложение СКАЗ. Общему расчёту передаются проверенные числа и коды.
 [Сотворение костра](https://5e14.dnd.su/spells/410-create-bonfire/) ·
-[Обморожение](https://5e14.dnd.su/spells/411-frostbite/) ·
+[Обморожение](https://5e14.dnd.su/spells/396-frostbite/) ·
 [Дрожь земли](https://5e14.dnd.su/spells/379-earth-tremor/) ·
 [Приливная волна](https://5e14.dnd.su/spells/403-tidal-wave/).
 
