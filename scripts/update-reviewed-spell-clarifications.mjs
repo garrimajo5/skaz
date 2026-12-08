@@ -9,20 +9,31 @@ export const spellIds = [
   'srd51:2014:spell:detect-magic',
   'srd51:2014:spell:scrying',
 ];
+export const teleportationAndControlSpellIds = [
+  'srd51:2014:spell:magic-circle',
+  'srd51:2014:spell:dimension-door',
+  'srd51:2014:spell:dominate-person',
+];
+const batches = {
+  divination: spellIds,
+  'teleportation-and-control': teleportationAndControlSpellIds,
+};
 
-export function updateReviewedSpellClarifications(database, mode) {
+export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
   if (!['--preview', '--apply', '--rollback'].includes(mode)) throw new Error('Invalid update mode');
+  if (!Object.hasOwn(batches, batch)) throw new Error('Unknown reviewed spell batch');
+  const ids = batches[batch];
 
   const { bundle, upgrades } = bundledCatalog();
   const prior = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
-  const selected = catalog => validateCatalog({ schemaVersion: 1, entries: catalog.entries.filter(entry => spellIds.includes(entry.id)) });
+  const selected = catalog => validateCatalog({ schemaVersion: 1, entries: catalog.entries.filter(entry => ids.includes(entry.id)) });
   const previousCards = selected(prior);
   const targets = selected(bundle).map(next => {
     const previous = previousCards.find(entry => entry.id === next.id);
     if (!isKnownBundledUpgrade(previous, next, upgrades)) throw new Error('Missing reviewed version pair for ' + next.id);
     return mode === '--rollback' ? { from: next, to: previous } : { from: previous, to: next };
   });
-  if (targets.length !== spellIds.length) throw new Error('Missing bundled spell card');
+  if (targets.length !== ids.length) throw new Error('Missing bundled spell card');
 
   database.exec('BEGIN IMMEDIATE');
   try {
@@ -49,14 +60,14 @@ export function updateReviewedSpellClarifications(database, mode) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [filename, mode, ...rest] = process.argv.slice(2);
+  const [filename, mode, batch, ...rest] = process.argv.slice(2);
   if (!filename || rest.length || !['--preview', '--apply', '--rollback'].includes(mode)) {
-    throw new Error('Usage: node scripts/update-reviewed-spell-clarifications.mjs DATABASE --preview|--apply|--rollback');
+    throw new Error('Usage: node scripts/update-reviewed-spell-clarifications.mjs DATABASE --preview|--apply|--rollback [divination|teleportation-and-control]');
   }
   if (!statSync(filename).isFile()) throw new Error('Use an existing SQLite file');
   const database = new DatabaseSync(filename);
   try {
-    console.log(JSON.stringify(updateReviewedSpellClarifications(database, mode)));
+    console.log(JSON.stringify(updateReviewedSpellClarifications(database, mode, batch)));
   } finally {
     database.close();
   }

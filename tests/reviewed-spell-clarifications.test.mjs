@@ -5,13 +5,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { spellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { spellIds, teleportationAndControlSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(allowlisted);
-const prerequisites = ['srd51:2014:mechanic:concentration', 'srd51:2014:mechanic:incapacitated'];
-const priorEntries = validateCatalog(oldBundle).filter(entry => allowlisted(entry) || prerequisites.includes(entry.id));
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds]);
+const selected = entry => reviewedIds.has(entry.id);
+const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
+const prerequisites = ['concentration', 'incapacitated', 'reactions', 'charmed', 'frightened']
+  .map(kind => 'srd51:2014:mechanic:' + kind);
+const priorEntries = validateCatalog(oldBundle).filter(entry => selected(entry) || prerequisites.includes(entry.id));
 
 function fixture(t, changes = entries => entries) {
   const database = new DatabaseSync(':memory:');
@@ -32,7 +35,7 @@ test('the 2014 cards explain aura visibility and sensing through the scrying sen
   const [material] = spellMaterialReferences([scrying]);
   assert.equal(material.catalogId, scrying.id);
   assert.match(material.materials.price.text, /1000 зм/);
-  for (const card of bundledSpells) {
+  for (const card of bundledSpells.filter(allowlisted)) {
     const old = priorEntries.find(entry => entry.id === card.id);
     assert.deepEqual(card.spell, old.spell);
     assert.deepEqual(card.links, old.links);
@@ -52,7 +55,7 @@ test('release update and rollback affect only the reviewed pair, including on re
   assert.equal(updateReviewedSpellClarifications(database, '--apply').changed, 0);
   assert.deepEqual(rows().filter(row => !allowlisted(row)), old.filter(row => !allowlisted(row)));
   assert.equal(rows().length, old.length);
-  for (const card of bundledSpells) {
+  for (const card of bundledSpells.filter(allowlisted)) {
     assert.deepEqual(catalog.lookup(new URLSearchParams({ id: card.id })).entry, card);
   }
   assert.equal(updateReviewedSpellClarifications(database, '--rollback').changed, 2);
@@ -70,4 +73,57 @@ test('an absent or edited card stops the complete update before any write', t =>
     assert.throws(() => updateReviewedSpellClarifications(database, '--apply'), /Missing installed spell|Unreviewed version/);
     assert.deepEqual(rows(), old);
   }
+});
+
+test('teleportation and control cards explain their respective action and destination boundaries', () => {
+  const [circle, door, dominate] = teleportationAndControlSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  assert.match(circle.text, /При сотворении можно развернуть действие круга/);
+  assert.match(circle.text, /те же ограничения действуют при выходе/);
+  assert.match(circle.text, /целям снаружи ту же защиту/);
+  assert.match(door.text, /предметы, если способен нести их суммарный вес/);
+  assert.match(door.text, /Ты получаешь 4d6 урона силовым полем, и спутник, если он есть/);
+  assert.match(dominate.text, /только действия, которые ты выбираешь/);
+  assert.match(dominate.text, /использовать реакцию, потрать и свою реакцию/);
+  assert.match(spellMaterialReferences([circle])[0].materials.price.text, /100 зм/);
+  for (const card of [circle, door, dominate]) {
+    const old = priorEntries.find(entry => entry.id === card.id);
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual(card.links, old.links);
+    assert.equal(card.source.url, old.source.url);
+    assert.ok(isReviewedCatalogEntry(old));
+    assert.ok(isReviewedCatalogEntry(card));
+  }
+});
+
+test('the three-card update replays and rolls back without touching the previous batch', t => {
+  const { database, catalog, rows } = fixture(t);
+  const old = rows();
+  const batch = 'teleportation-and-control';
+  const affected = row => teleportationAndControlSpellIds.includes(row.id);
+  const move = mode => updateReviewedSpellClarifications(database, mode, batch);
+  assert.throws(() => updateReviewedSpellClarifications(database, '--apply', '__proto__'), /Unknown reviewed spell batch/);
+  const preview = move('--preview');
+  assert.equal(preview.changed, 0);
+  assert.deepEqual(preview.pending.slice().sort(), teleportationAndControlSpellIds.slice().sort());
+  assert.deepEqual(rows(), old);
+  assert.equal(move('--apply').changed, 3);
+  assert.equal(move('--apply').changed, 0);
+  assert.deepEqual(rows().filter(row => !affected(row)), old.filter(row => !affected(row)));
+  for (const card of bundledSpells.filter(affected)) {
+    assert.deepEqual(catalog.lookup(new URLSearchParams({ id: card.id })).entry, card);
+  }
+  assert.equal(move('--rollback').changed, 3);
+  assert.equal(move('--rollback').changed, 0);
+  assert.deepEqual(rows(), old);
+});
+
+test('a personal edit rejects the three-card update atomically', t => {
+  const edited = teleportationAndControlSpellIds[1];
+  const { database, rows } = fixture(t, entries => entries.map(entry => entry.id === edited
+    ? { ...entry, text: 'Ручное уточнение.' }
+    : entry));
+  const old = rows();
+  assert.throws(() => updateReviewedSpellClarifications(database, '--apply', 'teleportation-and-control'),
+    /Unreviewed version/);
+  assert.deepEqual(rows(), old);
 });
