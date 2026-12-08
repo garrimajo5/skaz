@@ -794,7 +794,7 @@ test('spell cards explain components and level without inventing material prices
  const h=harness();h.submit('materials',{kind:'spell'});respond(h.requests[0],{entries:[{...entry,id:'material-spell',kind:'spell',spell:{level:0,components:['V','S','M']}}],total:1});respond(h.requests[1],coverage);await settle();
  assert.match(h.region.innerHTML,/catalog-tile-level[^>]*>Заговор/);
  assert.match(h.region.innerHTML,/V — голос · S — жесты · M — материалы/);
- assert.match(h.region.innerHTML,/Материалы, стоимость и расход — в описании или источнике/);
+ assert.doesNotMatch(h.region.innerHTML,/в описании или источнике/);
  assert.doesNotMatch(h.region.innerHTML,/бесплат|не расход|\d+ зм/);
  assert.match(h.region.innerHTML,/aria-describedby="[^"]*catalog-tile-level-0[^"]*catalog-tile-components-0/);
 });
@@ -867,7 +867,7 @@ const materialReference={catalogId:'material:one',materials:{description:'Жем
 test('material cards show supplied price and consumption separately and preserve original entries',async()=>{
  const h=harness();h.submit('materials',{kind:'spell'});assert.match(h.requests[0].url,/includeMaterials=1/);
  const original=JSON.stringify(materialSpell);respond(h.requests[0],{entries:[materialSpell],total:1,materialReferences:[materialReference]});respond(h.requests[1],coverage);await settle();
- assert.match(h.region.innerHTML,/100 зм/);assert.match(h.region.innerHTML,/Сохраняется/);h.detail();assert.match(h.dialog(),/Не расходуется при накладывании/);assert.match(h.dialog(),/Жемчужина &lt;проверка&gt;/);assert.match(h.dialog(),/Источник материальных условий/);assert.equal(JSON.stringify(materialSpell),original);assert.equal(h.additions.length,0);
+ assert.match(h.region.innerHTML,/100 зм/);assert.match(h.region.innerHTML,/Сохраняется/);h.detail();assert.match(h.dialog(),/Не расходуется при накладывании/);assert.match(h.dialog(),/Жемчужина &lt;проверка&gt;/);assert.match(h.dialog(),/<details class="catalog-source-details"><summary>Источник материальных условий<\/summary>/);assert.match(h.dialog(),/Открыть источник материальных условий/);assert.equal(JSON.stringify(materialSpell),original);assert.equal(h.additions.length,0);
 });
 test('unreviewed same-ID replacement cannot reuse another response material reference',async()=>{
  const h=harness();h.submit('first',{kind:'spell'});respond(h.requests[0],{entries:[materialSpell],total:1,materialReferences:[materialReference]});respond(h.requests[1],coverage);await settle();
