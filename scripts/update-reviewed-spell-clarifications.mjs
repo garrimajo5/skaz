@@ -392,6 +392,11 @@ const batches = {
     'srd51:2014:spell:hallucinatory-terrain',
     'srd51:2014:spell:passwall',
   ],
+  'contact-damage-and-recurring-effects': [
+    'srd51:2014:spell:heat-metal',
+    'srd51:2014:spell:ray-of-enfeeblement',
+    'srd51:2014:spell:insect-plague',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
