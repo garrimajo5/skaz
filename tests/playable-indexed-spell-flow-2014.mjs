@@ -69,10 +69,14 @@ for (const [level, count] of counts.entries()) {
         resource: { kind: 'cast', operation: 'cast', command },
         delta: 1, before: command.before, maximum: command.maximum,
       };
-      owner.changeResource(request);
+      const applied = owner.changeResource(request);
+      assert.equal(applied.revision, game.revision + 1, card.id);
       if (card.spell.concentration) concentration = card.name.ru;
-      assert.equal(owner.changeResource(request).replayed, true, card.id);
+      const replay = owner.changeResource(request);
+      assert.equal(replay.replayed, true, card.id);
+      assert.equal(replay.revision, applied.revision, card.id);
       const after = owner.read();
+      assert.equal(after.revision, applied.revision, card.id);
       assert.equal(after.state.concentration, concentration, card.id);
       assert.equal(after.state.hp, game.state.hp, card.id);
       if (cost) assert.equal(after.characterSheet.counters[0].current, count - index - 1, card.id);
