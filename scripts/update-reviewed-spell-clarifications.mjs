@@ -254,6 +254,13 @@ const batches = {
     'srd51:2014:spell:seeming',
     'srd51:2014:spell:silent-image',
   ],
+  'lighting-and-magical-darkness': [
+    'srd51:2014:spell:light',
+    'srd51:2014:spell:darkness',
+    'srd51:2014:spell:daylight',
+    'srd51:2014:spell:dancing-lights',
+    'srd51:2014:spell:continual-flame',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
