@@ -329,6 +329,12 @@ const batches = {
     'srd51:2014:spell:speak-with-animals',
     'srd51:2014:spell:speak-with-plants',
   ],
+  'concealment-and-divination-boundaries': [
+    'srd51:2014:spell:pass-without-trace',
+    'srd51:2014:spell:nondetection',
+    'srd51:2014:spell:private-sanctum',
+    'srd51:2014:spell:illusory-script',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

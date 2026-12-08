@@ -11004,7 +11004,7 @@
     },
     {
       "id": "srd51:2014:spell:nondetection",
-      "contentSha256": "b20457d3ceee600d9e7cc5745b710b95592d6a07c99bb0ff956a8f6ff9abb473",
+      "contentSha256": "a291f62f6beb323c24b024f95607e051f01d1e5b746223b3201295a4ad6e28b9",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13908,7 +13908,7 @@
     },
     {
       "id": "srd51:2014:spell:illusory-script",
-      "contentSha256": "9367a6fb224488d2f120e88f3779b19215888eeecb5d15dd13ba0ac3c3e9c758",
+      "contentSha256": "b63d903f2b363de66435569e468d59bd27827c638074673e81683adbd688159f",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15140,7 +15140,7 @@
     },
     {
       "id": "srd51:2014:spell:pass-without-trace",
-      "contentSha256": "1e32c406629d5988ad7ea2247f3872c33799923e9626928ec927ec79fc54345e",
+      "contentSha256": "a335fc86c81d2f296052c87717da285a0f19a4980cbc97c35eb2800cb25ac8a4",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18176,7 +18176,7 @@
     },
     {
       "id": "srd51:2014:spell:private-sanctum",
-      "contentSha256": "106d0121866bf616381f9c6e1c414920272aa08a8c187fa2db70ea6f460f5fc3",
+      "contentSha256": "9511f95f53a88bb9027e1f7ec6fc46c97e880d949eb4ce9969f0f4ceb9d673f9",
       "status": "accepted",
       "version": 1,
       "crop": {
