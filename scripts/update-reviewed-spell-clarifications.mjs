@@ -372,6 +372,11 @@ const batches = {
     'srd51:2014:spell:hallow',
     'srd51:2014:spell:antilife-shell',
   ],
+  'animal-messenger-and-awakening': [
+    'srd51:2014:spell:animal-messenger',
+    'srd51:2014:spell:locate-animals-or-plants',
+    'srd51:2014:spell:awaken',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
