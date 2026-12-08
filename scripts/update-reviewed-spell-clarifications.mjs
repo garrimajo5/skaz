@@ -309,6 +309,13 @@ const batches = {
     'srd51:2014:spell:blindness-deafness',
     'srd51:2014:spell:hypnotic-pattern',
   ],
+  'terrain-and-restraint-boundaries': [
+    'srd51:2014:spell:entangle',
+    'srd51:2014:spell:grease',
+    'srd51:2014:spell:web',
+    'srd51:2014:spell:spike-growth',
+    'srd51:2014:spell:plant-growth',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
