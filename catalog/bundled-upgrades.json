@@ -988,5 +988,29 @@
     "fromSha256": "1c90d2d2aad0cc76c14997790f7cc0e15a6dff5bc7ab24b2edd93d4e390d7aac",
     "toSha256": "e9b378a8ae3be438b6b396c93b76603ac860310158ff4a1962098cbc8ed09f75",
     "reason": "Отличает простую помощь обычных растений от контроля растительного существа."
+  },
+  {
+    "id": "srd51:2014:spell:pass-without-trace",
+    "fromSha256": "2e57a56dc27d4aee544ea6b9865c4c4da1e9bbad837cb125ca42c680dd707720",
+    "toSha256": "d92bd5e64c7b7956f33a01ba056b620edfdd1971b5c386e4855af9c955f7b9f2",
+    "reason": "Отличает бонус к скрытности и отсутствие следов от защиты цели магией."
+  },
+  {
+    "id": "srd51:2014:spell:nondetection",
+    "fromSha256": "b20457d3ceee600d9e7cc5745b710b95592d6a07c99bb0ff956a8f6ff9abb473",
+    "toSha256": "3400bc731c3ad5168d8989e45bd5fe3468cf3843493197bbd783de6b96a14c5a",
+    "reason": "Отличает защиту цели от обычной видимости и области святилища."
+  },
+  {
+    "id": "srd51:2014:spell:private-sanctum",
+    "fromSha256": "106d0121866bf616381f9c6e1c414920272aa08a8c187fa2db70ea6f460f5fc3",
+    "toSha256": "9511f95f53a88bb9027e1f7ec6fc46c97e880d949eb4ce9969f0f4ceb9d673f9",
+    "reason": "Показывает выбор ограничений, размер на пятом круге и условие постоянства."
+  },
+  {
+    "id": "srd51:2014:spell:illusory-script",
+    "fromSha256": "ca232ec3289e77d23fc3e8ca8306f21bb2ec04a63e2cd00deb9593b566222ebd",
+    "toSha256": "b20245cc17be69f4cb75d0e523d1adbbcefaf0c09f0cc4265448a6fc80f70c5f",
+    "reason": "Отличает наблюдателей, раскрытие и потерю обоих текстов при рассеивании."
   }
 ]
