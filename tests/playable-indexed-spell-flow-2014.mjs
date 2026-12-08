@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import Casting from '../client/casting.js';
 import { openStore } from '../server/store.mjs';
+import { catalogWithSpellSourceLinks } from '../server/spell-source-links.mjs';
 import { assertPlayableIndexedSpells } from './playable-indexed-spell-coverage-2014.mjs';
 
 const counts = [46, 79, 88, 74, 53, 62, 48, 28, 24, 22];
@@ -55,6 +56,36 @@ test('all 524 indexed spell headers match or retain one of four reviewed source 
   const byId = new Map(matched.map(({card}) => [card.id, card]));
   for (const slug of ['gift-of-gab', 'jims-magic-missile']) {
     assert.match(byId.get('legacy:2014:spell:' + slug).text, /компонент R/i);
+  }
+});
+
+test('every reviewed alternate spelling finds its exact in-app spell in the appropriate circle', t => {
+  const store = installedStore(t);
+  const {campaignId, characterId} = store.read().context;
+  const userId = 'qa-index-aliases';
+  store.access.apply({
+    action: 'bootstrap-owner', userId, displayName: 'Учебный поиск', campaignId, characterId,
+  });
+  const owner = store.forUser(userId, userId + '-view', {write: true});
+  const rows = assertPlayableIndexedSpells(owner.catalog, counts);
+  const byObservation = new Map(rows.map(row => [row.observationId, row.card]));
+  const readCatalog = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url), 'utf8'));
+  const witnesses = new Map(readCatalog('dndsu-spell-index-metadata').records.map(row => [row.pageId,row]));
+  const aliases = readCatalog('reviewed-spell-search-aliases-2014').records;
+  assert.equal(aliases.length, 75);
+  assert.equal(aliases.flatMap(row => row.names).length, 91);
+  for (const {observationId, spellId, names} of aliases) {
+    const card = byObservation.get(observationId);
+    const witness = witnesses.get(observationId);
+    assert.equal(card.id, spellId);
+    for (const query of names) {
+      assert.ok([witness.ru, witness.en].includes(query), query);
+      const params = new URLSearchParams({kind:'spell',level:String(card.spell.level),q:query,includeSpellSourceLinks:'1'});
+      const result = catalogWithSpellSourceLinks(owner.catalog, params);
+      assert.ok(result.entries.some(entry => entry.id === spellId), query);
+      assert.equal(result.spellSourceLinks.status, 'ready');
+      assert.ok(!result.spellSourceLinks.items.some(link => link.referenceId.endsWith('/' + observationId)), query);
+    }
   }
 });
 

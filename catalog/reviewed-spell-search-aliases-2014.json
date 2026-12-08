@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "inputSha256": {
+    "catalog/dndsu-spell-index-metadata.json": "592b147e2e816236c0eeb51b446db770aaccf9592a672102b251c3e8b6eeca1c"
+  },
+  "records": [
+    {
+      "observationId": "dndsu:spells:6",
+      "spellId": "srd51:2014:spell:holy-aura",
+      "names": [
+        "Аура святости"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:16",
+      "spellId": "srd51:2014:spell:magnificent-mansion",
+      "names": [
+        "Великолепный особняк Морденкайнена",
+        "Mordenkainen's magnificent mansion"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:17",
+      "spellId": "srd51:2014:spell:faithful-hound",
+      "names": [
+        "Верный пёс Морденкайнена",
+        "Mordenkainen's Faithful Hound"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:19",
+      "spellId": "srd51:2014:spell:dream",
+      "names": [
+        "Вещий сон"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:22",
+      "spellId": "srd51:2014:spell:control-weather",
+      "names": [
+        "Власть над погодой"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:34",
+      "spellId": "srd51:2014:spell:incendiary-cloud",
+      "names": [
+        "Воспламеняющаяся туча"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:45",
+      "spellId": "srd51:2014:spell:blindness-deafness",
+      "names": [
+        "Глухота/слепота"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:48",
+      "spellId": "srd51:2014:spell:flame-blade",
+      "names": [
+        "Горящий клинок"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:51",
+      "spellId": "srd51:2014:spell:storm-of-vengeance",
+      "names": [
+        "Гроза гнева"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:53",
+      "spellId": "srd51:2014:spell:move-earth",
+      "names": [
+        "Движение почвы"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:54",
+      "spellId": "srd51:2014:spell:clone",
+      "names": [
+        "Двойник"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:55",
+      "spellId": "srd51:2014:spell:demiplane",
+      "names": [
+        "Демиплан"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:57",
+      "spellId": "srd51:2014:spell:arcane-hand",
+      "names": [
+        "Длань Бигби",
+        "Bigby's Hand"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:65",
+      "spellId": "srd51:2014:spell:tree-stride",
+      "names": [
+        "Древесный путь"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:67",
+      "spellId": "srd51:2014:spell:black-tentacles",
+      "names": [
+        "Эвардовы чёрные щупальца",
+        "Evard's black tentacles"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:68",
+      "spellId": "srd51:2014:spell:instant-summons",
+      "names": [
+        "Дромиджево появление",
+        "Drawmij's instant summons"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:79",
+      "spellId": "srd51:2014:spell:hideous-laughter",
+      "names": [
+        "Жуткий смех Таши",
+        "Tasha's hideous laughter"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:82",
+      "spellId": "srd51:2014:spell:programmed-illusion",
+      "names": [
+        "Заданная иллюзия"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:93",
+      "spellId": "srd51:2014:spell:mislead",
+      "names": [
+        "Фальшивый двойник"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:107",
+      "spellId": "srd51:2014:spell:forcecage",
+      "names": [
+        "Узилище"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:114",
+      "spellId": "srd51:2014:spell:symbol",
+      "names": [
+        "Знак"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:120",
+      "spellId": "srd51:2014:spell:reverse-gravity",
+      "names": [
+        "Изменение тяготения"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:122",
+      "spellId": "srd51:2014:spell:sequester",
+      "names": [
+        "Изоляция"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:124",
+      "spellId": "srd51:2014:spell:wish",
+      "names": [
+        "Исполнение желаний"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:128",
+      "spellId": "srd51:2014:spell:private-sanctum",
+      "names": [
+        "Кабинет Морденкайнена",
+        "Mordenkainen's private sanctum"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:142",
+      "spellId": "srd51:2014:spell:secret-chest",
+      "names": [
+        "Леомундов потайной сундук",
+        "Leomund's secret chest"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:143",
+      "spellId": "srd51:2014:spell:tiny-hut",
+      "names": [
+        "Leomund's tiny hut"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:159",
+      "spellId": "srd51:2014:spell:acid-arrow",
+      "names": [
+        "Мельфова кислотная стрела",
+        "Melf's acid arrow"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:160",
+      "spellId": "srd51:2014:spell:telepathic-bond",
+      "names": [
+        "Ментальная связь Рэри",
+        "Rary's telepathic bond"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:164",
+      "spellId": "srd51:2014:spell:hunters-mark",
+      "names": [
+        "Hunter's mark"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:166",
+      "spellId": "srd51:2014:spell:arcane-sword",
+      "names": [
+        "Меч Морденкайнена",
+        "Mordenkainen's sword"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:169",
+      "spellId": "srd51:2014:spell:mass-suggestion",
+      "names": [
+        "Множественное внушение"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:172",
+      "spellId": "srd51:2014:spell:mass-heal",
+      "names": [
+        "Множественное полное исцеление"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:173",
+      "spellId": "srd51:2014:spell:prayer-of-healing",
+      "names": [
+        "Молебен лечения"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:179",
+      "spellId": "srd51:2014:spell:glibness",
+      "names": [
+        "Находчивость"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:182",
+      "spellId": "srd51:2014:spell:illusory-script",
+      "names": [
+        "Невидимое письмо"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:187",
+      "spellId": "srd51:2014:spell:irresistible-dance",
+      "names": [
+        "Неудержимая пляска Отто",
+        "Otto's irresistible dance"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:188",
+      "spellId": "srd51:2014:spell:arcanists-magic-aura",
+      "names": [
+        "Нистулова ложная аура",
+        "Nystul's magic aura"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:209",
+      "spellId": "srd51:2014:spell:flesh-to-stone",
+      "names": [
+        "Окаменение"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:215",
+      "spellId": "srd51:2014:spell:freezing-sphere",
+      "names": [
+        "Отилюков ледяной шар",
+        "Otiluke's Freezing Sphere"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:216",
+      "spellId": "srd51:2014:spell:resilient-sphere",
+      "names": [
+        "Отилюков упругий шар",
+        "Otiluke's resilient sphere"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:217",
+      "spellId": "srd51:2014:spell:knock",
+      "names": [
+        "Открывание"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:228",
+      "spellId": "srd51:2014:spell:dimension-door",
+      "names": [
+        "Переносящая дверь"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:230",
+      "spellId": "srd51:2014:spell:heroes-feast",
+      "names": [
+        "Heroes' feast"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:233",
+      "spellId": "srd51:2014:spell:chain-lightning",
+      "names": [
+        "Пляшущая молния"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:236",
+      "spellId": "srd51:2014:spell:aid",
+      "names": [
+        "Подмога"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:237",
+      "spellId": "srd51:2014:spell:simulacrum",
+      "names": [
+        "Подобие"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:238",
+      "spellId": "srd51:2014:spell:clairvoyance",
+      "names": [
+        "Подсматривание"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:251",
+      "spellId": "srd51:2014:spell:shapechange",
+      "names": [
+        "Полное превращение"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:253",
+      "spellId": "srd51:2014:spell:harm",
+      "names": [
+        "Поражение"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:261",
+      "spellId": "srd51:2014:spell:animal-shapes",
+      "names": [
+        "Превращение в животных"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:281",
+      "spellId": "srd51:2014:spell:seeming",
+      "names": [
+        "Притворство"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:284",
+      "spellId": "srd51:2014:spell:astral-projection",
+      "names": [
+        "Проекция в астрал"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:288",
+      "spellId": "srd51:2014:spell:transport-via-plants",
+      "names": [
+        "Путешествие через растения"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:297",
+      "spellId": "srd51:2014:spell:eyebite",
+      "names": [
+        "Разящее око"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:303",
+      "spellId": "srd51:2014:spell:enthrall",
+      "names": [
+        "Речь златоуста"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:309",
+      "spellId": "srd51:2014:spell:contact-other-plane",
+      "names": [
+        "Связь с иным миром"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:319",
+      "spellId": "srd51:2014:spell:word-of-recall",
+      "names": [
+        "Слово возврата"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:323",
+      "spellId": "srd51:2014:spell:alter-self",
+      "names": [
+        "Смена обличья"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:324",
+      "spellId": "srd51:2014:spell:weird",
+      "names": [
+        "Смертный ужас"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:327",
+      "spellId": "srd51:2014:spell:passwall",
+      "names": [
+        "Создание прохода"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:328",
+      "spellId": "srd51:2014:spell:mind-blank",
+      "names": [
+        "Сокрытие разума"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:334",
+      "spellId": "srd51:2014:spell:create-undead",
+      "names": [
+        "Сотворение нежити"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:343",
+      "spellId": "srd51:2014:spell:mirage-arcane",
+      "names": [
+        "Таинственный мираж"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:346",
+      "spellId": "srd51:2014:spell:floating-disk",
+      "names": [
+        "Тензеров парящий диск",
+        "Tenser’s floating disk"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:347",
+      "spellId": "srd51:2014:spell:wall-of-thorns",
+      "names": [
+        "Терновая стена"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:350",
+      "spellId": "srd51:2014:spell:rope-trick",
+      "names": [
+        "Трюк с верёвкой"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:383",
+      "spellId": "eepc:2014:spell:maximilians-earthen-grasp",
+      "names": [
+        "Maximilian's earthen grasp"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:390",
+      "spellId": "eepc:2014:spell:melfs-minute-meteors",
+      "names": [
+        "Melf's minute meteors"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:397",
+      "spellId": "eepc:2014:spell:aganazzars-scorcher",
+      "names": [
+        "Aganazzar's scorcher"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:409",
+      "spellId": "eepc:2014:spell:snillocs-snowball-swarm",
+      "names": [
+        "Snilloc's snowball swarm"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:412",
+      "spellId": "eepc:2014:spell:abi-dalzims-horrid-wilting",
+      "names": [
+        "Abi-Dalzim's horrid wilting"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:2340",
+      "spellId": "legacy:2014:spell:jims-glowing-coin",
+      "names": [
+        "Jims Glowing Coin"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:2341",
+      "spellId": "legacy:2014:spell:jims-magic-missile",
+      "names": [
+        "Jims Magic Missile"
+      ]
+    },
+    {
+      "observationId": "dndsu:spells:4761",
+      "spellId": "legacy:2014:spell:create-spelljamming-helm",
+      "names": [
+        "Creating spelljamming helm"
+      ]
+    }
+  ]
+}
