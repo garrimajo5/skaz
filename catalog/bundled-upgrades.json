@@ -556,5 +556,35 @@
     "fromSha256": "94c8791144047c5107c6dbfec320a48fc514b7118d10eefce0b4aa6b845dd749",
     "toSha256": "869da2723efce6c0d0fa492b0aac0fa8bb86756bdbb83126a8a98c11378f8c4f",
     "reason": "Показывает порядок вычисления исходного урона для связи и точную границу расстояния."
+  },
+  {
+    "id": "srd51:2014:spell:cure-wounds",
+    "fromSha256": "0645151386d352b1286a202186f8c689e70f42c193aff96f2daf555c314ec05e",
+    "toSha256": "cbf5af53a4bfad8de82c49cb86bae22f564b7e4c27a67038f232157acdc7eb73",
+    "reason": "Сравнивает касание и дистанционное лечение и показывает рост при повышении круга."
+  },
+  {
+    "id": "srd51:2014:spell:healing-word",
+    "fromSha256": "9410ca0efa761eceeea34e5031dd26050f8cfeb80d14711505f6517e9f20920f",
+    "toSha256": "11f6f2c83aaadaa7f901a3569ead32d07156e4aaf2ad0d9d79a2e3f8d9225357",
+    "reason": "Фиксирует видимость, повышение лечения и правило бонусного заклинания 2014."
+  },
+  {
+    "id": "srd51:2014:spell:mass-healing-word",
+    "fromSha256": "3c1a3fb53e6385ed497ab0752059c592681f714678e44ccfba3ff9ca43f0335d",
+    "toSha256": "166efe55c4b3b0e5da3b60bc67e1f552c1d2602316d0a3b09a8bf248cc4f98a1",
+    "reason": "Отличает видимость каждой цели от сферы Множественного лечения ран."
+  },
+  {
+    "id": "srd51:2014:spell:mass-cure-wounds",
+    "fromSha256": "b467a5858822692396a050b00b978235f2f9e813426ffcdfd43efdefe56a6a7f",
+    "toSha256": "5c4499277387800b315e5ad674f6dba6c3577d613d7516078e9988a59e3dc47c",
+    "reason": "Отделяет дальность до центра от радиуса и показывает повышение на шестом круге."
+  },
+  {
+    "id": "srd51:2014:spell:aid",
+    "fromSha256": "65a39597d36141ab9a523503e5d8c9697f3d57b81e6750ae51a368e6fd945fd5",
+    "toSha256": "30334ad860b629cd8f55c73633689f94a42f58b8cef68c5eb46ae2732ae8ba3c",
+    "reason": "Разделяет лечение, прибавку к максимуму и временные хиты."
   }
 ]

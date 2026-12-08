@@ -11543,13 +11543,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 114.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "412e73e7281b71baf7a9faa50ed7229a843ca1c8aa82a7aaf6d6f3cb3b27eb7b"
+    "contentSha256": "a403a0f222ce5a40ee86c8f82d44346a86ce7770a44ed63c77836a7c8744ad3d"
   },
   {
     "id": "srd51:2014:spell:alarm",
@@ -12816,13 +12816,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=132",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz subset v1",
+      "version": "5.1; checked 2026-10-19; skaz subset v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 132–133.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "5bcdd4c173e4bfe2a2137bc12134c5aa42170a6d81aa5164dcaedb903c27cd6f"
+    "contentSha256": "943d3ca40035ec4fbaedbb90c393a579683c6887279698c84276873ff27d2e79"
   },
   {
     "id": "srd51:2014:spell:dancing-lights",
@@ -14412,13 +14412,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=153",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz subset v1",
+      "version": "5.1; checked 2026-10-19; skaz subset v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 153.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "9410ca0efa761eceeea34e5031dd26050f8cfeb80d14711505f6517e9f20920f"
+    "contentSha256": "11f6f2c83aaadaa7f901a3569ead32d07156e4aaf2ad0d9d79a2e3f8d9225357"
   },
   {
     "id": "srd51:2014:spell:heat-metal",
@@ -15191,13 +15191,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=162",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five support v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five support v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 162.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "b467a5858822692396a050b00b978235f2f9e813426ffcdfd43efdefe56a6a7f"
+    "contentSha256": "5c4499277387800b315e5ad674f6dba6c3577d613d7516078e9988a59e3dc47c"
   },
   {
     "id": "srd51:2014:spell:mass-heal",
@@ -15229,13 +15229,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=163",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 163.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "3c1a3fb53e6385ed497ab0752059c592681f714678e44ccfba3ff9ca43f0335d"
+    "contentSha256": "166efe55c4b3b0e5da3b60bc67e1f552c1d2602316d0a3b09a8bf248cc4f98a1"
   },
   {
     "id": "srd51:2014:spell:mass-suggestion",

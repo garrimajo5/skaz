@@ -94,14 +94,17 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=162",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-five support v1",
+        "version": "5.1; checked 2026-10-19; skaz level-five support v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 162.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 5. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: S, V. Длительность: Мгновенная.\nВыбери до шести существ в сфере радиусом 30 футов вокруг точки в пределах дистанции. Каждое восстанавливает 3d8 + модификатор базовой характеристики заклинаний хитов. Не действует на нежить и конструктов. Ячейка выше 5-го: +1d8 лечения за уровень.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 5. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: S, V. Длительность: Мгновенная.\nВыбери до шести существ в сфере радиусом 30 футов вокруг точки в пределах дистанции. Каждое восстанавливает 3d8 + модификатор базовой характеристики заклинаний хитов. Не действует на нежить и конструктов. Ячейка выше 5-го: +1d8 лечения за уровень.\nУточнение правил 2014. Сначала выбери точку в пределах 60 футов от тебя, затем до шести существ в сфере радиусом 30 футов вокруг неё. Ячейка 6-го круга даёт каждому 4к8 + модификатор заклинательной характеристики. У «Множественного лечащего слова» цели видимы в пределах дистанции от тебя и требуются бонусное действие и меньшие кости.",
+      "links": [
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:mass-healing-word"
+      ],
       "spell": {
         "level": 5,
         "school": "evocation",

@@ -94,3 +94,16 @@ test('Fireball keeps one exact base summary for both reviewed source snapshots',
   assert.equal(Facts.summary({...entry,text:entry.text+' Ручная правка.'},5),null);
  }
 });
+
+test('direct healing uses the same base dice for both reviewed versions', () => {
+ const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ for(const [slug,sides] of [['cure-wounds',8],['healing-word',4]]){
+  const current=get(slug);
+  const prior=history.entries.find(entry=>entry.id===current.id);
+  for(const entry of [prior,current]){
+   assert.deepEqual(Facts.calculate(entry,5).healing,{dice:{count:1,sides},addSpellcastingModifier:true,basis:'base'});
+   assert.equal(Facts.summary(entry,5),'лечение 1к'+sides+'+мод. (база)');
+   assert.equal(Facts.summary({...entry,text:entry.text+' Ручная правка.'},5),null);
+  }
+ }
+});
