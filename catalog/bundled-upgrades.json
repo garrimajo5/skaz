@@ -482,7 +482,7 @@
   {
     "id": "srd51:2014:spell:bestow-curse",
     "fromSha256": "1820074b564dc458f1af7a147dbe0466a0217598ccd66ecbd7daadd0c213ba47",
-    "toSha256": "47b08084daa8ace23b1fdf016d9d60d855063e829850ee3324d0c9b2b67e89e4",
+    "toSha256": "94cf2b5407f079cdbe5b8fe36bdd1be60e8fe3b51128976059b56cc25cc87822",
     "reason": "Уточняет четыре варианта, границу потерянного действия и предел альтернативного эффекта."
   },
   {

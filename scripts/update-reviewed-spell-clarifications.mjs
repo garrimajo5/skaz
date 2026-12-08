@@ -118,6 +118,8 @@ const spellOptionsBatch = 'sage-advice-spell-options';
 const planarBindingTimingBatch = 'planar-binding-timing';
 const planarBindingId = 'srd51:2014:spell:planar-binding';
 const minorElementalsId = 'srd51:2014:spell:conjure-minor-elementals';
+const restorationAndCursesIds = ['srd51:2014:spell:greater-restoration', 'srd51:2014:spell:remove-curse'];
+const curseOptionsAndMemoryIds = ['srd51:2014:spell:bestow-curse', 'srd51:2014:spell:modify-memory'];
 const installableReferenceIds = {
   [minorElementalsBatch]: [
     'srd51:2014:monster:magmin',
@@ -196,8 +198,9 @@ const batches = {
   'stabilization-and-death-ward': stabilizationSpellIds,
   'revival-deadlines': ['srd51:2014:spell:revivify', 'srd51:2014:spell:raise-dead'],
   'reincarnation-reference': ['srd51:2014:spell:reincarnate'],
-  'restoration-and-curses': ['srd51:2014:spell:greater-restoration', 'srd51:2014:spell:remove-curse'],
-  'curse-options-and-memory': ['srd51:2014:spell:bestow-curse', 'srd51:2014:spell:modify-memory'],
+  'restoration-and-curses': restorationAndCursesIds,
+  'curse-options-and-memory': curseOptionsAndMemoryIds,
+  'restoration-curses-and-memory': [...restorationAndCursesIds, ...curseOptionsAndMemoryIds],
   'water-options-and-movement': waterOptionSpellIds,
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,

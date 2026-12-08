@@ -21,7 +21,7 @@ test('Bestow Curse 2014 distinguishes four alternatives, a wasted action and slo
   assert.match(options[1], /атакует тебя с помехой/);
   assert.match(options[2], /начале каждого своего хода.*спасбросок Мудрости.*действие этого хода уходит впустую/);
   assert.match(options[3], /1к8 некротического урона/);
-  assert.match(card.text, /С разрешения мастера.*сопоставимый по силе/);
+  assert.match(card.text, /С разрешения мастера.*не сильнее перечисленных/);
   assert.match(card.text, /4-го круга продлевает концентрацию до 10 минут.*5–6-го дают 8 часов.*7–8-го — 24 часа.*9-го — до рассеивания/);
   assert.match(card.text, /Начиная с ячейки 5-го круга концентрация не требуется/);
 });
@@ -62,4 +62,22 @@ test('both exact spell revisions update, replay, roll back and respect a persona
   const changed = rows();
   assert.throws(() => update('--apply'), /Unreviewed version.*modify-memory/);
   assert.deepEqual(rows(), changed);
+});
+
+test('joint release updates four exact cards together and restores their previous content', t => {
+  const database = new DatabaseSync(':memory:');
+  t.after(() => database.close());
+  const catalog = createCatalog(database);
+  const ids = [curse, memory, 'srd51:2014:spell:greater-restoration', 'srd51:2014:spell:remove-curse'];
+  const old = new Map(validateCatalog(prior).filter(card => ids.includes(card.id)).map(card => [card.id,card]));
+  catalog.importEntries({ schemaVersion: 1, entries: bundle.entries.map(card => old.get(card.id) ?? card) }, { apply: true });
+  const rows = () => database.prepare('SELECT * FROM catalog_entries ORDER BY id').all();
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'restoration-curses-and-memory');
+  const before = rows();
+  assert.deepEqual(new Set(update('--preview').pending), new Set(ids));
+  assert.deepEqual(rows(), before);
+  assert.equal(update('--apply').changed, ids.length);
+  assert.equal(update('--apply').changed, 0);
+  assert.equal(update('--rollback').changed, ids.length);
+  assert.deepEqual(rows(), before);
 });
