@@ -13601,7 +13601,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d47d36485c316cf55e9fcbde0da4651b1f29e4555e0f32016ab0442d5b985dab"
+    "contentSha256": "25dafe13e7b200353531bb6117e80a5df12b7a6fc044cdbd2fbe3fbf37470f3c"
   },
   {
     "id": "srd51:2014:spell:find-steed",

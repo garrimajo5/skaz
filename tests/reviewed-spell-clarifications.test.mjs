@@ -269,7 +269,7 @@ test('target and summoning corrections preserve forms, materials and earlier pub
   const [acid, familiar, steed, servant] = phbTargetsAndSummonsSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
   assert.match(acid.text, /одно видимое существо или два видимых существа/);
   assert.match(acid.text, /между ними должно быть не больше 5 футов/);
-  assert.match(familiar.text, /уходит в карманное измерение, всё его снаряжение остаётся на месте/);
+  assert.match(familiar.text, /уходит в карманное измерение, всё, что было на нём или что он нёс, остаётся там, где он исчез/);
   assert.match(steed.text, /Связь в пределах 1 мили двусторонняя/);
   assert.match(servant.text, /бесформенная сила имеет Средний размер/);
   for (const card of [acid, familiar, steed, servant]) {
