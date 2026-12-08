@@ -27,6 +27,11 @@ export const phbTargetsAndSummonsSpellIds = [
   'srd51:2014:spell:find-steed',
   'srd51:2014:spell:unseen-servant',
 ];
+export const phbSpellBoundaryIds = [
+  'srd51:2014:spell:contagion',
+  'srd51:2014:spell:levitate',
+  'srd51:2014:spell:sanctuary',
+];
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
@@ -34,6 +39,7 @@ const batches = {
   'ward-and-slow': wardAndSlowSpellIds,
   'phb-errata-notes': phbErrataNoteSpellIds,
   'phb-targets-and-summons': phbTargetsAndSummonsSpellIds,
+  'phb-spell-boundaries': phbSpellBoundaryIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
@@ -79,7 +85,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [filename, mode, batch, ...rest] = process.argv.slice(2);
   if (!filename || rest.length || !['--preview', '--apply', '--rollback'].includes(mode)) {
-    throw new Error('Usage: node scripts/update-reviewed-spell-clarifications.mjs DATABASE --preview|--apply|--rollback [divination|teleportation-and-control|animal-friendship|ward-and-slow|phb-errata-notes|phb-targets-and-summons]');
+    throw new Error('Usage: node scripts/update-reviewed-spell-clarifications.mjs DATABASE --preview|--apply|--rollback [' + Object.keys(batches).join('|') + ']');
   }
   if (!statSync(filename).isFile()) throw new Error('Use an existing SQLite file');
   const database = new DatabaseSync(filename);
