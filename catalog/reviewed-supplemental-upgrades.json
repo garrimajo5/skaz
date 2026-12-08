@@ -4,5 +4,23 @@
     "fromSha256": "04aec4df7000a9bb48b205c584fa28936a6e83d756d13c045832e7cf808daeaf",
     "toSha256": "d5bc03ed0eb68620bc6add3019dc6067600f76eec97fbb42537a995a03eafad8",
     "reason": "2014 Sage Advice: distinguish entering an area from an area moving to the creature"
+  },
+  {
+    "id": "eepc:2014:spell:catapult",
+    "fromSha256": "f65f9edcfc6afe16b2461f00d1c98ad8274f17902f02e1fc4ef1b857bec51a07",
+    "toSha256": "e905a9759d06e1bc557c1fc365585c54569711aa331e12785007b2fa2e4e8e83",
+    "reason": "2014 Catapult distinguishes target selection, uninterrupted flight and collision damage"
+  },
+  {
+    "id": "eepc:2014:spell:ice-knife",
+    "fromSha256": "55255268bc4f6a863068c08df8db9d41f8c4216545171445470c75d39082ce40",
+    "toSha256": "07c79174ea8a3d6634f138752d7886f69c821120ded4fef05c3f1ded9c16c243",
+    "reason": "Revised 2014-edition Ice Knife centres the cold effect on the target, including on a miss"
+  },
+  {
+    "id": "eepc:2014:spell:storm-sphere",
+    "fromSha256": "b67f260c3b0d2148a9c1f88ced42058acb52ff02dd5a86cbe4aa05835c0b1482",
+    "toSha256": "8e70ac709a24fd02e71fe4878df6d60218de26faeb7ac24c53613133f9cf9770",
+    "reason": "2014 Storm Sphere distinguishes the two origins, the saving throw triggers and upcast damage"
   }
 ]

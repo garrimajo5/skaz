@@ -137,12 +137,18 @@ const castingBatch = 'sage-advice-spell-casting';
 const hitPointBatch = 'sage-advice-hit-point-boundaries';
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
+const eepcEffectsBatch = 'eepc-effect-boundaries';
+const supplementalFiles = {
+  [areaEntryBatch]: 'phb-2014-spell-summaries-2-5.json',
+  [eepcEffectsBatch]: 'eepc-2014-spell-summaries.json',
+};
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
   [woodlandFormsBatch]: areaHistory + 'woodland-and-animal-forms-prior.json',
   [planarBindingTimingBatch]: areaHistory + 'planar-binding-timing-prior.json',
   [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
   [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
+  [eepcEffectsBatch]: areaHistory + 'eepc-effect-boundaries-prior.json',
   [areaEffectsBatch]: areaHistory + 'spell-area-effects-prior.json',
   [castingBatch]: areaHistory + 'spell-casting-boundaries-prior.json',
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
@@ -174,6 +180,11 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  [eepcEffectsBatch]: [
+    'eepc:2014:spell:catapult',
+    'eepc:2014:spell:ice-knife',
+    'eepc:2014:spell:storm-sphere',
+  ],
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
   'animal-friendship': [animalFriendshipSpellId],
@@ -421,8 +432,9 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
   const prior = readCatalog(priorFiles[batch] ?? 'history/2026-11-28/bundled-catalog.json');
   let currentEntries = bundle.entries;
   let knownUpgrades = upgrades;
-  if (batch === areaEntryBatch) {
-    currentEntries = [...currentEntries, ...readCatalog('phb-2014-spell-summaries-2-5.json').entries];
+  const supplementalFile = supplementalFiles[batch];
+  if (supplementalFile) {
+    currentEntries = [...currentEntries, ...readCatalog(supplementalFile).entries];
     knownUpgrades = [...upgrades, ...reviewedSupplementalUpgrades()];
   }
   for (const { ids: intermediateIds, snapshot, upgrades: upgradePath } of intermediateVersions[batch] ?? []) {
