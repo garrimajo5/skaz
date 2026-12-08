@@ -612,7 +612,7 @@
         "ru": "Сотворение или уничтожение воды",
         "en": "Create or Destroy Water"
       },
-      "entrySha256": "d836133f3aa404b46a05797bff6f065a673bfe8ffe35ea5e180018db0ce96fd9",
+      "entrySha256": "acfc04be17c64a850071ee8780a539bb41b0f90cd3a82c2bc70c89212108625a",
       "sourcePages": [
         132
       ],
@@ -2293,7 +2293,7 @@
         "ru": "Подводное дыхание",
         "en": "Water Breathing"
       },
-      "entrySha256": "d7eb6b2dd6f4fd1b405b6262e0eba421e12c11c23dd9be02dc727c8766857061",
+      "entrySha256": "c904c027ab39188b771884a27fd124c22ab7f147ba3c043c673641407344506b",
       "sourcePages": [
         191
       ],
@@ -2317,7 +2317,7 @@
         "ru": "Хождение по воде",
         "en": "Water Walk"
       },
-      "entrySha256": "06498f1645137412682bdf3b44b85589b5bb32b64bfde17cfb8d4a80e14c33cc",
+      "entrySha256": "e9446b6cf99f6e708899264636dee8a6d4126b2077afbd51bdd0b8a969d3c6bc",
       "sourcePages": [
         191,
         192

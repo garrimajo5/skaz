@@ -438,6 +438,11 @@ const batches = {
     'srd51:2014:spell:scorching-ray',
     'srd51:2014:spell:fire-shield',
   ],
+  'water-creation-and-surface-movement': [
+    'srd51:2014:spell:create-or-destroy-water',
+    'srd51:2014:spell:water-breathing',
+    'srd51:2014:spell:water-walk',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
