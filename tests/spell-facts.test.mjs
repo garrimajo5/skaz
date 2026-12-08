@@ -119,3 +119,26 @@ test('Hold Person describes the same saving throw and effect for both reviewed v
   assert.equal(Facts.summary({...entry,text:entry.text+' Ручная правка.'},5),null);
  }
 });
+
+
+test('area spells keep a single base calculation for both reviewed source snapshots', () => {
+ const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const examples=[
+  ['thunderwave','con',2,8,'thunder','спас ТЕЛ · 2к8 звук (база) · успех: ½'],
+  ['shatter','con',3,8,'thunder','спас ТЕЛ · 3к8 звук (база) · успех: ½'],
+  ['burning-hands','dex',3,6,'fire','спас ЛОВ · 3к6 огонь (база) · успех: ½'],
+  ['lightning-bolt','dex',8,6,'lightning','спас ЛОВ · 8к6 электричество (база) · успех: ½'],
+ ];
+ for(const [slug,ability,count,sides,type,summary] of examples){
+  const current=get(slug);
+  const prior=history.entries.find(entry=>entry.id===current.id);
+  for(const entry of [prior,current]){
+   const facts=Facts.calculate(entry,5);
+   assert.equal(facts.savingThrow,ability);
+   assert.deepEqual(facts.damage,{dice:{count,sides},bonus:0,type,projectiles:null,basis:'base'});
+   assert.deepEqual(facts.onSuccessfulSave,{damageMultiplier:0.5});
+   assert.equal(Facts.summary(entry,5),summary);
+   assert.equal(Facts.summary({...entry,text:entry.text+' Личная правка.'},5),null);
+  }
+ }
+});

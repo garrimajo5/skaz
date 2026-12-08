@@ -4844,7 +4844,7 @@
     },
     {
       "id": "srd51:2014:spell:burning-hands",
-      "contentSha256": "6100ffd921a657c1a3ca7be6aa4c482606732b4e3d043bf341116ec76e5d080d",
+      "contentSha256": "c12495924764f2c1495d6678974657ad7325c84c43c954aec11b73cbf57ab425",
       "status": "accepted",
       "version": 2,
       "crop": {
@@ -13600,7 +13600,7 @@
     },
     {
       "id": "srd51:2014:spell:thunderwave",
-      "contentSha256": "222be77b6bfb09cb1967d3817e90f8fc89a27ab74b2e33b245535b2936c864ac",
+      "contentSha256": "cf793bda43e93aacd285004440a9f5fb24a0a9776e573d83c42950c653d7e246",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14700,7 +14700,7 @@
     },
     {
       "id": "srd51:2014:spell:lightning-bolt",
-      "contentSha256": "bd9e38c66880c1621313fc5313c90a4c8583d6ad91270701b55c6fd45b73e644",
+      "contentSha256": "ff8ead8ba44d643ab99180ac7f533a139ebb508db8d89ab556355b210bb64110",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15712,7 +15712,7 @@
     },
     {
       "id": "srd51:2014:spell:shatter",
-      "contentSha256": "3b8df55f8d2238f3349e10a4e0cdc01f80ed74e7c2f328a4fd93461d8aafd1c0",
+      "contentSha256": "4dd9043f5dbcf5d76469c599a46f89c6c98d8f780751f67a977fec3f625eec35",
       "status": "accepted",
       "version": 1,
       "crop": {
