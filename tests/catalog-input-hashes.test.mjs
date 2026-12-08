@@ -35,6 +35,22 @@ test('missing input and invalid pins cannot pass; line endings alone do not stal
   }
 });
 
+test('publisher reports pin their Python audit helpers by content', () => {
+  const helper = 'scripts/audit-publisher-filter.py';
+  const report = 'catalog/publisher-filter.json';
+  const code = 'def read_book():\n    return []\n';
+  const documents = new Map([[helper, code], [report, pinned(helper, code)]]);
+  assert.deepEqual(auditCatalogInputHashes(documents).mismatches, []);
+  documents.set(helper, code.replace('[]', '[1]'));
+  assert.deepEqual(auditCatalogInputHashes(documents).mismatches, [
+    {file: report, dependency: helper, reason: 'changed-input'},
+  ]);
+  documents.delete(helper);
+  assert.equal(auditCatalogInputHashes(documents).mismatches[0].reason, 'missing-input');
+  documents.set(report, pinned('scripts/../audit-publisher-filter.py', code));
+  assert.throws(() => auditCatalogInputHashes(documents), /Invalid input pin/);
+});
+
 test('historical art pins verify their own bytes and current art pins still check current data', () => {
   const art='catalog/art-coverage.json', history=auditInputPath(scopeRegisterPath,art);
   const old='{"total":580}', current='{"total":581}';
