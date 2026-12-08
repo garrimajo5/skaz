@@ -1001,7 +1001,7 @@
   },
   "inputSha256": {
     "catalog/publisher-spell-filter-coverage-2014.json": "4d6080dd6d5542aca5b8ac344906354064931efee46f422d1f3af5d7ff9aaf8f",
-    "catalog/unindexed-adventure-spells-2014.json": "0c352846397e87c9b5c0d85927b97619811db8d171f70e445da1cb4804c9cd26",
+    "catalog/unindexed-adventure-spells-2014.json": "8cb6eaaa70cf9863602b7664b3fb36be05f0889fb9806b3d5e885a1816c8cdcf",
     "catalog/publisher-library-observations-2026-11-21.json": "13225e0441fb10977ca7b6c29b5db4967609d8be437a8d2f3b542b590b542c08",
     "catalog/srd51-spells.index.json": "44715cba9472d30df8eafd3535422645dfea1d020e54522e299599a7995857ee",
     "scripts/audit-unindexed-adventure-spells-2014.py": "760311f0b0a5a1c218860de05eb5ef267cdb6b2d98875e8bcbfc6b43854cbaa4",

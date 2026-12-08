@@ -11676,13 +11676,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=116",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка выбора предметов и исходного материала 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 116.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "f58609c1731e44911a258ac42f84ed789cadad2396da01a79eff72fc3b0a38bf"
+    "contentSha256": "a3224ba28f0395cb32a667ab4a87c8a4f7eca7436f7d7b5ccdf564ab71e033cf"
   },
   {
     "id": "srd51:2014:spell:antilife-shell",
@@ -13462,13 +13462,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=141",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка выбора предметов и исходного материала 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 141.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "59116bfd46a44b628cf1c7427daf869c155eb762f01cb16cd40298eb67eb8d22"
+    "contentSha256": "aa84e5955920993be80be2b594cade6f757067e24b81d68b52e5fb88b30d5057"
   },
   {
     "id": "srd51:2014:spell:faerie-fire",
@@ -16806,13 +16806,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=183",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка выбора предметов и исходного материала 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 183.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "9e91c856e70914a704b5d8ffd1128fe618199aba5efec5c45d98dd513f764e4e"
+    "contentSha256": "645580d1c397fe15da255bbe9aa2eb1c8470eb654a9b0448eef8ceff67fec78c"
   },
   {
     "id": "srd51:2014:spell:stoneskin",

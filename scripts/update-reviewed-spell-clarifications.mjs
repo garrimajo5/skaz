@@ -418,6 +418,11 @@ const batches = {
     'srd51:2014:spell:enlarge-reduce',
     'srd51:2014:spell:enhance-ability',
   ],
+  'animated-and-shaped-objects': [
+    'srd51:2014:spell:animate-objects',
+    'srd51:2014:spell:fabricate',
+    'srd51:2014:spell:stone-shape',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
