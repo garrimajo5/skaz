@@ -278,6 +278,13 @@ const batches = {
     'srd51:2014:spell:arcane-eye',
     'srd51:2014:spell:clairvoyance',
   ],
+  'spoken-and-sent-messages': [
+    'srd51:2014:spell:message',
+    'srd51:2014:spell:sending',
+    'srd51:2014:spell:comprehend-languages',
+    'srd51:2014:spell:tongues',
+    'srd51:2014:spell:magic-mouth',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

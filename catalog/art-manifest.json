@@ -2688,7 +2688,7 @@
     },
     {
       "id": "srd51:2014:spell:message",
-      "contentSha256": "366b72dd3342b40ae4c8c340d36a099950f055d896e78f75ca0ad60d259ed34e",
+      "contentSha256": "fe686760c5008df536834443c5de995b0b1732090588516d63c26dd86cf82436",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -2864,7 +2864,7 @@
     },
     {
       "id": "srd51:2014:spell:comprehend-languages",
-      "contentSha256": "6336a319b9eef1b26c69d9b786cc136dbd99a7191b7ac8fe300e5d82861ab1bb",
+      "contentSha256": "4960c588ab7f0b57c3e3cbc2d0bb517b7ee1564d3d26c6698ba91e3f30f028a1",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -6868,7 +6868,7 @@
     },
     {
       "id": "srd51:2014:spell:tongues",
-      "contentSha256": "952618131bc77f77ea3f5d23ab0b49651d831f655c739a4f285f36b09fb0db5b",
+      "contentSha256": "f60a44d463f01d9d146803021e534dfd80af35ed9d3e44e99d143d492dc49cc1",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -7000,7 +7000,7 @@
     },
     {
       "id": "srd51:2014:spell:sending",
-      "contentSha256": "7034995dbf6b79bfdb8ba205baa3351b69eb3c89c4f525d992ca0da9217c6595",
+      "contentSha256": "c2ab5c72da6e4751d17707e8cc6f59b463a75832658a118e1cdd18c39964c44b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14876,7 +14876,7 @@
     },
     {
       "id": "srd51:2014:spell:magic-mouth",
-      "contentSha256": "94cc13e0d512574481226475d650d48acb017261a7c8bba6c5b16c3095e29e76",
+      "contentSha256": "e56a6eb969443a3f95db2f13a1f214e6e7906c25501e73195907627a053c2045",
       "status": "accepted",
       "version": 1,
       "crop": {
