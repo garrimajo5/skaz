@@ -180,7 +180,7 @@
     },
     {
       "id": "srd51:2014:spell:acid-splash",
-      "contentSha256": "620c6b0679a3015c621edbc451bd18d4a689932e7446dcf4dfa8ad3763da39f1",
+      "contentSha256": "20e3c69d63516564d7290dafcc8b3348a2ec5f7654c063ab69041403a6b799a6",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -2952,7 +2952,7 @@
     },
     {
       "id": "srd51:2014:spell:unseen-servant",
-      "contentSha256": "0fbac91e5475ec38108415458e68407d225f5331597a527e4651c686c6e44598",
+      "contentSha256": "beb22844bce08e70d5a484c5b8d198cf692f07565f1bbcc0327f098e2519d383",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12852,7 +12852,7 @@
     },
     {
       "id": "srd51:2014:spell:find-familiar",
-      "contentSha256": "4133c6564c1b56dd0689856abe313d74618c0d0e7dbea03f1ebc82966749da25",
+      "contentSha256": "d47d36485c316cf55e9fcbde0da4651b1f29e4555e0f32016ab0442d5b985dab",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14172,7 +14172,7 @@
     },
     {
       "id": "srd51:2014:spell:find-steed",
-      "contentSha256": "a31a451cbd3e915ddabb7efd7f134cb812ca60b90008598b20eea3786e334098",
+      "contentSha256": "9606438b4c44726c200d02ca677d4b84e2da8e62d6cc2f8f98beff503291b469",
       "status": "accepted",
       "version": 1,
       "crop": {

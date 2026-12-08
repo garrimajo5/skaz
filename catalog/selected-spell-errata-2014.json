@@ -25,7 +25,7 @@
       "difference": "target-visibility",
       "srdBodySha256": "a448fe31201fe830d8be502888ca82334831e8cbfe7efce4dc3ab3fbfc2bd91f",
       "errataBlockSha256": "3c53476f891a33e76fe915c6b0efb6531932d78163d23090d01b3b31686ebe8c",
-      "disposition": "separate-fact-card-review"
+      "disposition": "in-card-2014-variant"
     },
     {
       "spellId": "srd51:2014:spell:call-lightning",
@@ -64,7 +64,7 @@
       "difference": "equipment-on-dismissal",
       "srdBodySha256": "4570524318a4b1db3620e23f526c1ce7d9a70b9bb78eda15d3ba17248fd98760",
       "errataBlockSha256": "6068ea7ff678ae4df06886a1ce96d2dde82034a3c3a7674292de0af9f92c24c8",
-      "disposition": "separate-familiar-review"
+      "disposition": "in-card-2014-variant"
     },
     {
       "spellId": "srd51:2014:spell:find-steed",
@@ -77,7 +77,7 @@
       "difference": "reciprocal-telepathy",
       "srdBodySha256": "26ac7db715c889364bbf76c218b21c9ac763034d7f8989c03add20a008614994",
       "errataBlockSha256": "0265c764b9d9cbad18cf26546a9f5e1a0af967d239e8bdb1a486be2bc4b4dc7b",
-      "disposition": "separate-steed-review"
+      "disposition": "in-card-2014-variant"
     },
     {
       "spellId": "srd51:2014:spell:glyph-of-warding",
@@ -210,7 +210,7 @@
       "difference": "medium-force",
       "srdBodySha256": "8d043baa4a2d992ec595efbb4626718a0f08322cdd367133d306267acfb512c5",
       "errataBlockSha256": "6fadf29140179541ebebcf854870da6334683674fea1900610aa29bb1b4599e0",
-      "disposition": "separate-servant-review"
+      "disposition": "in-card-2014-variant"
     }
   ],
   "selectedCount": 15,
