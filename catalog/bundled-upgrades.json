@@ -1420,5 +1420,23 @@
     "fromSha256": "5381cbff03df500b92b427e8e8c7f30428d7060799494cd05a48ff65c72c3b7c",
     "toSha256": "5d0c90c5ee212835cd926fd9740528e73a7f1bef0372eb84a1bb803c150fee2f",
     "reason": "Разделяет ход накладывания и следующий ход, сохраняет ограничение первой атакой."
+  },
+  {
+    "id": "srd51:2014:spell:eldritch-blast",
+    "fromSha256": "618e04f4c6d3b44d7a4d268204376d9ddd986491b01f6bf6cc6eea291692a81b",
+    "toSha256": "cd9e5a7ee705f29bd800291135d060c15d4c148c557038fe4c998de4c2755287",
+    "reason": "Разделяет прирост числа лучей, отдельные атаки и порядок разрешения."
+  },
+  {
+    "id": "srd51:2014:spell:produce-flame",
+    "fromSha256": "6c9eabc48fc49c55f1518b2bb98989df4bfa4c17ae9655cecc6b1f7d42a8c881",
+    "toSha256": "2ce0bd7e2803bb041cc58e27f26000eb1419b996c1f2fc77751e537ec53b0cc8",
+    "reason": "Отличает свет от броска, цель и момент прекращения эффекта."
+  },
+  {
+    "id": "srd51:2014:spell:shocking-grasp",
+    "fromSha256": "4b5e056f9473bdcf7eabb3e0eb7cc6503a6ef0e8723b917dc0215b7b691f7d71",
+    "toSha256": "e1f5c262fb3ad07e2819700f39a85bc72f0e9c861d3114cc62399a7b07fa66bf",
+    "reason": "Выделяет металлический доспех, попадание и отсчёт по ходу цели."
   }
 ]

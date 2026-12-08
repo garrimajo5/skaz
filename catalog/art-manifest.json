@@ -3172,7 +3172,7 @@
     },
     {
       "id": "srd51:2014:spell:eldritch-blast",
-      "contentSha256": "583123b5663b2af80d4a02a84b8aafc1bf34ac3d04db86b863de41982033504c",
+      "contentSha256": "9c39e1b3db56ae2e345bea19be721230f26aa515c488b1e897f9251e553daeda",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -3304,7 +3304,7 @@
     },
     {
       "id": "srd51:2014:spell:produce-flame",
-      "contentSha256": "68478e003e9122d18d90df637de083ccfdfdad2234b575ed9624769fbbfde074",
+      "contentSha256": "0c2beb3c972b740e3ed9caf7ccbc87b72c5ad323a25c7f6554d641f83e6ee74a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -3568,7 +3568,7 @@
     },
     {
       "id": "srd51:2014:spell:shocking-grasp",
-      "contentSha256": "9b4d44607e587101e027d6c4db46d49d76723a5342fda95aa0f88a14ea46e9a5",
+      "contentSha256": "b61eae385ec59e4e6e71f24544fea048d423a7cb1e7b910d489b6bb0466bda3e",
       "status": "accepted",
       "version": 1,
       "crop": {
