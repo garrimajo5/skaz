@@ -96,11 +96,11 @@ const [sleet, tentacles, cloud, blades, ward] = sageAdviceAreaEffectSpellIds.map
 test('five area cards retain their own damage, target and concentration rules', () => {
   assert.match(sleet.text, /Появление «Метели» на существе само по себе не вызывает спасбросок Ловкости против падения/);
   assert.match(sleet.text, /кто начинает свой ход в области и уже концентрируется/);
-  assert.match(sleet.text, /первому движению.*включая принудительное/);
+  assert.match(sleet.text, /Спасбросок при входе относится к первому движению.*включая принудительное/);
   assert.match(tentacles.text, /Уже опутанная щупальцами цель.*3d6/);
   assert.match(tentacles.text, /Повторный вход в тот же ход не вызывает новый спасбросок за вход/);
   assert.match(cloud.text, /В начале каждого твоего хода туман удаляется от тебя на 10 футов/);
-  assert.match(cloud.text, /само по себе не вызывает спасбросок/);
+  assert.match(cloud.text, /Появление облака вокруг существа или перемещение облака на него само по себе не вызывает спасбросок/);
   assert.match(blades.text, /укрытие на три четверти/);
   assert.match(blades.text, /даже если его туда толкнули/);
   assert.match(ward.text, /Для существа выбранного вида появление защищённой области вокруг него само по себе не наносит урон/);
