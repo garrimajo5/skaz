@@ -1,0 +1,1025 @@
+{
+  "schemaVersion": 1,
+  "scope": "remaining-source-surfaces-for-selected-empty-spell-filters",
+  "approvedDenominator": null,
+  "fullPublicationContentVerified": false,
+  "previousReportFilterValues": [
+    6,
+    8,
+    9,
+    10,
+    12,
+    14,
+    25,
+    35,
+    36,
+    41,
+    43,
+    48,
+    49,
+    50,
+    51,
+    52,
+    62,
+    68,
+    69,
+    79,
+    83,
+    87,
+    94,
+    95,
+    103,
+    113,
+    132
+  ],
+  "remainingFilters": [
+    {
+      "filterValue": 15,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=15",
+      "title": "Volo's Guide to Monsters",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/vgtm",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/vgtm",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:33.342989+00:00",
+        "bytes": 254988,
+        "sha256": "2dcf29c99af59b4c8c15ec9855a806164fea2b079db9e8d9147868ac53916e21"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 153,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 26,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=26",
+      "title": "Curse of Strahd: Character Options",
+      "snapshot": {
+        "requestedUrl": "https://media.wizards.com/2016/downloads/DND/CoS_Character_Options.pdf",
+        "finalUrl": "https://media.wizards.com/2016/downloads/DND/CoS_Character_Options.pdf",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:45.852608+00:00",
+        "bytes": 118765,
+        "sha256": "dcb6925b965a919a0ff613f9e43a31401122e71926400c4e5cb67a41e5e544a7"
+      },
+      "surface": "open-publisher-pdf",
+      "pages": 2,
+      "observedContent": [
+        "background",
+        "gothic-trinket-table"
+      ],
+      "spellDefinitionMarkers": []
+    },
+    {
+      "filterValue": 28,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=28",
+      "title": "The Tortle Package",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/ttp",
+        "finalUrl": "https://marketplace.dndbeyond.com/all-rulebooks/SRC-00028",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:55:45.853134+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 33,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=33",
+      "title": "Mordenkainen’s Tome of Foes",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mtof",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/mtof",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:33.343502+00:00",
+        "bytes": 257498,
+        "sha256": "deda12d200b5db497010ab7d6fc9f8c976afe5f743f4fa797ebdc605ee16503b"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 187,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 34,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=34",
+      "title": "Rrakkma",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/ddia-mord",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/ddia-mord",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:44.692316+00:00",
+        "bytes": 236044,
+        "sha256": "583de32b6d534372bfd87e6f19e4214e3762a7f2dc7621bae09f075a48a09b1a"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 28,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 37,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=37",
+      "title": "Wayfinder's Guide to Eberron",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/wgte",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/wgte",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:45.121775+00:00",
+        "bytes": 245024,
+        "sha256": "c5935a718c4234b53528d9dfbc970a6963f605cf1af6f18601ebbed267d493d8"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 89,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 47,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=47",
+      "title": "Hunt for the Thessalhydra",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/hftt",
+        "finalUrl": "https://marketplace.dndbeyond.com/adventures/SRC-00047",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:55:45.581685+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 54,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=54",
+      "title": "Dungeons & Dragons vs. Rick and Morty",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/ddvram",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/ddvram",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:56:01.544847+00:00",
+        "bytes": 238285,
+        "sha256": "76e67de16d0c9f8642eafa17d869b7d4eb6847374dc1a1a2b87eb214364e6cbf"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 38,
+      "spellRelatedHeadings": [
+        {
+          "label": "Casting a Spell",
+          "url": "https://www.dndbeyond.com/sources/ddvram/spellcasting#CastingaSpell"
+        },
+        {
+          "label": "Ch. 4: Spellcasting",
+          "url": "https://www.dndbeyond.com/sources/ddvram/spellcasting"
+        },
+        {
+          "label": "Spell Lists",
+          "url": "https://www.dndbeyond.com/sources/ddvram/spellcasting#SpellLists"
+        },
+        {
+          "label": "Spells",
+          "url": "https://www.dndbeyond.com/sources/ddvram/spellcasting#Spells"
+        },
+        {
+          "label": "What Is a Spell?",
+          "url": "https://www.dndbeyond.com/sources/ddvram/spellcasting#WhatIsaSpell"
+        }
+      ]
+    },
+    {
+      "filterValue": 55,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=55",
+      "title": "Locathah Rising",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/lr",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/lr",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:56:01.970365+00:00",
+        "bytes": 233302,
+        "sha256": "c3f1fb15eb842e669d15d6c9f51d47964d9c762d4b0f3ebdd9b3442211527251"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 10,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 57,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=57",
+      "title": "Mordenkainen's Fiendish Folio Volume 1",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mffv1",
+        "finalUrl": "https://marketplace.dndbeyond.com/all-rulebooks/SRC-00057",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:56:02.366429+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 60,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=60",
+      "title": "One Grung Above",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/oga",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00060",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:56:02.516241+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 85,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=85",
+      "title": "Mordenkainen Presents: Monsters of the Multiverse",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/motm",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/motm",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:33.799865+00:00",
+        "bytes": 265210,
+        "sha256": "f4286a241a75d0b9b244fa583f08937852863c6bb62252b7fcd313859c5cfe76"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 357,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 89,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=89",
+      "title": "Monstrous Compendium Vol. 1: Spelljammer Creatures",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mcv1",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/mcv1/spelljammer-creatures",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:33.829417+00:00",
+        "bytes": 362704,
+        "sha256": "e5ca442fddeb4a2ec026b4a5fd2cf2ce0213c471518673046d5086e6bb9995c8"
+      },
+      "surface": "open-creature-chapter"
+    },
+    {
+      "filterValue": 91,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=91",
+      "title": "The Vecna Dossier",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/tvd",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/the-vecna-dossier",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:34.251043+00:00",
+        "bytes": 221068,
+        "sha256": "3fc8a962cf17d25d2a16c17c9ca42685b650f46b3056c8942ac9eba3654b09a4"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 93,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=93",
+      "title": "Spelljammer Academy",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/sja",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/sja",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:56:18.989878+00:00",
+        "bytes": 246388,
+        "sha256": "1ef63cf5b2de7dbd17d21121a452c0d4f69aa9de6fc2806f73512d76b781bdf8"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 93,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 101,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=101",
+      "title": "Monstrous Compendium Vol. 2: Dragonlance Creatures",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mcv2",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/mcv2",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:35.134217+00:00",
+        "bytes": 221140,
+        "sha256": "cc4797e04148ac22bf09a977ec09b7e8f6d95f8cd24b4c0ddc0e1c3b96ce11a8"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 102,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=102",
+      "title": "Tyranny of Dragons",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/tod",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/tod",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:45.488875+00:00",
+        "bytes": 249755,
+        "sha256": "2cf2da55174a68e5d6effef9932c35cdf36b2f49e3fad694bd5c07e61a58b476"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 155,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 104,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=104",
+      "title": "Thieves’ Gallery",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/tg",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/HAT000001",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T01:26:35.375559+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 105,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=105",
+      "title": "Prisoner 13",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/p13",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/prisoner-13",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:45.488875+00:00",
+        "bytes": 221430,
+        "sha256": "4b5b2ed980446bd4e957a6df512e3c57c285701244fb6afb97d8d6c3bf00367a"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 110,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=110",
+      "title": "Bigby Presents: Glory of the Giants",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/gotg",
+        "finalUrl": "https://www.dndbeyond.com/sources/dnd/gotg",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:36.299202+00:00",
+        "bytes": 250853,
+        "sha256": "5e3332850295e3977f21bc34d3124c6172287f9b4a146e5495f7070973a6ac39"
+      },
+      "surface": "table-of-contents",
+      "scopedLinkCount": 166,
+      "spellRelatedHeadings": []
+    },
+    {
+      "filterValue": 112,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=112",
+      "title": "Misplaced Monsters: Volume One",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mpmv1",
+        "finalUrl": "https://marketplace.dndbeyond.com/all-rulebooks/SRC-00112-ELIFE",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:55:45.979019+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 115,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=115",
+      "title": "Monstrous Compendium Vol. 3: Minecraft Creatures",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mcv3",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/minecraft-creatures-monstrous-compendium",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:46.591534+00:00",
+        "bytes": 221326,
+        "sha256": "0c7994519ec3831f7a4a63a0f92a19544acdc1e8a3eda6545d4c7eadd837dd89"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 116,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=116",
+      "title": "Domains of Delight: A Feywild Accessory",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/dod",
+        "finalUrl": null,
+        "status": null,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:55:47.678500+00:00",
+        "errorType": "ValueError"
+      },
+      "surface": "unavailable"
+    },
+    {
+      "filterValue": 121,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=121",
+      "title": "Giants of the Star Forge",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/gotsf",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/giants-of-the-star-forge",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:26:36.716655+00:00",
+        "bytes": 221317,
+        "sha256": "01388ff3e4e83ad9fb7d8361e8053a2ec02dfa7c5467aa4b74136de28ba7f870"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 122,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=122",
+      "title": "Baldur’s Gate Gazetteer",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/bgg",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/baldurs-gate-gazetteer",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:48.429282+00:00",
+        "bytes": 221719,
+        "sha256": "0b87be5ae92663bbfd4c1665989521a65c723866ad993cfcc2445a9a06d03b22"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 124,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=124",
+      "title": "Monstrous Compendium Vol. 4: Eldraine Creatures",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/mcv4",
+        "finalUrl": "https://marketplace.dndbeyond.com/all-rulebooks/SRC-00124",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T01:26:37.870918+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 125,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=125",
+      "title": "Adventure Atlas: The Mortuary",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/aatm",
+        "finalUrl": "https://marketplace.dndbeyond.com/settings/SRC-00125",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T01:26:52.513374+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 126,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=126",
+      "title": "Lightning Keep",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/lke",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/lightning-keep",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:55:49.523588+00:00",
+        "bytes": 221305,
+        "sha256": "e54346565a613153b7a23bfaa22d167b42dbfbd5134ed4ce532635369ebed8f7"
+      },
+      "surface": "claim-page"
+    },
+    {
+      "filterValue": 128,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=128",
+      "title": "Intro to Stormwreck Isle",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/itsi",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/DB4XRABPJ",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:55:50.614355+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 129,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=129",
+      "title": "Heroes’ Feast: Saving the Children’s Menu",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/hfscm",
+        "finalUrl": null,
+        "status": null,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:56:03.040183+00:00",
+        "errorType": "ValueError"
+      },
+      "surface": "unavailable"
+    },
+    {
+      "filterValue": 135,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=135",
+      "title": "Vecna: Nest of the Eldritch Eye",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/vnee",
+        "finalUrl": "https://marketplace.dndbeyond.com/category/SRC-00135",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T01:26:55.585819+00:00",
+        "errorType": "TimeoutError"
+      },
+      "surface": "store-body-unavailable"
+    },
+    {
+      "filterValue": 136,
+      "filterUrl": "https://www.dndbeyond.com/spells?filter-source=136",
+      "title": "Descent into the Lost Caverns of Tsojcanth",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/dnd/dilct",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/descent-into-tsojcanth",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T01:27:09.351157+00:00",
+        "bytes": 221418,
+        "sha256": "4bf1ff61f1b462c5a274bd146711f576c8548da7f676ed6615123bbdef92e842"
+      },
+      "surface": "claim-page"
+    }
+  ],
+  "surfaceCounts": {
+    "claim-page": 8,
+    "open-creature-chapter": 1,
+    "open-publisher-pdf": 1,
+    "store-body-unavailable": 10,
+    "table-of-contents": 10,
+    "unavailable": 2
+  },
+  "followups": [
+    {
+      "filterValue": 54,
+      "label": "rick-and-morty-spells",
+      "surface": "delisting-notice",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/ddvram/spellcasting",
+        "finalUrl": "https://www.dndbeyond.com/old-changelog/1365-update-on-d-d-vs-rick-and-morty",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:19.939398+00:00",
+        "bytes": 227414,
+        "sha256": "6272a3680b42b49009d6375a243ca49da88c426e7579087c43bc9aab28d28b2d"
+      },
+      "publisherNotesLicensingExpiry": true,
+      "publisherNotesDelisting": true
+    },
+    {
+      "filterValue": 34,
+      "label": "rrakkma-appendices",
+      "surface": "legacy-notice",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/ddia-mord/appendices",
+        "finalUrl": "https://www.dndbeyond.com/legacy",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:19.939398+00:00",
+        "bytes": 230533,
+        "sha256": "aa608f2fbe9fd817fc02be5d1c5df51e1cc506f3aa854da4bcb54dfd8d5c1545"
+      }
+    },
+    {
+      "filterValue": 55,
+      "label": "locathah-statistics",
+      "surface": "unavailable",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/lr/creature-statistics",
+        "finalUrl": "https://marketplace.dndbeyond.com/adventures/SRC-000055",
+        "status": 200,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:57:20.871288+00:00",
+        "errorType": "TimeoutError"
+      }
+    },
+    {
+      "filterValue": 93,
+      "label": "academy-orientation",
+      "surface": "claim-page",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/sja/orientation",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/spelljammer-academy",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:20.982422+00:00",
+        "bytes": 221733,
+        "sha256": "f748851cbe642527c78b313b9b4e686a9162ecf49cfd01e09080a098ee1555ce"
+      }
+    },
+    {
+      "filterValue": 93,
+      "label": "academy-trial",
+      "surface": "claim-page",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/sja/trial-by-fire",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/spelljammer-academy",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:21.852916+00:00",
+        "bytes": 221733,
+        "sha256": "f748851cbe642527c78b313b9b4e686a9162ecf49cfd01e09080a098ee1555ce"
+      }
+    },
+    {
+      "filterValue": 93,
+      "label": "academy-test",
+      "surface": "claim-page",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/sja/realmspace-sortie",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/spelljammer-academy",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:22.707234+00:00",
+        "bytes": 221733,
+        "sha256": "f748851cbe642527c78b313b9b4e686a9162ecf49cfd01e09080a098ee1555ce"
+      }
+    },
+    {
+      "filterValue": 93,
+      "label": "academy-behold",
+      "surface": "claim-page",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/sja/behold-hcatha",
+        "finalUrl": "https://www.dndbeyond.com/claim/source/spelljammer-academy",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:23.528592+00:00",
+        "bytes": 221733,
+        "sha256": "f748851cbe642527c78b313b9b4e686a9162ecf49cfd01e09080a098ee1555ce"
+      }
+    },
+    {
+      "filterValue": 110,
+      "label": "bigby-creation",
+      "surface": "unavailable",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/sources/gotg/character-creation",
+        "finalUrl": null,
+        "status": null,
+        "outcome": "capture-error",
+        "capturedAt": "2026-12-08T09:57:24.344383+00:00",
+        "errorType": "ValueError"
+      }
+    },
+    {
+      "filterValue": 26,
+      "label": "cos-haunted-one",
+      "surface": "character-background",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/backgrounds/34-haunted-one",
+        "finalUrl": "https://www.dndbeyond.com/backgrounds/34-haunted-one",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:24.806654+00:00",
+        "bytes": 378643,
+        "sha256": "72b83d16bc9b58aaab6e3bd096b21c55e08f06c68c3c68a72b78206196faaa0f"
+      }
+    },
+    {
+      "filterValue": 54,
+      "label": "rick-and-morty-update",
+      "surface": "delisting-notice",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/old-changelog/1365-update-on-d-d-vs-rick-and-morty",
+        "finalUrl": "https://www.dndbeyond.com/old-changelog/1365-update-on-d-d-vs-rick-and-morty",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:25.282027+00:00",
+        "bytes": 227414,
+        "sha256": "6272a3680b42b49009d6375a243ca49da88c426e7579087c43bc9aab28d28b2d"
+      },
+      "publisherNotesLicensingExpiry": true,
+      "publisherNotesDelisting": true
+    },
+    {
+      "filterValue": 129,
+      "label": "heroes-feast-article",
+      "surface": "editorial-article",
+      "snapshot": {
+        "requestedUrl": "https://www.dndbeyond.com/posts/1623-heroes-feast-the-joys-of-running-high-level",
+        "finalUrl": "https://www.dndbeyond.com/posts/1623-heroes-feast-the-joys-of-running-high-level",
+        "status": 200,
+        "outcome": "complete",
+        "capturedAt": "2026-12-08T09:57:25.604879+00:00",
+        "bytes": 245405,
+        "sha256": "a6be21d201f7e3ae986a0a6f9f00bcb48dbd2989a1dd317a93c3175ac870af05"
+      },
+      "levelReferenced": 10,
+      "spellLevelReferenced": 5,
+      "linkedExamples": [
+        {
+          "url": "https://www.dndbeyond.com/spells/2224-raise-dead",
+          "publisherCardId": 2224,
+          "level": 5,
+          "localSpellId": "srd51:2014:spell:raise-dead",
+          "editionFilters": [
+            1,
+            2
+          ]
+        },
+        {
+          "url": "https://www.dndbeyond.com/spells/2078-dominate-person",
+          "publisherCardId": 2078,
+          "level": 5,
+          "localSpellId": "srd51:2014:spell:dominate-person",
+          "editionFilters": [
+            1,
+            2
+          ]
+        }
+      ],
+      "scope": "editorial-examples"
+    }
+  ],
+  "spelljammerCreatures": {
+    "chapterUrl": "https://www.dndbeyond.com/sources/dnd/mcv1/spelljammer-creatures",
+    "linkedSpells": [
+      {
+        "url": "https://www.dndbeyond.com/spells/2001-arcane-eye",
+        "publisherCardId": 2001,
+        "level": 4,
+        "localSpellId": "srd51:2014:spell:arcane-eye",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2065-detect-magic",
+        "publisherCardId": 2065,
+        "level": 1,
+        "localSpellId": "srd51:2014:spell:detect-magic",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2068-dimension-door",
+        "publisherCardId": 2068,
+        "level": 4,
+        "localSpellId": "srd51:2014:spell:dimension-door",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2072-dispel-magic",
+        "publisherCardId": 2072,
+        "level": 3,
+        "localSpellId": "srd51:2014:spell:dispel-magic",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "AsteroidSpider",
+            "area": "stat-block"
+          },
+          {
+            "heading": "ClockworkHorror",
+            "area": "stat-block"
+          },
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2167-lightning-bolt",
+        "publisherCardId": 2167,
+        "level": 3,
+        "localSpellId": "srd51:2014:spell:lightning-bolt",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2173-mage-hand",
+        "publisherCardId": 2173,
+        "level": 0,
+        "localSpellId": "srd51:2014:spell:mage-hand",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2174-magic-circle",
+        "publisherCardId": 2174,
+        "level": 3,
+        "localSpellId": "srd51:2014:spell:magic-circle",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "creature-description"
+          },
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2206-plane-shift",
+        "publisherCardId": 2206,
+        "level": 7,
+        "localSpellId": "srd51:2014:spell:plane-shift",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          },
+          {
+            "heading": "Fractine",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2213-prestidigitation",
+        "publisherCardId": 2213,
+        "level": 0,
+        "localSpellId": "srd51:2014:spell:prestidigitation",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2239-scrying",
+        "publisherCardId": 2239,
+        "level": 5,
+        "localSpellId": "srd51:2014:spell:scrying",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "Fractine",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2260-speak-with-plants",
+        "publisherCardId": 2260,
+        "level": 3,
+        "localSpellId": "srd51:2014:spell:speak-with-plants",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "Yggdrasti",
+            "area": "creature-description"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2269-suggestion",
+        "publisherCardId": 2269,
+        "level": 2,
+        "localSpellId": "srd51:2014:spell:suggestion",
+        "editionFilters": [
+          1,
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "PuppeteerParasite",
+            "area": "stat-block"
+          }
+        ]
+      },
+      {
+        "url": "https://www.dndbeyond.com/spells/2339-hunger-of-hadar",
+        "publisherCardId": 2339,
+        "level": 3,
+        "localSpellId": "phb:2014:spell:hunger-of-hadar",
+        "editionFilters": [
+          2
+        ],
+        "contexts": [
+          {
+            "heading": "EldritchLich",
+            "area": "stat-block"
+          }
+        ]
+      }
+    ],
+    "creatureOnlyClauses": [
+      {
+        "heading": "EldritchLich",
+        "kind": "creature-revival",
+        "spellId": "srd51:2014:spell:magic-circle",
+        "paragraphSha256": "8d91ee14c66532ae63f8d97c82d9bcab7730c12155585132307705d9687018d4",
+        "scope": "creature-only"
+      },
+      {
+        "heading": "Fractine",
+        "kind": "substitute-focus",
+        "spellId": "srd51:2014:spell:scrying",
+        "paragraphSha256": "562ecd133b49a457087268cb11a1711ef50defefff31cc3cebce15cb37eb38a1",
+        "scope": "creature-only"
+      },
+      {
+        "heading": "Fractine",
+        "kind": "creature-demiplane",
+        "spellId": "srd51:2014:spell:plane-shift",
+        "paragraphSha256": "59c091859b76cea73a43b091fb416bc66e7a398bf5152be6ee429e610544d7b5",
+        "scope": "creature-only"
+      },
+      {
+        "heading": "Yggdrasti",
+        "kind": "possible-negotiation",
+        "spellId": "srd51:2014:spell:speak-with-plants",
+        "paragraphSha256": "431da87d90cae84c5aa5ad70e0bc7487ae304f7c228c5576e8733fb388b832b5",
+        "scope": "creature-only"
+      }
+    ],
+    "unlinkedReferencesExhaustive": false
+  },
+  "inputSha256": {
+    "catalog/publisher-spell-filter-coverage-2014.json": "4d6080dd6d5542aca5b8ac344906354064931efee46f422d1f3af5d7ff9aaf8f",
+    "catalog/unindexed-adventure-spells-2014.json": "f17f3c57393fc568e158146566aba95d6ff76764d651fdbf9157b61342b0e269",
+    "catalog/publisher-library-observations-2026-11-21.json": "13225e0441fb10977ca7b6c29b5db4967609d8be437a8d2f3b542b590b542c08",
+    "catalog/srd51-spells.index.json": "44715cba9472d30df8eafd3535422645dfea1d020e54522e299599a7995857ee",
+    "scripts/audit-unindexed-adventure-spells-2014.py": "760311f0b0a5a1c218860de05eb5ef267cdb6b2d98875e8bcbfc6b43854cbaa4",
+    "scripts/audit-publisher-spell-filters-2014.py": "44f1358b04f94bf0803ef140a5e7cdf694251e3596c496d00e473968838620ea",
+    "catalog/eepc-2014-spell-summaries.json": "fb1b94385e6c86ba1687ac248f8fc60b1e66482bd6bee092d3985d1ebe658527",
+    "catalog/eepc-2014-spell-summaries-2-5.json": "0f0ea0da654fe52aab687c48dc5806451522612a550fcdfcf2841c99c10a7e4b",
+    "catalog/eepc-2014-low-circle-summaries.json": "665595f3691c0fd7505532045cebf792f46b216db5e0f5002a6736f9ec0ca131",
+    "catalog/phb-2014-spell-summaries-2-5.json": "495191bd764bd1f16472b333ea77228501f829eff7aac06ce77972e75ee941d9",
+    "catalog/legacy-2014-cantrip-summaries.json": "548b64653774138090b253b099d16d9aeba384261f0868f107db0cd6e7559dce",
+    "catalog/legacy-2014-first-circle-summaries.json": "ac60b6a1087acf7d4d708ee56ba0b962288ffe3eaf56d19d97143eac495da186",
+    "catalog/legacy-2014-second-circle-summaries.json": "821b25c31b223c6a019eaa6656d21c1b1b14cf41b63b2a34727df8ac9b2734e6",
+    "catalog/legacy-2014-third-circle-summaries.json": "833686235413020915cd5deed96134e12c99fca50e0b34a3b7ab169f01608ce3",
+    "catalog/legacy-2014-fourth-circle-summaries.json": "0938a616b580cdc62c6f5379d6559b322df9b53e07688f764b8280b430fa2862",
+    "catalog/legacy-2014-fifth-circle-summaries.json": "0dbaa83f3eac15b2af699ab199a3222e82b5ccabdd1c9f4a2ccb6cf69455eb5f",
+    "catalog/legacy-2014-sixth-circle-summaries.json": "e34e437481372ce54cf9ebbc2f7db4eccaee05ad5ad20813d61801aafc683f77",
+    "catalog/legacy-2014-seventh-circle-summaries.json": "00fddcb97e8a86b3e9b819467ad538a6b9891145aa200d5b71454b34635a2af0",
+    "catalog/legacy-2014-upper-circle-summaries.json": "8f40f1ee3c44369137ee3ab46f620a610d324223f3b997b259e53113f933e636",
+    "catalog/phb-2014-low-circle-summaries.json": "7fd8cf58bc5ddf306173636eea9becc07098786d8daf0a72c21db261af0a09d0"
+  },
+  "generatorSha256": "9738d739469c8aa3d6e9bee8ba513c942b67283d3ce07e7ca5171887bb622346"
+}
