@@ -8,7 +8,23 @@ test('ten new cards retain explicit provenance and both source sections resolve 
  for(const name of ['Black Pudding','Ochre Jelly']){assert.match(byName[name].text,/реакци/i);assert.match(byName[name].text,/Среднего или большего размера/);assert.match(byName[name].text,/хотя бы 10 хитов/);assert.match(byName[name].text,/половину исходных хитов с округлением вниз/);}assert.match(byName['Black Pudding'].text,/металла или дерева/);assert.match(byName['Gray Ooze'].text,/не распространяется на деревянное оружие/);assert.match(byName['Gray Ooze'].text,/нет реакции деления/);
 });
 test('ten additions upgrade an existing catalog atomically, repeat without duplicates and preserve manual game progress',()=>{
- const s=openStore(':memory:');try{const all=bundledCatalog().bundle,newIds=new Set(entries.map(e=>e.id));s.catalog.importEntries({schemaVersion:1,entries:all.entries.filter(e=>!newIds.has(e.id))},{apply:true});assert.equal(s.catalog.coverage().total,bundledCatalog().bundle.entries.length-10);s.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:s.read().revision,characterId:s.read().context.characterId,sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:17,counters:[{id:'counter-level-nine',name:'Ячейки 9 круга',current:0,max:1}]}});const before=s.read(),history=s.history(),preview=s.catalog.previewBundled();assert.equal(preview.added,10);assert.equal(preview.updated,0);s.catalog.installBundled({version:preview.version});assert.equal(s.catalog.coverage().total,CATALOG_TOTAL);assert.equal(s.catalog.coverage().structuredMonsters,MONSTER_TOTAL);assert.equal(s.catalog.importEntries({schemaVersion:1,entries},{apply:true}).unchanged,10);
+ const s=openStore(':memory:');try{
+ const all=bundledCatalog().bundle;
+ const newIds=new Set(entries.map(e=>e.id));
+ const priorSpell=read('history/2026-11-28/bundled-catalog').entries.find(entry=>entry.id==='srd51:2014:spell:giant-insect');
+ const baseline=all.entries.filter(entry=>!newIds.has(entry.id)).map(entry=>entry.id===priorSpell.id?priorSpell:entry);
+ s.catalog.importEntries({schemaVersion:1,entries:baseline},{apply:true});
+ assert.equal(s.catalog.coverage().total,all.entries.length-10);
+ s.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:s.read().revision,characterId:s.read().context.characterId,sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:17,counters:[{id:'counter-level-nine',name:'Ячейки 9 круга',current:0,max:1}]}});
+ const before=s.read(),history=s.history(),preview=s.catalog.previewBundled();
+ assert.equal(preview.added,10);
+ assert.equal(preview.updated,1);
+ const installed=s.catalog.installBundled({version:preview.version});
+ assert.equal(installed.added,10);
+ assert.equal(installed.updated,1);
+ assert.equal(s.catalog.coverage().total,CATALOG_TOTAL);
+ assert.equal(s.catalog.coverage().structuredMonsters,MONSTER_TOTAL);
+ assert.equal(s.catalog.importEntries({schemaVersion:1,entries},{apply:true}).unchanged,10);
  for(const e of entries){const found=s.catalog.lookup(new URLSearchParams({id:e.id}));assert.deepEqual(found.related.map(e=>e.id).sort(),e.links.toSorted());}assert.deepEqual(s.read(),before);assert.deepEqual(s.history(),history);
  }finally{s.close();}
 });
