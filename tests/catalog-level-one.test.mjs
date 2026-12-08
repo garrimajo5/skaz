@@ -27,7 +27,22 @@ test('combat subset preserves edition-specific dice, reactions, concentration an
  assert.match(get('Sleep').text,/5d8/);assert.equal(get('Sleep').spell.concentration,false);assert.match(get('Color Spray').text,/6d10/);assert.match(get('Inflict Wounds').text,/3d10/);assert.match(get('Inflict Wounds').text,/рукопашную атаку/);assert.equal(get('Divine Favor').spell.concentration,true);
  assert.match(get('Shield').spell.castingTime,/реакция/);assert.match(get('Shield').text,/начала твоего следующего хода/);assert.deepEqual(get('Shield').links,['srd51:2014:spell:magic-missile']);assert.match(get('Hellish Rebuke').spell.castingTime,/причиняет тебе урон/);
  assert.match(get('Entangle').text,/проверку Силы/);assert.match(get('Heroism').text,/оставшиеся временные хиты/);assert.match(get('Thunderwave').text,/300 футов/);
- const s=openStore(':memory:');try{s.catalog.importEntries(read('srd51-conditions.json'),{apply:true});const before=s.read();assert.equal(s.catalog.importEntries(pack,{apply:true}).added,15);assert.equal(s.catalog.importEntries(pack,{apply:true}).unchanged,15);assert.deepEqual(s.read(),before);}finally{s.close();}
+ const firstFaerieFire=read('history/2026-11-28/bundled-catalog.json').entries
+  .find(entry=>entry.id==='srd51:2014:spell:faerie-fire');
+ const originalCombatPack={...pack,entries:pack.entries.map(entry=>entry.id===firstFaerieFire.id?firstFaerieFire:entry)};
+ const s=openStore(':memory:');
+ try {
+  s.catalog.importEntries(read('srd51-conditions.json'),{apply:true});
+  const before=s.read();
+  const total=s.catalog.coverage().total;
+  assert.throws(()=>s.catalog.importEntries(pack,{apply:true}),{status:422});
+  assert.equal(s.catalog.coverage().total,total);
+  assert.equal(s.catalog.importEntries(originalCombatPack,{apply:true}).added,15);
+  assert.equal(s.catalog.importEntries(originalCombatPack,{apply:true}).unchanged,15);
+  assert.deepEqual(s.read(),before);
+ } finally {
+  s.close();
+ }
 });
 
 test('source levels and schools agree with every prepared spell and coverage totals are additive',()=>{

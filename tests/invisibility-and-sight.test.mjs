@@ -34,7 +34,7 @@ test('2014 invisibility effects distinguish the creature, attack, area and viewe
   assert.match(stock.get(invisible).text, /из двух целей при усилении ячейкой 3-го круга атака одной цели завершает её невидимость/);
   assert.match(stock.get(invisible).text, /другая сохраняет эффект при продолжающейся концентрации/);
   assert.match(stock.get(greater).text, /может атаковать и накладывать заклинания, сохраняя эффект при продолжающейся концентрации/);
-  assert.match(stock.get(sight).text, /Эфирное зрение и обнаружение невидимых действуют на твоё зрение/);
+  assert.match(stock.get(sight).text, /Эфирное зрение и обнаружение невидимых действуют на твоё зрение.*Сама цель остаётся невидимой.*«Огонь фей» подсвечивает цели и лишает их пользы невидимости/);
   for (const id of ids) assert.deepEqual(stock.get(id).spell, previous.get(id).spell);
   assert.deepEqual(spellMaterialReferences(ids.map(id => stock.get(id))).map(row => row.catalogId).sort(),
     [invisible, sight].sort());
