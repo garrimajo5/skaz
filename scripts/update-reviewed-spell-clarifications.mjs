@@ -387,6 +387,11 @@ const batches = {
     'srd51:2014:spell:wall-of-fire',
     'srd51:2014:spell:wall-of-stone',
   ],
+  'false-aura-and-physical-illusions': [
+    'srd51:2014:spell:arcanists-magic-aura',
+    'srd51:2014:spell:hallucinatory-terrain',
+    'srd51:2014:spell:passwall',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
