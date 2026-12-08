@@ -11980,13 +11980,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=121",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка условий проклятия и изменения памяти 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 121.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "0d49d4a3df42e8c405d08b6db1802e233839195f1dc53626bdb2b3eb05b04f32"
+    "contentSha256": "4069045785e4beaecc5eb0eb3f23dbb9c5202782c097ff51228f1c77beb6b3ea"
   },
   {
     "id": "srd51:2014:spell:black-tentacles",
@@ -15476,13 +15476,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=166",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка условий проклятия и изменения памяти 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 166.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "413dc64f9c0d3dc4f68cc9f59cf37a82fe90e58a14aacae13cc7d4ea7bd53de1"
+    "contentSha256": "1619d6778797deb32599b7877365814430c5a42e4a60ac6e9f4dbf6bd0fb186b"
   },
   {
     "id": "srd51:2014:spell:moonbeam",
