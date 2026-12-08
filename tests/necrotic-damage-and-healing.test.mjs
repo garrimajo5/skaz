@@ -33,7 +33,7 @@ test('the reviewed 2014 cards retain the checked limits and materials', () => {
   assert.match(current.get(second).text, /половине нанесённого некротического урона с округлением вниз/);
   assert.match(current.get(second).text, /15 урона до 7, ты восстанавливаешь 3 хита/);
   assert.match(current.get(third).text, /максимальные 64 некротического урона/);
-  assert.match(current.get(third).text, /немагическое растение.*засыхает без спасброска/);
+  assert.match(current.get(third).text, /немагическое растение.*засыхает и погибает без спасброска/);
   assert.equal(spellMaterialReferences([...current.values()]).length, 0);
   for (const id of ids) assert.deepEqual(current.get(id).spell, previous.get(id).spell);
 });
