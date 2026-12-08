@@ -1,6 +1,6 @@
 # Заклинания в остальных источниках с пустой выдачей издателя
 
-Проверка #77 охватила оставшиеся 32 источника из 59 с пустой выдачей в закреплённой выборке D&D Beyond. Вместе с предыдущим пакетом определено, какие страницы доступны по каждой позиции выборки. Полный состав закрытых публикаций и канонический знаменатель 2014 остаются открытыми. [Закреплённая выборка](publisher-spell-filter-coverage-2014.md) · [Первые 27 источников](unindexed-adventure-spells-2014.md) · [Отчёт с URL и SHA-256](../catalog/unindexed-supplement-spells-2014.json).
+Проверка #77 охватила оставшиеся 32 источника из 59 с пустой выдачей в закреплённой выборке D&D Beyond. Для всех 59 зафиксированы полученные страницы или причины, по которым их не удалось прочитать. Полный состав закрытых публикаций и канонический знаменатель 2014 остаются открытыми. [Закреплённая выборка](publisher-spell-filter-coverage-2014.md) · [Первые 27 источников](unindexed-adventure-spells-2014.md) · [Отчёт с URL и SHA-256](../catalog/unindexed-supplement-spells-2014.json).
 
 | Полученная страница | Источники |
 | --- | ---: |
@@ -23,7 +23,7 @@
 
 Фильтр Curse of Strahd: Character Options имеет отдельный номер без строки в библиотечной выдаче. Открытый двухстраничный PDF издателя содержит предысторию Haunted One и таблицу Gothic Trinkets. В этих двух страницах отсутствуют признаки самостоятельного списка или описания заклинаний. [PDF](https://media.wizards.com/2016/downloads/DND/CoS_Character_Options.pdf) · [Предыстория](https://www.dndbeyond.com/backgrounds/34-haunted-one).
 
-В статье об Heroes’ Feast для ведущих Raise Dead и Dominate Person приведены как примеры заклинаний пятого круга, доступных персонажам десятого уровня. Оба точных ID сверены с фильтром 2014 и карточками СКАЗ. Текст приключения требует отдельного доступа. Четыре главы Spelljammer Academy ведут на страницу получения доступа. [Статья издателя](https://www.dndbeyond.com/posts/1623-heroes-feast-the-joys-of-running-high-level) · [Оглавление Spelljammer Academy](https://www.dndbeyond.com/sources/dnd/sja).
+В статье об Heroes’ Feast для ведущих Raise Dead и Dominate Person приведены как примеры заклинаний пятого круга, доступных персонажам десятого уровня. Оба точных ID сверены с фильтром 2014 и карточками СКАЗ. Текст приключения при проверке не получен. Четыре главы Spelljammer Academy ведут на страницу получения доступа. [Статья издателя](https://www.dndbeyond.com/posts/1623-heroes-feast-the-joys-of-running-high-level) · [Оглавление Spelljammer Academy](https://www.dndbeyond.com/sources/dnd/sja).
 
 ## Проверка и продолжение
 
