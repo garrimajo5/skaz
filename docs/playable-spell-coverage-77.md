@@ -72,7 +72,7 @@ node --test --test-isolation=none tests/playable-indexed-spell-flow-2014.mjs
 
 Пакет установлен на рабочем выпуске 3772cc8. В защищённом справочнике проверены все десять карточек по имени и кругу.
 
-Устойчивые ID, структурированные параметры и авторские русские сводки находятся в [пакете](../catalog/eepc-2014-spell-summaries.json). Для девяти карточек источником служит PDF EEPC 2016, SHA-256 `ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0`. Для «Катапульты» взята карточка издателя D&D Beyond 2372 с дистанцией выбора предмета 60 фт и отдельным полётом до 90 фт. В PDF EEPC для выбора предмета указано 150 фт. [Издание EEPC](https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf) · [Цифровая карточка](https://www.dndbeyond.com/spells/2372-catapult) · [Каталог DnD.su 5e14](https://dnd.su/spells/386-catapult/).
+Устойчивые ID, структурированные параметры и авторские русские сводки находятся в [пакете](../catalog/eepc-2014-spell-summaries.json). Для восьми карточек источником служит PDF EEPC 2016, SHA-256 `ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0`. Для «Катапульты» взята карточка издателя D&D Beyond 2372 с дистанцией выбора предмета 60 фт и отдельным полётом до 90 фт. В PDF EEPC для выбора предмета указано 150 фт. Для «Ледяного кинжала» используется карточка Legacy 2384, где 5 фт отмеряются от цели. PDF EEPC остаётся источником сведений о компоненте. [Издание EEPC](https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf) · [Цифровая карточка](https://www.dndbeyond.com/spells/2372-catapult) · [Каталог DnD.su 5e14](https://dnd.su/spells/386-catapult/).
 
 | Круг | Карточки | Наблюдения DnD.su 5e14 |
 | --- | --- | --- |
@@ -704,3 +704,7 @@ Edge подтвердил 14 строк таблицы в «Справочник
 «Волшебная рука» сохраняет четыре варианта команды и прекращение при разрушении. «Увеличение/Уменьшение» и «Улучшение характеристики» различают проверки, спасброски и грузоподъёмность. [Длань Бигби](https://5e14.dnd.su/spells/57-bigbys-hand/) · [Увеличение/уменьшение](https://5e14.dnd.su/spells/355-enlargereduce/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#EnhanceAbility).
 
 Пакет `arcane-hand-and-strength-effects` сохраняет компоненты, прежние ID и точный откат.
+
+### Траектория, цель и область EEPC
+
+«Катапульта» различает дистанцию выбора и траекторию. «Ледяной кинжал» показывает взрыв вокруг цели при любом исходе атаки. «Сфера бури» разделяет дистанцию создания, радиус и дальность молнии от центра. Пакет eepc-effect-boundaries сохраняет предыдущие карточки для точного отката. [Катапульта](https://5e14.dnd.su/spells/386-catapult/) · [Цифровой «Ледяной кинжал» Legacy](https://www.dndbeyond.com/spells/2384-ice-knife) · [Сфера бури](https://5e14.dnd.su/spells/411-storm-sphere/).

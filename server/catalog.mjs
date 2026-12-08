@@ -90,18 +90,18 @@ const spellsByDamageType = new Map();
 
 for (const name of damageSources) {
   const {entries,sourceUrl} = JSON.parse(readFileSync(new URL('../catalog/' + name + '.json', import.meta.url), 'utf8'));
-  for (const [id, {page,cardSourceUrl = sourceUrl + '#page=' + page,damage}] of Object.entries(entries)) {
+  for (const [id, {page,cardSourceUrl = sourceUrl + '#page=' + page,previousCardSourceUrl,damage}] of Object.entries(entries)) {
     if (damage.kind !== 'direct') continue;
+    const reviewedSourceUrls = previousCardSourceUrl ? [cardSourceUrl, previousCardSourceUrl] : [cardSourceUrl];
     for (const type of damage.types) {
       if (!spellsByDamageType.has(type)) spellsByDamageType.set(type, new Map());
-      spellsByDamageType.get(type).set(id, cardSourceUrl);
+      spellsByDamageType.get(type).set(id, reviewedSourceUrls);
     }
   }
 }
 
 function matchesDamageType(entry, candidates) {
-  const sourceUrl = candidates.get(entry.id);
-  return sourceUrl !== undefined && entry.source.url === sourceUrl && isReviewedCatalogEntry(entry);
+  return Boolean(candidates.get(entry.id)?.includes(entry.source.url) && isReviewedCatalogEntry(entry));
 }
 
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];

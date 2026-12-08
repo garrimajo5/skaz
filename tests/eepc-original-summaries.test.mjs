@@ -37,8 +37,8 @@ test('the first ten authored cards close exact indexed gaps in every circle thro
     const witness = inventory.records.find(row => row.observationId === match.id);
     assert.equal(card.spell.school, witness.school);
     assert.equal(card.spell.ritual, witness.ritual);
-    assert.equal(card.source.url, card.id === spellId('catapult') ? match.publisher.url
-      : publisher.url + '#page=' + witness.pdfPages.ee2016);
+    const usesPublisherCard = [spellId('catapult'), spellId('ice-knife')].includes(card.id);
+    assert.equal(card.source.url, usesPublisherCard ? match.publisher.url : publisher.url + '#page=' + witness.pdfPages.ee2016);
     cardsByCircle[card.spell.level]++;
   }
   assert.deepEqual(cardsByCircle, [3, 3, 1, 1, 1, 1]);

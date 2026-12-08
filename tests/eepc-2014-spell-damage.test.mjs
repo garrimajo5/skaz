@@ -76,7 +76,7 @@ test('the EEPC match cannot be inherited by a same-ID variation', () => {
   const card = cards.get('eepc:2014:spell:ice-knife');
   const variants = [
     {...card,text:card.text+' Локальное изменение.'},
-    {...card,source:{...card.source,url:card.source.url.replace(/#page=\d+$/,'#page=18')}},
+    {...card,source:{...card.source,url:'https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=18'}},
     {...card,source:{...card.source,version:'local test revision'}},
   ];
   for (const changed of variants) {
