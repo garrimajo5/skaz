@@ -3040,7 +3040,7 @@
     },
     {
       "id": "srd51:2014:spell:vicious-mockery",
-      "contentSha256": "7f49736b89a8da10f4a4c282f47f6078867fabf1c7599d47378eb74e36bebbdd",
+      "contentSha256": "650ce792fd121516fe8360f1ec2544c1a268f981b6d83b163287c9653583fbdc",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -3260,7 +3260,7 @@
     },
     {
       "id": "srd51:2014:spell:poison-spray",
-      "contentSha256": "03708a15172c3c85c524597a91f1d2f47699ef0c5e141cd4813b0c6459da9ada",
+      "contentSha256": "e2cc42447c28acc5d458d5fd08fb376b499f1cf92eebc0a7bb3db88c0ed2847f",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -3524,7 +3524,7 @@
     },
     {
       "id": "srd51:2014:spell:sacred-flame",
-      "contentSha256": "d0aeae88a934d23f0df2bce409e974b841d8d6befb05c13caf716d82b04aa576",
+      "contentSha256": "268d0771556968d2103b6bb549a393bdf002d7bbeab0f36de26d35067191c563",
       "status": "accepted",
       "version": 1,
       "crop": {
