@@ -473,6 +473,11 @@ const batches = {
     'srd51:2014:spell:beacon-of-hope',
     'srd51:2014:spell:create-food-and-water',
   ],
+  'marks-smite-and-guiding-attack': [
+    'srd51:2014:spell:hunters-mark',
+    'srd51:2014:spell:branding-smite',
+    'srd51:2014:spell:guiding-bolt',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
