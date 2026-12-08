@@ -478,6 +478,11 @@ const batches = {
     'srd51:2014:spell:branding-smite',
     'srd51:2014:spell:guiding-bolt',
   ],
+  'darts-rebuke-and-self-change': [
+    'srd51:2014:spell:magic-missile',
+    'srd51:2014:spell:hellish-rebuke',
+    'srd51:2014:spell:alter-self',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
