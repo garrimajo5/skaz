@@ -280,5 +280,35 @@
     "fromSha256": "fb4430f23e789ade5419b2ec6559a388726b98004e4bdf090e9780c89dbbc195",
     "toSha256": "e1741ee3e097ed089ac55d480969919e823ca2e82fdd31aa1f836e06d0158945",
     "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область"
+  },
+  {
+    "id": "srd51:2014:spell:jump",
+    "fromSha256": "7a032537c04ca1582ae37deddc6b4f12b1a20811f31c1f5191f2eca1127c220b",
+    "toSha256": "8d945511c47227be71a594cc34f9edf3a7e12257597f64f75e326a6219871748",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:mage-armor",
+    "fromSha256": "24cba4ac65921c4f63e20649929d6268f04f74a4a2927f2b2edba0a0cbbecf02",
+    "toSha256": "bab89f10123f5462e3b103b7499db7cf0306b4053db2400bd518134329f44972",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:goodberry",
+    "fromSha256": "36a0b08ab06937a618f7e109fc76a57589d9f628e7f958a304f595f6bcc62bbf",
+    "toSha256": "3b824e68e4b3eb210b8951713631f61963a7f3deff5ea8c464fb83eb95505507",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:haste",
+    "fromSha256": "717df76dd751d31ebb891ec3369a90e64a97809e4510753e75e07ab600995c2e",
+    "toSha256": "d2922ed5f16fc62d52a5c8a2d591faede2cb288150766a27ce3dd0539247d27b",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
+  },
+  {
+    "id": "srd51:2014:spell:planar-binding",
+    "fromSha256": "9ce55288d05a3d13996ed65df7a4f6bc46450e9faea4e0e5854fc6e137f161e3",
+    "toSha256": "52dd4a0ba4765b5777611d5fa698445ed022f5ac7b6437171a426403e3220bf9",
+    "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
   }
 ]

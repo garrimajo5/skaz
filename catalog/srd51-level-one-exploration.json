@@ -140,13 +140,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=150",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; Sage Advice v2.7: варианты действий; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 150.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: Мгновенно.\nВ руке появляются до десяти ягод. Существо может действием съесть одну: она восстанавливает 1 хит и питает существо в течение суток. Несъеденные ягоды теряют силу через 24 часа после накладывания.\nМатериальный компонент: веточка омелы.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: Мгновенно.\nВ руке появляются до десяти ягод. Существо может действием съесть одну: она восстанавливает 1 хит и питает существо в течение суток. Несъеденные ягоды теряют силу через 24 часа после накладывания.\nМатериальный компонент: веточка омелы.\nРазъяснение Sage Advice для правил 2014. Если персонаж с особенностью «Поборник жизни» сотворяет это заклинание ячейкой 1-го круга, каждая ягода восстанавливает 4 хита. Для обычного применения сохраняется 1 хит на ягоду.",
       "links": [],
       "spell": {
         "level": 1,
@@ -361,13 +361,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; Sage Advice v2.7: варианты действий; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 158.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: 1 минута.\nПосле касания существа дальность его прыжков утраивается до конца заклинания.\nМатериальный компонент: задняя лапка кузнечика.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: 1 минута.\nПосле касания существа дальность его прыжков утраивается до конца заклинания.\nМатериальный компонент: задняя лапка кузнечика.\nРазъяснение Sage Advice для правил 2014. Длина прыжка ограничена также доступным перемещением. Каждый фут прыжка расходует фут перемещения, и разбег тратит его по обычным правилам. Действие «Рывок» может дать достаточно перемещения для более длинного прыжка.",
       "links": [],
       "spell": {
         "level": 1,
@@ -433,13 +433,13 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=160",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; Sage Advice v2.7: варианты действий; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 160.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: 8 часов.\nКоснись согласного существа, не носящего доспех. Его базовый КД становится равным 13 + модификатор Ловкости. Заклинание заканчивается, если цель надевает доспех или ты прекращаешь эффект действием.\nМатериальный компонент: кусочек выделанной кожи.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: 8 часов.\nКоснись согласного существа, не носящего доспех. Его базовый КД становится равным 13 + модификатор Ловкости. Заклинание заканчивается, если цель надевает доспех или ты прекращаешь эффект действием.\nМатериальный компонент: кусочек выделанной кожи.\nРазъяснение Sage Advice для правил 2014. Щит можно использовать вместе с этим заклинанием. Если доступны несколько способов рассчитать базовый КД, выбери один. Формула «13 + модификатор Ловкости» и формула особенности «Защита без доспехов» не складываются.",
       "links": [],
       "spell": {
         "level": 1,

@@ -6692,7 +6692,7 @@
     },
     {
       "id": "srd51:2014:spell:haste",
-      "contentSha256": "717df76dd751d31ebb891ec3369a90e64a97809e4510753e75e07ab600995c2e",
+      "contentSha256": "d2922ed5f16fc62d52a5c8a2d591faede2cb288150766a27ce3dd0539247d27b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13732,7 +13732,7 @@
     },
     {
       "id": "srd51:2014:spell:goodberry",
-      "contentSha256": "ded63cb159a720dbb376bba9399ea7cf75ddbcf6a114148f7153711c281818c0",
+      "contentSha256": "742513b7b1ff165f779a2135192623bc31d7a6248a440e825911e1c9a0e550e8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13952,7 +13952,7 @@
     },
     {
       "id": "srd51:2014:spell:jump",
-      "contentSha256": "03da0eb0d00c879d297c460583f6904303fe9acb6846850f084452793b9ed54f",
+      "contentSha256": "b7c6f3ca3861a309e0522a465329a94c03c5f1664e0a3bcbdf2ddb149ec2c7ce",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14832,7 +14832,7 @@
     },
     {
       "id": "srd51:2014:spell:mage-armor",
-      "contentSha256": "94e375df71fc1bd28dfb358ccce46affe7c06748d373ace93ab13537f552b3c1",
+      "contentSha256": "18c74da06cfbdeb124987717bd5c1b465d270d5da18164d24b0a4293272c3246",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18132,7 +18132,7 @@
     },
     {
       "id": "srd51:2014:spell:planar-binding",
-      "contentSha256": "bb21faabc79b5e267ec3c8f08b8b303bedfabea68a9264a4dbcbf5ae690cb193",
+      "contentSha256": "159508df28f6dfb911afc1bb8d46b19c423b23bd0295337c062503ba37b952b8",
       "status": "accepted",
       "version": 1,
       "crop": {
