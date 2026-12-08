@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "kind": "spell-material-references",
+  "ruleset": "5e-2014",
+  "scope": "published Elemental Evil Player’s Companion cards with material components",
+  "entries": [
+    {
+      "id": "eepc:2014:spell:beast-bond",
+      "entrySha256": "a422b2483ae2101c64c4003abbe96969d8cffbaabe2232883499e1722bbd1199",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:382",
+        "pages": [
+          15
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "bff851617c1863c6371952ea941a7c76db9db7b1abaec66fa208f5646625217b"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Клочок меха, завёрнутый в ткань.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:aganazzars-scorcher",
+      "entrySha256": "114231d260d5b0a16f64c5f1dbeb974a9933a1f9f0a5598c3ae422e6fd2018bd",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:397",
+        "pages": [
+          15
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "eb22df949a649a1660e6452413897804b560586afcd366a2c759095cd365a5e6"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Чешуйка красного дракона.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:dust-devil",
+      "entrySha256": "73623189ee2a29ccd12333de9b959bc037d16eb29f38ca8a741a8433e8386c3a",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:406",
+        "pages": [
+          17
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "a1852a7617601696fafae863cf49fb2b01087c56a34ce597f51d19b29c71e44c"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Щепотка пыли.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:maximilians-earthen-grasp",
+      "entrySha256": "1351349d95ee03a1c825891315a389371c73d4d5ff13e68137c7d7ca1c5ac9d9",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:383",
+        "pages": [
+          20
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "aab2707049b636303419eae6d179dca93d39db518d5f7bd9b7f49bf513b090da"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Глиняная фигурка руки.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:melfs-minute-meteors",
+      "entrySha256": "716a0283a53adf75b899e966aaea6dddf232637e9cb6dd46197d7b6d226dc6ef",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:390",
+        "pages": [
+          20
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "4d9a9f718b21a56c0c4fef4b4d6f2ce424b353fa8d29d8b99c7b555027187e5b"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Шарик из селитры, серы и соснового дёгтя.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:tidal-wave",
+      "entrySha256": "b62c47bd006e3a3add55e4d8f1733ce4160f71b121b9d672a162dd60fec1f332",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:403",
+        "pages": [
+          22
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "111f2e7ff8247a95ebadcc02493a2ce79c0b0f8e10329a4f66adcba890e06f63"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Капля воды.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:wall-of-sand",
+      "entrySha256": "a1606e35fb996442553f0d4e7e4540ac7a1fceaccb223ec7c8aa7372f8a59357",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=23",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:399",
+        "pages": [
+          23
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "8b354d37f8a008fd6767209401d93bc5b377ff766d51a4103fa08ff0bffc2ed2"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Горсть песка.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:wall-of-water",
+      "entrySha256": "783ae97ec316fd4dd8d2a75ffa1772d38c6d8e61d2c19a99fb3719c77a074f21",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=23",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:376",
+        "pages": [
+          23
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "7511506443a3729523aa887a378c2e49edc08834e1f712e04262e6ea5feb2498"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Капля воды.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:vitriolic-sphere",
+      "entrySha256": "09d75c940b68d38b7a1b82aa44756348d4a5e3004848896c3e2d18a86ec4d244",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=23",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:380",
+        "pages": [
+          23
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "43fdba0088d926a65a2dd34efe609c0f2c5dc57bf4d64354d5b316f1a9535354"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Капля желчи гигантского слизня.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:watery-sphere",
+      "entrySha256": "1e1bd5f89b947220ebeb2d4df4a55095fa44e05140086b1e8af92a7694b103e1",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=23",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:377",
+        "pages": [
+          23
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "58995fe325bb3fa5c5b36ef463fd69c11347770c59741efe01eafa48482e8b24"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Капля воды.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:transmute-rock",
+      "entrySha256": "6f05531716a85fabac61a07244cbd8caa37ec3aee25feb6194d6ad41f91c493f",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:402",
+        "pages": [
+          22,
+          23
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "b62ea078bf34863da18f0b48fc8da7e0a587ebaad760bfdb2046d0616b90e05a"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Глина и вода.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:ice-knife",
+      "entrySha256": "55255268bc4f6a863068c08df8db9d41f8c4216545171445470c75d39082ce40",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=19",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:388",
+        "pages": [
+          19
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "2338243479ad1aa5fc534fd224a6ade1c8750d633f9c9d92f3f42195102eea2a"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Капля воды или кусочек льда.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:snillocs-snowball-swarm",
+      "entrySha256": "45fcd5cc2e78760bfe657adad15be73371b475e81ef2e802d9968e3b607cb4dd",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=22",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:409",
+        "pages": [
+          22
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "276caf889d71e10768d19b840c7b2dc2d86c52db251ad67a1c7a21e48f00f4f2"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кусочек льда или мелкий осколок белого камня.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:erupting-earth",
+      "entrySha256": "9673b732d9d8d8e8e354f4649dac17ba152d4bed518a7203645597a803c462a2",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=17",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:384",
+        "pages": [
+          17
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "f3a1610c83e9c194ef37bca742d6a211b47a2759fc7ba5133a08a44625b960db"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кусочек обсидиана.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:maelstrom",
+      "entrySha256": "a0d96f5c15e5c873d08d78a0c26573ff306cc0462d6927c655077f2fdba97295",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=20",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:375",
+        "pages": [
+          20
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "6991fc851da9ee2c0a96ab857828530e24c88cd6f3b056f92ff41fa9841295b8"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Воронка из бумаги или листа растения.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:whirlwind",
+      "entrySha256": "4c3a26a17dcd1214cdf5eb4ca9ee62d91c0bc417b5e1a3b34f967c7ddea7c1a2",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=24",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:408",
+        "pages": [
+          24
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "b4f3526ddcfd570de92684c8ae156866948c2fd082c0f9b2efcce93d83078187"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Соломинка.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    },
+    {
+      "id": "eepc:2014:spell:abi-dalzims-horrid-wilting",
+      "entrySha256": "b2d3db922c53c2bbd2d98e8ba8d7434d659c787463335f3b5b6e75ebee9fa7cc",
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=15",
+        "title": "Elemental Evil Player’s Companion",
+        "ruleset": "5e-2014",
+        "observationId": "dndsu:spells:412",
+        "pages": [
+          15
+        ],
+        "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+        "bodySha256": "bec033ecb22124d247234e8d0ea60a786c469fc175eca7ead18eb819437da789"
+      },
+      "checkedOn": "2026-12-08",
+      "materials": {
+        "description": "Кусочек губки.",
+        "price": {
+          "kind": "not-stated"
+        },
+        "consumption": {
+          "kind": "retained",
+          "text": "Правило не указывает расход компонента."
+        }
+      }
+    }
+  ]
+}

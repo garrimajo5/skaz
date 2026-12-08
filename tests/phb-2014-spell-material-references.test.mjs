@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync as read, readdirSync} from 'node:fs';
 import {validateCatalog} from '../server/catalog.mjs';
 import {openStore} from '../server/store.mjs';
-import {catalogWithMaterialReferences, loadReviewedPhbMaterials, spellMaterialReferences} from '../server/spell-material-references.mjs';
+import {catalogWithMaterialReferences, loadReviewedSupplementalMaterials, spellMaterialReferences} from '../server/spell-material-references.mjs';
 
 const directory = new URL('../catalog/', import.meta.url);
 const load = name => JSON.parse(read(new URL(name + '.json', directory), 'utf8'));
@@ -16,7 +16,7 @@ const id = slug => 'phb:2014:spell:' + slug;
 const orb = cards.find(card => card.id === id('chromatic-orb'));
 
 test('the 15 material references match the exact installed PHB cards and their evidence', () => {
-  const materials = loadReviewedPhbMaterials();
+  const materials = loadReviewedSupplementalMaterials('phb');
   const materialCards = cards.filter(card=>card.spell.components.includes('M'));
   assert.equal(cards.length,42);
   assert.equal(materials.entries.length, 15);
@@ -41,8 +41,8 @@ test('the 15 material references match the exact installed PHB cards and their e
 
 test('same-ID personal spell variants and unreviewed PHB reference edits receive no inherited materials', () => {
   const raw = read(new URL('phb-2014-spell-material-references.json',directory),'utf8');
-  assert.equal(loadReviewedPhbMaterials(()=>raw.replaceAll('\n','\r\n')).entries.length,15);
-  assert.equal(loadReviewedPhbMaterials(()=>raw.replace('50 зм','99 зм')),null);
+  assert.equal(loadReviewedSupplementalMaterials('phb',()=>raw.replaceAll('\n','\r\n')).entries.length,15);
+  assert.equal(loadReviewedSupplementalMaterials('phb',()=>raw.replace('50 зм','99 зм')),null);
   for(const entry of [{...orb,text:orb.text+' Личная редакция.'},{...orb,source:{...orb.source,version:'local'}}]) {
     assert.deepEqual(spellMaterialReferences([entry]),[]);
   }

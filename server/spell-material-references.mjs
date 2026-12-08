@@ -3,7 +3,10 @@ import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
 export const reviewedMaterialSetSha256='48f518251495e6fd8b9eaf44d39106108793f854c1e28a18b470c445eb982588';
-const reviewedPhbMaterialsSha256='493915e4bd08178af1eb4bd791027f0d60744dd641156b771a59b58c1ec7e52e';
+const reviewedSupplementalMaterialSets={
+ phb:'493915e4bd08178af1eb4bd791027f0d60744dd641156b771a59b58c1ec7e52e',
+ eepc:'8611e6cf7d43d40d639e6851ee61917590bb2931e8dc0c86d91188ea9d562501',
+};
 const hash=text=>createHash('sha256').update(text).digest('hex');
 
 function readPinnedSet(text, expectedSha256){
@@ -19,9 +22,11 @@ export function loadReviewedMaterialSet(read=readFileSync){
  try{return readReviewedMaterialSet(read(new URL('../catalog/spell-materials.proposal.json',import.meta.url),'utf8'));}catch{return null;}
 }
 
-export function loadReviewedPhbMaterials(read=readFileSync){
+export function loadReviewedSupplementalMaterials(book, read=readFileSync){
+ if(!Object.hasOwn(reviewedSupplementalMaterialSets,book))return null;
+ const file=book+'-2014-spell-material-references.json';
  try{
-  return readPinnedSet(read(new URL('../catalog/phb-2014-spell-material-references.json',import.meta.url),'utf8'),reviewedPhbMaterialsSha256);
+  return readPinnedSet(read(new URL('../catalog/'+file,import.meta.url),'utf8'),reviewedSupplementalMaterialSets[book]);
  }catch{return null;}
 }
 
@@ -33,7 +38,9 @@ const references=new Map((proposal?.entries??[]).map(row=>[row.id,{...row,source
  materialRulePage:proposal.source.materialRulePage,license:proposal.source.license,
  attribution:proposal.source.attribution,changes:proposal.source.changes,
 }}]));
-for(const row of loadReviewedPhbMaterials()?.entries??[])references.set(row.id,row);
+for(const book of Object.keys(reviewedSupplementalMaterialSets)){
+ for(const row of loadReviewedSupplementalMaterials(book)?.entries??[])references.set(row.id,row);
+}
 
 export function spellMaterialReferences(entries){
  const result=[];
