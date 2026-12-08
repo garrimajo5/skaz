@@ -7308,7 +7308,7 @@
     },
     {
       "id": "srd51:2014:spell:command",
-      "contentSha256": "e0178b9bc41f69e6063faaf22afd28a5f3a17719c480bdac01ad8965d008d9f5",
+      "contentSha256": "423a2af99975c8eb9c55a6b62662c80547b583feaac1e1a99e5c9141fd16ac6f",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13556,7 +13556,7 @@
     },
     {
       "id": "srd51:2014:spell:sleep",
-      "contentSha256": "73f666d7822c25283625072da0f7314cf75185767be00fb219aa8abde3b2f604",
+      "contentSha256": "1975051debeaa9056cfe0e30ffe19e0d1ccb34c4903062583627893a5fa62eb0",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17384,7 +17384,7 @@
     },
     {
       "id": "srd51:2014:spell:geas",
-      "contentSha256": "eb956adfc09aeefbff674c07d240d5a47799a8043e0af1adb313d273f4ed7778",
+      "contentSha256": "1f46283365e894a7e9fb39a6c11eabc07bbe7c0c68cb76d76baad4fb1bb948d9",
       "status": "accepted",
       "version": 1,
       "crop": {
