@@ -1406,7 +1406,7 @@
   {
     "id": "srd51:2014:spell:fire-bolt",
     "fromSha256": "e88100eb0a9362348f62fc4ac1d05ae4f99753a327669ebd9f2aded7b7c34c94",
-    "toSha256": "f7ece3aff75a315961a87ae32e145af4e25d67146399cb2bfbaad4ca2b414821",
+    "toSha256": "61a753c91a85712b23d22a54a5369cd2ef7432ed339fc8136c46a7674b42e22d",
     "reason": "Выделяет условия воспламенения и пример урона на 9-м уровне."
   },
   {
