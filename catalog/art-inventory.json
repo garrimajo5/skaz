@@ -13557,13 +13557,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=142",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz utility subset v1",
+      "version": "5.1; checked 2026-10-19; skaz utility subset v1; проверка воздушного перемещения и падения 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 142.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "ccc08bb25ccd230d6950d767526a97220fad4f7aaee19630aecfb1493ab70abe"
+    "contentSha256": "c1780636f205600bdd63cb41149c00db3799b92277b8f679cb0678004a81f735"
   },
   {
     "id": "srd51:2014:spell:feeblemind",
@@ -13861,13 +13861,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=146",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка воздушного перемещения и падения 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 146.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d02cf8a4d29615b7ca4ace1e1109b60eb2964124611e7ec643ce7b52fc7b8f9a"
+    "contentSha256": "d1d5962ca9f01d029c648cee771a6188f28bde92099ed00d9990d19eb89b8fca"
   },
   {
     "id": "srd51:2014:spell:fog-cloud",
@@ -13994,13 +13994,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=148",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка воздушного перемещения и падения 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 148.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "92642e201b0aa7c01bf2690e83edb4b51456bad9c4281ac08e59982000403343"
+    "contentSha256": "91ba87e246956a1ec441813f9750e4fd7191e68d1a7feda3a0321dbdd97a16dd"
   },
   {
     "id": "srd51:2014:spell:gate",
@@ -16711,13 +16711,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка воздушного перемещения и падения 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 182.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "388db28f4e77f854be34771f997c66d4c0295e93f7a945ae6c710a842eb0cc2e"
+    "contentSha256": "abe6ffd1c48d0164a13beaf1684aa40fe9525fe8c68c5a8375c5e115091ecc31"
   },
   {
     "id": "srd51:2014:spell:spike-growth",

@@ -2512,7 +2512,7 @@
     },
     {
       "id": "srd51:2014:spell:feather-fall",
-      "contentSha256": "ccc08bb25ccd230d6950d767526a97220fad4f7aaee19630aecfb1493ab70abe",
+      "contentSha256": "c1780636f205600bdd63cb41149c00db3799b92277b8f679cb0678004a81f735",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -6604,7 +6604,7 @@
     },
     {
       "id": "srd51:2014:spell:fly",
-      "contentSha256": "d02cf8a4d29615b7ca4ace1e1109b60eb2964124611e7ec643ce7b52fc7b8f9a",
+      "contentSha256": "d1d5962ca9f01d029c648cee771a6188f28bde92099ed00d9990d19eb89b8fca",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14348,7 +14348,7 @@
     },
     {
       "id": "srd51:2014:spell:gaseous-form",
-      "contentSha256": "92642e201b0aa7c01bf2690e83edb4b51456bad9c4281ac08e59982000403343",
+      "contentSha256": "91ba87e246956a1ec441813f9750e4fd7191e68d1a7feda3a0321dbdd97a16dd",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16020,7 +16020,7 @@
     },
     {
       "id": "srd51:2014:spell:spider-climb",
-      "contentSha256": "388db28f4e77f854be34771f997c66d4c0295e93f7a945ae6c710a842eb0cc2e",
+      "contentSha256": "abe6ffd1c48d0164a13beaf1684aa40fe9525fe8c68c5a8375c5e115091ecc31",
       "status": "accepted",
       "version": 1,
       "crop": {
