@@ -1060,7 +1060,7 @@
     },
     {
       "id": "srd51:2014:spell:bless",
-      "contentSha256": "ffd23952cb44d6081583dc046a3c09e77abffef6b97662241c4bdf610df06483",
+      "contentSha256": "b85d21f10424d4b9883df3d6dfc1804cf3702f434706fdeb9ef4468e94723a62",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -3216,7 +3216,7 @@
     },
     {
       "id": "srd51:2014:spell:guidance",
-      "contentSha256": "56c451b5b2f4300d26179b4a457b0f68d85a623e0cfb32e920b81dd49857a271",
+      "contentSha256": "46d80ed3b3e6b9bb089823b56f7c5f0df8b7c11cb49629bd19cce0ba0448516d",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -7264,7 +7264,7 @@
     },
     {
       "id": "srd51:2014:spell:bane",
-      "contentSha256": "ced3b7066eb8b29480668223b2efab07a4bcf4b1ae3e25c64c974499bb23fc5b",
+      "contentSha256": "23967b863e6b2016cd7cc37edf5c2f0d61eec809d28e7c6a50a4b9eaa0ca9297",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12940,7 +12940,7 @@
     },
     {
       "id": "srd51:2014:spell:resistance",
-      "contentSha256": "4bccc4a8e6e238e4a67417a2724861de347d3862824c06cdcb04ae8c0c718c6d",
+      "contentSha256": "b88bcc9d29767139c7c64e770d0f5ef58dfd2f01050a7d33bf37162c2598d944",
       "status": "accepted",
       "version": 1,
       "crop": {

@@ -297,6 +297,12 @@ const batches = {
     'srd51:2014:spell:druidcraft',
     'srd51:2014:spell:thaumaturgy',
   ],
+  'check-and-save-bonuses': [
+    'srd51:2014:spell:guidance',
+    'srd51:2014:spell:resistance',
+    'srd51:2014:spell:bless',
+    'srd51:2014:spell:bane',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

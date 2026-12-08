@@ -194,14 +194,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=151",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка бонусов к броскам и спасброскам 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 151.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S. Длительность: Концентрация, до 1 минуты.\nКоснись согласного существа. Один раз до окончания эффекта оно может добавить d4 к одной проверке характеристики по выбору. Кубик можно бросить до или после проверки; затем заклинание заканчивается.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S. Длительность: Концентрация, до 1 минуты.\nКоснись согласного существа. Один раз до окончания эффекта оно может добавить d4 к одной проверке характеристики по выбору. Кубик можно бросить до или после проверки; затем заклинание заканчивается.\nУточнение правил 2014. Согласная цель может применить к4 один раз за время действия, например к проверке Мудрости (Восприятие). Она выбирает одну проверку характеристики и бросает к4 до неё или после неё. Для бонуса к спасброску служит другой заговор, «Сопротивление».",
+      "links": [
+        "srd51:2014:spell:resistance"
+      ],
       "spell": {
         "level": 0,
         "school": "divination",
@@ -336,14 +338,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+        "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка бонусов к броскам и спасброскам 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 175.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: Концентрация, до 1 минуты.\nКоснись согласного существа. Один раз до окончания эффекта оно может добавить d4 к одному спасброску по выбору, бросив кубик до или после спасброска. После этого заклинание заканчивается.\nМатериальный компонент: миниатюрный плащ.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаговор. Накладывание: 1 действие. Дистанция: касание. Компоненты: V, S, M. Длительность: Концентрация, до 1 минуты.\nКоснись согласного существа. Один раз до окончания эффекта оно может добавить d4 к одному спасброску по выбору, бросив кубик до или после спасброска. После этого заклинание заканчивается.\nМатериальный компонент: миниатюрный плащ.\nУточнение правил 2014. Бонус к4 можно использовать один раз для одного спасброска, например Ловкости против ловушки. Заклинание заканчивается, когда цель использует этот бонус. Для бонуса к проверке характеристики есть заговор «Указание».",
+      "links": [
+        "srd51:2014:spell:guidance"
+      ],
       "spell": {
         "level": 0,
         "school": "abjuration",

@@ -856,5 +856,29 @@
     "fromSha256": "d343d4e5b0ce3ac15286b8dd483cd6f3bf83f8da3c91900e351c98cb2aa8fa9d",
     "toSha256": "6816acb2debe4063c09d5b83d948760e242d988eff9baef063eb4e62153c5fc4",
     "reason": "Уточняет выбор эффекта, пример с незапертым проёмом и внутреннюю ссылку на нужное заклинание."
+  },
+  {
+    "id": "srd51:2014:spell:guidance",
+    "fromSha256": "8ad67a9e6a97604187663f70881b8acd20037dee5b3718df194758299199578d",
+    "toSha256": "b794dba66100059a53f4f2737c5b9617ea995c9c737795e7de53b5bed975b1a9",
+    "reason": "Отличает проверку характеристики от спасброска и показывает расход эффекта."
+  },
+  {
+    "id": "srd51:2014:spell:resistance",
+    "fromSha256": "8dec7a01a1384630315e84c2b25d9deb540fcaf8fa22b77621348eb0376e85bc",
+    "toSha256": "bafdca56b885228d9f6e26c9a768641bc799418ecfd5ecda0945216fc34915b8",
+    "reason": "Уточняет одноразовый бонус к спасброску и его отличие от обычной проверки."
+  },
+  {
+    "id": "srd51:2014:spell:bless",
+    "fromSha256": "dda12b7cb05ebfb500b8a6d87b7520fe56ad0ef190db6f504e2b7067a79be288",
+    "toSha256": "00eb740ef25ed2c2140833af8b018150cbc49836ec0d5e900f0a8df3836ee35b",
+    "reason": "Объясняет повторяемый бонус, типы бросков и число целей."
+  },
+  {
+    "id": "srd51:2014:spell:bane",
+    "fromSha256": "6e825541ca986a066454fb61ace2ab1feb6eb34066ffa8af5de233bca64f339a",
+    "toSha256": "d8b1bd12658bccdf6c8bd4832d4248362dc6f85ce6e5217e22e9ae6e79f2d03a",
+    "reason": "Различает начальное сопротивление заклинанию и последующий штраф к броскам."
   }
 ]
