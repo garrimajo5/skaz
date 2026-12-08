@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "published-Hoard-supplement-spell-sections",
+  "sources": [
+    {
+      "url": "https://media.wizards.com/2014/downloads/dnd/HoardDragonQueen_Supplement1.pdf",
+      "sha256": "cb4261055f5bb2d225fe4ef66e156e2027886f4d081ed91043a9d291adad2b4c",
+      "bytes": 954445,
+      "release": "August 8, 2014 (version 1)",
+      "spellPages": [
+        24,
+        30
+      ],
+      "normalizedSpellPageSha256": [
+        "bc73086923b728d23cc9be2dfbd99d1dc56ad1d9cd737107015d1b536383ece5",
+        "ae5ee2cb869904d71b47ea4699420b7b05fb187d6ef48c367cb99712a4e04501",
+        "34c9b11a9048cc762472dc1846f22633900421ec9b1112ac1b65f66a8fde1e59",
+        "f65acadc4331f124e172355b7cdb41ca4528e763fa4aff56f8bd6b24c2997c96",
+        "ff375bf936b4d457d10b359ff623e4189876b26d1cd009267de434405696a4f7",
+        "bc212d42aa0b34cfec074802ce6e05d75dfbe31faaab7ed2b89d5e66eb6033c1",
+        "48dc934fdc98b4654b73465671bf47c8b5fe2c3177f2f3f836699037670ec8ca"
+      ],
+      "spellHeadings": {
+        "Animal Friendship": {
+          "spellId": "srd51:2014:spell:animal-friendship",
+          "level": 1,
+          "page": 24
+        },
+        "Barkskin": {
+          "spellId": "srd51:2014:spell:barkskin",
+          "level": 2,
+          "page": 24
+        },
+        "Beast Sense": {
+          "spellId": "phb:2014:spell:beast-sense",
+          "level": 2,
+          "page": 24
+        },
+        "Blindness/Deafness": {
+          "spellId": "srd51:2014:spell:blindness-deafness",
+          "level": 2,
+          "page": 24
+        },
+        "Calm Emotions": {
+          "spellId": "srd51:2014:spell:calm-emotions",
+          "level": 2,
+          "page": 24
+        },
+        "Chromatic Orb": {
+          "spellId": "phb:2014:spell:chromatic-orb",
+          "level": 1,
+          "page": 24
+        },
+        "Color Spray": {
+          "spellId": "srd51:2014:spell:color-spray",
+          "level": 1,
+          "page": 25
+        },
+        "Confusion": {
+          "spellId": "srd51:2014:spell:confusion",
+          "level": 4,
+          "page": 25
+        },
+        "Counterspell": {
+          "spellId": "srd51:2014:spell:counterspell",
+          "level": 3,
+          "page": 25
+        },
+        "Daylight": {
+          "spellId": "srd51:2014:spell:daylight",
+          "level": 3,
+          "page": 25
+        },
+        "Detect Evil and Good": {
+          "spellId": "srd51:2014:spell:detect-evil-and-good",
+          "level": 1,
+          "page": 25
+        },
+        "Detect Thoughts": {
+          "spellId": "srd51:2014:spell:detect-thoughts",
+          "level": 2,
+          "page": 26
+        },
+        "Disguise Self": {
+          "spellId": "srd51:2014:spell:disguise-self",
+          "level": 1,
+          "page": 26
+        },
+        "Druidcraft": {
+          "spellId": "srd51:2014:spell:druidcraft",
+          "level": 0,
+          "page": 26
+        },
+        "Entangle": {
+          "spellId": "srd51:2014:spell:entangle",
+          "level": 1,
+          "page": 26
+        },
+        "Evard’s Black Tentacles": {
+          "spellId": "srd51:2014:spell:black-tentacles",
+          "level": 4,
+          "page": 26
+        },
+        "Feather Fall": {
+          "spellId": "srd51:2014:spell:feather-fall",
+          "level": 1,
+          "page": 27
+        },
+        "Fog Cloud": {
+          "spellId": "srd51:2014:spell:fog-cloud",
+          "level": 1,
+          "page": 27
+        },
+        "Gaseous Form": {
+          "spellId": "srd51:2014:spell:gaseous-form",
+          "level": 3,
+          "page": 27
+        },
+        "Gust of Wind": {
+          "spellId": "srd51:2014:spell:gust-of-wind",
+          "level": 2,
+          "page": 27
+        },
+        "Insect Plague": {
+          "spellId": "srd51:2014:spell:insect-plague",
+          "level": 5,
+          "page": 27
+        },
+        "Longstrider": {
+          "spellId": "srd51:2014:spell:longstrider",
+          "level": 1,
+          "page": 28
+        },
+        "Mirror Image": {
+          "spellId": "srd51:2014:spell:mirror-image",
+          "level": 2,
+          "page": 28
+        },
+        "Mislead": {
+          "spellId": "srd51:2014:spell:mislead",
+          "level": 5,
+          "page": 28
+        },
+        "Phantasmal Force": {
+          "spellId": "phb:2014:spell:phantasmal-force",
+          "level": 2,
+          "page": 28
+        },
+        "Plant Growth": {
+          "spellId": "srd51:2014:spell:plant-growth",
+          "level": 3,
+          "page": 28
+        },
+        "Poison Spray": {
+          "spellId": "srd51:2014:spell:poison-spray",
+          "level": 0,
+          "page": 29
+        },
+        "Scorching Ray": {
+          "spellId": "srd51:2014:spell:scorching-ray",
+          "level": 2,
+          "page": 29
+        },
+        "Seeming": {
+          "spellId": "srd51:2014:spell:seeming",
+          "level": 5,
+          "page": 29
+        },
+        "Sending": {
+          "spellId": "srd51:2014:spell:sending",
+          "level": 3,
+          "page": 29
+        },
+        "Shatter": {
+          "spellId": "srd51:2014:spell:shatter",
+          "level": 2,
+          "page": 29
+        },
+        "Sleet Storm": {
+          "spellId": "srd51:2014:spell:sleet-storm",
+          "level": 3,
+          "page": 29
+        },
+        "Spike Growth": {
+          "spellId": "srd51:2014:spell:spike-growth",
+          "level": 2,
+          "page": 30
+        },
+        "Wall of Fire": {
+          "spellId": "srd51:2014:spell:wall-of-fire",
+          "level": 4,
+          "page": 30
+        },
+        "Water Walk": {
+          "spellId": "srd51:2014:spell:water-walk",
+          "level": 3,
+          "page": 30
+        }
+      },
+      "spellCrossReferences": {
+        "Antimagic Shell": {
+          "spellId": "srd51:2014:spell:antimagic-field",
+          "level": 8,
+          "page": 24,
+          "scope": "possible-player-use"
+        },
+        "Poison Cloud": {
+          "spellId": "srd51:2014:spell:poison-spray",
+          "level": 0,
+          "page": 29,
+          "scope": "Pharblex-Spattergoo-stat-block"
+        }
+      },
+      "animalFriendshipUpcastPage": 24,
+      "staffOfFirePage": 3
+    },
+    {
+      "url": "https://media.wizards.com/2014/downloads/dnd/HoardDragonQueen_Supplement_v0.3.pdf",
+      "sha256": "db40a36767d2a26c7d735fdcce1fcd7ec63595a6d72ebc29f6ccfbd7c327cb1d",
+      "bytes": 745166,
+      "release": "November 7, 2014 (version 3)",
+      "spellPages": [
+        23,
+        28
+      ],
+      "normalizedSpellPageSha256": [
+        "8fcadc33064ac52bd8a48cb07054401498f54b745ef61ba7b14de4a592e30401",
+        "a65f8d5170a0c891512833aba4bd8e158f6ab182d98b432680e7a9b69d80087d",
+        "5c66b41758676c8732ba2ac70a8060becbbc6e132ed4127392f5ead6df440425",
+        "bf3b291e65ff58dabd3146a5ba6a26d785b271490722296bc81b8efdecbed375",
+        "018ba5cc219f4b2f68aac6d13776f809a56db08956d01caad88454ee9b056a09",
+        "9adf48c6e66e48d3b2540831f65d4e14d0c480741899147f4ce29dfa7b681c6b"
+      ],
+      "spellHeadings": {
+        "Animal Friendship": {
+          "spellId": "srd51:2014:spell:animal-friendship",
+          "level": 1,
+          "page": 23
+        },
+        "Barkskin": {
+          "spellId": "srd51:2014:spell:barkskin",
+          "level": 2,
+          "page": 23
+        },
+        "Beast Sense": {
+          "spellId": "phb:2014:spell:beast-sense",
+          "level": 2,
+          "page": 23
+        },
+        "Blindness/Deafness": {
+          "spellId": "srd51:2014:spell:blindness-deafness",
+          "level": 2,
+          "page": 23
+        },
+        "Calm Emotions": {
+          "spellId": "srd51:2014:spell:calm-emotions",
+          "level": 2,
+          "page": 23
+        },
+        "Chromatic Orb": {
+          "spellId": "phb:2014:spell:chromatic-orb",
+          "level": 1,
+          "page": 23
+        },
+        "Color Spray": {
+          "spellId": "srd51:2014:spell:color-spray",
+          "level": 1,
+          "page": 24
+        },
+        "Confusion": {
+          "spellId": "srd51:2014:spell:confusion",
+          "level": 4,
+          "page": 24
+        },
+        "Daylight": {
+          "spellId": "srd51:2014:spell:daylight",
+          "level": 3,
+          "page": 24
+        },
+        "Detect Evil and Good": {
+          "spellId": "srd51:2014:spell:detect-evil-and-good",
+          "level": 1,
+          "page": 24
+        },
+        "Detect Thoughts": {
+          "spellId": "srd51:2014:spell:detect-thoughts",
+          "level": 2,
+          "page": 24
+        },
+        "Druidcraft": {
+          "spellId": "srd51:2014:spell:druidcraft",
+          "level": 0,
+          "page": 25
+        },
+        "Entangle": {
+          "spellId": "srd51:2014:spell:entangle",
+          "level": 1,
+          "page": 25
+        },
+        "Evard’s Black Tentacles": {
+          "spellId": "srd51:2014:spell:black-tentacles",
+          "level": 4,
+          "page": 25
+        },
+        "Feather Fall": {
+          "spellId": "srd51:2014:spell:feather-fall",
+          "level": 1,
+          "page": 25
+        },
+        "Fog Cloud": {
+          "spellId": "srd51:2014:spell:fog-cloud",
+          "level": 1,
+          "page": 25
+        },
+        "Gaseous Form": {
+          "spellId": "srd51:2014:spell:gaseous-form",
+          "level": 3,
+          "page": 25
+        },
+        "Gust of Wind": {
+          "spellId": "srd51:2014:spell:gust-of-wind",
+          "level": 2,
+          "page": 26
+        },
+        "Insect Plague": {
+          "spellId": "srd51:2014:spell:insect-plague",
+          "level": 5,
+          "page": 26
+        },
+        "Longstrider": {
+          "spellId": "srd51:2014:spell:longstrider",
+          "level": 1,
+          "page": 26
+        },
+        "Mirror Image": {
+          "spellId": "srd51:2014:spell:mirror-image",
+          "level": 2,
+          "page": 26
+        },
+        "Mislead": {
+          "spellId": "srd51:2014:spell:mislead",
+          "level": 5,
+          "page": 26
+        },
+        "Phantasmal Force": {
+          "spellId": "phb:2014:spell:phantasmal-force",
+          "level": 2,
+          "page": 27
+        },
+        "Plant Growth": {
+          "spellId": "srd51:2014:spell:plant-growth",
+          "level": 3,
+          "page": 27
+        },
+        "Scorching Ray": {
+          "spellId": "srd51:2014:spell:scorching-ray",
+          "level": 2,
+          "page": 27
+        },
+        "Seeming": {
+          "spellId": "srd51:2014:spell:seeming",
+          "level": 5,
+          "page": 27
+        },
+        "Sending": {
+          "spellId": "srd51:2014:spell:sending",
+          "level": 3,
+          "page": 27
+        },
+        "Sleet Storm": {
+          "spellId": "srd51:2014:spell:sleet-storm",
+          "level": 3,
+          "page": 28
+        },
+        "Spike Growth": {
+          "spellId": "srd51:2014:spell:spike-growth",
+          "level": 2,
+          "page": 28
+        },
+        "Water Walk": {
+          "spellId": "srd51:2014:spell:water-walk",
+          "level": 3,
+          "page": 28
+        }
+      },
+      "spellCrossReferences": {
+        "Antimagic Shell": {
+          "spellId": "srd51:2014:spell:antimagic-field",
+          "level": 8,
+          "page": 23,
+          "scope": "possible-player-use"
+        },
+        "Poison Cloud": {
+          "spellId": "srd51:2014:spell:poison-spray",
+          "level": 0,
+          "page": 27,
+          "scope": "Pharblex-Spattergoo-stat-block"
+        }
+      },
+      "animalFriendshipUpcastPage": 23,
+      "staffOfFirePage": 2
+    },
+    {
+      "url": "https://media.wizards.com/2014/downloads/dnd/HoardDragonQueen_Supplement_PF_v0.3.pdf",
+      "sha256": "034e67fa431d7fde55e9bcec2c77f91ec10d261505e77e62fff4408b3819c18b",
+      "bytes": 651254,
+      "release": "November 7, 2014 (version 3)",
+      "spellPages": [
+        23,
+        28
+      ],
+      "staffOfFirePage": 2,
+      "sameSpellSectionAs": "https://media.wizards.com/2014/downloads/dnd/HoardDragonQueen_Supplement_v0.3.pdf"
+    }
+  ],
+  "uniqueHeadings": 35,
+  "spellHeadingsOnlyInAugust": [
+    "Counterspell",
+    "Disguise Self",
+    "Poison Spray",
+    "Shatter",
+    "Wall of Fire"
+  ],
+  "animalFriendshipUpcast": {
+    "additionalBeastsPerLevelAboveFirst": 1
+  },
+  "staffOfFireReferences": [
+    {
+      "id": "srd51:2014:spell:burning-hands",
+      "level": 1,
+      "charges": 1
+    },
+    {
+      "id": "srd51:2014:spell:fireball",
+      "level": 3,
+      "charges": 3
+    },
+    {
+      "id": "srd51:2014:spell:wall-of-fire",
+      "level": 4,
+      "charges": 4
+    }
+  ]
+}

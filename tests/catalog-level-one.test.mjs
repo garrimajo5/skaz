@@ -11,7 +11,7 @@ test('first-level support spells have reviewed identities, pages, provenance and
  const get=en=>entries.find(e=>e.name.en===en);
  assert.equal(get('Alarm').spell.castingTime,'1 минута');assert.equal(get('Alarm').spell.ritual,true);assert.equal(get('Alarm').spell.concentration,false);
  assert.equal(get('Expeditious Retreat').spell.castingTime,'1 бонусное действие');assert.equal(get('Detect Evil and Good').spell.ritual,false);assert.equal(get('Detect Poison and Disease').spell.ritual,true);
- assert.deepEqual(get('Command').spell.components,['V']);assert.match(get('Command').text,/нежить/);assert.match(get('Command').text,/5 футов/);assert.match(get('Animal Friendship').text,/опечатку/);
+ assert.deepEqual(get('Command').spell.components,['V']);assert.match(get('Command').text,/нежить/);assert.match(get('Command').text,/5 футов/);assert.match(get('Animal Friendship').text,/За каждый круг ячейки выше первого можно выбрать ещё одного зверя/);
  assert.match(get('Bane').text,/Харизмы/);assert.match(get('Bless').text,/d4/);assert.match(get('Charm Person').text,/преимуществом/);assert.match(get('Comprehend Languages').text,/касаясь/);
 });
 test('support import requires condition links, is atomic on conflicts, repeatable and preserves game state',()=>{
