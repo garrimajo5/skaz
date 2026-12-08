@@ -1280,7 +1280,7 @@
   {
     "id": "srd51:2014:spell:animate-objects",
     "fromSha256": "f58609c1731e44911a258ac42f84ed789cadad2396da01a79eff72fc3b0a38bf",
-    "toSha256": "a3224ba28f0395cb32a667ab4a87c8a4f7eca7436f7d7b5ccdf564ab71e033cf",
+    "toSha256": "7e2a5dcbcff594f2775395e16f227b81f155776a4df0aaddea7e26ab9d77d994",
     "reason": "Отличает общий предел размеров, дальность выбора предметов и команды на следующий ход."
   },
   {
