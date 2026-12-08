@@ -2776,7 +2776,7 @@
     },
     {
       "id": "srd51:2014:spell:detect-magic",
-      "contentSha256": "dd38e4aa327284812228e6c41bdcf65781e8bdd878295930383bd756e3b0e2ec",
+      "contentSha256": "9d12802507ebb3671e78e2f11ef011958257131d6024f2f230019cecf4075e86",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18352,7 +18352,7 @@
     },
     {
       "id": "srd51:2014:spell:scrying",
-      "contentSha256": "f22f6da3215f34a79095cde08406c8744ebaa1b7dfc27060c5566d60ad4b30b0",
+      "contentSha256": "1fa60f26fdfc3c52aa0c47c99b3d52f51b875a01fc916cd5ad938e3a6b411475",
       "status": "accepted",
       "version": 1,
       "crop": {

@@ -12987,13 +12987,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=134",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz utility subset v1",
+      "version": "5.1; checked 2026-12-08; skaz utility subset v2",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 134.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "dd38e4aa327284812228e6c41bdcf65781e8bdd878295930383bd756e3b0e2ec"
+    "contentSha256": "9d12802507ebb3671e78e2f11ef011958257131d6024f2f230019cecf4075e86"
   },
   {
     "id": "srd51:2014:spell:detect-poison-and-disease",
@@ -16293,13 +16293,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-12-08; skaz level-five remaining v2",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 176, 177.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "f22f6da3215f34a79095cde08406c8744ebaa1b7dfc27060c5566d60ad4b30b0"
+    "contentSha256": "1fa60f26fdfc3c52aa0c47c99b3d52f51b875a01fc916cd5ad938e3a6b411475"
   },
   {
     "id": "srd51:2014:spell:secret-chest",
