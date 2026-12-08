@@ -31,7 +31,7 @@ test('the reviewed 2014 cards retain the checked limits and materials', () => {
   assert.match(current.get(active).text, /при каждом твоём попадании.*атакой оружием/);
   assert.match(current.get(active).text, /на одном из твоих следующих ходов.*сохраняется концентрация/);
   assert.match(current.get(active).text, /до 8 и 24 часов.*Дополнительный урон остаётся 1к6/);
-  assert.match(current.get(second).text, /Любая поражённая цель испускает тусклый свет/);
+  assert.match(current.get(second).text, /Цель этого первого попадания.*испускает тусклый свет/);
   assert.match(current.get(second).text, /Промах не исчерпывает эффект/);
   assert.match(current.get(third).text, /Им может воспользоваться союзник/);
   assert.match(current.get(third).text, /одному броску, даже если эта атака промахнётся/);
