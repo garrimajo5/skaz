@@ -139,11 +139,13 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
-  [areaEntryBatch]: 'phb-2014-spell-summaries-2-5.json',
-  [eepcEffectsBatch]: 'eepc-2014-spell-summaries.json',
+  [areaEntryBatch]: ['phb-2014-spell-summaries-2-5.json'],
+  [eepcEffectsBatch]: ['eepc-2014-spell-summaries.json'],
+  'demon-summon-references': ['legacy-2014-third-circle-summaries.json', 'legacy-2014-fourth-circle-summaries.json'],
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'demon-summon-references': 'history/2026-12-09/demon-summon-references-prior.json',
   [woodlandFormsBatch]: areaHistory + 'woodland-and-animal-forms-prior.json',
   [planarBindingTimingBatch]: areaHistory + 'planar-binding-timing-prior.json',
   [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
@@ -486,6 +488,7 @@ const batches = {
   'wall-of-force-escape-limits': [
     'srd51:2014:spell:wall-of-force',
   ],
+  'demon-summon-references': ['legacy:2014:spell:summon-lesser-demons', 'legacy:2014:spell:summon-greater-demon'],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
@@ -500,9 +503,9 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
   const prior = readCatalog(priorFiles[batch] ?? 'history/2026-11-28/bundled-catalog.json');
   let currentEntries = bundle.entries;
   let knownUpgrades = upgrades;
-  const supplementalFile = supplementalFiles[batch];
-  if (supplementalFile) {
-    currentEntries = [...currentEntries, ...readCatalog(supplementalFile).entries];
+  const files = supplementalFiles[batch];
+  if (files) {
+    currentEntries = [...currentEntries, ...files.flatMap(file => readCatalog(file).entries)];
     knownUpgrades = [...upgrades, ...reviewedSupplementalUpgrades()];
   }
   for (const { ids: intermediateIds, snapshot, upgrades: upgradePath } of intermediateVersions[batch] ?? []) {
