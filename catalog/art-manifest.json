@@ -13248,7 +13248,7 @@
     },
     {
       "id": "srd51:2014:spell:detect-poison-and-disease",
-      "contentSha256": "a3b51e1e9718b7d6f28ebc09be7f88f940201ce3b0deb3b5f6ee67eed50a3034",
+      "contentSha256": "045d374eb8bc1c5740741e01a91295b7b4ccf00433661c5cbe480dea80b1d54f",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14656,7 +14656,7 @@
     },
     {
       "id": "srd51:2014:spell:lesser-restoration",
-      "contentSha256": "644c772cc41cca6d617c0862ee9764e42a96113298ce8cc22bc8ce0657181ec7",
+      "contentSha256": "75cde08b03ab498dc9b34c3df1647141a654c97662b1ea0be0f856c8d966e8b5",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15360,7 +15360,7 @@
     },
     {
       "id": "srd51:2014:spell:protection-from-poison",
-      "contentSha256": "85dfd74caf240fe3608262dd3496db4c0e20633b82d2976b0b4c02798e91d835",
+      "contentSha256": "62b026ed0c55d46cdf8e0dcc0a3dd8285f00d234b60f4496813f55cb6ab4d4c4",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15404,7 +15404,7 @@
     },
     {
       "id": "srd51:2014:spell:purify-food-and-drink",
-      "contentSha256": "0d6ac03e13670984b1c94ddf00f3b261247c8ecd8de234bed4195439dd57c15f",
+      "contentSha256": "89f553d28a63fe0362935b320980c62ce38539b6d1f94ae3728dc064cbd56ebf",
       "status": "accepted",
       "version": 1,
       "crop": {

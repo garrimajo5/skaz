@@ -209,6 +209,12 @@ const batches = {
     'srd51:2014:spell:see-invisibility',
   ],
   'restoration-curses-and-memory': [...restorationAndCursesIds, ...curseOptionsAndMemoryIds],
+  'poison-detection-and-treatment': [
+    'srd51:2014:spell:detect-poison-and-disease',
+    'srd51:2014:spell:purify-food-and-drink',
+    'srd51:2014:spell:protection-from-poison',
+    'srd51:2014:spell:lesser-restoration',
+  ],
   'water-options-and-movement': waterOptionSpellIds,
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
