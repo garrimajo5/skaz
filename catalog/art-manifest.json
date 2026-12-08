@@ -12500,7 +12500,7 @@
     },
     {
       "id": "srd51:2014:spell:branding-smite",
-      "contentSha256": "b142933140a0876dd5663a556ad0564bdd2cbc4729ca7d03f017e93768536444",
+      "contentSha256": "2dd8762eaa1864608cec89d63753281bb7d62c8c0bd8c1450d922a5924b6996b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13336,7 +13336,7 @@
     },
     {
       "id": "srd51:2014:spell:guiding-bolt",
-      "contentSha256": "8c13621f7bb9398874e0459387cc27e0e3edd1bab85d77ccb647e23d88d2d672",
+      "contentSha256": "53a3c7b20078a2d24fd6f667f77cafd8dfb8a19d9596e34151909a8fb5d44388",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13864,7 +13864,7 @@
     },
     {
       "id": "srd51:2014:spell:hunters-mark",
-      "contentSha256": "2ee9328cd62c1121505d232bfcb0d59f11dd7ad1605863a7465d2579c76437e5",
+      "contentSha256": "ef0bdbdeee1f0c50aef041c7aebac68b22c59e95be6d49021376c4358c4d04d1",
       "status": "accepted",
       "version": 1,
       "crop": {
