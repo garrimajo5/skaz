@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
 test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,42);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.equal(Facts.count,45);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
@@ -167,10 +167,12 @@ test('ray, cold and necrotic damage retain exact base summaries on both reviewed
  }
 });
 
-test('eight EEPC summaries preserve exact provenance, structured damage and Russian output', () => {
+test('EEPC summaries preserve exact provenance, structured damage and Russian output', () => {
  const packs=['eepc-2014-spell-summaries','eepc-2014-low-circle-summaries','eepc-2014-spell-summaries-2-5'];
  const supplement=packs.flatMap(name=>JSON.parse(readFileSync(new URL('../catalog/'+name+'.json',import.meta.url),'utf8')).entries);
  const expected=[
+  ['catapult','dex','bludgeoning',3,8,false,false,'спас ЛОВ · 3к8 дробящий (база) · обоим при столкновении','спас ЛОВ · 3к8 дробящий (база) · обоим при столкновении'],
+  ['aganazzars-scorcher','dex','fire',3,8,false,true,'спас ЛОВ · 3к8 огонь (база) · успех: ½','спас ЛОВ · 3к8 огонь (база) · успех: ½'],
   ['create-bonfire','dex','fire',1,8,true,false,'спас ЛОВ · 1к8 огонь (база)','спас ЛОВ · 2к8 огонь'],
   ['frostbite','con','cold',1,6,true,false,'спас ТЕЛ · 1к6 холод (база)','спас ТЕЛ · 2к6 холод'],
   ['earth-tremor','dex','bludgeoning',1,6,false,false,'спас ЛОВ · 1к6 дробящий (база)','спас ЛОВ · 1к6 дробящий (база)'],
@@ -182,8 +184,8 @@ test('eight EEPC summaries preserve exact provenance, structured damage and Russ
  ];
  const group=coverage().supplemental;
  assert.equal(group.total,43);
- assert.equal(group.uncovered.length,35);
- assert.deepEqual(group.covered,expected.map(([slug])=>'eepc:2014:spell:'+slug).sort());
+ assert.equal(group.uncovered.length,32);
+ assert.deepEqual(group.covered,[...expected.map(([slug])=>slug),'ice-knife'].map(slug=>'eepc:2014:spell:'+slug).sort());
  for(const [slug,save,type,count,sides,cantrip,half,baseText,levelNineText] of expected){
   const card=supplement.find(entry=>entry.id==='eepc:2014:spell:'+slug);
   assert.equal(card.source.usage,'original-summary');
@@ -302,4 +304,22 @@ test('Toll the Dead retains both dice and their condition at the same cantrip ti
  }
  assert.equal(Facts.summary({...card,ruleset:'5e-2024'},17),null);
  assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},17),null);
+});
+
+test('Ice Knife has an attack and a separate burst that also triggers on a miss', () => {
+ const {entries}=JSON.parse(readFileSync(new URL('../catalog/eepc-2014-spell-summaries.json',import.meta.url),'utf8'));
+ const card=entries.find(entry=>entry.id==='eepc:2014:spell:ice-knife');
+ assert.match(card.text,/взрывается и при попадании, и при промахе/);
+ assert.match(card.text,/при успехе урона холодом нет/);
+ for(const level of [undefined,1,9,20]){
+  const facts=Facts.calculate(card,level);
+  assert.equal(facts.attack,'ranged');
+  assert.equal(facts.savingThrow,null);
+  assert.deepEqual(facts.damage,{dice:{count:1,sides:10},bonus:0,type:'piercing',projectiles:null,basis:'base'});
+  assert.deepEqual(facts.burst,{trigger:'hit-or-miss',savingThrow:'dex',damage:{dice:{count:2,sides:6},type:'cold',basis:'base'}});
+  assert.equal(facts.onSuccessfulSave,null);
+  assert.equal(Facts.format(facts),'дальн. атака · 1к10 колющий (база) · взрыв при любом исходе атаки: спас ЛОВ, 2к6 холод');
+ }
+ assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},9),null);
+ assert.equal(Facts.summary({...card,source:{...card.source,version:'Другая редакция'}},9),null);
 });
