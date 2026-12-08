@@ -5,14 +5,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceConjurationSpellIds, sageAdviceDamageAndActionSpellIds, sageAdviceSpellDetailIds, sageAdviceSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceConjurationSpellIds, sageAdviceDamageAndActionSpellIds, sageAdviceSpellDetailIds, sageAdviceSpellIds, sageAdviceSpellOptionIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
 const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId,
   ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds,
   ...phbSpellBoundaryIds, ...darkvisionReferenceIds, ...sageAdviceSpellIds, ...sageAdviceSpellDetailIds,
-  ...sageAdviceConjurationSpellIds, ...sageAdviceDamageAndActionSpellIds]);
+  ...sageAdviceConjurationSpellIds, ...sageAdviceDamageAndActionSpellIds, ...sageAdviceSpellOptionIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
@@ -592,4 +592,50 @@ test('target and summoning corrections preserve forms, materials and earlier pub
   assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'phb-targets-and-summons'),
     /Unreviewed version/);
   assert.deepEqual(personal.rows(), edited);
+});
+
+
+test('2014 spell option clarifications keep movement, AC, healing and action contexts distinct', () => {
+  const [jump, armor, berries, haste, binding] = sageAdviceSpellOptionIds.map(id => reviewedCards.find(card => card.id === id));
+  assert.match(jump.text, /Каждый фут прыжка расходует фут перемещения/);
+  assert.match(jump.text, /разбег тратит его по обычным правилам.*Рывок/);
+  assert.match(armor.text, /Щит можно использовать вместе с этим заклинанием/);
+  assert.match(armor.text, /рассчитать базовый КД, выбери один/);
+  assert.match(berries.text, /Поборник жизни.*ячейкой 1-го круга, каждая ягода восстанавливает 4 хита/);
+  assert.match(berries.text, /Для обычного применения сохраняется 1 хит на ягоду/);
+  assert.match(haste.text, /Активация магического предмета действием использует собственное действие активации/);
+  assert.match(haste.text, /«Использование предмета», полученное от «Ускорения», для такой активации не подходит/);
+  assert.match(binding.text, /Узы связывают уже присутствующую подходящую цель/);
+  assert.match(binding.text, /Во время всего сотворения цель остаётся в пределах дистанции/);
+  const cards = [jump, armor, berries, haste, binding];
+  for (const card of cards) {
+    const old = priorById.get(card.id);
+    assert.ok(card.text.startsWith(old.text + '\nРазъяснение Sage Advice для правил 2014. '));
+    assert.deepEqual({ ...card, text: old.text, source: { ...card.source, version: old.source.version } }, old);
+  }
+  const materials = new Map(spellMaterialReferences(cards).map(ref => [ref.catalogId, ref.materials]));
+  assert.match(materials.get(jump.id).description, /лапка кузнечика/);
+  assert.match(materials.get(armor.id).description, /кожи/);
+  assert.match(materials.get(berries.id).description, /омелы/);
+  assert.match(materials.get(haste.id).description, /солодки/);
+  assert.match(materials.get(binding.id).price.text, /не менее 1000 зм/);
+  assert.equal(materials.get(binding.id).consumption.kind, 'consumed');
+});
+
+test('the spell option batch updates exactly five cards and preserves other published clarifications', t => {
+  const { database, catalog, rows } = fixture(t);
+  updateReviewedSpellClarifications(database, '--apply', 'sage-advice-damage-and-actions');
+  const previous = rows();
+  const batch = 'sage-advice-spell-options';
+  const update = mode => updateReviewedSpellClarifications(database, mode, batch);
+  assert.deepEqual(new Set(update('--preview').pending), new Set(sageAdviceSpellOptionIds));
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--apply').changed, 5);
+  assert.equal(update('--apply').changed, 0);
+  const unrelated = row => !sageAdviceSpellOptionIds.includes(row.id);
+  assert.deepEqual(rows().filter(unrelated), previous.filter(unrelated));
+  for (const id of sageAdviceSpellOptionIds) assert.deepEqual(catalog.lookup(new URLSearchParams({ id })).entry, reviewedCards.find(card => card.id === id));
+  assert.equal(update('--rollback').changed, 5);
+  assert.equal(update('--rollback').changed, 0);
+  assert.deepEqual(rows(), previous);
 });

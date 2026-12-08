@@ -70,6 +70,13 @@ export const sageAdviceAreaEffectSpellIds = [
   'srd51:2014:spell:blade-barrier',
   'srd51:2014:spell:forbiddance',
 ];
+export const sageAdviceSpellOptionIds = [
+  'srd51:2014:spell:jump',
+  'srd51:2014:spell:mage-armor',
+  'srd51:2014:spell:goodberry',
+  'srd51:2014:spell:haste',
+  'srd51:2014:spell:planar-binding',
+];
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const areaHistory = 'history/2026-12-08/';
@@ -92,6 +99,7 @@ const batches = {
   'sage-advice-damage-and-actions': sageAdviceDamageAndActionSpellIds,
   [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
+  'sage-advice-spell-options': sageAdviceSpellOptionIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
