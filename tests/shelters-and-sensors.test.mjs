@@ -36,7 +36,7 @@ test('shelter boundaries distinguish looking, going through, and ending the effe
 });
 
 test('2014 arcane eye moves while clairvoyance switches the sense at one location', () => {
-  assert.match(current.get(eye).text, /глаз в пределах 30 футов.*на 30 футов за раз/);
+  assert.match(current.get(eye).text, /глаз в пределах 30 футов.*до 30 футов за действие/);
   assert.match(current.get(eye).text, /отверстие диаметром 1 дюйм.*сплошную дверь/);
   assert.match(current.get(sensor).text, /местоположение остаётся прежним.*действие, чтобы переключаться/);
   for (const id of ids) assert.deepEqual(current.get(id).spell, previous.get(id).spell);
