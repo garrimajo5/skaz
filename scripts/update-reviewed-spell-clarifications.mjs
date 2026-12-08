@@ -423,6 +423,11 @@ const batches = {
     'srd51:2014:spell:fabricate',
     'srd51:2014:spell:stone-shape',
   ],
+  'ethereal-and-temporary-objects': [
+    'srd51:2014:spell:blink',
+    'srd51:2014:spell:secret-chest',
+    'srd51:2014:spell:creation',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
