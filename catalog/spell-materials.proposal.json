@@ -2342,7 +2342,7 @@
         "ru": "Стена ветров",
         "en": "Wind Wall"
       },
-      "entrySha256": "beae99ba4f51fa1f70c5e38117fd4aae14b08dbd316eb0e3c8b5515ff65f3d91",
+      "entrySha256": "498a5abd761bbe8844908ae0460b695274460d11e465f05a984353a5b7684180",
       "sourcePages": [
         192,
         193
@@ -2805,7 +2805,7 @@
         "ru": "Огненная стена",
         "en": "Wall of Fire"
       },
-      "entrySha256": "79c8d67d79bdc8e511b4494e30299b152929e77d106696d083671c280e780161",
+      "entrySha256": "7ee3384fd5bb7d2ee8510bef1d9e72a24b69caea16c3ad31ec8ffaabf96fbe36",
       "sourcePages": [
         190
       ],
@@ -3368,7 +3368,7 @@
         "ru": "Каменная стена",
         "en": "Wall of Stone"
       },
-      "entrySha256": "e5d5099e01f957135ba7b90613bd719a841989d3352c6dc83dd51a556a3c6ae8",
+      "entrySha256": "1d6dba4b3baf157d13387ef238a4afd6ef693b781e4788008a281bfa95629b38",
       "sourcePages": [
         190,
         191

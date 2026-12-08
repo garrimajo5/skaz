@@ -382,6 +382,11 @@ const batches = {
     'srd51:2014:spell:flame-strike',
     'srd51:2014:spell:cone-of-cold',
   ],
+  'wall-triggers-and-panel-limits': [
+    'srd51:2014:spell:wind-wall',
+    'srd51:2014:spell:wall-of-fire',
+    'srd51:2014:spell:wall-of-stone',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
