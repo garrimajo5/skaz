@@ -16,7 +16,10 @@ const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, an
 const selected = entry => reviewedIds.has(entry.id);
 const historicalElementals = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/conjure-minor-elementals-prior.json', import.meta.url), 'utf8'));
 const historicalBinding = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/planar-binding-timing-prior.json', import.meta.url), 'utf8'));
-const historicalCards = new Map([...validateCatalog(historicalElementals), ...validateCatalog(historicalBinding)]
+const historicalWoodland = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/woodland-and-animal-forms-prior.json', import.meta.url), 'utf8'));
+const historicalCards = new Map([
+  ...validateCatalog(historicalElementals), ...validateCatalog(historicalBinding), ...validateCatalog(historicalWoodland),
+]
   .map(entry => [entry.id, entry]));
 const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected)
   .map(entry => historicalCards.get(entry.id) ?? entry);
@@ -90,7 +93,8 @@ test('2014 Sage Advice distinguishes group choices from the lasting result of in
     assert.deepEqual(card.spell, old.spell);
     assert.deepEqual({ ...card.source, version: old.source.version }, old.source);
   }
-  const materials = spellMaterialReferences(cards);
+  const latestWoodland = validateCatalog(bundledCatalog().bundle).find(entry => entry.id === woodland.id);
+  const materials = spellMaterialReferences([latestWoodland, animate]);
   assert.deepEqual(materials.map(record => record.catalogId), [woodland.id, animate.id]);
   assert.match(materials[0].materials.description, /падуб/i);
   assert.match(materials[1].materials.description, /кров/i);

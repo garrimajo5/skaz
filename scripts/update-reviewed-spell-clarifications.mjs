@@ -112,6 +112,8 @@ const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
 const conjurationBatch = 'sage-advice-conjuration';
 const minorElementalsBatch = 'minor-elemental-forms';
+const woodlandFormsBatch = 'woodland-and-animal-forms';
+const woodlandFormIds = ['srd51:2014:spell:conjure-animals', 'srd51:2014:spell:conjure-woodland-beings'];
 const spellOptionsBatch = 'sage-advice-spell-options';
 const planarBindingTimingBatch = 'planar-binding-timing';
 const planarBindingId = 'srd51:2014:spell:planar-binding';
@@ -133,6 +135,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [woodlandFormsBatch]: areaHistory + 'woodland-and-animal-forms-prior.json',
   [planarBindingTimingBatch]: areaHistory + 'planar-binding-timing-prior.json',
   [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
   [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
@@ -141,26 +144,30 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
-  [spellOptionsBatch]: {
-    id: planarBindingId,
+  [spellOptionsBatch]: [{
+    ids: [planarBindingId],
     snapshot: priorFiles[planarBindingTimingBatch],
     upgrades: areaHistory + 'planar-binding-timing-historic-upgrades.json',
-  },
-  [conjurationBatch]: {
-    id: minorElementalsId,
+  }],
+  [conjurationBatch]: [{
+    ids: [minorElementalsId],
     snapshot: priorFiles[minorElementalsBatch],
     upgrades: areaHistory + 'conjure-minor-elementals-historic-upgrades.json',
-  },
-  'phb-errata-notes': {
-    id: 'srd51:2014:spell:sleet-storm',
+  }, {
+    ids: woodlandFormIds,
+    snapshot: priorFiles[woodlandFormsBatch],
+    upgrades: areaHistory + 'woodland-and-animal-forms-historic-upgrades.json',
+  }],
+  'phb-errata-notes': [{
+    ids: ['srd51:2014:spell:sleet-storm'],
     snapshot: priorFiles[areaEffectsBatch],
     upgrades: areaHistory + 'spell-area-effects-historic-upgrades.json',
-  },
-  'sage-advice-spell-details': {
-    id: 'srd51:2014:spell:polymorph',
+  }],
+  'sage-advice-spell-details': [{
+    ids: ['srd51:2014:spell:polymorph'],
     snapshot: priorFiles[hitPointBatch],
     upgrades: areaHistory + 'spell-hit-point-boundaries-historic-upgrades.json',
-  },
+  }],
 };
 const batches = {
   divination: spellIds,
@@ -175,6 +182,7 @@ const batches = {
   'sage-advice-spell-details': sageAdviceSpellDetailIds,
   [conjurationBatch]: sageAdviceConjurationSpellIds,
   [minorElementalsBatch]: [minorElementalsId],
+  [woodlandFormsBatch]: woodlandFormIds,
   'sage-advice-damage-and-actions': sageAdviceDamageAndActionSpellIds,
   [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
@@ -205,13 +213,13 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
     currentEntries = [...currentEntries, ...readCatalog('phb-2014-spell-summaries-2-5.json').entries];
     knownUpgrades = [...upgrades, ...reviewedSupplementalUpgrades()];
   }
-  const intermediate = intermediateVersions[batch];
-  if (intermediate) {
-    // Keep an earlier release reversible with its exact intermediate card.
-    const card = readCatalog(intermediate.snapshot).entries.find(entry => entry.id === intermediate.id);
-    if (!card) throw new Error('Missing intermediate spell card ' + intermediate.id);
-    currentEntries = currentEntries.map(entry => entry.id === card.id ? card : entry);
-    knownUpgrades = [...upgrades, ...readCatalog(intermediate.upgrades)];
+  for (const { ids: intermediateIds, snapshot, upgrades: upgradePath } of intermediateVersions[batch] ?? []) {
+    // Keep earlier releases reversible with their exact intermediate cards.
+    const cards = new Map(readCatalog(snapshot).entries
+      .filter(entry => intermediateIds.includes(entry.id)).map(entry => [entry.id, entry]));
+    if (cards.size !== intermediateIds.length) throw new Error('Missing intermediate spell cards for ' + batch);
+    currentEntries = currentEntries.map(entry => cards.get(entry.id) ?? entry);
+    knownUpgrades = [...knownUpgrades, ...readCatalog(upgradePath)];
   }
   const selected = entries => validateCatalog({ schemaVersion: 1, entries: entries.filter(entry => ids.includes(entry.id)) });
   const previousCards = selected(prior.entries);
