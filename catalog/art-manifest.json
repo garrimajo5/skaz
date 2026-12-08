@@ -7396,7 +7396,7 @@
     },
     {
       "id": "srd51:2014:spell:calm-emotions",
-      "contentSha256": "e0442961637439b024990bff1033182d3263e64bbc4ecfddb25c49b9bdf1193c",
+      "contentSha256": "2a35197cb19efe6d73791e7435b56cbf33b5959cf25b659698cbe19fa7b46839",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8144,7 +8144,7 @@
     },
     {
       "id": "srd51:2014:spell:fear",
-      "contentSha256": "932539d03120291e79e0c0362ccb12f1506ec9cb13bd7f7219fce9dbef4ade35",
+      "contentSha256": "caf48d62b9c59359dae22ac2494b5e28999b5a21827ab0f576c62e36ff98ae47",
       "status": "accepted",
       "version": 1,
       "crop": {

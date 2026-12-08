@@ -12195,7 +12195,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "e0442961637439b024990bff1033182d3263e64bbc4ecfddb25c49b9bdf1193c"
+    "contentSha256": "2a35197cb19efe6d73791e7435b56cbf33b5959cf25b659698cbe19fa7b46839"
   },
   {
     "id": "srd51:2014:spell:chain-lightning",
@@ -13544,7 +13544,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "932539d03120291e79e0c0362ccb12f1506ec9cb13bd7f7219fce9dbef4ade35"
+    "contentSha256": "caf48d62b9c59359dae22ac2494b5e28999b5a21827ab0f576c62e36ff98ae47"
   },
   {
     "id": "srd51:2014:spell:feather-fall",

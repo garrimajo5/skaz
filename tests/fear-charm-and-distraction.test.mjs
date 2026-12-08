@@ -31,9 +31,10 @@ test('2014 charm, suppression and distraction keep different ending conditions',
   assert.match(current.get(charm).text, /После окончания он знает, кто его очаровал/);
   assert.match(current.get(calm).text, /может добровольно провалить спасбросок Харизмы/);
   assert.match(current.get(calm).text, /исходный эффект вернётся.*только если его длительность ещё не истекла/);
+  assert.match(current.get(calm).text, /вред ей от заклинания/);
   assert.match(current.get(enthrall).text, /помеху к проверке Мудрости \(Восприятие\).*пока слышит тебя/);
   assert.match(current.get(enthrall).text, /не накладывает состояние «Очарованный»/);
-  assert.match(current.get(fear).text, /если есть куда отступить.*завершает/);
+  assert.match(current.get(fear).text, /совершить Рывок и уйти от тебя самым безопасным.*если есть куда отступить.*завершает/);
   assert.match(current.get(fear).text, /там, откуда тебя не видно/);
   assert.match(current.get(fear).text, /может повторить спасбросок Мудрости/);
   for (const id of ids) assert.deepEqual(current.get(id).spell, previous.get(id).spell);
