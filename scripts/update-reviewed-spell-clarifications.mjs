@@ -367,6 +367,11 @@ const batches = {
     'srd51:2014:spell:phantasmal-killer',
     'srd51:2014:spell:mislead',
   ],
+  'consecration-and-living-barriers': [
+    'srd51:2014:spell:detect-evil-and-good',
+    'srd51:2014:spell:hallow',
+    'srd51:2014:spell:antilife-shell',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
