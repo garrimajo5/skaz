@@ -24,12 +24,18 @@ export const definitions={
  'shatter':{save:'con',damage:[3,8],type:'thunder',half:true},
  'fireball':{save:'dex',damage:[8,6],type:'fire',half:true},
  'lightning-bolt':{save:'dex',damage:[8,6],type:'lightning',half:true},
+ 'guiding-bolt':{attack:'ranged',damage:[4,6],type:'radiant'},
+ 'hellish-rebuke':{save:'dex',damage:[2,10],type:'fire',half:true},
+ 'prayer-of-healing':{healing:[2,8],modifier:true},
+ 'scorching-ray':{attack:'ranged',damage:[2,6],projectiles:3,type:'fire'},
+ 'cone-of-cold':{save:'con',damage:[8,8],type:'cold',half:true},
+ 'blight':{save:'con',damage:[8,8],type:'necrotic',half:true},
  'hold-person':{save:'wis',effect:'humanoid-paralysis'},
 };
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile'];
+ const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
  return Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);
