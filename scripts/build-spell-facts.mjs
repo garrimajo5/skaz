@@ -63,6 +63,10 @@ const legacySpellPacks=['cantrip','first-circle','second-circle','third-circle',
 const xgeEntries=legacySpellPacks.flatMap(pack=>readEntries('legacy-2014-'+pack+'-summaries'))
  .filter(entry=>entry.kind==='spell'&&entry.source.title===xgeTitle);
 const xgeDefinitions={
+ 'legacy:2014:spell:dragons-breath':{save:'dex',damage:[3,6],types:['acid','cold','fire','lightning','poison'],half:true},
+ 'legacy:2014:spell:shadow-blade':{damage:[2,8],type:'psychic',effect:'shadow-weapon-low-light'},
+ 'legacy:2014:spell:cause-fear':{save:'wis',effect:'frightened-of-caster'},
+ 'legacy:2014:spell:enemies-abound':{save:'int',effect:'frightened-immunity-auto-success'},
  'legacy:2014:spell:word-of-radiance':{save:'con',damage:[1,6],type:'radiant',cantrip:true},
  'legacy:2014:spell:primal-savagery':{attack:'melee',damage:[1,10],type:'acid',cantrip:true},
  'legacy:2014:spell:infestation':{save:'con',damage:[1,6],type:'poison',cantrip:true},
@@ -135,7 +139,7 @@ const SkazSpellFacts = (()=>{
    savingThrow:f.save??null,
    attack:f.attack??null,
    damage:f.damage?{
-    dice:{count:damageDiceCount,sides:f.damage[1]},bonus:f.bonus??0,type:f.type,projectiles,basis:scale!==null?'character-level':'base',
+    dice:{count:damageDiceCount,sides:f.damage[1]},bonus:f.bonus??0,...(f.types?{types:[...f.types]}:{type:f.type}),projectiles,basis:scale!==null?'character-level':'base',
     ...(f.damageAlternative&&{alternative:{
      when:f.damageAlternative.when,dice:{count:damageDiceCount,sides:f.damageAlternative.sides},
     }}),
@@ -156,18 +160,25 @@ const SkazSpellFacts = (()=>{
    save:'спас ',abilities:{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
    types:{acid:'кислота',bludgeoning:'дробящий',piercing:'колющий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
-   effects:{'humanoid-paralysis':'паралич гуманоида','both-on-collision':'обоим при столкновении'},die:'к',separator:' · ',
+   effects:{
+    'humanoid-paralysis':'паралич гуманоида','both-on-collision':'обоим при столкновении',
+    'shadow-weapon-low-light':'преимущество против цели в полумраке или темноте',
+    'frightened-of-caster':'испуг перед заклинателем при провале',
+    'frightened-immunity-auto-success':'иммунитет к испугу: автоматический успех',
+   },die:'к',separator:' · ',
    burstTriggers:{'hit-or-miss':'взрыв при любом исходе атаки'},
-   or:' или ',damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
+   chosenType:'тип урона на выбор',or:' или ',damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
   };
   const dice=value=>value.count+ru.die+value.sides,parts=[];
   if(facts.savingThrow)parts.push(ru.save+ru.abilities[facts.savingThrow]);
   if(ru.attacks[facts.attack])parts.push(ru.attacks[facts.attack]);
   if(facts.damage){const d=facts.damage,roll=dice(d.dice)+(d.bonus?'+'+d.bonus:'');
    const alternative=d.alternative;
-   const label=(d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type];
+   const typeLabel=d.type?' '+ru.types[d.type]:'';
+   const label=(d.projectiles>1?d.projectiles+'×('+roll+')':roll)+typeLabel;
    const alternativeLabel=alternative?ru.or+dice(alternative.dice)+' '+ru.damageConditions[alternative.when]:'';
    parts.push(label+alternativeLabel+(d.basis==='base'?ru.base:''));
+   if(d.types)parts.push(ru.chosenType);
   }
   if(facts.burst){
    const b=facts.burst;
