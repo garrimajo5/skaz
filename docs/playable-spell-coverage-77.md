@@ -674,3 +674,9 @@ Edge подтвердил 14 строк таблицы в «Справочник
 Три карточки 2014 различают форму области, спасброски, усиление разных видов урона и остающийся эффект после мгновенного удара. [Град](https://5e14.dnd.su/spells/49-ice-storm/) · [Конус холода](https://5e14.dnd.su/spells/133-cone-of-cold/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#FlameStrike).
 
 Пакет `mixed-damage-and-cold-areas` сохраняет компоненты, прежние ID и точный откат.
+
+### Стены ветров, огня и камня
+
+Три карточки 2014 сравнивают вход и появление, горячую сторону, защиту от снарядов, выход реакцией и хиты одной панели. [Стена ветров](https://5e14.dnd.su/spells/337-wind-wall/) · [Огненная стена](https://www.dndbeyond.com/spells/2291-wall-of-fire) · [Каменная стена](https://www.dndbeyond.com/spells/2294-wall-of-stone).
+
+Пакет `wall-triggers-and-panel-limits` сохраняет компоненты, прежние ID и точный откат.
