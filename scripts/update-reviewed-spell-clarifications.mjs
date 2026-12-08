@@ -142,10 +142,12 @@ const supplementalFiles = {
   [areaEntryBatch]: ['phb-2014-spell-summaries-2-5.json'],
   [eepcEffectsBatch]: ['eepc-2014-spell-summaries.json'],
   'demon-summon-references': ['legacy-2014-third-circle-summaries.json', 'legacy-2014-fourth-circle-summaries.json'],
+  'dawn-sunlight': ['legacy-2014-fifth-circle-summaries.json'],
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
   'demon-summon-references': 'history/2026-12-09/demon-summon-references-prior.json',
+  'dawn-sunlight': 'history/2026-12-09/dawn-sunlight-prior.json',
   [woodlandFormsBatch]: areaHistory + 'woodland-and-animal-forms-prior.json',
   [planarBindingTimingBatch]: areaHistory + 'planar-binding-timing-prior.json',
   [minorElementalsBatch]: areaHistory + 'conjure-minor-elementals-prior.json',
@@ -489,6 +491,7 @@ const batches = {
     'srd51:2014:spell:wall-of-force',
   ],
   'demon-summon-references': ['legacy:2014:spell:summon-lesser-demons', 'legacy:2014:spell:summon-greater-demon'],
+  'dawn-sunlight': ['legacy:2014:spell:dawn'],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

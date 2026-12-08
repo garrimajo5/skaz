@@ -7,7 +7,7 @@ const reviewedSupplementalMaterialSets={
  phb:'9c22585b2fc6256e3ca9093ad65b8be7318b1a69bfbdd40be6abbebb592d6ab9',
  eepc:'f373ab3b1aa8d36a37dac13b3df8a587fbf5d4a2d1baedf7e3a60413393f3b52',
  tce:'1d2932eb7c2586aff9d81e2b7d5cf140345e17252144ea9da2b39d5ae7eaa9ef',
- xge:'5385fc4d0be81184148337fefea4d141f5d83bb8e5bed750f5fbba862458cc44',
+ xge:'0fce9150cef468d5c02fc83fc7c672a672af2f46601508d6a94fd5a6c0e0d873',
  supplemental:'2afe3f6fec6a27d28e1b738314cfb83e61f4f37f9d192af42afba44a29f664e9',
 };
 const hash=text=>createHash('sha256').update(text).digest('hex');
