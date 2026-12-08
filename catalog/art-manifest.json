@@ -7528,7 +7528,7 @@
     },
     {
       "id": "srd51:2014:spell:arcane-eye",
-      "contentSha256": "df8c85dfcc8b0942e37191371e7ee97a38250f2d3430d18a99652299ade0e7fd",
+      "contentSha256": "92a11755ff0a3bf7d529bf0b62c1f1e14dee78941cfec60dc81d0545619ccf3b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12588,7 +12588,7 @@
     },
     {
       "id": "srd51:2014:spell:clairvoyance",
-      "contentSha256": "a9eb660f59fb045194ad3a1ae1e1669e4129c54f71c6bcfded734b066a06c12e",
+      "contentSha256": "7e7e68902afd9d4ddb0b6dcab691ea060dbe9ab7ce7c321dd9fd8ad53a769201",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15580,7 +15580,7 @@
     },
     {
       "id": "srd51:2014:spell:rope-trick",
-      "contentSha256": "917c6158820dc13e388b01c786f083069ab5e1fb2549c826f9bad9627092aba9",
+      "contentSha256": "4c4a882a7b299019a919e079383937fe8370dd1bc7139b39a2cec1d72edf1d47",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16284,7 +16284,7 @@
     },
     {
       "id": "srd51:2014:spell:tiny-hut",
-      "contentSha256": "d7c62b45dd1f37d547a30559ba60470769d4240bc1bd9d2b7adcb57dbbbfc6fe",
+      "contentSha256": "e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04",
       "status": "accepted",
       "version": 1,
       "crop": {

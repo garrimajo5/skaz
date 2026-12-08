@@ -272,6 +272,12 @@ const batches = {
     'srd51:2014:spell:floating-disk',
     'srd51:2014:spell:phantom-steed',
   ],
+  'shelters-and-sensors': [
+    'srd51:2014:spell:rope-trick',
+    'srd51:2014:spell:tiny-hut',
+    'srd51:2014:spell:arcane-eye',
+    'srd51:2014:spell:clairvoyance',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
