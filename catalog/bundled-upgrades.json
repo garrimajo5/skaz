@@ -200,7 +200,7 @@
   {
     "id": "srd51:2014:spell:conjure-animals",
     "fromSha256": "84bb927222f05615072dfa81d63614adcf6c16dcc7e7c6f0b0cb27c302b0c0b2",
-    "toSha256": "f80051ec71d5f8c532e7bba67fae851c2f868ced928bc299bf51832107ff3c6d",
+    "toSha256": "43b062fea2cfb75acd326023db5a2bcd3af1e3997f76dd00279b38056097d0b9",
     "reason": "В карточке разъяснены выбор зверей, отдельные существа и тип урона по Sage Advice 2.7."
   },
   {
@@ -212,7 +212,7 @@
   {
     "id": "srd51:2014:spell:conjure-woodland-beings",
     "fromSha256": "acd59b1a511457df00ec2262b0aa3bbaa1644f141aa58a14175002851f45ca23",
-    "toSha256": "eedadd3e9542a9ad103d8d5f22b345997029437bb3c3e9cb9052b6e09a21b46f",
+    "toSha256": "8357cf54b74ada1922d28cf526345fe789e25880c6f551adf477c8683030d1f3",
     "reason": "В карточке разделён выбор группы и выбор конкретных фей по Sage Advice 2.7."
   },
   {
@@ -436,5 +436,17 @@
     "fromSha256": "52dd4a0ba4765b5777611d5fa698445ed022f5ac7b6437171a426403e3220bf9",
     "toSha256": "277d2b6761ecb5f910c88bb6fab56814ac0da718856805fa9c7ea7a3cdb139f6",
     "reason": "Отделяет требования часового накладывания и удержания уже призванной цели от длительности самих уз."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-animals",
+    "fromSha256": "f80051ec71d5f8c532e7bba67fae851c2f868ced928bc299bf51832107ff3c6d",
+    "toSha256": "43b062fea2cfb75acd326023db5a2bcd3af1e3997f76dd00279b38056097d0b9",
+    "reason": "Показывает четыре порога опасности на открываемых примерах и уточняет общие ходы призыва."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-woodland-beings",
+    "fromSha256": "eedadd3e9542a9ad103d8d5f22b345997029437bb3c3e9cb9052b6e09a21b46f",
+    "toSha256": "8357cf54b74ada1922d28cf526345fe789e25880c6f551adf477c8683030d1f3",
+    "reason": "Восстанавливает точное усиление и открывает пять примеров из правил 2014."
   }
 ]

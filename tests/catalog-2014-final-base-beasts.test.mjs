@@ -39,13 +39,16 @@ test('each 2014 final base beasts card installs separately with its own source a
   const store = openStore(':memory:');
   try {
     const {bundle} = bundledCatalog();
-    const {baseline, dependents} = withoutCatalogRecords(bundle, records.map(({entry}) => entry));
+    const {entries: prior} = read('history/2026-12-08/woodland-and-animal-forms-prior');
+    const animals = prior.find(entry => entry.id === 'srd51:2014:spell:conjure-animals');
+    const historicalBundle = {...bundle, entries:bundle.entries.map(entry => entry.id === animals.id ? animals : entry)};
+    const {baseline, dependents} = withoutCatalogRecords(historicalBundle, records.map(({entry}) => entry));
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
     assert.equal(preview.added, records.length + dependents.length);
-    assert.equal(preview.updated, 0);
+    assert.equal(preview.updated, 1);
 
     for (const {slug,pages,bundle:single,entry,stats} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
@@ -62,7 +65,11 @@ test('each 2014 final base beasts card installs separately with its own source a
       assert.ok(store.catalog.search(query).entries.some(row => row.id === entry.id));
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, dependents.length);
+    const installed = store.catalog.installBundled({version:preview.version});
+    assert.equal(installed.added, dependents.length);
+    assert.equal(installed.updated, 1);
+    const updated = store.catalog.lookup(new URLSearchParams({id:animals.id}));
+    assert.ok(updated.related.some(card => card.id === 'srd51:2014:monster:saber-toothed-tiger'));
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {

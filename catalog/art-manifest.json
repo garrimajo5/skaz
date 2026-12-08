@@ -8584,7 +8584,7 @@
     },
     {
       "id": "srd51:2014:spell:conjure-animals",
-      "contentSha256": "f80051ec71d5f8c532e7bba67fae851c2f868ced928bc299bf51832107ff3c6d",
+      "contentSha256": "f70eaf60eb23401a51794efe298577a599f164d90bcc72387c14660c67d52ea0",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16724,7 +16724,7 @@
     },
     {
       "id": "srd51:2014:spell:conjure-woodland-beings",
-      "contentSha256": "eedadd3e9542a9ad103d8d5f22b345997029437bb3c3e9cb9052b6e09a21b46f",
+      "contentSha256": "6646aa7893c0e07356a0b19e41b6b20b6c6d413d7879b215486211e2e5b0406c",
       "status": "accepted",
       "version": 1,
       "crop": {

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "srd51:2014:spell:conjure-animals",
+    "fromSha256": "84bb927222f05615072dfa81d63614adcf6c16dcc7e7c6f0b0cb27c302b0c0b2",
+    "toSha256": "f80051ec71d5f8c532e7bba67fae851c2f868ced928bc299bf51832107ff3c6d",
+    "reason": "В карточке разъяснены выбор зверей, отдельные существа и тип урона по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:conjure-woodland-beings",
+    "fromSha256": "acd59b1a511457df00ec2262b0aa3bbaa1644f141aa58a14175002851f45ca23",
+    "toSha256": "eedadd3e9542a9ad103d8d5f22b345997029437bb3c3e9cb9052b6e09a21b46f",
+    "reason": "В карточке разделён выбор группы и выбор конкретных фей по Sage Advice 2.7."
+  }
+]
