@@ -108,6 +108,7 @@ const batches = {
   [areaEffectsBatch]: sageAdviceAreaEffectSpellIds,
   'sage-advice-spell-options': sageAdviceSpellOptionIds,
   [castingBatch]: sageAdviceSpellCastingIds,
+  'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {

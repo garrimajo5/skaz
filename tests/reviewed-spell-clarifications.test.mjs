@@ -675,3 +675,21 @@ test('three 2014 combat spell notes distinguish area, casting and later effects'
   assert.deepEqual(rows(), previous);
   assert.match(catalog.lookup(new URLSearchParams({ id: counter.id })).entry.text, /в пределах 60 футов от тебя/);
 });
+
+
+test('the original Counterspell rollout reverses all three cards to their installed versions', t => {
+  const { database, catalog, rows } = fixture(t);
+  const old = rows();
+  const id = 'srd51:2014:spell:counterspell';
+  const batch = 'sage-advice-spell-casting-from-original';
+  const update = mode => updateReviewedSpellClarifications(database, mode, batch);
+  assert.throws(() => updateReviewedSpellClarifications(database, '--apply', 'sage-advice-spell-casting'), /Unreviewed version/);
+  assert.deepEqual(rows(), old);
+  assert.deepEqual(new Set(update('--preview').pending), new Set(sageAdviceSpellCastingIds));
+  assert.equal(update('--apply').changed, 3);
+  assert.match(catalog.lookup(new URLSearchParams({ id })).entry.text, /в пределах 60 футов от тебя/);
+  assert.equal(update('--apply').changed, 0);
+  assert.equal(update('--rollback').changed, 3);
+  assert.equal(update('--rollback').changed, 0);
+  assert.deepEqual(rows(), old);
+});
