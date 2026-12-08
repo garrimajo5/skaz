@@ -12081,7 +12081,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "8485d12654f251a535cd289c5ceabe7e206961742fbe5e0bef88c0a890adb5b7"
+    "contentSha256": "c96eb30c0089dbd975b6232e03b32690b4cbc1e8fdf57ca227e6310c84868423"
   },
   {
     "id": "srd51:2014:spell:blink",
@@ -14532,7 +14532,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "fc1f2265b4973b13a62d368cf0046ad0dab98a01f05b20b63f89149bce088f6b"
+    "contentSha256": "4b7197b47b6d648c855ee61a9c443c923bb55c43a3b780d26f4fbbb313dd109d"
   },
   {
     "id": "srd51:2014:spell:hold-person",
@@ -14551,7 +14551,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "093038f11e4b3229b834eed1d469ccc040b53ff2bd960fc42e34eeead73f6c03"
+    "contentSha256": "0926c16c1228a273df76f776f0576d4d94c2c7b7a798f62e4a438ac532b8498a"
   },
   {
     "id": "srd51:2014:spell:holy-aura",

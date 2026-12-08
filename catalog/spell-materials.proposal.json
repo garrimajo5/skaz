@@ -1435,7 +1435,7 @@
         "ru": "Удержание личности",
         "en": "Hold Person"
       },
-      "entrySha256": "4120b1f745cd18a94dcd38621d0fa7edc6040591786586fed1bff2da4bcf904e",
+      "entrySha256": "05626add03dbbcc48cf9016e2e560d1a4a882d0539102af31636e4b9fe6dfc43",
       "sourcePages": [
         154,
         155
@@ -3171,7 +3171,7 @@
         "ru": "Удержание чудовища",
         "en": "Hold Monster"
       },
-      "entrySha256": "740239c1d10d14abb9848035697e776046cdf3aa9aeb960175e56072595d8a7e",
+      "entrySha256": "2b54a646187de3076dded272cf7ff3da154f938801602f0175d56b7b8d3bcac3",
       "sourcePages": [
         154
       ],

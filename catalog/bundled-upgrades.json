@@ -884,19 +884,19 @@
   {
     "id": "srd51:2014:spell:hold-person",
     "fromSha256": "7109a7539a103ac9cfae40a4857816e1de3cc0f1f019f924988bb9308c1bbd21",
-    "toSha256": "4120b1f745cd18a94dcd38621d0fa7edc6040591786586fed1bff2da4bcf904e",
+    "toSha256": "05626add03dbbcc48cf9016e2e560d1a4a882d0539102af31636e4b9fe6dfc43",
     "reason": "Отличает область допустимых целей и отдельные спасброски при накладывании на нескольких."
   },
   {
     "id": "srd51:2014:spell:hold-monster",
     "fromSha256": "ccf35bf1f6cfca05782d7e60109351012f778feea7ac2cccf78d26aa2a52ac29",
-    "toSha256": "740239c1d10d14abb9848035697e776046cdf3aa9aeb960175e56072595d8a7e",
+    "toSha256": "2b54a646187de3076dded272cf7ff3da154f938801602f0175d56b7b8d3bcac3",
     "reason": "Объясняет дальность, отличие по типам существ и момент повторного спасброска."
   },
   {
     "id": "srd51:2014:spell:blindness-deafness",
     "fromSha256": "7f019ec0707cfd42a9284d83e2b5bbb0f4356635e38209717ada85b3c8ddf068",
-    "toSha256": "8485d12654f251a535cd289c5ceabe7e206961742fbe5e0bef88c0a890adb5b7",
+    "toSha256": "c96eb30c0089dbd975b6232e03b32690b4cbc1e8fdf57ca227e6310c84868423",
     "reason": "Отличает состояние, характеристику спасброска и отсутствие концентрации."
   },
   {
