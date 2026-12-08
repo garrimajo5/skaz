@@ -28,11 +28,11 @@ function fixture(t) {
 
 test('protection spells distinguish damage type, nonmagical source, and damage dealt through the bond', () => {
   assert.match(stock.get(energy).text, /выбери один тип для согласной цели.*13 огненного урона до 6.*делится пополам один раз/);
-  assert.match(stock.get(energy).text, /«Поглощение стихий» действует реакцией.*до начала его следующего хода/);
+  assert.match(stock.get(energy).text, /«Поглощение стихий» расходует реакцию заклинателя.*до начала следующего хода и охватывает урон того же типа, вызвавший реакцию/);
   assert.match(stock.get(stone).text, /немагическому дробящему, колющему и рубящему урону/);
   assert.match(stock.get(stone).text, /немагический рубящий урон делится пополам.*магического источника/);
   assert.match(stock.get(bond).text, /\+1 к КД и спасброскам и сопротивление всему урону/);
-  assert.match(stock.get(bond).text, /из 11 исходных единиц она получает 5.*5 единиц становятся уроном по заклинателю/);
+  assert.match(stock.get(bond).text, /из 11 исходных единиц она получает 5.*5 единиц становятся входящим уроном для заклинателя.*нет других модификаторов урона/);
   assert.match(stock.get(bond).text, /При расстоянии ровно 60 футов связь действует/);
   for (const id of ids) assert.deepEqual(stock.get(id).spell, previous.get(id).spell);
   const checked = new Map(spellMaterialReferences(ids.map(id => stock.get(id))).map(row => [row.catalogId, row.materials]));
@@ -64,4 +64,3 @@ test('a same-ID house rule stops the three-card update without record changes', 
   assert.throws(() => update('--apply'), /Unreviewed version.*warding-bond/);
   assert.deepEqual(rows(), before);
 });
-
