@@ -385,7 +385,7 @@
       },
       "checkedOn": "2026-12-08",
       "materials": {
-        "description": "Лист растения или бумага в форме воронки.",
+        "description": "Воронка из бумаги или листа растения.",
         "price": {
           "kind": "not-stated"
         },

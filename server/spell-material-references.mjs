@@ -5,7 +5,7 @@ import {AppError} from './state.mjs';
 export const reviewedMaterialSetSha256='48f518251495e6fd8b9eaf44d39106108793f854c1e28a18b470c445eb982588';
 const reviewedSupplementalMaterialSets={
  phb:'493915e4bd08178af1eb4bd791027f0d60744dd641156b771a59b58c1ec7e52e',
- eepc:'b394c61efa77ca80464ced894d1f135529ccdd64eea4dba0e14c779984a9c5d3',
+ eepc:'8611e6cf7d43d40d639e6851ee61917590bb2931e8dc0c86d91188ea9d562501',
 };
 const hash=text=>createHash('sha256').update(text).digest('hex');
 

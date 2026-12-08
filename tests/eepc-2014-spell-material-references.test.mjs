@@ -33,6 +33,7 @@ test('Elemental Evil references cover every installed material spell and the exa
     assert.equal(materials.consumption.kind,'retained',catalogId);
   }
   assert.equal(references.find(row=>row.catalogId===iceKnife.id).materials.description,'Капля воды или кусочек льда.');
+  assert.equal(references.find(row=>row.catalogId==='eepc:2014:spell:maelstrom').materials.description,'Воронка из бумаги или листа растения.');
   assert.match(references.find(row=>row.catalogId===meteors.id).materials.description,/селитры, серы и соснового дёгтя/);
 });
 
