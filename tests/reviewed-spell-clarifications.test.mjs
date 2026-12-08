@@ -118,7 +118,10 @@ test('2014 Sage Advice distinguishes group choices from the lasting result of in
 });
 
 test('2014 Sage Advice preserves five spells and explains their specific limits', t => {
-  const cards = sageAdviceSpellDetailIds.map(id => reviewedCards.find(entry => entry.id === id));
+  const currentCards = sageAdviceSpellDetailIds.map(id => reviewedCards.find(entry => entry.id === id));
+  const priorHitPointCards = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/spell-hit-point-boundaries-prior.json', import.meta.url), 'utf8'));
+  const priorPolymorph = validateCatalog(priorHitPointCards).find(entry => entry.id === 'srd51:2014:spell:polymorph');
+  const cards = currentCards.map(card => card.id === priorPolymorph.id ? priorPolymorph : card);
   const [mistyStep, polymorph, illusion, suggestion, laughter] = cards;
   assert.match(mistyStep.text, /Вместе с тобой телепортируется надетое и несомое снаряжение/);
   assert.match(polymorph.text, /может продолжать концентрацию на заклинании, наложенном до превращения/);
@@ -133,7 +136,7 @@ test('2014 Sage Advice preserves five spells and explains their specific limits'
     assert.deepEqual(card.links, old.links);
     assert.deepEqual({ ...card.source, version: old.source.version }, old.source);
   }
-  const materials = new Map(spellMaterialReferences(cards).map(item => [item.catalogId, item.materials.description]));
+  const materials = new Map(spellMaterialReferences(currentCards).map(item => [item.catalogId, item.materials.description]));
   assert.deepEqual(new Set(materials.keys()), new Set(cards.slice(1).map(card => card.id)));
   assert.equal(materials.get(polymorph.id), 'Кокон гусеницы.');
   assert.match(materials.get(illusion.id), /шерст/i);

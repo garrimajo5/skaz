@@ -91,6 +91,10 @@ export const coverAndAttackSpellIds = [
   'srd51:2014:spell:telekinesis',
   'srd51:2014:spell:shillelagh',
 ];
+export const hitPointSpellIds = [
+  'srd51:2014:spell:polymorph',
+  'srd51:2014:spell:disintegrate',
+];
 const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
 const installableReferenceIds = {
@@ -98,6 +102,7 @@ const installableReferenceIds = {
   [giantInsectBatch]: ['srd51:2014:monster:giant-centipede', 'srd51:2014:monster:giant-wasp'],
 };
 const castingBatch = 'sage-advice-spell-casting';
+const hitPointBatch = 'sage-advice-hit-point-boundaries';
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const areaHistory = 'history/2026-12-08/';
@@ -105,6 +110,19 @@ const priorFiles = {
   [areaEntryBatch]: areaHistory + 'spell-area-entry-prior.json',
   [areaEffectsBatch]: areaHistory + 'spell-area-effects-prior.json',
   [castingBatch]: areaHistory + 'spell-casting-boundaries-prior.json',
+  [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
+};
+const intermediateVersions = {
+  'phb-errata-notes': {
+    id: 'srd51:2014:spell:sleet-storm',
+    snapshot: priorFiles[areaEffectsBatch],
+    upgrades: areaHistory + 'spell-area-effects-historic-upgrades.json',
+  },
+  'sage-advice-spell-details': {
+    id: 'srd51:2014:spell:polymorph',
+    snapshot: priorFiles[hitPointBatch],
+    upgrades: areaHistory + 'spell-hit-point-boundaries-historic-upgrades.json',
+  },
 };
 const batches = {
   divination: spellIds,
@@ -126,6 +144,7 @@ const batches = {
   [magicItemBatch]: magicItemSpellReferenceIds,
   [giantInsectBatch]: ['srd51:2014:spell:giant-insect'],
   'sage-advice-cover-and-attacks': coverAndAttackSpellIds,
+  [hitPointBatch]: hitPointSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
@@ -143,11 +162,13 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
     currentEntries = [...currentEntries, ...readCatalog('phb-2014-spell-summaries-2-5.json').entries];
     knownUpgrades = [...upgrades, ...reviewedSupplementalUpgrades()];
   }
-  if (batch === 'phb-errata-notes') {
-    // The earlier batch stops at the exact Sleet Storm version that preceded Sage Advice.
-    const sleet = readCatalog(priorFiles[areaEffectsBatch]).entries.find(entry => entry.id === 'srd51:2014:spell:sleet-storm');
-    currentEntries = currentEntries.map(entry => entry.id === sleet.id ? sleet : entry);
-    knownUpgrades = [...upgrades, ...readCatalog(areaHistory + 'spell-area-effects-historic-upgrades.json')];
+  const intermediate = intermediateVersions[batch];
+  if (intermediate) {
+    // Keep an earlier release reversible with its exact intermediate card.
+    const card = readCatalog(intermediate.snapshot).entries.find(entry => entry.id === intermediate.id);
+    if (!card) throw new Error('Missing intermediate spell card ' + intermediate.id);
+    currentEntries = currentEntries.map(entry => entry.id === card.id ? card : entry);
+    knownUpgrades = [...upgrades, ...readCatalog(intermediate.upgrades)];
   }
   const selected = entries => validateCatalog({ schemaVersion: 1, entries: entries.filter(entry => ids.includes(entry.id)) });
   const previousCards = selected(prior.entries);

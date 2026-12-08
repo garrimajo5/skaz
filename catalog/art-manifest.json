@@ -9332,7 +9332,7 @@
     },
     {
       "id": "srd51:2014:spell:polymorph",
-      "contentSha256": "cc23254925f71bbd98e7fecbd6f123118c0a2f595134d1043aa76c317655a265",
+      "contentSha256": "882de313e8c78412055ec8a2de639796f77ac15bb6eef71db0e7d393ef6d349c",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -19232,7 +19232,7 @@
     },
     {
       "id": "srd51:2014:spell:disintegrate",
-      "contentSha256": "0c85f123998de3b6becfa9a01cbc8205764306effe850cb46a381e15f9edcb53",
+      "contentSha256": "db0e501af7bf6e42ff781a7a61a7b5157a9498b752cd1fbeece454614f212f4b",
       "status": "accepted",
       "version": 1,
       "crop": {

@@ -13082,13 +13082,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=135",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-six v1",
+      "version": "5.1; checked 2026-10-19; skaz level-six v1; поправки Книги игрока 2014 и Sage Advice v2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 135, 136.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "0c85f123998de3b6becfa9a01cbc8205764306effe850cb46a381e15f9edcb53"
+    "contentSha256": "db0e501af7bf6e42ff781a7a61a7b5157a9498b752cd1fbeece454614f212f4b"
   },
   {
     "id": "srd51:2014:spell:dispel-evil-and-good",
@@ -15723,13 +15723,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=169",
       "title": "System Reference Document 5.1",
-      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
+      "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08; поправки Книги игрока 2014 и Sage Advice v2.7; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 169.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "cc23254925f71bbd98e7fecbd6f123118c0a2f595134d1043aa76c317655a265"
+    "contentSha256": "882de313e8c78412055ec8a2de639796f77ac15bb6eef71db0e7d393ef6d349c"
   },
   {
     "id": "srd51:2014:spell:power-word-kill",
