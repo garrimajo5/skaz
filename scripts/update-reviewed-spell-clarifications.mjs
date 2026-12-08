@@ -433,6 +433,11 @@ const batches = {
     'srd51:2014:spell:telepathic-bond',
     'srd51:2014:spell:legend-lore',
   ],
+  'spell-hits-and-retaliation': [
+    'srd51:2014:spell:acid-arrow',
+    'srd51:2014:spell:scorching-ray',
+    'srd51:2014:spell:fire-shield',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
