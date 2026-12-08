@@ -5064,7 +5064,7 @@
     },
     {
       "id": "srd51:2014:spell:cloudkill",
-      "contentSha256": "c5d26093f1fa7b68768aeed958f3b8904f1f473cae9216c2e8c323a6c3a38cba",
+      "contentSha256": "f5d979fb6c73dbaba6ad348edc778e74e8045d70e50909077712d45f067664a4",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -5108,7 +5108,7 @@
     },
     {
       "id": "srd51:2014:spell:black-tentacles",
-      "contentSha256": "6888c7c60ac771d35154bf2dd961d22da482016ac2435b4770243996761c1dfc",
+      "contentSha256": "305223abf28d6cc32be5cc5b503a1cf2f91e3dfb4a8b5cef5892473945b97880",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -11796,7 +11796,7 @@
     },
     {
       "id": "srd51:2014:spell:blade-barrier",
-      "contentSha256": "b3e4feab587c27161a65aa680a5471ff66c24c51cd97f6074b7cd1f671a818c2",
+      "contentSha256": "30999e81b5bec136a75430de42680fbaf6bfd4904669b7f9fa3448e7f4f58b14",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15844,7 +15844,7 @@
     },
     {
       "id": "srd51:2014:spell:sleet-storm",
-      "contentSha256": "c6df3889f0408badcc616512a3042ee3640b70ea72dfd82259a6ee99f83a3381",
+      "contentSha256": "edf5f1e6c1c10838a60dc14bfa9496d65f5f6916530bfde7497223593c57fbae",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -19672,7 +19672,7 @@
     },
     {
       "id": "srd51:2014:spell:forbiddance",
-      "contentSha256": "fb4430f23e789ade5419b2ec6559a388726b98004e4bdf090e9780c89dbbc195",
+      "contentSha256": "e1741ee3e097ed089ac55d480969919e823ca2e82fdd31aa1f836e06d0158945",
       "status": "accepted",
       "version": 1,
       "crop": {

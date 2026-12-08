@@ -1,0 +1,8 @@
+[
+  {
+    "id": "srd51:2014:spell:sleet-storm",
+    "fromSha256": "9454fcb828b8a753838b4a3574ec1fde3e433de3bbd9658b387d392cf4231e2f",
+    "toSha256": "418a33da975a8beba6e4deca918bbc04be42cd67db4710e2a08fbe26114b7ebc",
+    "reason": "Отдельно указано, когда проверяется концентрация по исправлению PHB 2014."
+  }
+]
