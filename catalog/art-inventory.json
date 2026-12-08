@@ -14127,13 +14127,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=149",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; уточнение по Rise 2014 и исправлениям PHB 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 149, 150.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d1e68948d91c024cf4908d141278034d5913cd4a718d5fb57e0fb5e9260f4b4f"
+    "contentSha256": "888e66e40698bb15cc10a541de6059586cc22405ee9c00163ee0ab8edf7e35ed"
   },
   {
     "id": "srd51:2014:spell:goodberry",
@@ -16616,13 +16616,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=180",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; уточнение по Rise 2014 и Basic Rules 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 180, 181.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "84f554e81e29d9e767f303805372f4069377e7286abdfe6d25ad0c689d094d1a"
+    "contentSha256": "2a2d95a1d6420588ec8aab704863c57f2b99ec54d5f82a50206f758e6b6a150c"
   },
   {
     "id": "srd51:2014:spell:spare-the-dying",

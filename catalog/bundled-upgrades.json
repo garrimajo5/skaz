@@ -70,5 +70,17 @@
     "fromSha256": "926220aad96f365cbcffe043a50b7b0bfadcc8befbe16f780a45f6c6663cc7f4",
     "toSha256": "64a875e760927dee02ec9b36ac8ee6d2c92c1a96b2f70d15afde4d6a274841fd",
     "reason": "Правило Basic Rules 2014 и Hoard of the Dragon Queen уточняет, сколько зверей можно выбрать при повышении ячейки."
+  },
+  {
+    "id": "srd51:2014:spell:glyph-of-warding",
+    "fromSha256": "d1e68948d91c024cf4908d141278034d5913cd4a718d5fb57e0fb5e9260f4b4f",
+    "toSha256": "888e66e40698bb15cc10a541de6059586cc22405ee9c00163ee0ab8edf7e35ed",
+    "reason": "Руна раскрывает цель, центр области, место появления призванных существ и срабатывание по правилам 2014."
+  },
+  {
+    "id": "srd51:2014:spell:slow",
+    "fromSha256": "84f554e81e29d9e767f303805372f4069377e7286abdfe6d25ad0c689d094d1a",
+    "toSha256": "2a2d95a1d6420588ec8aab704863c57f2b99ec54d5f82a50206f758e6b6a150c",
+    "reason": "Разделены обычное сотворение при 1–10 и потеря отложенного заклинания, если его не удалось завершить."
   }
 ]

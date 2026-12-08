@@ -15,10 +15,12 @@ export const teleportationAndControlSpellIds = [
   'srd51:2014:spell:dominate-person',
 ];
 export const animalFriendshipSpellId = 'srd51:2014:spell:animal-friendship';
+export const wardAndSlowSpellIds = ['srd51:2014:spell:glyph-of-warding', 'srd51:2014:spell:slow'];
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
   'animal-friendship': [animalFriendshipSpellId],
+  'ward-and-slow': wardAndSlowSpellIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
@@ -64,7 +66,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [filename, mode, batch, ...rest] = process.argv.slice(2);
   if (!filename || rest.length || !['--preview', '--apply', '--rollback'].includes(mode)) {
-    throw new Error('Usage: node scripts/update-reviewed-spell-clarifications.mjs DATABASE --preview|--apply|--rollback [divination|teleportation-and-control|animal-friendship]');
+    throw new Error('Usage: node scripts/update-reviewed-spell-clarifications.mjs DATABASE --preview|--apply|--rollback [divination|teleportation-and-control|animal-friendship|ward-and-slow]');
   }
   if (!statSync(filename).isFile()) throw new Error('Use an existing SQLite file');
   const database = new DatabaseSync(filename);
