@@ -167,6 +167,8 @@ test('Glyph of Warding and Slow distinguish trigger, target and casting outcomes
   assert.match(ward.text, /Эффект появится только после срабатывания руны/);
   assert.match(ward.text, /ею становится существо, активировавшее руну/);
   assert.match(ward.text, /это существо становится центром/);
+  assert.match(ward.text, /сфера радиусом 20 футов с центром на руне/);
+  assert.match(ward.text, /Тип урона выбирается при создании руны/);
   assert.match(ward.text, /ловушки появляются как можно ближе к тому, кто активировал руну/);
   assert.match(ward.text, /действует всю свою обычную длительность/);
   assert.match(slow.text, /На 1–10 оно срабатывает в обычном порядке/);
