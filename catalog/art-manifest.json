@@ -11664,7 +11664,7 @@
     },
     {
       "id": "srd51:2014:spell:arcane-hand",
-      "contentSha256": "6907ee4c2d371b0084ec5a3a3fbea0b55e8017ee047c42e046bcf9541e5a71c0",
+      "contentSha256": "da0a5d2e11e9af4cf9734e23dc9de098687b75cd46908022be4b20bbc04f92d8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14084,7 +14084,7 @@
     },
     {
       "id": "srd51:2014:spell:enhance-ability",
-      "contentSha256": "272d8ec6e6357f536f2b28c78451f4bb8bebc01362ebb24f9dc07de0cfb3adc7",
+      "contentSha256": "730e3e9d885cc196561c6c9ff14491731f248ef2fa9537db97d9c11c363689cc",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14128,7 +14128,7 @@
     },
     {
       "id": "srd51:2014:spell:enlarge-reduce",
-      "contentSha256": "0f20f2ebef6e38da8252d02bdcc3ee8751809431227f650292dd2bec1709cf22",
+      "contentSha256": "d1688eb23a701d8b339720dfa47b109b39fce54dd09bd5a8eb5407c5302baee4",
       "status": "accepted",
       "version": 1,
       "crop": {

@@ -402,6 +402,11 @@ const batches = {
     'srd51:2014:spell:vampiric-touch',
     'srd51:2014:spell:blight',
   ],
+  'arcane-hand-and-strength-effects': [
+    'srd51:2014:spell:arcane-hand',
+    'srd51:2014:spell:enlarge-reduce',
+    'srd51:2014:spell:enhance-ability',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

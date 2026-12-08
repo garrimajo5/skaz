@@ -698,3 +698,9 @@ Edge подтвердил 14 строк таблицы в «Справочник
 «Нанесение ран», «Прикосновение вампира» и «Усыхание» уточняют атаку, фактическое лечение, округление и различия целей. [Нанесение ран](https://5e14.dnd.su/spells/177-inflict-wounds/) · [Прикосновение вампира](https://5e14.dnd.su/spells/277-vampiric-touch/) · [Усыхание](https://5e14.dnd.su/spells/96-blight/) · [Округление](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/introduction).
 
 Пакет `necrotic-damage-and-healing` сохраняет компоненты, прежние ID и точный откат.
+
+### Длань Бигби и изменения Силы
+
+«Волшебная рука» сохраняет четыре варианта команды и прекращение при разрушении. «Увеличение/Уменьшение» и «Улучшение характеристики» различают проверки, спасброски и грузоподъёмность. [Длань Бигби](https://5e14.dnd.su/spells/57-bigbys-hand/) · [Увеличение/уменьшение](https://5e14.dnd.su/spells/355-enlargereduce/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#EnhanceAbility).
+
+Пакет `arcane-hand-and-strength-effects` сохраняет компоненты, прежние ID и точный откат.
