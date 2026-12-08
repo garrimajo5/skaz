@@ -14524,7 +14524,7 @@
     },
     {
       "id": "srd51:2014:spell:heat-metal",
-      "contentSha256": "4f08993382ad6910669b8273037153af68d1e5f614790f45ac2667d069d0a8ca",
+      "contentSha256": "e568bb894a17a29c8c493b1ee17db8554204b442ef0d044d431d44f9fb8bf52b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15448,7 +15448,7 @@
     },
     {
       "id": "srd51:2014:spell:ray-of-enfeeblement",
-      "contentSha256": "a318239d8b28e0845a722dd51f93e2156166e8134aa087a3fcd182621e377180",
+      "contentSha256": "d93f2d92821774325df953ba553240eb325440ce2d4e05a83bfdc551d93a196e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17780,7 +17780,7 @@
     },
     {
       "id": "srd51:2014:spell:insect-plague",
-      "contentSha256": "7dc04cec039e5473ad3476f9bafc3b0327efd43576cf2a28aa93cf34c15b511e",
+      "contentSha256": "4af5800d3f3fe98388535a00dd08a366523a513c36f01dbcf7acc61ed7059658",
       "status": "accepted",
       "version": 1,
       "crop": {
