@@ -5,16 +5,21 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, phbErrataNoteSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
-const prerequisites = ['concentration', 'incapacitated', 'reactions', 'charmed', 'frightened']
-  .map(kind => 'srd51:2014:mechanic:' + kind);
-const priorEntries = validateCatalog(oldBundle).filter(entry => selected(entry) || prerequisites.includes(entry.id));
+const priorBundleEntries = validateCatalog(oldBundle);
+const priorById = new Map(priorBundleEntries.map(entry => [entry.id, entry]));
+const fixtureIds = new Set(priorBundleEntries.filter(selected).map(entry => entry.id));
+// A Set also visits IDs added during iteration, so links to linked rules are included.
+for (const id of fixtureIds) {
+  for (const link of priorById.get(id).links) fixtureIds.add(link);
+}
+const priorEntries = priorBundleEntries.filter(entry => fixtureIds.has(entry.id));
 
 function fixture(t, changes = entries => entries) {
   const database = new DatabaseSync(':memory:');
@@ -208,6 +213,53 @@ test('the ward-and-slow batch updates exactly two published cards, preserving ea
     ? { ...entry, text: 'Ручное уточнение.' } : entry));
   const edited = personal.rows();
   assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'ward-and-slow'),
+    /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
+});
+
+
+test('PHB 2014 corrections are signed notes alongside the original SRD rules', () => {
+  const [lightning, colors, sleet] = phbErrataNoteSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  assert.match(lightning.text, /Молния бьёт по видимой точке под облаком/);
+  assert.match(lightning.text, /в пределах дистанции/i);
+  assert.match(colors.text, /Ослепление длится до конца твоего следующего хода/);
+  assert.match(sleet.text, /кто начинает свой ход в области и уже концентрируется/);
+  for (const card of [lightning, colors, sleet]) {
+    const old = priorEntries.find(entry => entry.id === card.id);
+    assert.ok(card.text.startsWith(old.text + '\nИсправление Книги игрока 2014. '));
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual(card.links, old.links);
+    assert.equal(card.source.url, old.source.url);
+    assert.ok(isReviewedCatalogEntry(old));
+    assert.ok(isReviewedCatalogEntry(card));
+  }
+  const materials = spellMaterialReferences([lightning, colors, sleet]);
+  assert.deepEqual(materials.map(row => row.catalogId), [colors.id, sleet.id]);
+  assert.match(materials[0].materials.description, /порошк/);
+  assert.match(materials[1].materials.description, /пыли/);
+});
+
+test('PHB notes have an isolated exact SQLite update and preserve personal spell text', t => {
+  const { database, rows } = fixture(t);
+  for (const batch of ['divination', 'teleportation-and-control', 'animal-friendship', 'ward-and-slow']) {
+    updateReviewedSpellClarifications(database, '--apply', batch);
+  }
+  const previous = rows();
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'phb-errata-notes');
+  assert.equal(update('--preview').pending.length, 3);
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--apply').changed, 3);
+  assert.equal(update('--apply').changed, 0);
+  const unrelated = row => !phbErrataNoteSpellIds.includes(row.id);
+  assert.deepEqual(rows().filter(unrelated), previous.filter(unrelated));
+  assert.equal(update('--rollback').changed, 3);
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--rollback').changed, 0);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === phbErrataNoteSpellIds[1]
+    ? { ...entry, text: 'Ручное уточнение.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'phb-errata-notes'),
     /Unreviewed version/);
   assert.deepEqual(personal.rows(), edited);
 });

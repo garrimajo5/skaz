@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "selected-phb-errata-through-fifth-circle",
+  "sources": {
+    "srd": {
+      "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+      "sha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0"
+    },
+    "errata": {
+      "url": "https://media.wizards.com/2021/dnd/downloads/PH-Errata.pdf",
+      "sha256": "0c49e2c9c90c9dede38346874c8fda9ff39ce8a715d71aedc5bd1d1e4321014e",
+      "version": "3.0 (2021), Player Handbook 2014"
+    }
+  },
+  "witnesses": [
+    {
+      "spellId": "srd51:2014:spell:acid-splash",
+      "level": 0,
+      "srdPages": [
+        114
+      ],
+      "playerHandbookPage": 211,
+      "errataPdfPage": 4,
+      "difference": "target-visibility",
+      "srdBodySha256": "a448fe31201fe830d8be502888ca82334831e8cbfe7efce4dc3ab3fbfc2bd91f",
+      "errataBlockSha256": "3c53476f891a33e76fe915c6b0efb6531932d78163d23090d01b3b31686ebe8c",
+      "disposition": "separate-fact-card-review"
+    },
+    {
+      "spellId": "srd51:2014:spell:call-lightning",
+      "level": 3,
+      "srdPages": [
+        123
+      ],
+      "playerHandbookPage": 220,
+      "errataPdfPage": 4,
+      "difference": "cloud-distance-and-strike-location",
+      "srdBodySha256": "5618d447a237ed0f5945f4d22d32dde2779ce4737d13b27d11486eb791f9c906",
+      "errataBlockSha256": "6d118e808a1f0e8b2c8f3f3f5c642c890ebe38a26cf03611930369dbf3890f57",
+      "disposition": "in-card-2014-variant"
+    },
+    {
+      "spellId": "srd51:2014:spell:color-spray",
+      "level": 1,
+      "srdPages": [
+        125
+      ],
+      "playerHandbookPage": 222,
+      "errataPdfPage": 4,
+      "difference": "blindness-end-time",
+      "srdBodySha256": "1373c1f6569150f15b85067fe43ffb1e631ee1c86ebc394e92e6a4e95a1de059",
+      "errataBlockSha256": "394ba1d9d827ec6996679490bc8490495dda09a37b89f6b8faa0521c2943a6d2",
+      "disposition": "in-card-2014-variant"
+    },
+    {
+      "spellId": "srd51:2014:spell:find-familiar",
+      "level": 1,
+      "srdPages": [
+        143
+      ],
+      "playerHandbookPage": 240,
+      "errataPdfPage": 4,
+      "difference": "equipment-on-dismissal",
+      "srdBodySha256": "4570524318a4b1db3620e23f526c1ce7d9a70b9bb78eda15d3ba17248fd98760",
+      "errataBlockSha256": "6068ea7ff678ae4df06886a1ce96d2dde82034a3c3a7674292de0af9f92c24c8",
+      "disposition": "separate-familiar-review"
+    },
+    {
+      "spellId": "srd51:2014:spell:find-steed",
+      "level": 2,
+      "srdPages": [
+        143
+      ],
+      "playerHandbookPage": 240,
+      "errataPdfPage": 5,
+      "difference": "reciprocal-telepathy",
+      "srdBodySha256": "26ac7db715c889364bbf76c218b21c9ac763034d7f8989c03add20a008614994",
+      "errataBlockSha256": "0265c764b9d9cbad18cf26546a9f5e1a0af967d239e8bdb1a486be2bc4b4dc7b",
+      "disposition": "separate-steed-review"
+    },
+    {
+      "spellId": "srd51:2014:spell:glyph-of-warding",
+      "level": 3,
+      "srdPages": [
+        149,
+        150
+      ],
+      "playerHandbookPage": 245,
+      "errataPdfPage": 5,
+      "difference": "surface-or-object-movement",
+      "srdBodySha256": "6ca8094009a124f2512bae7469ad3bbf2df9a7967c5ce5dca6469073369e87e3",
+      "errataBlockSha256": "0a7bfe1fb2064d2a7ba5fbc53506b4a5e70816270dd7d1b11ca9d98197f36be7",
+      "disposition": "explicitly-adopted-in-ward-and-slow"
+    },
+    {
+      "spellId": "srd51:2014:spell:levitate",
+      "level": 2,
+      "srdPages": [
+        158,
+        159
+      ],
+      "playerHandbookPage": 255,
+      "errataPdfPage": 5,
+      "difference": "loose-object",
+      "srdBodySha256": "dd08a4ea25a1417232749449b4fde5fecebd42e443449c5a07c5bd8de66c5862",
+      "errataBlockSha256": "1cec9b9ed890f11ff8addafe32f84da154a0253e13e40a5547f0391d9e1213de",
+      "disposition": "awaiting-source-choice-78"
+    },
+    {
+      "spellId": "srd51:2014:spell:mass-cure-wounds",
+      "level": 5,
+      "srdPages": [
+        162
+      ],
+      "playerHandbookPage": 258,
+      "errataPdfPage": 5,
+      "difference": "school-evocation",
+      "srdBodySha256": "dd2a050f3723f37fef7afa92adaf409213f7b35cc500e0401a8cc08bd9a6caf9",
+      "errataBlockSha256": "0453bd990b9487c1d6ca8f9ed4cbb9b7e23ab5684e9608164acfeb80894b6c7f",
+      "disposition": "already-in-srd-card"
+    },
+    {
+      "spellId": "srd51:2014:spell:moonbeam",
+      "level": 2,
+      "srdPages": [
+        166
+      ],
+      "playerHandbookPage": 261,
+      "errataPdfPage": 5,
+      "difference": "movement-up-to-sixty",
+      "srdBodySha256": "8ee14cd825708d5e650d14973f6d7fd52d9aa4ebcc6d147a85e04155ebe4255b",
+      "errataBlockSha256": "0a1d6acd6c9c7a00a7ec4d2a56945356393901b329acb39fdce6cf202adefec2",
+      "disposition": "already-in-current-card"
+    },
+    {
+      "spellId": "srd51:2014:spell:phantasmal-killer",
+      "level": 4,
+      "srdPages": [
+        167
+      ],
+      "playerHandbookPage": 265,
+      "errataPdfPage": 5,
+      "difference": "repeat-save-at-end",
+      "srdBodySha256": "75ae08a4cefac62f7e8a8a1a0cd7117e286d073386d01fa7546a79fd6dd4d51a",
+      "errataBlockSha256": "f7bc99d8a30ba756519f903219ab003005ab41f64ccbc89d6e4d259532e98c75",
+      "disposition": "already-in-srd-card"
+    },
+    {
+      "spellId": "srd51:2014:spell:polymorph",
+      "level": 4,
+      "srdPages": [
+        169
+      ],
+      "playerHandbookPage": 266,
+      "errataPdfPage": 5,
+      "difference": "zero-hit-point-target",
+      "srdBodySha256": "53154a38d90d05ee20ffb00d51c4d28e59605f43c24d108d743360ed16d13c66",
+      "errataBlockSha256": "5501bcf2a5d5a40264843701ff0986fcbcc4037fe902f154dfbcf9c7b4c366f5",
+      "disposition": "already-in-srd-card"
+    },
+    {
+      "spellId": "srd51:2014:spell:sanctuary",
+      "level": 1,
+      "srdPages": [
+        176
+      ],
+      "playerHandbookPage": 273,
+      "errataPdfPage": 5,
+      "difference": "damage-ends-ward",
+      "srdBodySha256": "8ae6e71ca0e0b9a6d20266411524a94d39e1d1f03aa4aac1b58ac97978600c15",
+      "errataBlockSha256": "089d3c7c319b08340e34a3dde8c59cd3c9211471cc5a1ce205a8604de02f7d2e",
+      "disposition": "awaiting-source-choice-78"
+    },
+    {
+      "spellId": "srd51:2014:spell:sleet-storm",
+      "level": 3,
+      "srdPages": [
+        180
+      ],
+      "playerHandbookPage": 276,
+      "errataPdfPage": 5,
+      "difference": "concentration-save-at-start",
+      "srdBodySha256": "e13d270151baabbe68f2201d174dab7ce69f9bee1a3ca144c7f7ca8d94944a54",
+      "errataBlockSha256": "6c3543d5af99782f8bb4fae8bed1429aa1be7aab19e1cf800fedf25db42e5c7f",
+      "disposition": "in-card-2014-variant"
+    },
+    {
+      "spellId": "srd51:2014:spell:slow",
+      "level": 3,
+      "srdPages": [
+        180,
+        181
+      ],
+      "playerHandbookPage": 277,
+      "errataPdfPage": 5,
+      "difference": "repeat-save-each-turn",
+      "srdBodySha256": "187669e9242ffa9e6e8b934ca5a60306f0d2a27ee081d3b71b21dd5abe383870",
+      "errataBlockSha256": "b682eb0dd94357e255fda25f86263246ea1ec8ce6525d9bba1d7c3af1fa1ef39",
+      "disposition": "already-in-current-card"
+    },
+    {
+      "spellId": "srd51:2014:spell:unseen-servant",
+      "level": 1,
+      "srdPages": [
+        189
+      ],
+      "playerHandbookPage": 284,
+      "errataPdfPage": 5,
+      "difference": "medium-force",
+      "srdBodySha256": "8d043baa4a2d992ec595efbb4626718a0f08322cdd367133d306267acfb512c5",
+      "errataBlockSha256": "6fadf29140179541ebebcf854870da6334683674fea1900610aa29bb1b4599e0",
+      "disposition": "separate-servant-review"
+    }
+  ],
+  "selectedCount": 15,
+  "inputSha256": {
+    "catalog/srd51-spells.index.json": "44715cba9472d30df8eafd3535422645dfea1d020e54522e299599a7995857ee"
+  },
+  "extractorSha256": "aee7b0b221c059aa1b913e35961c8476236b5cc50908e487b99cebee1a581177"
+}
