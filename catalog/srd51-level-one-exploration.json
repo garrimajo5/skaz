@@ -639,14 +639,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=181",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; проверка получения сведений и ответов 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 181.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: на себя. Компоненты: V, S. Длительность: 10 минут.\nПозволяет понимать зверей и устно общаться с ними. Их знания ограничены интеллектом, но они как минимум могут сообщить о ближайших местах, чудовищах и том, что воспринимали за последний день. Можно попытаться убедить зверя оказать небольшую услугу; решение принимает мастер.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: на себя. Компоненты: V, S. Длительность: 10 минут.\nПозволяет понимать зверей и устно общаться с ними. Их знания ограничены интеллектом, но они как минимум могут сообщить о ближайших местах, чудовищах и том, что воспринимали за последний день. Можно попытаться убедить зверя оказать небольшую услугу; решение принимает мастер.\nУточнение правил 2014. Разговор становится возможным, но зверь знает только то, что способен воспринять и понять. Например, он может сообщить, кого видел поблизости за последний день. Просьба об услуге остаётся просьбой, итог определяет мастер.",
+      "links": [
+        "srd51:2014:spell:speak-with-plants"
+      ],
       "spell": {
         "level": 1,
         "school": "divination",

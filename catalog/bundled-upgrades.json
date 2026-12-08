@@ -958,5 +958,35 @@
     "fromSha256": "5ca82baa5839e94d786920fba45a05db7312195fbb2fa3af413468eea6f979f6",
     "toSha256": "eb0d0e1d3f3d4693444abde1dcc87759c948922fb14eb17ef1ff5e3824888f41",
     "reason": "Уточняет момент безопасного отступления и условие повторного спасброска."
+  },
+  {
+    "id": "srd51:2014:spell:detect-thoughts",
+    "fromSha256": "fab60ba7eb3134871f999f29fbeded47c670cb845eb28908ffbda54fd66f9e47",
+    "toSha256": "d9448a69f0db5c88b509ff74ac5d59fd7b65aefb16a030c228fadf314670d73b",
+    "reason": "Различает поверхностное чтение, углубление, последующее состязание и поиск за преградой."
+  },
+  {
+    "id": "srd51:2014:spell:zone-of-truth",
+    "fromSha256": "f9c1a66ad8a231323e365dd814006adcdff3bdbe8097c7c98f4ea8baa8a075db",
+    "toSha256": "0c0c88802484103ab4ed2a9a1d89d7060ffda11c02829bc7b178b94a44a2ff25",
+    "reason": "Отличает невозможность намеренно солгать от обязанности ответить и от чтения мыслей."
+  },
+  {
+    "id": "srd51:2014:spell:speak-with-dead",
+    "fromSha256": "83be11fdbc0c44bd6158298769d9be57ec0b4fa5ccc48442d940350a97170d28",
+    "toSha256": "b65b5ec4b522f4b02f99ec0085afa11e94f25a0594fd8bce925f05db491b7662",
+    "reason": "Показывает предел знаний, исключение правдивости и границу повтора."
+  },
+  {
+    "id": "srd51:2014:spell:speak-with-animals",
+    "fromSha256": "29790a101d5722f1e9f8cb06f50fbd394f9dea0ec890b9664b08431c4665a221",
+    "toSha256": "8e58679a3905a0027aaa337885c074f1dc02cc9c3ff9cf07f2c05af02da4a034",
+    "reason": "Отличает разговор и просьбу от управления целью."
+  },
+  {
+    "id": "srd51:2014:spell:speak-with-plants",
+    "fromSha256": "1c90d2d2aad0cc76c14997790f7cc0e15a6dff5bc7ab24b2edd93d4e390d7aac",
+    "toSha256": "18a1768b7fd67abe4f86daa587105454f16a11b8b5dc37eb32fb8f9c7bc5d6a4",
+    "reason": "Отличает простую помощь обычных растений от контроля растительного существа."
   }
 ]

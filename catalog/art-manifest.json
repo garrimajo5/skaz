@@ -6912,7 +6912,7 @@
     },
     {
       "id": "srd51:2014:spell:detect-thoughts",
-      "contentSha256": "d608e15c7e49982f5895b8eb5ed6f4db8d3638c64cd7dfb063ab62cee747dad5",
+      "contentSha256": "0047f4f9b85ab2fdbf39904dc7dcfe9088c6ba6e43f07133026b21a3a8221757",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -6956,7 +6956,7 @@
     },
     {
       "id": "srd51:2014:spell:zone-of-truth",
-      "contentSha256": "322625c0d820c1ed383f15b04b558e3e03ccbd4a62275dd0b13cc66685aba0be",
+      "contentSha256": "e88c28554d77de1888cd4076311e538db2208a1454b2897805890ac8c6f03da5",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8540,7 +8540,7 @@
     },
     {
       "id": "srd51:2014:spell:speak-with-animals",
-      "contentSha256": "aed4fb801974694d24f8ea983919441d5923498c73483be5f0f731c8189cec1f",
+      "contentSha256": "416c06d50f1e6c0250ab8b222a7e4ad33cdcbaa9442d8ef2e30c6cf9f47e9697",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15932,7 +15932,7 @@
     },
     {
       "id": "srd51:2014:spell:speak-with-dead",
-      "contentSha256": "83be11fdbc0c44bd6158298769d9be57ec0b4fa5ccc48442d940350a97170d28",
+      "contentSha256": "b65b5ec4b522f4b02f99ec0085afa11e94f25a0594fd8bce925f05db491b7662",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15976,7 +15976,7 @@
     },
     {
       "id": "srd51:2014:spell:speak-with-plants",
-      "contentSha256": "8fbbdb6851215ef69b950a7350f608e5d035a03efdaa6d31f7be32a8e82f5c2b",
+      "contentSha256": "8cce91c2d42750255db1fd414a321d3af177ecb97a2d8eb0d402cf62791e9c31",
       "status": "accepted",
       "version": 1,
       "crop": {
