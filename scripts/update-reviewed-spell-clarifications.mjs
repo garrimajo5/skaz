@@ -335,6 +335,11 @@ const batches = {
     'srd51:2014:spell:private-sanctum',
     'srd51:2014:spell:illusory-script',
   ],
+  'finding-and-detection-boundaries': [
+    'srd51:2014:spell:find-traps',
+    'srd51:2014:spell:locate-object',
+    'srd51:2014:spell:locate-creature',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
