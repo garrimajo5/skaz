@@ -4,7 +4,7 @@
   "approvedDenominator": null,
   "fullBookTextsChecked": false,
   "runtimeRulesChanged": false,
-  "generatorSha256": "571e9940bc1fd9b0db8ff9c6fcb58ddb8574bfa0e6108eec5aeef26360781708",
+  "generatorSha256": "760311f0b0a5a1c218860de05eb5ef267cdb6b2d98875e8bcbfc6b43854cbaa4",
   "inputsSha256": {
     "catalog/publisher-spell-filter-coverage-2014.json": "4d6080dd6d5542aca5b8ac344906354064931efee46f422d1f3af5d7ff9aaf8f",
     "catalog/eepc-spell-inventory-2014.json": "157c22d98ca38eec8f3139f76f8bb630490163877b61e09ea416847523910a88",
@@ -689,10 +689,18 @@
     "filterValue": 10,
     "book": "pota",
     "companion": {
-      "id": "ee2015",
-      "url": "https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf",
-      "sha256": "c520bf96adb66923113abe2931fb068fca06f5ac075a6298f8af45c07d4c197c",
+      "id": "ee2016",
+      "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+      "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
       "pageCount": 25
+    },
+    "companionSnapshot": {
+      "requestedUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+      "finalUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf",
+      "status": 200,
+      "bytes": 6689352,
+      "sha256": "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0",
+      "capturedAt": "2026-12-03T20:22:28.478222+00:00"
     },
     "companionIntroPdfPage": 2,
     "companionPlayableCards": [

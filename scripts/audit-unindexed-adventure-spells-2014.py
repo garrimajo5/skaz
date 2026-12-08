@@ -285,7 +285,7 @@ def verify_pdf_errata(early, pota_report, skt_report, entries):
     return evidence, contextual
 
 
-def audit(early, later, chapters, follow_up, root=ROOT):
+def audit(early, later, chapters, follow_up, companion, root=ROOT):
     all_inputs = [FILTERS, EEPC, POTA, SKT, TOC_HELPER, ARTICLE_HELPER, FROZEN_HELPER, *SUMMARY_FILES]
     inputs = {path: (root / path).read_bytes().replace(b'\r\n', b'\n') for path in all_inputs}
     filters, eepc, pota_report, skt_report = (json.loads(inputs[path]) for path in (FILTERS, EEPC, POTA, SKT))
@@ -332,6 +332,13 @@ def audit(early, later, chapters, follow_up, root=ROOT):
                   for row in eepc['records']]
     if len(eepc_cards) != 43 or len({row['localSpellId'] for row in eepc_cards}) != 43:
         raise ValueError('EEPC inventory must map to 43 distinct playable records')
+    companion_source = next(row for row in eepc['publisherSources'] if row['id'] == 'ee2016')
+    companion_raw, companion_snapshot = Captures(companion).complete(
+        'ee2016.pdf', companion_source['url'], companion_source['sha256'])
+    from pypdf import PdfReader
+    preface = name_key(PdfReader(BytesIO(companion_raw)).pages[1].extract_text())
+    if 'all of the spells in chapter 2 appear in the appendices of princes of the apocalypse' not in preface:
+        raise ValueError('Missing explicit companion relation to the adventure')
 
     return {
         'schemaVersion': 1,
@@ -343,7 +350,7 @@ def audit(early, later, chapters, follow_up, root=ROOT):
         'inputsSha256': {path: sha(raw) for path, raw in inputs.items()},
         'books': books,
         'standaloneAppendix': {
-            'filterValue': 10, 'book': 'pota', 'companion': eepc['publisherSources'][0],
+            'filterValue': 10, 'book': 'pota', 'companion': companion_source, 'companionSnapshot': companion_snapshot,
             'companionIntroPdfPage': 2, 'companionPlayableCards': eepc_cards,
             'allBookPrintingsCompared': False,
         },
@@ -358,11 +365,11 @@ def audit(early, later, chapters, follow_up, root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('early', 'later', 'chapters', 'follow_up'):
+    for name in ('early', 'later', 'chapters', 'follow_up', 'companion'):
         parser.add_argument(name, metavar=name.replace('_', '-'), type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    report = audit(args.early, args.later, args.chapters, args.follow_up)
+    report = audit(args.early, args.later, args.chapters, args.follow_up, args.companion)
     if args.output:
         args.output.write_bytes((json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode())
     print(json.dumps({'bookContents': len(report['books']),

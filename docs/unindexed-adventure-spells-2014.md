@@ -10,7 +10,7 @@
 | Tomb of Annihilation и Frozen Sick | Wailing Winds относится к ловушке. Frigid Woe — болезнь из приключения, для которой требуется специальное противоядие. Оба условия относятся к приключению. |
 | Остальные оглавления | Halls of Sacred Spells и Magic of Wyllowwood ведут к локациям. Living Spells — раздел существ. Sidebar: Tribal Spells относится к особенностям существ. В Keys from the Golden Vault явно обозначены три магических предмета. Содержимое закрытых глав остаётся предметом сверки. |
 
-[Оглавление Princes of the Apocalypse](https://www.dndbeyond.com/sources/dnd/pota) · [Фильтр 10](https://www.dndbeyond.com/spells?filter-source=10) · [Введение EEPC, с. 2](https://media.wizards.com/2015/downloads/dnd/EE_PlayersCompanion.pdf#page=2) · [Поправки к печатным версиям](pota-spell-errata-locators-2014.md).
+[Оглавление Princes of the Apocalypse](https://www.dndbeyond.com/sources/dnd/pota) · [Фильтр 10](https://www.dndbeyond.com/spells?filter-source=10) · [Введение EEPC 2016, с. 2](https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=2) · [Поправки к печатным версиям](../catalog/pota-spell-errata-locators-2014.json).
 
 [Открытая глава Frozen Sick](https://www.dndbeyond.com/sources/dnd/wa/frozen-sick) · [Понимание языков](https://www.dndbeyond.com/spells/2035-comprehend-languages) · [Вечный огонь](https://www.dndbeyond.com/spells/2048-continual-flame) · [Обнаружение магии](https://www.dndbeyond.com/spells/2065-detect-magic) · [Статус сверки книжной главы Wildemount](frozen-sick-publication-component-2014.md).
 
@@ -21,11 +21,11 @@
 ## Воспроизведение
 
 ```sh
-python scripts/audit-unindexed-adventure-spells-2014.py EARLY_DIR LATER_DIR CHAPTER_ATTEMPTS_DIR OPEN_FOLLOWUP_DIR --output REPORT_JSON
+python scripts/audit-unindexed-adventure-spells-2014.py EARLY_DIR LATER_DIR CHAPTER_ATTEMPTS_DIR OPEN_FOLLOWUP_DIR EEPC_DIR --output REPORT_JSON
 python -m unittest discover -s tests -p test_unindexed_adventure_spells_2014.py
 ```
 
-Аргументы указывают на четыре внешние папки с публичными снимками и их `capture.json`. Для PDF нужен `pypdf`. Состав каждой группы восстанавливается по URL в отчёте. Скрипт проверяет точный адрес, статус, размер и SHA перед чтением источников, после чего сопоставляет игровые записи по имени и редакции. Для Frozen Sick он проверяет ссылки внутри тела статьи и отдельно проверяет атрибуцию трёх карточек. Повторный запуск на тех же снимках воспроизводит отчёт.
+Аргументы указывают на внешние папки с публичными снимками и их `capture.json`. Для PDF нужен `pypdf`. Состав каждой группы восстанавливается по URL в отчёте. Скрипт проверяет точный адрес, статус, размер и SHA перед чтением источников, после чего сопоставляет игровые записи по имени и редакции. Введение читается из сохранённого PDF EEPC 2016 года. Для Frozen Sick скрипт проверяет ссылки внутри тела статьи и отдельно проверяет атрибуцию трёх карточек. Повторный запуск на тех же снимках и версии входных файлов воспроизводит отчёт.
 
 Следующий доступный шаг #77 — проверить оставшиеся фильтры с пустой выдачей и открытые материалы по ним. Для книг с доступным только оглавлением нужны точные главы или страницы, прежде чем считать весь их состав проверенным.
 
