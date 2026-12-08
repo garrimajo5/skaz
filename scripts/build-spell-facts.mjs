@@ -44,6 +44,9 @@ const readEntries=file=>JSON.parse(readFileSync(new URL('../catalog/'+file+'.jso
 const eepcEntries=eepcPacks.flatMap(readEntries)
  .filter(entry=>entry.id.startsWith('eepc:2014:spell:'));
 const eepcDefinitions={
+ 'eepc:2014:spell:ice-knife':{attack:'ranged',damage:[1,10],type:'piercing',burst:{trigger:'hit-or-miss',save:'dex',damage:[2,6],type:'cold'}},
+ 'eepc:2014:spell:catapult':{save:'dex',damage:[3,8],type:'bludgeoning',effect:'both-on-collision'},
+ 'eepc:2014:spell:aganazzars-scorcher':{save:'dex',damage:[3,8],type:'fire',half:true},
  'eepc:2014:spell:create-bonfire':{save:'dex',damage:[1,8],type:'fire',cantrip:true},
  'eepc:2014:spell:frostbite':{save:'con',damage:[1,6],type:'cold',cantrip:true},
  'eepc:2014:spell:earth-tremor':{save:'dex',damage:[1,6],type:'bludgeoning'},
@@ -114,6 +117,7 @@ const SkazSpellFacts = (()=>{
   * Dice are {count, sides} per hit; projectiles count separately resolved attacks.
   * Damage basis is character-level or base; healing remains a base spell effect.
   * Damage alternatives state the condition; the calculation does not assume target HP.
+  * A burst is resolved separately from the attack, using its own save and trigger.
   */
  function matchesSnapshot(entry,snapshot){
   return !!snapshot&&entry.source?.usage===snapshot.source.usage&&entry.source?.version===snapshot.source.version&&
@@ -136,6 +140,10 @@ const SkazSpellFacts = (()=>{
      when:f.damageAlternative.when,dice:{count:damageDiceCount,sides:f.damageAlternative.sides},
     }}),
    }:null,
+   ...(f.burst&&{burst:{
+    trigger:f.burst.trigger,savingThrow:f.burst.save,
+    damage:{dice:{count:f.burst.damage[0],sides:f.burst.damage[1]},type:f.burst.type,basis:'base'},
+   }}),
    healing:f.healing?{dice:{count:f.healing[0],sides:f.healing[1]},addSpellcastingModifier:!!f.modifier,basis:'base'}:null,
    onSuccessfulSave:f.half?{damageMultiplier:0.5}:null,
    effect:f.effect??null,
@@ -146,9 +154,10 @@ const SkazSpellFacts = (()=>{
   if(!facts)return null;
   const ru={
    save:'спас ',abilities:{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
-   types:{acid:'кислота',bludgeoning:'дробящий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
+   types:{acid:'кислота',bludgeoning:'дробящий',piercing:'колющий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
-   effects:{'humanoid-paralysis':'паралич гуманоида'},die:'к',separator:' · ',
+   effects:{'humanoid-paralysis':'паралич гуманоида','both-on-collision':'обоим при столкновении'},die:'к',separator:' · ',
+   burstTriggers:{'hit-or-miss':'взрыв при любом исходе атаки'},
    or:' или ',damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
   };
   const dice=value=>value.count+ru.die+value.sides,parts=[];
@@ -159,6 +168,10 @@ const SkazSpellFacts = (()=>{
    const label=(d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type];
    const alternativeLabel=alternative?ru.or+dice(alternative.dice)+' '+ru.damageConditions[alternative.when]:'';
    parts.push(label+alternativeLabel+(d.basis==='base'?ru.base:''));
+  }
+  if(facts.burst){
+   const b=facts.burst;
+   parts.push(ru.burstTriggers[b.trigger]+': '+ru.save+ru.abilities[b.savingThrow]+', '+dice(b.damage.dice)+' '+ru.types[b.damage.type]);
   }
   if(facts.healing){const h=facts.healing;parts.push(ru.healing+dice(h.dice)+(h.addSpellcastingModifier?ru.modifier:'')+ru.base);}
   if(facts.onSuccessfulSave?.damageMultiplier===0.5)parts.push(ru.half);
