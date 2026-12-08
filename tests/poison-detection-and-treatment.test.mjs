@@ -30,7 +30,7 @@ function fixture(t) {
 test('2014 poison cards separate detection, food purification, removing a condition and poison resistance', () => {
   assert.match(stock.get(detect).text, /местоположение и вид ядов, ядовитых существ и болезней в пределах 30 футов/);
   assert.match(stock.get(detect).text, /1 фут камня, 1 дюйм обычного металла, тонкий лист свинца либо 3 фута дерева или земли/);
-  assert.match(stock.get(purify).text, /центр сферы в пределах 10 футов.*немагическое съестное и питьё в радиусе 5 футов/);
+  assert.match(stock.get(purify).text, /центр сферы в пределах 10 футов.*немагическое съестное и питьё в радиусе 5 футов.*очистка питья ему не поможет/);
   assert.match(stock.get(lesser).text, /ослепление, глухоту, паралич или отравление/);
   assert.match(stock.get(lesser).text, /выбери одну болезнь или одно из четырёх состояний/);
   assert.match(stock.get(protection).text, /нейтрализуй один на выбор из тех, о которых знаешь.*или определи один случайно/);
