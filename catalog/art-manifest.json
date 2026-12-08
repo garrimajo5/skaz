@@ -4932,7 +4932,7 @@
     },
     {
       "id": "srd51:2014:spell:call-lightning",
-      "contentSha256": "53b768048c5a7ea88069c188bb9e2015564d677b82e6b88fc394885cf9cd8653",
+      "contentSha256": "3ff33abc97eb7679e3cc9702914996d186730e17643b26e65424e62be693fca8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12632,7 +12632,7 @@
     },
     {
       "id": "srd51:2014:spell:color-spray",
-      "contentSha256": "4e0edb287f93f32c053688b36a3aa3a80ef93b3cebd23e2f0ebbbf3dc4e35ef4",
+      "contentSha256": "1df89e79a9d56f2e740822843391399b05576c94db6dfd0ea4818db11ef7fa1e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15844,7 +15844,7 @@
     },
     {
       "id": "srd51:2014:spell:sleet-storm",
-      "contentSha256": "3c1611c115ec3ca4c33439018feaaf9c3a78b2002adb217001d4b9e94b3d9454",
+      "contentSha256": "c6df3889f0408badcc616512a3042ee3640b70ea72dfd82259a6ee99f83a3381",
       "status": "accepted",
       "version": 1,
       "crop": {
