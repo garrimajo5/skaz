@@ -149,11 +149,38 @@ test('reviewed PHB class lists cover 67 base memberships and preserve all 42 unf
   assert.deepEqual(store.spellbook(),book);
 });
 
-test('reviewed EEPC class lists use book evidence and preserve all 43 unfiltered cards', t => {
+test('class filters preserve 118 EEPC memberships and add four separately sourced PotA corrections', t => {
   const store = fixture(t);
   const title = 'Elemental Evil Player’s Companion';
   const readPack = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8'));
   const {classes, sourceUrl, sourceSha256} = readPack('eepc-2014-class-spells');
+  const corrections = readPack('pota-2014-class-spells');
+  const audit = readPack('eepc-pota-fifth-printing-comparison-2014');
+  const errata = audit.publisherSources.potaErrata;
+  assert.equal(corrections.sourceUrl,errata.url);
+  assert.equal(corrections.sourceSha256,errata.sha256);
+  assert.equal(corrections.sourceVersion,errata.version);
+  assert.equal(corrections.targetPrinting,'5th');
+  assert.equal(corrections.sourcePdfPage,2);
+  assert.equal(corrections.ruleset,'5e-2014');
+  assert.deepEqual(Object.entries(corrections.classes).flatMap(([classId, rows]) =>
+    rows.map(({spellId, level, printedPage, observationId}) => [classId,spellId,level,printedPage,observationId])),
+  [
+    ['sorcerer','eepc:2014:spell:absorb-elements',1,231,'dndsu:spells:401'],
+    ['sorcerer','eepc:2014:spell:tidal-wave',3,231,'dndsu:spells:403'],
+    ['sorcerer','eepc:2014:spell:whirlwind',7,231,'dndsu:spells:408'],
+    ['wizard','eepc:2014:spell:warding-wind',2,232,'dndsu:spells:381'],
+  ]);
+  for (const [classId, rows] of Object.entries(corrections.classes)) {
+    for (const {spellId, level, printedPage, observationId} of rows) {
+      const expected = audit.classListChecks.find(row=>row.observationId===observationId);
+      assert.equal(classId,expected.class);
+      assert.equal(level,expected.level);
+      assert.equal(printedPage,expected.potaPrintedPage);
+      assert.ok(expected.digitalLocator.cardUrl.endsWith('-'+spellId.split(':').at(-1)));
+      assert.deepEqual(expected.presentInEepcClassList,{ee2015:false,ee2016:false});
+    }
+  }
   const publisher = readPack('eepc-spell-inventory-2014').publisherSources.find(row => row.id==='ee2016');
   assert.equal(sourceUrl,publisher.url);
   assert.equal(sourceSha256,publisher.sha256);
@@ -173,11 +200,25 @@ test('reviewed EEPC class lists use book evidence and preserve all 43 unfiltered
   assert.deepEqual(Object.keys(classes).sort(),Object.keys(totals));
   for (const [spellClass, expectedTotal] of Object.entries(totals)) {
     const evidence = classes[spellClass];
-    const expectedIds = evidence.map(row=>row.spellId);
-    assert.equal(new Set(expectedIds).size,expectedTotal,spellClass);
+    const baselineIds = evidence.map(row=>row.spellId);
+    const additions = corrections.classes[spellClass] ?? [];
+    const expectedIds = [...baselineIds,...additions.map(row=>row.spellId)];
+    assert.equal(new Set(baselineIds).size,expectedTotal,spellClass);
+    for (const {spellId,level} of additions) {
+      assert.equal(baselineIds.includes(spellId),false);
+      const card = byId.get(spellId);
+      assert.equal(card.spell.level,level);
+      const nameAndLevel = {kind:'spell',spellClass,q:card.name.en,level:String(level)};
+      for (const filters of [nameAndLevel,{...nameAndLevel,source:title}]) {
+        const [result] = search(store,filters).entries;
+        assert.equal(result.id,spellId);
+        assert.equal(result.text,card.text);
+        assert.deepEqual(result.source,card.source);
+      }
+    }
     const filters = {...base, spellClass};
     const all = search(store,filters);
-    assert.equal(all.total,expectedTotal,spellClass);
+    assert.equal(all.total,expectedTotal+additions.length,spellClass);
     assert.deepEqual(all.entries.map(card=>card.id).sort(),expectedIds.sort(),spellClass);
     assert.deepEqual(search(store,{...filters,limit:'7',offset:'7'}).entries,all.entries.slice(7,14),spellClass);
     for(const {spellId,level,sourcePage} of evidence){
@@ -193,9 +234,25 @@ test('reviewed EEPC class lists use book evidence and preserve all 43 unfiltered
   assert.equal(search(store,{...base,spellClass:'paladin'}).total,0);
   assert.deepEqual(search(store,{...base,spellClass:'bard',q:'Skywrite',level:'2',ritual:'true'}).entries.map(card=>card.id),['eepc:2014:spell:skywrite']);
   assert.deepEqual(search(store,{...base,spellClass:'ranger',q:'Absorb Elements',level:'1'}).entries.map(card=>card.id),['eepc:2014:spell:absorb-elements']);
-  assert.equal(search(store,{...base,spellClass:'sorcerer',q:'Absorb Elements',level:'1'}).total,0);
+  assert.deepEqual(search(store,{...base,spellClass:'sorcerer',q:'Absorb Elements',level:'1'}).entries.map(card=>card.id),['eepc:2014:spell:absorb-elements']);
   assert.deepEqual(store.read(),before);
   assert.deepEqual(store.spellbook(),book);
+});
+
+test('PotA class corrections apply only to reviewed versions of the existing cards', t => {
+  const store = fixture(t);
+  const readPack = name => JSON.parse(readFileSync(new URL('../catalog/'+name+'.json', import.meta.url), 'utf8'));
+  const spell = (pack,slug) => readPack(pack).entries.find(card=>card.id==='eepc:2014:spell:'+slug);
+  const absorb = spell('eepc-2014-spell-summaries','absorb-elements');
+  const wind = spell('eepc-2014-spell-summaries-2-5','warding-wind');
+  const edited = {...absorb,text:absorb.text+' Личная игровая заметка.'};
+  const personal = {...wind,source:{...wind.source,usage:'personal'}};
+  store.catalog.importEntries({schemaVersion:1,entries:[edited,personal]},{apply:true});
+  for (const [card,spellClass] of [[edited,'sorcerer'],[personal,'wizard']]) {
+    const query = {kind:'spell',q:card.name.en,level:String(card.spell.level)};
+    assert.ok(search(store,query).entries.some(row=>row.id===card.id));
+    assert.equal(search(store,{...query,spellClass}).total,0);
+  }
 });
 
 test('reviewed Xanathar lists cover 117 base memberships for 52 spell cards', t => {

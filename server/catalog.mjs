@@ -115,6 +115,7 @@ const classListFiles = [
   'srd51-class-spells.json',
   'phb-2014-class-spells.json',
   'eepc-2014-class-spells.json',
+  'pota-2014-class-spells.json',
   'xge-2014-class-spells.json',
   'tce-2014-class-spells.json',
   'artificer-2014-class-spells.json',
