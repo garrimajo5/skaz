@@ -33,6 +33,7 @@ test('the reviewed 2014 cards retain the checked limits and materials', () => {
   assert.match(current.get(second).text, /первый вход в стену за ход наносит урон.*новый спасбросок не указан/);
   assert.match(current.get(second).text, /в пределах 10 футов от горячей стороны/);
   assert.match(current.get(third).text, /180 хитов, панель толщиной 3 дюйма — 90/);
+  assert.match(current.get(third).text, /окружено самой стеной или стеной вместе с твёрдой поверхностью/);
   assert.match(current.get(third).text, /потратить реакцию.*чтобы выйти/);
   const materials = new Map(spellMaterialReferences([...current.values()]).map(reference => [reference.catalogId, reference.materials]));
   assert.equal(materials.size, 3);

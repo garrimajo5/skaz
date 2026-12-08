@@ -16504,7 +16504,7 @@
     },
     {
       "id": "srd51:2014:spell:wind-wall",
-      "contentSha256": "db17dc8b8232beeb9ee714190162df1244a77bd0b20d0960a9294da2c4927105",
+      "contentSha256": "1414fece9f58d6604201026ae38dcb634483416c1d92e37bd4bee8fd81842296",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18836,7 +18836,7 @@
     },
     {
       "id": "srd51:2014:spell:wall-of-stone",
-      "contentSha256": "6f3d46393b90c36f3168e155b8865a7c98068a24a8ce1bd404d791758d48ca52",
+      "contentSha256": "5e958ac5790d8596685ce2587cde0071badba17dae3e1b46578b0467903a53f2",
       "status": "accepted",
       "version": 1,
       "crop": {
