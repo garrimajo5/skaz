@@ -241,7 +241,7 @@
     },
     {
       "id": "legacy:2014:spell:summon-greater-demon",
-      "entrySha256": "2221de9111817c81dcd0f23763e477889cf8df8ed12b95d05b13befe7c8ad3cf",
+      "entrySha256": "5b4c1f11a18863d3bd7bb37728fca579264949026234cb5bd44b78b3823b1e5e",
       "source": {
         "url": "https://www.dndbeyond.com/spells/14603-summon-greater-demon",
         "title": "Xanathar’s Guide to Everything",
@@ -429,7 +429,7 @@
     },
     {
       "id": "legacy:2014:spell:summon-lesser-demons",
-      "entrySha256": "212d7564ee5555980566dbda7ff26ecef11f27b4ea115fcb9baacadee43e5482",
+      "entrySha256": "473b3ee35496340874fd788e950d9bc42afcae2d38d7c3ec9b75e268b282415e",
       "source": {
         "url": "https://www.dndbeyond.com/spells/14604-summon-lesser-demons",
         "title": "Xanathar’s Guide to Everything",

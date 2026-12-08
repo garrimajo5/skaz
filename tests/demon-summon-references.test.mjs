@@ -47,6 +47,8 @@ test('demon choices and concentration follow the existing 2014 rules in both car
   for (const [index, card] of current.entries()) {
     assert.deepEqual(card.spell, previous[index].spell);
     assert.deepEqual(card.source, previous[index].source);
+    assert.match(card.text, /Пока заклинание действует, .*выбрать целью кого-либо внутри/);
+    assert.match(card.text, /кровь, использованная для круга, расходуется в конце заклинания/i);
     const [reference] = spellMaterialReferences([card]);
     assert.match(reference.materials.description, /кровью гуманоида/);
     assert.equal(reference.materials.consumption.kind, 'conditional');

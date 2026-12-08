@@ -26,13 +26,13 @@
   {
     "id": "legacy:2014:spell:summon-lesser-demons",
     "fromSha256": "d6b2281bff5e6fca4496576e9767bfe781b4551946d8e7ffe9b2dbfc3182a0e4",
-    "toSha256": "212d7564ee5555980566dbda7ff26ecef11f27b4ea115fcb9baacadee43e5482",
+    "toSha256": "473b3ee35496340874fd788e950d9bc42afcae2d38d7c3ec9b75e268b282415e",
     "reason": "2014 summon keeps selection and control rules, adds reviewed fiend references and a circle-specific example"
   },
   {
     "id": "legacy:2014:spell:summon-greater-demon",
     "fromSha256": "1b6774cb586e3e8b75c59bd73772a06c43741500dacbc82e1f35754f3809c686",
-    "toSha256": "2221de9111817c81dcd0f23763e477889cf8df8ed12b95d05b13befe7c8ad3cf",
+    "toSha256": "5b4c1f11a18863d3bd7bb37728fca579264949026234cb5bd44b78b3823b1e5e",
     "reason": "2014 summon keeps selection and control rules, adds reviewed fiend references and a circle-specific example"
   }
 ]
