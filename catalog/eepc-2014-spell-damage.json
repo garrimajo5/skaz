@@ -134,7 +134,8 @@
     },
     "eepc:2014:spell:ice-knife": {
       "observationId": "dndsu:spells:388",
-      "cardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=19",
+      "cardSourceUrl": "https://www.dndbeyond.com/spells/2384-ice-knife",
+      "previousCardSourceUrl": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=19",
       "page": 19,
       "damage": {
         "kind": "direct",
