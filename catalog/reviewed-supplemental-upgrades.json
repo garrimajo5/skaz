@@ -34,5 +34,11 @@
     "fromSha256": "1b6774cb586e3e8b75c59bd73772a06c43741500dacbc82e1f35754f3809c686",
     "toSha256": "5b4c1f11a18863d3bd7bb37728fca579264949026234cb5bd44b78b3823b1e5e",
     "reason": "2014 summon keeps selection and control rules, adds reviewed fiend references and a circle-specific example"
+  },
+  {
+    "id": "legacy:2014:spell:dawn",
+    "fromSha256": "d97b84b19c30d44674d4471917916b5f4300fa866daea7478b30244db92f8a7a",
+    "toSha256": "5843190372b1417b239f627309f0dac52bbd47c321a7bea5e50cb226e7bb9e04",
+    "reason": "2014 Dawn bright sunlight with short comparison and internal references"
   }
 ]

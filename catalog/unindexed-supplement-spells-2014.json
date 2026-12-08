@@ -1001,7 +1001,7 @@
   },
   "inputSha256": {
     "catalog/publisher-spell-filter-coverage-2014.json": "4d6080dd6d5542aca5b8ac344906354064931efee46f422d1f3af5d7ff9aaf8f",
-    "catalog/unindexed-adventure-spells-2014.json": "4b29847cbedc2942f6e63e854a5f224e06a3507a7dfa2b0f87426c76ae0ad4eb",
+    "catalog/unindexed-adventure-spells-2014.json": "ec58d4ff26f6dbfb199855c5bb26a7583573536e53fd709be9de30556fd8d6f7",
     "catalog/publisher-library-observations-2026-11-21.json": "13225e0441fb10977ca7b6c29b5db4967609d8be437a8d2f3b542b590b542c08",
     "catalog/srd51-spells.index.json": "44715cba9472d30df8eafd3535422645dfea1d020e54522e299599a7995857ee",
     "scripts/audit-unindexed-adventure-spells-2014.py": "760311f0b0a5a1c218860de05eb5ef267cdb6b2d98875e8bcbfc6b43854cbaa4",
@@ -1015,7 +1015,7 @@
     "catalog/legacy-2014-second-circle-summaries.json": "821b25c31b223c6a019eaa6656d21c1b1b14cf41b63b2a34727df8ac9b2734e6",
     "catalog/legacy-2014-third-circle-summaries.json": "a5db0b86c7c2b4af6f8a6ec30d0643aa258801e2c3566caaa77dfe685da8b243",
     "catalog/legacy-2014-fourth-circle-summaries.json": "9989b89387ae8b1653db01013d7deefa38d6cf8eb71f0628acddd6b92ac33ed8",
-    "catalog/legacy-2014-fifth-circle-summaries.json": "0dbaa83f3eac15b2af699ab199a3222e82b5ccabdd1c9f4a2ccb6cf69455eb5f",
+    "catalog/legacy-2014-fifth-circle-summaries.json": "af230fe588d47551f5f32eb6906c96c065984539a3466a6ce4db9fda7f37da32",
     "catalog/legacy-2014-sixth-circle-summaries.json": "e34e437481372ce54cf9ebbc2f7db4eccaee05ad5ad20813d61801aafc683f77",
     "catalog/legacy-2014-seventh-circle-summaries.json": "00fddcb97e8a86b3e9b819467ad538a6b9891145aa200d5b71454b34635a2af0",
     "catalog/legacy-2014-upper-circle-summaries.json": "8f40f1ee3c44369137ee3ab46f620a610d324223f3b997b259e53113f933e636",
