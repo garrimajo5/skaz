@@ -659,6 +659,6 @@ Edge подтвердил 14 строк таблицы в «Справочник
 
 ### Освящение и границы преград
 
-«Обнаружение добра и зла» показывает типы существ, а «Святилище» и «Преграда жизни» различают условия входа, действия внутри и допустимые атаки. [Обнаружение](https://www.5e14.dnd.su/spells/194-detect-evil-and-good/) · [Преграда жизни](https://5e14.dnd.su/spells/262-antilife-shell/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#Hallow).
+«Обнаружение добра и зла» сообщает о присутствии и местоположении существ перечисленных типов, а «Святилище» и «Преграда жизни» различают условия входа, действия внутри и допустимые атаки. [Обнаружение](https://5e14.dnd.su/spells/194-detect-evil-and-good/) · [Преграда жизни](https://5e14.dnd.su/spells/262-antilife-shell/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#Hallow).
 
 Пакет `consecration-and-living-barriers` сохраняет компоненты, прежние ID и точный откат.
