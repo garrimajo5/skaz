@@ -880,5 +880,29 @@
     "fromSha256": "6e825541ca986a066454fb61ace2ab1feb6eb34066ffa8af5de233bca64f339a",
     "toSha256": "d8b1bd12658bccdf6c8bd4832d4248362dc6f85ce6e5217e22e9ae6e79f2d03a",
     "reason": "Различает начальное сопротивление заклинанию и последующий штраф к броскам."
+  },
+  {
+    "id": "srd51:2014:spell:hold-person",
+    "fromSha256": "7109a7539a103ac9cfae40a4857816e1de3cc0f1f019f924988bb9308c1bbd21",
+    "toSha256": "4120b1f745cd18a94dcd38621d0fa7edc6040591786586fed1bff2da4bcf904e",
+    "reason": "Отличает область допустимых целей и отдельные спасброски при накладывании на нескольких."
+  },
+  {
+    "id": "srd51:2014:spell:hold-monster",
+    "fromSha256": "ccf35bf1f6cfca05782d7e60109351012f778feea7ac2cccf78d26aa2a52ac29",
+    "toSha256": "740239c1d10d14abb9848035697e776046cdf3aa9aeb960175e56072595d8a7e",
+    "reason": "Объясняет дальность, отличие по типам существ и момент повторного спасброска."
+  },
+  {
+    "id": "srd51:2014:spell:blindness-deafness",
+    "fromSha256": "7f019ec0707cfd42a9284d83e2b5bbb0f4356635e38209717ada85b3c8ddf068",
+    "toSha256": "8485d12654f251a535cd289c5ceabe7e206961742fbe5e0bef88c0a890adb5b7",
+    "reason": "Отличает состояние, характеристику спасброска и отсутствие концентрации."
+  },
+  {
+    "id": "srd51:2014:spell:hypnotic-pattern",
+    "fromSha256": "be795d76ea91c127f23e49c8aa06e74db4fae1172f0022612c59dd9c1186b3ad",
+    "toSha256": "6944f4b577c647e3c6b02a8e07990d793043d7929071607381347235000cfd4a",
+    "reason": "Сравнивает способ снятия эффекта с повторными спасбросками удержания."
   }
 ]

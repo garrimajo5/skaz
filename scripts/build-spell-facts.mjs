@@ -26,7 +26,7 @@ export const definitions={
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word'];
+ const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person'];
  return Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);

@@ -303,6 +303,12 @@ const batches = {
     'srd51:2014:spell:bless',
     'srd51:2014:spell:bane',
   ],
+  'conditions-and-repeated-saves': [
+    'srd51:2014:spell:hold-person',
+    'srd51:2014:spell:hold-monster',
+    'srd51:2014:spell:blindness-deafness',
+    'srd51:2014:spell:hypnotic-pattern',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
