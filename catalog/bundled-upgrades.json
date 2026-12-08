@@ -1366,5 +1366,23 @@
     "fromSha256": "06498f1645137412682bdf3b44b85589b5bb32b64bfde17cfb8d4a80e14c33cc",
     "toSha256": "e9446b6cf99f6e708899264636dee8a6d4126b2077afbd51bdd0b8a969d3c6bc",
     "reason": "Объясняет постепенный подъём погружённой цели и различает перемещение и дыхание."
+  },
+  {
+    "id": "srd51:2014:spell:teleportation-circle",
+    "fromSha256": "8dd37b7216b0da6f3ff2efbc3a364fd1aae8fd28bc313e8a5ef1110a01ce2a86",
+    "toSha256": "2dc4c91486dc5b34a14237236cd116fae99d78bab735d743ceed49ed80470f7b",
+    "reason": "Отличает требования назначения, открытое время, проход существ и цену повторов."
+  },
+  {
+    "id": "srd51:2014:spell:tree-stride",
+    "fromSha256": "c80177a9698f36beee982559f19091caeac001423d22f56f53b4ea3d24c0a627",
+    "toSha256": "9116609ba00dee42e3a440f2156ae21badd9c8fd6c18b0429719492a62d26cdb",
+    "reason": "Уточняет оба дерева и движение на вход и выход с примером."
+  },
+  {
+    "id": "srd51:2014:spell:meld-into-stone",
+    "fromSha256": "d2a79d6bd4b26fead33935b0115ae6a0362d5bc1bd376856aee2846ceee15dc4",
+    "toSha256": "616746bc0115ae13b589e42adca40c2704fd415d04dbc2827ef7873623135b3f",
+    "reason": "Отличает добровольный выход, принудительное выталкивание и тип фиксированного урона."
   }
 ]
