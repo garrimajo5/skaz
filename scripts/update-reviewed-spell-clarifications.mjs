@@ -428,6 +428,11 @@ const batches = {
     'srd51:2014:spell:secret-chest',
     'srd51:2014:spell:creation',
   ],
+  'watch-and-legend-knowledge': [
+    'srd51:2014:spell:faithful-hound',
+    'srd51:2014:spell:telepathic-bond',
+    'srd51:2014:spell:legend-lore',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
