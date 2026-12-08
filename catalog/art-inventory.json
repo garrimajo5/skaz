@@ -12056,13 +12056,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=122",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка некротического урона и восстановления 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 122.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "06fa00863972b158be969f51c759b9656c5ccb820fc4006b5628a27956f954fc"
+    "contentSha256": "2ecd848877f8600d1c6d1d1bd9c3ec4e09ea7018fefeebf379374f5bd0077934"
   },
   {
     "id": "srd51:2014:spell:blindness-deafness",
@@ -14716,13 +14716,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=157",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one combat subset v1; проверка некротического урона и восстановления 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 157.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "55d1c3048c0dfcccf6acd269379820b2a1f15f0a33071318561198617a1cb1aa"
+    "contentSha256": "7dbd7ea1527f0c3edb2a8de480ca3ff086eaf4c4e8bfd3350dc4ae1f7a58ed2c"
   },
   {
     "id": "srd51:2014:spell:insect-plague",
@@ -17243,13 +17243,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=189",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка некротического урона и восстановления 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 189.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "7238635d7f535f8b684b064a205b6fd35bf8237b46cee64433fd4621eb22833d"
+    "contentSha256": "09f0a43d764dad7141667a3e710bc6de20be6f1f44f5cbe88a38256afe378012"
   },
   {
     "id": "srd51:2014:spell:vicious-mockery",

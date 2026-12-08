@@ -397,6 +397,11 @@ const batches = {
     'srd51:2014:spell:ray-of-enfeeblement',
     'srd51:2014:spell:insect-plague',
   ],
+  'necrotic-damage-and-healing': [
+    'srd51:2014:spell:inflict-wounds',
+    'srd51:2014:spell:vampiric-touch',
+    'srd51:2014:spell:blight',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

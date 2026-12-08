@@ -5152,7 +5152,7 @@
     },
     {
       "id": "srd51:2014:spell:blight",
-      "contentSha256": "06fa00863972b158be969f51c759b9656c5ccb820fc4006b5628a27956f954fc",
+      "contentSha256": "2ecd848877f8600d1c6d1d1bd9c3ec4e09ea7018fefeebf379374f5bd0077934",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13468,7 +13468,7 @@
     },
     {
       "id": "srd51:2014:spell:inflict-wounds",
-      "contentSha256": "55d1c3048c0dfcccf6acd269379820b2a1f15f0a33071318561198617a1cb1aa",
+      "contentSha256": "7dbd7ea1527f0c3edb2a8de480ca3ff086eaf4c4e8bfd3350dc4ae1f7a58ed2c",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16328,7 +16328,7 @@
     },
     {
       "id": "srd51:2014:spell:vampiric-touch",
-      "contentSha256": "7238635d7f535f8b684b064a205b6fd35bf8237b46cee64433fd4621eb22833d",
+      "contentSha256": "09f0a43d764dad7141667a3e710bc6de20be6f1f44f5cbe88a38256afe378012",
       "status": "accepted",
       "version": 1,
       "crop": {
