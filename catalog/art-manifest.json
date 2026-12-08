@@ -10740,7 +10740,7 @@
     },
     {
       "id": "srd51:2014:spell:antilife-shell",
-      "contentSha256": "f0e6e006c1ac985e9d5fd02a4777292a565fa2130c04147659b035cafecb5db3",
+      "contentSha256": "2ecc607513fc8844aef66be6c28814b1ffc786fbf2fe7bb6b613f10813249159",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13204,7 +13204,7 @@
     },
     {
       "id": "srd51:2014:spell:detect-evil-and-good",
-      "contentSha256": "0390b2c97466603532ca59377ad5dd40bb32b50985148e693f704a545768c3da",
+      "contentSha256": "f4cf2ef72bf7d8900eba45ed8b6946af008cc824797ca8d385079fbf53118bbd",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17604,7 +17604,7 @@
     },
     {
       "id": "srd51:2014:spell:hallow",
-      "contentSha256": "aff7041c6d90fec1f9e5b4ba02e466e2de3458a59d8519c04c711e0476fd1857",
+      "contentSha256": "904746069820e694570bfd663fbdc6c70f931cece76436f112935294b18d497f",
       "status": "accepted",
       "version": 1,
       "crop": {

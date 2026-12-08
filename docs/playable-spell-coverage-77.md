@@ -656,3 +656,9 @@ Edge подтвердил 14 строк таблицы в «Справочник
 Результат разговора и кошмара, время урона от страха и два независимых эффекта Двойника объяснены в трёх карточках. [Сновидение](https://5e14.dnd.su/spells/19-dream/) · [Воображаемый убийца](https://5e14.dnd.su/spells/32-phantasmal-killer/) · [Двойник](https://www.dndbeyond.com/spells/2194-mislead).
 
 Пакет `dreams-and-illusory-double` сохраняет компоненты, прежние ID и точный откат.
+
+### Освящение и границы преград
+
+«Обнаружение добра и зла» сообщает о присутствии и местоположении существ перечисленных типов, а «Святилище» и «Преграда жизни» различают условия входа, действия внутри и допустимые атаки. [Обнаружение](https://5e14.dnd.su/spells/194-detect-evil-and-good/) · [Преграда жизни](https://5e14.dnd.su/spells/262-antilife-shell/) · [Basic Rules 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#Hallow).
+
+Пакет `consecration-and-living-barriers` сохраняет компоненты, прежние ID и точный откат.
