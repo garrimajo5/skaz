@@ -92,6 +92,11 @@ export const coverAndAttackSpellIds = [
   'srd51:2014:spell:shillelagh',
 ];
 const magicItemBatch = 'magic-item-spell-references';
+const giantInsectBatch = 'giant-insect-forms';
+const installableReferenceIds = {
+  [magicItemBatch]: ['srd51:2014:item:armor-of-vulnerability'],
+  [giantInsectBatch]: ['srd51:2014:monster:giant-centipede', 'srd51:2014:monster:giant-wasp'],
+};
 const castingBatch = 'sage-advice-spell-casting';
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
@@ -119,6 +124,7 @@ const batches = {
   'sage-advice-spell-options': sageAdviceSpellOptionIds,
   [castingBatch]: sageAdviceSpellCastingIds,
   [magicItemBatch]: magicItemSpellReferenceIds,
+  [giantInsectBatch]: ['srd51:2014:spell:giant-insect'],
   'sage-advice-cover-and-attacks': coverAndAttackSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
@@ -152,10 +158,11 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
   });
   if (targets.length !== ids.length) throw new Error('Missing bundled catalog card');
   const proposed = new Map(targets.map(({to}) => [to.id, to]));
-  const armorId = 'srd51:2014:item:armor-of-vulnerability';
-  const publishedArmor = batch === magicItemBatch && mode !== '--rollback'
-    ? validateCatalog({ schemaVersion: 1, entries: bundle.entries.filter(entry => entry.id === armorId) })[0]
-    : undefined;
+  const allowedReferences = mode === '--rollback' ? [] : installableReferenceIds[batch] ?? [];
+  const referenceEntries = allowedReferences.length ? validateCatalog({
+    schemaVersion: 1, entries: bundle.entries.filter(entry => allowedReferences.includes(entry.id)),
+  }) : [];
+  const publishedReferences = new Map(referenceEntries.map(entry => [entry.id, entry]));
 
   database.exec('BEGIN IMMEDIATE');
   try {
@@ -170,13 +177,13 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
     });
     const newLinks = new Set(targets.flatMap(({from, to}) => to.links.filter(link => !from.links.includes(link))));
     // Only traverse paths introduced by this batch, so rollback can remove a broken link.
-    // The published armor may be installed by this batch. Never replace or delete an installed item.
+    // Install only explicitly approved bundled references. Existing records survive rollback.
     const pendingReferences = [];
     for (const link of newLinks) {
       const row = read.get(link);
       const entry = row
         ? proposed.get(link) ?? JSON.parse(row.entry_json)
-        : link === publishedArmor?.id ? publishedArmor : undefined;
+        : publishedReferences.get(link);
       if (!entry) throw new Error('Missing linked catalog card ' + link);
       if (entry.id !== link || !isReviewedCatalogEntry(entry)) throw new Error('Unreviewed linked catalog card ' + link);
       if (!row) pendingReferences.push(entry);
@@ -191,7 +198,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
     }
     database.exec('COMMIT');
     const result = {mode, pending: pending.map(({to}) => to.id), changed: mode === '--preview' ? 0 : pending.length};
-    if (batch === magicItemBatch) {
+    if (Object.hasOwn(installableReferenceIds, batch)) {
       result.pendingReferences = pendingReferences.map(entry => entry.id);
       result.addedReferences = mode === '--preview' ? 0 : pendingReferences.length;
     }
