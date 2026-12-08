@@ -216,6 +216,11 @@ const batches = {
     'srd51:2014:spell:lesser-restoration',
   ],
   'water-options-and-movement': waterOptionSpellIds,
+  'damage-resistance-boundaries': [
+    'srd51:2014:spell:protection-from-energy',
+    'srd51:2014:spell:stoneskin',
+    'srd51:2014:spell:warding-bond',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
