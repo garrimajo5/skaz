@@ -453,6 +453,11 @@ const batches = {
     'srd51:2014:spell:false-life',
     'srd51:2014:spell:divine-favor',
   ],
+  'aimed-cantrips-and-timing': [
+    'srd51:2014:spell:fire-bolt',
+    'srd51:2014:spell:ray-of-frost',
+    'srd51:2014:spell:true-strike',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
