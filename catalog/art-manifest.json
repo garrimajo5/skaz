@@ -7484,7 +7484,7 @@
     },
     {
       "id": "srd51:2014:spell:animate-objects",
-      "contentSha256": "f58609c1731e44911a258ac42f84ed789cadad2396da01a79eff72fc3b0a38bf",
+      "contentSha256": "7e2a5dcbcff594f2775395e16f227b81f155776a4df0aaddea7e26ab9d77d994",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17164,7 +17164,7 @@
     },
     {
       "id": "srd51:2014:spell:fabricate",
-      "contentSha256": "59116bfd46a44b628cf1c7427daf869c155eb762f01cb16cd40298eb67eb8d22",
+      "contentSha256": "aa84e5955920993be80be2b594cade6f757067e24b81d68b52e5fb88b30d5057",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18484,7 +18484,7 @@
     },
     {
       "id": "srd51:2014:spell:stone-shape",
-      "contentSha256": "9e91c856e70914a704b5d8ffd1128fe618199aba5efec5c45d98dd513f764e4e",
+      "contentSha256": "645580d1c397fe15da255bbe9aa2eb1c8470eb654a9b0448eef8ceff67fec78c",
       "status": "accepted",
       "version": 1,
       "crop": {
