@@ -400,7 +400,7 @@
     },
     {
       "id": "srd51:2014:spell:hold-person",
-      "contentSha256": "619f7b149469a13908b0f7903c33182d24acf6001afb64330e7736a553097a93",
+      "contentSha256": "0926c16c1228a273df76f776f0576d4d94c2c7b7a798f62e4a438ac532b8498a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -11884,7 +11884,7 @@
     },
     {
       "id": "srd51:2014:spell:blindness-deafness",
-      "contentSha256": "7f019ec0707cfd42a9284d83e2b5bbb0f4356635e38209717ada85b3c8ddf068",
+      "contentSha256": "c96eb30c0089dbd975b6232e03b32690b4cbc1e8fdf57ca227e6310c84868423",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14568,7 +14568,7 @@
     },
     {
       "id": "srd51:2014:spell:hypnotic-pattern",
-      "contentSha256": "297e446d9ba55a1b505637e1ce01a3a98a09bd18a66d5feee786cba73c6c5100",
+      "contentSha256": "43fa61b35fe9e464db42df2b5881465be6e40944416eba08b6f787c94c1c9a40",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17692,7 +17692,7 @@
     },
     {
       "id": "srd51:2014:spell:hold-monster",
-      "contentSha256": "ef3b2f9f8fc7fc17df6643072b593b4ddcd93d127bfd737d590268f98700810a",
+      "contentSha256": "4b7197b47b6d648c855ee61a9c443c923bb55c43a3b780d26f4fbbb313dd109d",
       "status": "accepted",
       "version": 1,
       "crop": {

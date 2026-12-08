@@ -107,3 +107,15 @@ test('direct healing uses the same base dice for both reviewed versions', () => 
   }
  }
 });
+
+test('Hold Person describes the same saving throw and effect for both reviewed versions', () => {
+ const current=get('hold-person');
+ const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const prior=history.entries.find(entry=>entry.id===current.id);
+ for(const entry of [prior,current]){
+  const {savingThrow,effect}=Facts.calculate(entry,5);
+  assert.deepEqual({savingThrow,effect},{savingThrow:'wis',effect:'humanoid-paralysis'});
+  assert.equal(Facts.summary(entry,5),'спас МДР · паралич гуманоида');
+  assert.equal(Facts.summary({...entry,text:entry.text+' Ручная правка.'},5),null);
+ }
+});
