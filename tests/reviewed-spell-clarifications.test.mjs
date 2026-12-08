@@ -38,7 +38,7 @@ test('2014 Sage Advice distinguishes a hit, actual damage, and a spent action', 
   const cards = sageAdviceDamageAndActionSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
   const [chill, guardian, cloud] = cards;
   assert.match(chill.text, /После попадания.*даже если некротический урон полностью предотвратил иммунитет/);
-  assert.match(guardian.text, /При успешном спасброске из общего запаса стража вычитается 10 единиц/);
+  assert.match(guardian.text, /вычитается фактически нанесённый урон.*Если при успешном спасброске цель получила 10 урона, запас уменьшается на 10/);
   assert.match(cloud.text, /может перемещаться, использовать бонусное действие и реакцию/);
   for (const card of cards) {
     const old = priorById.get(card.id);
