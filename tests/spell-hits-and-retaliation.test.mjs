@@ -30,7 +30,7 @@ function fixture(t) {
 test('the reviewed 2014 cards retain the checked limits and materials', () => {
   assert.match(current.get(active).text, /в конце следующего хода именно цели/);
   assert.match(current.get(active).text, /5к4 сразу и 3к4 позже при попадании, либо половину 5к4 без второго урона при промахе/);
-  assert.match(current.get(second).text, /четыре отдельных броска атаки, и каждое попадание наносит 2к6 огнём/);
+  assert.match(current.get(second).text, /по очереди.*объявить все цели заранее.*четыре отдельных броска атаки, и каждое попадание наносит 2к6 огнём/);
   assert.match(current.get(third).text, /Холодный защищает от огня и отвечает холодом/);
   assert.match(current.get(third).text, /с расстояния 10 футов, ответного урона нет/);
   const materials = new Map(spellMaterialReferences([...current.values()]).map(reference => [reference.catalogId, reference.materials]));
