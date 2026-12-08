@@ -1154,7 +1154,7 @@
   {
     "id": "srd51:2014:spell:animal-messenger",
     "fromSha256": "600c9a1d65f016e99c843cab31643e70c45a452665965b967aeca9dbc328665c",
-    "toSha256": "5f3a4f404b3f6f555440d4e5269ae4138f63cc6707d0627fd13a7d09741d8fef",
+    "toSha256": "73c4bfc27dd90b1ebf6314aa4b2f37d293844ed86dc5599c65a3c7a4ab86cb3c",
     "reason": "Отличает подбор животного, адресата, ограничения на слово и масштабирование времени."
   },
   {
