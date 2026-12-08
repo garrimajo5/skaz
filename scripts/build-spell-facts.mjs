@@ -40,8 +40,8 @@ const eepcPacks=[
  'legacy-2014-seventh-circle-summaries',
  'legacy-2014-upper-circle-summaries',
 ];
-const eepcEntries=eepcPacks.flatMap(file=>
- JSON.parse(readFileSync(new URL('../catalog/'+file+'.json',import.meta.url),'utf8')).entries)
+const readEntries=file=>JSON.parse(readFileSync(new URL('../catalog/'+file+'.json',import.meta.url),'utf8')).entries;
+const eepcEntries=eepcPacks.flatMap(readEntries)
  .filter(entry=>entry.id.startsWith('eepc:2014:spell:'));
 const eepcDefinitions={
  'eepc:2014:spell:create-bonfire':{save:'dex',damage:[1,8],type:'fire',cantrip:true},
@@ -53,6 +53,22 @@ const eepcDefinitions={
  'eepc:2014:spell:snillocs-snowball-swarm':{save:'dex',damage:[3,6],type:'cold',half:true},
  'eepc:2014:spell:erupting-earth':{save:'dex',damage:[3,12],type:'bludgeoning',half:true},
 };
+const xgeTitle='Xanathar’s Guide to Everything';
+const eepcTitle='Elemental Evil Player’s Companion';
+const legacySpellPacks=['cantrip','first-circle','second-circle','third-circle','fourth-circle','fifth-circle',
+ 'sixth-circle','seventh-circle','upper-circle'];
+const xgeEntries=legacySpellPacks.flatMap(pack=>readEntries('legacy-2014-'+pack+'-summaries'))
+ .filter(entry=>entry.kind==='spell'&&entry.source.title===xgeTitle);
+const xgeDefinitions={
+ 'legacy:2014:spell:mind-spike':{save:'wis',damage:[3,8],type:'psychic',half:true},
+ 'legacy:2014:spell:thunder-step':{save:'con',damage:[3,10],type:'thunder',half:true},
+ 'legacy:2014:spell:synaptic-static':{save:'int',damage:[8,6],type:'psychic',half:true},
+ 'legacy:2014:spell:dawn':{save:'con',damage:[4,10],type:'radiant',half:true},
+};
+const supplementaryBooks=[
+ {title:eepcTitle,entries:eepcEntries,definitions:eepcDefinitions},
+ {title:xgeTitle,entries:xgeEntries,definitions:xgeDefinitions},
+];
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
@@ -72,11 +88,13 @@ export function records(){
   }
   return [id,record];
  }));
- for(const [id,facts] of Object.entries(eepcDefinitions)){
-  const entry=eepcEntries.find(card=>card.id===id);
-  if(!entry||entry.ruleset!=='5e-2014'||entry.kind!=='spell'||entry.source.usage!=='original-summary'||
-   entry.source.title!=='Elemental Evil Player’s Companion')throw Error('Missing reviewed EEPC card '+id);
-  core[id]={source:entry.source,level:entry.spell.level,text:entry.text,facts};
+ for(const book of supplementaryBooks){
+  for(const [id,facts] of Object.entries(book.definitions)){
+   const entry=book.entries.find(card=>card.id===id);
+   if(!entry||entry.ruleset!=='5e-2014'||entry.kind!=='spell'||entry.source.usage!=='original-summary'||
+    entry.source.title!==book.title)throw Error('Missing reviewed spell card '+id);
+   core[id]={source:entry.source,level:entry.spell.level,text:entry.text,facts};
+  }
  }
  return core;
 }
@@ -116,7 +134,7 @@ const SkazSpellFacts = (()=>{
  function format(facts){
   if(!facts)return null;
   const ru={
-   save:'спас ',abilities:{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
+   save:'спас ',abilities:{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
    types:{acid:'кислота',bludgeoning:'дробящий',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{'humanoid-paralysis':'паралич гуманоида'},die:'к',separator:' · ',
@@ -140,14 +158,16 @@ export function coverage(){
  const all=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell').map(e=>e.id).sort();
  const reviewed=records();
  const covered=all.filter(id=>Object.hasOwn(reviewed,id));
- const eepc=eepcEntries.map(entry=>entry.id).sort();
+ const bookCoverage=(source,entries)=>{
+  const ids=entries.map(entry=>entry.id).sort();
+  return {source,usage:'original-summary',total:ids.length,
+   covered:ids.filter(id=>Object.hasOwn(reviewed,id)),uncovered:ids.filter(id=>!Object.hasOwn(reviewed,id))};
+ };
  return {
   ruleset:'5e-2014',source:'SRD 5.1',usage:'cc-by-4.0',total:all.length,covered,
   uncovered:all.filter(id=>!Object.hasOwn(reviewed,id)),
-  supplemental:{
-   source:'Elemental Evil Player’s Companion',usage:'original-summary',total:eepc.length,
-   covered:eepc.filter(id=>Object.hasOwn(reviewed,id)),uncovered:eepc.filter(id=>!Object.hasOwn(reviewed,id)),
-  },
+  supplemental:bookCoverage(eepcTitle,eepcEntries),
+  xanathar:bookCoverage(xgeTitle,xgeEntries),
   limitations:'Only exact saved source snapshots receive quick facts. Others retain range/concentration/ritual and their full source card. Effects and upcasting are not applied automatically.',
  };
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
 test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,33);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.equal(Facts.count,37);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
@@ -209,4 +209,44 @@ test('eight EEPC summaries preserve exact provenance, structured damage and Russ
   }
  }
  assert.equal(Facts.summary(supplement.find(card=>card.id.endsWith(':control-flames')),9),null);
+});
+
+test('four Xanathar summaries describe the checked base spell and retain an independent book denominator', () => {
+ const packs=['second-circle','third-circle','fifth-circle'].flatMap(part=>
+  JSON.parse(readFileSync(new URL('../catalog/legacy-2014-'+part+'-summaries.json',import.meta.url),'utf8')).entries);
+ const samples=[
+  ["mind-spike",2,"wis","psychic",3,8,"спас МДР · 3к8 психический (база) · успех: ½"],
+  ["thunder-step",3,"con","thunder",3,10,"спас ТЕЛ · 3к10 звук (база) · успех: ½"],
+  ["synaptic-static",5,"int","psychic",8,6,"спас ИНТ · 8к6 психический (база) · успех: ½"],
+  ["dawn",5,"con","radiant",4,10,"спас ТЕЛ · 4к10 излучение (база) · успех: ½"],
+ ];
+ const group=coverage().xanathar;
+ assert.equal(group.total,52);
+ assert.equal(group.uncovered.length,48);
+ assert.deepEqual(group.covered,samples.map(([slug])=>'legacy:2014:spell:'+slug).sort());
+ for(const [slug,level,save,type,count,sides,text] of samples){
+  const card=packs.find(entry=>entry.id==='legacy:2014:spell:'+slug);
+  assert.equal(card.spell.level,level);
+  assert.equal(card.source.title,'Xanathar’s Guide to Everything');
+  assert.equal(card.source.usage,'original-summary');
+  assert.match(card.text,new RegExp(count+'к'+sides));
+  const result={savingThrow:save,attack:null,damage:{dice:{count,sides},bonus:0,type,projectiles:null,basis:'base'},
+   healing:null,onSuccessfulSave:{damageMultiplier:0.5},effect:null};
+  for(const level of [undefined,1,9,20]){
+   assert.deepEqual(Facts.calculate(card,level),result);
+   assert.equal(Facts.summary(card,level),text);
+  }
+  for(const change of [
+   item=>item.text+=' Личная заметка.',
+   item=>item.source.usage='personal',
+   item=>item.source.url='https://example.test/spell',
+   item=>item.source.version='Личное издание',
+   item=>item.spell.level++,
+   item=>item.ruleset='5e-2024',
+  ]){
+   const changed=structuredClone(card);change(changed);
+   assert.equal(Facts.summary(changed,9),null);
+  }
+ }
+ assert.equal(Facts.summary(packs.find(card=>card.id==='legacy:2014:spell:summon-lesser-demons'),9),null);
 });
