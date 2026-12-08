@@ -376,5 +376,23 @@
     "fromSha256": "0c85f123998de3b6becfa9a01cbc8205764306effe850cb46a381e15f9edcb53",
     "toSha256": "e081b6d604c73ee5ddb5fba3b4c8dd556639439a6501ade9b81a020ff0c3b68c",
     "reason": "Применяет исправленное условие итоговых нулевых хитов из Книги игрока 2014."
+  },
+  {
+    "id": "srd51:2014:spell:spare-the-dying",
+    "fromSha256": "bb09d8553af75d17ade8f78f8414fe72022a8ffc7d86ebac372e25f37ea5ff26",
+    "toSha256": "63034f1e82a0797e01b7e23efef503965df054003d8d110b3b2b9ea73430fb3f",
+    "reason": "Различает стабилизацию, восстановление хитов и прекращение стабильности."
+  },
+  {
+    "id": "srd51:2014:spell:gentle-repose",
+    "fromSha256": "8ff919e8b6c3b7022640f1fd71745176df55b4790d3729bfa7be5fb78aa38b01",
+    "toSha256": "18a903e3c9f6e610823ab32042efbb7fb54a5cbae544e8df18072c2cdb1590d9",
+    "reason": "Показывает исключённый из срока период на примере правила «Оживления»."
+  },
+  {
+    "id": "srd51:2014:spell:death-ward",
+    "fromSha256": "326c5d9097f4fbbeeda14f69c071f2c1377eb789ebf2cba37fa69c3790ff7f38",
+    "toSha256": "9888dc0984d331e7744f0f828cbcac6807bedb70c6f7bf97706c14f1a2b34ab0",
+    "reason": "Показывает разный результат отмены мгновенной смерти и защиты от урона."
   }
 ]
