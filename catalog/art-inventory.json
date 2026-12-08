@@ -13310,13 +13310,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=139",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка лучей, пламени и реакций 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 139.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "583123b5663b2af80d4a02a84b8aafc1bf34ac3d04db86b863de41982033504c"
+    "contentSha256": "9c39e1b3db56ae2e345bea19be721230f26aa515c488b1e897f9251e553daeda"
   },
   {
     "id": "srd51:2014:spell:enhance-ability",
@@ -15875,13 +15875,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=172",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка лучей, пламени и реакций 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 172.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "68478e003e9122d18d90df637de083ccfdfdad2234b575ed9624769fbbfde074"
+    "contentSha256": "0c2beb3c972b740e3ed9caf7ccbc87b72c5ad323a25c7f6554d641f83e6ee74a"
   },
   {
     "id": "srd51:2014:spell:programmed-illusion",
@@ -16502,13 +16502,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=179",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка лучей, пламени и реакций 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 179.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "9b4d44607e587101e027d6c4db46d49d76723a5342fda95aa0f88a14ea46e9a5"
+    "contentSha256": "b61eae385ec59e4e6e71f24544fea048d423a7cb1e7b910d489b6bb0466bda3e"
   },
   {
     "id": "srd51:2014:spell:silence",

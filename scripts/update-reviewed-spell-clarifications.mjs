@@ -458,6 +458,11 @@ const batches = {
     'srd51:2014:spell:ray-of-frost',
     'srd51:2014:spell:true-strike',
   ],
+  'cantrip-rays-flame-and-reactions': [
+    'srd51:2014:spell:eldritch-blast',
+    'srd51:2014:spell:produce-flame',
+    'srd51:2014:spell:shocking-grasp',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

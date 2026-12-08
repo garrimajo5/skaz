@@ -11,6 +11,9 @@ export const definitions={
  'acid-splash':{save:'dex',damage:[1,6],type:'acid',cantrip:true},
  'chill-touch':{attack:'ranged',damage:[1,8],type:'necrotic',cantrip:true},
  'fire-bolt':{attack:'ranged',damage:[1,10],type:'fire',cantrip:true},
+ 'eldritch-blast':{attack:'ranged',damage:[1,10],type:'force',cantripProjectiles:true},
+ 'produce-flame':{attack:'ranged',damage:[1,8],type:'fire',cantrip:true},
+ 'shocking-grasp':{attack:'melee',damage:[1,8],type:'lightning',cantrip:true},
  'ray-of-frost':{attack:'ranged',damage:[1,8],type:'cold',cantrip:true},
  'poison-spray':{save:'con',damage:[1,12],type:'poison',cantrip:true},
  'sacred-flame':{save:'dex',damage:[1,8],type:'radiant',cantrip:true},
@@ -26,7 +29,7 @@ export const definitions={
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost'];
+ const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp'];
  return Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);
@@ -49,9 +52,9 @@ const SkazSpellFacts = (()=>{
  const records=${JSON.stringify(records())};
  // Edit this generator, then run node scripts/build-spell-facts.mjs.
  // Rule calculation contains codes/numbers only; Russian belongs to format().
- function cantripDiceCount(level){return level>=17?4:level>=11?3:level>=5?2:1;}
+ function cantripScalingCount(level){return level>=17?4:level>=11?3:level>=5?2:1;}
  /** Pure calculation for exact checked snapshots; unknown level retains base dice.
-  * Dice are {count, sides}; types/abilities/effects are stable codes, not labels.
+  * Dice are {count, sides} per hit; projectiles count separately resolved attacks.
   * Damage basis is character-level or base; healing remains a base spell effect.
   */
  function matchesSnapshot(entry,snapshot){
@@ -63,11 +66,13 @@ const SkazSpellFacts = (()=>{
   if(!record||entry.ruleset!=='5e-2014'||entry.kind!=='spell'||entry.spell?.level!==record.level)return null;
   if(!matchesSnapshot(entry,record)&&!matchesSnapshot(entry,record.predecessor))return null;
   const f=record.facts,knownLevel=Number.isInteger(level)&&level>=1&&level<=20;
-  const scaled=f.cantrip&&knownLevel;
+  const scale=knownLevel&&(f.cantrip||f.cantripProjectiles)?cantripScalingCount(level):null;
+  const damageDiceCount=f.damage?(f.cantrip&&scale!==null?scale:f.damage[0]):null;
+  const projectiles=f.cantripProjectiles?(scale??1):(f.projectiles??null);
   return {
    savingThrow:f.save??null,
    attack:f.attack??null,
-   damage:f.damage?{dice:{count:scaled?cantripDiceCount(level):f.damage[0],sides:f.damage[1]},bonus:f.bonus??0,type:f.type,projectiles:f.projectiles??null,basis:scaled?'character-level':'base'}:null,
+   damage:f.damage?{dice:{count:damageDiceCount,sides:f.damage[1]},bonus:f.bonus??0,type:f.type,projectiles,basis:scale!==null?'character-level':'base'}:null,
    healing:f.healing?{dice:{count:f.healing[0],sides:f.healing[1]},addSpellcastingModifier:!!f.modifier,basis:'base'}:null,
    onSuccessfulSave:f.half?{damageMultiplier:0.5}:null,
    effect:f.effect??null,
@@ -77,16 +82,16 @@ const SkazSpellFacts = (()=>{
  function format(facts){
   if(!facts)return null;
   const ru={
-   save:'спас ',abilities:{dex:'ЛОВ',con:'ТЕЛ',wis:'МДР'},attack:'дальн. атака',
+   save:'спас ',abilities:{dex:'ЛОВ',con:'ТЕЛ',wis:'МДР'},attacks:{ranged:'дальн. атака',melee:'рукоп. атака'},
    types:{acid:'кислота',necrotic:'некротический',fire:'огонь',cold:'холод',poison:'яд',radiant:'излучение',psychic:'психический',force:'силовое поле',thunder:'звук',lightning:'электричество'},
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{'humanoid-paralysis':'паралич гуманоида'},die:'к',separator:' · ',
   };
   const dice=value=>value.count+ru.die+value.sides,parts=[];
   if(facts.savingThrow)parts.push(ru.save+ru.abilities[facts.savingThrow]);
-  if(facts.attack)parts.push(ru.attack);
+  if(ru.attacks[facts.attack])parts.push(ru.attacks[facts.attack]);
   if(facts.damage){const d=facts.damage,roll=dice(d.dice)+(d.bonus?'+'+d.bonus:'');
-   parts.push((d.projectiles?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type]+(d.basis==='base'?ru.base:''));}
+   parts.push((d.projectiles>1?d.projectiles+'×('+roll+')':roll)+' '+ru.types[d.type]+(d.basis==='base'?ru.base:''));}
   if(facts.healing){const h=facts.healing;parts.push(ru.healing+dice(h.dice)+(h.addSpellcastingModifier?ru.modifier:'')+ru.base);}
   if(facts.onSuccessfulSave?.damageMultiplier===0.5)parts.push(ru.half);
   if(facts.effect)parts.push(ru.effects[facts.effect]);
