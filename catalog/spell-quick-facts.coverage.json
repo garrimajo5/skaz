@@ -332,8 +332,12 @@
     "total": 43,
     "covered": [
       "eepc:2014:spell:create-bonfire",
+      "eepc:2014:spell:dust-devil",
       "eepc:2014:spell:earth-tremor",
+      "eepc:2014:spell:erupting-earth",
       "eepc:2014:spell:frostbite",
+      "eepc:2014:spell:snillocs-snowball-swarm",
+      "eepc:2014:spell:thunderclap",
       "eepc:2014:spell:tidal-wave"
     ],
     "uncovered": [
@@ -345,10 +349,8 @@
       "eepc:2014:spell:catapult",
       "eepc:2014:spell:control-flames",
       "eepc:2014:spell:control-winds",
-      "eepc:2014:spell:dust-devil",
       "eepc:2014:spell:earthbind",
       "eepc:2014:spell:elemental-bane",
-      "eepc:2014:spell:erupting-earth",
       "eepc:2014:spell:flame-arrows",
       "eepc:2014:spell:gust",
       "eepc:2014:spell:ice-knife",
@@ -366,9 +368,7 @@
       "eepc:2014:spell:pyrotechnics",
       "eepc:2014:spell:shape-water",
       "eepc:2014:spell:skywrite",
-      "eepc:2014:spell:snillocs-snowball-swarm",
       "eepc:2014:spell:storm-sphere",
-      "eepc:2014:spell:thunderclap",
       "eepc:2014:spell:transmute-rock",
       "eepc:2014:spell:vitriolic-sphere",
       "eepc:2014:spell:wall-of-sand",

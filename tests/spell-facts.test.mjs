@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
 test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,29);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.equal(Facts.count,33);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
@@ -167,7 +167,7 @@ test('ray, cold and necrotic damage retain exact base summaries on both reviewed
  }
 });
 
-test('four EEPC summaries preserve exact provenance, structured damage and Russian output', () => {
+test('eight EEPC summaries preserve exact provenance, structured damage and Russian output', () => {
  const packs=['eepc-2014-spell-summaries','eepc-2014-low-circle-summaries','eepc-2014-spell-summaries-2-5'];
  const supplement=packs.flatMap(name=>JSON.parse(readFileSync(new URL('../catalog/'+name+'.json',import.meta.url),'utf8')).entries);
  const expected=[
@@ -175,10 +175,14 @@ test('four EEPC summaries preserve exact provenance, structured damage and Russi
   ['frostbite','con','cold',1,6,true,false,'спас ТЕЛ · 1к6 холод (база)','спас ТЕЛ · 2к6 холод'],
   ['earth-tremor','dex','bludgeoning',1,6,false,false,'спас ЛОВ · 1к6 дробящий (база)','спас ЛОВ · 1к6 дробящий (база)'],
   ['tidal-wave','dex','bludgeoning',4,8,false,true,'спас ЛОВ · 4к8 дробящий (база) · успех: ½','спас ЛОВ · 4к8 дробящий (база) · успех: ½'],
+  ["thunderclap","con","thunder",1,6,true,false,"спас ТЕЛ · 1к6 звук (база)","спас ТЕЛ · 2к6 звук"],
+  ["dust-devil","str","bludgeoning",1,8,false,true,"спас СИЛ · 1к8 дробящий (база) · успех: ½","спас СИЛ · 1к8 дробящий (база) · успех: ½"],
+  ["snillocs-snowball-swarm","dex","cold",3,6,false,true,"спас ЛОВ · 3к6 холод (база) · успех: ½","спас ЛОВ · 3к6 холод (база) · успех: ½"],
+  ["erupting-earth","dex","bludgeoning",3,12,false,true,"спас ЛОВ · 3к12 дробящий (база) · успех: ½","спас ЛОВ · 3к12 дробящий (база) · успех: ½"],
  ];
  const group=coverage().supplemental;
  assert.equal(group.total,43);
- assert.equal(group.uncovered.length,39);
+ assert.equal(group.uncovered.length,35);
  assert.deepEqual(group.covered,expected.map(([slug])=>'eepc:2014:spell:'+slug).sort());
  for(const [slug,save,type,count,sides,cantrip,half,baseText,levelNineText] of expected){
   const card=supplement.find(entry=>entry.id==='eepc:2014:spell:'+slug);
