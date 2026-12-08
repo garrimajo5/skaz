@@ -33,12 +33,12 @@ const SkazCatalog = (() => {
       price:m?.price?.kind==='stated'?m.price.text:m?.price?.kind==='not-stated'?'Цена в правиле не указана.':'Стоимость не уточнена.',
       consumption:m?.consumption?.kind&&m.consumption.kind!=='unknown'?m.consumption.text:'Расход не уточнён.',
       badge:({retained:'Сохраняется',consumed:'Расходуется',partial:'Частичный расход',conditional:'Расход по условию'}[m?.consumption?.kind]||'Нужно уточнить'),
-      note:m?.note||'Сверьтесь с описанием и источником. Отсутствие сведений не запрещает действие.'};
+      note:m?.note||'Материалы могут быть указаны в описании заклинания ниже.'};
   }
   function materialDetails(entry){
     const m=materialInfo(entry);if(!m)return '';
-    let link='';try{const url=new URL(m.reference?.source?.url);if(['https:','http:'].includes(url.protocol))link=`<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">Источник материальных условий <span class="ui-inline-icon" data-ui-icon="external"></span></a>`;}catch{}
-    return `<section class="catalog-material-details" id="catalog-material-details" aria-labelledby="catalog-material-title"><h3 id="catalog-material-title" tabindex="-1">Материальные условия</h3><p>${escape(m.description)}</p>${m.loaded?`<dl class="catalog-meta"><dt>Стоимость</dt><dd>${escape(m.price)}</dd><dt>Расход · ${escape(m.badge)}</dt><dd>${escape(m.consumption)}</dd></dl>`:''}<p>${escape(m.note)}</p>${link}${!m.loaded?`<button id="catalog-material-load">Уточнить материалы</button><p id="catalog-material-status" role="status"></p>`:""}<p class="small">Справка не проверяет наличие компонентов и не списывает предметы.</p></section>`;
+    let link='';try{const url=new URL(m.reference?.source?.url);if(['https:','http:'].includes(url.protocol))link=`<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">Открыть источник материальных условий <span class="ui-inline-icon" data-ui-icon="external"></span></a>`;}catch{}
+    return `<section class="catalog-material-details" id="catalog-material-details" aria-labelledby="catalog-material-title"><h3 id="catalog-material-title" tabindex="-1">Материальные условия</h3><p>${escape(m.description)}</p>${m.loaded?`<dl class="catalog-meta"><dt>Стоимость</dt><dd>${escape(m.price)}</dd><dt>Расход · ${escape(m.badge)}</dt><dd>${escape(m.consumption)}</dd></dl>`:''}<p>${escape(m.note)}</p>${link? `<details class="catalog-source-details"><summary>Источник материальных условий</summary>${link}</details>` : ''}${!m.loaded?`<button id="catalog-material-load">Уточнить материалы</button><p id="catalog-material-status" role="status"></p>`:""}<p class="small">Справка не проверяет наличие компонентов и не списывает предметы.</p></section>`;
   }
   let cardLayout='cards';
   const disclosures={filter:false,about:false};
@@ -611,7 +611,7 @@ const SkazCatalog = (() => {
       add('Накладывание',s.castingTime);
       add('Дистанция',SkazUI.spellRange(s.range,{sight:'Видимость'}));
       add('Длительность',s.duration);add('Компоненты',Array.isArray(s.components)?s.components.join(', '):null);
-      if(Array.isArray(s.components)&&s.components.length){componentNote=s.components.map(code=>({V:'V — голос',S:'S — жесты',M:'M — материалы'}[code]||code)).join(' · ');if(s.components.includes('M'))componentNote+='.'+' Материалы, стоимость и расход — в описании или источнике.';}
+      if(Array.isArray(s.components)&&s.components.length){componentNote=s.components.map(code=>({V:'V — голос',S:'S — жесты',M:'M — материалы'}[code]||code)).join(' · ');}
       const material=materialInfo(entry);if(material?.loaded){add('Материалы · стоимость',material.price);tags.push(material.badge);}
       if(s.concentration)tags.push('Концентрация');if(s.ritual)tags.push('Ритуал');
       effect=typeof SkazSpellFacts!=='undefined'?SkazSpellFacts.summary(entry)||'':'';
