@@ -12189,13 +12189,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка очарования, испуга и восприятия 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 123, 124.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "ba719738b28ff5753d29f7aa9584c7112383df6632935454942918bb86a61634"
+    "contentSha256": "2a35197cb19efe6d73791e7435b56cbf33b5959cf25b659698cbe19fa7b46839"
   },
   {
     "id": "srd51:2014:spell:chain-lightning",
@@ -12227,13 +12227,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=124",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one support subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one support subset v1; проверка очарования, испуга и восприятия 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 124.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "44f80762c285b6ee6b1cabb0f9e6d94775fe1dfb8752736cfaca292df9dabb2e"
+    "contentSha256": "5d416a536684dc516eecbb4780573773957da18c6f94e48c4df4303b64989b2e"
   },
   {
     "id": "srd51:2014:spell:chill-touch",
@@ -13386,13 +13386,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка очарования, испуга и восприятия 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 140.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "e5c0d59a3f8bab6801097816eb1825f2f99b78b3f2fc2dfba8a59369915f172d"
+    "contentSha256": "d82d7650528dd81d82925fbf77c139e5b8de1ab8dce465ec85667276fd40174f"
   },
   {
     "id": "srd51:2014:spell:etherealness",
@@ -13538,13 +13538,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=142",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка очарования, испуга и восприятия 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 142.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "ae77d86fa0a638ac70625ed2d26d3b925451be3250dbb3b460b4f29a83629cfd"
+    "contentSha256": "caf48d62b9c59359dae22ac2494b5e28999b5a21827ab0f576c62e36ff98ae47"
   },
   {
     "id": "srd51:2014:spell:feather-fall",

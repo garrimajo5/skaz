@@ -316,6 +316,12 @@ const batches = {
     'srd51:2014:spell:spike-growth',
     'srd51:2014:spell:plant-growth',
   ],
+  'fear-charm-and-distraction': [
+    'srd51:2014:spell:charm-person',
+    'srd51:2014:spell:calm-emotions',
+    'srd51:2014:spell:enthrall',
+    'srd51:2014:spell:fear',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
