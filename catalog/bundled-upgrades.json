@@ -308,7 +308,7 @@
   {
     "id": "srd51:2014:spell:planar-binding",
     "fromSha256": "9ce55288d05a3d13996ed65df7a4f6bc46450e9faea4e0e5854fc6e137f161e3",
-    "toSha256": "543dae48cdda553dd4817736b0e1e0d1fb6ebf4a9583803777a54da1a0d0ad2e",
+    "toSha256": "277d2b6761ecb5f910c88bb6fab56814ac0da718856805fa9c7ea7a3cdb139f6",
     "reason": "Разъяснение Sage Advice 2014 о применении заклинания"
   },
   {
@@ -434,7 +434,7 @@
   {
     "id": "srd51:2014:spell:planar-binding",
     "fromSha256": "52dd4a0ba4765b5777611d5fa698445ed022f5ac7b6437171a426403e3220bf9",
-    "toSha256": "543dae48cdda553dd4817736b0e1e0d1fb6ebf4a9583803777a54da1a0d0ad2e",
+    "toSha256": "277d2b6761ecb5f910c88bb6fab56814ac0da718856805fa9c7ea7a3cdb139f6",
     "reason": "Отделяет требования часового накладывания и удержания уже призванной цели от длительности самих уз."
   }
 ]

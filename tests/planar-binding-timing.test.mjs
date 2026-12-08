@@ -39,6 +39,7 @@ test('elemental survival and hourly binding keep distinct timers and costs', () 
   assert.match(bind.text, /Во время часового накладывания трать действие каждый свой ход и поддерживай концентрацию/);
   assert.match(bind.text, /длительность самих уз — 24 часа без концентрации при базовой ячейке/);
   assert.match(bind.text, /Ячейка 4-го круга продлевает такой круг до двух часов/);
+  assert.match(bind.text, /Обычный «Призыв элементаля» длится до часа, столько же занимает накладывание уз.*срок самого призыва остаётся прежним/);
   for (const id of [elemental, binding]) assert.deepEqual(stock.get(id).spell, previous.get(id).spell);
   const refs = new Map(spellMaterialReferences([summon, bind]).map(ref => [ref.catalogId, ref.materials]));
   assert.match(refs.get(elemental).description, /благовония/i);
