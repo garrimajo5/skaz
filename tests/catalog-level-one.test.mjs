@@ -17,9 +17,13 @@ test('first-level support spells have reviewed identities, pages, provenance and
 test('support import requires condition links, is atomic on conflicts, repeatable and preserves game state',()=>{
  const s=openStore(':memory:');try{const before=s.read();assert.throws(()=>s.catalog.importEntries(bundle,{apply:true}),{status:422});assert.equal(s.catalog.coverage().total,0);
  s.catalog.importEntries(read('srd51-conditions.json'),{apply:true});
- const firstDetection=read('history/2026-11-28/bundled-catalog.json').entries
-  .find(entry=>entry.id==='srd51:2014:spell:detect-poison-and-disease');
- const originalSupportPack={...bundle,entries:bundle.entries.map(entry=>entry.id===firstDetection.id?firstDetection:entry)};
+ const historicalSupportIds=new Set([
+  'srd51:2014:spell:detect-poison-and-disease',
+  'srd51:2014:spell:expeditious-retreat',
+ ]);
+ const originalSupport=new Map(read('history/2026-11-28/bundled-catalog.json').entries
+  .filter(entry=>historicalSupportIds.has(entry.id)).map(entry=>[entry.id,entry]));
+ const originalSupportPack={...bundle,entries:bundle.entries.map(entry=>originalSupport.get(entry.id)??entry)};
  assert.equal(s.catalog.importEntries(originalSupportPack).added,12);
  assert.equal(s.catalog.importEntries(originalSupportPack,{apply:true}).added,12);
  assert.equal(s.catalog.importEntries({...originalSupportPack,entries:[...originalSupportPack.entries].reverse()},{apply:true}).unchanged,12);

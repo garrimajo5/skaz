@@ -730,5 +730,29 @@
     "fromSha256": "651edaec0f80f854c8c6f3a591cdb72fc9a707a4801ff229d2f383716f9ae325",
     "toSha256": "057a10e1e2eb49f43b1b62f8dcdbf7a95a187120e8a0da479a2a0f0d2653b8b3",
     "reason": "Показывает границы защиты в примере с особым зрением и отличает атаку от спасброска."
+  },
+  {
+    "id": "srd51:2014:spell:expeditious-retreat",
+    "fromSha256": "998e8e757080850074d9ffa7e155ffbf7096b60ae625850e197749f20725e4f8",
+    "toSha256": "71975406ca9036c43d975ff4736fa6bf206db76ab265f3a30f17dc369ee301af",
+    "reason": "Отличает дополнительное перемещение от изменения скорости."
+  },
+  {
+    "id": "srd51:2014:spell:longstrider",
+    "fromSha256": "e34815a49007451325aa9fcc5c049b3140748cc2d6fc62570bcf3dac456a0407",
+    "toSha256": "0b3db2d9d1e8ee4a6c01d1cacfc3d862d4cf2f5ff99f2fecdc2e5722fa076b1b",
+    "reason": "Показывает связь скорости и рывка, количество целей и отсутствие концентрации."
+  },
+  {
+    "id": "srd51:2014:spell:floating-disk",
+    "fromSha256": "9c6f4a4cd7972467a3122c3bd7b694cf22c8d13e2fe347bf502c2c236d97cca6",
+    "toSha256": "45c362a4ff28c8fc3913952a66fa552c88d2dbc0685d162231f284d001b43528",
+    "reason": "Показывает действие пределов высоты и дистанции на конкретном препятствии."
+  },
+  {
+    "id": "srd51:2014:spell:phantom-steed",
+    "fromSha256": "8389f745a9ff6c5a3f9a9550d3642e6bc75b7101125f9c337cb728b46fec6cc4",
+    "toSha256": "fc9978c05f3f8fee7f421732b70ce35d592d73d087a8ddc2deda21fdf83fea93",
+    "reason": "Отличает скорость скакуна от темпа путешествия и уточняет, кто может ездить."
   }
 ]
