@@ -198,7 +198,7 @@
         "ru": "Защита от добра и зла",
         "en": "Protection from Evil and Good"
       },
-      "entrySha256": "25eddbb1b6f76288337528cea21021e666cd383193427925b77b40b1356854ec",
+      "entrySha256": "f410dfab3972bd1437dc47db228496367f466d40c25a760c33b313c135ce2b38",
       "sourcePages": [
         173
       ],
@@ -2391,7 +2391,7 @@
         "ru": "Изгнание",
         "en": "Banishment"
       },
-      "entrySha256": "44e28c931ec1190b23abb85ce0456f144274aea25baf76951d270b1c6698a80e",
+      "entrySha256": "56c4d9dd58a12042f21d80881bceb01274bc19ed5517ad15d3fbb55ed61e3da9",
       "sourcePages": [
         120,
         121
@@ -3074,7 +3074,7 @@
         "ru": "Рассеивание зла и добра",
         "en": "Dispel Evil and Good"
       },
-      "entrySha256": "f565ee3deb49c2fa65c75c66120d3793b31be0c31c8d302e3c4bfa5b33caef80",
+      "entrySha256": "91d712b47dae26bff49cb3707f0a1e7721e133e532c3db438be13362db8e10e9",
       "sourcePages": [
         136
       ],

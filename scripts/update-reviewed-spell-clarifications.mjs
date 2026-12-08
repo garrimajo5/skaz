@@ -233,6 +233,11 @@ const batches = {
     'srd51:2014:spell:shield-of-faith',
     'srd51:2014:spell:barkskin',
   ],
+  'creature-protection-and-banishment': [
+    'srd51:2014:spell:protection-from-evil-and-good',
+    'srd51:2014:spell:dispel-evil-and-good',
+    'srd51:2014:spell:banishment',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
