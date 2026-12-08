@@ -576,7 +576,7 @@
     },
     {
       "id": "srd51:2014:spell:entangle",
-      "contentSha256": "5dc48835ba2e15b56492edb6ff1cf62deb7e62dc997a1f674a4aedcea50ac241",
+      "contentSha256": "8791ae015d364c6de81e82f1612c20b58c4010d31076336a404896217a9ec323",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13776,7 +13776,7 @@
     },
     {
       "id": "srd51:2014:spell:grease",
-      "contentSha256": "ae719df864e9cebe45462f0c21618193442faf5e9e152cf1559922ca9abd30e2",
+      "contentSha256": "a05176bb7d223d601b8dc232f9cca591eaf2f8a12d94434dec09e3e309792000",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15228,7 +15228,7 @@
     },
     {
       "id": "srd51:2014:spell:plant-growth",
-      "contentSha256": "90a7783bad0522a609d10cbbaa0069c5a59cf2f0ee9fe7a63903a0c718c202d2",
+      "contentSha256": "1514b6b09106453296578c5ba36529adfe59f5c616e40111d7dfcfc3fe015bde",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16064,7 +16064,7 @@
     },
     {
       "id": "srd51:2014:spell:spike-growth",
-      "contentSha256": "98f008bd0796339ff2d4420bde88303f89bcba7d9bae0af388cfde0e1dce1fbb",
+      "contentSha256": "612aa631704b737b9b222c518dcd6bcbd29d34d0082166fb4cc6efadd8e300c0",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16460,7 +16460,7 @@
     },
     {
       "id": "srd51:2014:spell:web",
-      "contentSha256": "e8e5af1484df26921d22f8c2dc1a44c801c4c7946be034962b34561e95db99b4",
+      "contentSha256": "796303b404c12ba24a7e8ea04a713cdf1cfd687fa15f22eff95320381c9bd8ea",
       "status": "accepted",
       "version": 1,
       "crop": {
