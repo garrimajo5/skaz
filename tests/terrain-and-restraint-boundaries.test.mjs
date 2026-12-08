@@ -32,6 +32,7 @@ test('2014 terrain spells distinguish initial, entering and end or start of turn
   assert.match(current.get(grease).text, /при входе или в конце хода внутри.*без концентрации/);
   assert.match(current.get(web).text, /в начале хода существа.*входит в неё в свой ход/);
   assert.match(current.get(web).text, /потратить действие на проверку Силы.*без опоры схлопнется/);
+  assert.match(current.get(web).text, /куб паутины, на который попал огонь, сгорает за раунд/);
 });
 
 test('2014 terrain distinguishes damage, detection, planted-area cost and materials', () => {
