@@ -16,7 +16,13 @@ test('first-level support spells have reviewed identities, pages, provenance and
 });
 test('support import requires condition links, is atomic on conflicts, repeatable and preserves game state',()=>{
  const s=openStore(':memory:');try{const before=s.read();assert.throws(()=>s.catalog.importEntries(bundle,{apply:true}),{status:422});assert.equal(s.catalog.coverage().total,0);
- s.catalog.importEntries(read('srd51-conditions.json'),{apply:true});assert.equal(s.catalog.importEntries(bundle).added,12);assert.equal(s.catalog.importEntries(bundle,{apply:true}).added,12);assert.equal(s.catalog.importEntries({...bundle,entries:[...bundle.entries].reverse()},{apply:true}).unchanged,12);
+ s.catalog.importEntries(read('srd51-conditions.json'),{apply:true});
+ const firstDetection=read('history/2026-11-28/bundled-catalog.json').entries
+  .find(entry=>entry.id==='srd51:2014:spell:detect-poison-and-disease');
+ const originalSupportPack={...bundle,entries:bundle.entries.map(entry=>entry.id===firstDetection.id?firstDetection:entry)};
+ assert.equal(s.catalog.importEntries(originalSupportPack).added,12);
+ assert.equal(s.catalog.importEntries(originalSupportPack,{apply:true}).added,12);
+ assert.equal(s.catalog.importEntries({...originalSupportPack,entries:[...originalSupportPack.entries].reverse()},{apply:true}).unchanged,12);
  const changed=structuredClone(bundle);changed.entries[0].text+=' conflict';changed.entries.push({...changed.entries[0],id:'test:new:alarm'});assert.throws(()=>s.catalog.importEntries(changed,{apply:true}),{status:409});assert.equal(s.catalog.search(new URLSearchParams('q=Alarm')).total,1);assert.deepEqual(s.read(),before);assert.deepEqual(s.history(),[]);
  }finally{s.close();}
 });
