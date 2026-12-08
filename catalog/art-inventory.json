@@ -11524,13 +11524,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1",
+      "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 114.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "620c6b0679a3015c621edbc451bd18d4a689932e7446dcf4dfa8ad3763da39f1"
+    "contentSha256": "20e3c69d63516564d7290dafcc8b3348a2ec5f7654c063ab69041403a6b799a6"
   },
   {
     "id": "srd51:2014:spell:aid",
@@ -13595,13 +13595,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=143",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-20; skaz level-one exploration subset v2",
+      "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 143.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "4133c6564c1b56dd0689856abe313d74618c0d0e7dbea03f1ebc82966749da25"
+    "contentSha256": "25dafe13e7b200353531bb6117e80a5df12b7a6fc044cdbd2fbe3fbf37470f3c"
   },
   {
     "id": "srd51:2014:spell:find-steed",
@@ -13614,13 +13614,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=143",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 143.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "a31a451cbd3e915ddabb7efd7f134cb812ca60b90008598b20eea3786e334098"
+    "contentSha256": "9606438b4c44726c200d02ca677d4b84e2da8e62d6cc2f8f98beff503291b469"
   },
   {
     "id": "srd51:2014:spell:find-the-path",
@@ -17224,13 +17224,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=189",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+      "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 189.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "0fbac91e5475ec38108415458e68407d225f5331597a527e4651c686c6e44598"
+    "contentSha256": "beb22844bce08e70d5a484c5b8d198cf692f07565f1bbcc0327f098e2519d383"
   },
   {
     "id": "srd51:2014:spell:vampiric-touch",

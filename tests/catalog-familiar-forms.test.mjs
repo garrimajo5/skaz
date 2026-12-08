@@ -16,7 +16,8 @@ function previousBundle(){
  const bundle=structuredClone(bundledCatalog().bundle);
  const spell=bundle.entries.find(e=>e.id===familiarSpellId);
  spell.links=spell.links.filter(id=>!id.startsWith(prefix));
- spell.text=spell.text.replace(
+ const original=read('history/2026-11-28/bundled-catalog.json').entries.find(e=>e.id===familiarSpellId);
+ spell.text=original.text.replace(
   'Краткие исходные карточки всех 15 названных форм доступны по связанным материалам. Это справочные формы, отдельный лист фамильяра и его действия не создаются автоматически.',
   'Характеристики всех форм пока не включены в каталог.'
  );

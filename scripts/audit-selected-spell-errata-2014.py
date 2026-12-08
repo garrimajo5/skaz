@@ -17,16 +17,16 @@ CORRECTION = re.compile(r'^[^\S\n]*(?:\[New\]\s+)?([A-Z][A-Za-z’\- ]+)\(p(?:p)
 
 # Names, printed page, PDF page, selected difference, source markers, and disposition.
 SELECTION = (
-    ('Acid Splash', 211, 4, 'target-visibility', ('one creature you can see',),
-     ('Choose one creature within range',), 'separate-fact-card-review'),
+    ('Acid Splash', 211, 4, 'target-visibility', ('one creature you can see', 'two creatures you can see'),
+     ('Choose one creature within range',), 'in-card-2014-variant'),
     ('Call Lightning', 220, 4, 'cloud-distance-and-strike-location', ('100 feet', 'under the cloud'),
      ('100 feet directly above you', 'point you can see within range'), 'in-card-2014-variant'),
     ('Color Spray', 222, 4, 'blindness-end-time', ('until the end of your next turn',),
      ('until the spell ends',), 'in-card-2014-variant'),
     ('Find Familiar', 240, 4, 'equipment-on-dismissal', ('wearing or carrying',),
-     ('drops to 0 hit points', 'pocket dimension'), 'separate-familiar-review'),
+     ('drops to 0 hit points', 'pocket dimension'), 'in-card-2014-variant'),
     ('Find Steed', 240, 5, 'reciprocal-telepathy', ('communicate with each other',),
-     ('communicate with it', '1 mile'), 'separate-steed-review'),
+     ('communicate with it', '1 mile'), 'in-card-2014-variant'),
     ('Glyph of Warding', 245, 5, 'surface-or-object-movement', ('surface or object is moved', '10 feet'),
      ('object is moved', '10 feet'), 'explicitly-adopted-in-ward-and-slow'),
     ('Levitate', 255, 5, 'loose-object', ('loose object',),
@@ -46,7 +46,7 @@ SELECTION = (
     ('Slow', 277, 5, 'repeat-save-each-turn', ('the end of each of its turns',),
      ('at the end of its turn', 'the spell is wasted'), 'already-in-current-card'),
     ('Unseen Servant', 284, 5, 'medium-force', ('medium force',),
-     ('mindless, shapeless force',), 'separate-servant-review'),
+     ('mindless, shapeless force',), 'in-card-2014-variant'),
 )
 
 

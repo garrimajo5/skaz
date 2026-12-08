@@ -23,7 +23,8 @@ class SelectedSpellErrataTest(unittest.TestCase):
         self.assertEqual(len(rows), report['selectedCount'])
         self.assertEqual(len(rows), 15)
         self.assertEqual({slug for slug, row in rows.items() if row['disposition'] == 'in-card-2014-variant'},
-                         {'call-lightning', 'color-spray', 'sleet-storm'})
+                         {'acid-splash', 'call-lightning', 'color-spray', 'find-familiar',
+                          'find-steed', 'sleet-storm', 'unseen-servant'})
         self.assertEqual({slug for slug, row in rows.items() if row['disposition'] == 'awaiting-source-choice-78'},
                          {'levitate', 'sanctuary'})
         self.assertEqual(rows['sleet-storm']['errataPdfPage'], 5)

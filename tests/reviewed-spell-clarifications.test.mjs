@@ -5,11 +5,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, phbErrataNoteSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, phbErrataNoteSpellIds, phbTargetsAndSummonsSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
@@ -260,6 +260,49 @@ test('PHB notes have an isolated exact SQLite update and preserve personal spell
     ? { ...entry, text: 'Ручное уточнение.' } : entry));
   const edited = personal.rows();
   assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'phb-errata-notes'),
+    /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
+});
+
+
+test('target and summoning corrections preserve forms, materials and earlier published changes', t => {
+  const [acid, familiar, steed, servant] = phbTargetsAndSummonsSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  assert.match(acid.text, /одно видимое существо или два видимых существа/);
+  assert.match(acid.text, /между ними должно быть не больше 5 футов/);
+  assert.match(familiar.text, /уходит в карманное измерение, всё, что было на нём или что он нёс, остаётся там, где он исчез/);
+  assert.match(steed.text, /Связь в пределах 1 мили двусторонняя/);
+  assert.match(servant.text, /бесформенная сила имеет Средний размер/);
+  for (const card of [acid, familiar, steed, servant]) {
+    const old = priorEntries.find(entry => entry.id === card.id);
+    assert.ok(card.text.startsWith(old.text + '\nИсправление Книги игрока 2014. '));
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual(card.links, old.links);
+    assert.ok(isReviewedCatalogEntry(old));
+    assert.ok(isReviewedCatalogEntry(card));
+  }
+  const materials = spellMaterialReferences([acid, familiar, steed, servant]);
+  assert.deepEqual(materials.map(row => row.catalogId), [familiar.id, servant.id]);
+  assert.match(materials[0].materials.price.text, /10 зм/);
+
+  const { database, rows } = fixture(t);
+  for (const batch of ['divination', 'teleportation-and-control', 'animal-friendship', 'ward-and-slow', 'phb-errata-notes']) {
+    updateReviewedSpellClarifications(database, '--apply', batch);
+  }
+  const previous = rows();
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'phb-targets-and-summons');
+  assert.equal(update('--preview').pending.length, 4);
+  assert.deepEqual(rows(), previous);
+  assert.equal(update('--apply').changed, 4);
+  assert.equal(update('--apply').changed, 0);
+  const unrelated = row => !phbTargetsAndSummonsSpellIds.includes(row.id);
+  assert.deepEqual(rows().filter(unrelated), previous.filter(unrelated));
+  assert.equal(update('--rollback').changed, 4);
+  assert.deepEqual(rows(), previous);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === acid.id
+    ? { ...entry, text: 'Ручное уточнение.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'phb-targets-and-summons'),
     /Unreviewed version/);
   assert.deepEqual(personal.rows(), edited);
 });

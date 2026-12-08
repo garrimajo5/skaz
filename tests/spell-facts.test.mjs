@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
-test('16 exact licensed source snapshots produce repeatable facts; remaining 303 are explicitly uncovered',()=>{
+test('16 licensed spells produce repeatable facts for checked snapshots; 303 others are explicitly uncovered',()=>{
  assert.equal(Facts.count,16);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,16);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,303);
  for(const[id,r]of Object.entries(records())){assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
@@ -50,4 +50,22 @@ test('half-on-save, projectiles, healing modifier and effect are structured fact
 test('personal changed text with original ID and prototype-like IDs cannot claim checked facts',()=>{
  const e=structuredClone(get('acid-splash'));e.source.usage='personal';e.text+=' Личное изменение: 9d20.';assert.equal(Facts.calculate(e,5),null);assert.equal(Facts.summary(e,5),null);
  for(const id of['__proto__','constructor','toString'])assert.equal(Facts.calculate({...e,id},5),null);
+});
+
+
+test('Acid Splash uses one formula for both reviewed source snapshots', () => {
+ const current=get('acid-splash');
+ const before=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'))
+  .entries.find(entry=>entry.id===current.id);
+ assert.match(current.text,/одно видимое существо или два видимых существа/);
+ for(const level of [undefined,1,4,5,10,11,16,17]){
+  assert.deepEqual(Facts.calculate(before,level),Facts.calculate(current,level));
+  assert.equal(Facts.summary(before,level),Facts.summary(current,level));
+ }
+ const privateCopy=structuredClone(before);
+ privateCopy.source.usage='personal';
+ assert.equal(Facts.summary(privateCopy,5),null);
+ privateCopy.source.usage='cc-by-4.0';
+ privateCopy.text+=' Личная правка.';
+ assert.equal(Facts.summary(privateCopy,5),null);
 });
