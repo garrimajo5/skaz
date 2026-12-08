@@ -74,6 +74,38 @@ test('Darkvision opens the shared rule and its magical darkness exception', t =>
   assert.deepEqual(personal.rows(), edited);
 });
 
+test('new links require an installed reviewed chain before preview or apply', t => {
+  for (const [batch, id] of [
+    ['darkvision-reference', 'srd51:2014:spell:darkness'],
+    ['phb-spell-boundaries', 'srd51:2014:mechanic:poisoned'],
+  ]) {
+    for (const [changes, error] of [
+      [entries => entries.filter(entry => entry.id !== id), /Missing linked catalog card/],
+      [entries => entries.map(entry => entry.id === id ? { ...entry, text: 'Условие мастера.' } : entry),
+        /Unreviewed linked catalog card/],
+    ]) {
+      const { database, rows } = fixture(t, changes);
+      const before = rows();
+      for (const mode of ['--preview', '--apply']) {
+        assert.throws(() => updateReviewedSpellClarifications(database, mode, batch), error);
+        assert.deepEqual(rows(), before);
+      }
+    }
+  }
+});
+
+test('rollback can remove a newly broken link', t => {
+  const { database, rows } = fixture(t);
+  const id = 'srd51:2014:spell:darkness';
+  const old = rows().filter(row => row.id !== id);
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'darkvision-reference');
+  assert.equal(update('--apply').changed, 2);
+  database.prepare('DELETE FROM catalog_entries WHERE id = ?').run(id);
+  assert.throws(() => update('--preview'), /Missing linked catalog card/);
+  assert.equal(update('--rollback').changed, 2);
+  assert.deepEqual(rows(), old);
+});
+
 test('2014 spell boundaries show the alternative rule and keep the original card data', () => {
   const [contagion, levitate, sanctuary] = phbSpellBoundaryIds.map(id => reviewedCards.find(entry => entry.id === id));
   assert.match(contagion.text, /цель сразу получает выбранную болезнь/);

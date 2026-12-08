@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
-import { isKnownBundledUpgrade, validateCatalog } from '../server/catalog.mjs';
+import { isKnownBundledUpgrade, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 
 export const spellIds = [
   'srd51:2014:spell:detect-magic',
@@ -62,6 +62,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
     return mode === '--rollback' ? { from: next, to: previous } : { from: previous, to: next };
   });
   if (targets.length !== ids.length) throw new Error('Missing bundled catalog card');
+  const proposed = new Map(targets.map(({to}) => [to.id, to]));
 
   database.exec('BEGIN IMMEDIATE');
   try {
@@ -74,6 +75,16 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
       if (row.entry_json !== JSON.stringify(from)) throw new Error('Unreviewed version of ' + to.id);
       return true;
     });
+    const newLinks = new Set(targets.flatMap(({from, to}) => to.links.filter(link => !from.links.includes(link))));
+    // As with catalogue reads, linked cards must remain readable after applying the batch.
+    // Only traverse paths introduced by this batch, so rollback can remove a broken link.
+    for (const link of newLinks) {
+      const row = read.get(link);
+      if (!row) throw new Error('Missing linked catalog card ' + link);
+      const entry = proposed.get(link) ?? JSON.parse(row.entry_json);
+      if (entry.id !== link || !isReviewedCatalogEntry(entry)) throw new Error('Unreviewed linked catalog card ' + link);
+      for (const next of entry.links) newLinks.add(next);
+    }
     if (mode !== '--preview') {
       for (const {to} of pending) {
         if (write.run(JSON.stringify(to), to.id).changes !== 1) throw new Error('Unable to update ' + to.id);
