@@ -968,7 +968,7 @@
   {
     "id": "srd51:2014:spell:zone-of-truth",
     "fromSha256": "f9c1a66ad8a231323e365dd814006adcdff3bdbe8097c7c98f4ea8baa8a075db",
-    "toSha256": "0c0c88802484103ab4ed2a9a1d89d7060ffda11c02829bc7b178b94a44a2ff25",
+    "toSha256": "e89f128c20d507344dae9431fff7e8fd0db4774697e926711b15d0fc162e8cd1",
     "reason": "Отличает невозможность намеренно солгать от обязанности ответить и от чтения мыслей."
   },
   {
@@ -986,7 +986,7 @@
   {
     "id": "srd51:2014:spell:speak-with-plants",
     "fromSha256": "1c90d2d2aad0cc76c14997790f7cc0e15a6dff5bc7ab24b2edd93d4e390d7aac",
-    "toSha256": "18a1768b7fd67abe4f86daa587105454f16a11b8b5dc37eb32fb8f9c7bc5d6a4",
+    "toSha256": "e9b378a8ae3be438b6b396c93b76603ac860310158ff4a1962098cbc8ed09f75",
     "reason": "Отличает простую помощь обычных растений от контроля растительного существа."
   }
 ]

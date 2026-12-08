@@ -31,7 +31,7 @@ test('2014 information spells distinguish detection, surface thoughts, probing a
   assert.match(current.get(thoughts).text, /цель делает спасбросок Мудрости и узнаёт о попытке даже при успехе/);
   assert.match(current.get(thoughts).text, /состязание проверок Интеллекта.*внимание остаётся на ней/);
   assert.match(current.get(thoughts).text, /без прямой видимости.*в пределах 30 футов/);
-  assert.match(current.get(truth).text, /может промолчать или дать уклончивый правдивый ответ/);
+  assert.match(current.get(truth).text, /не может намеренно произнести ложь.*может промолчать или дать уклончивый правдивый ответ/);
   assert.match(current.get(dead).text, /до пяти вопросов.*знаниями трупа при жизни/);
   assert.match(current.get(dead).text, /не обязан говорить правду.*распознаёт в тебе врага/);
 });
@@ -39,7 +39,7 @@ test('2014 information spells distinguish detection, surface thoughts, probing a
 test('2014 beast and plant communication keeps its limits, components and source links', () => {
   assert.match(current.get(animals).text, /зверь знает только то, что способен воспринять и понять/);
   assert.match(current.get(animals).text, /Просьба об услуге остаётся просьбой/);
-  assert.match(current.get(plants).text, /созданные «Опутыванием» растения отпустить цель/);
+  assert.match(current.get(plants).text, /о событиях в области заклинания за последний день.*созданные «Опутыванием» растения отпустить цель/);
   assert.match(current.get(plants).text, /типа «Растение» само по себе не даёт контроля/);
   for (const id of ids) assert.deepEqual(current.get(id).spell, previous.get(id).spell);
   const materials = new Map(spellMaterialReferences([...current.values()]).map(reference => [reference.catalogId, reference.materials]));

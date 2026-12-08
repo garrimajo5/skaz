@@ -6956,7 +6956,7 @@
     },
     {
       "id": "srd51:2014:spell:zone-of-truth",
-      "contentSha256": "e88c28554d77de1888cd4076311e538db2208a1454b2897805890ac8c6f03da5",
+      "contentSha256": "56c1d925a2500e28a89121dcc1c8244814d5ed5bfc59e7c3e86c6b310a9560c4",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15976,7 +15976,7 @@
     },
     {
       "id": "srd51:2014:spell:speak-with-plants",
-      "contentSha256": "8cce91c2d42750255db1fd414a321d3af177ecb97a2d8eb0d402cf62791e9c31",
+      "contentSha256": "9d635b0ddd8d42f5eb31802270bdb5c0a4dabc698bd49220644b591c7e89b01b",
       "status": "accepted",
       "version": 1,
       "crop": {
