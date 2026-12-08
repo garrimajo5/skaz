@@ -5328,7 +5328,7 @@
     },
     {
       "id": "srd51:2014:spell:mirror-image",
-      "contentSha256": "fdeda3b2922b0c1afcfe2f18ec3a9d983b32e50d37415b551cc83a02f42d3a34",
+      "contentSha256": "47cbd8866a7f455a356494834752863b05dffeed0848e053712f5d4905b3a379",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14964,7 +14964,7 @@
     },
     {
       "id": "srd51:2014:spell:major-image",
-      "contentSha256": "0ddc0dd6a11eee2b897f18e0ae40cd395c162b8f15b679f0b9f7d6cc558880c2",
+      "contentSha256": "7d7c297e2f99bf5a02320fc7c8920a2549c1cf2b93382b0dea7417acd6d96d03",
       "status": "accepted",
       "version": 1,
       "crop": {

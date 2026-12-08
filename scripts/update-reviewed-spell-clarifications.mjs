@@ -104,6 +104,10 @@ export const waterOptionSpellIds = [
   'srd51:2014:spell:control-water',
   'srd51:2014:spell:freedom-of-movement',
 ];
+export const illusionEffectSpellIds = [
+  'srd51:2014:spell:mirror-image',
+  'srd51:2014:spell:major-image',
+];
 const magicItemBatch = 'magic-item-spell-references';
 const giantInsectBatch = 'giant-insect-forms';
 const installableReferenceIds = {
@@ -156,6 +160,7 @@ const batches = {
   [hitPointBatch]: hitPointSpellIds,
   'stabilization-and-death-ward': stabilizationSpellIds,
   'water-options-and-movement': waterOptionSpellIds,
+  'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
