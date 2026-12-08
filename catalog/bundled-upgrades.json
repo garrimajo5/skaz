@@ -220,5 +220,23 @@
     "fromSha256": "984ffd5c0f7c6c7767dd2a3c03c8a57f8c7845f41ee117e2a118347a081d7cff",
     "toSha256": "889641d57d472b0c43425246ff6fb512eda3a95f5aa960a8c9f93420a8d37248",
     "reason": "В карточке разъяснён мгновенный результат оживления по Sage Advice 2.7; добавлены внутренние ссылки для сверки."
+  },
+  {
+    "id": "srd51:2014:spell:chill-touch",
+    "fromSha256": "458d65cacc7cc220d657535b12a1f53ed9b88958b279663e3071659d46ede9f4",
+    "toSha256": "4666c093a3094637c056b40612b76096186053748d3b14224d7e2da598702459",
+    "reason": "В карточке разъяснён запрет лечения при попадании без урона по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:guardian-of-faith",
+    "fromSha256": "3c58e66e1fe29906354e8b67d7361489036817ef286c754062a639428e503e7a",
+    "toSha256": "ef55d4406521399f898bb1804146517f5aed7789e85bb3ac689210effe29a5e5",
+    "reason": "В карточке разъяснено уменьшение запаса на 10 при успешном спасброске по Sage Advice 2.7."
+  },
+  {
+    "id": "srd51:2014:spell:stinking-cloud",
+    "fromSha256": "fc5a5e44c26b3b984d6895543416c0d51ced40dc48c3240a236410cb1f1f0b89",
+    "toSha256": "2fbcd7ee12dbfdec3d39d2a70e1addcc2e5e7bd2a89a031146317c229394aa80",
+    "reason": "В карточке разъяснены доступные действия после провала по Sage Advice 2.7."
   }
 ]

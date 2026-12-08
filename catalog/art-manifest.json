@@ -3084,7 +3084,7 @@
     },
     {
       "id": "srd51:2014:spell:chill-touch",
-      "contentSha256": "62a54629e3c21659a5ebccfa4a249a904dc67c725349b68aece6c66408b9ce19",
+      "contentSha256": "fde51ecefb7ec48f691e95575864404bc2f66b86652fca85d9b331f3337bd4d5",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16196,7 +16196,7 @@
     },
     {
       "id": "srd51:2014:spell:stinking-cloud",
-      "contentSha256": "fc5a5e44c26b3b984d6895543416c0d51ced40dc48c3240a236410cb1f1f0b89",
+      "contentSha256": "2fbcd7ee12dbfdec3d39d2a70e1addcc2e5e7bd2a89a031146317c229394aa80",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17560,7 +17560,7 @@
     },
     {
       "id": "srd51:2014:spell:guardian-of-faith",
-      "contentSha256": "3c58e66e1fe29906354e8b67d7361489036817ef286c754062a639428e503e7a",
+      "contentSha256": "ef55d4406521399f898bb1804146517f5aed7789e85bb3ac689210effe29a5e5",
       "status": "accepted",
       "version": 1,
       "crop": {

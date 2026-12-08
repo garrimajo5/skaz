@@ -69,3 +69,16 @@ test('Acid Splash uses one formula for both reviewed source snapshots', () => {
  privateCopy.text+=' Личная правка.';
  assert.equal(Facts.summary(privateCopy,5),null);
 });
+
+test('Chill Touch uses the same level thresholds for both reviewed card versions', () => {
+ const current=get('chill-touch');
+ const before=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'))
+  .entries.find(entry=>entry.id===current.id);
+ for(const [level,count] of [[undefined,1],[4,1],[5,2],[10,2],[11,3],[16,3],[17,4]]){
+  const facts=Facts.calculate(current,level);
+  assert.deepEqual(facts.damage.dice,{count,sides:8});
+  assert.deepEqual(Facts.calculate(before,level),facts);
+  assert.equal(Facts.summary(before,level),Facts.summary(current,level));
+ }
+ assert.equal(Facts.calculate({...current,text:current.text+' Личная правка.'},5),null);
+});
