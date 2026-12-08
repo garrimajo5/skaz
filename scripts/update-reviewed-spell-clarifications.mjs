@@ -221,6 +221,13 @@ const batches = {
     'srd51:2014:spell:stoneskin',
     'srd51:2014:spell:warding-bond',
   ],
+  'healing-and-hit-point-limits': [
+    'srd51:2014:spell:cure-wounds',
+    'srd51:2014:spell:healing-word',
+    'srd51:2014:spell:mass-healing-word',
+    'srd51:2014:spell:mass-cure-wounds',
+    'srd51:2014:spell:aid',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
