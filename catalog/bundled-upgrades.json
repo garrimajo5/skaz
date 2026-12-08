@@ -176,7 +176,7 @@
   {
     "id": "srd51:2014:spell:polymorph",
     "fromSha256": "b57333d661c40571ecefb6e6804ed0c933e228d24b6958ef0ac3411597ec6fd4",
-    "toSha256": "cc23254925f71bbd98e7fecbd6f123118c0a2f595134d1043aa76c317655a265",
+    "toSha256": "882de313e8c78412055ec8a2de639796f77ac15bb6eef71db0e7d393ef6d349c",
     "reason": "В карточке разъяснено сохранение действующих эффектов и концентрации по Sage Advice 2.7."
   },
   {
@@ -364,5 +364,17 @@
     "fromSha256": "ed824155e75edf8f1a07a3b93a91f1ad15d73e7938a13e04286d4af2cf3fd675",
     "toSha256": "3559f551cdb284dc30e04f7e2656456b2f82c3098d8879c7222385badfdd603b",
     "reason": "Связывает все четыре стандартные формы со статблоками и сохраняет выбор мастера."
+  },
+  {
+    "id": "srd51:2014:spell:polymorph",
+    "fromSha256": "cc23254925f71bbd98e7fecbd6f123118c0a2f595134d1043aa76c317655a265",
+    "toSha256": "882de313e8c78412055ec8a2de639796f77ac15bb6eef71db0e7d393ef6d349c",
+    "reason": "Уточняет остаток урона и итоговые хиты обычной формы по Sage Advice и поправкам 2014."
+  },
+  {
+    "id": "srd51:2014:spell:disintegrate",
+    "fromSha256": "0c85f123998de3b6becfa9a01cbc8205764306effe850cb46a381e15f9edcb53",
+    "toSha256": "e4dfcb75fcfc475b4dc40282dc8f671d5b2e5a4602b263ed6bbdbba981837640",
+    "reason": "Применяет исправленное условие итоговых нулевых хитов из Книги игрока 2014."
   }
 ]
