@@ -32,6 +32,7 @@ test('2014 illusion limits distinguish attacks, sounds and recognition', () => {
   const image = stock.get(major);
   assert.match(reflections.text, /при трёх копиях 6\+, при двух 8\+, при одной 11\+/);
   assert.match(reflections.text, /«Волшебная стрела» попадает без броска атаки.*не перенаправляют её на копию и не расходуют копию/);
+  assert.match(image.text, /Образ появляется в видимой тебе точке в пределах дистанции/);
   assert.match(image.text, /Пока образ находится в пределах дистанции заклинания от тебя, действием можно перенести его/);
   assert.match(image.text, /Образ может менять звуки.*может вести разговор/);
   assert.match(image.text, /Интеллекта \(Расследование\) против Сл заклинаний/);
