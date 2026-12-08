@@ -14436,7 +14436,7 @@
     },
     {
       "id": "srd51:2014:spell:glyph-of-warding",
-      "contentSha256": "d1e68948d91c024cf4908d141278034d5913cd4a718d5fb57e0fb5e9260f4b4f",
+      "contentSha256": "331d35f24808e09769532a45c72394ebe0f902db16a3efef69d04b002a6eaa75",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15888,7 +15888,7 @@
     },
     {
       "id": "srd51:2014:spell:slow",
-      "contentSha256": "84f554e81e29d9e767f303805372f4069377e7286abdfe6d25ad0c689d094d1a",
+      "contentSha256": "2a2d95a1d6420588ec8aab704863c57f2b99ec54d5f82a50206f758e6b6a150c",
       "status": "accepted",
       "version": 1,
       "crop": {

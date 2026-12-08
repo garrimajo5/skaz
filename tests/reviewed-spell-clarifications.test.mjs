@@ -5,11 +5,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, spellIds, teleportationAndControlSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const bundledSpells = validateCatalog(bundledCatalog().bundle).filter(selected);
 const prerequisites = ['concentration', 'incapacitated', 'reactions', 'charmed', 'frightened']
@@ -156,6 +156,58 @@ test('Animal Friendship restores the higher-slot rule and safely updates only it
     ? { ...entry, text: 'Ручное уточнение.' } : entry));
   const edited = personal.rows();
   assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'animal-friendship'),
+    /Unreviewed version/);
+  assert.deepEqual(personal.rows(), edited);
+});
+
+
+test('Glyph of Warding and Slow distinguish trigger, target and casting outcomes in 2014', () => {
+  const [ward, slow] = wardAndSlowSpellIds.map(id => bundledSpells.find(entry => entry.id === id));
+  assert.match(ward.text, /сдвинуть поверхность или предмет более чем на 10 футов/);
+  assert.match(ward.text, /Эффект появится только после срабатывания руны/);
+  assert.match(ward.text, /ею становится существо, активировавшее руну/);
+  assert.match(ward.text, /это существо становится центром/);
+  assert.match(ward.text, /сфера радиусом 20 футов с центром на руне/);
+  assert.match(ward.text, /Тип урона выбирается при создании руны/);
+  assert.match(ward.text, /ловушки появляются как можно ближе к тому, кто активировал руну/);
+  assert.match(ward.text, /действует всю свою обычную длительность/);
+  assert.match(slow.text, /На 1–10 оно срабатывает в обычном порядке/);
+  assert.match(slow.text, /На 11–20 существо должно завершить сотворение действием в свой следующий ход/);
+  assert.match(slow.text, /Если потратить это действие не удаётся, отложенное заклинание пропадает/);
+  const material = spellMaterialReferences([ward, slow]);
+  assert.equal(material.length, 2);
+  assert.match(material[0].materials.price.text, /200 зм/);
+  assert.match(material[1].materials.description, /паток/);
+  for (const card of [ward, slow]) {
+    const old = priorEntries.find(entry => entry.id === card.id);
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual(card.links, old.links);
+    assert.equal(card.source.url, old.source.url);
+    assert.ok(isReviewedCatalogEntry(old));
+    assert.ok(isReviewedCatalogEntry(card));
+  }
+});
+
+test('the ward-and-slow batch updates exactly two published cards, preserving earlier spell updates', t => {
+  const { database, rows } = fixture(t);
+  for (const name of ['divination', 'teleportation-and-control', 'animal-friendship']) {
+    updateReviewedSpellClarifications(database, '--apply', name);
+  }
+  const previous = rows();
+  const move = mode => updateReviewedSpellClarifications(database, mode, 'ward-and-slow');
+  assert.deepEqual(move('--preview').pending, wardAndSlowSpellIds);
+  assert.deepEqual(rows(), previous);
+  assert.equal(move('--apply').changed, 2);
+  assert.equal(move('--apply').changed, 0);
+  const other = row => !wardAndSlowSpellIds.includes(row.id);
+  assert.deepEqual(rows().filter(other), previous.filter(other));
+  assert.equal(move('--rollback').changed, 2);
+  assert.deepEqual(rows(), previous);
+
+  const personal = fixture(t, entries => entries.map(entry => entry.id === wardAndSlowSpellIds[1]
+    ? { ...entry, text: 'Ручное уточнение.' } : entry));
+  const edited = personal.rows();
+  assert.throws(() => updateReviewedSpellClarifications(personal.database, '--apply', 'ward-and-slow'),
     /Unreviewed version/);
   assert.deepEqual(personal.rows(), edited);
 });
