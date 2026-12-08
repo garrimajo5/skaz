@@ -15492,7 +15492,7 @@
     },
     {
       "id": "srd51:2014:spell:remove-curse",
-      "contentSha256": "0b9947af5e1560e8fdc8c48620d3f2fba924f710166121b7b1e11002ded25366",
+      "contentSha256": "3e5004567a5f0d173969968e85467b28e0d821d084ac220c5804f0fc43e1023e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17516,7 +17516,7 @@
     },
     {
       "id": "srd51:2014:spell:greater-restoration",
-      "contentSha256": "87a6ab8fb183b53333c073293647b26bd23a24227b496516f6d6ef7632499d46",
+      "contentSha256": "6641aec2151c7f024b716db6ef9dfec353fc68b23f1b328e2b85a1357f7d34af",
       "status": "accepted",
       "version": 1,
       "crop": {
