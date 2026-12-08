@@ -13652,13 +13652,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=144",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ поиска 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 144.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "7c9aae924f259fa4a7443231dd081552f1326ae9bee95ee9b7149cae7ace0e50"
+    "contentSha256": "db2ac15de5cf15b6a32f6c4fd9ff30e61113a6211be8337fedaebd00b95faf4e"
   },
   {
     "id": "srd51:2014:spell:finger-of-death",
@@ -14963,13 +14963,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=159",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка границ поиска 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 159.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "223f7e5f42601a1636424972fa6fae17555b4904959a4052293f80582cd2da1f"
+    "contentSha256": "de32d3a7d59f96ebe6801dd59f4128a2a86a7c456840439025d7fb44ce73dfc5"
   },
   {
     "id": "srd51:2014:spell:locate-object",
@@ -14982,13 +14982,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=159",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ поиска 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 159, 160.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "34011f33978ee0d408ac6df557a317044e7676a9641a8afd22664b0cf0ad0422"
+    "contentSha256": "e1add11a262973ea540f3a5bd96e92e3fecc91472244c15d3ed49ba74581261d"
   },
   {
     "id": "srd51:2014:spell:longstrider",

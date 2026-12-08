@@ -1534,7 +1534,7 @@
         "ru": "Поиск предмета",
         "en": "Locate Object"
       },
-      "entrySha256": "7a75edb4379fb9ae5a1629ce214b00d1167e6fc3e626747dfa9720a3d402766a",
+      "entrySha256": "d7e45b1a25a99dae757d29be33de96c715ae40f9f96873d54416c2e6c72ab17e",
       "sourcePages": [
         159,
         160
@@ -2659,7 +2659,7 @@
         "ru": "Поиск существа",
         "en": "Locate Creature"
       },
-      "entrySha256": "739a0b734510c3eb0c8618aa73082b35f8eab78b9dad6f7a96010a845aecb9c9",
+      "entrySha256": "4f7a50d215d4a0782f58203fe836f3d63c4586c7a16116292188af5ce4e2c835",
       "sourcePages": [
         159
       ],

@@ -14216,7 +14216,7 @@
     },
     {
       "id": "srd51:2014:spell:find-traps",
-      "contentSha256": "7c9aae924f259fa4a7443231dd081552f1326ae9bee95ee9b7149cae7ace0e50",
+      "contentSha256": "db2ac15de5cf15b6a32f6c4fd9ff30e61113a6211be8337fedaebd00b95faf4e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14744,7 +14744,7 @@
     },
     {
       "id": "srd51:2014:spell:locate-object",
-      "contentSha256": "34011f33978ee0d408ac6df557a317044e7676a9641a8afd22664b0cf0ad0422",
+      "contentSha256": "e1add11a262973ea540f3a5bd96e92e3fecc91472244c15d3ed49ba74581261d",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17868,7 +17868,7 @@
     },
     {
       "id": "srd51:2014:spell:locate-creature",
-      "contentSha256": "223f7e5f42601a1636424972fa6fae17555b4904959a4052293f80582cd2da1f",
+      "contentSha256": "de32d3a7d59f96ebe6801dd59f4128a2a86a7c456840439025d7fb44ce73dfc5",
       "status": "accepted",
       "version": 1,
       "crop": {
