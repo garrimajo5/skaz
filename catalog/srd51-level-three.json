@@ -54,15 +54,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=121",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка группового лечения и припасов 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 121.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: S, V. Длительность: Концентрация, До 1 минуты.\nВыбери любое число существ в пределах дистанции. Они получают преимущество к спасброскам Мудрости и спасброскам от смерти, а любое лечение восстанавливает им максимально возможное число хитов.",
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: S, V. Длительность: Концентрация, До 1 минуты.\nВыбери любое число существ в пределах дистанции. Они получают преимущество к спасброскам Мудрости и спасброскам от смерти, а любое лечение восстанавливает им максимально возможное число хитов.\nУточнение правил 2014. Выбери любое число существ в пределах 30 футов. Пока действует концентрация, они получают преимущество к спасброскам Мудрости и от смерти. Если цель получает лечение на 1к8 + 3, результат лечения равен 11 до применения предела максимума хитов. Само накладывание «Маяка надежды» только даёт эти эффекты.",
       "links": [
-        "srd51:2014:mechanic:concentration"
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:spell:prayer-of-healing"
       ],
       "spell": {
         "level": 3,
@@ -324,14 +325,16 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=131",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+        "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка группового лечения и припасов 2014; 2026-12-08",
         "usage": "cc-by-4.0",
         "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 131.",
         "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
         "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
       },
-      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: S, V. Длительность: Мгновенная.\nСоздаёт 45 фунтов еды и 30 галлонов чистой воды на земле или в ёмкостях: хватает на 24 часа пятнадцати гуманоидам или пяти скакунам. Пресная, но питательная еда портится через 24 часа, вода не портится.",
-      "links": [],
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: S, V. Длительность: Мгновенная.\nСоздаёт 45 фунтов еды и 30 галлонов чистой воды на земле или в ёмкостях: хватает на 24 часа пятнадцати гуманоидам или пяти скакунам. Пресная, но питательная еда портится через 24 часа, вода не портится.\nУточнение правил 2014. Одно наложение создаёт еду и воду одновременно. Запаса хватает на сутки либо пятнадцати гуманоидам, либо пяти ездовым животным. Через 24 часа портится только созданная еда. Если нужна открытая ёмкость с водой или дождь, открой «Сотворение или уничтожение воды».",
+      "links": [
+        "srd51:2014:spell:create-or-destroy-water"
+      ],
       "spell": {
         "level": 3,
         "school": "conjuration",
