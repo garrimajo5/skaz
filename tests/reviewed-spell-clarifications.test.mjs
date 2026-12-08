@@ -15,9 +15,11 @@ const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, an
   ...sageAdviceConjurationSpellIds, ...sageAdviceDamageAndActionSpellIds, ...sageAdviceSpellOptionIds, ...sageAdviceSpellCastingIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const historicalElementals = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/conjure-minor-elementals-prior.json', import.meta.url), 'utf8'));
-const [reviewedElementals] = validateCatalog(historicalElementals);
+const historicalBinding = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/planar-binding-timing-prior.json', import.meta.url), 'utf8'));
+const historicalCards = new Map([...validateCatalog(historicalElementals), ...validateCatalog(historicalBinding)]
+  .map(entry => [entry.id, entry]));
 const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected)
-  .map(entry => entry.id === reviewedElementals.id ? reviewedElementals : entry);
+  .map(entry => historicalCards.get(entry.id) ?? entry);
 const priorBundleEntries = validateCatalog(oldBundle);
 const priorById = new Map(priorBundleEntries.map(entry => [entry.id, entry]));
 const fixtureIds = new Set(priorBundleEntries.filter(selected).map(entry => entry.id));
@@ -619,7 +621,9 @@ test('2014 spell option clarifications keep movement, AC, healing and action con
     assert.ok(card.text.startsWith(old.text + '\nРазъяснение Sage Advice для правил 2014. '));
     assert.deepEqual({ ...card, text: old.text, source: { ...card.source, version: old.source.version } }, old);
   }
-  const materials = new Map(spellMaterialReferences(cards).map(ref => [ref.catalogId, ref.materials]));
+  const materialCards = cards.map(card => card.id === binding.id
+    ? validateCatalog(bundledCatalog().bundle).find(entry => entry.id === binding.id) : card);
+  const materials = new Map(spellMaterialReferences(materialCards).map(ref => [ref.catalogId, ref.materials]));
   assert.match(materials.get(jump.id).description, /лапка кузнечика/);
   assert.match(materials.get(armor.id).description, /кожи/);
   assert.match(materials.get(berries.id).description, /омелы/);
