@@ -11777,7 +11777,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "457ed274a130ae4276683a2e85ed284c0d44fcf6462db8cfc23e5d6b95372df2"
+    "contentSha256": "da0a5d2e11e9af4cf9734e23dc9de098687b75cd46908022be4b20bbc04f92d8"
   },
   {
     "id": "srd51:2014:spell:arcane-lock",
@@ -13354,7 +13354,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "069d491d5497d0b1d9ef41aaabbffb2ea4cd0a2f36268ee17d4a450c4d1656f7"
+    "contentSha256": "d1688eb23a701d8b339720dfa47b109b39fce54dd09bd5a8eb5407c5302baee4"
   },
   {
     "id": "srd51:2014:spell:entangle",

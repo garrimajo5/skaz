@@ -11664,7 +11664,7 @@
     },
     {
       "id": "srd51:2014:spell:arcane-hand",
-      "contentSha256": "457ed274a130ae4276683a2e85ed284c0d44fcf6462db8cfc23e5d6b95372df2",
+      "contentSha256": "da0a5d2e11e9af4cf9734e23dc9de098687b75cd46908022be4b20bbc04f92d8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14128,7 +14128,7 @@
     },
     {
       "id": "srd51:2014:spell:enlarge-reduce",
-      "contentSha256": "069d491d5497d0b1d9ef41aaabbffb2ea4cd0a2f36268ee17d4a450c4d1656f7",
+      "contentSha256": "d1688eb23a701d8b339720dfa47b109b39fce54dd09bd5a8eb5407c5302baee4",
       "status": "accepted",
       "version": 1,
       "crop": {
