@@ -818,7 +818,7 @@
   {
     "id": "srd51:2014:spell:flaming-sphere",
     "fromSha256": "c058ede9bd9088b5c35f102a13c29cb8cae3b76ee10178b56fc537dad6f55cb8",
-    "toSha256": "8623542b4183d2a4f897ded990763d9bbdc4d2388f894d50434559c2e33ef067",
+    "toSha256": "ec6a1d95da535d772b85aac3190a5774d1750a0d66e2ff00a00e3e877f719663",
     "reason": "Показывает отдельные условия спасброска и масштабирование по кругу"
   },
   {

@@ -29,7 +29,7 @@ function fixture(t) {
 test('2014 blade, sphere and enchanted weapon use different damage and action rules', () => {
   assert.match(current.get(blade).text, /Рукопашная атака заклинанием.*требует действия.*бонусного действия/);
   assert.match(current.get(blade).text, /3-го круга по-прежнему даёт 3к6.*4-го и 5-го кругов дают 4к6/);
-  assert.match(current.get(sphere).text, /заканчивает свой ход в пределах 5 футов.*направляешь сферу на него/);
+  assert.match(current.get(sphere).text, /заканчивает свой ход в пределах 5 футов.*сталкиваешь с ним сферу/);
   assert.match(current.get(sphere).text, /После столкновения сфера больше не перемещается/);
   assert.match(current.get(sphere).text, /3к6, 4к6 и 5к6 огнём при провале/);
   assert.match(current.get(weapon).text, /3-го круга даёт \+1.*4-го и 5-го кругов дают \+2/);
