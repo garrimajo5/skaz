@@ -92,4 +92,3 @@ test('unreviewed or missing linked entries leave the card and the bestiary untou
   assert.throws(() => update('--apply'), /Missing linked catalog card.*blur/);
   assert.deepEqual(rows(), missing);
 });
-

@@ -36,13 +36,16 @@ test('both 2014 elemental cards import separately, keep distinct links and leave
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle, entries:bundle.entries.filter(entry => !ids.has(entry.id))};
+    const [priorSummoning] = read('history/2026-12-08/conjure-minor-elementals-prior').entries;
+    const entries = bundle.entries.filter(entry => !ids.has(entry.id))
+      .map(entry => entry.id === priorSummoning.id ? priorSummoning : entry);
+    const baseline = {...bundle, entries};
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
     assert.equal(preview.added, 2);
-    assert.equal(preview.updated, 0);
+    assert.equal(preview.updated, 1);
 
     for (const {slug, page, stats, bundle:single, entry} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
@@ -60,7 +63,12 @@ test('both 2014 elemental cards import separately, keep distinct links and leave
       assert.deepEqual(card.related.map(row => row.id).sort(), entry.links.toSorted());
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, 0);
+    const installed = store.catalog.installBundled({version:preview.version});
+    assert.equal(installed.added, 0);
+    assert.equal(installed.updated, 1);
+    const summons = store.catalog.lookup(new URLSearchParams({id:priorSummoning.id}));
+    assert.ok(summons.related.some(card => card.id === magmin.id));
+    assert.ok(!summons.related.some(card => card.id === stalker.id));
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {

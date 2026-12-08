@@ -46,13 +46,16 @@ test('all four 2014 mephits import separately with their own spell and source wi
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle,entries:bundle.entries.filter(entry => !ids.has(entry.id))};
+    const [priorSummoning] = read('history/2026-12-08/conjure-minor-elementals-prior').entries;
+    const entries = bundle.entries.filter(entry => !ids.has(entry.id))
+      .map(entry => entry.id === priorSummoning.id ? priorSummoning : entry);
+    const baseline = {...bundle, entries};
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
     assert.equal(preview.added, 4);
-    assert.equal(preview.updated, 0);
+    assert.equal(preview.updated, 1);
 
     for (const {slug, pages, spell, stats, bundle:single, entry} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
@@ -72,7 +75,13 @@ test('all four 2014 mephits import separately with their own spell and source wi
       assert.ok(store.catalog.search(query).entries.some(row => row.id === entry.id));
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, 0);
+    const installed = store.catalog.installBundled({version:preview.version});
+    assert.equal(installed.added, 0);
+    assert.equal(installed.updated, 1);
+    const summons = store.catalog.lookup(new URLSearchParams({id:priorSummoning.id}));
+    for (const id of ids) {
+      assert.ok(summons.related.some(card => card.id === id));
+    }
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {
