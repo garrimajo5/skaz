@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
 test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,45);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.equal(Facts.count,49);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
  assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
@@ -224,8 +224,9 @@ test('four Xanathar summaries describe the checked base spell and retain an inde
  ];
  const group=coverage().xanathar;
  assert.equal(group.total,52);
- assert.equal(group.uncovered.length,43);
- const explicitlyReviewed=['word-of-radiance','primal-savagery','infestation','sickening-radiance','toll-the-dead'];
+ assert.equal(group.uncovered.length,39);
+ const explicitlyReviewed=['word-of-radiance','primal-savagery','infestation','sickening-radiance','toll-the-dead',
+  'dragons-breath','shadow-blade','cause-fear','enemies-abound'];
  assert.deepEqual(group.covered,[...samples.map(([slug])=>slug),...explicitlyReviewed]
   .map(slug=>'legacy:2014:spell:'+slug).sort());
  for(const [slug,level,save,type,count,sides,text] of samples){
@@ -322,4 +323,28 @@ test('Ice Knife has an attack and a separate burst that also triggers on a miss'
  }
  assert.equal(Facts.summary({...card,text:card.text+' Личная заметка.'},9),null);
  assert.equal(Facts.summary({...card,source:{...card.source,version:'Другая редакция'}},9),null);
+});
+
+test('Xanathar spell summaries retain chosen damage and condition boundaries without assuming a target', () => {
+ const cards=['first-circle','second-circle','third-circle'].flatMap(part=>
+  JSON.parse(readFileSync(new URL('../catalog/legacy-2014-'+part+'-summaries.json',import.meta.url),'utf8')).entries);
+ const spell=slug=>cards.find(card=>card.id==='legacy:2014:spell:'+slug);
+ const breath=spell('dragons-breath'), blade=spell('shadow-blade'), fear=spell('cause-fear'), enemies=spell('enemies-abound');
+ for(const level of [undefined,1,9,20]){
+  const facts=Facts.calculate(breath,level);
+  assert.equal(facts.savingThrow,'dex');
+  assert.deepEqual(facts.damage,{dice:{count:3,sides:6},bonus:0,types:['acid','cold','fire','lightning','poison'],projectiles:null,basis:'base'});
+  assert.deepEqual(facts.onSuccessfulSave,{damageMultiplier:0.5});
+  assert.equal(Facts.format(facts),'спас ЛОВ · 3к6 (база) · тип урона на выбор · успех: ½');
+  assert.equal(Facts.calculate(blade,level).attack,null);
+  assert.equal(Facts.calculate(blade,level).effect,'shadow-weapon-low-light');
+  assert.equal(Facts.summary(blade,level),'2к8 психический (база) · преимущество атаки клинком по цели в полумраке или темноте');
+  assert.equal(Facts.calculate(fear,level).damage,null);
+  assert.equal(Facts.summary(fear,level),'спас МДР · испуг перед заклинателем при провале');
+  assert.equal(Facts.calculate(enemies,level).onSuccessfulSave,null);
+  assert.equal(Facts.summary(enemies,level),'спас ИНТ · иммунитет к испугу: автоматический успех');
+ }
+ for(const card of [breath,blade,fear,enemies]){
+  assert.equal(Facts.summary({...card,text:card.text+' Ручная правка.'},9),null);
+ }
 });
