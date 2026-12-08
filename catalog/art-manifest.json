@@ -14260,7 +14260,7 @@
     },
     {
       "id": "srd51:2014:spell:flame-blade",
-      "contentSha256": "5295c87643667e0d17c5492090b341154dbd0ff78b65cd05048ef4923bc83ccd",
+      "contentSha256": "73a2dc639315f020014ba266b6df13868df0773a787fb8005641186196555bc2",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14304,7 +14304,7 @@
     },
     {
       "id": "srd51:2014:spell:flaming-sphere",
-      "contentSha256": "f589332bdf9c9c0e8bca876e73e13f04c0677e50187602034a14cd1a0ef2996b",
+      "contentSha256": "836c95137d487fe8b11b8537e7476f35da6fd8ebf2582f3763025f4082e9ba7f",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -14920,7 +14920,7 @@
     },
     {
       "id": "srd51:2014:spell:magic-weapon",
-      "contentSha256": "6f12f2bb66908ddf469d4ebfbfd2149ed0cd6d51db8f0971304b5f75dd4e6eb3",
+      "contentSha256": "e54cddc54eb983a6aafdd7296bfacb1ce256b5fc7071152f6b7f2e2c9c872a66",
       "status": "accepted",
       "version": 1,
       "crop": {
