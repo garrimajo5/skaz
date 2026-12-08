@@ -195,6 +195,7 @@ const batches = {
   [hitPointBatch]: hitPointSpellIds,
   'stabilization-and-death-ward': stabilizationSpellIds,
   'revival-deadlines': ['srd51:2014:spell:revivify', 'srd51:2014:spell:raise-dead'],
+  'reincarnation-reference': ['srd51:2014:spell:reincarnate'],
   'water-options-and-movement': waterOptionSpellIds,
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
