@@ -614,7 +614,7 @@
   {
     "id": "srd51:2014:spell:dispel-evil-and-good",
     "fromSha256": "f565ee3deb49c2fa65c75c66120d3793b31be0c31c8d302e3c4bfa5b33caef80",
-    "toSha256": "91d712b47dae26bff49cb3707f0a1e7721e133e532c3db438be13362db8e10e9",
+    "toSha256": "3c5e29bd02ece392bc381f734e5fb02bb71e8cb09acbe2a4d6611b1208c1d677",
     "reason": "Разделяет пассивную защиту заклинателя, снятие эффекта касанием и особое изгнание."
   },
   {

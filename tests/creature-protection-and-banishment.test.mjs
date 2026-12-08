@@ -30,7 +30,7 @@ test('2014 creature wards distinguish preventing an effect, ending it, and banis
   assert.match(stock.get(protect).text, /аберрации любого мировоззрения.*злой гуманоид вне перечисленных типов/);
   assert.match(stock.get(protect).text, /фея уже очаровала цель.*преимущество на последующий спасбросок/);
   assert.match(stock.get(dispel).text, /защитная помеха при атаках пяти перечисленных типов действует только на тебя/);
-  assert.match(stock.get(dispel).text, /коснуться другого существа и прекратить.*очарование, испуг или одержимость/);
+  assert.match(stock.get(dispel).text, /коснись существа, до которого можешь дотянуться, и прекрати.*очарование, испуг или одержимость/);
   assert.match(stock.get(dispel).text, /рукопашную атаку заклинанием и при попадании потребуй спасбросок Харизмы/);
   assert.match(stock.get(dispel).text, /любой из этих двух возможностей завершает заклинание/);
   assert.match(stock.get(banish).text, /уроженец текущего плана возвращается даже после полной минуты/);
