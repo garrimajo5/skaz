@@ -11752,7 +11752,7 @@
     },
     {
       "id": "srd51:2014:spell:banishment",
-      "contentSha256": "c9bedc3ceb0bc9dc7b651d6f60fac313e68f8d2eeb12885b5ba133fcdf062d68",
+      "contentSha256": "ec4cc4c42cd665f6f1488ec39e113878683c75d17d20b871bcd6e25b5082246b",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15316,7 +15316,7 @@
     },
     {
       "id": "srd51:2014:spell:protection-from-evil-and-good",
-      "contentSha256": "5aef5743d7292f8606fb9d62fb69364fe0a2702489c8b82cd9d217e67b656e35",
+      "contentSha256": "adeced4d1379f86519c1eed97f20c80391830a40ff5d0810ba0501481811c728",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16988,7 +16988,7 @@
     },
     {
       "id": "srd51:2014:spell:dispel-evil-and-good",
-      "contentSha256": "bb2b93b6d2393ba5d31485994516c36202ea7b30492419915ae173091baa1a5a",
+      "contentSha256": "48d82b1d43c766059465148c35e1da93131a77cd9333f891ef1c8bbc501ff8b9",
       "status": "accepted",
       "version": 1,
       "crop": {
