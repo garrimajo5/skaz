@@ -16356,7 +16356,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "d70b9e588e21e9135fe4e254c3736aed9698f81e9c5eb885b7aea450617182bb"
+    "contentSha256": "90ee390270b1447a9afdc35a3fb0d94dc3a9a962c7c694df3727008b57e2d192"
   },
   {
     "id": "srd51:2014:spell:sending",
@@ -16546,7 +16546,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "3a1b0e8f9dc0948f2dc6350b8206d40f1a16422d694b506265aab5ed1c57749e"
+    "contentSha256": "064817967dab14f7abf0d702546964cee0a5a7879f64740c55ca84b7158a1235"
   },
   {
     "id": "srd51:2014:spell:simulacrum",

@@ -26,12 +26,13 @@ function fixture(t) {
   return { database, catalog, read, rows, update };
 }
 
-test('2014 illusion cards distinguish self, group, and a visible starting point', () => {
+test('2014 illusion cards distinguish self, group, and a starting point within range', () => {
   assert.match(stock.get(self).text, /если иллюзия показывает шляпу, которой нет, рука пройдёт сквозь неё/);
   assert.match(stock.get(group).text, /В пределах 30 футов выбери любое число видимых существ/);
-  assert.match(stock.get(group).text, /Несогласное существо делает отдельный спасбросок Харизмы/);
+  assert.match(stock.get(group).text, /Каждая несогласная цель может сделать собственный спасбросок Харизмы/);
   assert.match(stock.get(group).text, /8 часов без концентрации.*снята заклинателем действием/);
-  assert.match(stock.get(image).text, /в видимой тебе точке в пределах 60 футов.*Куб с ребром 15 футов/);
+  assert.match(stock.get(image).text, /в выбранной точке в пределах 60 футов.*/);
+  assert.doesNotMatch(stock.get(image).text, /в видимой тебе точке/);
   assert.match(stock.get(image).text, /Распознавший образ видит сквозь него/);
   for (const id of ids) assert.deepEqual(stock.get(id).spell, previous.get(id).spell);
   const [material] = spellMaterialReferences(ids.map(id => stock.get(id)));
