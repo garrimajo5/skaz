@@ -34,13 +34,16 @@ test('each 2014 giant arthropod installs separately with its own source and leav
   try {
     const {bundle} = bundledCatalog();
     const ids = new Set(records.map(({entry}) => entry.id));
-    const baseline = {...bundle,entries:bundle.entries.filter(entry => !ids.has(entry.id))};
+    const priorSpell = read('history/2026-11-28/bundled-catalog').entries.find(entry => entry.id === 'srd51:2014:spell:giant-insect');
+    const baseline = {...bundle,entries:bundle.entries
+      .filter(entry => !ids.has(entry.id))
+      .map(entry => entry.id === priorSpell.id ? priorSpell : entry)};
     store.catalog.importEntries(baseline, {apply:true});
     const before = store.read();
     const history = store.history();
     const preview = store.catalog.previewBundled();
     assert.equal(preview.added, 4);
-    assert.equal(preview.updated, 0);
+    assert.equal(preview.updated, 1);
 
     for (const {slug,pages,bundle:single,entry,stats} of records) {
       const coverage = read('srd51-' + slug + '.coverage');
@@ -57,7 +60,11 @@ test('each 2014 giant arthropod installs separately with its own source and leav
       assert.ok(store.catalog.search(query).entries.some(row => row.id === entry.id));
     }
 
-    assert.equal(store.catalog.installBundled({version:preview.version}).added, 0);
+    const installed = store.catalog.installBundled({version:preview.version});
+    assert.equal(installed.added, 0);
+    assert.equal(installed.updated, 1);
+    const forms = store.catalog.lookup(new URLSearchParams({id:priorSpell.id})).related;
+    for (const form of [centipede, wasp]) assert.ok(forms.some(entry => entry.id === form.id));
     assert.deepEqual(store.read(), before);
     assert.deepEqual(store.history(), history);
   } finally {
