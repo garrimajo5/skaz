@@ -194,6 +194,7 @@ const batches = {
   'sage-advice-cover-and-attacks': coverAndAttackSpellIds,
   [hitPointBatch]: hitPointSpellIds,
   'stabilization-and-death-ward': stabilizationSpellIds,
+  'revival-deadlines': ['srd51:2014:spell:revivify', 'srd51:2014:spell:raise-dead'],
   'water-options-and-movement': waterOptionSpellIds,
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
