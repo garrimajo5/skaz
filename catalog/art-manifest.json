@@ -5020,7 +5020,7 @@
     },
     {
       "id": "srd51:2014:spell:acid-arrow",
-      "contentSha256": "99655710e5db697fa292b76ffe369f2a033fa4896d59d5eec390eb5de8ac0311",
+      "contentSha256": "b7abc760c39f66680ba6975f0d4d6f25295ce72e22ec80ea8409acd350e2f000",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15624,7 +15624,7 @@
     },
     {
       "id": "srd51:2014:spell:scorching-ray",
-      "contentSha256": "16df3dc693f23ab592d571c1ae30250fa3fc56a7fa927d54f64eb6371320ba0b",
+      "contentSha256": "ba2a16582b140d0cb108584b94703d8f0cb3522da3f090067f0ba966f0ec284a",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -17252,7 +17252,7 @@
     },
     {
       "id": "srd51:2014:spell:fire-shield",
-      "contentSha256": "502db087345e8a0b68b8261a05a520db4c4016d8520b9bb222562b2ba1770fbb",
+      "contentSha256": "a80e68eff84b5479db34a021aaf7a69fb52f2bef184007c9c73d0fa60e19f8ba",
       "status": "accepted",
       "version": 1,
       "crop": {
