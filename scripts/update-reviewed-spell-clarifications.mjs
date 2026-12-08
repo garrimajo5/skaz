@@ -2,7 +2,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
-import { bundledCatalog } from '../server/bundled-catalog.mjs';
+import { bundledCatalog, reviewedSupplementalUpgrades } from '../server/bundled-catalog.mjs';
 import { isKnownBundledUpgrade, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 
 export const spellIds = [
@@ -58,6 +58,12 @@ export const sageAdviceDamageAndActionSpellIds = [
   'srd51:2014:spell:guardian-of-faith',
   'srd51:2014:spell:stinking-cloud',
 ];
+export const sageAdviceAreaEntrySpellIds = [
+  'srd51:2014:spell:moonbeam',
+  'phb:2014:spell:cloud-of-daggers',
+  'srd51:2014:spell:spirit-guardians',
+];
+const areaEntryBatch = 'sage-advice-area-entry';
 const batches = {
   divination: spellIds,
   'teleportation-and-control': teleportationAndControlSpellIds,
@@ -71,6 +77,7 @@ const batches = {
   'sage-advice-spell-details': sageAdviceSpellDetailIds,
   'sage-advice-conjuration': sageAdviceConjurationSpellIds,
   'sage-advice-damage-and-actions': sageAdviceDamageAndActionSpellIds,
+  [areaEntryBatch]: sageAdviceAreaEntrySpellIds,
 };
 
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
@@ -79,12 +86,19 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
   const ids = batches[batch];
 
   const { bundle, upgrades } = bundledCatalog();
-  const prior = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
-  const selected = catalog => validateCatalog({ schemaVersion: 1, entries: catalog.entries.filter(entry => ids.includes(entry.id)) });
-  const previousCards = selected(prior);
-  const targets = selected(bundle).map(next => {
+  const readCatalog = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
+  const prior = readCatalog(batch === areaEntryBatch
+    ? 'history/2026-12-08/spell-area-entry-prior.json'
+    : 'history/2026-11-28/bundled-catalog.json');
+  const currentEntries = batch === areaEntryBatch
+    ? [...bundle.entries, ...readCatalog('phb-2014-spell-summaries-2-5.json').entries]
+    : bundle.entries;
+  const selected = entries => validateCatalog({ schemaVersion: 1, entries: entries.filter(entry => ids.includes(entry.id)) });
+  const previousCards = selected(prior.entries);
+  const knownUpgrades = batch === areaEntryBatch ? [...upgrades, ...reviewedSupplementalUpgrades()] : upgrades;
+  const targets = selected(currentEntries).map(next => {
     const previous = previousCards.find(entry => entry.id === next.id);
-    if (!isKnownBundledUpgrade(previous, next, upgrades)) throw new Error('Missing reviewed version pair for ' + next.id);
+    if (!isKnownBundledUpgrade(previous, next, knownUpgrades)) throw new Error('Missing reviewed version pair for ' + next.id);
     return mode === '--rollback' ? { from: next, to: previous } : { from: previous, to: next };
   });
   if (targets.length !== ids.length) throw new Error('Missing bundled catalog card');

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:spell:moonbeam",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Лунный луч",
+        "en": "Moonbeam"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=166",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 166.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nЦилиндр тусклого света радиусом 5 и высотой 40 футов. Когда существо впервые за ход входит в область или начинает там ход, спасбросок Телосложения: 2d10 урона излучением при провале, половина при успехе. Перевёртыш бросает с помехой; провал возвращает его в исходную форму и запрещает менять её, пока он в свете. В последующие ходы действием можно двигать луч до 60 футов в любом направлении. Ячейка выше 2-го: +1d10 за каждый уровень.\nМатериальный компонент: несколько семян луносемянника и кусочек опалесцирующего полевого шпата.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 120
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "phb:2014:spell:cloud-of-daggers",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Облако кинжалов",
+        "en": "Cloud of Daggers"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/spells/2327-cloud-of-daggers",
+        "title": "Player's Handbook",
+        "version": "Книга игрока 2014; указатель WotC и правила DnD.su 5e14, dndsu:spells:190; сверка 2026-12-07",
+        "usage": "original-summary",
+        "terms": "Авторская сводка СКАЗ. Ссылка ведёт на издательскую карточку редакции 2014."
+      },
+      "text": "Выбери точку в пределах 60 фт. Вокруг неё возникает куб вращающихся кинжалов с ребром 5 фт. Существо получает 4к4 рубящего урона, если начинает там ход или впервые за ход входит в куб. Спасброска нет. На сетке куб может захватывать несколько клеток, если мастер не привязывает зоны к клеткам.\nКаждый круг ячейки выше 2-го прибавляет 2к4 к урону.\nМатериал: осколок стекла.\nСписки классов в Книге игрока 2014: бард, волшебник, колдун, чародей.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Концентрация, до 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:spirit-guardians",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Духовные стражи",
+        "en": "Spirit Guardians"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-three subset v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 182.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 действие. Дистанция: На себя. Компоненты: M, S, V. Длительность: Концентрация, До 10 минут.\nДухи окружают тебя на 15 футов. При наложении исключи любое число видимых существ. Скорость затронутых целей в области вдвое; при первом входе за ход или начале своего хода внутри — спасбросок Мудрости. Провал: 3d8 излучением при добром/нейтральном мировоззрении заклинателя или некротическим уроном при злом, успех — половина. Ячейка выше 3-го: +1d8 за уровень. Используется условие срабатывания редакции 2014.\nМатериальный компонент: священный символ.",
+      "links": [
+        "srd51:2014:mechanic:concentration"
+      ],
+      "spell": {
+        "level": 3,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    }
+  ]
+}

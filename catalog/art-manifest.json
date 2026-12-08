@@ -15096,7 +15096,7 @@
     },
     {
       "id": "srd51:2014:spell:moonbeam",
-      "contentSha256": "c77902b28d7599da9d5ccacc8982068fe812b3e7256d85ba4584ed966e289705",
+      "contentSha256": "302c84c141239c00b9a1fcdea0d4e815abed9aa8e57f6dc7d963231b15821f3f",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16108,7 +16108,7 @@
     },
     {
       "id": "srd51:2014:spell:spirit-guardians",
-      "contentSha256": "ba12487ffc8e086e013af2b4529e4417294fd2db5302fa7b32ef06d317ae2acc",
+      "contentSha256": "d84116891da019c6b98764f9dc8af951e57a6fcbeb4455220c1d7bfd8d37b422",
       "status": "accepted",
       "version": 1,
       "crop": {

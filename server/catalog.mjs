@@ -3,7 +3,7 @@ import Casting from '../client/casting.js';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {readFileSync} from 'node:fs';
-import { bundledCatalog, validateBundledInstall } from './bundled-catalog.mjs';
+import { bundledCatalog, reviewedSupplementalUpgrades, validateBundledInstall } from './bundled-catalog.mjs';
 import { AppError } from './state.mjs';
 
 const spellIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-spells.index.json',import.meta.url),'utf8'));
@@ -221,7 +221,7 @@ export function isReviewedCatalogEntry(entry) {
         byId.set(card.id, card);
       }
     }
-    reviewedBundle = {byId, upgrades};
+    reviewedBundle = {byId, upgrades:[...upgrades, ...reviewedSupplementalUpgrades()]};
   }
   const current = reviewedBundle.byId.get(entry?.id);
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, reviewedBundle.upgrades)));
