@@ -12379,13 +12379,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=126",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five support v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five support v1; проверка прорицания и ответов извне 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 126.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "840a56a9b53e4347fb893fd0354706b39a0e6f0e4694d9c7eab5d272f10232a7"
+    "contentSha256": "3add4a3869bdf1566a6c54edc08d222c2caaa271b0ed62e07147fcefc757c3d3"
   },
   {
     "id": "srd51:2014:spell:commune-with-nature",
@@ -12398,13 +12398,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=126",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка прорицания и ответов извне 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 126.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "7b177c9e8c57a8319ecd80cd1fd2ce443ad42654b8ff46bdbdb1609b8e6818cd"
+    "contentSha256": "95377c83bd5e265b0638528b46c797d22cd645b05ee1eef10caa9dec97db3b17"
   },
   {
     "id": "srd51:2014:spell:comprehend-languages",
@@ -12607,13 +12607,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=129",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1",
+      "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка прорицания и ответов извне 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 129.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "8b9077854ef4e46a19ce375d29f6f9556458224a8461547d6a1a5f6f18230a3f"
+    "contentSha256": "79a034386316f351a602db180159190f7225a704b3ffde794e7aa01564d099c8"
   },
   {
     "id": "srd51:2014:spell:contagion",
@@ -13139,13 +13139,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=136",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-four subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка прорицания и ответов извне 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 136.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "c045bc0967ec6a8194648113518f7538284cd94484e1663cccae88c88c70496f"
+    "contentSha256": "f80015af10f363071078e1f6a264b322d0acf03d7429587d94150b25b1174440"
   },
   {
     "id": "srd51:2014:spell:divine-favor",

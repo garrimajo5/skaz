@@ -340,6 +340,12 @@ const batches = {
     'srd51:2014:spell:locate-object',
     'srd51:2014:spell:locate-creature',
   ],
+  'divination-and-outside-answers': [
+    'srd51:2014:spell:divination',
+    'srd51:2014:spell:commune',
+    'srd51:2014:spell:commune-with-nature',
+    'srd51:2014:spell:contact-other-plane',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
