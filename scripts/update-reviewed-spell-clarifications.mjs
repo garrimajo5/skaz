@@ -468,6 +468,11 @@ const batches = {
     'srd51:2014:spell:sacred-flame',
     'srd51:2014:spell:vicious-mockery',
   ],
+  'group-healing-and-supplies': [
+    'srd51:2014:spell:prayer-of-healing',
+    'srd51:2014:spell:beacon-of-hope',
+    'srd51:2014:spell:create-food-and-water',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };

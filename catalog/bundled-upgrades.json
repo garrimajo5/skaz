@@ -1456,5 +1456,23 @@
     "fromSha256": "7f49736b89a8da10f4a4c282f47f6078867fabf1c7599d47378eb74e36bebbdd",
     "toSha256": "650ce792fd121516fe8360f1ec2544c1a268f981b6d83b163287c9653583fbdc",
     "reason": "Объясняет слышимость, полный успех спасброска и срок одной помехи."
+  },
+  {
+    "id": "srd51:2014:spell:prayer-of-healing",
+    "fromSha256": "d2865309d8c37a322e9cffdb06cb8c3b579a74014ba007be1a6933e76325f0b7",
+    "toSha256": "216cdb13daf487a80e616988583c0058b9c06ba3da4b63dd0b74c23f11a2dfc5",
+    "reason": "Выделяет время для группы, допустимые цели и пример усиления ячейкой."
+  },
+  {
+    "id": "srd51:2014:spell:beacon-of-hope",
+    "fromSha256": "a3555bb95dd55ed4d5fe72e50d321b2f56e66120d7da3c2a374c8fd0954b323c",
+    "toSha256": "1c5695756435336fd09b01e0a65711552d04541a1a43a2b41cb159a86d48c168",
+    "reason": "Отличает наложение от получения лечения и показывает максимум броска."
+  },
+  {
+    "id": "srd51:2014:spell:create-food-and-water",
+    "fromSha256": "5af76c9210a85e9db993ef2e411d455ee5bee24d9d8d6590bfc693934af775f3",
+    "toSha256": "1b9149cfc4ac61d4f1fb183a52cc8eeaa7533feda62f8facfe02f4146738c277",
+    "reason": "Показывает полный выход ресурсов, предел запаса и различный срок пригодности."
   }
 ]

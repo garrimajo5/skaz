@@ -10828,7 +10828,7 @@
     },
     {
       "id": "srd51:2014:spell:beacon-of-hope",
-      "contentSha256": "a3555bb95dd55ed4d5fe72e50d321b2f56e66120d7da3c2a374c8fd0954b323c",
+      "contentSha256": "1c5695756435336fd09b01e0a65711552d04541a1a43a2b41cb159a86d48c168",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13996,7 +13996,7 @@
     },
     {
       "id": "srd51:2014:spell:create-food-and-water",
-      "contentSha256": "5af76c9210a85e9db993ef2e411d455ee5bee24d9d8d6590bfc693934af775f3",
+      "contentSha256": "1b9149cfc4ac61d4f1fb183a52cc8eeaa7533feda62f8facfe02f4146738c277",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -15272,7 +15272,7 @@
     },
     {
       "id": "srd51:2014:spell:prayer-of-healing",
-      "contentSha256": "d2865309d8c37a322e9cffdb06cb8c3b579a74014ba007be1a6933e76325f0b7",
+      "contentSha256": "216cdb13daf487a80e616988583c0058b9c06ba3da4b63dd0b74c23f11a2dfc5",
       "status": "accepted",
       "version": 1,
       "crop": {
