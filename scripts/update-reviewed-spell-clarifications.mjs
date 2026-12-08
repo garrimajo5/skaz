@@ -244,6 +244,11 @@ const batches = {
     'srd51:2014:spell:spider-climb',
     'srd51:2014:spell:gaseous-form',
   ],
+  'alarm-and-lock-boundaries': [
+    'srd51:2014:spell:alarm',
+    'srd51:2014:spell:arcane-lock',
+    'srd51:2014:spell:knock',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
