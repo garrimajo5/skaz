@@ -31,7 +31,7 @@ test('the reviewed 2014 cards retain the checked limits and materials', () => {
   assert.match(current.get(active).text, /Обычная беседа во сне сама по себе не наносит урона/);
   assert.match(current.get(active).text, /Кошмарный посланник может произнести до 10 слов/);
   assert.match(current.get(active).text, /3к6 психического урона при пробуждении/);
-  assert.match(current.get(second).text, /Первый провал вызывает страх, а не урон/);
+  assert.match(current.get(second).text, /Первый провал накладывает состояние «Испуганный»/);
   assert.match(current.get(second).text, /в конце каждого своего хода/);
   assert.match(current.get(second).text, /5к10/);
   assert.match(current.get(third).text, /двойник остаётся до конца действия заклинания/);

@@ -1124,7 +1124,7 @@
   {
     "id": "srd51:2014:spell:phantasmal-killer",
     "fromSha256": "65c10def92bbecc7c195d7182d0c0d5e68ae3ab9672647bd2501aace9f931f83",
-    "toSha256": "9fe6ee193a6437891cfec8d3f1c214afecef4c5a12838c6ee33fc560931cd2a3",
+    "toSha256": "fe286543248287a8bb64597d1babf641b97344a8fe5c1fe071da1b60127225d7",
     "reason": "Различает два броска, разные эффекты и масштабирование на 5-м круге."
   },
   {
