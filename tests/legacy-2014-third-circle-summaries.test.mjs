@@ -36,7 +36,9 @@ test('the 18 entries close the indexed third circle with internal summon statist
     assert.equal(card.name.ru,row.ru);
     assert.ok(isReviewedCatalogEntry(card));
     assert.equal(isReviewedCatalogEntry({...card,text:card.text+' Другая версия.'}),false);
-    assert.deepEqual(card.links,[],card.id);
+    const expectedLinks=card.id==='legacy:2014:spell:summon-lesser-demons'
+      ? ['srd51:2014:mechanic:concentration','srd51:2014:monster:dretch','srd51:2014:monster:quasit'] : [];
+    assert.deepEqual(card.links,expectedLinks,card.id);
   }
   assert.deepEqual(observed,new Set(gap.map(row=>row.id)));
   assert.match(bySlug('summon-fey').text,/12 \+ круг ячейки.*30 \+ 10/s);
