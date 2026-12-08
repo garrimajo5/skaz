@@ -5,11 +5,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { spellMaterialReferences } from '../server/spell-material-references.mjs';
-import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { animalFriendshipSpellId, darkvisionReferenceIds, phbErrataNoteSpellIds, phbSpellBoundaryIds, phbTargetsAndSummonsSpellIds, sageAdviceSpellIds, spellIds, teleportationAndControlSpellIds, wardAndSlowSpellIds, updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const oldBundle = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const allowlisted = entry => spellIds.includes(entry.id);
-const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId, ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds, ...phbSpellBoundaryIds, ...darkvisionReferenceIds]);
+const reviewedIds = new Set([...spellIds, ...teleportationAndControlSpellIds, animalFriendshipSpellId,
+  ...wardAndSlowSpellIds, ...phbErrataNoteSpellIds, ...phbTargetsAndSummonsSpellIds,
+  ...phbSpellBoundaryIds, ...darkvisionReferenceIds, ...sageAdviceSpellIds]);
 const selected = entry => reviewedIds.has(entry.id);
 const reviewedCards = validateCatalog(bundledCatalog().bundle).filter(selected);
 const priorBundleEntries = validateCatalog(oldBundle);
@@ -30,6 +32,38 @@ function fixture(t, changes = entries => entries) {
   const rows = () => database.prepare('SELECT * FROM catalog_entries ORDER BY id').all();
   return { database, catalog, rows };
 }
+
+test('2014 Sage Advice explains dispelling one target and suppression of fright', t => {
+  const [dispel, heroism] = sageAdviceSpellIds.map(id => reviewedCards.find(entry => entry.id === id));
+  assert.match(dispel.text, /«Благословение» действует на троих, двое остальных сохраняют его/);
+  assert.match(dispel.text, /сработать сразу после появления эффекта/);
+  assert.match(dispel.text, /Урон и лечение от мгновенного заклинания уже произошли и сохраняются/);
+  assert.match(heroism.text, /подавляет уже действующий испуг на время заклинания/);
+  assert.match(heroism.text, /испуга ещё не истёк и его не сняли/);
+  assert.match(heroism.text, /выбирает прежнее или новое значение/);
+  for (const card of [dispel, heroism]) {
+    const old = priorById.get(card.id);
+    assert.ok(card.text.startsWith(old.text + '\nРазъяснение Sage Advice для правил 2014. '));
+    assert.deepEqual(card.spell, old.spell);
+    assert.deepEqual({ ...card.source, version: old.source.version }, old.source);
+  }
+  const { database, catalog, rows } = fixture(t);
+  updateReviewedSpellClarifications(database, '--apply', 'darkvision-reference');
+  const before = rows();
+  const update = mode => updateReviewedSpellClarifications(database, mode, 'sage-advice-dispel-and-heroism');
+  assert.deepEqual(new Set(update('--preview').pending), new Set(sageAdviceSpellIds));
+  assert.deepEqual(rows(), before);
+  assert.equal(update('--apply').changed, 2);
+  assert.equal(update('--apply').changed, 0);
+  const lookup = id => catalog.lookup(new URLSearchParams({ id }));
+  assert.deepEqual(lookup(dispel.id).related.map(card => card.id),
+    ['srd51:2014:spell:bless', 'srd51:2014:spell:counterspell']);
+  assert.deepEqual(lookup(heroism.id).related.map(card => card.id),
+    ['srd51:2014:mechanic:frightened']);
+  assert.equal(update('--rollback').changed, 2);
+  assert.deepEqual(rows(), before);
+  assert.equal(update('--rollback').changed, 0);
+});
 
 test('Darkvision opens the shared rule and its magical darkness exception', t => {
   const [spellId, ruleId] = darkvisionReferenceIds;

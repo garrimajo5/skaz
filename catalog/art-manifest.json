@@ -6472,7 +6472,7 @@
     },
     {
       "id": "srd51:2014:spell:dispel-magic",
-      "contentSha256": "fc0beb6431ab4ce65653a2663804c3a81595de894582fc1a55d4b0d8ec457af6",
+      "contentSha256": "d51be101f7ccc301eb2cb1cf4293cf04efe6570fe734a3196487032d5a391f0e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13424,7 +13424,7 @@
     },
     {
       "id": "srd51:2014:spell:heroism",
-      "contentSha256": "5c740849a465f1c5662af3e994ae0b6730e38196a6c830000a61fdd77affd876",
+      "contentSha256": "1282c0d52d9e9f10056377fdac1ebb7d73c9087e822a0ed3b156219cee1aa83b",
       "status": "accepted",
       "version": 1,
       "crop": {
