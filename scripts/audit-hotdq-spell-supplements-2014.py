@@ -58,6 +58,30 @@ def shipped_cards(repo):
     return by_name
 
 
+def read_spell_page(page, references, location):
+    typographic_headings = set()
+
+    def visit(text, _matrix, _text_matrix, font, _size):
+        if text.strip() and font and str(font.get('/BaseFont', '')).endswith('+MrsEavesSmallCaps'):
+            typographic_headings.add(text.strip())
+
+    text = page.extract_text(visitor_text=visit)
+    headings = [(name, int(level or '0')) for name, level in HEADING.findall(text)]
+    if len(headings) != len(re.findall(r'^Casting Time:', text, re.M)):
+        raise ValueError(f'Missed spell heading: {location}')
+    if {name for name, _ in headings} != typographic_headings - {'Spells', *references}:
+        raise ValueError(f'Unclassified spell heading: {location}')
+    return text, headings, typographic_headings.intersection(references)
+
+
+def add_spell_locators(locators, cards, headings, number):
+    for name, level in headings:
+        card = cards[EXPLICIT_ALIASES.get(name, name)]
+        if name in locators or card['level'] != level:
+            raise ValueError(f'Duplicate heading or changed spell level: {name}')
+        locators[name] = {'spellId': card['id'], 'level': level, 'page': number}
+
+
 def inspect_pdf(capture, source, cards):
     filename, locator, sha, release, first, last, expected_count, staff_page = source
     raw = (capture / filename).read_bytes()
@@ -73,26 +97,15 @@ def inspect_pdf(capture, source, cards):
     animal_friendship_page = None
     page_hashes = []
     for number in range(first, last + 1):
-        typographic_headings = set()
-
-        def visit(text, _matrix, _text_matrix, font, _size):
-            if text.strip() and font and str(font.get('/BaseFont', '')).endswith('+MrsEavesSmallCaps'):
-                typographic_headings.add(text.strip())
-
-        raw_page = pages[number - 1].extract_text(visitor_text=visit)
+        raw_page, headings, cross_references = read_spell_page(
+            pages[number - 1], REFERENCES, f'{filename} page {number}')
         page_hashes.append(digest(' '.join(raw_page.split()).encode('utf-8')))
-        headings = HEADING.findall(raw_page)
-        if len(headings) != len(re.findall(r'^Casting Time:', raw_page, re.M)):
-            raise ValueError(f'Missed spell heading: {filename} page {number}')
-        heading_names = {name for name, _ in headings}
-        if heading_names != typographic_headings - {'Spells', *REFERENCES}:
-            raise ValueError(f'Unclassified spell heading: {filename} page {number}')
-        if 'Animal Friendship' in heading_names:
+        if any(name == 'Animal Friendship' for name, _ in headings):
             block = raw_page.split('\nAnimal Friendship\n', 1)[1].split('\nAntimagic Shell\n', 1)[0]
             if not re.search(r'one additional beast for each slot level above 1st', ' '.join(block.split())):
                 raise ValueError(f'Animal Friendship upcast changed: {filename}')
             animal_friendship_page = number
-        for label in sorted(typographic_headings & REFERENCES.keys()):
+        for label in sorted(cross_references):
             name, scope, pattern = REFERENCES[label]
             block = raw_page.split('\n' + label + '\n', 1)[1]
             if label in references or not re.match(r'where this spell is referenced .*?' + pattern,
@@ -100,13 +113,10 @@ def inspect_pdf(capture, source, cards):
                 raise ValueError(f'Unconfirmed cross-reference: {filename} {label}')
             references[label] = {'spellId': cards[name]['id'], 'level': cards[name]['level'],
                                  'page': number, 'scope': scope}
-        for name, level in headings:
-            card = cards[EXPLICIT_ALIASES.get(name, name)]
-            if name in locators or card['level'] != int(level or '0') or card['level'] > 5:
-                raise ValueError(f'Duplicate heading or changed spell level: {name}')
-            locators[name] = {'spellId': card['id'], 'level': card['level'], 'page': number}
-    if len(locators) != expected_count or references.keys() != REFERENCES.keys() or not animal_friendship_page:
-        raise ValueError(f'Unexpected heading count: {filename}')
+        add_spell_locators(locators, cards, headings, number)
+    if (len(locators) != expected_count or references.keys() != REFERENCES.keys() or not animal_friendship_page
+            or any(row['level'] > 5 for row in locators.values())):
+        raise ValueError(f'Unexpected heading count or level: {filename}')
     cost_text = ' '.join(pages[staff_page - 1].extract_text().split())
     costs = {name: int(charges) for name, charges in re.findall(
         r'(Burning Hands|Fireball|Wall of Fire) \((\d) charges?\)', cost_text, re.I)}
