@@ -6,6 +6,8 @@ export const reviewedMaterialSetSha256='48f518251495e6fd8b9eaf44d39106108793f854
 const reviewedSupplementalMaterialSets={
  phb:'493915e4bd08178af1eb4bd791027f0d60744dd641156b771a59b58c1ec7e52e',
  eepc:'8611e6cf7d43d40d639e6851ee61917590bb2931e8dc0c86d91188ea9d562501',
+ tce:'1d2932eb7c2586aff9d81e2b7d5cf140345e17252144ea9da2b39d5ae7eaa9ef',
+ xge:'edd11b3f5643f3726e1985b35ed39fea0ffe9547ac3a0a1b656b1ba64bc60fe4',
 };
 const hash=text=>createHash('sha256').update(text).digest('hex');
 
