@@ -12113,13 +12113,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка видимости и направления ветра 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 123.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "651edaec0f80f854c8c6f3a591cdb72fc9a707a4801ff229d2f383716f9ae325"
+    "contentSha256": "057a10e1e2eb49f43b1b62f8dcdbf7a95a187120e8a0da479a2a0f0d2653b8b3"
   },
   {
     "id": "srd51:2014:spell:branding-smite",
@@ -13880,13 +13880,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=146",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-one exploration subset v1; проверка видимости и направления ветра 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 146.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "55e6f078e352ee5d5a34608aafdf2ba08af3885f6d0e4ec0135f35f918a27e99"
+    "contentSha256": "6c305efebf6db7d1d17eb3d86eda35c55442fc6995b7f2f5cdec53616f51a2c1"
   },
   {
     "id": "srd51:2014:spell:forbiddance",
@@ -14298,13 +14298,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=152",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz level-two subset v1",
+      "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка видимости и направления ветра 2014; 2026-12-08",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 152.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "5672db0940dfeb9b467ec800b444f71cda9dd21454c16dc9fd5a79f4ed2a3b0f"
+    "contentSha256": "12df10b25cb015b85317e826b5f3dbb141b10a8a15dad2ac970631a9c824534b"
   },
   {
     "id": "srd51:2014:spell:hallow",

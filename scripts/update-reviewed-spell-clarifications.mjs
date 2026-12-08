@@ -261,6 +261,11 @@ const batches = {
     'srd51:2014:spell:dancing-lights',
     'srd51:2014:spell:continual-flame',
   ],
+  'visibility-and-wind-lines': [
+    'srd51:2014:spell:fog-cloud',
+    'srd51:2014:spell:gust-of-wind',
+    'srd51:2014:spell:blur',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
