@@ -11840,7 +11840,7 @@
     },
     {
       "id": "srd51:2014:spell:blink",
-      "contentSha256": "6d77da4aee44a4e62a01a896859fd534c26e870948d83d887a59b92dfdb7cac2",
+      "contentSha256": "3d236a0917c7844e44ee85a078e9161f101adf405fd09a5a868088ddc6d6bc00",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16900,7 +16900,7 @@
     },
     {
       "id": "srd51:2014:spell:creation",
-      "contentSha256": "330ec9599108aa80b2633fb8c7c052304a45fe603578ebe8f419dbbcd1622b50",
+      "contentSha256": "ea88e5d736e5b69b91770e2d86bef383e222c0efee9ea8323266a14c12fae657",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18396,7 +18396,7 @@
     },
     {
       "id": "srd51:2014:spell:secret-chest",
-      "contentSha256": "fe1292bb644f5b07073d936574d3a44457bbd889c01a9f600a712671afc9a263",
+      "contentSha256": "1702ed0144f821ad2adf2751827791342a67eeabd5e4025653e70564cc0db45e",
       "status": "accepted",
       "version": 1,
       "crop": {
