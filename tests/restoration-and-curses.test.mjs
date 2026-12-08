@@ -41,7 +41,7 @@ test('2014 restoration selects one result and curse removal distinguishes a curs
   assert.match(options[3], /уменьшение одной характеристики/);
   assert.match(options[4], /одного эффекта, уменьшающего максимум хитов/);
   assert.match(rc.text, /одного существа или предмета.*Все проклятия.*настройка владельца разрывается.*проклятие на нём сохраняется/);
-  assert.match(stock.get(memory).text, /Снятие проклятия или Высшее восстановление возвращает настоящую память/);
+  assert.match(stock.get(memory).text, /«Снятие проклятия» или «Высшее восстановление» возвращает настоящую память/);
   for (const id of [restore,remove]) assert.deepEqual(stock.get(id).spell, previous.get(id).spell);
   const [dust] = spellMaterialReferences([gt,rc]);
   assert.equal(dust.catalogId, restore);

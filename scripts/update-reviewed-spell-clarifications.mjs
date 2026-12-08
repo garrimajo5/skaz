@@ -197,6 +197,7 @@ const batches = {
   'revival-deadlines': ['srd51:2014:spell:revivify', 'srd51:2014:spell:raise-dead'],
   'reincarnation-reference': ['srd51:2014:spell:reincarnate'],
   'restoration-and-curses': ['srd51:2014:spell:greater-restoration', 'srd51:2014:spell:remove-curse'],
+  'curse-options-and-memory': ['srd51:2014:spell:bestow-curse', 'srd51:2014:spell:modify-memory'],
   'water-options-and-movement': waterOptionSpellIds,
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,

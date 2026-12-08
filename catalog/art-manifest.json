@@ -12456,7 +12456,7 @@
     },
     {
       "id": "srd51:2014:spell:bestow-curse",
-      "contentSha256": "0d49d4a3df42e8c405d08b6db1802e233839195f1dc53626bdb2b3eb05b04f32",
+      "contentSha256": "b2017be47b240db7ef8fd3b2dc68221fc01d02d73e768923b32da6da9e07a14d",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18000,7 +18000,7 @@
     },
     {
       "id": "srd51:2014:spell:modify-memory",
-      "contentSha256": "413dc64f9c0d3dc4f68cc9f59cf37a82fe90e58a14aacae13cc7d4ea7bd53de1",
+      "contentSha256": "1619d6778797deb32599b7877365814430c5a42e4a60ac6e9f4dbf6bd0fb186b",
       "status": "accepted",
       "version": 1,
       "crop": {

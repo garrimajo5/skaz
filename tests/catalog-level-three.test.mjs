@@ -28,7 +28,7 @@ test('2014 third-level rules retain timing, material costs and higher-slot excep
  assert.equal(get('Plant Growth').spell.castingTime,'1 действие или 8 часов');assert.match(get('Plant Growth').text,/4 фута/);
  assert.equal(get('Glyph of Warding').spell.duration,'Пока не рассеяно или не сработает');assert.match(get('Glyph of Warding').text,/200 зм, расходуются/);
  assert.match(get('Revivify').text,/300 зм, расходуются/);assert.match(get('Revivify').text,/не более минуты/);
- assert.match(get('Bestow Curse').text,/С 5-го уровня ячейки концентрация не требуется/);assert.match(get('Remove Curse').text,/настройка владельца разрывается.*проклятие на нём сохраняется/);
+ assert.match(get('Bestow Curse').text,/Начиная с ячейки 5-го круга концентрация не требуется/);assert.match(get('Remove Curse').text,/настройка владельца разрывается.*проклятие на нём сохраняется/);
  assert.deepEqual(get('Tongues').spell.components,['M','V']);assert.deepEqual(get('Hypnotic Pattern').spell.components,['M','S']);
  assert.match(get('Tiny Hut').text,/согласуй с мастером/);assert.ok(audit.limitations.some(x=>x.includes('ambiguous')));
 });
