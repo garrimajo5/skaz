@@ -285,6 +285,11 @@ const batches = {
     'srd51:2014:spell:tongues',
     'srd51:2014:spell:magic-mouth',
   ],
+  'spell-attacks-and-weapon-enchantment': [
+    'srd51:2014:spell:flame-blade',
+    'srd51:2014:spell:flaming-sphere',
+    'srd51:2014:spell:magic-weapon',
+  ],
   'illusion-effect-boundaries': illusionEffectSpellIds,
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
