@@ -268,7 +268,7 @@
     },
     {
       "id": "srd51:2014:spell:magic-missile",
-      "contentSha256": "0b5c36ebf317566fe17c5b9bc33ee54e8d50d582db1119e38c7e343d70d427ef",
+      "contentSha256": "1a34f978feb21ebda5e1d51439b29fd98342b1188ca0a573fdeee993c3a94a58",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -9288,7 +9288,7 @@
     },
     {
       "id": "srd51:2014:spell:alter-self",
-      "contentSha256": "3ec41fc8a0f9dc65d7610490139ed56b4201d5c76e8c833cd9640acc35f19bb6",
+      "contentSha256": "8161cb911400813dc731f31d5b31ea2374269942a1f1596f1459b9c8b9d13c69",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -13380,7 +13380,7 @@
     },
     {
       "id": "srd51:2014:spell:hellish-rebuke",
-      "contentSha256": "a6fe567dfa1a73e781424ae14e3b629c125e82c75bf612b2d9437b8ccd20aa3f",
+      "contentSha256": "102ab6ef1632ba8a5a2c9ad3bd427fefd94a633827b86772245a136098eb3e48",
       "status": "accepted",
       "version": 1,
       "crop": {
