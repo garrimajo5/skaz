@@ -66,10 +66,10 @@ test('XGE print errata binds four pages to source 109 while digital cards stay r
   assert.equal(errata.approvedDenominator, null);
 });
 
-test('all four publisher corrections are readable in the installed 2014 rules', t => {
+test('all four publisher corrections are readable in the 2014 rules installed in a test database', t => {
   const report = JSON.parse(read('catalog/xge-spell-errata-2014.json'));
   const rules = {
-    'healing-use-limit': { slug: 'healing-spirit', text: /1 \+ модификатор.*минимум два раза/ },
+    'healing-use-limit': { slug: 'healing-spirit', text: /1 \+ модификатор.*минимум два раза\. Израсходовав этот запас, дух исчезает/ },
     'dismissal-origin': { slug: 'holy-weapon', text: /в радиусе 30 фт от оружия/ },
     'unreducible-self-damage': { slug: 'life-transference', text: /некротического урона, который нельзя уменьшить/ },
     'upcast-die-size': { slug: 'mind-spike', text: /выше 2-го прибавляет 1к8 к урону/ },
