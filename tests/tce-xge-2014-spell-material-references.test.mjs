@@ -32,13 +32,14 @@ test('every installed Tasha and Xanathar material card is bound to the exact sou
 });
 
 test('silver and gold are distinguished from the way a material is consumed',()=>{
- const rows=spellMaterialReferences(['booming-blade','green-flame-blade','summon-celestial','ceremony','snare',
+ const rows=spellMaterialReferences(['booming-blade','green-flame-blade','summon-celestial','summon-construct','ceremony','snare',
    'summon-greater-demon','summon-lesser-demons','create-homunculus','soul-cage','dream-of-the-blue-veil'].map(card));
  const get=slug=>rows.find(row=>row.catalogId===id(slug)).materials;
  assert.match(get('booming-blade').price.text,/1 см/);
  assert.equal(get('green-flame-blade').consumption.kind,'retained');
  assert.match(get('summon-celestial').price.text,/500 зм/);
  assert.equal(get('summon-celestial').consumption.kind,'retained');
+ assert.match(get('summon-construct').description,/Затейливая шкатулка/);
  assert.equal(get('ceremony').price.text,'Серебряный порошок стоимостью 25 зм.');
  assert.equal(get('ceremony').consumption.kind,'consumed');
  assert.equal(get('ceremony').note,undefined);
