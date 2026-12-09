@@ -21,6 +21,7 @@ INPUTS = (
     'catalog/srd51-wands.json',
     'catalog/artificer-errata-scopes-2014.json',
 )
+TRAVEL_ITEMS_SNAPSHOT = 'catalog/history/2026-12-09/srd51-travel-items.json'
 
 
 def verify_pdf(path, sha256, pages):
@@ -76,7 +77,10 @@ def build(folder):
             'normalizedSectionSha256': digest(selected.encode('utf-8')),
         })
 
-    inputs = {name: (ROOT / name).read_text(encoding='utf-8') for name in INPUTS}
+    inputs = {
+        name: (ROOT / (TRAVEL_ITEMS_SNAPSHOT if name == INPUTS[0] else name)).read_text(encoding='utf-8')
+        for name in INPUTS
+    }
     bag = next(row for row in json.loads(inputs[INPUTS[0]])['entries']
                if row['id'] == 'srd51:2014:item:bag-of-holding')
     wand = next(row for row in json.loads(inputs[INPUTS[1]])['entries']
