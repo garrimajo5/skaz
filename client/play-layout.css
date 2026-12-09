@@ -1364,7 +1364,7 @@ body[data-page="play"] .play-layout { display: block; }
 }
 
 .play-turn-card { display: contents; }
-.play-rail-heading, .play-turn-hint { display: none; }
+.play-rail-heading, .play-turn-heading, .play-turn-hint { display: none; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   body[data-page="play"] .play-screen {
@@ -1404,6 +1404,25 @@ body[data-page="play"] .play-layout { display: block; }
     background: var(--workspace-play-card-bg, var(--panel));
   }
   .play-turn-card { row-gap: 10px; }
+  .play-turn-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .play-turn-heading .play-rail-heading {
+    overflow-wrap: anywhere;
+  }
+  .play-turn-mode {
+    display: grid;
+    text-align: end;
+    color: var(--muted);
+    font-size: var(--ui-small);
+  }
+  /* Both labels reserve the same space so starting combat keeps the counters in place. */
+  .play-turn-mode > span { grid-area: 1 / 1; visibility: hidden; }
+  .play-turn-mode[data-in-battle="false"] > [data-turn-mode-label="outside"],
+  .play-turn-mode[data-in-battle="true"] > [data-turn-mode-label="active"] { visibility: visible; }
   .play-turn-card .play-turn-counts { gap: clamp(3px, calc(1.6vw - 15px), 7px); }
   .play-turn-card .play-turn-counts button {
     flex: 1 1 min-content;

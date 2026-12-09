@@ -1317,11 +1317,14 @@ test('the common picker viewport follows the keyboard area and clears on close o
 test('a manual battle switches the controls in the heading without repainting Quick Access',async()=>{
  const h=harness({environment:{render:()=>assert.fail('The round controls should update without rendering Quick Access')}});
  const start=h.get('play-battle-toggle'),round=h.get('play-next-round'),end=h.get('play-battle-end');
+ const mode=h.get('play-turn-mode');
+ assert.match(h.api.view(),/id="play-turn-mode" data-in-battle="false"/);
  assert.match(h.api.view(),/id="play-battle-end" hidden[\s\S]*id="play-battle-toggle"[^>]*aria-label="Начать бой"/);
  await h.click('play-battle-toggle');
  assert.equal(start.hidden,true);
  assert.equal(end.hidden,false);
  assert.equal(round.hidden,false);
+ assert.equal(mode['data-in-battle'],'true');
  const nextRoundMarkup=h.api.view().match(/<button[^>]*id="play-next-round"[^>]*>.*?<\/button>/)?.[0]||'';
  assert.match(nextRoundMarkup,/aria-label="Следующий раунд\. Текущий раунд 1"/);
  assert.match(nextRoundMarkup,/<span data-ui-icon="add" aria-hidden="true"><\/span>/);
@@ -1334,6 +1337,7 @@ test('a manual battle switches the controls in the heading without repainting Qu
  assert.equal(end.hidden,true);
  assert.equal(round.hidden,true);
  assert.match(h.api.view(),/id="play-next-round" hidden/);
+ assert.equal(mode['data-in-battle'],'false');
 });
 
 test('manual turn counters retain zero, reset on round and keep values separate by actor and context',async()=>{

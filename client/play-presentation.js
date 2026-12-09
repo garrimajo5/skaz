@@ -305,6 +305,7 @@ const SkazPlayPresentation = (() => {
     next.hidden=round===0;
     label.textContent=String(round);
     next.setAttribute('aria-label',nextRoundLabel(round));
+    document.getElementById('play-turn-mode')?.setAttribute('data-in-battle',String(round>0));
     for(const kind of turnKinds){
       const button=/** @type {HTMLButtonElement|null} */ (document.getElementById('play-turn-'+kind));
       const remaining=button?.querySelector('[data-turn-remaining]');
@@ -336,7 +337,13 @@ const SkazPlayPresentation = (() => {
     return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButtons)}
       ${actorStrip(actor)}
-      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><h2 class="play-rail-heading">Экономика хода</h2>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик для правки.<br>Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
+      <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><div class="play-turn-heading">
+        <h2 class="play-rail-heading">Экономика хода</h2>
+        <span class="play-turn-mode" id="play-turn-mode" data-in-battle="${round>0}">
+          <span data-turn-mode-label="outside">Вне боя</span>
+          <span data-turn-mode-label="active">В бою</span>
+        </span>
+      </div>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик для правки.<br>Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
       <div class="play-layout">
         <div class="play-actions">
           ${switcher}
