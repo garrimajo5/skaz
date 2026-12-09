@@ -17015,13 +17015,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=187",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка бытовых заговоров 2014; 2026-12-08",
+      "version": "5.1; checked 2026-10-19; skaz remaining cantrips subset v1; проверка бытовых заговоров 2014; 2026-12-08; уточнены свои голос и глаза; 2026-12-09",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 187.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "6816acb2debe4063c09d5b83d948760e242d988eff9baef063eb4e62153c5fc4"
+    "contentSha256": "1e2db5a9328e53dd601c2d401165116d501a5e245634c8dded35636da1b62aba"
   },
   {
     "id": "srd51:2014:spell:thunderwave",

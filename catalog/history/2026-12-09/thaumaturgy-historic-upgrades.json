@@ -1,0 +1,8 @@
+[
+  {
+    "id": "srd51:2014:spell:thaumaturgy",
+    "fromSha256": "d343d4e5b0ce3ac15286b8dd483cd6f3bf83f8da3c91900e351c98cb2aa8fa9d",
+    "toSha256": "6816acb2debe4063c09d5b83d948760e242d988eff9baef063eb4e62153c5fc4",
+    "reason": "Уточняет выбор эффекта, пример с незапертым проёмом и внутреннюю ссылку на нужное заклинание."
+  }
+]
