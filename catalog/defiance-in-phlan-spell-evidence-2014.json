@@ -1,0 +1,41 @@
+{
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX11_Defiance_in_Phlan.pdf",
+    "sha256": "07994a6c82735a2b692b09743fbbe641e10953eb507dcaf66f9257e3ab2823cc",
+    "pages": 32
+  },
+  "ruleset": "5e-2014",
+  "publication": "DDEX1-1 Defiance in Phlan",
+  "rewardScrolls": [
+    {
+      "id": "srd51:2014:spell:protection-from-evil-and-good",
+      "level": 1,
+      "pages": [
+        17,
+        20
+      ],
+      "spellRitual": false
+    },
+    {
+      "id": "srd51:2014:spell:comprehend-languages",
+      "level": 1,
+      "pages": [
+        18,
+        20
+      ],
+      "spellRitual": true
+    }
+  ],
+  "services": {
+    "page": 4,
+    "equivalentTo": "DDEX1-6 The Scroll Thief",
+    "dailyLimit": 3
+  },
+  "recovery": {
+    "page": 5,
+    "ids": [
+      "srd51:2014:spell:raise-dead",
+      "srd51:2014:spell:revivify"
+    ]
+  }
+}
