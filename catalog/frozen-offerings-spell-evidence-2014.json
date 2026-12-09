@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "Frozen Offerings (Dragon+ 34)",
+  "source": {
+    "url": "https://media.wizards.com/2020/dnd/dragon/34/dra34_FrozenOfferings.pdf",
+    "sha256": "ba157a4893fdf42e9ad9afbed7fa15729cb8ac8674b7c69d2764c61950e3d533",
+    "pages": 25
+  },
+  "voiceScene": {
+    "page": 12,
+    "normalizedPageSha256": "28b183d0d5736549084b8d470eb19f5d9b5f647a750f0fe0c3560c7067f93f43",
+    "scene": 39,
+    "subject": "companion",
+    "ability": "cha",
+    "skill": "persuasion",
+    "dc": 11,
+    "benefit": "scene-advantage",
+    "namedSpell": null
+  },
+  "voiceComparison": {
+    "id": "srd51:2014:spell:thaumaturgy",
+    "level": 0,
+    "voiceSubject": "caster",
+    "eyesSubject": "caster",
+    "volumeMultiplierLimit": 3,
+    "durationMinutes": 1,
+    "otherCreatureVoice": false,
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=187",
+    "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+    "normalizedSectionSha256": "ea962c790583c12809237fdc18929f6d0d672d29c47fb733ec41a738cd6222d8"
+  },
+  "treasure": {
+    "pages": [
+      4,
+      19
+    ],
+    "items": [
+      "srd51:2014:item:potion-of-stone-giant-strength",
+      "srd51:2014:item:necklace-of-fireballs"
+    ],
+    "itemSpell": {
+      "id": "srd51:2014:spell:fireball",
+      "level": 3,
+      "baseSaveDc": 15,
+      "directSceneSpell": false
+    }
+  },
+  "historicalCantripInput": {
+    "path": "catalog/history/2026-12-09/srd51-cantrips-before-thaumaturgy.json",
+    "sha256": "eee5f86d568c3d487f1a7c5959b899f86937022eb33dcb121c43710d33fa4881"
+  }
+}
