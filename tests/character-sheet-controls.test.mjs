@@ -149,3 +149,39 @@ test('a pending spend from an excess keeps the numeric control until settlement'
   assert.doesNotMatch(controls(max,max),/tracker-pending|Потратить одно/);
  }
 });
+
+test('manual advancement keeps the editing controls eligible for resize reveal',()=>{
+ const fields=new Map();
+ let rendered;
+ const getField=id=>{
+  if(!fields.has(id))fields.set(id,{value:'',focus(){}});
+  return fields.get(id);
+ };
+ const context=vm.createContext({
+  esc:String,
+  $:getField,
+  document:{getElementById:id=>getField('#'+id)},
+  location:{protocol:'http:'},
+  state:{profile:{name:'Тестовый герой'}},
+  modal:(html,options)=>{rendered={html,options};},
+  SkazStorage:{
+   editable:()=>true,
+   sheet:()=>({className:'Воин',level:4,counters:[]}),
+   snapshotKey:()=> 'synthetic-game',
+   sheetDraft:()=>({save(){}}),
+  },
+ });
+ vm.runInContext(source,context);
+
+ vm.runInContext('SkazCharacterSheet.edit({focusLevel:true})',context);
+ assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport>/);
+ assert.equal(rendered.options.revealFocusOnResize,true);
+
+ vm.runInContext('SkazCharacterSheet.edit({focusClass:true})',context);
+ assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport>/);
+ assert.equal(rendered.options.revealFocusOnResize,false);
+
+ vm.runInContext('SkazCharacterSheet.edit()',context);
+ assert.match(rendered.html,/<form id="sheet-form">/);
+ assert.equal(rendered.options.revealFocusOnResize,false);
+});

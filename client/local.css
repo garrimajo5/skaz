@@ -295,7 +295,8 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 .advancement-summary h3{margin:0 0 8px;scroll-margin-block:12px 4px}
 #class-advancement-host :is(h3,button):focus-visible,
 #sheet-review-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#dialog[data-reveal-focus-on-resize] :is(#sheet-review-title,#sheet-confirm,#sheet-back){scroll-margin-block:6px}
+#dialog[data-reveal-focus-on-resize] :is(#sheet-review-title,#sheet-confirm,#sheet-back,
+ #sheet-form :is(input,select,button)){scroll-margin-block:6px}
 @media (max-height: 600px), (max-width: 600px) {
  #dialog[aria-labelledby="sheet-review-title"]:not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch) + 22px);
