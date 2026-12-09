@@ -159,3 +159,41 @@ test('switching character tabs preserves requested page scroll without restoring
  vm.runInContext("go('inventory');",context);
  assert.equal(context.routeVersion,3);
 });
+
+
+test('a size change reveals clipped focus in the advancement dialog without replacing or refocusing it',()=>{
+ const start=source.indexOf('function revealWorkspaceDialogControl(');
+ const end=source.indexOf('const workspaceNavButtons=',start);
+ assert.ok(start>=0&&end>start,'dialog control visibility code is present');
+ const region={getBoundingClientRect:()=>({top:20,bottom:400})};
+ let position={top:420,bottom:464};
+ let fieldType='advancement';
+ const scrolls=[];
+ const field={
+  matches(selector){
+   if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
+   if(selector.includes('[data-class-advancement]'))return fieldType==='advancement';
+   return false;
+  },
+  closest(selector){return selector==='#dialog-content'?region:null;},
+  getBoundingClientRect(){return position;},
+  scrollIntoView(options){scrolls.push({...options});}
+ };
+ const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500}});
+ vm.runInContext(source.slice(start,end),context);
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(scrolls.length,0,'ordinary viewport scroll preserves manual position of the advancement dialog');
+ vm.runInContext('revealWorkspaceDialogControl({advancementResized:true})',context);
+ assert.deepEqual(scrolls,[{block:'nearest',inline:'nearest',behavior:'instant'}]);
+ position={top:100,bottom:144};
+ vm.runInContext('revealWorkspaceDialogControl({advancementResized:true})',context);
+ assert.equal(scrolls.length,1,'already visible focus does not change scroll');
+ position={top:420,bottom:464};
+ fieldType='other';
+ vm.runInContext('revealWorkspaceDialogControl({advancementResized:true})',context);
+ assert.equal(scrolls.length,1,'unrelated dialogs retain their former behavior');
+ fieldType='keyboard-form';
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(scrolls.length,2,'existing keyboard-fitted dialog still reveals its focused control');
+ assert.equal(context.document.activeElement,field);
+});
