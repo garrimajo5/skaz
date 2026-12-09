@@ -801,7 +801,7 @@ function closeSessionMenuForAction(){
  menu.open=false;
  if(focusInMenu)menu.querySelector('summary')?.focus({preventScroll:true});
 }
-function modal(html,{retainView=false,onCancel=null,focusReturn=null}={}){
+function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocusOnResize=false}={}){
  closeSessionMenuForAction();
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
@@ -816,8 +816,11 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null}={}){
  if(typeof html==='string')content.innerHTML=html;
  else content.replaceChildren(html);
  const picker=content.querySelector('.catalog-picker');
- if(content.querySelector('#class-advancement-host'))dialog.setAttribute('data-class-advancement','');
+ const advancement=Boolean(content.querySelector('#class-advancement-host'));
+ if(advancement)dialog.setAttribute('data-class-advancement','');
  else dialog.removeAttribute('data-class-advancement');
+ if(advancement||revealFocusOnResize)dialog.setAttribute('data-reveal-focus-on-resize','');
+ else dialog.removeAttribute('data-reveal-focus-on-resize');
  if(picker)dialog.setAttribute('data-catalog-picker',picker.id);
  else dialog.removeAttribute('data-catalog-picker');
  const title=content.querySelector('h1,h2');
@@ -1394,6 +1397,7 @@ $('#dialog').addEventListener('close', event=>{
   modalCancel=null;
   event.currentTarget.removeAttribute('data-catalog-picker');
   event.currentTarget.removeAttribute('data-class-advancement');
+  event.currentTarget.removeAttribute('data-reveal-focus-on-resize');
   syncDialogViewport();
   releaseDialogNotice();
  }
@@ -1444,10 +1448,10 @@ $('#quick-state').addEventListener('focusin', event => {
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });
 });
-function revealWorkspaceDialogControl({advancementResized=false}={}){
+function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;
- const advancementFocus=advancementResized&&field?.matches?.('#dialog[open][data-class-advancement] #class-advancement-host *');
- const fitted=advancementFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
+ const fitted=resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const fields=field.closest('.entity-fields,.proposal-fields');
@@ -1455,7 +1459,9 @@ function revealWorkspaceDialogControl({advancementResized=false}={}){
  const bounds=region.getBoundingClientRect(), focused=field.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
  const top=Math.max(bounds.top,start),bottom=Math.min(bounds.bottom,start+(viewport?.height??window.innerHeight));
- const clipped=fitted?(focused.top<top||focused.bottom>bottom):(focused.bottom<=top||focused.top>=bottom);
+ const outline=resizeFocus&&field.matches(':focus-visible')?getComputedStyle(field):null;
+ const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
+ const clipped=fitted?(focused.top-clearance<top||focused.bottom+clearance>bottom):(focused.bottom<=top||focused.top>=bottom);
  if(bottom>top&&clipped)field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
@@ -1522,8 +1528,9 @@ function revealWorkspaceAfterResize(){
  if(page==='play'&&!$('#dialog')?.open){
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
  }
- if($('#dialog')?.getAttribute('data-dialog-viewport')!=='form'){
-  revealWorkspaceDialogControl({advancementResized:(window.visualViewport?.scale??1)===1});
+ const dialog=$('#dialog');
+ if(dialog?.getAttribute('data-dialog-viewport')!=='form'||dialog.hasAttribute('data-reveal-focus-on-resize')){
+  revealWorkspaceDialogControl({resized:(window.visualViewport?.scale??1)===1});
  }
  revealCharacterTabsAtTop();
  revealCatalogSearch();

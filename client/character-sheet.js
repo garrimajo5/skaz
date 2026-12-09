@@ -205,7 +205,7 @@ function validateCasting(value){
    const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden" tabindex="-1"></p><span id="sheet-review-announcement" role="status" class="visually-hidden"></span>':'';
    modal(`<h2${focusLevel?' id="sheet-review-title" tabindex="-1"':''}>${reviewTitle}</h2>
     <div class="sheet-review"${focusLevel?' data-fit-dialog-viewport':''}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet})}</div>
-    <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`);
+    <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`,{revealFocusOnResize:focusLevel});
    const back=$('#sheet-back'),confirm=$('#sheet-confirm');
    if(focusLevel)$('#sheet-review-title')?.focus();
    back.onclick=()=>{
