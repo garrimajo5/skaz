@@ -875,14 +875,21 @@ const SkazPlay = (()=>{
  }
 
  const spellScopesSelector='[data-play-list="scopes"]';
+ function rememberSpellScopeScroll(list){
+  if(!list||list.scrollWidth<=list.clientWidth)return;
+  scrollPositions.scopes={left:list.scrollLeft,width:list.clientWidth,scope:spellScope};
+ }
  function captureSpellScopeScroll(root){
-  if(owner!==SkazStorage.contextKey())return;
-  const list=root.querySelector(spellScopesSelector);
-  if(list&&list.scrollWidth>list.clientWidth)scrollPositions.scopes=list.scrollLeft;
+  if(owner===SkazStorage.contextKey())rememberSpellScopeScroll(root.querySelector(spellScopesSelector));
  }
  function restoreSpellScopeScroll(root){
   const list=root.querySelector(spellScopesSelector);
-  if(list&&list.scrollWidth>list.clientWidth)list.scrollLeft=scrollPositions.scopes||0;
+  if(!list||list.scrollWidth<=list.clientWidth)return;
+  const saved=scrollPositions.scopes;
+  list.scrollLeft=saved?.left||0;
+  if(saved?.width===list.clientWidth&&saved.scope===spellScope)return;
+  const selected=list.querySelector('[data-play-spell-scope][aria-pressed="true"]');
+  SkazUI.revealInlineControl(list,selected,{includeOutline:true});
  }
 
  function refresh(changed=null){
@@ -1044,7 +1051,7 @@ const SkazPlay = (()=>{
  document.addEventListener('scroll',event=>{
   const list=event.target,kind=list.dataset?.playList;
   if(!active()||owner!==SkazStorage.contextKey())return;
-  if(kind==='scopes'&&list.scrollWidth>list.clientWidth)scrollPositions.scopes=list.scrollLeft;
+  if(kind==='scopes')rememberSpellScopeScroll(list);
   if(kind==='spells'||kind==='items')scrollPositions[kind]=list.scrollTop;
  },true);
  document.addEventListener('change',event=>{

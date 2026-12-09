@@ -92,7 +92,43 @@ async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
   assert.equal(await all.count(),0);
   await page.locator('#play-actor-next').click();
   const fromSummon = await verify();
-  return {selected,fromHero,fromSummon};
+
+  await all.evaluate(node=>{
+    node.closest('[data-play-list="scopes"]').scrollLeft=0;
+  });
+  await waitPaint(page);
+  await navigate('hero');
+  await navigate('play');
+  await all.waitFor();
+  await waitPaint(page);
+  const fromManualScroll = await geometry(all);
+  assert.ok(fromManualScroll.pressed==='true' && !fromManualScroll.focused);
+  assert.equal(fromManualScroll.scroll[0],0);
+
+  await page.setViewportSize({width:1180,height:820});
+  await page.reload();
+  await all.waitFor();
+  if (touch) await all.tap();
+  else {
+    await all.focus();
+    await page.keyboard.press('Enter');
+  }
+  await waitPaint(page);
+  const wide = await geometry(all);
+  assert.ok(wide.pressed==='true' && wide.scroll[0]===0);
+  await page.locator('.sidebar [data-page="hero"]').click();
+  await page.waitForFunction(()=>document.body.dataset.page==='hero');
+  await page.setViewportSize(viewport);
+  await navigate('play');
+  await all.waitFor();
+  await waitPaint(page);
+  const fromWide = await geometry(all);
+  assert.ok(fromWide.hit && fromWide.pressed==='true' && !fromWide.focused &&
+    fromWide.clipped.every(px=>px<=1) && fromWide.scroll[0]>0,JSON.stringify(fromWide));
+  if (viewport.width===320 && theme==='polar' && forcedColors==='none') {
+    await page.screenshot({path:join(out,'return-to-quick-access-from-wide.png'),scale:'css'});
+  }
+  return {selected,fromHero,fromSummon,fromManualScroll,wide,fromWide};
 }
 
 let browser;
