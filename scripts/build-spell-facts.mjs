@@ -6,6 +6,10 @@ import {fileURLToPath} from 'node:url';
 // Manually checked against these bundled SRD 5.1 texts (2014). No text parsing
 // or inference runs in the product. Full exact text guards changed snapshots.
 export const definitions={
+ 'spike-growth':{damage:[2,4],type:'piercing',effect:'every-five-feet-on-spikes'},
+ 'black-tentacles':{save:'dex',damage:[3,6],type:'bludgeoning',effect:'tentacles-restrain-or-repeat-damage'},
+ 'slow':{save:'wis',effect:'slow-repeat-at-end-of-turn'},
+ 'hypnotic-pattern':{save:'wis',effect:'charm-if-sees-pattern'},
  'entangle':{save:'str',effect:'restrain-on-cast-in-area'},
  'grease':{save:'dex',effect:'prone-on-cast-enter-or-end'},
  'web':{save:'dex',effect:'restrain-on-own-turn-in-web'},
@@ -94,7 +98,7 @@ const supplementaryBooks=[
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const withReviewedPredecessor=['entangle','grease','web','stinking-cloud','faerie-fire','moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
+ const withReviewedPredecessor=['spike-growth','black-tentacles','slow','hypnotic-pattern','entangle','grease','web','stinking-cloud','faerie-fire','moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
  const core=Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);
@@ -181,6 +185,10 @@ const SkazSpellFacts = (()=>{
     'restrain-on-own-turn-in-web':'начало хода внутри или вход в свой ход · провал: опутывание',
     'lose-action-start-fully-inside':'начало хода целиком внутри · провал: тратит действие',
     'outlines-on-cast':'в области при сотворении · провал: подсветка',
+    'every-five-feet-on-spikes':'за каждые 5 фт пути по шипам',
+    'tentacles-restrain-or-repeat-damage':'первый вход за ход или начало хода внутри · провал: урон и опутывание · уже опутанным щупальцами: урон без броска в начале хода внутри',
+    'slow-repeat-at-end-of-turn':'до 6 целей · повтор спасброска в конце хода цели',
+    'charm-if-sees-pattern':'в области и видит узор · провал: очарование, недееспособность и скорость 0',
     'shadow-weapon-low-light':'преимущество атаки клинком по цели в полумраке или темноте',
     'frightened-of-caster':'испуг перед заклинателем при провале',
     'frightened-immunity-auto-success':'иммунитет к испугу: автоматический успех',
