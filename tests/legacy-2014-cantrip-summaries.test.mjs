@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { CATALOG_TOTAL } from './catalog-expectations.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -35,7 +36,7 @@ const mutation = (view,fields)=>({mutationId:randomUUID(),expectedRevision:view.
 
 test('the 11 legacy cards close the indexed cantrip gaps without a duplicate or wrong edition', ()=>{
   const standard = bundledCatalog().bundle;
-  assert.equal(standard.entries.length, 978);
+  assert.equal(standard.entries.length, CATALOG_TOTAL);
   const gap = read('spell-catalog-gap-2014').missing.filter(row=>row.level===0);
   const meta = read('dndsu-spell-index-metadata').records;
   const previousNames = new Set(oldPacks.flatMap(pack=>pack.entries).filter(card=>card.spell.level===0).map(card=>fold(card.name.en)));
@@ -89,7 +90,7 @@ test('all 46 cantrips are available after installation, and a new cantrip casts 
     store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
     for (const pack of oldPacks) store.catalog.importEntries(pack,{apply:true});
     const stateBefore=store.read();
-    assert.equal(store.catalog.coverage().total,1051);
+    assert.equal(store.catalog.coverage().total,CATALOG_TOTAL+73);
     assert.equal(store.catalog.importEntries(legacy,{apply:true}).added,11);
     assert.equal(store.catalog.importEntries(legacy,{apply:true}).unchanged,11);
     assert.deepEqual(store.read(),stateBefore);

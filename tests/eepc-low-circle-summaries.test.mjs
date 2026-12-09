@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { CATALOG_TOTAL } from './catalog-expectations.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -24,7 +25,7 @@ test('second authorship package closes 13 distinct 2014 observations with editio
   const standard = bundledCatalog().bundle;
   const handled = new Set([...first.entries, ...standard.entries].map(card => card.id));
   const revised = new Set(['create-bonfire','thunderclap','earth-tremor','maximilians-earthen-grasp','pyrotechnics']);
-  assert.equal(standard.entries.length, 978);
+  assert.equal(standard.entries.length, CATALOG_TOTAL);
   assert.equal(validated.length, 13);
   for (const card of validated) {
     assert.ok(!handled.has(card.id));
