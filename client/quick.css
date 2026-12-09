@@ -692,10 +692,11 @@ nav i[hidden]{display:none}
  .hp-entry input,.hp-entry button,#short-rest,#long-rest,
  #conditions-form :is(input,select,button),#quick-note-body,#quick-note-save,
  #play-remove-summon-confirmation button,#play-turn-form :is(input,button),
- #play-cast-form button,#play-manual-cast-form :is(input,textarea,button)){scroll-margin-block:6px}
+ #play-cast-form button,#play-manual-cast-form :is(input,textarea,button),
+ #play-summon-dialog :is(input,button)){scroll-margin-block:6px}
 @media (max-width: 420px) {
  .death-actions { grid-template-columns: minmax(0, 1fr); }
- #play-remove-summon-confirmation > .dialog-actions { flex-direction: column; }
+ :is(#play-remove-summon-confirmation > .dialog-actions,#play-summon-form > .dialog-actions) { flex-direction: column; }
  #dialog[aria-labelledby="rest-title"] #dialog-content > .dialog-actions { flex-wrap: wrap; }
  #dialog[aria-labelledby="rest-title"] #dialog-content > .dialog-actions > button {
   flex: 1 1 max-content;

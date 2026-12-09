@@ -193,7 +193,7 @@ const SkazPlay = (()=>{
    '<div class="dialog-actions"><button type="submit" class="primary" '+(!selected&&current.summons.length>=12?'disabled':'')+'>'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
    (selected&&!healthOnly?'<button type="button" id="play-remove-summon" aria-haspopup="dialog">Убрать призыв</button>':'')+
    (returnToDraft?'<button type="button" id="play-summon-back">Назад к призыву</button>':'')+
-   '</div></form></section>',{onCancel:returnToDraft?cancelCreation:null});
+   '</div></form></section>',{onCancel:returnToDraft?cancelCreation:null,revealFocusOnResize:true});
   const dialog=document.getElementById('play-summon-dialog');
   const form=document.getElementById('play-summon-form');
   const sameSummon=()=>activeSummon()===activeMember&&captured===battleKey;

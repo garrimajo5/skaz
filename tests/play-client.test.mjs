@@ -1562,6 +1562,7 @@ test('editing summon hits has one save action and an implicit submit keeps the s
  h.memory.set(key,JSON.stringify({round:2,selected:'a',summons:[original]}));
  h.api.manageSummons('workspace-health','health');
  assert.match(h.html(),/Хиты призыва/);
+ assert.equal(h.get('dialog').revealFocusOnResize,true);
  assert.equal((h.html().match(/type="submit"/g)||[]).length,1);
  assert.doesNotMatch(h.html(),/Добавить призыв|Выбрать в бестиарии|Убрать призыв/);
  const submit=h.get('play-summon-form').onsubmit;
@@ -1576,6 +1577,7 @@ test('editing summon hits has one save action and an implicit submit keeps the s
  await h.click('play-summons');
  assert.equal((h.html().match(/type="submit"/g)||[]).length,1);
  assert.match(h.html(),/Сохранить изменения/);
+ assert.equal(h.get('dialog').revealFocusOnResize,true);
  const form=h.get('play-summon-form');
  form.elements={name:{value:original.name,focus(){}},hp:{value:'0'},maximum:{value:'20'}};
  h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-summon-new',dataset:{}})}});
@@ -1696,7 +1698,7 @@ test('button and native cancellation restore the same unsaved summon draft',asyn
   assert.equal(h.get('dialog').revealFocusOnResize,true);
   const cancelled=useNativeCancel?h.cancelDialog():h.get('play-cancel-remove-summon').onclick();
   assert.equal(cancelled,true);
-  assert.equal(h.get('dialog').revealFocusOnResize,false);
+  assert.equal(h.get('dialog').revealFocusOnResize,true);
   assert.equal(content.scrollTop,72);
   assert.deepEqual(Object.values(form.elements).map(field=>field.value),['Огонёк','0','6']);
   assert.equal(h.cancelDialog(),undefined,'The restored manager uses native closing again');
