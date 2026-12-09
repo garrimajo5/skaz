@@ -875,6 +875,19 @@ const SkazPlay = (()=>{
  }
 
  const spellScopesSelector='[data-play-list="scopes"]';
+ const spellScopeViewports=new WeakMap();
+
+ function measureSpellScopeViewport(list){
+  const width=list.clientWidth;
+  const overflowing=list.scrollWidth>width;
+  const previous=spellScopeViewports.get(list);
+  spellScopeViewports.set(list,{width,overflowing});
+  return {width,overflowing,changed:previous?.width!==width||previous.overflowing!==overflowing};
+ }
+
+ function revealSpellScope(list,control=list.querySelector('[data-play-spell-scope][aria-pressed="true"]')){
+  SkazUI.revealInlineControl(list,control,{includeOutline:true});
+ }
  function rememberSpellScopeScroll(list){
   if(!list||list.scrollWidth<=list.clientWidth)return;
   scrollPositions.scopes={left:list.scrollLeft,width:list.clientWidth,scope:spellScope};
@@ -884,12 +897,23 @@ const SkazPlay = (()=>{
  }
  function restoreSpellScopeScroll(root){
   const list=root.querySelector(spellScopesSelector);
-  if(!list||list.scrollWidth<=list.clientWidth)return;
+  if(!list)return;
+  const {width,overflowing}=measureSpellScopeViewport(list);
+  if(!overflowing)return;
   const saved=scrollPositions.scopes;
   list.scrollLeft=saved?.left||0;
-  if(saved?.width===list.clientWidth&&saved.scope===spellScope)return;
-  const selected=list.querySelector('[data-play-spell-scope][aria-pressed="true"]');
-  SkazUI.revealInlineControl(list,selected,{includeOutline:true});
+  if(saved?.width===width&&saved.scope===spellScope)return;
+  revealSpellScope(list);
+ }
+
+ function revealSpellScopeAfterResize(root){
+  if(owner!==SkazStorage.contextKey())return;
+  const list=root?.querySelector(spellScopesSelector);
+  if(!list)return;
+  const {changed,overflowing}=measureSpellScopeViewport(list);
+  if(!changed||!overflowing)return;
+  const focused=document.activeElement?.closest?.('button');
+  revealSpellScope(list,focused&&list.contains(focused)?focused:undefined);
  }
 
  function refresh(changed=null){
@@ -1074,5 +1098,5 @@ const SkazPlay = (()=>{
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true,focusReturn:b});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
 })();
