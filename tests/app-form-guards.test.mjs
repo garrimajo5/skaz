@@ -1314,11 +1314,17 @@ test('the shared health button opens an empty dialog and previews the entered am
 });
 
 test('health entry starts empty, previews clamping and submits explicit numbers with Enter',async()=>{
- const h=harness();h.run('hpDialog()');assert.match(h.get('#dialog-content').innerHTML,/inputmode="numeric"/);assert.doesNotMatch(h.get('#dialog-content').innerHTML,/value="7"/);
+ const h=harness(),attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
+ h.run('hpDialog()');
+ const html=h.get('#dialog-content').innerHTML;
+ assert.match(html,/class="hp-entry" data-fit-dialog-viewport/);
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
+ assert.match(html,/inputmode="numeric"/);
+ assert.doesNotMatch(html,/value="7"/);
  await h.get('#apply-hp').onclick();assert.equal(h.writes.length,0);
  h.get('#hp-value').value='99';h.get('#hp-value').oninput();assert.equal(h.get('#hp-preview').textContent,'28 → 0 хитов · Погиб · Урон сверх оставшихся хитов: 71');assert.equal(h.get('#apply-hp').textContent,'Применить −99');
- const attributes=new Map();
- h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
+ attributes.clear();
  await h.get('#hp-value').onkeydown({key:'Enter',preventDefault(){}});
  assert.equal(h.writes.length,0);
  assert.equal(attributes.get('data-reveal-focus-on-resize'),'');

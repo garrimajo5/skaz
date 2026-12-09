@@ -369,11 +369,12 @@ nav i[hidden]{display:none}
  .hp-entry .hp-tabs { margin: 0; padding-inline-end: calc(var(--touch) + 8px); }
  .hp-entry #hp-label { align-self: center; margin: 0; }
  .hp-entry #hp-value {
+  align-self: center;
   margin: 0;
   min-height: var(--touch);
   padding-block: 4px;
  }
- .hp-entry .dialog-actions { margin: 0; padding-block: 4px; }
+ .hp-entry .dialog-actions { position: static; margin: 0; padding-block: 4px; }
  .hp-entry .primary { min-height: var(--touch); }
  #dialog-content:has(> :is(.death-actions, #confirm-death)) > h2 {
   margin: 0 52px 4px 0;
@@ -549,6 +550,7 @@ nav i[hidden]{display:none}
  flex: 1 1 max-content;
  min-inline-size: 0;
 }
+#dialog[data-dialog-viewport="form"] .hp-entry .dialog-actions { position: static; }
 #dialog[data-dialog-viewport="form"] > .dialog-close {
  inset-block-start: 4px;
  inset-inline-end: 8px;
@@ -666,7 +668,7 @@ nav i[hidden]{display:none}
 
 .death-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .death-actions button{min-height:44px}
-#dialog[data-reveal-focus-on-resize] :is(.death-actions button,#confirm-death,#cancel-death){scroll-margin-block:6px}
+#dialog[data-reveal-focus-on-resize] :is(.death-actions button,#confirm-death,#cancel-death,.hp-entry input,.hp-entry button){scroll-margin-block:6px}
 @media(max-width:420px){.death-actions{grid-template-columns:minmax(0,1fr)}}
 /* Casting keeps the reading target separate and every row 50px tall. */
 .play-spell-action{display:flex;align-items:center;gap:4px;height:50px;min-width:0}
