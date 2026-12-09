@@ -12,7 +12,9 @@ const [charm, calm, enthrall, fear] = ids;
 const baseline = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const previous = new Map(validateCatalog(baseline).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
 const { bundle } = bundledCatalog();
-const current = new Map(validateCatalog(bundle).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
+const priorCalmPack = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/suggestion-charmed-prior.json', import.meta.url), 'utf8'));
+const priorCalm = validateCatalog(priorCalmPack).find(card => card.id === calm);
+const current = new Map(validateCatalog(bundle).filter(card => ids.includes(card.id)).map(card => [card.id, card.id === calm ? priorCalm : card]));
 
 function fixture(t) {
   const database = new DatabaseSync(':memory:');

@@ -7396,7 +7396,7 @@
     },
     {
       "id": "srd51:2014:spell:calm-emotions",
-      "contentSha256": "2a35197cb19efe6d73791e7435b56cbf33b5959cf25b659698cbe19fa7b46839",
+      "contentSha256": "c99e49e867af0c5386314cb71a841af9cf13b22ee57482fb375c352461dbbc04",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16240,7 +16240,7 @@
     },
     {
       "id": "srd51:2014:spell:suggestion",
-      "contentSha256": "65b1991b6fbec731b927ccc4abb485ac9010fa616e9515fdc702dcd4dfa48057",
+      "contentSha256": "045d196c9e565fcbfb3b94fbe51187cbdee0120113fb99e5a1daa68bd965e32c",
       "status": "accepted",
       "version": 1,
       "crop": {
