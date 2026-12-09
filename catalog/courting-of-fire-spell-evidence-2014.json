@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "publication": "DDEX1-5 The Courting of Fire",
+  "ruleset": "5e-2014",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX15_TheCourtingofFire.pdf",
+    "pages": 24,
+    "sha256": "131e59aa31bd6bab5090622f4d6cc0fb875bbd61c2503fc561d561d857df2bea"
+  },
+  "namedScroll": {
+    "spellId": "srd51:2014:spell:flame-blade",
+    "itemId": "srd51:2014:item:spell-scroll",
+    "rarity": "uncommon",
+    "encounterCheck": {
+      "page": 16,
+      "ability": "int",
+      "skill": "arcana",
+      "dc": 12
+    },
+    "rewardPage": 18
+  },
+  "entries": [
+    {
+      "id": "srd51:2014:spell:cure-wounds",
+      "title": "cure wounds",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 10
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:identify",
+      "title": "identify",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 20
+        },
+        {
+          "context": "relic-investigation",
+          "pages": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:lesser-restoration",
+      "title": "lesser restoration",
+      "level": 2,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 40
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:prayer-of-healing",
+      "title": "prayer of healing",
+      "level": 2,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 40
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:remove-curse",
+      "title": "remove curse",
+      "level": 3,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 90
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:speak-with-dead",
+      "title": "speak with dead",
+      "level": 3,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 90
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:divination",
+      "title": "divination",
+      "level": 4,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 210
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:greater-restoration",
+      "title": "greater restoration",
+      "level": 5,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 450
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:raise-dead",
+      "title": "raise dead",
+      "level": 5,
+      "mentions": [
+        {
+          "context": "campaign-service",
+          "pages": [
+            4
+          ],
+          "priceGp": 1250
+        },
+        {
+          "context": "campaign-recovery",
+          "pages": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:revivify",
+      "title": "revivify",
+      "level": 3,
+      "mentions": [
+        {
+          "context": "campaign-recovery",
+          "pages": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:charm-person",
+      "title": "charm person",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "encounter",
+          "pages": [
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:flame-blade",
+      "title": "flame blade",
+      "level": 2,
+      "mentions": [
+        {
+          "context": "named-scroll",
+          "pages": [
+            16,
+            17,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:detect-magic",
+      "title": "detect magic",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "relic-investigation",
+          "pages": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:light",
+      "title": "light",
+      "level": 0,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:sacred-flame",
+      "title": "sacred flame",
+      "level": 0,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:thaumaturgy",
+      "title": "thaumaturgy",
+      "level": 0,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:command",
+      "title": "command",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:inflict-wounds",
+      "title": "inflict wounds",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:shield-of-faith",
+      "title": "shield of faith",
+      "level": 1,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:hold-person",
+      "title": "hold person",
+      "level": 2,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srd51:2014:spell:spiritual-weapon",
+      "title": "spiritual weapon",
+      "level": 2,
+      "mentions": [
+        {
+          "context": "npc-prepared",
+          "pages": [
+            21
+          ]
+        }
+      ]
+    }
+  ]
+}
