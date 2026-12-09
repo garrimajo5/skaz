@@ -2,7 +2,11 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='08be520e7d344c6b3d877f38e78375f719d2d1d4848a88186e236a58ac2d59d7';
+export const reviewedMaterialSetSha256='32f6a4da2693d3afb23dcaed5e50242ce862ff5085248c1966e3591f1647d9e3';
+// The chain link is the only difference from the previously reviewed materials entry.
+const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ 'srd51:2014:spell:find-familiar':'c6941d7347eea6ed183291af68869be424a3c19d3ae8b7e1c080fce635da49c0',
+});
 const reviewedSupplementalMaterialSets={
  phb:'9c22585b2fc6256e3ca9093ad65b8be7318b1a69bfbdd40be6abbebb592d6ab9',
  eepc:'f373ab3b1aa8d36a37dac13b3df8a587fbf5d4a2d1baedf7e3a60413393f3b52',
@@ -49,8 +53,10 @@ export function spellMaterialReferences(entries){
  const result=[];
  for(const entry of entries){
   const row=references.get(entry?.id);
-  if(!row||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!entry.spell?.components?.includes('M')||hash(JSON.stringify(entry))!==row.entrySha256)continue;
-  const {entrySha256,materials,source,checkedOn}=row;
+  if(!row||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!entry.spell?.components?.includes('M'))continue;
+  const entrySha256=hash(JSON.stringify(entry));
+  if(entrySha256!==row.entrySha256&&entrySha256!==previouslyReviewedMaterialEntrySha256[row.id])continue;
+  const {materials,source,checkedOn}=row;
   result.push(structuredClone({catalogId:row.id,entrySha256,materials,source,checkedOn}));
  }
  return result;

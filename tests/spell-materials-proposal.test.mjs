@@ -3,12 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
 import {validateCatalog} from '../server/catalog.mjs';
+import {spellMaterialReferences} from '../server/spell-material-references.mjs';
 import {validateMaterialProposal,validateMaterials} from '../scripts/spell-materials-contract.mjs';
 const proposal=JSON.parse(readFileSync(new URL('../catalog/spell-materials.proposal.json',import.meta.url)));
 const catalog=validateCatalog(bundledCatalog().bundle);
 test('material review stays partial and outside installed catalog',()=>{
  const result=validateMaterialProposal(proposal,catalog);assert.equal(result.reviewed,184);assert.equal(result.total,319);assert.equal(result.remaining,135);assert.equal(result.installed,false);assert.equal(result.sourceBodiesCompared,false);
  assert.ok(catalog.filter(e=>e.kind==='spell').every(e=>!Object.hasOwn(e.spell,'materials')));
+ const [oldFamiliar]=validateCatalog(JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/chain-familiar-references-prior.json',import.meta.url))));
+ const familiar=catalog.find(entry=>entry.id===oldFamiliar.id);
+ const [oldDetails,newDetails]=spellMaterialReferences([oldFamiliar,familiar]);
+ assert.equal(oldDetails.catalogId,familiar.id);
+ assert.equal(newDetails.catalogId,familiar.id);
+ assert.notEqual(oldDetails.entrySha256,newDetails.entrySha256);
+ assert.deepEqual(oldDetails.materials,newDetails.materials);
+ assert.match(newDetails.materials.price.text,/10 зм/);
+ assert.deepEqual(spellMaterialReferences([{...oldFamiliar,text:oldFamiliar.text+' Личная правка.'}]),[]);
 });
 test('source, identity and edited personal entries cannot inherit reviewed material conditions',()=>{
  for(const change of [p=>p.source.sha256='0'.repeat(64),p=>p.ruleset='5e-2024',p=>p.entries.push(p.entries[0]),p=>p.entries[0].name.ru='Другое',p=>p.entries[0].entrySha256='0'.repeat(64),p=>p.scope.complete=true,p=>p.entries[0].sourcePages=[0],p=>p.entries[0].sourcePages=[155,155],p=>p.entries[0].materials.extra=true]){
