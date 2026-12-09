@@ -179,6 +179,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const region={getBoundingClientRect:()=>({top:20,bottom:400})};
  let position={top:420,bottom:464};
  let fieldType='resize-enabled';
+ let label=null;
  const scrolls=[];
  const field={
   matches(selector){
@@ -187,7 +188,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
    if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled';
    return false;
   },
-  closest(selector){return selector==='#dialog-content'?region:null;},
+  closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:null;},
   getBoundingClientRect(){return position;},
   scrollIntoView(options){scrolls.push({...options});}
  };
@@ -212,5 +213,19 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  fieldType='keyboard-form';
  vm.runInContext('revealWorkspaceDialogControl()',context);
  assert.equal(scrolls.length,3,'existing keyboard-fitted dialog still reveals its focused control');
+ let labelHeight=78;
+ label={
+  getBoundingClientRect:()=>({top:-9,bottom:-9+labelHeight,height:labelHeight}),
+  scrollIntoView:options=>scrolls.push('label'),
+ };
+ fieldType='resize-enabled';
+ position={top:28,bottom:72};
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.at(-1),'label','a visible field still reveals its clipped label');
+ position={top:420,bottom:464};
+ labelHeight=420;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,5,'short regions still reveal the field itself');
+ assert.equal(scrolls.at(-1).block,'nearest');
  assert.equal(context.document.activeElement,field);
 });

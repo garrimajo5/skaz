@@ -1461,8 +1461,15 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const top=Math.max(bounds.top,start),bottom=Math.min(bounds.bottom,start+(viewport?.height??window.innerHeight));
  const outline=resizeFocus&&field.matches(':focus-visible')?getComputedStyle(field):null;
  const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
- const clipped=fitted?(focused.top-clearance<top||focused.bottom+clearance>bottom):(focused.bottom<=top||focused.top>=bottom);
- if(bottom>top&&clipped)field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ const label=resizeFocus?field.closest('#sheet-form .sheet-counter label'):null;
+ const labelBounds=label?.getBoundingClientRect();
+ const showLabel=labelBounds&&labelBounds.height+2*clearance<=bottom-top;
+ const visibleTarget=showLabel?label:field;
+ const targetBounds=showLabel?labelBounds:focused;
+ const clipped=fitted
+  ?targetBounds.top-clearance<top||targetBounds.bottom+clearance>bottom
+  :targetBounds.bottom<=top||targetBounds.top>=bottom;
+ if(bottom>top&&clipped)visibleTarget.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
