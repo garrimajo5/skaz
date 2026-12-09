@@ -492,11 +492,11 @@ const SkazPlay = (()=>{
    ? '<p class="small">Согласовано с мастером для этого заклинания '+level+' круга.</p>'
    : '<p class="cast-warning">'+shortage+'</p>';
   modal('<h2>'+escape(entry.name.ru)+' · ручное сотворение</h2>'+explanation+
-   '<form id="play-manual-cast-form"><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
+   '<form id="play-manual-cast-form" data-fit-dialog-viewport><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
    '<label for="play-manual-cast-reason">Пояснение (необязательно)</label><textarea id="play-manual-cast-reason" maxlength="500">'+escape(agreed?.reason||'')+'</textarea>'+
    '<label class="manual-cast-agreement"><input id="play-manual-cast-agreed" type="checkbox" '+(agreed?'checked':'')+'> Согласовано с мастером (необязательно)</label>'+
    '<p id="play-manual-cast-error" class="red" role="alert" hidden></p>'+
-   '<div class="dialog-actions"><button class="primary" type="submit">Записать без расхода</button></div></form>',{focusReturn:trigger});
+   '<div class="dialog-actions"><button class="primary" type="submit">Записать без расхода</button></div></form>',{focusReturn:trigger,revealFocusOnResize:true});
   const form=document.getElementById('play-manual-cast-form');
   let submitted=false;
   form.onsubmit=event=>{
@@ -530,7 +530,7 @@ const SkazPlay = (()=>{
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
   const warning=changingFocus?'<p class="cast-warning">Сменит концентрацию «'+escape(state.concentration)+'» и завершит её ожидающие проверки.</p>':'';
   const choices=spell.level>0&&manual?'<p>Укажи счётчик ячеек и круг вручную. Правила класса автоматически не проверяются.</p><fieldset><legend>Счётчик ячеек</legend>'+counters.map(c=>'<button type="button" data-cast-counter="'+escape(c.id)+'" aria-pressed="'+(c.id===counterId)+'">'+escape(c.name)+' · '+c.current+'/'+c.max+'</button>').join('')+'</fieldset><fieldset><legend>Круг выбранной ячейки</legend>'+Array.from({length:10-spell.level},(_,i)=>i+spell.level).map(n=>'<button type="button" data-cast-circle="'+n+'" aria-pressed="'+(n===circle)+'">'+n+'</button>').join('')+'</fieldset>':spell.level===0?'<p>Заговор — ячейка не требуется.</p>':'<p>Ячейка '+circle+' круга · осталось '+state.slots[circle]+'</p>';
-  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form">'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger});
+  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form">'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
   for(const button of document.querySelectorAll('[data-cast-counter]'))button.onclick=()=>{counterId=button.dataset.castCounter;for(const b of document.querySelectorAll('[data-cast-counter]'))b.setAttribute('aria-pressed',String(b===button));};
   for(const button of document.querySelectorAll('[data-cast-circle]'))button.onclick=()=>{circle=Number(button.dataset.castCircle);for(const b of document.querySelectorAll('[data-cast-circle]'))b.setAttribute('aria-pressed',String(b===button));};
   document.getElementById('play-cast-form').onsubmit=event=>{event.preventDefault();if(submitted)return;try{if(!active()||captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой сотворение заново');const cost=spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};SkazStorage.castSpell(item.catalogId,cost,captured);submitted=true;closeModal();}catch(error){toast(error.message);}};
