@@ -10175,13 +10175,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=345",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-10-20; skaz utility constructs v1",
+      "version": "5.1; checked 2026-12-09; skaz utility constructs v2",
       "usage": "cc-by-4.0",
       "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 345, 346.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "72587ce272e0fd9913270f4bc78ab156982b19dad620c746db3e181731edebdd"
+    "contentSha256": "1caec639e1a1d04d6ac7287d88330abeec70b22be64ae8a0f3306b3a6ca4d027"
   },
   {
     "id": "srd51:2014:monster:shrieker",
