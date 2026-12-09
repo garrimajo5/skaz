@@ -241,6 +241,40 @@
           "Нельзя получать пользу более чем от одного продолжительного отдыха за 24 часа; в начале отдыха должен быть хотя бы 1 хит. Классовые исключения и ресурсы проверяются отдельно."
         ]
       }
+    },
+    {
+      "id": "srd51:2014:mechanic:pact-of-the-chain",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Договор цепи",
+        "en": "Pact of the Chain"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=47",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-09; SRD 2014 Pact of the Chain",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страница PDF 47.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское название, изложение правил и внутренние связи подготовлены для СКАЗ."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nНа 3-м уровне колдун может выбрать Договор цепи как дар покровителя.\nДоговор даёт «Поиск фамильяра» и возможность накладывать его ритуалом. Это заклинание не занимает место в обычном списке известных заклинаний колдуна.\nПри призыве можно выбрать одну из обычных форм или особую форму Цепи: бес, псевдодракон, квазит или спрайт.\nКогда колдун выполняет действие «Атака», он может заменить одну из своих атак: фамильяр расходует свою реакцию, чтобы сделать одну атаку.",
+      "links": [
+        "srd51:2014:monster:imp",
+        "srd51:2014:monster:pseudodragon",
+        "srd51:2014:monster:quasit",
+        "srd51:2014:monster:sprite"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "На 3-м уровне колдун может выбрать Договор цепи как дар покровителя.",
+          "Договор даёт «Поиск фамильяра» и возможность накладывать его ритуалом. Это заклинание не занимает место в обычном списке известных заклинаний колдуна.",
+          "При призыве можно выбрать одну из обычных форм или особую форму Цепи: бес, псевдодракон, квазит или спрайт.",
+          "Когда колдун выполняет действие «Атака», он может заменить одну из своих атак: фамильяр расходует свою реакцию, чтобы сделать одну атаку."
+        ]
+      }
     }
   ]
 }
