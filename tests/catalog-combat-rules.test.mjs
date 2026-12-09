@@ -14,6 +14,7 @@ test('combat rule summaries retain action costs, contest rules and source proven
  const mounted=get('Mounted Combat');
  assert.match(mounted.text,/половине твоей скорости/);
  assert.match(mounted.text,/спасбросок Ловкости Сл 10/);
+ assert.match(mounted.text,/только скакуном, обученным принимать всадника/);
  assert.match(mounted.text,/Рывок, Отход или Уклонение/);
  assert.match(mounted.text,/Самостоятельный скакун сохраняет свою инициативу/);
  assert.match(mounted.text,/может выбрать целью тебя или скакуна/);
