@@ -128,7 +128,39 @@ async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
   if (viewport.width===320 && theme==='polar' && forcedColors==='none') {
     await page.screenshot({path:join(out,'return-to-quick-access-from-wide.png'),scale:'css'});
   }
-  return {selected,fromHero,fromSummon,fromManualScroll,wide,fromWide};
+  await page.setViewportSize({width:1180,height:820});
+  const summons = page.locator('#play-summons');
+  await summons.focus();
+  const scopeRow = all.locator('..');
+  const sameRow = await scopeRow.evaluateHandle(el=>el);
+  await page.setViewportSize(viewport);
+  await waitPaint(page);
+  const resized = await geometry(all);
+  assert.ok(resized.pressed==='true' && resized.hit &&
+    resized.clipped.every(px=>px<=1) && resized.scroll[0]>0,JSON.stringify(resized));
+  assert.ok(await scopeRow.evaluate((current,initial)=>current===initial,sameRow));
+  assert.ok(await summons.evaluate(el=>document.activeElement===el));
+
+  await scopeRow.evaluate(el=>{el.scrollLeft=0;});
+  await waitPaint(page);
+  const heightOnly = {...viewport,height:viewport.height-20};
+  await page.setViewportSize(heightOnly);
+  await waitPaint(page);
+  const fromHeightOnly = await geometry(all);
+  assert.equal(fromHeightOnly.scroll[0],0);
+  assert.ok(await summons.evaluate(el=>document.activeElement===el));
+
+  await page.setViewportSize({width:1180,height:820});
+  await all.focus();
+  await page.keyboard.press('Tab');
+  const consumables = page.locator('#play-show-consumables');
+  assert.ok(await consumables.evaluate(el=>el===document.activeElement));
+  await page.setViewportSize(viewport);
+  await waitPaint(page);
+  const resizedFocus = await geometry(consumables);
+  assert.ok(resizedFocus.focused && resizedFocus.hit && resizedFocus.clipped.every(px=>px<=1),
+    JSON.stringify(resizedFocus));
+  return {selected,fromHero,fromSummon,fromManualScroll,wide,fromWide,resized,fromHeightOnly,resizedFocus};
 }
 
 let browser;

@@ -1516,6 +1516,7 @@ function revealWorkspaceAfterResize(){
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
+ if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
  if(page==='play'&&!$('#dialog')?.open){
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
