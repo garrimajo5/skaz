@@ -39,7 +39,7 @@ test('direct damage distinguishes Tasha spell effects from attacks, summon block
   const store = openStore(':memory:');
   try {
     store.catalog.installBundled({version:store.catalog.previewBundled().version});
-    for (const pack of packs) store.catalog.importEntries(pack, {apply:true});
+    for (const pack of packs) store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
     const byName = (q, damageType) => query(store, {q, ...(damageType ? {damageType} : {})}).entries.map(row => row.id);
     for (const [name, type, slug] of [
       ['booming blade','thunder','booming-blade'], ['green flame blade','fire','green-flame-blade'],
