@@ -611,7 +611,7 @@ body[data-theme="polar"] .play-effects {
   }
   body {
     /* Reserve room for sidebar labels when the browser enlarges text. */
-    --workspace-nav-width: max(clamp(146px, 14.75vw, 225px), min(30vw, calc(17ch + 4px)));
+    --workspace-nav-width: max(clamp(146px, 13.89vw, 225px), min(30vw, calc(17ch + 4px)));
     --workspace-quick-width: 300px;
   }
   #toast {
