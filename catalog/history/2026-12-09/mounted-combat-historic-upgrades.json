@@ -1,0 +1,8 @@
+[
+  {
+    "id": "srd51:2014:spell:find-steed",
+    "fromSha256": "c6b9f544452dff714ca73af5da527f1d8d59bbf33fed14a975786b5edce2c92d",
+    "toSha256": "7764f2c521683982461582fe4cb833ca7168b885e86aff80a102a8c23121d5a6",
+    "reason": "Двусторонняя телепатия явно указана по исправлению PHB 2014."
+  }
+]

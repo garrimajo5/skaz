@@ -122,7 +122,9 @@ const restorationAndCursesIds = ['srd51:2014:spell:greater-restoration', 'srd51:
 const curseOptionsAndMemoryIds = ['srd51:2014:spell:bestow-curse', 'srd51:2014:spell:modify-memory'];
 const invisibilityReferencesBatch = 'invisibility-and-sight';
 const greaterSteedBatch = "greater-steed-forms";
+const mountedCombatBatch = 'mounted-combat-references';
 const installableReferenceIds = {
+  [mountedCombatBatch]: ['srd51:2014:mechanic:mounted-combat'],
   [greaterSteedBatch]: ['legacy:2014:monster:peryton', 'legacy:2014:monster:dragonnel'],
   [invisibilityReferencesBatch]: ['srd51:2014:item:robe-of-eyes'],
   [minorElementalsBatch]: [
@@ -141,6 +143,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  [mountedCombatBatch]: ['legacy-2014-fourth-circle-summaries.json'],
   [greaterSteedBatch]: ['legacy-2014-fourth-circle-summaries.json'],
   [areaEntryBatch]: ['phb-2014-spell-summaries-2-5.json'],
   [eepcEffectsBatch]: ['eepc-2014-spell-summaries.json'],
@@ -150,6 +153,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [mountedCombatBatch]: 'history/2026-12-09/mounted-combat-references-prior.json',
   [greaterSteedBatch]: 'history/2026-12-09/greater-steed-forms-prior.json',
   'demon-summon-references': 'history/2026-12-09/demon-summon-references-prior.json',
   'dawn-sunlight': 'history/2026-12-09/dawn-sunlight-prior.json',
@@ -164,6 +168,11 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  [greaterSteedBatch]: [{ ids: ['legacy:2014:spell:find-greater-steed'], snapshot: priorFiles[mountedCombatBatch] }],
+  'phb-targets-and-summons': [{
+    ids: ['srd51:2014:spell:find-steed'], snapshot: priorFiles[mountedCombatBatch],
+    upgrades: 'history/2026-12-09/mounted-combat-historic-upgrades.json',
+  }],
   [spellOptionsBatch]: [{
     ids: [planarBindingId],
     snapshot: priorFiles[planarBindingTimingBatch],
@@ -190,6 +199,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  [mountedCombatBatch]: ['srd51:2014:spell:find-steed', 'legacy:2014:spell:find-greater-steed'],
   [greaterSteedBatch]: ['legacy:2014:spell:find-greater-steed'],
   [eepcEffectsBatch]: [
     'eepc:2014:spell:catapult',
@@ -525,7 +535,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
       .filter(entry => intermediateIds.includes(entry.id)).map(entry => [entry.id, entry]));
     if (cards.size !== intermediateIds.length) throw new Error('Missing intermediate spell cards for ' + batch);
     currentEntries = currentEntries.map(entry => cards.get(entry.id) ?? entry);
-    knownUpgrades = [...knownUpgrades, ...readCatalog(upgradePath)];
+    if (upgradePath) knownUpgrades = [...knownUpgrades, ...readCatalog(upgradePath)];
   }
   const selected = entries => validateCatalog({ schemaVersion: 1, entries: entries.filter(entry => ids.includes(entry.id)) });
   const previousCards = selected(prior.entries);

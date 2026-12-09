@@ -14,6 +14,8 @@ const mounts = validateCatalog(packageWith(reviewedSupplementalReferences()));
 const ids = mounts.map(card => card.id);
 const [peryton, dragonnel] = mounts;
 const [prior] = validateCatalog(read('history/2026-12-09/greater-steed-forms-prior'));
+const withForms = validateCatalog(read('history/2026-12-09/mounted-combat-references-prior'))
+  .find(card => card.id === prior.id);
 const current = validateCatalog(packageWith(read('legacy-2014-fourth-circle-summaries').entries))
   .find(card => card.id === prior.id);
 const query = id => new URLSearchParams({ id });
@@ -34,7 +36,7 @@ test('reviewed steed forms preserve the 2014 statistics and the Master permissio
   assert.match(dragonnel.text, /двух атак «Разрыв».*2к6 \+ 3/);
   assert.match(dragonnel.text, /с разрешения мастера/);
   assert.match(current.text, /С разрешения мастера можно выбрать драконнеля/);
-  assert.deepEqual({ ...current, links: current.links.filter(id => !ids.includes(id)) }, prior);
+  assert.deepEqual({ ...withForms, links: withForms.links.filter(id => !ids.includes(id)) }, prior);
   for (const mount of mounts) {
     assert.equal(isReviewedCatalogEntry(mount), true);
     assert.equal(isReviewedCatalogEntry({ ...mount, text: mount.text + ' Изменение.' }), false);
@@ -84,7 +86,7 @@ test('protected steed update is atomic, retryable and reversible without removin
   assert.equal(applied.changed, 1);
   assert.equal(applied.addedReferences, 2);
   assert.equal(update('--apply').addedReferences, 0);
-  assert.deepEqual(catalog.lookup(query(prior.id)).entry, current);
+  assert.deepEqual(catalog.lookup(query(prior.id)).entry, withForms);
   assert.equal(update('--rollback').changed, 1);
   assert.equal(update('--rollback').changed, 0);
   assert.deepEqual(catalog.lookup(query(prior.id)).entry, prior);
