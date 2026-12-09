@@ -2,7 +2,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
-import { bundledCatalog, reviewedSupplementalUpgrades } from '../server/bundled-catalog.mjs';
+import { bundledCatalog, reviewedSupplementalReferences, reviewedSupplementalUpgrades } from '../server/bundled-catalog.mjs';
 import { isKnownBundledUpgrade, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 
 export const spellIds = [
@@ -121,7 +121,9 @@ const minorElementalsId = 'srd51:2014:spell:conjure-minor-elementals';
 const restorationAndCursesIds = ['srd51:2014:spell:greater-restoration', 'srd51:2014:spell:remove-curse'];
 const curseOptionsAndMemoryIds = ['srd51:2014:spell:bestow-curse', 'srd51:2014:spell:modify-memory'];
 const invisibilityReferencesBatch = 'invisibility-and-sight';
+const greaterSteedBatch = "greater-steed-forms";
 const installableReferenceIds = {
+  [greaterSteedBatch]: ['legacy:2014:monster:peryton', 'legacy:2014:monster:dragonnel'],
   [invisibilityReferencesBatch]: ['srd51:2014:item:robe-of-eyes'],
   [minorElementalsBatch]: [
     'srd51:2014:monster:magmin',
@@ -139,6 +141,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  [greaterSteedBatch]: ['legacy-2014-fourth-circle-summaries.json'],
   [areaEntryBatch]: ['phb-2014-spell-summaries-2-5.json'],
   [eepcEffectsBatch]: ['eepc-2014-spell-summaries.json'],
   'demon-summon-references': ['legacy-2014-third-circle-summaries.json', 'legacy-2014-fourth-circle-summaries.json'],
@@ -147,6 +150,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [greaterSteedBatch]: 'history/2026-12-09/greater-steed-forms-prior.json',
   'demon-summon-references': 'history/2026-12-09/demon-summon-references-prior.json',
   'dawn-sunlight': 'history/2026-12-09/dawn-sunlight-prior.json',
   'xge-visibility-and-concentration': 'history/2026-12-09/xge-visibility-and-concentration-prior.json',
@@ -186,6 +190,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  [greaterSteedBatch]: ['legacy:2014:spell:find-greater-steed'],
   [eepcEffectsBatch]: [
     'eepc:2014:spell:catapult',
     'eepc:2014:spell:ice-knife',
@@ -533,7 +538,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
   const proposed = new Map(targets.map(({to}) => [to.id, to]));
   const allowedReferences = mode === '--rollback' ? [] : installableReferenceIds[batch] ?? [];
   const referenceEntries = allowedReferences.length ? validateCatalog({
-    schemaVersion: 1, entries: bundle.entries.filter(entry => allowedReferences.includes(entry.id)),
+    schemaVersion: 1, entries: [...bundle.entries, ...reviewedSupplementalReferences()].filter(entry => allowedReferences.includes(entry.id)),
   }) : [];
   const publishedReferences = new Map(referenceEntries.map(entry => [entry.id, entry]));
 

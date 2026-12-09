@@ -10,6 +10,7 @@ import {openStore} from '../server/store.mjs';
 
 const read = file=>JSON.parse(readFileSync(new URL('../catalog/'+file+'.json',import.meta.url),'utf8'));
 const current=read('legacy-2014-fourth-circle-summaries');
+const mountForms=read('legacy-2014-greater-steed-forms');
 const previous=['eepc-2014-spell-summaries','eepc-2014-low-circle-summaries','eepc-2014-spell-summaries-2-5',
   'phb-2014-low-circle-summaries','phb-2014-spell-summaries-2-5','legacy-2014-cantrip-summaries',
   'legacy-2014-first-circle-summaries','legacy-2014-second-circle-summaries','legacy-2014-third-circle-summaries'].map(read);
@@ -22,7 +23,7 @@ test('the 14 entries close the indexed fourth circle with internal summon statis
   const witnesses = read('dndsu-spell-index-metadata').records;
   const cards = validateCatalog(current);
   const observed = new Set();
-  const standardIds = new Set(bundledCatalog().bundle.entries.map(card=>card.id));
+  const linkedIds = new Set([...bundledCatalog().bundle.entries,...mountForms.entries].map(card=>card.id));
   assert.equal(cards.length,14);
   for (const card of cards) {
     const row=gap.find(row=>fold(row.en)===fold(card.name.en));
@@ -37,7 +38,7 @@ test('the 14 entries close the indexed fourth circle with internal summon statis
     assert.equal(card.name.ru,row.ru);
     assert.ok(isReviewedCatalogEntry(card));
     assert.equal(isReviewedCatalogEntry({...card,text:card.text+' Другая версия.'}),false);
-    for (const id of card.links) assert.ok(standardIds.has(id),id);
+    for (const id of card.links) assert.ok(linkedIds.has(id),id);
   }
   assert.deepEqual(observed,new Set(gap.map(row=>row.id)));
   assert.match(bySlug('sickening-radiance').text,/впервые за ход/);
@@ -53,6 +54,7 @@ test('all 53 fourth-circle spells appear, and the 14 new cards work in the prote
   const store=openStore(':memory:');
   try {
     store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
+    store.catalog.importEntries(mountForms,{apply:true});
     for (const pack of previous) store.catalog.importEntries(pack,{apply:true});
     const {campaignId,characterId}=store.read().context;
     store.access.apply({action:'bootstrap-owner',userId:'fourth-circle',displayName:'Учебный круг',campaignId,characterId});

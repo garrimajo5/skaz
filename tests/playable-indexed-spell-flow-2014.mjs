@@ -9,6 +9,7 @@ import { assertPlayableIndexedSpells } from './playable-indexed-spell-coverage-2
 
 const counts = [46, 79, 88, 74, 53, 62, 48, 28, 24, 22];
 const packs = [
+  'legacy-2014-greater-steed-forms',
   'eepc-2014-spell-summaries',
   'eepc-2014-low-circle-summaries',
   'eepc-2014-spell-summaries-2-5',
