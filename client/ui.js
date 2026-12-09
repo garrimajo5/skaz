@@ -147,10 +147,12 @@ const SkazUI = (()=>{
    return true;
   };
  }
- function revealInlineControl(container,control){
+ function revealInlineControl(container,control,{includeOutline=false}={}){
   if(!control||!container.clientWidth||container.scrollWidth<=container.clientWidth||!control.getClientRects().length)return;
-  const left=container.getBoundingClientRect().left+container.clientLeft;
-  const right=left+container.clientWidth;
+  const outline=includeOutline?getComputedStyle(control):null;
+  const clearance=outline?Math.max(0,parseFloat(outline.outlineWidth)+parseFloat(outline.outlineOffset)):0;
+  const left=container.getBoundingClientRect().left+container.clientLeft+clearance;
+  const right=left+container.clientWidth-2*clearance;
   const target=control.getBoundingClientRect();
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
