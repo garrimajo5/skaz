@@ -1444,9 +1444,10 @@ $('#quick-state').addEventListener('focusin', event => {
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });
 });
-function revealWorkspaceDialogControl(){
+function revealWorkspaceDialogControl({advancementResized=false}={}){
  const field=document.activeElement;
- const fitted=field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ const advancementFocus=advancementResized&&field?.matches?.('#dialog[open][data-class-advancement] #class-advancement-host *');
+ const fitted=advancementFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const fields=field.closest('.entity-fields,.proposal-fields');
@@ -1521,7 +1522,9 @@ function revealWorkspaceAfterResize(){
  if(page==='play'&&!$('#dialog')?.open){
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
  }
- if($('#dialog')?.getAttribute('data-dialog-viewport')!=='form')revealWorkspaceDialogControl();
+ if($('#dialog')?.getAttribute('data-dialog-viewport')!=='form'){
+  revealWorkspaceDialogControl({advancementResized:(window.visualViewport?.scale??1)===1});
+ }
  revealCharacterTabsAtTop();
  revealCatalogSearch();
 }

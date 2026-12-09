@@ -292,12 +292,12 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  }
 }
 .advancement-summary{margin-top:16px;padding:16px}
-.advancement-summary h3{margin:0 0 8px;scroll-margin-block-start:12px}
+.advancement-summary h3{margin:0 0 8px;scroll-margin-block:12px 4px}
 #class-advancement-host :is(h3,button):focus-visible,
 #sheet-review-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #class-advancement-host legend{max-width:100%;overflow-wrap:anywhere}
 #class-advancement-host{overflow-wrap:anywhere}
-#class-advancement-host button{touch-action:manipulation}
+#class-advancement-host button{touch-action:manipulation;scroll-margin-block:4px}
 @media (max-width: 380px) {
  #class-advancement-host .advancement-feature-review {
   padding-inline: 8px;
