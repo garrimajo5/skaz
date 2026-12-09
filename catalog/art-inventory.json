@@ -4361,13 +4361,13 @@
     "source": {
       "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
       "title": "System Reference Document 5.1",
-      "version": "5.1; checked 2026-12-02; skaz spell scroll v1",
+      "version": "5.1; checked 2026-12-09; skaz spell scroll v2",
       "usage": "cc-by-4.0",
-      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 242.",
+      "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. С. 54–55, 242.",
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русское название и краткое изложение подготовлены для СКАЗ. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "f5b253b058e7faf307caee13c923801f11aa648310e993f5e1f98e805a0528d8"
+    "contentSha256": "209ec9a62779a0fb592351149fbc397bd8ad7c93b4092f08f575e4ee8a590c52"
   },
   {
     "id": "srd51:2014:item:spellguard-shield",

@@ -166,6 +166,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'spell-scroll-copying': 'history/2026-12-09/spell-scroll-copying-prior.json',
   [suggestionCharmedBatch]: 'history/2026-12-09/suggestion-charmed-prior.json',
   [magicMissileShieldBatch]: 'history/2026-12-09/magic-missile-shield-link-prior.json',
   [chainFamiliarBatch]: 'history/2026-12-09/chain-familiar-references-prior.json',
@@ -229,6 +230,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'spell-scroll-copying': ['srd51:2014:item:spell-scroll'],
   [suggestionCharmedBatch]: [suggestionId, calmEmotionsId],
   [magicMissileShieldBatch]: [magicMissileId],
   [chainFamiliarBatch]: ['srd51:2014:spell:find-familiar'],
