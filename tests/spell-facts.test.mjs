@@ -379,7 +379,7 @@ test('area control summaries do not invent repeated saves, damage or lost reacti
  const {entries:old}=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
  const scenarios=[
   ["entangle","str","restrain-on-cast-in-area","в области при сотворении · провал: опутывание","новый спасбросок только за вход не требуется"],
-  ["grease","dex","prone-on-cast-enter-or-end","при появлении, входе или конце хода внутри · провал: ничком","Такой же спасбросок требуется при входе в область или завершении в ней хода"],
+  ["grease","dex","prone-on-cast-enter-or-end","при появлении жира под ногами, входе или конце хода внутри · провал: ничком","Такой же спасбросок требуется при входе в область или завершении в ней хода"],
   ["web","dex","restrain-on-own-turn-in-web","начало хода внутри или вход в свой ход · провал: опутывание","когда оно входит в неё в свой ход"],
   ["stinking-cloud","con","lose-action-start-fully-inside","начало хода целиком внутри · провал: тратит действие","Полностью находящееся внутри в начале своего хода"],
   ["faerie-fire","dex","outlines-on-cast","в области при сотворении · провал: подсветка","даже если она вышла из куба"],
