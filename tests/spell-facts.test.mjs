@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
-test('38 licensed spells produce repeatable facts for checked snapshots; 281 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,63);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,38);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
- assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,281);
+test('39 licensed spells produce repeatable facts for checked snapshots; 280 others are explicitly uncovered',()=>{
+ assert.equal(Facts.count,66);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,39);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,280);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({str:'Силы',dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
 test('2014 cantrips use total character thresholds, not class level or 2024 damage',()=>{
@@ -12,7 +12,7 @@ test('2014 cantrips use total character thresholds, not class level or 2024 dama
 test('healing and leveled damage are marked base; projectiles and successful save retain their qualifiers',()=>{
  assert.equal(Facts.summary(get('cure-wounds'),5),'лечение 1к8+мод. (база)');assert.equal(Facts.summary(get('healing-word'),5),'лечение 1к4+мод. (база)');
  assert.equal(Facts.summary(get('magic-missile'),5),'3×(1к4+1) силовое поле (база)');assert.equal(Facts.summary(get('fireball'),5),'спас ЛОВ · 8к6 огонь (база) · успех: ½');assert.equal(Facts.summary(get('hold-person'),5),'спас МДР · паралич гуманоида');
- assert.equal(Object.keys(definitions).length,38);
+ assert.equal(Object.keys(definitions).length,39);
 });
 test('changed personal snapshots, source versions, edition and circle never inherit facts by name or ID alone',()=>{
  for(const change of[e=>e.text+=' Local house rule',e=>e.source.version+=' edited',e=>e.source.url='https://example.com',e=>e.ruleset='5e-2024',e=>e.kind='item',e=>e.spell.level=1,e=>e.id='personal:mockery']){const e=structuredClone(get('vicious-mockery'));change(e);assert.equal(Facts.calculate(e,5),null);assert.equal(Facts.summary(e,5),null);}
@@ -413,5 +413,37 @@ test('conditions, movement and recurring damage stay distinct in four checked sp
    assert.equal(Facts.format(facts),label);
   }
   assert.equal(Facts.summary({...card,text:card.text+' Личная договорённость.'},9),null);
+ }
+});
+
+test('three exact 2014 starter spells distinguish on-hit saves from weapon bonuses', () => {
+ const phbPacks=['phb-2014-low-circle-summaries','phb-2014-spell-summaries-2-5']
+  .flatMap(file=>JSON.parse(readFileSync(new URL('../catalog/'+file+'.json',import.meta.url),'utf8')).entries);
+ const fromPhb=name=>phbPacks.find(entry=>entry.id==='phb:2014:spell:'+name);
+ const ray=fromPhb('ray-of-sickness');
+ const favor=get('divine-favor');
+ const mantle=fromPhb('crusaders-mantle');
+ assert.deepEqual(coverage().playerHandbook.covered,[mantle.id,ray.id]);
+ const poison=Facts.calculate(ray,9);
+ assert.equal(poison.attack,'ranged');
+ assert.equal(poison.savingThrow,null);
+ assert.equal(poison.onSuccessfulSave,null);
+ assert.deepEqual(poison.damage.dice,{count:2,sides:8});
+ assert.deepEqual(poison.onHitSave,{ability:'con',onFailure:'poisoned',until:'end-of-casters-next-turn'});
+ assert.equal(Facts.summary(ray,9),'дальн. атака · 2к8 яд (база) · при попадании: спас ТЕЛ, провал: отравление до конца твоего следующего хода');
+ for(const [entry,recipient,radiusFeet,caption] of [
+  [favor,'caster',null,'+1к4 излучение к твоим попаданиям оружием'],
+  [mantle,'nonhostile-aura',30,'+1к4 излучение к попаданиям оружием · ты и невраждебные существа в ауре 30 фт'],
+ ]){
+  const facts=Facts.calculate(entry,9);
+  assert.equal(facts.damage,null);
+  assert.equal(facts.attack,null);
+  assert.deepEqual(facts.weaponHitBonus,{dice:{count:1,sides:4},type:'radiant',recipient,radiusFeet});
+  assert.equal(Facts.summary(entry,9),caption);
+ }
+ for(const entry of [ray,favor,mantle]){
+  assert.equal(Facts.summary({...entry,text:entry.text+' Личная правка.'},9),null);
+  assert.equal(Facts.summary({...entry,source:{...entry.source,usage:'personal'}},9),null);
+  assert.equal(Facts.summary({...entry,ruleset:'5e-2024'},9),null);
  }
 });
