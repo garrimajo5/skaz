@@ -534,6 +534,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(!main||!quick||!home)return;
  const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
+ SkazPlay.captureSpellScopeScroll(main);
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
  const actorActionSelector='#workspace-health, #workspace-wallet';
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
@@ -608,6 +609,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(!updatePlayResources||!SkazPlay.updateResources(main,resourceSettled,removedItemId)){
    if(quick.parentElement!==home) home.append(quick);
    main.innerHTML=SkazPlay.view(updatePlayResources);
+   SkazPlay.restoreSpellScopeScroll(main);
   }
  }else{
   retainedPreparation=updatePreparedResources&&updatePreparationResources(main,resourceSettled,resourceQueueChanged);

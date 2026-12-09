@@ -874,22 +874,31 @@ const SkazPlay = (()=>{
   document.querySelector?.('[data-play-spell-scope="'+spellScope+'"]')?.focus();
  }
 
+ const spellScopesSelector='[data-play-list="scopes"]';
+ function captureSpellScopeScroll(root){
+  if(owner!==SkazStorage.contextKey())return;
+  const list=root.querySelector(spellScopesSelector);
+  if(list&&list.scrollWidth>list.clientWidth)scrollPositions.scopes=list.scrollLeft;
+ }
+ function restoreSpellScopeScroll(root){
+  const list=root.querySelector(spellScopesSelector);
+  if(list&&list.scrollWidth>list.clientWidth)list.scrollLeft=scrollPositions.scopes||0;
+ }
+
  function refresh(changed=null){
   if(!active()||activeSummon()||key!==SkazStorage.snapshotKey())return;
   renderChargeTracker();
   const root=document.getElementById('play-content');
   if(!root)return;
-  const scopes=root.querySelector('[data-play-list="scopes"]');
-  if(scopes && scopes.scrollWidth>scopes.clientWidth) {
-   scrollPositions.scopes=scopes.scrollLeft;
-  }
+  captureSpellScopeScroll(root);
   captureFocus();
   const markup=content(actorLevel(SkazStorage.sheet?.()));
   if(!changed||!patchPartialLoad(root,markup,changed))root.innerHTML=markup;
+  restoreSpellScopeScroll(root);
   restoreFocus();
   document.querySelectorAll('[data-play-list]').forEach(list=>{
    const kind=list.dataset.playList;
-   list[kind==='scopes'?'scrollLeft':'scrollTop']=scrollPositions[kind]||0;
+   if(kind!=='scopes')list.scrollTop=scrollPositions[kind]||0;
   });
  }
 
@@ -1034,9 +1043,9 @@ const SkazPlay = (()=>{
  });
  document.addEventListener('scroll',event=>{
   const list=event.target,kind=list.dataset?.playList;
-  if(active()&&owner===SkazStorage.contextKey()&&['spells','items','scopes'].includes(kind)){
-   scrollPositions[kind]=list[kind==='scopes'?'scrollLeft':'scrollTop'];
-  }
+  if(!active()||owner!==SkazStorage.contextKey())return;
+  if(kind==='scopes'&&list.scrollWidth>list.clientWidth)scrollPositions.scopes=list.scrollLeft;
+  if(kind==='spells'||kind==='items')scrollPositions[kind]=list.scrollTop;
  },true);
  document.addEventListener('change',event=>{
   const input=event.target,id=input.dataset?.playCastSelect;
@@ -1058,5 +1067,5 @@ const SkazPlay = (()=>{
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true,focusReturn:b});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,findSpell};
 })();
