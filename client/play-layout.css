@@ -1576,6 +1576,8 @@ body[data-page="play"] .play-layout { display: block; }
 @media (min-width: 1440px) and (min-height: 960px) and (orientation: landscape) {
   .play-screen .play-actions > h2 { font-size: 28px; line-height: 32px; }
   .play-screen .play-action-guide { margin-block: 8px 19px; }
+  .play-screen .play-resources { row-gap: 10px; }
+  .play-screen .play-resources > .play-rail-heading { padding-block-end: 6px; }
   .play-layout { --play-card-min-block-size: 80px; }
   .play-layout .play-spell-action { margin-block-end: 9px; }
   .play-layout :is(.play-spell-copy, .play-item-copy) > strong { font-size: var(--ui-body); }
