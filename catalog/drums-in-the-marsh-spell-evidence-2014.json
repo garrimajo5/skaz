@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "DDEX1-7 Drums in the Marsh",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX17DrumsintheMarsh.pdf",
+    "sha256": "a2284a04b7e2a8726ef70097afc432d9f6bb08963578712d3d934e4c85a7ecd7",
+    "pages": 24
+  },
+  "reward": {
+    "id": "srd51:2014:spell:fireball",
+    "level": 3,
+    "pages": [
+      7,
+      19
+    ],
+    "rarity": "uncommon"
+  },
+  "campaignServices": {
+    "page": 4,
+    "matchingList": "DDEX1-6 The Scroll Thief",
+    "dailyLimit": 3
+  },
+  "campaignRecovery": {
+    "page": 5,
+    "ids": [
+      "srd51:2014:spell:raise-dead",
+      "srd51:2014:spell:revivify"
+    ]
+  },
+  "lizardfolkShaman": {
+    "page": 22,
+    "castingForm": "lizardfolk",
+    "spellSaveDc": 12,
+    "slots": [
+      4,
+      3,
+      2
+    ],
+    "levels": {
+      "0": [
+        "srd51:2014:spell:druidcraft",
+        "srd51:2014:spell:produce-flame",
+        "phb:2014:spell:thorn-whip"
+      ],
+      "1": [
+        "srd51:2014:spell:entangle",
+        "srd51:2014:spell:fog-cloud"
+      ],
+      "2": [
+        "srd51:2014:spell:heat-metal",
+        "srd51:2014:spell:spike-growth"
+      ],
+      "3": [
+        "srd51:2014:spell:conjure-animals",
+        "srd51:2014:spell:plant-growth"
+      ]
+    },
+    "specificTargets": {
+      "srd51:2014:spell:conjure-animals": "reptiles"
+    }
+  }
+}
