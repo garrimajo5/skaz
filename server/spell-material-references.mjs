@@ -2,9 +2,10 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='32f6a4da2693d3afb23dcaed5e50242ce862ff5085248c1966e3591f1647d9e3';
-// The chain link is the only difference from the previously reviewed materials entry.
+export const reviewedMaterialSetSha256='e9764b3f0699711d6f85971f2678ae181874dbf5c7f420d736ae44f099b5ae21';
+// Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ 'srd51:2014:spell:suggestion':'7e1a29f8a2c167939aaedf881b6e15f849459f2feb31f0118a1ef75263fee574',
  'srd51:2014:spell:find-familiar':'c6941d7347eea6ed183291af68869be424a3c19d3ae8b7e1c080fce635da49c0',
 });
 const reviewedSupplementalMaterialSets={
