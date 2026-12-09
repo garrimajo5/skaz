@@ -25,6 +25,7 @@
     "srd51:2014:spell:hellish-rebuke",
     "srd51:2014:spell:hold-person",
     "srd51:2014:spell:hypnotic-pattern",
+    "srd51:2014:spell:ice-storm",
     "srd51:2014:spell:insect-plague",
     "srd51:2014:spell:lightning-bolt",
     "srd51:2014:spell:magic-missile",
@@ -188,7 +189,6 @@
     "srd51:2014:spell:hold-monster",
     "srd51:2014:spell:holy-aura",
     "srd51:2014:spell:hunters-mark",
-    "srd51:2014:spell:ice-storm",
     "srd51:2014:spell:identify",
     "srd51:2014:spell:illusory-script",
     "srd51:2014:spell:imprisonment",
@@ -445,7 +445,8 @@
     "total": 38,
     "covered": [
       "phb:2014:spell:crusaders-mantle",
-      "phb:2014:spell:ray-of-sickness"
+      "phb:2014:spell:ray-of-sickness",
+      "phb:2014:spell:thorn-whip"
     ],
     "uncovered": [
       "phb:2014:spell:armor-of-agathys",
@@ -480,7 +481,6 @@
       "phb:2014:spell:searing-smite",
       "phb:2014:spell:staggering-smite",
       "phb:2014:spell:swift-quiver",
-      "phb:2014:spell:thorn-whip",
       "phb:2014:spell:thunderous-smite",
       "phb:2014:spell:witch-bolt",
       "phb:2014:spell:wrathful-smite"

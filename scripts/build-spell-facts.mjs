@@ -42,6 +42,7 @@ export const definitions={
  'hellish-rebuke':{save:'dex',damage:[2,10],type:'fire',half:true},
  'prayer-of-healing':{healing:[2,8],modifier:true},
  'scorching-ray':{attack:'ranged',damage:[2,6],projectiles:3,type:'fire'},
+ 'ice-storm':{save:'dex',damage:[2,8],type:'bludgeoning',additionalDamage:[{dice:[4,6],type:'cold'}],half:true},
  'cone-of-cold':{save:'con',damage:[8,8],type:'cold',half:true},
  'blight':{save:'con',damage:[8,8],type:'necrotic',half:true},
  'hold-person':{save:'wis',effect:'humanoid-paralysis'},
@@ -95,6 +96,7 @@ const xgeDefinitions={
 const phbTitle="Player's Handbook";
 const phbEntries=['phb-2014-low-circle-summaries','phb-2014-spell-summaries-2-5'].flatMap(readEntries);
 const phbDefinitions={
+ 'phb:2014:spell:thorn-whip':{attack:'melee',damage:[1,6],type:'piercing',cantrip:true},
  'phb:2014:spell:ray-of-sickness':{
   attack:'ranged',damage:[2,8],type:'poison',
   onHitSave:{ability:'con',onFailure:'poisoned',until:'end-of-casters-next-turn'},
@@ -148,6 +150,7 @@ const SkazSpellFacts = (()=>{
   * Dice are {count, sides} per hit; projectiles count separately resolved attacks.
   * Damage basis is character-level or base; healing remains a base spell effect.
   * Damage alternatives state the condition; the calculation does not assume target HP.
+  * Additional damage parts use the same resolution as the main damage.
   * A burst is resolved separately from the attack, using its own save and trigger.
   */
  function matchesSnapshot(entry,snapshot){
@@ -167,6 +170,9 @@ const SkazSpellFacts = (()=>{
    attack:f.attack??null,
    damage:f.damage?{
     dice:{count:damageDiceCount,sides:f.damage[1]},bonus:f.bonus??0,...(f.types?{types:[...f.types]}:{type:f.type}),projectiles,basis:scale!==null?'character-level':'base',
+    ...(f.additionalDamage&&{additional:f.additionalDamage.map(part=>({
+     dice:{count:part.dice[0],sides:part.dice[1]},type:part.type,
+    }))}),
     ...(f.damageAlternative&&{alternative:{
      when:f.damageAlternative.when,dice:{count:damageDiceCount,sides:f.damageAlternative.sides},
     }}),
@@ -228,7 +234,9 @@ const SkazSpellFacts = (()=>{
    const typeLabel=d.type?' '+ru.types[d.type]:'';
    const label=(d.projectiles>1?d.projectiles+'×('+roll+')':roll)+typeLabel;
    const alternativeLabel=alternative?ru.or+dice(alternative.dice)+' '+ru.damageConditions[alternative.when]:'';
-   parts.push(label+alternativeLabel+(d.basis==='base'?ru.base:''));
+   const additional=d.additional?.map(part=>dice(part.dice)+' '+ru.types[part.type])??[];
+   const combined=[label,...additional].join(' + ');
+   parts.push(combined+alternativeLabel+(d.basis==='base'?ru.base:''));
    if(d.types)parts.push(ru.chosenType);
   }
   if(facts.burst){
