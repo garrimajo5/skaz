@@ -340,6 +340,8 @@ export function validateCatalog(bundle) {
     if (entry.source.usage === 'original-summary') {
       if (entry.kind === 'monster') {
         if (entry.text === undefined || entry.monster === undefined) fail('Авторской сводке нужны описание и характеристики существа');
+      } else if (entry.kind === 'item') {
+        if (entry.text === undefined || entry.item === undefined) fail('Авторской сводке нужны описание и характеристики предмета');
       } else if (entry.kind !== 'spell' || entry.text === undefined || entry.spell === undefined) {
         fail('Авторской сводке нужны описание и характеристики заклинания');
       }
