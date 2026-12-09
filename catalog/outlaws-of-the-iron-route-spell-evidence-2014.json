@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "publication": "DDEX1-9 Outlaws of the Iron Route",
+  "ruleset": "5e-2014",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX19_OutlawsIronRoute.pdf",
+    "pages": 38,
+    "sha256": "be5f9c8aa3e73b95c515ec8a7c7c15709974f2d1c4ece8e010525bec75d363e3"
+  },
+  "serviceAndRecovery": {
+    "sameAs": "DDEX1-5 The Courting of Fire",
+    "pages": [
+      4,
+      5
+    ]
+  },
+  "encounters": {
+    "trap": {
+      "page": 17,
+      "id": "srd51:2014:spell:dispel-magic",
+      "level": 3,
+      "checkDc": 12
+    },
+    "sword": {
+      "page": 26,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:antimagic-field",
+          "level": 8
+        }
+      ]
+    }
+  },
+  "jeralla": {
+    "page": 27,
+    "casterLevel": 5,
+    "saveDc": 14,
+    "attackBonus": 6,
+    "spells": [
+      {
+        "id": "srd51:2014:spell:acid-splash",
+        "level": 0
+      },
+      {
+        "id": "srd51:2014:spell:fire-bolt",
+        "level": 0
+      },
+      {
+        "id": "srd51:2014:spell:mage-hand",
+        "level": 0
+      },
+      {
+        "id": "srd51:2014:spell:message",
+        "level": 0
+      },
+      {
+        "id": "srd51:2014:spell:minor-illusion",
+        "level": 0
+      },
+      {
+        "id": "srd51:2014:spell:mage-armor",
+        "level": 1
+      },
+      {
+        "id": "srd51:2014:spell:thunderwave",
+        "level": 1
+      },
+      {
+        "id": "phb:2014:spell:cloud-of-daggers",
+        "level": 2
+      },
+      {
+        "id": "phb:2014:spell:crown-of-madness",
+        "level": 2
+      },
+      {
+        "id": "srd51:2014:spell:scorching-ray",
+        "level": 2
+      },
+      {
+        "id": "srd51:2014:spell:hypnotic-pattern",
+        "level": 3
+      }
+    ],
+    "feature": {
+      "recharge": [
+        5,
+        6
+      ],
+      "slotLevelIncrease": 1
+    }
+  },
+  "letter": {
+    "page": 19,
+    "category": "letter in a scroll case"
+  }
+}
