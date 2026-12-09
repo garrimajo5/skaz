@@ -830,3 +830,27 @@ Edge подтвердил 14 строк таблицы в «Справочник
 Из «Поиска фамильяра» можно открыть Договор цепи и его четыре особые формы. Обычная карточка сохраняет 15 форм и собственное правило об атаке. В Договоре описаны ритуал, место в списке известных заклинаний и замена одной атаки колдуна атакой фамильяра за реакцию. Статблоки открываются внутри СКАЗ. Игрок может добавить форму вручную из статблока, а заклинание не создаёт призыв само.
 
 Пакет `chain-familiar-references` обновляет одну точную связь и устанавливает отсутствующие проверенные карточки. Откат возвращает прежнюю связь, сохраняя добавленные материалы. [SRD 5.1, PDF с. 47](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=47) · [Правила WotC 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#PactoftheChain).
+
+## Именные варианты заклинаний
+
+Проверка 09.12.2026 охватила все 15 пар именных названий PHB и названий SRD, включая 12 через 5-й круг из [аудита выдачи издателя](../catalog/publisher-spell-filter-coverage-2014.json). Из защищённого справочника СКАЗ на вымышленной игре каждое именное название по-русски и по-английски нашло одну карточку нужного круга и редакции с описанием. Проверено 30 запросов без лишней справочной ссылки и изменения игры. Сценарий поиска по всем закреплённым вариантам покрыт в `tests/playable-indexed-spell-flow-2014.mjs`.
+
+Открытые карточки издателя ведут к вариантам 2014, для которых в СКАЗ хранится русское изложение SRD 5.1. Именные страницы издателя при просмотре без личного доступа ведут на витрину Книги игрока. Для этих пар подтверждено соответствие запросов игровым карточкам. Совпадение полного текста именных изданий остаётся отдельной сверкой по доступному оригиналу. Издание 2024 в проверку не входит.
+
+| Круг | Именной запрос | Карточка СКАЗ | Открытые правила WotC | Именная страница WotC |
+| --- | --- | --- | --- | --- |
+| 1 | Тензеров парящий диск | `srd51:2014:spell:floating-disk` | [2110](https://www.dndbeyond.com/spells/2110-floating-disk) | [2321](https://www.dndbeyond.com/spells/2321-tensers-floating-disk) |
+| 1 | Жуткий смех Таши | `srd51:2014:spell:hideous-laughter` | [2145](https://www.dndbeyond.com/spells/2145-hideous-laughter) | [2320](https://www.dndbeyond.com/spells/2320-tashas-hideous-laughter) |
+| 2 | Мельфова кислотная стрела | `srd51:2014:spell:acid-arrow` | [1988](https://www.dndbeyond.com/spells/1988-acid-arrow) | [2330](https://www.dndbeyond.com/spells/2330-melfs-acid-arrow) |
+| 2 | Нистулова ложная аура | `srd51:2014:spell:arcanists-magic-aura` | [2005](https://www.dndbeyond.com/spells/2005-arcanists-magic-aura) | [2331](https://www.dndbeyond.com/spells/2331-nystuls-magic-aura) |
+| 3 | Леомундова хижина | `srd51:2014:spell:tiny-hut` | [2280](https://www.dndbeyond.com/spells/2280-tiny-hut) | [2340](https://www.dndbeyond.com/spells/2340-leomunds-tiny-hut) |
+| 4 | Эвардовы чёрные щупальца | `srd51:2014:spell:black-tentacles` | [2014](https://www.dndbeyond.com/spells/2014-black-tentacles) | [2344](https://www.dndbeyond.com/spells/2344-evards-black-tentacles) |
+| 4 | Верный пёс Морденкайнена | `srd51:2014:spell:faithful-hound` | [2092](https://www.dndbeyond.com/spells/2092-faithful-hound) | [2347](https://www.dndbeyond.com/spells/2347-mordenkainens-faithful-hound) |
+| 4 | Кабинет Морденкайнена | `srd51:2014:spell:private-sanctum` | [2216](https://www.dndbeyond.com/spells/2216-private-sanctum) | [2348](https://www.dndbeyond.com/spells/2348-mordenkainens-private-sanctum) |
+| 4 | Отилюков упругий шар | `srd51:2014:spell:resilient-sphere` | [2230](https://www.dndbeyond.com/spells/2230-resilient-sphere) | [2349](https://www.dndbeyond.com/spells/2349-otilukes-resilient-sphere) |
+| 4 | Леомундов потайной сундук | `srd51:2014:spell:secret-chest` | [2240](https://www.dndbeyond.com/spells/2240-secret-chest) | [2346](https://www.dndbeyond.com/spells/2346-leomunds-secret-chest) |
+| 5 | Длань Бигби | `srd51:2014:spell:arcane-hand` | [2002](https://www.dndbeyond.com/spells/2002-arcane-hand) | [2352](https://www.dndbeyond.com/spells/2352-bigbys-hand) |
+| 5 | Ментальная связь Рэри | `srd51:2014:spell:telepathic-bond` | [2274](https://www.dndbeyond.com/spells/2274-telepathic-bond) | [2356](https://www.dndbeyond.com/spells/2356-rarys-telepathic-bond) |
+| 6 | Отилюков ледяной шар | `srd51:2014:spell:freezing-sphere` | [2117](https://www.dndbeyond.com/spells/2117-freezing-sphere) | [2360](https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere) |
+| 6 | Дромиджево появление | `srd51:2014:spell:instant-summons` | [2158](https://www.dndbeyond.com/spells/2158-instant-summons) | [2359](https://www.dndbeyond.com/spells/2359-drawmijs-instant-summons) |
+| 7 | Великолепный особняк Морденкайнена | `srd51:2014:spell:magnificent-mansion` | [2179](https://www.dndbeyond.com/spells/2179-magnificent-mansion) | [2362](https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion) |
