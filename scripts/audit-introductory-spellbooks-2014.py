@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from io import BytesIO
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -153,9 +154,10 @@ def identify_spell(name, page, heading, headers):
 
 
 def extract_book(path, book):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != book["sha256"]:
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != book["sha256"]:
         raise ValueError(f"Unexpected publisher PDF SHA-256: {path}")
-    reader = PdfReader(path)
+    reader = PdfReader(BytesIO(data))
     first, last = book["pages"]
     lines = [(page, line) for page in range(first, last + 1) for line in page_lines(reader, page)]
     cast_positions = [index for index, (_, line) in enumerate(lines) if line.startswith(FIELD_NAMES[0])]
