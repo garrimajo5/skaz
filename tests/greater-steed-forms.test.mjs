@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { bundledCatalog, reviewedSupplementalReferences } from '../server/bundled-catalog.mjs';
+import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { openStore } from '../server/store.mjs';
 import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
@@ -10,7 +10,7 @@ import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-sp
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url), 'utf8'));
 const packageWith = entries => ({ schemaVersion: 1, entries });
 const stock = bundledCatalog().bundle.entries;
-const mounts = validateCatalog(packageWith(reviewedSupplementalReferences()));
+const mounts = validateCatalog(read('legacy-2014-greater-steed-forms'));
 const ids = mounts.map(card => card.id);
 const [peryton, dragonnel] = mounts;
 const [prior] = validateCatalog(read('history/2026-12-09/greater-steed-forms-prior'));
