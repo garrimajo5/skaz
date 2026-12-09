@@ -730,7 +730,7 @@ function restDialog(trigger=null) {
   const restKey = SkazStorage.snapshotKey();
   modal(`<h2 id="rest-title">Длительный отдых</h2>
   <p class="rest-details">Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Счётчики класса и кости хитов проверь вручную. Концентрация будет завершена.</p>
-  <button id="long-rest" class="primary">Восстановить хиты после отдыха</button>`,{focusReturn:trigger});
+  <button id="long-rest" class="primary">Восстановить хиты после отдыха</button>`,{focusReturn:trigger,revealFocusOnResize:true});
   $('#long-rest').onclick = () => {
    if (restKey !== SkazStorage.snapshotKey()) return toast('Игра изменилась. Открой отдых заново');
    if (!canChange()) return;
@@ -750,7 +750,7 @@ function restDialog(trigger=null) {
   <div class="dialog-actions">
    <button id="short-rest">Короткий</button>
    <button id="long-rest" class="primary">Долгий</button>
-  </div>`,{focusReturn:trigger});
+  </div>`,{focusReturn:trigger,revealFocusOnResize:true});
  $('#short-rest').onclick = () => {
   if (!canChange()) return;
   closeModal();
