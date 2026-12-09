@@ -20,6 +20,7 @@ export const definitions={
  'insect-plague':{save:'con',damage:[4,10],type:'piercing',half:true,effect:'appearance-enter-or-end-in-area'},
  'flaming-sphere':{save:'dex',damage:[2,6],type:'fire',half:true,effect:'ram-or-end-near-sphere'},
  'cure-wounds':{healing:[1,8],modifier:true},
+ 'divine-favor':{weaponHitBonus:{damage:[1,4],type:'radiant',recipient:'caster'}},
  'healing-word':{healing:[1,4],modifier:true},
  'acid-splash':{save:'dex',damage:[1,6],type:'acid',cantrip:true},
  'chill-touch':{attack:'ranged',damage:[1,8],type:'necrotic',cantrip:true},
@@ -91,9 +92,21 @@ const xgeDefinitions={
  'legacy:2014:spell:synaptic-static':{save:'int',damage:[8,6],type:'psychic',half:true},
  'legacy:2014:spell:dawn':{save:'con',damage:[4,10],type:'radiant',half:true},
 };
+const phbTitle="Player's Handbook";
+const phbEntries=['phb-2014-low-circle-summaries','phb-2014-spell-summaries-2-5'].flatMap(readEntries);
+const phbDefinitions={
+ 'phb:2014:spell:ray-of-sickness':{
+  attack:'ranged',damage:[2,8],type:'poison',
+  onHitSave:{ability:'con',onFailure:'poisoned',until:'end-of-casters-next-turn'},
+ },
+ 'phb:2014:spell:crusaders-mantle':{
+  weaponHitBonus:{damage:[1,4],type:'radiant',recipient:'nonhostile-aura',radiusFeet:30},
+ },
+};
 const supplementaryBooks=[
  {title:eepcTitle,entries:eepcEntries,definitions:eepcDefinitions},
  {title:xgeTitle,entries:xgeEntries,definitions:xgeDefinitions},
+ {title:phbTitle,entries:phbEntries,definitions:phbDefinitions},
 ];
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
@@ -162,6 +175,12 @@ const SkazSpellFacts = (()=>{
     trigger:f.burst.trigger,savingThrow:f.burst.save,
     damage:{dice:{count:f.burst.damage[0],sides:f.burst.damage[1]},type:f.burst.type,basis:'base'},
    }}),
+   ...(f.onHitSave&&{onHitSave:{...f.onHitSave}}),
+   ...(f.weaponHitBonus&&{weaponHitBonus:{
+    dice:{count:f.weaponHitBonus.damage[0],sides:f.weaponHitBonus.damage[1]},
+    type:f.weaponHitBonus.type,recipient:f.weaponHitBonus.recipient,
+    radiusFeet:f.weaponHitBonus.radiusFeet??null,
+   }}),
    healing:f.healing?{dice:{count:f.healing[0],sides:f.healing[1]},addSpellcastingModifier:!!f.modifier,basis:'base'}:null,
    onSuccessfulSave:f.half?{damageMultiplier:0.5}:null,
    effect:f.effect??null,
@@ -194,6 +213,11 @@ const SkazSpellFacts = (()=>{
     'frightened-immunity-auto-success':'иммунитет к испугу: автоматический успех',
    },die:'к',separator:' · ',
    burstTriggers:{'hit-or-miss':'взрыв при любом исходе атаки'},
+   onHit:'при попадании',failure:'провал',conditions:{poisoned:'отравление'},
+   deadlines:{'end-of-casters-next-turn':'до конца твоего следующего хода'},
+   weaponHitRecipients:{caster:'к твоим попаданиям оружием','nonhostile-aura':'к попаданиям оружием'},
+   auraRecipients:{'nonhostile-aura':'ты и невраждебные существа в ауре'},
+   feet:'фт',
    chosenType:'тип урона на выбор',or:' или ',damageConditions:{'target-missing-hit-points':'при неполных хитах цели'},
   };
   const dice=value=>value.count+ru.die+value.sides,parts=[];
@@ -210,6 +234,15 @@ const SkazSpellFacts = (()=>{
   if(facts.burst){
    const b=facts.burst;
    parts.push(ru.burstTriggers[b.trigger]+': '+ru.save+ru.abilities[b.savingThrow]+', '+dice(b.damage.dice)+' '+ru.types[b.damage.type]);
+  }
+  if(facts.onHitSave){
+   const f=facts.onHitSave;
+   parts.push(ru.onHit+': '+ru.save+ru.abilities[f.ability]+', '+ru.failure+': '+ru.conditions[f.onFailure]+' '+ru.deadlines[f.until]);
+  }
+  if(facts.weaponHitBonus){
+   const w=facts.weaponHitBonus;
+   const aura=w.radiusFeet===null?'':ru.separator+ru.auraRecipients[w.recipient]+' '+w.radiusFeet+' '+ru.feet;
+   parts.push('+'+dice(w.dice)+' '+ru.types[w.type]+' '+ru.weaponHitRecipients[w.recipient]+aura);
   }
   if(facts.healing){const h=facts.healing;parts.push(ru.healing+dice(h.dice)+(h.addSpellcastingModifier?ru.modifier:'')+ru.base);}
   if(facts.onSuccessfulSave?.damageMultiplier===0.5)parts.push(ru.half);
@@ -235,6 +268,7 @@ export function coverage(){
   uncovered:all.filter(id=>!Object.hasOwn(reviewed,id)),
   supplemental:bookCoverage(eepcTitle,eepcEntries),
   xanathar:bookCoverage(xgeTitle,xgeEntries),
+  playerHandbook:bookCoverage(phbTitle,phbEntries),
   limitations:'Only exact saved source snapshots receive quick facts. Others retain range/concentration/ritual and their full source card. Effects and upcasting are not applied automatically.',
  };
 }
