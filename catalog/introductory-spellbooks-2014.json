@@ -1,0 +1,2521 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publications": [
+    {
+      "id": "starter-set-2014",
+      "url": "https://media.wizards.com/2020/dnd/downloads/dnd_starter_rulebook.pdf",
+      "sha256": "668b6c126f459b2e7abaae420461a7dafc9f428bdd3c1f1437a20450dfc75bc0",
+      "pages": [
+        24,
+        31
+      ],
+      "listPage": 23,
+      "printedPageOffset": 0,
+      "levelCounts": {
+        "0": 10,
+        "1": 18,
+        "2": 16,
+        "3": 9
+      },
+      "classLists": {
+        "cleric": [
+          {
+            "name": "Guidance",
+            "level": 0
+          },
+          {
+            "name": "Light",
+            "level": 0
+          },
+          {
+            "name": "Resistance",
+            "level": 0
+          },
+          {
+            "name": "Sacred Flame",
+            "level": 0
+          },
+          {
+            "name": "Thaumaturgy",
+            "level": 0
+          },
+          {
+            "name": "Bless",
+            "level": 1
+          },
+          {
+            "name": "Command",
+            "level": 1
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 1
+          },
+          {
+            "name": "Detect Magic",
+            "level": 1
+          },
+          {
+            "name": "Guiding Bolt",
+            "level": 1
+          },
+          {
+            "name": "Healing Word",
+            "level": 1
+          },
+          {
+            "name": "Inflict Wounds",
+            "level": 1
+          },
+          {
+            "name": "Sanctuary",
+            "level": 1
+          },
+          {
+            "name": "Shield of Faith",
+            "level": 1
+          },
+          {
+            "name": "Aid",
+            "level": 2
+          },
+          {
+            "name": "Augury",
+            "level": 2
+          },
+          {
+            "name": "Hold Person",
+            "level": 2
+          },
+          {
+            "name": "Lesser Restoration",
+            "level": 2
+          },
+          {
+            "name": "Prayer of Healing",
+            "level": 2
+          },
+          {
+            "name": "Silence",
+            "level": 2
+          },
+          {
+            "name": "Spiritual Weapon",
+            "level": 2
+          },
+          {
+            "name": "Warding Bond",
+            "level": 2
+          },
+          {
+            "name": "Beacon of Hope",
+            "level": 3
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 3
+          },
+          {
+            "name": "Mass Healing Word",
+            "level": 3
+          },
+          {
+            "name": "Protection from Energy",
+            "level": 3
+          },
+          {
+            "name": "Revivify",
+            "level": 3
+          },
+          {
+            "name": "Spirit Guardians",
+            "level": 3
+          }
+        ],
+        "wizard": [
+          {
+            "name": "Dancing Lights",
+            "level": 0
+          },
+          {
+            "name": "Light",
+            "level": 0
+          },
+          {
+            "name": "Mage Hand",
+            "level": 0
+          },
+          {
+            "name": "Prestidigitation",
+            "level": 0
+          },
+          {
+            "name": "Ray of Frost",
+            "level": 0
+          },
+          {
+            "name": "Shocking Grasp",
+            "level": 0
+          },
+          {
+            "name": "Burning Hands",
+            "level": 1
+          },
+          {
+            "name": "Charm Person",
+            "level": 1
+          },
+          {
+            "name": "Comprehend Languages",
+            "level": 1
+          },
+          {
+            "name": "Detect Magic",
+            "level": 1
+          },
+          {
+            "name": "Identify",
+            "level": 1
+          },
+          {
+            "name": "Mage Armor",
+            "level": 1
+          },
+          {
+            "name": "Magic Missile",
+            "level": 1
+          },
+          {
+            "name": "Shield",
+            "level": 1
+          },
+          {
+            "name": "Sleep",
+            "level": 1
+          },
+          {
+            "name": "Thunderwave",
+            "level": 1
+          },
+          {
+            "name": "Blur",
+            "level": 2
+          },
+          {
+            "name": "Darkness",
+            "level": 2
+          },
+          {
+            "name": "Flaming Sphere",
+            "level": 2
+          },
+          {
+            "name": "Hold Person",
+            "level": 2
+          },
+          {
+            "name": "Invisibility",
+            "level": 2
+          },
+          {
+            "name": "Misty Step",
+            "level": 2
+          },
+          {
+            "name": "Spider Climb",
+            "level": 2
+          },
+          {
+            "name": "Suggestion",
+            "level": 2
+          },
+          {
+            "name": "Web",
+            "level": 2
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 3
+          },
+          {
+            "name": "Fireball",
+            "level": 3
+          },
+          {
+            "name": "Fly",
+            "level": 3
+          },
+          {
+            "name": "Lightning Bolt",
+            "level": 3
+          },
+          {
+            "name": "Protection from Energy",
+            "level": 3
+          }
+        ]
+      },
+      "spellHeaders": [
+        {
+          "name": "Aid",
+          "pdfPage": 24,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Augury",
+          "pdfPage": 24,
+          "level": 2,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 minute",
+          "range": "Self",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Beacon of Hope",
+          "pdfPage": 24,
+          "level": 3,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Bless",
+          "pdfPage": 24,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Blur",
+          "pdfPage": 24,
+          "level": 2,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Burning Hands",
+          "pdfPage": 24,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (15-foot cone)",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Charm Person",
+          "pdfPage": 24,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Command",
+          "pdfPage": 25,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Comprehend Languages",
+          "pdfPage": 25,
+          "level": 1,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Cure Wounds",
+          "pdfPage": 25,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Dancing Lights",
+          "pdfPage": 25,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Darkness",
+          "pdfPage": 25,
+          "level": 2,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Detect Magic",
+          "pdfPage": 26,
+          "level": 1,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Dispel Magic",
+          "pdfPage": 26,
+          "level": 3,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Fireball",
+          "pdfPage": 26,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "150 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Flaming Sphere",
+          "pdfPage": 26,
+          "level": 2,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Fly",
+          "pdfPage": 26,
+          "level": 3,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Guidance",
+          "pdfPage": 26,
+          "level": 0,
+          "school": "divination",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Guiding Bolt",
+          "pdfPage": 26,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Healing Word",
+          "pdfPage": 26,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Hold Person",
+          "pdfPage": 27,
+          "level": 2,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Identify",
+          "pdfPage": 27,
+          "level": 1,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 minute",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Inflict Wounds",
+          "pdfPage": 27,
+          "level": 1,
+          "school": "necromancy",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Invisibility",
+          "pdfPage": 27,
+          "level": 2,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Lesser Restoration",
+          "pdfPage": 27,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Light",
+          "pdfPage": 27,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Lightning Bolt",
+          "pdfPage": 27,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (100-foot line)",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Mage Armor",
+          "pdfPage": 27,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Mage Hand",
+          "pdfPage": 28,
+          "level": 0,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Magic Missile",
+          "pdfPage": 28,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Mass Healing Word",
+          "pdfPage": 28,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Misty Step",
+          "pdfPage": 28,
+          "level": 2,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "Self",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Prayer of Healing",
+          "pdfPage": 28,
+          "level": 2,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "10 minutes",
+          "range": "30 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Prestidigitation",
+          "pdfPage": 28,
+          "level": 0,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "10 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Protection from Energy",
+          "pdfPage": 28,
+          "level": 3,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Ray of Frost",
+          "pdfPage": 28,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Resistance",
+          "pdfPage": 29,
+          "level": 0,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Revivify",
+          "pdfPage": 29,
+          "level": 3,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Sacred Flame",
+          "pdfPage": 29,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Sanctuary",
+          "pdfPage": 29,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Shield",
+          "pdfPage": 29,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 reaction",
+          "range": "Self",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Shield of Faith",
+          "pdfPage": 29,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Shocking Grasp",
+          "pdfPage": 29,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Silence",
+          "pdfPage": 29,
+          "level": 2,
+          "school": "illusion",
+          "ritual": true,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Sleep",
+          "pdfPage": 29,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "90 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Spider Climb",
+          "pdfPage": 30,
+          "level": 2,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Spirit Guardians",
+          "pdfPage": 30,
+          "level": 3,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (15-foot radius)",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Spiritual Weapon",
+          "pdfPage": 30,
+          "level": 2,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Suggestion",
+          "pdfPage": 30,
+          "level": 2,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Thaumaturgy",
+          "pdfPage": 30,
+          "level": 0,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Thunderwave",
+          "pdfPage": 30,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (15-foot cube)",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Warding Bond",
+          "pdfPage": 31,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Web",
+          "pdfPage": 31,
+          "level": 2,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        }
+      ]
+    },
+    {
+      "id": "essentials-kit-2019",
+      "url": "https://media.wizards.com/2020/dnd/downloads/dnd_essentials_rulebook.pdf",
+      "sha256": "6900c715e807b66fd6afc93a20f1ed94959f066999466670cbba249c54cddbbb",
+      "pages": [
+        52,
+        63
+      ],
+      "printedPageOffset": -1,
+      "classListPages": {
+        "bard": 13,
+        "cleric": 15,
+        "wizard": 23
+      },
+      "levelCounts": {
+        "0": 16,
+        "1": 24,
+        "2": 20,
+        "3": 14
+      },
+      "classLists": {
+        "bard": [
+          {
+            "name": "Light",
+            "level": 0
+          },
+          {
+            "name": "Mage Hand",
+            "level": 0
+          },
+          {
+            "name": "Mending",
+            "level": 0
+          },
+          {
+            "name": "Minor Illusion",
+            "level": 0
+          },
+          {
+            "name": "Prestidigitation",
+            "level": 0
+          },
+          {
+            "name": "Vicious Mockery",
+            "level": 0
+          },
+          {
+            "name": "Charm Person",
+            "level": 1
+          },
+          {
+            "name": "Comprehend Languages",
+            "level": 1
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 1
+          },
+          {
+            "name": "Detect Magic",
+            "level": 1
+          },
+          {
+            "name": "Disguise Self",
+            "level": 1
+          },
+          {
+            "name": "Faerie Fire",
+            "level": 1
+          },
+          {
+            "name": "Feather Fall",
+            "level": 1
+          },
+          {
+            "name": "Healing Word",
+            "level": 1
+          },
+          {
+            "name": "Identify",
+            "level": 1
+          },
+          {
+            "name": "Longstrider",
+            "level": 1
+          },
+          {
+            "name": "Silent Image",
+            "level": 1
+          },
+          {
+            "name": "Sleep",
+            "level": 1
+          },
+          {
+            "name": "Thunderwave",
+            "level": 1
+          },
+          {
+            "name": "Hold Person",
+            "level": 2
+          },
+          {
+            "name": "Invisibility",
+            "level": 2
+          },
+          {
+            "name": "Knock",
+            "level": 2
+          },
+          {
+            "name": "Lesser Restoration",
+            "level": 2
+          },
+          {
+            "name": "Shatter",
+            "level": 2
+          },
+          {
+            "name": "Silence",
+            "level": 2
+          },
+          {
+            "name": "Suggestion",
+            "level": 2
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 3
+          },
+          {
+            "name": "Fear",
+            "level": 3
+          },
+          {
+            "name": "Major Image",
+            "level": 3
+          },
+          {
+            "name": "Sending",
+            "level": 3
+          }
+        ],
+        "cleric": [
+          {
+            "name": "Guidance",
+            "level": 0
+          },
+          {
+            "name": "Light",
+            "level": 0
+          },
+          {
+            "name": "Mending",
+            "level": 0
+          },
+          {
+            "name": "Resistance",
+            "level": 0
+          },
+          {
+            "name": "Sacred Flame",
+            "level": 0
+          },
+          {
+            "name": "Thaumaturgy",
+            "level": 0
+          },
+          {
+            "name": "Bless",
+            "level": 1
+          },
+          {
+            "name": "Command",
+            "level": 1
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 1
+          },
+          {
+            "name": "Detect Magic",
+            "level": 1
+          },
+          {
+            "name": "Guiding Bolt",
+            "level": 1
+          },
+          {
+            "name": "Healing Word",
+            "level": 1
+          },
+          {
+            "name": "Inflict Wounds",
+            "level": 1
+          },
+          {
+            "name": "Sanctuary",
+            "level": 1
+          },
+          {
+            "name": "Shield of Faith",
+            "level": 1
+          },
+          {
+            "name": "Aid",
+            "level": 2
+          },
+          {
+            "name": "Augury",
+            "level": 2
+          },
+          {
+            "name": "Hold Person",
+            "level": 2
+          },
+          {
+            "name": "Lesser Restoration",
+            "level": 2
+          },
+          {
+            "name": "Silence",
+            "level": 2
+          },
+          {
+            "name": "Spiritual Weapon",
+            "level": 2
+          },
+          {
+            "name": "Warding Bond",
+            "level": 2
+          },
+          {
+            "name": "Beacon of Hope",
+            "level": 3
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 3
+          },
+          {
+            "name": "Mass Healing Word",
+            "level": 3
+          },
+          {
+            "name": "Remove Curse",
+            "level": 3
+          },
+          {
+            "name": "Revivify",
+            "level": 3
+          },
+          {
+            "name": "Spirit Guardians",
+            "level": 3
+          }
+        ],
+        "wizard": [
+          {
+            "name": "Acid Splash",
+            "level": 0
+          },
+          {
+            "name": "Dancing Lights",
+            "level": 0
+          },
+          {
+            "name": "Fire Bolt",
+            "level": 0
+          },
+          {
+            "name": "Light",
+            "level": 0
+          },
+          {
+            "name": "Mage Hand",
+            "level": 0
+          },
+          {
+            "name": "Minor Illusion",
+            "level": 0
+          },
+          {
+            "name": "Poison Spray",
+            "level": 0
+          },
+          {
+            "name": "Prestidigitation",
+            "level": 0
+          },
+          {
+            "name": "Ray of Frost",
+            "level": 0
+          },
+          {
+            "name": "Shocking Grasp",
+            "level": 0
+          },
+          {
+            "name": "Burning Hands",
+            "level": 1
+          },
+          {
+            "name": "Charm Person",
+            "level": 1
+          },
+          {
+            "name": "Comprehend Languages",
+            "level": 1
+          },
+          {
+            "name": "Detect Magic",
+            "level": 1
+          },
+          {
+            "name": "Disguise Self",
+            "level": 1
+          },
+          {
+            "name": "Feather Fall",
+            "level": 1
+          },
+          {
+            "name": "Identify",
+            "level": 1
+          },
+          {
+            "name": "Longstrider",
+            "level": 1
+          },
+          {
+            "name": "Mage Armor",
+            "level": 1
+          },
+          {
+            "name": "Magic Missile",
+            "level": 1
+          },
+          {
+            "name": "Shield",
+            "level": 1
+          },
+          {
+            "name": "Silent Image",
+            "level": 1
+          },
+          {
+            "name": "Sleep",
+            "level": 1
+          },
+          {
+            "name": "Thunderwave",
+            "level": 1
+          },
+          {
+            "name": "Arcane Lock",
+            "level": 2
+          },
+          {
+            "name": "Blur",
+            "level": 2
+          },
+          {
+            "name": "Darkness",
+            "level": 2
+          },
+          {
+            "name": "Flaming Sphere",
+            "level": 2
+          },
+          {
+            "name": "Hold Person",
+            "level": 2
+          },
+          {
+            "name": "Invisibility",
+            "level": 2
+          },
+          {
+            "name": "Knock",
+            "level": 2
+          },
+          {
+            "name": "Levitate",
+            "level": 2
+          },
+          {
+            "name": "Magic Weapon",
+            "level": 2
+          },
+          {
+            "name": "Misty Step",
+            "level": 2
+          },
+          {
+            "name": "Shatter",
+            "level": 2
+          },
+          {
+            "name": "Spider Climb",
+            "level": 2
+          },
+          {
+            "name": "Suggestion",
+            "level": 2
+          },
+          {
+            "name": "Web",
+            "level": 2
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 3
+          },
+          {
+            "name": "Fear",
+            "level": 3
+          },
+          {
+            "name": "Fireball",
+            "level": 3
+          },
+          {
+            "name": "Fly",
+            "level": 3
+          },
+          {
+            "name": "Haste",
+            "level": 3
+          },
+          {
+            "name": "Lightning Bolt",
+            "level": 3
+          },
+          {
+            "name": "Major Image",
+            "level": 3
+          }
+        ]
+      },
+      "spellHeaders": [
+        {
+          "name": "Acid Splash",
+          "pdfPage": 52,
+          "level": 0,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Aid",
+          "pdfPage": 52,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Arcane Lock",
+          "pdfPage": 52,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Augury",
+          "pdfPage": 52,
+          "level": 2,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 minute",
+          "range": "Self",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Beacon of Hope",
+          "pdfPage": 53,
+          "level": 3,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Bless",
+          "pdfPage": 53,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Blur",
+          "pdfPage": 53,
+          "level": 2,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Burning Hands",
+          "pdfPage": 53,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (15-foot cone)",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Charm Person",
+          "pdfPage": 53,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Command",
+          "pdfPage": 53,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Comprehend Languages",
+          "pdfPage": 54,
+          "level": 1,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Crusader’s Mantle",
+          "pdfPage": 54,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Cure Wounds",
+          "pdfPage": 54,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Dancing Lights",
+          "pdfPage": 54,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Darkness",
+          "pdfPage": 54,
+          "level": 2,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Detect Magic",
+          "pdfPage": 54,
+          "level": 1,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Disguise Self",
+          "pdfPage": 55,
+          "level": 1,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Dispel Magic",
+          "pdfPage": 55,
+          "level": 3,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Divine Favor",
+          "pdfPage": 55,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "Self",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Faerie Fire",
+          "pdfPage": 55,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Fear",
+          "pdfPage": 55,
+          "level": 3,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (30-foot cone)",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Feather Fall",
+          "pdfPage": 55,
+          "level": 1,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 reaction",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Fire Bolt",
+          "pdfPage": 56,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Fireball",
+          "pdfPage": 55,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "150 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Flaming Sphere",
+          "pdfPage": 56,
+          "level": 2,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Fly",
+          "pdfPage": 56,
+          "level": 3,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Guidance",
+          "pdfPage": 56,
+          "level": 0,
+          "school": "divination",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Guiding Bolt",
+          "pdfPage": 56,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Haste",
+          "pdfPage": 57,
+          "level": 3,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Healing Word",
+          "pdfPage": 57,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Hold Person",
+          "pdfPage": 57,
+          "level": 2,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Identify",
+          "pdfPage": 57,
+          "level": 1,
+          "school": "divination",
+          "ritual": true,
+          "castingTime": "1 minute",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Inflict Wounds",
+          "pdfPage": 57,
+          "level": 1,
+          "school": "necromancy",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Invisibility",
+          "pdfPage": 57,
+          "level": 2,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Knock",
+          "pdfPage": 57,
+          "level": 2,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Lesser Restoration",
+          "pdfPage": 57,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Levitate",
+          "pdfPage": 58,
+          "level": 2,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Light",
+          "pdfPage": 58,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Lightning Bolt",
+          "pdfPage": 58,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (100-foot line)",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Longstrider",
+          "pdfPage": 58,
+          "level": 1,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Mage Armor",
+          "pdfPage": 58,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Mage Hand",
+          "pdfPage": 59,
+          "level": 0,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Magic Missile",
+          "pdfPage": 59,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Magic Weapon",
+          "pdfPage": 59,
+          "level": 2,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Major Image",
+          "pdfPage": 59,
+          "level": 3,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Mass Healing Word",
+          "pdfPage": 59,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Mending",
+          "pdfPage": 59,
+          "level": 0,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 minute",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Minor Illusion",
+          "pdfPage": 59,
+          "level": 0,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Misty Step",
+          "pdfPage": 60,
+          "level": 2,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "Self",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Poison Spray",
+          "pdfPage": 60,
+          "level": 0,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "10 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Prestidigitation",
+          "pdfPage": 60,
+          "level": 0,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "10 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Ray of Frost",
+          "pdfPage": 60,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Remove Curse",
+          "pdfPage": 60,
+          "level": 3,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Resistance",
+          "pdfPage": 60,
+          "level": 0,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Revivify",
+          "pdfPage": 60,
+          "level": 3,
+          "school": "necromancy",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Sacred Flame",
+          "pdfPage": 60,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Sanctuary",
+          "pdfPage": 61,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Sending",
+          "pdfPage": 61,
+          "level": 3,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Unlimited",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Shatter",
+          "pdfPage": 61,
+          "level": 2,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Shield",
+          "pdfPage": 61,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 reaction",
+          "range": "Self",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Shield of Faith",
+          "pdfPage": 61,
+          "level": 1,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Shocking Grasp",
+          "pdfPage": 61,
+          "level": 0,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Silence",
+          "pdfPage": 61,
+          "level": 2,
+          "school": "illusion",
+          "ritual": true,
+          "castingTime": "1 action",
+          "range": "120 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Silent Image",
+          "pdfPage": 61,
+          "level": 1,
+          "school": "illusion",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Sleep",
+          "pdfPage": 62,
+          "level": 1,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "90 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Spider Climb",
+          "pdfPage": 62,
+          "level": 2,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Spirit Guardians",
+          "pdfPage": 62,
+          "level": 3,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (15-foot radius)",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Spiritual Weapon",
+          "pdfPage": 62,
+          "level": 2,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 bonus action",
+          "range": "60 feet",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Suggestion",
+          "pdfPage": 62,
+          "level": 2,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "M",
+            "V"
+          ],
+          "concentration": true
+        },
+        {
+          "name": "Thaumaturgy",
+          "pdfPage": 63,
+          "level": 0,
+          "school": "transmutation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "30 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Thunderwave",
+          "pdfPage": 63,
+          "level": 1,
+          "school": "evocation",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Self (15-foot cube)",
+          "components": [
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Vicious Mockery",
+          "pdfPage": 63,
+          "level": 0,
+          "school": "enchantment",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Warding Bond",
+          "pdfPage": 63,
+          "level": 2,
+          "school": "abjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "Touch",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": false
+        },
+        {
+          "name": "Web",
+          "pdfPage": 63,
+          "level": 2,
+          "school": "conjuration",
+          "ritual": false,
+          "castingTime": "1 action",
+          "range": "60 feet",
+          "components": [
+            "M",
+            "S",
+            "V"
+          ],
+          "concentration": true
+        }
+      ]
+    }
+  ]
+}
