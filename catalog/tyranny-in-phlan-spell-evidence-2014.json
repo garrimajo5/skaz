@@ -101,5 +101,154 @@
       "srd51:2014:spell:raise-dead",
       "srd51:2014:spell:revivify"
     ]
+  },
+  "additionalContexts": {
+    "otherPreparedCasters": [
+      {
+        "slug": "farvnik",
+        "page": 32,
+        "levels": {
+          "0": [
+            "srd51:2014:spell:guidance",
+            "srd51:2014:spell:sacred-flame",
+            "srd51:2014:spell:thaumaturgy"
+          ],
+          "1": [
+            "srd51:2014:spell:command",
+            "srd51:2014:spell:cure-wounds",
+            "srd51:2014:spell:healing-word",
+            "srd51:2014:spell:inflict-wounds"
+          ],
+          "2": [
+            "srd51:2014:spell:blindness-deafness",
+            "srd51:2014:spell:lesser-restoration",
+            "srd51:2014:spell:spiritual-weapon"
+          ],
+          "3": [
+            "srd51:2014:spell:dispel-magic",
+            "srd51:2014:spell:mass-healing-word",
+            "srd51:2014:spell:spirit-guardians"
+          ],
+          "4": [
+            "srd51:2014:spell:death-ward",
+            "srd51:2014:spell:freedom-of-movement"
+          ],
+          "5": [
+            "srd51:2014:spell:insect-plague"
+          ]
+        }
+      },
+      {
+        "slug": "priest",
+        "page": 34,
+        "levels": {
+          "0": [
+            "srd51:2014:spell:light",
+            "srd51:2014:spell:sacred-flame",
+            "srd51:2014:spell:thaumaturgy"
+          ],
+          "1": [
+            "srd51:2014:spell:cure-wounds",
+            "srd51:2014:spell:guiding-bolt",
+            "srd51:2014:spell:sanctuary"
+          ],
+          "2": [
+            "srd51:2014:spell:lesser-restoration",
+            "srd51:2014:spell:spiritual-weapon"
+          ],
+          "3": [
+            "srd51:2014:spell:dispel-magic",
+            "srd51:2014:spell:spirit-guardians"
+          ]
+        }
+      },
+      {
+        "slug": "kobold-cult-fanatic",
+        "page": 35,
+        "levels": {
+          "0": [
+            "srd51:2014:spell:light",
+            "srd51:2014:spell:sacred-flame",
+            "srd51:2014:spell:thaumaturgy"
+          ],
+          "1": [
+            "srd51:2014:spell:command",
+            "srd51:2014:spell:inflict-wounds",
+            "srd51:2014:spell:shield-of-faith"
+          ],
+          "2": [
+            "srd51:2014:spell:hold-person",
+            "srd51:2014:spell:spiritual-weapon"
+          ]
+        }
+      },
+      {
+        "slug": "spernik",
+        "page": 36,
+        "levels": {
+          "0": [
+            "srd51:2014:spell:light",
+            "srd51:2014:spell:sacred-flame",
+            "srd51:2014:spell:thaumaturgy"
+          ],
+          "1": [
+            "srd51:2014:spell:command",
+            "srd51:2014:spell:inflict-wounds",
+            "srd51:2014:spell:shield-of-faith"
+          ],
+          "2": [
+            "srd51:2014:spell:hold-person",
+            "srd51:2014:spell:spiritual-weapon"
+          ]
+        }
+      }
+    ],
+    "innateCaster": {
+      "slug": "cambion",
+      "page": 31,
+      "materialsRequired": false,
+      "atLevel": {
+        "1": [
+          "srd51:2014:spell:command",
+          "srd51:2014:spell:detect-magic"
+        ],
+        "2": [
+          "srd51:2014:spell:alter-self"
+        ],
+        "7": [
+          "srd51:2014:spell:plane-shift"
+        ]
+      },
+      "perDay": {
+        "3": [
+          "srd51:2014:spell:alter-self",
+          "srd51:2014:spell:command",
+          "srd51:2014:spell:detect-magic"
+        ],
+        "1": [
+          "srd51:2014:spell:plane-shift"
+        ]
+      },
+      "selfOnly": [
+        "srd51:2014:spell:plane-shift"
+      ]
+    },
+    "storedSpell": {
+      "id": "srd51:2014:spell:stoneskin",
+      "actor": "shield-guardian",
+      "encounterPage": 28,
+      "statBlockPage": 35,
+      "concentrationOwner": "shield-guardian",
+      "maximumStoredCircle": 4,
+      "concentrationSave": {
+        "ability": "con",
+        "minimumDc": 10
+      }
+    },
+    "sourceNameDifference": {
+      "page": 32,
+      "heading": "Farvnik",
+      "preparedListName": "Talis"
+    }
   }
 }

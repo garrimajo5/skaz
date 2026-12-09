@@ -63,3 +63,55 @@ test('Tyranny in Phlan preserves both wizard lists and resolves the scroll and r
   assert.match(scroll.text, /2 часа и 50 зм за каждый круг/u);
   assert.match(scroll.text, /проверку Интеллекта \(Магия\) со СЛ 10 \+ круг/u);
 });
+
+test('other Phlan casters preserve source-specific rules without altering the spell cards', t => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const catalog = createCatalog(db);
+  catalog.installBundled({ version: catalog.previewBundled().version });
+  const { otherPreparedCasters, innateCaster, storedSpell, sourceNameDifference } = report.additionalContexts;
+  assert.deepEqual(otherPreparedCasters.map(({ slug, page, levels }) =>
+    [slug, page, byLevel(levels).length]), [
+    ['farvnik', 32, 16], ['priest', 34, 10], ['kobold-cult-fanatic', 35, 8], ['spernik', 36, 8],
+  ]);
+  assert.deepEqual(otherPreparedCasters[2].levels, otherPreparedCasters[3].levels);
+  assert.deepEqual(sourceNameDifference, { page:32, heading:'Farvnik', preparedListName:'Talis' });
+  assert.equal(innateCaster.page, 31);
+  assert.equal(innateCaster.materialsRequired, false);
+  assert.deepEqual(innateCaster.selfOnly, ['srd51:2014:spell:plane-shift']);
+  assert.deepEqual(innateCaster.perDay[1], innateCaster.selfOnly);
+  assert.equal(innateCaster.perDay[3].length, 3);
+
+  const lookup = id => catalog.lookup(new URLSearchParams({ id })).entry;
+  const additional = new Map([
+    ...otherPreparedCasters.flatMap(block => byLevel(block.levels)),
+    ...byLevel(innateCaster.atLevel), { id:storedSpell.id, level:4 },
+  ].map(({ id, level }) => [id, level]));
+  assert.equal(additional.size, 25);
+  for (const [id, level] of additional) {
+    const card = lookup(id);
+    assert.equal(card.kind, 'spell');
+    assert.equal(card.ruleset, report.ruleset);
+    assert.equal(card.spell.level, level);
+    const matches = catalog.search(new URLSearchParams({ kind:'spell', q:card.name.ru, level:String(level) })).entries;
+    assert.ok(matches.some(match => match.id === id), id);
+  }
+
+  const original = [
+    ...byLevel(report.spellbook.levels), ...byLevel(report.preparedWizardSpells.levels),
+    report.reward, ...previous.entries.filter(row => row.context === 'campaign-service'),
+    { id:'srd51:2014:spell:revivify', level:3 },
+  ].map(({ id, level }) => [id, level]);
+  const all = new Map([...original, ...additional]);
+  assert.equal(all.size, 48);
+  assert.equal([...all.values()].filter(level => level <= 5).length, 47);
+
+  assert.deepEqual(storedSpell, {
+    id:'srd51:2014:spell:stoneskin', actor:'shield-guardian', encounterPage:28, statBlockPage:35,
+    concentrationOwner:'shield-guardian', maximumStoredCircle:4,
+    concentrationSave:{ ability:'con', minimumDc:10 },
+  });
+  assert.equal(lookup(storedSpell.id).spell.concentration, true);
+  assert.match(lookup('srd51:2014:monster:shield-guardian').text, /одно заклинание не выше 4 уровня/u);
+  assert.ok(lookup(innateCaster.selfOnly[0]).spell.components.includes('M'));
+});
