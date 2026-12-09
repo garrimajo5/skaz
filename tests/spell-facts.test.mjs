@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
-test('29 licensed spells produce repeatable facts for checked snapshots; 290 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,54);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,29);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
- assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,290);
- const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
+test('34 licensed spells produce repeatable facts for checked snapshots; 285 others are explicitly uncovered',()=>{
+ assert.equal(Facts.count,59);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,34);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,285);
+ const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({str:'Силы',dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
 test('2014 cantrips use total character thresholds, not class level or 2024 damage',()=>{
  for(const[level,dice]of[[1,'1к4'],[4,'1к4'],[5,'2к4'],[10,'2к4'],[11,'3к4'],[16,'3к4'],[17,'4к4'],[20,'4к4']])assert.equal(Facts.summary(get('vicious-mockery'),level),'спас МДР · '+dice+' психический');
@@ -12,7 +12,7 @@ test('2014 cantrips use total character thresholds, not class level or 2024 dama
 test('healing and leveled damage are marked base; projectiles and successful save retain their qualifiers',()=>{
  assert.equal(Facts.summary(get('cure-wounds'),5),'лечение 1к8+мод. (база)');assert.equal(Facts.summary(get('healing-word'),5),'лечение 1к4+мод. (база)');
  assert.equal(Facts.summary(get('magic-missile'),5),'3×(1к4+1) силовое поле (база)');assert.equal(Facts.summary(get('fireball'),5),'спас ЛОВ · 8к6 огонь (база) · успех: ½');assert.equal(Facts.summary(get('hold-person'),5),'спас МДР · паралич гуманоида');
- assert.equal(Object.keys(definitions).length,29);
+ assert.equal(Object.keys(definitions).length,34);
 });
 test('changed personal snapshots, source versions, edition and circle never inherit facts by name or ID alone',()=>{
  for(const change of[e=>e.text+=' Local house rule',e=>e.source.version+=' edited',e=>e.source.url='https://example.com',e=>e.ruleset='5e-2024',e=>e.kind='item',e=>e.spell.level=1,e=>e.id='personal:mockery']){const e=structuredClone(get('vicious-mockery'));change(e);assert.equal(Facts.calculate(e,5),null);assert.equal(Facts.summary(e,5),null);}
@@ -372,5 +372,26 @@ test('ongoing area summaries preserve their trigger timing and refer to each sep
    assert.equal(Facts.format(facts),label);
   }
   assert.equal(Facts.summary({...card,text:card.text+' Решение мастера.'},9),null);
+ }
+});
+
+test('area control summaries do not invent repeated saves, damage or lost reactions', () => {
+ const {entries:old}=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const scenarios=[
+  ["entangle","str","restrain-on-cast-in-area","в области при сотворении · провал: опутывание","новый спасбросок только за вход не требуется"],
+  ["grease","dex","prone-on-cast-enter-or-end","при появлении жира под ногами, входе или конце хода внутри · провал: ничком","Такой же спасбросок требуется при входе в область или завершении в ней хода"],
+  ["web","dex","restrain-on-own-turn-in-web","начало хода внутри или вход в свой ход · провал: опутывание","когда оно входит в неё в свой ход"],
+  ["stinking-cloud","con","lose-action-start-fully-inside","начало хода целиком внутри · провал: тратит действие","Полностью находящееся внутри в начале своего хода"],
+  ["faerie-fire","dex","outlines-on-cast","в области при сотворении · провал: подсветка","даже если она вышла из куба"],
+ ];
+ for(const [slug,save,effect,label,detail] of scenarios){
+  const card=get(slug), prior=old.find(entry=>entry.id===card.id);
+  assert.ok(card.text.includes(detail),slug);
+  for(const snapshot of [card,prior]){
+   const facts=Facts.calculate(snapshot,9);
+   assert.deepEqual(facts,{savingThrow:save,attack:null,damage:null,healing:null,onSuccessfulSave:null,effect});
+   assert.equal(Facts.format(facts),'спас '+{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ'}[save]+' · '+label);
+  }
+  assert.equal(Facts.summary({...card,text:card.text+' Личное правило.'},9),null);
  }
 });

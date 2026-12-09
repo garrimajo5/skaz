@@ -6,6 +6,11 @@ import {fileURLToPath} from 'node:url';
 // Manually checked against these bundled SRD 5.1 texts (2014). No text parsing
 // or inference runs in the product. Full exact text guards changed snapshots.
 export const definitions={
+ 'entangle':{save:'str',effect:'restrain-on-cast-in-area'},
+ 'grease':{save:'dex',effect:'prone-on-cast-enter-or-end'},
+ 'web':{save:'dex',effect:'restrain-on-own-turn-in-web'},
+ 'stinking-cloud':{save:'con',effect:'lose-action-start-fully-inside'},
+ 'faerie-fire':{save:'dex',effect:'outlines-on-cast'},
  'moonbeam':{save:'con',damage:[2,10],type:'radiant',half:true,effect:'enter-or-start-in-area'},
  'cloudkill':{save:'con',damage:[5,8],type:'poison',half:true,effect:'enter-or-start-in-area'},
  'insect-plague':{save:'con',damage:[4,10],type:'piercing',half:true,effect:'appearance-enter-or-end-in-area'},
@@ -89,7 +94,7 @@ const supplementaryBooks=[
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const withReviewedPredecessor=['moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
+ const withReviewedPredecessor=['entangle','grease','web','stinking-cloud','faerie-fire','moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
  const core=Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);
@@ -171,6 +176,11 @@ const SkazSpellFacts = (()=>{
     'appearance-enter-or-end-in-area':'появление области, первый вход за ход или конец хода внутри',
     'ram-or-end-near-sphere':'таран сферой или конец хода в 5 фт от неё',
     'per-meteor-explosion':'за каждый взрыв',
+    'restrain-on-cast-in-area':'в области при сотворении · провал: опутывание',
+    'prone-on-cast-enter-or-end':'при появлении жира под ногами, входе или конце хода внутри · провал: ничком',
+    'restrain-on-own-turn-in-web':'начало хода внутри или вход в свой ход · провал: опутывание',
+    'lose-action-start-fully-inside':'начало хода целиком внутри · провал: тратит действие',
+    'outlines-on-cast':'в области при сотворении · провал: подсветка',
     'shadow-weapon-low-light':'преимущество атаки клинком по цели в полумраке или темноте',
     'frightened-of-caster':'испуг перед заклинателем при провале',
     'frightened-immunity-auto-success':'иммунитет к испугу: автоматический успех',
