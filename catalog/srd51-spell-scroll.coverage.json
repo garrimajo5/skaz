@@ -12,6 +12,10 @@
       "nameEn": "Spell Scroll",
       "pages": [
         242
+      ],
+      "copyingRulePages": [
+        54,
+        55
       ]
     }
   ]
