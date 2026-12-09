@@ -1049,7 +1049,12 @@ const SkazPlay = (()=>{
   if(['spells','inventory'].includes(b.dataset.playPrepare)){go(b.dataset.playPrepare);return;}
   if(b.dataset.playCastLevel){if(changeCastLevel(b.dataset.playCastLevel,Number(b.dataset.level),b))b.focus?.({preventScroll:true});return;}
   if(b.dataset.playCast){const item=book.find(x=>x.catalogId===b.dataset.playCast);if(item&&SkazStorage.canResource?.())openCast(item,b);return;}
-  if(b.dataset.playRead){const item=(b.dataset.playRead==='spell'?book:items).find(x=>x.catalogId===b.dataset.id),captured=key;if(item)SkazCatalog.readSnapshot(item.entry,closeModal,()=>active()&&captured===SkazStorage.snapshotKey(),'К игре',{focusReturn:b});}
+  if(b.dataset.playRead){
+   const readingSpell=b.dataset.playRead==='spell';
+   const item=(readingSpell?book:items).find(x=>x.catalogId===b.dataset.id),captured=key;
+   const spellFactsLevel=readingSpell?actorLevel(SkazStorage.sheet?.()):undefined;
+   if(item)SkazCatalog.readSnapshot(item.entry,closeModal,()=>active()&&captured===SkazStorage.snapshotKey(),'К игре',{focusReturn:b,spellFactsLevel});
+  }
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true,focusReturn:b});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
  });

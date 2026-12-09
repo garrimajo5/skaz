@@ -866,6 +866,8 @@ test('play passes actual total level to shared facts at every cantrip boundary, 
  for(const[level,expected]of[[4,'1к6'],[5,'2к6'],[10,'2к6'],[11,'3к6'],[16,'3к6'],[17,'4к6'],[undefined,'1к6 кислота (база)'],[null,'1к6 кислота (база)']]){
   const h=harness();h.setSheet({level,counters:[]});await loaded(h,[{catalogId:actual.id,status:'known',entry:actual}]);
   const html=h.get('play-content').innerHTML;assert.equal(h.factsCalls.at(-1)[0],actual);assert.equal(h.factsCalls.at(-1)[1],level);assert.ok(html.includes('спас ЛОВ · '+expected));
+  await h.click('',{playRead:'spell',id:actual.id});
+  assert.equal(h.reads[0][4].spellFactsLevel,level);
   assert.equal(h.casts.length,0);assert.equal(h.spends.length,0);
  }
 });
