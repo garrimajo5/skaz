@@ -116,8 +116,8 @@
   {
     "id": "srd51:2014:spell:find-steed",
     "fromSha256": "c6b9f544452dff714ca73af5da527f1d8d59bbf33fed14a975786b5edce2c92d",
-    "toSha256": "7764f2c521683982461582fe4cb833ca7168b885e86aff80a102a8c23121d5a6",
-    "reason": "Двусторонняя телепатия явно указана по исправлению PHB 2014."
+    "toSha256": "6a8003490c9f23ab09300044a6415d247ff21ae6e5c7f0970038358e9fcb9fbd",
+    "reason": "Двусторонняя телепатия явно указана по исправлению PHB 2014. Добавлена ссылка на бой верхом из SRD 5.1."
   },
   {
     "id": "srd51:2014:spell:unseen-servant",
@@ -1516,5 +1516,11 @@
     "fromSha256": "47bf9ee1f5ae0fe75ae69154f216e72dc0651805530cd313719a0e9922ecac2a",
     "toSha256": "447c103b59d30726972ee05e1b960cbf8bd6bff5bf4c0524934c21090e56b5e5",
     "reason": "Выделяет создание стены, блокировку прохода на обоих планах и различие между рассеиванием и распадом."
+  },
+  {
+    "id": "srd51:2014:spell:find-steed",
+    "fromSha256": "7764f2c521683982461582fe4cb833ca7168b885e86aff80a102a8c23121d5a6",
+    "toSha256": "6a8003490c9f23ab09300044a6415d247ff21ae6e5c7f0970038358e9fcb9fbd",
+    "reason": "Link the checked 2014 mounted combat rules without replacing the spell’s own rules"
   }
 ]

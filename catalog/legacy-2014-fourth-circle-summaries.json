@@ -59,7 +59,8 @@
         "srd51:2014:monster:rhinoceros",
         "srd51:2014:monster:saber-toothed-tiger",
         "legacy:2014:monster:peryton",
-        "legacy:2014:monster:dragonnel"
+        "legacy:2014:monster:dragonnel",
+        "srd51:2014:mechanic:mounted-combat"
       ],
       "spell": {
         "level": 4,

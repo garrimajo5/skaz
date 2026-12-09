@@ -13620,7 +13620,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "9606438b4c44726c200d02ca677d4b84e2da8e62d6cc2f8f98beff503291b469"
+    "contentSha256": "bda706e3ee2a0afcd9d976ea3e104021c7fd8bad8b9ac249d6f06a7d1f6e1443"
   },
   {
     "id": "srd51:2014:spell:find-the-path",

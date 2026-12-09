@@ -756,7 +756,8 @@
         "srd51:2014:monster:pony",
         "srd51:2014:monster:camel",
         "srd51:2014:monster:elk",
-        "srd51:2014:monster:mastiff"
+        "srd51:2014:monster:mastiff",
+        "srd51:2014:mechanic:mounted-combat"
       ],
       "spell": {
         "level": 2,

@@ -64,5 +64,17 @@
     "fromSha256": "a2c31d47badd36a4545112eebeff8369e9fee16ecdb99a80022a16ea353fd89b",
     "toSha256": "d3bdb2990a6cb4adf13b010c9ae2f6cdc2d47be90aaf36d7bedb35ba47d37d35",
     "reason": "Two reviewed 2014 in-app steed stat blocks, including the optional Fizban form"
+  },
+  {
+    "id": "legacy:2014:spell:find-greater-steed",
+    "fromSha256": "d3bdb2990a6cb4adf13b010c9ae2f6cdc2d47be90aaf36d7bedb35ba47d37d35",
+    "toSha256": "acb26870b2b3730512330fd270ec6527ca62f99a785b5eef1e8ea7f93d714aee",
+    "reason": "Link the checked 2014 mounted combat rules without replacing the spell’s own rules"
+  },
+  {
+    "id": "legacy:2014:spell:find-greater-steed",
+    "fromSha256": "a2c31d47badd36a4545112eebeff8369e9fee16ecdb99a80022a16ea353fd89b",
+    "toSha256": "acb26870b2b3730512330fd270ec6527ca62f99a785b5eef1e8ea7f93d714aee",
+    "reason": "In-app steed stat blocks and the checked 2014 mounted combat rules"
   }
 ]

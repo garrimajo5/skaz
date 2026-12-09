@@ -37,7 +37,7 @@ test('the PHB packages cover the 38 indexed gaps through circle five and preserv
   const witnesses = new Map(read('dndsu-spell-index-metadata').records.map(row => [row.pageId,row]));
   const known = new Set(bundledCatalog().bundle.entries.map(card => card.id));
   const names = new Set();
-  assert.equal(known.size, 977);
+  assert.equal(known.size, 978);
   assert.equal(cards.length, 38);
   assert.equal(scopes.length, cards.length);
   for (const card of cards) {
