@@ -1463,7 +1463,11 @@ test('demo resources describe the same short and long rest effects that the form
  assert.equal((html.match(/tracker-recovery">Длительный отдых/g)||[]).length,3);
  assert.match(html,/tracker-recovery">Короткий или длительный отдых/);
 
+ const attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
  h.click('rest');
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
+ assert.equal(h.writes.length,0);
  await h.get('#short-rest').onclick();
  await new Promise(resolve=>setImmediate(resolve));
  assert.deepEqual(h.state().slots,{1:1,2:0,3:0});
@@ -1481,7 +1485,19 @@ test('demo resources describe the same short and long rest effects that the form
 });
 
 test('manual-class rest restores health and clears temp HP without inventing counter recovery',async()=>{
- const h=harness();h.run('state.tempHp=9;SkazStorage.sheet=()=>({counters:[{id:"counter-ki",current:1,max:4}]})');const before=h.state();h.click('rest');await h.get('#long-rest').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().hp,38);assert.equal(h.state().tempHp,0);assert.deepEqual(h.state().slots,before.slots);assert.equal(h.state().inspiration,before.inspiration);
+ const h=harness(),attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
+ h.run('state.tempHp=9;SkazStorage.sheet=()=>({counters:[{id:"counter-ki",current:1,max:4}]})');
+ const before=h.state();
+ h.click('rest');
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
+ assert.equal(h.writes.length,0);
+ await h.get('#long-rest').onclick();
+ await new Promise(r=>setImmediate(r));
+ assert.equal(h.state().hp,38);
+ assert.equal(h.state().tempHp,0);
+ assert.deepEqual(h.state().slots,before.slots);
+ assert.equal(h.state().inspiration,before.inspiration);
 });
 
 test('concentration question remains visible independently of toast, is escaped and rejects stale buttons',()=>{
