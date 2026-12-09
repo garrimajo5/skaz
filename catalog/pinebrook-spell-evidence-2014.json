@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "source": {
+    "title": "Peril in Pinebrook",
+    "url": "https://media.wizards.com/2023/downloads/dnd/Peril_in_Pinebrook_COMPLETE.pdf",
+    "copyrightYear": 2023,
+    "sha256": "f0b92f0272c3b9bf383c3d3bc21fbe2ee90b2f7241610b550210f6801f538fbb",
+    "pdfPages": 22,
+    "scope": "tutorial-pregenerated-statistics"
+  },
+  "witnesses": [
+    {
+      "id": "srd51:2014:spell:fire-bolt",
+      "en": "Fire Bolt",
+      "level": 0,
+      "pdfPages": [
+        19,
+        21
+      ],
+      "tutorial": {
+        "attackModifier": 5,
+        "damageOnHit": 7
+      }
+    },
+    {
+      "id": "srd51:2014:spell:magic-missile",
+      "en": "Magic Missile",
+      "level": 1,
+      "pdfPages": [
+        19,
+        21
+      ],
+      "tutorial": {
+        "adventureUses": 2,
+        "projectiles": 3,
+        "damagePerProjectile": 3,
+        "rangedAttackRoll": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:cure-wounds",
+      "en": "Cure Wounds",
+      "level": 1,
+      "pdfPages": [
+        9,
+        20,
+        21
+      ],
+      "tutorial": {
+        "adventureUses": 2,
+        "restoresHitPoints": 7
+      }
+    }
+  ]
+}
