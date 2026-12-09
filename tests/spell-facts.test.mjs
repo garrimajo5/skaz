@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
-test('25 licensed spells produce repeatable facts for checked snapshots; 294 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,49);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,25);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
- assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,294);
+test('29 licensed spells produce repeatable facts for checked snapshots; 290 others are explicitly uncovered',()=>{
+ assert.equal(Facts.count,54);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,29);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,290);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
 test('2014 cantrips use total character thresholds, not class level or 2024 damage',()=>{
@@ -12,7 +12,7 @@ test('2014 cantrips use total character thresholds, not class level or 2024 dama
 test('healing and leveled damage are marked base; projectiles and successful save retain their qualifiers',()=>{
  assert.equal(Facts.summary(get('cure-wounds'),5),'лечение 1к8+мод. (база)');assert.equal(Facts.summary(get('healing-word'),5),'лечение 1к4+мод. (база)');
  assert.equal(Facts.summary(get('magic-missile'),5),'3×(1к4+1) силовое поле (база)');assert.equal(Facts.summary(get('fireball'),5),'спас ЛОВ · 8к6 огонь (база) · успех: ½');assert.equal(Facts.summary(get('hold-person'),5),'спас МДР · паралич гуманоида');
- assert.equal(Object.keys(definitions).length,25);
+ assert.equal(Object.keys(definitions).length,29);
 });
 test('changed personal snapshots, source versions, edition and circle never inherit facts by name or ID alone',()=>{
  for(const change of[e=>e.text+=' Local house rule',e=>e.source.version+=' edited',e=>e.source.url='https://example.com',e=>e.ruleset='5e-2024',e=>e.kind='item',e=>e.spell.level=1,e=>e.id='personal:mockery']){const e=structuredClone(get('vicious-mockery'));change(e);assert.equal(Facts.calculate(e,5),null);assert.equal(Facts.summary(e,5),null);}
@@ -184,8 +184,8 @@ test('EEPC summaries preserve exact provenance, structured damage and Russian ou
  ];
  const group=coverage().supplemental;
  assert.equal(group.total,43);
- assert.equal(group.uncovered.length,32);
- assert.deepEqual(group.covered,[...expected.map(([slug])=>slug),'ice-knife'].map(slug=>'eepc:2014:spell:'+slug).sort());
+ assert.equal(group.uncovered.length,31);
+ assert.deepEqual(group.covered,[...expected.map(([slug])=>slug),'ice-knife','melfs-minute-meteors'].map(slug=>'eepc:2014:spell:'+slug).sort());
  for(const [slug,save,type,count,sides,cantrip,half,baseText,levelNineText] of expected){
   const card=supplement.find(entry=>entry.id==='eepc:2014:spell:'+slug);
   assert.equal(card.source.usage,'original-summary');
@@ -346,5 +346,31 @@ test('Xanathar spell summaries retain chosen damage and condition boundaries wit
  }
  for(const card of [breath,blade,fear,enemies]){
   assert.equal(Facts.summary({...card,text:card.text+' Ручная правка.'},9),null);
+ }
+});
+
+test('ongoing area summaries preserve their trigger timing and refer to each separate meteor explosion', () => {
+ const stock=bundledCatalog().bundle.entries;
+ const {entries:old}=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const {entries:eepc}=JSON.parse(readFileSync(new URL('../catalog/eepc-2014-spell-summaries-2-5.json',import.meta.url),'utf8'));
+ const scenarios=[
+  ["srd51","moonbeam","con","radiant",2,10,"enter-or-start-in-area","спас ТЕЛ · 2к10 излучение (база) · успех: ½ · первый вход за ход или начало хода внутри"],
+  ["srd51","cloudkill","con","poison",5,8,"enter-or-start-in-area","спас ТЕЛ · 5к8 яд (база) · успех: ½ · первый вход за ход или начало хода внутри"],
+  ["srd51","insect-plague","con","piercing",4,10,"appearance-enter-or-end-in-area","спас ТЕЛ · 4к10 колющий (база) · успех: ½ · появление области, первый вход за ход или конец хода внутри"],
+  ["srd51","flaming-sphere","dex","fire",2,6,"ram-or-end-near-sphere","спас ЛОВ · 2к6 огонь (база) · успех: ½ · столкновение или конец хода в 5 фт от сферы"],
+  ["eepc","melfs-minute-meteors","dex","fire",2,6,"per-meteor-explosion","спас ЛОВ · 2к6 огонь (база) · успех: ½ · за каждый взрыв"],
+ ];
+ for(const [prefix,slug,save,type,count,sides,effect,label] of scenarios){
+  const id=prefix+':2014:spell:'+slug, card=[...stock,...eepc].find(entry=>entry.id===id);
+  const prior=old.find(entry=>entry.id===id);
+  for(const snapshot of prior?[card,prior]:[card]){
+   const facts=Facts.calculate(snapshot,9);
+   assert.equal(facts.savingThrow,save);
+   assert.deepEqual(facts.damage,{dice:{count,sides},bonus:0,type,projectiles:null,basis:'base'});
+   assert.deepEqual(facts.onSuccessfulSave,{damageMultiplier:0.5});
+   assert.equal(facts.effect,effect);
+   assert.equal(Facts.format(facts),label);
+  }
+  assert.equal(Facts.summary({...card,text:card.text+' Решение мастера.'},9),null);
  }
 });
