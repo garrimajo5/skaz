@@ -1,0 +1,2087 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:spell:acid-arrow",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Кислотная стрела",
+        "en": "Acid Arrow"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка попадания, промаха и ответного урона 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 114.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 90 футов. Компоненты: V, S, M. Длительность: Мгновенная.\nДальнобойная атака заклинанием. Попадание наносит 4d4 урона кислотой сразу и 2d4 в конце следующего хода цели. При промахе — половина первоначального урона, без последующего. Ячейка выше 2-го: оба значения урона увеличиваются на 1d4 за каждый уровень.\nМатериальный компонент: порошок листа ревеня и желудок гадюки.\nУточнение правил 2014. При попадании второй урон приходит в конце следующего хода именно цели. При промахе брось только начальный урон и раздели результат пополам с округлением вниз. Ячейка 3-го круга даёт 5к4 сразу и 3к4 позже при попадании, либо половину 5к4 без второго урона при промахе.",
+      "links": [
+        "srd51:2014:spell:scorching-ray"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 90
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:aid",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Помощь",
+        "en": "Aid"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка массового лечения и прибавки хитов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 114.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: V, S, M. Длительность: 8 часов.\nДо трёх существ в пределах дистанции увеличивают максимум и текущие хиты на 5 на время действия. Это не временные хиты. Ячейка выше 2-го увеличивает прибавку ещё на 5 за каждый уровень.\nМатериальный компонент: крошечная полоска белой ткани.\nУточнение правил 2014. Например, при ячейке 2-го круга текущие хиты 8 из 18 становятся 13 из 23 на время действия, а при ячейке 3-го поднимаются на 10 вместе с максимумом. «Лечение ран» восстанавливает текущие хиты до их максимума. «Помощь» сразу изменяет обе величины.",
+      "links": [
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:mass-healing-word"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "abjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "8 часов",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:alter-self",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Изменение облика",
+        "en": "Alter Self"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=114",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка дротиков, реакции и облика 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 114, 115.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S. Длительность: До 1 часа. Требует концентрации.\nВыбери адаптацию; действием можно сменить вариант. Водная адаптация: дыхание под водой и скорость плавания равна ходьбе. Изменение внешности: меняешь рост, вес, черты, голос, волосы и другие особенности, но не характеристики, размер или основную форму тела; повторное изменение — действием. Естественное оружие: когти, клыки и подобное дают безоружным ударам 1d6 дробящего, колющего или рубящего урона, владение этими ударами; оружие магическое и даёт +1 к броскам атаки и урона.\nУточнение правил 2014. В каждый момент действует один вариант. Чтобы сменить его, потрать действие. Водная адаптация даёт подводное дыхание и скорость плавания, равную скорости ходьбы. Изменение внешности сохраняет размеры, общую форму тела и игровые характеристики. Естественное оружие меняет твой безоружный удар на 1к6 подходящего ему типа и даёт этому оружию +1 к атакам и урону.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:animal-messenger",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Почтовое животное",
+        "en": "Animal Messenger"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=115",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка посланников и пробуждения 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 115.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: V, S, M. Длительность: 24 часа. Можно накладывать ритуалом при наличии соответствующей способности.\nВидимый Крошечный зверь доставляет сообщение до 25 слов в место, где ты уже бывал, получателю по общему описанию. Летающий посланник преодолевает около 50 миль за 24 часа, прочий — 25. Прибыв, он повторяет сообщение твоим голосом только подходящему получателю. Если зверь не успеет добраться до места до окончания заклинания, послание теряется, и зверь возвращается туда, где ты наложил заклинание. Ячейка выше 2-го продлевает действие на 48 часов за каждый уровень.\nМатериальный компонент: кусочек пищи.\nУточнение правил 2014. Нужен видимый Крошечный зверь. Назови место, где ты уже бывал, и опиши получателя. Зверь произнесёт до 25 слов только существу, подходящему под описание. Наложение ячейкой третьего круга продлевает доставку с 24 до 72 часов.",
+      "links": [
+        "srd51:2014:spell:locate-animals-or-plants",
+        "srd51:2014:spell:speak-with-animals"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "24 часа",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:arcane-lock",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Волшебный замок",
+        "en": "Arcane Lock"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=118",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка тревоги и запирания 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 118, 119.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: Пока не рассеяно.\nКасание запирает закрытую дверь, окно, ворота, сундук или иной вход. Ты и назначенные при накладывании существа открываете его обычно. Можно задать пароль: произнесение в пределах 5 футов подавляет эффект на 1 минуту. Иначе проход закрыт до разрушения, рассеивания или подавления. Knock подавляет этот эффект на 10 минут. Сл взлома замка или разрушения объекта увеличивается на 10.\nМатериальный компонент: золотая пыль стоимостью не менее 25 зм, расходуется.\nУточнение правил 2014. Произнесённый в пределах 5 футов пароль подавляет эффект на 1 минуту. «Стук» подавляет его на 10 минут. По окончании подавления волшебный замок снова действует. +10 применяется к СЛ взлома замка или силового разрушения предмета.",
+      "links": [
+        "srd51:2014:spell:knock",
+        "srd51:2014:spell:alarm"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "abjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Пока не рассеяно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:arcanists-magic-aura",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Магическая аура арканиста",
+        "en": "Arcanist’s Magic Aura"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=119",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка ложной ауры и физического взаимодействия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 119.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: 24 часа.\nЦель — согласное существо или предмет, который не носит и не несёт другое существо. Выбери один или оба эффекта. Ложная аура: меняет сведения для обнаружения магии, показывая магический предмет немагическим, немагический магическим или другую школу; можно сделать так, чтобы взявший предмет воспринимал ложную ауру. Маскировка: выбираешь тип существа, и обнаруживающие тип магические эффекты воспринимают цель соответствующим образом. Одинаковое наложение на одну цель ежедневно 30 дней делает иллюзию постоянной до рассеивания.\nМатериальный компонент: небольшой квадрат шёлка.\nУточнение правил 2014. Ложная аура может показать обычный предмет как магический для «Обнаружения магии» и подобных способов чтения ауры. Маскировка меняет сведения для магии, различающей тип существ. Например, она влияет на «Божественное чувство» паладина или триггер «Символа», если он проверяет тип. Иллюзия меняет полученные сведения. Свойства предмета остаются прежними.",
+      "links": [
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:detect-evil-and-good"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "24 часа",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:augury",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Гадание",
+        "en": "Augury"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=120",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка предзнаменований, оружия и временных хитов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 120.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 минута. Дистанция: На себя. Компоненты: V, S, M. Длительность: Мгновенная. Можно накладывать ритуалом при наличии соответствующей способности.\nПолучаешь предзнаменование о конкретном плане на ближайшие 30 минут: благо, беда, оба или ничего. Мастер выбирает ответ. Заклинание не учитывает последующие изменения обстоятельств. За каждое повторное накладывание до завершения следующего продолжительного отдыха накапливается 25% вероятности случайного ответа; мастер бросает тайно.\nМатериальный компонент: особо помеченные палочки, кости или подобные предметы стоимостью не менее 25 зм; расход не указан.\nУточнение правил 2014. Спроси о конкретном плане действий, который собираешься осуществить в ближайшие 30 минут. «Благо» означает хорошие последствия, «Беда» — плохие, «Благо и беда» — оба вида, «Ничего» — ни хороших, ни плохих. Когда накладываешь заклинание второй раз после продолжительного отдыха, шанс случайного знака равен 25%, в третий — 50%. Бросок делает мастер втайне. Предсказание не учитывает будущие перемены обстоятельств.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "divination",
+        "castingTime": "1 минута",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:barkskin",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Дубовая кора",
+        "en": "Barkskin"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=121",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка защиты и класса доспеха 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 121.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nКасание согласного существа делает его кожу похожей на кору. На время действия его КД не может быть ниже 16 независимо от носимого доспеха.\nМатериальный компонент: горсть дубовой коры.\nУточнение правил 2014. Сначала посчитай обычный КД со щитом, укрытием и другими модификаторами. Например, при результате 15 действует нижняя граница 16, а при результате 18 остаётся 18. «Щит веры» добавляет +2 в обычный расчёт. «Доспехи мага» дают отдельную формулу базового КД.",
+      "links": [
+        "srd51:2014:spell:shield-of-faith",
+        "srd51:2014:spell:mage-armor"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:blindness-deafness",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Слепота/Глухота",
+        "en": "Blindness/Deafness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=122",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка повторных спасбросков и целей 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 122.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: V. Длительность: 1 минута.\nОдно видимое существо делает спасбросок Телосложения; при провале ослеплено или оглохло (твой выбор). В конце каждого своего хода может повторить спасбросок, успех заканчивает эффект. Ячейка выше 2-го добавляет одну цель за каждый уровень.\nУточнение правил 2014. Выбери видимую цель в пределах 30 футов и один эффект: слепоту или глухоту. При провале Телосложения выбранное состояние действует до минуты без концентрации. В конце каждого своего хода цель может повторить спасбросок Телосложения. При успехе эффект на ней заканчивается.",
+      "links": [
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:spell:hold-person"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "necromancy",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "1 минута",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:blur",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Размытый образ",
+        "en": "Blur"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка видимости и направления ветра 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 123.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V. Длительность: До 1 минуты. Требует концентрации.\nТвой образ размыт: атаки против тебя совершаются с помехой. Не действует на нападающего, который не полагается на зрение (например, со слепым зрением) или видит сквозь иллюзии (например, с истинным зрением).\nУточнение правил 2014. Помеха действует на бросок атаки, если атакующий полагается на зрение и не видит сквозь иллюзию. Например, для врага со слепым зрением в пределах его радиуса эта помеха не применяется, если он воспринимает тебя этим чувством. Заклинание не меняет спасброски или КД.",
+      "links": [
+        "srd51:2014:mechanic:blindsight",
+        "srd51:2014:mechanic:truesight"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:branding-smite",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Клеймящая кара",
+        "en": "Branding Smite"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка меток и последовательности попаданий 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 123.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 бонусное действие. Дистанция: На себя. Компоненты: V. Длительность: До 1 минуты. Требует концентрации.\nСледующее попадание по существу атакой оружием до окончания заклинания наносит дополнительно 2d6 урона излучением. Цель этого первого попадания становится видимой, если была невидима. Она испускает тусклый свет в радиусе 5 футов и не может стать невидимой до окончания заклинания. Ячейка выше 2-го добавляет 1d6 урона за каждый уровень.\nУточнение правил 2014. Дополнительный урон срабатывает на первом подходящем попадании по существу атакой оружием. Промах не исчерпывает эффект. Ячейка 3-го круга даёт 3к6 дополнительного урона излучением. Пока сохраняется эффект, светится и та цель, которая была видимой уже до попадания.",
+      "links": [
+        "srd51:2014:mechanic:invisible"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:calm-emotions",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Умиротворение",
+        "en": "Calm Emotions"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=123",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка очарования, испуга и восприятия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 123, 124.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: До 1 минуты. Требует концентрации.\nКаждый гуманоид в сфере радиусом 20 футов вокруг выбранной точки делает спасбросок Харизмы; может добровольно провалить. При провале выбираешь эффект: подавить очарование/испуг (после окончания они возобновятся, если их срок не истёк) либо сделать цель безразличной к выбранным существам, к которым она враждебна. Безразличие прекращается, если цель атакована, ей вредит заклинание или она видит вред своим друзьям. По завершении враждебность возвращается, если мастер не решит иначе.\nУточнение правил 2014. Гуманоид может добровольно провалить спасбросок Харизмы. Если для него выбрано подавление испуга или очарования, исходный эффект вернётся после «Умиротворения», только если его длительность ещё не истекла. При выборе безразличия нападение на цель, вред ей от заклинания или вред её друзьям, который она увидела, заканчивает безразличие.\nПример 2014. Если гуманоид очарован «Подчинением личности», «Умиротворение» может подавить эффект при провале спасброска Харизмы. «Внушение» не накладывает состояние «Очарованный», поэтому это подавление на него не действует.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:spell:charm-person",
+        "srd51:2014:spell:fear",
+        "srd51:2014:spell:dominate-person",
+        "srd51:2014:spell:suggestion"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:continual-flame",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Вечный огонь",
+        "en": "Continual Flame"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=130",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка освещения и магической тьмы 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 130.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: Пока не рассеяно.\nНа предмете возникает пламя яркостью как факел. Оно не выделяет тепла и не расходует кислород. Его можно закрыть или скрыть, но нельзя задушить либо погасить обычным способом.\nМатериальный компонент: рубиновая пыль стоимостью 50 зм, расходуется.\nУточнение правил 2014. Заклинание накладывают касанием на предмет. Например, на фонаре оно даёт свет как факел без тепла. Под непрозрачной крышкой свет скрыт, а заклинание продолжает действовать до рассеивания.",
+      "links": [
+        "srd51:2014:spell:light"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Пока не рассеяно",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:darkness",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Тьма",
+        "en": "Darkness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=133",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка освещения и магической тьмы 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 133.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, M. Длительность: До 10 минут. Требует концентрации.\nМагическая тьма заполняет сферу радиусом 15 футов вокруг точки, огибая углы. Тёмное зрение не видит сквозь неё, немагический свет её не освещает. Источник на удерживаемом тобой либо неносимом предмете перемещается вместе с ним; полное непрозрачное покрытие блокирует тьму. Если область пересекается со светом заклинания 2-го уровня или ниже, заклинание света рассеивается.\nМатериальный компонент: шерсть летучей мыши и капля смолы либо кусочек угля.\nУточнение правил 2014. Центр можно выбрать в пределах 60 футов. Чтобы тьма перемещалась, выбери точку на предмете, который держишь сам или который никто не носит и не несёт. При пересечении со «Светом» рассеивается сам заговор, даже если его источник снаружи сферы. Ячейка выше 2-го круга у заклинателя «Тьмы» не поднимает предел рассеивания заклинаний света.",
+      "links": [
+        "srd51:2014:spell:light",
+        "srd51:2014:spell:daylight",
+        "srd51:2014:mechanic:darkvision"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "M"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:darkvision",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Тёмное зрение",
+        "en": "Darkvision"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=133",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; уточнена внутренняя связь с общим правилом; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 133.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: 8 часов.\nСогласное существо получает тёмное зрение на 60 футов на время действия.\nМатериальный компонент: щепотка сушёной моркови либо агат.",
+      "links": [
+        "srd51:2014:mechanic:darkvision"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "8 часов",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:detect-thoughts",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Обнаружение мыслей",
+        "en": "Detect Thoughts"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=135",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка получения сведений и ответов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 135.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nПри накладывании и действием в последующие ходы читаешь поверхностные мысли одного видимого существа в пределах 30 футов. Интеллект 3 или ниже либо отсутствие языка исключают цель. Действием можно сменить цель или углубиться: спасбросок Мудрости, успех завершает заклинание; провал открывает рассуждения, эмоции и важную заботу. В обоих случаях цель знает о вторжении. Если внимание не переключено, цель действием может состязаться с тобой проверками Интеллекта и при успехе закончить эффект. Также при накладывании или действием можно искать мыслящих существ в пределах 30 футов без видимости; после обнаружения читать мысли, пока цель в дистанции. Блокируют 2 фута камня, 2 дюйма иного металла или тонкий лист свинца.\nМатериальный компонент: медная монета.\nУточнение правил 2014. При чтении поверхности получаешь только то, что сейчас занимает мысли цели. Когда углубляешься, цель делает спасбросок Мудрости и узнаёт о попытке даже при успехе. Её последующая попытка прервать чтение действием использует состязание проверок Интеллекта, если твоё внимание остаётся на ней. Обнаружив существо поиском мыслей, можно читать его мысли без прямой видимости, пока оно в пределах 30 футов.",
+      "links": [
+        "srd51:2014:spell:zone-of-truth"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "divination",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:enhance-ability",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Улучшение характеристики",
+        "en": "Enhance Ability"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=139",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка управления рукой и изменений Силы 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 139.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nКоснись существа и выбери преимущество на проверки одной характеристики (не на спасброски). Телосложение дополнительно даёт 2d6 временных хитов, исчезающих по окончании; Сила удваивает грузоподъёмность; Ловкость исключает урон от падения не выше 20 футов, пока цель не недееспособна. Интеллект, Мудрость и Харизма дают только преимущество соответствующих проверок. Ячейка выше 2-го добавляет одну цель за каждый уровень.\nМатериальный компонент: мех или перо зверя.\nУточнение правил 2014. Усиление даёт преимущество на проверки выбранной характеристики. Например, Бычья сила помогает проверке Атлетики и удваивает грузоподъёмность, но не усиливает спасброски Силы. Медвежья выносливость даёт 2к6 временных хитов до окончания эффекта. Кошачья ловкость защищает от падения высотой до 20 футов, если у цели нет состояния «Недееспособный».",
+      "links": [
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:spell:enlarge-reduce"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:enlarge-reduce",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Увеличение/Уменьшение",
+        "en": "Enlarge/Reduce"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка управления рукой и изменений Силы 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 140.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nРазмер меняет видимое существо либо видимый предмет, который никто не носит и не несёт. Несогласная цель при успешном спасброске Телосложения избегает эффекта. Снаряжение существа меняется вместе с ним, брошенные предметы сразу возвращаются к обычному размеру. Увеличение: размеры ×2, вес ×8, категория размера +1 (ограничена свободным местом), преимущество проверок и спасбросков Силы, атаки увеличенного существа оружием, выросшим вместе с ним, наносят дополнительно 1d4 урона. Уменьшение: размеры вдвое, вес в восемь раз меньше, категория −1, помеха проверок и спасбросков Силы; атаки уменьшенного существа оружием, уменьшившимся вместе с ним, наносят на 1d4 меньше урона, минимум 1.\nМатериальный компонент: щепотка железного порошка.\nУточнение правил 2014. Если увеличению мешает тесное пространство, цель растёт настолько, насколько позволяет место. Проверки Силы и её спасброски получают преимущество при увеличении и помеху при уменьшении. Снаряжение возвращается к исходному размеру, как только затронутое существо его роняет.",
+      "links": [
+        "srd51:2014:spell:enhance-ability"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:enthrall",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Завораживание",
+        "en": "Enthrall"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=140",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка очарования, испуга и восприятия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 140.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: 1 минута.\nВыбранные видимые существа, слышащие тебя, делают спасбросок Мудрости. Невосприимчивые к очарованию автоматически успешны; сражающиеся с тобой или спутниками имеют преимущество. При провале — помеха проверок Мудрости (Восприятие), чтобы заметить кого-либо кроме тебя, пока слышат тебя и действует заклинание. Заклинание заканчивается при твоей недееспособности или невозможности говорить.\nУточнение правил 2014. Ты выбираешь видимых существ в пределах дальности, которые могут тебя слышать. При провале Мудрости цель получает помеху к проверке Мудрости (Восприятие) при попытке заметить другое существо, пока слышит тебя. Этот эффект не накладывает состояние «Очарованный», хотя иммунитет к очарованию даёт автоматический успех на спасброске.",
+      "links": [
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:spell:charm-person",
+        "srd51:2014:mechanic:charmed"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "1 минута",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:find-steed",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Поиск скакуна",
+        "en": "Find Steed"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=143",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 143.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 10 минут. Дистанция: 30 футов. Компоненты: V, S. Длительность: Мгновенная.\nВ свободном месте появляется дух в форме боевого коня, пони, верблюда, лося или мастифа; иные формы — с разрешения мастера. Характеристики формы, но тип — небожитель, фея или исчадие на выбор. Интеллект не ниже 6; понимает один известный тебе язык. Верхом можно распространить на скакуна своё заклинание, нацеленное только на тебя. При 0 хитов либо отсылке действием исчезает; повторное накладывание возвращает того же скакуна с полными хитами. Телепатия в пределах 1 мили. Одновременно связь только с одним скакуном; действием можно разорвать её. Базовые формы доступны по связанным карточкам; изменение типа, Интеллекта и языка применяется по правилам выше, не автоматически.\nИсправление Книги игрока 2014. Связь в пределах 1 мили двусторонняя: ты и скакун можете мысленно обращаться друг к другу.",
+      "links": [
+        "srd51:2014:monster:warhorse",
+        "srd51:2014:monster:pony",
+        "srd51:2014:monster:camel",
+        "srd51:2014:monster:elk",
+        "srd51:2014:monster:mastiff",
+        "srd51:2014:mechanic:mounted-combat"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "conjuration",
+        "castingTime": "10 минут",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:find-traps",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Поиск ловушек",
+        "en": "Find Traps"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=144",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ поиска 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 144.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: Мгновенная.\nОбнаруживает наличие ловушек в дистанции и линии видимости: специально созданных источников неожиданного нежелательного эффекта. Естественные опасности вроде слабого пола не обнаруживаются. Узнаёшь общий характер опасности, но не точное расположение ловушки.\nУточнение правил 2014. Заклинание сообщает, есть ли ловушка на линии обзора в пределах 120 футов, и показывает общий характер опасности. Например, оно сообщит о специально устроенной ловушке, а естественно непрочный пол останется незамеченным. Точное место ловушки придётся выяснить другими способами.",
+      "links": [
+        "srd51:2014:spell:alarm",
+        "srd51:2014:spell:locate-object"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "divination",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 120
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:flame-blade",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Огненный клинок",
+        "en": "Flame Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка действий и оружия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 145.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 бонусное действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nВ свободной руке появляется огненный клинок. Отпущенный исчезает, но его можно вызвать снова бонусным действием. Действием совершаешь рукопашную атаку заклинанием: попадание наносит 3d6 урона огнём. Яркий свет на 10 футов и ещё 10 тусклого. Ячейка 4-го или выше: +1d6 урона за каждые два уровня выше 2-го.\nМатериальный компонент: лист сумаха.\nУточнение правил 2014. Клинок появляется в свободной руке. Рукопашная атака заклинанием этим клинком требует действия, а повторный вызов исчезнувшего клинка требует бонусного действия. При попадании ячейка 3-го круга по-прежнему даёт 3к6 огнём, а ячейки 4-го и 5-го кругов дают 4к6.",
+      "links": [
+        "srd51:2014:spell:flaming-sphere",
+        "srd51:2014:spell:magic-weapon"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:flaming-sphere",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Пылающий шар",
+        "en": "Flaming Sphere"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=145",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка действий и оружия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 145.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nСфера огня диаметром 5 футов появляется в свободном месте. Существо, закончившее ход в пределах 5 футов, делает спасбросок Ловкости: 2d6 урона огнём при провале, половина при успехе. Бонусным действием передвигаешь сферу до 30 футов; столкновение с существом вызывает тот же спасбросок и останавливает движение сферы в этом ходу. Она преодолевает препятствия до 5 футов и провалы до 10 футов. Поджигает неносимые горючие предметы; яркий свет 20 футов и ещё 20 тусклого. Ячейка выше 2-го: +1d6 за каждый уровень.\nМатериальный компонент: немного сала, щепотка серы и железного порошка.\nУточнение правил 2014. Существо совершает спасбросок Ловкости, если заканчивает свой ход в пределах 5 футов от сферы или если ты сталкиваешь с ним сферу. Вход в соседнюю клетку сам по себе не запускает проверку. После столкновения сфера больше не перемещается в текущем ходу. Ячейки 3-го, 4-го и 5-го кругов дают соответственно 3к6, 4к6 и 5к6 огнём при провале.",
+      "links": [
+        "srd51:2014:spell:flame-blade"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:gentle-repose",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Нетленные останки",
+        "en": "Gentle Repose"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=148",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ стабилизации и защиты 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 148, 149.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: 10 дней. Можно накладывать ритуалом при наличии соответствующей способности.\nКасание защищает труп или останки от разложения и превращения в нежить. Дни под этим эффектом не засчитываются в срок, ограничивающий возвращение к жизни, например «Оживлением».\nМатериальный компонент: щепотка соли и по медной монете на каждом глазу трупа; монеты должны оставаться там всё время действия.\nУточнение правил 2014. Например, если до начала защиты прошло восемь дней, а останки находятся под её действием ещё шесть дней, для десятидневного срока «Оживления» по-прежнему засчитываются восемь дней.",
+      "links": [
+        "srd51:2014:spell:raise-dead"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "necromancy",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "10 дней",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:gust-of-wind",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Порыв ветра",
+        "en": "Gust of Wind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=152",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка видимости и направления ветра 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 152.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nИз тебя исходит линия ветра длиной 60 и шириной 10 футов. Начинающее в ней ход существо делает спасбросок Силы; провал отталкивает на 15 футов вдоль линии от тебя. Продвижение к тебе внутри линии стоит 2 фута движения за каждый фут. Ветер рассеивает газ и пар, гасит незащищённое пламя; защищённое колеблется и гаснет с вероятностью 50%. Бонусным действием в свой ход можно изменить направление.\nМатериальный компонент: семя бобового растения.\nУточнение правил 2014. Спасбросок Силы проверяют в начале хода существа, если оно уже в линии ветра. Вход в линию в свой ход сам по себе не отталкивает, но движение против ветра в сторону заклинателя стоит вдвое дороже. Ветер рассеивает газ и пар в области линии.",
+      "links": [
+        "srd51:2014:spell:fog-cloud",
+        "srd51:2014:spell:stinking-cloud"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:heat-metal",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Раскалённый металл",
+        "en": "Heat Metal"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=153",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка повторного урона и слабости 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 153, 154.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nВидимый изготовленный металлический предмет раскаляется. Любое касающееся его существо сразу получает 2d8 урона огнём; в последующие ходы можно повторять урон бонусным действием. Носящий или держащий предмет, получив урон, делает спасбросок Телосложения: провал заставляет бросить его, если возможно. Если не бросил — помеха атакам и проверкам характеристик до начала твоего следующего хода. Ячейка выше 2-го: +1d8 урона за каждый уровень.\nМатериальный компонент: кусочек железа и пламя.\nУточнение правил 2014. При накладывании все, кто физически касается изготовленного металлического предмета, получают урон без спасброска. Существо, которое держит или носит предмет и получило урон, делает спасбросок Телосложения. При провале оно бросает предмет, если может. Если предмет остался при нём, помеха к атакам и проверкам сохраняется до начала твоего следующего хода. В последующие ходы повтор урона требует твоего бонусного действия.",
+      "links": [
+        "srd51:2014:spell:ray-of-enfeeblement"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:hold-person",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Удержание личности",
+        "en": "Hold Person"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=154",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка повторных спасбросков и целей 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 154, 155.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nВидимый гуманоид делает спасбросок Мудрости, при провале парализован. В конце каждого своего хода может повторить спасбросок; успех заканчивает эффект на нём. Ячейка выше 2-го добавляет одного гуманоида за каждый уровень; при выборе цели должны находиться в пределах 30 футов друг от друга.\nМатериальный компонент: маленький прямой кусочек железа.\nУточнение правил 2014. Выбери видимого гуманоида в пределах 60 футов. При провале спасброска Мудрости он парализован. В конце каждого своего хода он может повторить спасбросок Мудрости. Если из двух гуманоидов один спасся, эффект закончится только для него. Ячейкой 3-го круга можно выбрать до двух целей, если оба в дальности и находятся в пределах 30 футов друг от друга.",
+      "links": [
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:spell:hold-monster",
+        "srd51:2014:spell:blindness-deafness"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:invisibility",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Невидимость",
+        "en": "Invisibility"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=157",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка условий невидимости и видимости 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 157, 158.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nСущество становится невидимым вместе с носимым и переносимым снаряжением, пока оно при нём. Атака или накладывание заклинания этой целью заканчивает эффект на ней. Ячейка выше 2-го добавляет одну цель за каждый уровень.\nМатериальный компонент: ресница в гуммиарабике.\nУточнение правил 2014. При нескольких целях проверь условие окончания отдельно для каждой. Например, из двух целей при усилении ячейкой 3-го круга атака одной цели завершает её невидимость, а другая сохраняет эффект при продолжающейся концентрации. Местоположение невидимой цели можно выдать шумом или следами.",
+      "links": [
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:spell:greater-invisibility",
+        "srd51:2014:spell:see-invisibility"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:knock",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Стук",
+        "en": "Knock"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка тревоги и запирания 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 158.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V. Длительность: Мгновенная.\nВидимый объект, препятствующий доступу (дверь, сундук, оковы и подобное), отпирается, освобождается от заклинивания либо засова. При нескольких замках открывает только один. Arcane Lock подавляется на 10 минут. Из объекта раздаётся громкий стук, слышный до 300 футов.\nУточнение правил 2014. Если видимый сундук закрыт тремя обычными замками, за одно накладывание откроется один. Если предмет удерживает «Волшебный замок», его магия подавлена на 10 минут. Громкий звук исходит от выбранного предмета, его слышно до 300 футов от него.",
+      "links": [
+        "srd51:2014:spell:arcane-lock"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:lesser-restoration",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Малое восстановление",
+        "en": "Lesser Restoration"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ яда и болезни 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 158.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S. Длительность: Мгновенная.\nКасанием заканчиваешь одну болезнь либо одно состояние цели: ослепление, глухоту, паралич или отравление.\nУточнение правил 2014. За одно накладывание выбери одну болезнь или одно из четырёх состояний. Например, у отравленной и парализованной цели выбираешь, какое из двух состояний снять. Для нейтрализации самого яда и последующей защиты открой «Защиту от яда».",
+      "links": [
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:spell:protection-from-poison"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "abjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:levitate",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Левитация",
+        "en": "Levitate"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 158, 159.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nВидимое существо или предмет весом до 500 фунтов поднимается вертикально до 20 футов. Несогласное существо избегает эффекта успешным спасброском Телосложения. Цель перемещается только отталкиваясь или подтягиваясь к неподвижным предметам и поверхностям, словно лазая. В свой ход можно менять высоту на величину до 20 футов: для себя частью перемещения, для иной цели действием, оставляя её в дистанции. По окончании оставшаяся в воздухе цель мягко опускается на землю.\nМатериальный компонент: маленькая кожаная петля либо золотая проволока в форме чаши с длинным стержнем.\nИсправление Книги игрока 2014. Если выбираешь предмет, он должен быть незакреплённым. Ограничение веса в 500 фунтов сохраняется.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:locate-animals-or-plants",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Поиск животных или растений",
+        "en": "Locate Animals or Plants"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=159",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка посланников и пробуждения 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 159.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: Мгновенная. Можно накладывать ритуалом при наличии соответствующей способности.\nНазови или опиши вид зверя либо растения. Узнаёшь направление и расстояние до ближайшего представителя в пределах 5 миль, если такой есть.\nМатериальный компонент: немного шерсти ищейки.\nУточнение правил 2014. Ищешь ближайшего представителя вида, который назвал или описал. Например, заклинание может показать направление и расстояние до ближайшей лисы в радиусе 5 миль. Эта карточка подходит для поиска вида. Для поиска определённого существа действуют другие правила.",
+      "links": [
+        "srd51:2014:spell:animal-messenger"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "divination",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:locate-object",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Поиск предмета",
+        "en": "Locate Object"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=159",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ поиска 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 159, 160.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nОписываешь или называешь знакомый предмет и чувствуешь направление к нему в пределах 1000 футов; если он движется, знаешь направление движения. Конкретный предмет нужно было хотя бы раз видеть с расстояния не больше 30 футов. Вместо него можно искать ближайший предмет указанного вида. Любая толщина свинца на прямом пути блокирует обнаружение.\nМатериальный компонент: раздвоенная веточка.\nУточнение правил 2014. В пределах 1000 футов ты чувствуешь направление к предмету. Если он движется, узнаёшь направление движения. Конкретный предмет нужно хотя бы раз видеть с расстояния до 30 футов. Вместо него можно искать ближайший предмет нужного вида. Даже тонкий лист свинца на прямом пути блокирует поиск.",
+      "links": [
+        "srd51:2014:spell:locate-creature"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "divination",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:magic-mouth",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Волшебные уста",
+        "en": "Magic Mouth"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=161",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка языка, сообщения и условий 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 161.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 минута. Дистанция: 30 футов. Компоненты: V, S, M. Длительность: Пока не рассеяно. Можно накладывать ритуалом при наличии соответствующей способности.\nНа видимом предмете, который не носит и не несёт другое существо, оставляешь сообщение до 25 слов длительностью до 10 минут. Уста произносят его твоим голосом и с исходной громкостью при заданном условии. Условие основано на видимых или слышимых событиях в пределах 30 футов от предмета. При накладывании выбираешь: после сообщения заклинание заканчивается либо повторяется при каждом срабатывании.\nМатериальный компонент: кусочек медовых сот и нефритовая пыль стоимостью не менее 10 зм, расходуются.\nУточнение правил 2014. Условие проверяется в пределах 30 футов от выбранного предмета. Например, статуя может повторять фразу, когда рядом звенит колокольчик, если при накладывании выбран повтор. При выборе однократного срабатывания заклинание заканчивается после произнесения фразы.",
+      "links": [
+        "srd51:2014:spell:message"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 минута",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Пока не рассеяно",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:magic-weapon",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Магическое оружие",
+        "en": "Magic Weapon"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=161",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка действий и оружия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 161, 162.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 бонусное действие. Дистанция: Касание. Компоненты: V, S. Длительность: До 1 часа. Требует концентрации.\nНемагическое оружие становится магическим с +1 к броскам атаки и урона. Ячейка 4-го или 5-го уровня даёт +2, ячейка 6-го или выше — +3.\nУточнение правил 2014. Касанием выбери немагическое оружие. Бонус временно относится к броскам атаки и урона этим оружием. Например, ячейка 3-го круга даёт +1, а ячейки 4-го и 5-го кругов дают +2. Для создания клинка с рукопашной атакой заклинанием открой «Огненный клинок».",
+      "links": [
+        "srd51:2014:spell:flame-blade",
+        "srd51:2014:spell:shillelagh"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:mirror-image",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Отражения",
+        "en": "Mirror Image"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=165",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка условий образов SRD 5.1; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 165.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S. Длительность: 1 минута.\nСоздаёт три иллюзорные копии. При каждой направленной на тебя атаке брось d20: при трёх копиях 6+, при двух 8+, при одной 11+ перенаправляет атаку на копию. КД копии = 10 + модификатор Ловкости; попадание уничтожает её. Иной урон и эффекты копии игнорируют. Действием можно развеять копии; заклинание заканчивается, когда уничтожены все три. Не влияет на того, кто не видит, полагается на иные чувства или распознаёт иллюзии, например истинным зрением.\nУточнение правил 2014. «Волшебная стрела» попадает без броска атаки. «Отражения» не перенаправляют её на копию и не расходуют копию при попадании.",
+      "links": [
+        "srd51:2014:spell:magic-missile"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "1 минута",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:misty-step",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Туманный шаг",
+        "en": "Misty Step"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=165",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 165, 166.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 бонусное действие. Дистанция: На себя. Компоненты: V. Длительность: Мгновенная.\nТелепортируешься на расстояние до 30 футов в видимое свободное место, ненадолго окутываясь серебристым туманом.\nРазъяснение Sage Advice для правил 2014. Вместе с тобой телепортируется надетое и несомое снаряжение.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "conjuration",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:moonbeam",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Лунный луч",
+        "en": "Moonbeam"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=166",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; Sage Advice v2.7: области; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 166.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S, M. Длительность: До 1 минуты. Требует концентрации.\nЦилиндр тусклого света радиусом 5 и высотой 40 футов. Когда существо впервые за ход входит в область или начинает там ход, спасбросок Телосложения: 2d10 урона излучением при провале, половина при успехе. Перевёртыш бросает с помехой; провал возвращает его в исходную форму и запрещает менять её, пока он в свете. В последующие ходы действием можно двигать луч до 60 футов в любом направлении. Ячейка выше 2-го: +1d10 за каждый уровень.\nМатериальный компонент: несколько семян луносемянника и кусочек опалесцирующего полевого шпата.\nРазъяснение Sage Advice для правил 2014. Появление луча или его перемещение на существо само по себе не вызывает спасбросок. Если существо остаётся в луче к началу своего хода, оно совершает спасбросок. Вход можно вызвать толчком или другим перемещением существа. Второй вход за тот же ход повторно не срабатывает.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 120
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:pass-without-trace",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Бесследное передвижение",
+        "en": "Pass without Trace"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=167",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка скрытности, записи и защиты от прорицаний 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 167.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nВыбранные существа в пределах 30 футов от тебя, включая тебя, получают +10 к проверкам Ловкости (Скрытность), не оставляют следов и не могут быть выслежены немагическими способами.\nМатериальный компонент: пепел сгоревшего листа омелы и еловая веточка.\nУточнение правил 2014. Для выбранных существ бонус +10 относится к проверке Ловкости (Скрытность). Они не оставляют следов, хотя магическое выслеживание остаётся возможным. Например, стражник всё ещё может увидеть существо при открытом проходе, если обычные правила скрытности не дают возможности спрятаться.",
+      "links": [
+        "srd51:2014:spell:nondetection"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "abjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:prayer-of-healing",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Молитва лечения",
+        "en": "Prayer of Healing"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=170",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка группового лечения и припасов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 170.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 10 минут. Дистанция: 30 футов. Компоненты: V. Длительность: Мгновенная.\nДо шести выбранных видимых существ восстанавливают по 2d8 + модификатор твоей базовой характеристики заклинаний хитов. Не действует на нежить и конструктов. Ячейка выше 2-го: лечение +1d8 за каждый уровень.\nУточнение правил 2014. На накладывание нужно 10 минут. Выбери до шести видимых существ в пределах 30 футов. Нежить и конструкты не получают лечение. Например, ячейка 3-го круга восстанавливает каждой подходящей цели по 3к8 хитов плюс твой модификатор заклинательной характеристики.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "10 минут",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:protection-from-poison",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Защита от яда",
+        "en": "Protection from Poison"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=173",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ яда и болезни 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 173.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S. Длительность: 1 час.\nНейтрализует яд в существе. Если ядов несколько — один известный тебе либо случайный. На время действия цель получает преимущество спасбросков от отравления и сопротивление урону ядом.\nУточнение правил 2014. При нескольких ядах нейтрализуй один на выбор из тех, о которых знаешь, или определи один случайно. Даже когда в цели сейчас нет яда, на час она получает преимущество спасбросков против отравления и сопротивление урону ядом.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:spell:lesser-restoration"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "abjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "1 час",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:ray-of-enfeeblement",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Луч слабости",
+        "en": "Ray of Enfeeblement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=174",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка повторного урона и слабости 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 174.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: До 1 минуты. Требует концентрации.\nДальнобойная атака заклинанием по существу. При попадании его атаки оружием, использующие Силу, наносят половину урона. В конце каждого своего хода цель может сделать спасбросок Телосложения; успех завершает эффект.\nУточнение правил 2014. Луч сам не наносит урона. При попадании он уменьшает вдвое урон от атак оружием, использующих Силу. Атаки оружием через Ловкость под это правило не попадают. В конце каждого своего хода цель может сделать спасбросок Телосложения, чтобы закончить эффект.",
+      "links": [
+        "srd51:2014:spell:heat-metal"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "necromancy",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:rope-trick",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Фокус с верёвкой",
+        "en": "Rope Trick"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка временных убежищ и сенсоров 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 176.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: 1 час.\nВерёвка длиной до 60 футов поднимается вертикально. Наверху невидимый вход во внепространственное убежище вместимостью до восьми существ Среднего или меньшего размера. Верёвку можно втянуть внутрь. Атаки и заклинания не проходят через вход в обе стороны, но изнутри видно наружу через окно 3×5 футов у верёвки. По окончании всё содержимое выпадает наружу.\nМатериальный компонент: порошкообразный кукурузный экстракт и скрученная петля пергамента.\nУточнение правил 2014. Верёвка открывает путь в отдельное пространство на один час. Изнутри окно показывает происходящее у входа, но через вход нельзя направить атаку или заклинание. Если верёвку втянули, она не видна снаружи. Когда срок истекает, внутри ничего не остаётся: существа и предметы выпадают наружу.",
+      "links": [
+        "srd51:2014:spell:tiny-hut"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "1 час",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:scorching-ray",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Палящий луч",
+        "en": "Scorching Ray"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка попадания, промаха и ответного урона 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 176.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: Мгновенная.\nТри огненных луча направляются в одну или несколько целей. Для каждого отдельная дальнобойная атака заклинанием; попадание наносит 2d6 урона огнём. Ячейка выше 2-го добавляет один луч за каждый уровень.\nУточнение правил 2014. Выбирай цели и разрешай атаки лучами по очереди. Можно объявить все цели заранее, но броски атаки и урона делаются отдельно для каждого луча. Например, ячейкой 3-го круга можно направить два луча в одну цель и по одному в две другие. Получатся четыре отдельных броска атаки, и каждое попадание наносит 2к6 огнём.",
+      "links": [
+        "srd51:2014:spell:acid-arrow"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 120
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:see-invisibility",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Видение невидимого",
+        "en": "See Invisibility"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=177",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка условий невидимости и видимости 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 177.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: На себя. Компоненты: V, S, M. Длительность: 1 час.\nВидишь невидимых существ и предметы как видимых, а также Эфирный план. Эфирные существа и предметы выглядят призрачными и полупрозрачными.\nМатериальный компонент: щепотка талька и немного серебряного порошка.\nУточнение правил 2014. Эфирное зрение и обнаружение невидимых действуют на твоё зрение. Сама цель остаётся невидимой. «Огонь фей» подсвечивает цели и лишает их пользы невидимости. В «Мантии глаз» действуют свои условия настройки, зрения и ослепления.",
+      "links": [
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:spell:faerie-fire",
+        "srd51:2014:item:robe-of-eyes"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "divination",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "1 час",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:shatter",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Дребезги",
+        "en": "Shatter"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=178",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка форм области и предметов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 178, 179.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: Мгновенная.\nВ сфере радиусом 10 футов вокруг точки раздаётся звон. Спасбросок Телосложения: 3d8 урона звуком при провале, половина при успехе. Существа из неорганического материала (камень, кристалл, металл) бросают с помехой. Неносимые немагические предметы в области также получают урон. Ячейка выше 2-го: +1d8 за каждый уровень.\nМатериальный компонент: осколок слюды.\nУточнение правил 2014. Выбери центр в пределах 60 футов. В радиусе 10 футов существо из неорганического материала, например из камня, кристалла или металла делает спасбросок Телосложения с помехой. Урон получают и немагические предметы в области, если их никто не несёт и не носит. «Волна грома» имеет другую область и отталкивает.",
+      "links": [
+        "srd51:2014:spell:thunderwave"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:silence",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Тишина",
+        "en": "Silence"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=179",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; Sage Advice v2.7 и правила магических предметов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 179.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 120 футов. Компоненты: V, S. Длительность: До 10 минут. Требует концентрации. Можно накладывать ритуалом при наличии соответствующей способности.\nВ сфере радиусом 20 футов нельзя создать звук и звук не проходит сквозь неё. Полностью находящиеся внутри существа и предметы невосприимчивы к урону звуком, существа оглохшие. Там невозможно накладывать заклинания с вербальным компонентом.\nПрименение по правилам 2014. В этой области нельзя произнести командное слово для активации предмета. Условие о командном слове смотри в описании конкретного предмета.",
+      "links": [
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:magic-item-command-word"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 120
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:spider-climb",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Паук",
+        "en": "Spider Climb"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка воздушного перемещения и падения 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 182.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nСогласное существо может перемещаться по вертикальным поверхностям и потолку вниз головой, оставляя руки свободными. Получает скорость лазания, равную скорости ходьбы.\nМатериальный компонент: капля битума и паук.\nУточнение правил 2014. Если скорость ходьбы цели 30 футов, её скорость лазания тоже 30 футов. Она может двигаться вверх, вниз, вдоль стен и по потолку, оставляя руки свободными. Для перемещения между поверхностями по воздуху открой «Полёт».",
+      "links": [
+        "srd51:2014:spell:fly"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:spike-growth",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Шипы",
+        "en": "Spike Growth"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка местности и условий опутывания 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 182.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 150 футов. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nЗемля в радиусе 20 футов покрывается шипами и становится труднопроходимой. Существо, перемещающееся в области или входящее в неё, получает 2d4 колющего урона за каждые пройденные 5 футов. Область выглядит естественно. Кто не видел её при накладывании, должен пройти проверку Мудрости (Восприятие) против Сл твоих заклинаний, чтобы распознать опасность до входа.\nМатериальный компонент: семь острых шипов либо семь заострённых веточек.\nУточнение правил 2014. За 10 футов пути по шипам существо получает два раза по 2к4 колющего урона. Проверка Восприятия нужна, чтобы распознать опасность до входа, если существо не видело область при накладывании. Успешная проверка не снимает шипы. Труднопроходимая местность увеличивает расход перемещения отдельно.",
+      "links": [
+        "srd51:2014:spell:plant-growth"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 150
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:spiritual-weapon",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Божественное оружие",
+        "en": "Spiritual Weapon"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=182",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; Sage Advice v2.7: область и сотворение; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 182.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 бонусное действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: 1 минута.\nСоздаёшь парящее призрачное оружие до окончания действия либо повторного накладывания. При создании можешь совершить рукопашную атаку заклинанием по существу в пределах 5 футов от оружия: 1d8 + модификатор базовой характеристики заклинаний урона силовым полем. Бонусным действием в свой ход перемещаешь оружие до 20 футов и повторяешь атаку. За каждые два уровня ячейки выше 2-го урон увеличивается на 1d8. Концентрация в этой версии 2014 не требуется.\nРазъяснение Sage Advice для правил 2014. В ход сотворения бонусным действием другое заклинание можно сотворить только как заговор со временем накладывания 1 действие. В последующие ходы управление уже созданным оружием тратит бонусное действие и оставляет обычное действие для заклинания.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "evocation",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "1 минута",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:suggestion",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Внушение",
+        "en": "Suggestion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=183",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено Sage Advice 2.7; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 183, 184.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: V, M. Длительность: До 8 часов. Требует концентрации.\nОдним-двумя предложениями предлагаешь разумно звучащий образ действий видимому существу, которое слышит и понимает тебя. Невосприимчивые к очарованию не подвержены эффекту. Очевидно вредный приказ прекращает заклинание. Спасбросок Мудрости: при провале цель старается выполнить указание; завершение задания заканчивает эффект. Можно задать условие запуска действия в пределах срока. Если ты или спутники наносите цели урон, эффект заканчивается.\nМатериальный компонент: язык змеи и кусочек медовых сот либо капля сладкого масла.\nРазъяснение Sage Advice для правил 2014. Вначале произнеси словесный компонент заклинания. Само внушение произнеси отдельно следом, чтобы цель услышала и поняла его.\nУточнение правил 2014. Невосприимчивость к очарованию защищает от «Внушения». При провале спасброска цель следует указанию, но не получает состояние «Очарованный». Для сравнения «Подчинение личности» прямо накладывает это состояние.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:spell:dominate-person",
+        "srd51:2014:spell:calm-emotions"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "V",
+          "M"
+        ],
+        "duration": "До 8 часов",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:warding-bond",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Охраняющая связь",
+        "en": "Warding Bond"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=191",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка границ сопротивления 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 191.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: 1 час.\nСогласная цель в пределах 60 футов от тебя получает +1 к КД и спасброскам и сопротивление всему урону. Каждый раз, когда она получает урон, ты получаешь такое же количество урона. Связь заканчивается при твоих 0 хитов, удалении более 60 футов или повторном накладывании на любого из связанных. Можно закончить действием.\nМатериальный компонент: пара платиновых колец стоимостью не менее 50 зм каждое; ты и цель должны носить их весь срок, расход не указан.\nУточнение правил 2014. Сначала определи урон, который получила защищённая цель с учётом её сопротивления. Например, из 11 исходных единиц она получает 5. Эти 5 единиц становятся входящим уроном для заклинателя. В примере у заклинателя нет других модификаторов урона. Два источника сопротивления одному типу на цели дают одно деление пополам. При расстоянии ровно 60 футов связь действует.",
+      "links": [
+        "srd51:2014:spell:protection-from-energy",
+        "srd51:2014:spell:stoneskin"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "abjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "1 час",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:web",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Паутина",
+        "en": "Web"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=192",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка местности и условий опутывания 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 192.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 1 часа. Требует концентрации.\nПаутина заполняет куб 20 футов, создаёт труднопроходимую и слабо заслонённую область. Без закрепления между двумя твёрдыми опорами или на поверхности она оседает, и заклинание заканчивается в начале твоего следующего хода; на плоской поверхности толщина 5 футов. Начинающее ход в паутине или входящее в неё в свой ход существо делает спасбросок Ловкости. Провал опутывает, пока оно в паутине или не освободится действием: проверка Силы против Сл твоих заклинаний. 5-футовый куб паутины, на который попал огонь, сгорает за раунд, нанося 2d4 урона огнём существу, начинающему ход в огне.\nМатериальный компонент: немного паутины.\nУточнение правил 2014. Спасбросок Ловкости нужен в начале хода существа в паутине или когда оно входит в неё в свой ход. Если существо опутано, оно может потратить действие на проверку Силы против Сл заклинания. Например, паутина между деревьями закреплена, а в свободном пространстве без опоры схлопнется в начале твоего следующего хода.",
+      "links": [
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:spell:entangle",
+        "srd51:2014:spell:grease"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S",
+          "M"
+        ],
+        "duration": "До 1 часа",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:zone-of-truth",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Область истины",
+        "en": "Zone of Truth"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=193",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка получения сведений и ответов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 193, 194.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S. Длительность: 10 минут.\nСфера радиусом 15 футов. Существо, впервые за ход входящее в неё или начинающее там ход, делает спасбросок Харизмы. При провале не может намеренно произнести ложь, пока находится внутри. Ты знаешь результат спасброска. Цель знает о воздействии и может молчать или отвечать уклончиво, оставаясь в пределах правды.\nУточнение правил 2014. При провале спасброска Харизмы существо не может намеренно произнести ложь внутри области. Оно может промолчать или дать уклончивый правдивый ответ, и заклинатель узнаёт исход спасброска. Например, молчание цели не сообщает, что она думает или что скрывает.",
+      "links": [
+        "srd51:2014:spell:detect-thoughts",
+        "srd51:2014:spell:speak-with-dead"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "enchantment",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "V",
+          "S"
+        ],
+        "duration": "10 минут",
+        "concentration": false,
+        "ritual": false
+      }
+    }
+  ]
+}

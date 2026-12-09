@@ -170,6 +170,7 @@ const priorFiles = {
   'shield-guardian-concentration': 'history/2026-12-09/shield-guardian-concentration-prior.json',
   'goggles-darkvision': 'history/2026-12-09/goggles-darkvision-prior.json',
   'thaumaturgy-own-voice': 'history/2026-12-09/srd51-cantrips-before-thaumaturgy.json',
+  'continual-flame-magical-darkness': 'history/2026-12-09/srd51-level-two-before-continual-flame.json',
   [suggestionCharmedBatch]: 'history/2026-12-09/suggestion-charmed-prior.json',
   [magicMissileShieldBatch]: 'history/2026-12-09/magic-missile-shield-link-prior.json',
   [chainFamiliarBatch]: 'history/2026-12-09/chain-familiar-references-prior.json',
@@ -188,6 +189,8 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  'lighting-and-magical-darkness': [{ids: ['srd51:2014:spell:continual-flame'], snapshot: priorFiles['continual-flame-magical-darkness'],
+    upgrades: 'history/2026-12-09/continual-flame-historic-upgrades.json'}],
   'everyday-cantrip-options': [{ids: ['srd51:2014:spell:thaumaturgy'], snapshot: priorFiles['thaumaturgy-own-voice'],
     upgrades: 'history/2026-12-09/thaumaturgy-historic-upgrades.json'}],
   'fear-charm-and-distraction': [{
@@ -239,6 +242,7 @@ const batches = {
   'shield-guardian-concentration': ['srd51:2014:monster:shield-guardian'],
   'goggles-darkvision': ['srd51:2014:item:goggles-of-night'],
   'thaumaturgy-own-voice': ['srd51:2014:spell:thaumaturgy'],
+  'continual-flame-magical-darkness': ['srd51:2014:spell:continual-flame'],
   [suggestionCharmedBatch]: [suggestionId, calmEmotionsId],
   [magicMissileShieldBatch]: [magicMissileId],
   [chainFamiliarBatch]: ['srd51:2014:spell:find-familiar'],
