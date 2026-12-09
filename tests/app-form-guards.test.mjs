@@ -1568,7 +1568,15 @@ test('the health button at zero opens death saves and allows healing a living ch
 });
 
 test('conditions form preserves manual resources and renders explicit condition chips',async()=>{
- const h=harness(),before=h.state();h.run("document.querySelectorAll=selector=>selector==='#conditions-form input:checked'?[{value:'poisoned'},{value:'prone'}]:[]");h.click('quick-conditions');h.get('#condition-exhaustion').value='2';await h.get('#conditions-form').onsubmit({preventDefault(){}});await new Promise(r=>setImmediate(r));
+ const h=harness(),before=h.state(),attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
+ h.run("document.querySelectorAll=selector=>selector==='#conditions-form input:checked'?[{value:'poisoned'},{value:'prone'}]:[]");
+ h.click('quick-conditions');
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
+ assert.equal(h.writes.length,0);
+ h.get('#condition-exhaustion').value='2';
+ await h.get('#conditions-form').onsubmit({preventDefault(){}});
+ await new Promise(r=>setImmediate(r));
  assert.equal(h.writes.length,1);assert.deepEqual(h.state().conditions,{active:['poisoned','prone'],exhaustion:2});assert.equal(h.state().hp,before.hp);assert.deepEqual(h.state().slots,before.slots);assert.equal(h.state().concentration,before.concentration);
  await h.get('#undo').onclick();assert.deepEqual(h.state().conditions,{active:[],exhaustion:0});assert.equal(h.state().hp,before.hp);
  assert.equal(h.run('conditionChips()'),'');assert.match(h.get('#dialog-content').innerHTML,/не применяются автоматически/);
