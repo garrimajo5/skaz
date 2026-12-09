@@ -1370,6 +1370,7 @@ body[data-page="play"] .play-layout { display: block; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   body[data-page="play"] .play-screen {
+    --play-actions-first: 1;
     --play-rail-width: clamp(272px, 26vw, 340px);
     --play-rail-gap: 28px;
     display: grid;

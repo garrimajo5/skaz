@@ -624,6 +624,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    if(balance.textContent!==amount)balance.textContent=amount;
   }
  }
+ syncPlayReadingOrder();
  const resourceSlot=$('#play-quick-slot');
  if(resourceSlot&&quick.parentElement!==resourceSlot)resourceSlot.append(quick);
  syncQuickResourceView(resourceSlot);
@@ -1494,7 +1495,23 @@ function restoreWorkspaceResizeFocus(){
 }
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 document.addEventListener('focusout',clearWorkspaceResizeFocus);
+function syncPlayReadingOrder(){
+ if(page!=='play')return;
+ const screen=$('#main > .play-screen');
+ const actions=screen?.querySelector(':scope > .play-layout');
+ const rail=screen?.querySelector(':scope > .play-combat-bar');
+ if(!actions||!rail)return;
+ const actionsFirst=getComputedStyle(screen).getPropertyValue('--play-actions-first').trim()==='1';
+ if((actions.nextElementSibling===rail)===actionsFirst)return;
+ const focus=document.activeElement;
+ // Move the existing panel so keyboard and screen-reader order follow its visual placement.
+ screen.insertBefore(rail,actionsFirst?actions.nextSibling:actions);
+ if(rail.contains(focus)&&focus.getClientRects().length&&document.activeElement===document.body){
+  focus.focus({preventScroll:true});
+ }
+}
 function revealWorkspaceAfterResize(){
+ syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
  revealDeferredCrest();
