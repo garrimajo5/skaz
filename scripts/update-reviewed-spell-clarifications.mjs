@@ -124,6 +124,8 @@ const invisibilityReferencesBatch = 'invisibility-and-sight';
 const greaterSteedBatch = "greater-steed-forms";
 const mountedCombatBatch = 'mounted-combat-references';
 const chainFamiliarBatch = 'chain-familiar-references';
+const magicMissileShieldBatch = 'magic-missile-shield-link';
+const magicMissileId = 'srd51:2014:spell:magic-missile';
 const installableReferenceIds = {
   [chainFamiliarBatch]: [
     'srd51:2014:mechanic:pact-of-the-chain',
@@ -161,6 +163,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [magicMissileShieldBatch]: 'history/2026-12-09/magic-missile-shield-link-prior.json',
   [chainFamiliarBatch]: 'history/2026-12-09/chain-familiar-references-prior.json',
   [mountedCombatBatch]: 'history/2026-12-09/mounted-combat-references-prior.json',
   [greaterSteedBatch]: 'history/2026-12-09/greater-steed-forms-prior.json',
@@ -177,6 +180,10 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  'darts-rebuke-and-self-change': [{
+    ids: [magicMissileId], snapshot: priorFiles[magicMissileShieldBatch],
+    upgrades: 'history/2026-12-09/magic-missile-shield-link-historic-upgrades.json',
+  }],
   [greaterSteedBatch]: [{ ids: ['legacy:2014:spell:find-greater-steed'], snapshot: priorFiles[mountedCombatBatch] }],
   'phb-targets-and-summons': [{
     ids: ['srd51:2014:spell:find-steed'], snapshot: priorFiles[mountedCombatBatch],
@@ -211,6 +218,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  [magicMissileShieldBatch]: [magicMissileId],
   [chainFamiliarBatch]: ['srd51:2014:spell:find-familiar'],
   [mountedCombatBatch]: ['srd51:2014:spell:find-steed', 'legacy:2014:spell:find-greater-steed'],
   [greaterSteedBatch]: ['legacy:2014:spell:find-greater-steed'],

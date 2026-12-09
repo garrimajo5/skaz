@@ -14,7 +14,9 @@ const [active, second, third] = ids;
 const baseline = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const previous = new Map(validateCatalog(baseline).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
 const { bundle } = bundledCatalog();
-const current = new Map(validateCatalog(bundle).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
+const retainedMagicMissile = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/magic-missile-shield-link-prior.json', import.meta.url), 'utf8')).entries[0];
+const reviewedBatch = { ...bundle, entries: bundle.entries.map(card => card.id === active ? retainedMagicMissile : card) };
+const current = new Map(validateCatalog(reviewedBatch).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
 
 function fixture(t) {
   const database = new DatabaseSync(':memory:');
