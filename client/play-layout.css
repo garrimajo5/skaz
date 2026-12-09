@@ -721,8 +721,9 @@ body[data-theme="polar"] .play-effects {
     text-transform: uppercase;
   }
   .sidebar nav button {
+    column-gap: 15px;
     padding-inline: 12px;
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--workspace-nav-idle-text, var(--muted));
   }
@@ -733,6 +734,7 @@ body[data-theme="polar"] .play-effects {
 }
 
 @media (min-width: 1320px) and (min-height: 900px) and (orientation: landscape) {
+  .sidebar { padding-block-start: clamp(12px, calc(25vh - 213px), 32px); }
   body[data-theme="polar"] {
     --workspace-charge-filled: #3bd2c0;
     --workspace-charge-empty: #284752;
