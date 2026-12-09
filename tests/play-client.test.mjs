@@ -1359,6 +1359,7 @@ test('manual turn counters retain zero, reset on round and keep values separate 
  await h.click('play-battle-toggle');
  await openTurn('attack');
  assert.match(h.html(),/Атаки действия «Атака»/);
+ assert.equal(h.get('dialog').revealFocusOnResize,true);
  set('0','2');
  assert.match(h.api.view(),/aria-label="Атаки действия «Атака»: осталось 0"/);
  assert.equal(JSON.parse(h.memory.get(key)).turns[0].remaining.attack,0);
