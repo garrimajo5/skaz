@@ -232,5 +232,10 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,5,'short regions still reveal the field itself');
  assert.equal(scrolls.at(-1).block,'nearest');
+ region.scrollTop=0;
+ region.parentElement={clientTop:1,clientHeight:367,getBoundingClientRect:()=>({top:20,bottom:389})};
+ position={top:355,bottom:390};
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,6,'the outer dialog can clip the edge inside the scrollable content box');
  assert.equal(context.document.activeElement,field);
 });
