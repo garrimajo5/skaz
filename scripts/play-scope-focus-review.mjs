@@ -46,6 +46,55 @@ async function geometry(button) {
   });
 }
 
+async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
+  const all = page.locator('[data-play-spell-scope=all]');
+  if (touch) await all.tap();
+  else {
+    await page.locator('[data-play-spell-scope=exploration]').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+  }
+  await waitPaint(page);
+  const selected = await geometry(all);
+  assert.ok(selected.hit && selected.pressed==='true' && selected.scroll[0]>0);
+
+  const navigate = async name => {
+    const button = page.locator('.bottomnav button[data-page="'+name+'"]');
+    if (touch) await button.tap();
+    else {
+      await button.focus();
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForFunction(name=>document.body.dataset.page===name,name);
+  };
+  const verify = async () => {
+    await all.waitFor();
+    await waitPaint(page);
+    const result = await geometry(all);
+    assert.ok(result.hit && result.pressed==='true' && !result.focused, JSON.stringify(result));
+    assert.equal(result.scroll[0],selected.scroll[0]);
+    return result;
+  };
+
+  await navigate('hero');
+  await navigate('play');
+  const fromHero = await verify();
+  if (viewport.width===320 && theme==='polar' && forcedColors==='none') {
+    await page.screenshot({path:join(out,'return-to-quick-access.png'),scale:'css'});
+  }
+
+  await page.locator('#play-summons').click();
+  const summon = page.locator('#play-summon-form');
+  await summon.locator('[name=name]').fill('Страж для проверки');
+  await summon.locator('[name=hp]').fill('8');
+  await summon.locator('[name=maximum]').fill('8');
+  await summon.locator('button[type=submit]').click();
+  assert.equal(await all.count(),0);
+  await page.locator('#play-actor-next').click();
+  const fromSummon = await verify();
+  return {selected,fromHero,fromSummon};
+}
+
 let browser;
 try {
   await new Promise((ok,fail) => {
@@ -120,8 +169,10 @@ try {
             assert.ok([...before.clipped,...after.clipped].every(px => px <= 1),JSON.stringify({before,after}));
             assert.deepEqual(after.scroll,before.scroll,'Selecting the focused filter must keep scroll');
           }
+          const scopeReturn = viewport.width<=430 && viewport.height<=680
+            ? await checkScopeReturn(page,{touch:theme!=='polar',viewport,theme,forcedColors}) : undefined;
           assert.equal((await (await fetch(origin+'/api/workspace')).json()).revision,revision);
-          rows.push({viewport,theme,forcedColors,probes,consumables:last,reverse:6,tap:viewport.width <= 430});
+          rows.push({viewport,theme,forcedColors,probes,consumables:last,reverse:6,tap:viewport.width <= 430,scopeReturn});
         } finally {
           await page.close();
         }
