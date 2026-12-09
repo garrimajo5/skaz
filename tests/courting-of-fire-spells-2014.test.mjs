@@ -40,6 +40,11 @@ test('The Courting of Fire uses searchable 2014 spells and keeps the scroll enco
     assert.ok(matches.some(match => match.id === id), id);
   }
 
+  const tactics = report.entries.filter(row => row.mentions
+    .some(mention => mention.context === 'encounter-tactics' && mention.pages[0] === 14));
+  assert.deepEqual(tactics.map(row => row.title), ['shield of faith', 'spiritual weapon']);
+  for (const { id } of tactics) assert.equal(lookup(id).spell.castingTime, '1 бонусное действие');
+
   const reward = report.namedScroll;
   assert.deepEqual(reward.encounterCheck, { page: 16, ability: 'int', skill: 'arcana', dc: 12 });
   assert.equal(reward.rewardPage, 18);

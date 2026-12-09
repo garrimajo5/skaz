@@ -287,6 +287,12 @@
           "pages": [
             21
           ]
+        },
+        {
+          "context": "encounter-tactics",
+          "pages": [
+            14
+          ]
         }
       ]
     },
@@ -312,6 +318,12 @@
           "context": "npc-prepared",
           "pages": [
             21
+          ]
+        },
+        {
+          "context": "encounter-tactics",
+          "pages": [
+            14
           ]
         }
       ]
