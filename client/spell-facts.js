@@ -52,7 +52,7 @@ const SkazSpellFacts = (()=>{
     'humanoid-paralysis':'паралич гуманоида','both-on-collision':'обоим при столкновении',
     'enter-or-start-in-area':'первый вход за ход или начало хода внутри',
     'appearance-enter-or-end-in-area':'появление области, первый вход за ход или конец хода внутри',
-    'ram-or-end-near-sphere':'столкновение или конец хода в 5 фт от сферы',
+    'ram-or-end-near-sphere':'таран сферой или конец хода в 5 фт от неё',
     'per-meteor-explosion':'за каждый взрыв',
     'shadow-weapon-low-light':'преимущество атаки клинком по цели в полумраке или темноте',
     'frightened-of-caster':'испуг перед заклинателем при провале',

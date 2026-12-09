@@ -357,7 +357,7 @@ test('ongoing area summaries preserve their trigger timing and refer to each sep
   ["srd51","moonbeam","con","radiant",2,10,"enter-or-start-in-area","спас ТЕЛ · 2к10 излучение (база) · успех: ½ · первый вход за ход или начало хода внутри"],
   ["srd51","cloudkill","con","poison",5,8,"enter-or-start-in-area","спас ТЕЛ · 5к8 яд (база) · успех: ½ · первый вход за ход или начало хода внутри"],
   ["srd51","insect-plague","con","piercing",4,10,"appearance-enter-or-end-in-area","спас ТЕЛ · 4к10 колющий (база) · успех: ½ · появление области, первый вход за ход или конец хода внутри"],
-  ["srd51","flaming-sphere","dex","fire",2,6,"ram-or-end-near-sphere","спас ЛОВ · 2к6 огонь (база) · успех: ½ · столкновение или конец хода в 5 фт от сферы"],
+  ["srd51","flaming-sphere","dex","fire",2,6,"ram-or-end-near-sphere","спас ЛОВ · 2к6 огонь (база) · успех: ½ · таран сферой или конец хода в 5 фт от неё"],
   ["eepc","melfs-minute-meteors","dex","fire",2,6,"per-meteor-explosion","спас ЛОВ · 2к6 огонь (база) · успех: ½ · за каждый взрыв"],
  ];
  for(const [prefix,slug,save,type,count,sides,effect,label] of scenarios){
