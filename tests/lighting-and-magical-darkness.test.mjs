@@ -12,6 +12,8 @@ const ids = ['light', 'darkness', 'daylight', 'dancing-lights', 'continual-flame
 const [light, darkness, daylight, dancingLights, continualFlame] = ids;
 const baseline = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json', import.meta.url), 'utf8'));
 const previous = new Map(validateCatalog(baseline).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
+const beforeLatest = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/srd51-level-two-before-continual-flame.json', import.meta.url), 'utf8'));
+const [reviewedFlame] = validateCatalog({...beforeLatest, entries: beforeLatest.entries.filter(card => card.id === continualFlame)});
 const { bundle } = bundledCatalog();
 const current = new Map(validateCatalog(bundle).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
 
@@ -56,7 +58,11 @@ test('five exact cards update together, expose in-app links and restore the prev
   assert.deepEqual(rows(), before);
   assert.equal(update('--apply').changed, ids.length);
   assert.equal(update('--apply').changed, 0);
-  for (const id of ids) assert.deepEqual(new Set(read(id).related.map(card => card.id)), new Set(current.get(id).links));
+  for (const id of ids) {
+    const expected = id === continualFlame ? reviewedFlame : current.get(id);
+    assert.deepEqual(read(id).entry, expected);
+    assert.deepEqual(new Set(read(id).related.map(card => card.id)), new Set(expected.links));
+  }
   assert.equal(update('--rollback').changed, ids.length);
   assert.equal(update('--rollback').changed, 0);
   assert.deepEqual(rows(), before);
