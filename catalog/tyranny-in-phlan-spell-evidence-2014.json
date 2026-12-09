@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "DDEX1-10 Tyranny in Phlan",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX110_TyrannyinPhlan.pdf",
+    "sha256": "e38cd566ec0ae400f6adb5c2040f44bf0d2a6b7505a350a684192a8b78351e84",
+    "pages": 40
+  },
+  "spellbook": {
+    "page": 29,
+    "levels": {
+      "1": [
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:mage-armor",
+        "srd51:2014:spell:magic-missile",
+        "srd51:2014:spell:shield"
+      ],
+      "2": [
+        "srd51:2014:spell:misty-step",
+        "srd51:2014:spell:suggestion"
+      ],
+      "3": [
+        "srd51:2014:spell:counterspell",
+        "srd51:2014:spell:fireball",
+        "srd51:2014:spell:fly"
+      ],
+      "4": [
+        "srd51:2014:spell:ice-storm",
+        "srd51:2014:spell:stoneskin"
+      ],
+      "5": [
+        "srd51:2014:spell:cone-of-cold"
+      ]
+    }
+  },
+  "preparedWizardSpells": {
+    "page": 34,
+    "casterLevel": 9,
+    "spellSaveDc": 14,
+    "levels": {
+      "0": [
+        "srd51:2014:spell:fire-bolt",
+        "srd51:2014:spell:light",
+        "srd51:2014:spell:mage-hand",
+        "srd51:2014:spell:prestidigitation"
+      ],
+      "1": [
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:mage-armor",
+        "srd51:2014:spell:magic-missile",
+        "srd51:2014:spell:shield"
+      ],
+      "2": [
+        "srd51:2014:spell:misty-step",
+        "srd51:2014:spell:suggestion"
+      ],
+      "3": [
+        "srd51:2014:spell:counterspell",
+        "srd51:2014:spell:fireball",
+        "srd51:2014:spell:fly"
+      ],
+      "4": [
+        "srd51:2014:spell:greater-invisibility",
+        "srd51:2014:spell:ice-storm"
+      ],
+      "5": [
+        "srd51:2014:spell:cone-of-cold"
+      ]
+    }
+  },
+  "fourthCircleDifference": {
+    "spellbookOnly": [
+      "srd51:2014:spell:stoneskin"
+    ],
+    "preparedOnly": [
+      "srd51:2014:spell:greater-invisibility"
+    ],
+    "scenePages": [
+      28,
+      29
+    ]
+  },
+  "reward": {
+    "id": "srd51:2014:spell:sending",
+    "level": 3,
+    "rarity": "uncommon",
+    "pages": [
+      22,
+      29
+    ]
+  },
+  "services": {
+    "page": 4,
+    "sameTableAs": "DDEX1-6 The Scroll Thief",
+    "dailyLimit": 3
+  },
+  "recovery": {
+    "page": 5,
+    "ids": [
+      "srd51:2014:spell:raise-dead",
+      "srd51:2014:spell:revivify"
+    ]
+  }
+}
