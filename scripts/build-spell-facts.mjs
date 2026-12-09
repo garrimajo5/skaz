@@ -6,6 +6,10 @@ import {fileURLToPath} from 'node:url';
 // Manually checked against these bundled SRD 5.1 texts (2014). No text parsing
 // or inference runs in the product. Full exact text guards changed snapshots.
 export const definitions={
+ 'moonbeam':{save:'con',damage:[2,10],type:'radiant',half:true,effect:'enter-or-start-in-area'},
+ 'cloudkill':{save:'con',damage:[5,8],type:'poison',half:true,effect:'enter-or-start-in-area'},
+ 'insect-plague':{save:'con',damage:[4,10],type:'piercing',half:true,effect:'appearance-enter-or-end-in-area'},
+ 'flaming-sphere':{save:'dex',damage:[2,6],type:'fire',half:true,effect:'ram-or-end-near-sphere'},
  'cure-wounds':{healing:[1,8],modifier:true},
  'healing-word':{healing:[1,4],modifier:true},
  'acid-splash':{save:'dex',damage:[1,6],type:'acid',cantrip:true},
@@ -44,6 +48,7 @@ const readEntries=file=>JSON.parse(readFileSync(new URL('../catalog/'+file+'.jso
 const eepcEntries=eepcPacks.flatMap(readEntries)
  .filter(entry=>entry.id.startsWith('eepc:2014:spell:'));
 const eepcDefinitions={
+ 'eepc:2014:spell:melfs-minute-meteors':{save:'dex',damage:[2,6],type:'fire',half:true,effect:'per-meteor-explosion'},
  'eepc:2014:spell:ice-knife':{attack:'ranged',damage:[1,10],type:'piercing',burst:{trigger:'hit-or-miss',save:'dex',damage:[2,6],type:'cold'}},
  'eepc:2014:spell:catapult':{save:'dex',damage:[3,8],type:'bludgeoning',effect:'both-on-collision'},
  'eepc:2014:spell:aganazzars-scorcher':{save:'dex',damage:[3,8],type:'fire',half:true},
@@ -84,7 +89,7 @@ const supplementaryBooks=[
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
- const withReviewedPredecessor=['acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
+ const withReviewedPredecessor=['moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
  const core=Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
   const entry=bundle.entries.find(card=>card.id===id);
@@ -162,6 +167,10 @@ const SkazSpellFacts = (()=>{
    healing:'лечение ',modifier:'+мод.',base:' (база)',half:'успех: ½',
    effects:{
     'humanoid-paralysis':'паралич гуманоида','both-on-collision':'обоим при столкновении',
+    'enter-or-start-in-area':'первый вход за ход или начало хода внутри',
+    'appearance-enter-or-end-in-area':'появление области, первый вход за ход или конец хода внутри',
+    'ram-or-end-near-sphere':'таран сферой или конец хода в 5 фт от неё',
+    'per-meteor-explosion':'за каждый взрыв',
     'shadow-weapon-low-light':'преимущество атаки клинком по цели в полумраке или темноте',
     'frightened-of-caster':'испуг перед заклинателем при провале',
     'frightened-immunity-auto-success':'иммунитет к испугу: автоматический успех',
