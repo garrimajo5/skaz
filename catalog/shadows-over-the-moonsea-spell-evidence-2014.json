@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "publication": "DDEX1-3 Shadows over the Moonsea",
+  "ruleset": "5e-2014",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX13_Shadows_over_the_Moonsea.pdf",
+    "pages": 32,
+    "sha256": "2df9a405d5c0c6497b20e5cf18ef0ed36c672dcfd511e43a010529cc9fe404fe"
+  },
+  "serviceAndRecovery": {
+    "sameAs": "DDEX1-5 The Courting of Fire",
+    "pages": [
+      4,
+      5
+    ]
+  },
+  "casters": {
+    "ixas": {
+      "page": 30,
+      "casterLevel": 4,
+      "saveDc": 11,
+      "spellAttackBonus": 3,
+      "levelTwoSlots": 3,
+      "baselineId": "srd51:2014:monster:cult-fanatic",
+      "battleStart": {
+        "page": 25,
+        "levelTwoSlotsSpent": 1
+      },
+      "spells": [
+        {
+          "id": "srd51:2014:spell:light",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:sacred-flame",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:thaumaturgy",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:command",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:inflict-wounds",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:shield-of-faith",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:hold-person",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:spiritual-weapon",
+          "level": 2
+        }
+      ]
+    },
+    "threeCrones": {
+      "page": 31,
+      "casterLevel": 1,
+      "saveDc": 11,
+      "spellAttackBonus": 3,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:mending",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:sacred-flame",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:command",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:inflict-wounds",
+          "level": 1
+        }
+      ]
+    },
+    "warsh": {
+      "page": 31,
+      "casterLevel": 4,
+      "saveDc": 13,
+      "spellAttackBonus": 5,
+      "armorClass": {
+        "base": 12,
+        "withMageArmor": 15
+      },
+      "spells": [
+        {
+          "id": "srd51:2014:spell:light",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:mage-hand",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:shocking-grasp",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:charm-person",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:mage-armor",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:magic-missile",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:hold-person",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:misty-step",
+          "level": 2
+        }
+      ]
+    }
+  },
+  "lemure": {
+    "page": 30,
+    "id": "srd51:2014:monster:lemure",
+    "spells": [
+      {
+        "id": "srd51:2014:spell:bless",
+        "level": 1
+      }
+    ]
+  },
+  "healingPotion": {
+    "pages": [
+      7,
+      8
+    ],
+    "id": "srd51:2014:item:potion-of-healing"
+  },
+  "excludedMentions": [
+    {
+      "pages": [
+        12
+      ],
+      "reason": "The protective gesture has no named spell and carries no magic."
+    },
+    {
+      "pages": [
+        20
+      ],
+      "reason": "The altar scroll is a contract. The lingering illusion has no named spell."
+    },
+    {
+      "pages": [
+        24,
+        26
+      ],
+      "reason": "The dracolich statue is a local magic object without a named spell."
+    },
+    {
+      "pages": [
+        30
+      ],
+      "reason": "Magical darkness does not impede the lemure's darkvision. The entry does not name a spell."
+    }
+  ]
+}
