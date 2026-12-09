@@ -400,9 +400,9 @@ test('conditions, movement and recurring damage stay distinct in four checked sp
  const {entries:old}=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
  const cases=[
   ["spike-growth",null,[2,4,"piercing"],"every-five-feet-on-spikes","2к4 колющий (база) · за каждые 5 фт пути по шипам"],
-  ["black-tentacles","dex",[3,6,"bludgeoning"],"tentacles-restrain-or-repeat-damage","спас ЛОВ · 3к6 дробящий (база) · первый вход за ход или начало хода внутри · опутанным щупальцами урон в начале хода без броска"],
+  ["black-tentacles","dex",[3,6,"bludgeoning"],"tentacles-restrain-or-repeat-damage","спас ЛОВ · 3к6 дробящий (база) · первый вход за ход или начало хода внутри · провал: урон и опутывание · уже опутанным щупальцами: урон без броска в начале хода внутри"],
   ["slow","wis",null,"slow-repeat-at-end-of-turn","спас МДР · до 6 целей · повтор спасброска в конце хода цели"],
-  ["hypnotic-pattern","wis",null,"charm-if-sees-pattern","спас МДР · если видит узор в области · провал: очарование, недееспособность и скорость 0"],
+  ["hypnotic-pattern","wis",null,"charm-if-sees-pattern","спас МДР · в области и видит узор · провал: очарование, недееспособность и скорость 0"],
  ];
  for(const [slug,save,dice,effect,label] of cases){
   const card=get(slug), prior=old.find(entry=>entry.id===card.id);
