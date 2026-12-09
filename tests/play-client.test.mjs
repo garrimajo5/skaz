@@ -750,6 +750,8 @@ test('exhausted casting opens an explicit manual form with no required agreement
  h.get('play-manual-cast-reason').value='  Внешний ресурс  ';
  h.get('play-manual-cast-agreed').checked=false;
  const form=h.get('play-manual-cast-form');
+ assert.equal(h.get('dialog').revealFocusOnResize,true);
+ assert.match(h.html(),/id="play-manual-cast-form" data-fit-dialog-viewport/);
  form.onsubmit({preventDefault(){}});
  form.onsubmit({preventDefault(){}});
  assert.equal(h.casts.length,1);
@@ -759,7 +761,8 @@ test('exhausted casting opens an explicit manual form with no required agreement
  assert.equal(cost.reason,'Внешний ресурс');assert.ok(Number.isSafeInteger(cost.at));
 });
 test('manual casting remains explicit and has no native select',async()=>{
- const h=harness();h.setSheet({level:5,counters:[{id:'manual-slot',name:'Мой ресурс',current:2,max:3}]});await loaded(h,[spell('Manual',2)]);await h.click('',{playCast:'Manual'});assert.equal(h.casts.length,0);assert.match(h.html(),/Мой ресурс/);assert.match(h.html(),/data-cast-circle="2"/);assert.doesNotMatch(h.html(),/<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(JSON.stringify(h.casts[0][1]),JSON.stringify({kind:'counter',counterId:'manual-slot',level:2}));
+ const h=harness();h.setSheet({level:5,counters:[{id:'manual-slot',name:'Мой ресурс',current:2,max:3}]});await loaded(h,[spell('Manual',2)]);await h.click('',{playCast:'Manual'});assert.equal(h.casts.length,0);
+ assert.equal(h.get('dialog').revealFocusOnResize,true);assert.match(h.html(),/Мой ресурс/);assert.match(h.html(),/data-cast-circle="2"/);assert.doesNotMatch(h.html(),/<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(JSON.stringify(h.casts[0][1]),JSON.stringify({kind:'counter',counterId:'manual-slot',level:2}));
 });
 
 test('unknown charges ask for an explicit value and cannot open another hero editor',async()=>{
