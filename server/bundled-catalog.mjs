@@ -10,8 +10,11 @@ function readUpgrades(file) {
   return upgrades;
 }
 export function reviewedSupplementalReferences() {
-  return ['legacy-2014-greater-steed-forms.json', 'legacy-2014-pixie.json'].flatMap(file =>
-    JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
+  return [
+    'legacy-2014-greater-steed-forms.json',
+    'legacy-2014-pixie.json',
+    'legacy-2014-potion-of-vitality.json',
+  ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
   return readUpgrades('reviewed-supplemental-upgrades.json');
