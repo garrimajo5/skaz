@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "Curse of Strahd: Death House",
+  "source": {
+    "url": "https://media.wizards.com/2016/downloads/DND/Curse%20of%20Strahd%20Introductory%20Adventure.pdf",
+    "sha256": "0c4a14aa0e73541f211acd982fcba9f4dc392801416b24e081062d0a3b7d08e9",
+    "pages": 12
+  },
+  "entries": [
+    {
+      "title": "bless",
+      "id": "srd51:2014:spell:bless",
+      "level": 1,
+      "page": 6,
+      "context": "scroll"
+    },
+    {
+      "title": "protection from poison",
+      "id": "srd51:2014:spell:protection-from-poison",
+      "level": 2,
+      "page": 6,
+      "context": "scroll"
+    },
+    {
+      "title": "spiritual weapon",
+      "id": "srd51:2014:spell:spiritual-weapon",
+      "level": 2,
+      "page": 6,
+      "context": "scroll"
+    },
+    {
+      "title": "disguise self",
+      "id": "srd51:2014:spell:disguise-self",
+      "level": 1,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "identify",
+      "id": "srd51:2014:spell:identify",
+      "level": 1,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "mage armor",
+      "id": "srd51:2014:spell:mage-armor",
+      "level": 1,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "magic missile",
+      "id": "srd51:2014:spell:magic-missile",
+      "level": 1,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "protection from evil and good",
+      "id": "srd51:2014:spell:protection-from-evil-and-good",
+      "level": 1,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "darkvision",
+      "id": "srd51:2014:spell:darkvision",
+      "level": 2,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "hold person",
+      "id": "srd51:2014:spell:hold-person",
+      "level": 2,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "invisibility",
+      "id": "srd51:2014:spell:invisibility",
+      "level": 2,
+      "page": 11,
+      "context": "wizard-book"
+    },
+    {
+      "title": "magic weapon",
+      "id": "srd51:2014:spell:magic-weapon",
+      "level": 2,
+      "page": 11,
+      "context": "wizard-book"
+    }
+  ],
+  "contextOnly": [
+    {
+      "page": 12,
+      "kind": "scene-exception",
+      "summary": "Особое правило видений в сцене. Оно не описывает отдельное заклинание."
+    }
+  ]
+}
