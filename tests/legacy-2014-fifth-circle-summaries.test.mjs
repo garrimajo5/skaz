@@ -54,6 +54,7 @@ test('all 402 indexed spells through the fifth circle appear, and the 16 new car
   const store=openStore(':memory:');
   try {
     store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
+    store.catalog.importEntries(read('legacy-2014-greater-steed-forms'),{apply:true});
     for (const pack of previous) store.catalog.importEntries(pack,{apply:true});
     const {campaignId,characterId}=store.read().context;
     store.access.apply({action:'bootstrap-owner',userId:'fifth-circle',displayName:'Учебный круг',campaignId,characterId});

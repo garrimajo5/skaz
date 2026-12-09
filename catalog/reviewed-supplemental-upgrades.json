@@ -58,5 +58,11 @@
     "fromSha256": "e3bc60dbda7a8d6944adf8b83d83b6298a80c0648e5d4f5718c541db82031c55",
     "toSha256": "47776108fceb8af4fe5527a3bf297e0358264ac0884fad866c45e28799cb5b0c",
     "reason": "In-app 2014 rules for related visibility, exhaustion or concentration condition"
+  },
+  {
+    "id": "legacy:2014:spell:find-greater-steed",
+    "fromSha256": "a2c31d47badd36a4545112eebeff8369e9fee16ecdb99a80022a16ea353fd89b",
+    "toSha256": "d3bdb2990a6cb4adf13b010c9ae2f6cdc2d47be90aaf36d7bedb35ba47d37d35",
+    "reason": "Two reviewed 2014 in-app steed stat blocks, including the optional Fizban form"
   }
 ]

@@ -59,6 +59,7 @@ test('all 478 indexed spells through the seventh circle appear, and the 8 new ca
   const store=openStore(':memory:');
   try {
     store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
+    store.catalog.importEntries(read('legacy-2014-greater-steed-forms'),{apply:true});
     for (const pack of previous) store.catalog.importEntries(pack,{apply:true});
     const {campaignId,characterId}=store.read().context;
     store.access.apply({action:'bootstrap-owner',userId:'seventh-circle',displayName:'Учебный круг',campaignId,characterId});

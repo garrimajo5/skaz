@@ -3,7 +3,7 @@ import Casting from '../client/casting.js';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {readFileSync} from 'node:fs';
-import { bundledCatalog, reviewedSupplementalUpgrades, validateBundledInstall } from './bundled-catalog.mjs';
+import { bundledCatalog, reviewedSupplementalReferences, reviewedSupplementalUpgrades, validateBundledInstall } from './bundled-catalog.mjs';
 import { AppError } from './state.mjs';
 
 const spellIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-spells.index.json',import.meta.url),'utf8'));
@@ -213,14 +213,13 @@ export function isReviewedCatalogEntry(entry) {
       'legacy-2014-seventh-circle-summaries.json',
       'legacy-2014-upper-circle-summaries.json',
     ];
-    for (const file of packages) {
-      const pack = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
-      for (const card of validateCatalog(pack)) {
-        if (card.source.usage !== 'original-summary' || byId.has(card.id)) {
-          throw new AppError(500, 'Пакет сводок содержит неподходящую или повторную запись');
-        }
-        byId.set(card.id, card);
+    const supplements = packages.flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
+    supplements.push(...reviewedSupplementalReferences());
+    for (const card of validateCatalog({schemaVersion:1,entries:supplements})) {
+      if (card.source.usage !== 'original-summary' || byId.has(card.id)) {
+        throw new AppError(500, 'Пакет сводок содержит неподходящую или повторную запись');
       }
+      byId.set(card.id, card);
     }
     reviewedBundle = {byId, upgrades:[...upgrades, ...reviewedSupplementalUpgrades()]};
   }
@@ -338,7 +337,13 @@ export function validateCatalog(bundle) {
     object(entry.source, ['url', 'title', 'version', 'usage', 'terms', 'attribution', 'changes']);
     if (!sourceUsages.includes(entry.source.usage)) fail('Неизвестный режим использования');
     if (entry.source.usage === 'reference-only' && (entry.text !== undefined || entry.spell !== undefined || entry.item !== undefined || entry.monster !== undefined || entry.mechanic !== undefined || entry.artifact !== undefined)) fail('Справочная ссылка не должна содержать копию текста или характеристики');
-    if (entry.source.usage === 'original-summary' && (entry.kind !== 'spell' || entry.text === undefined || entry.spell === undefined)) fail('Авторской сводке нужны описание и характеристики заклинания');
+    if (entry.source.usage === 'original-summary') {
+      if (entry.kind === 'monster') {
+        if (entry.text === undefined || entry.monster === undefined) fail('Авторской сводке нужны описание и характеристики существа');
+      } else if (entry.kind !== 'spell' || entry.text === undefined || entry.spell === undefined) {
+        fail('Авторской сводке нужны описание и характеристики заклинания');
+      }
+    }
     if (entry.spell !== undefined && entry.kind !== 'spell') fail('Характеристики заклинания допустимы только для spell');
     if (entry.item !== undefined && entry.kind !== 'item') fail('Характеристики предмета допустимы только для item');
     if (entry.monster !== undefined && entry.kind !== 'monster') fail('Характеристики существа допустимы только для monster');
@@ -375,7 +380,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     if (visible) throw new AppError(403,'Изменение ограниченного каталога запрещено');
     const entries = validateCatalog(bundle);
     if (withBundledLinks && entries.some(entry => entry.source.usage !== 'original-summary' || !isReviewedCatalogEntry(entry))) {
-      fail('Связи из штатной подборки доступны только для проверенного пакета заклинаний');
+      fail('Автоматическое добавление связей доступно только для проверенного пакета');
     }
     const targets=new Map(entries.map(entry=>[entry.id,entry]));
     for(const rule of upgrades)if(!targets.has(rule.id)||fingerprint(targets.get(rule.id))!==rule.toSha256)throw new AppError(500,'Обновление не соответствует проверенной карточке');
@@ -386,7 +391,9 @@ export function createCatalog(db, { visible, preferred } = {}) {
       const bundledLinks = [];
       if (withBundledLinks) {
         const { bundle: stock } = bundledCatalog();
-        const stockById = new Map(validateCatalog(stock).map(entry => [entry.id, entry]));
+        const licensed = stock.entries.filter(entry => entry.source.usage === 'cc-by-4.0');
+        const linkedCards = validateCatalog({schemaVersion:1,entries:[...licensed,...reviewedSupplementalReferences()]});
+        const stockById = new Map(linkedCards.map(entry => [entry.id, entry]));
         // Resolve links with the same trust check as the protected catalogue.
         const queue = [...entries];
         const scheduled = new Set(entries.map(entry => entry.id));
@@ -401,7 +408,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
               continue;
             }
             const dependency = stockById.get(link);
-            if (!dependency || dependency.source.usage !== 'cc-by-4.0') fail(`Не найдена проверенная связь ${entry.id} → ${link}`);
+            if (!dependency || !isReviewedCatalogEntry(dependency)) fail(`Не найдена проверенная связь ${entry.id} → ${link}`);
             if (entries.length >= 1000) fail('Пакет со связанными материалами превышает 1000 записей');
             entries.push(dependency);
             queue.push(dependency);

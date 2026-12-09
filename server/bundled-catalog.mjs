@@ -9,6 +9,9 @@ function readUpgrades(file) {
   if(!Array.isArray(upgrades)||upgrades.some(rule=>!rule||Object.keys(rule).sort().join(',')!=='fromSha256,id,reason,toSha256'||typeof rule.id!=='string'||typeof rule.reason!=='string'||!rule.reason.trim()||rule.reason.length>1000||![rule.fromSha256,rule.toSha256].every(hash=>typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))||rule.fromSha256===rule.toSha256))throw new AppError(500,'Неверный список обновлений подборки');
   return upgrades;
 }
+export function reviewedSupplementalReferences() {
+  return JSON.parse(readFileSync(new URL('../catalog/legacy-2014-greater-steed-forms.json', import.meta.url), 'utf8')).entries;
+}
 export function reviewedSupplementalUpgrades() {
   return readUpgrades('reviewed-supplemental-upgrades.json');
 }

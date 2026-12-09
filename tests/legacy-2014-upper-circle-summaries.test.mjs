@@ -63,6 +63,7 @@ test('all 524 indexed spells appear, and the final 15 cards work in the protecte
   const store=openStore(':memory:');
   try {
     store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
+    store.catalog.importEntries(read('legacy-2014-greater-steed-forms'),{apply:true});
     for (const pack of previous) store.catalog.importEntries(pack,{apply:true});
     const {campaignId,characterId}=store.read().context;
     store.access.apply({action:'bootstrap-owner',userId:'upper-circle',displayName:'Учебный круг',campaignId,characterId});

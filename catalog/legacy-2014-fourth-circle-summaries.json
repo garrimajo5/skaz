@@ -57,7 +57,9 @@
         "srd51:2014:monster:pegasus",
         "srd51:2014:monster:dire-wolf",
         "srd51:2014:monster:rhinoceros",
-        "srd51:2014:monster:saber-toothed-tiger"
+        "srd51:2014:monster:saber-toothed-tiger",
+        "legacy:2014:monster:peryton",
+        "legacy:2014:monster:dragonnel"
       ],
       "spell": {
         "level": 4,
