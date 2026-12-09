@@ -1203,6 +1203,7 @@ body[data-page="play"] .play-layout { display: block; }
   border-color: var(--muted);
   border-color: color-mix(in srgb, var(--muted) 78%, var(--line));
 }
+.play-turn-value { display: contents; }
 .play-turn-counts button [data-ui-icon] { grid-column: 1; grid-row: 1; color: var(--accent); }
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
@@ -1426,21 +1427,39 @@ body[data-page="play"] .play-layout { display: block; }
   .play-turn-mode > span { grid-area: 1 / 1; visibility: hidden; }
   .play-turn-mode[data-in-battle="false"] > [data-turn-mode-label="outside"],
   .play-turn-mode[data-in-battle="true"] > [data-turn-mode-label="active"] { visibility: visible; }
-  .play-turn-card .play-turn-counts { gap: clamp(3px, calc(1.6vw - 15px), 7px); }
+  .play-turn-card .play-turn-counts {
+    --play-turn-icon-size: 14px;
+    gap: clamp(3px, calc(1.6vw - 15px), 7px);
+  }
   .play-turn-card .play-turn-counts button {
     flex: 1 1 min-content;
     min-block-size: 60px;
+    grid-template-columns: auto;
     align-items: center;
-    column-gap: 1px;
+    justify-content: stretch;
     padding-inline: 0;
     background: var(--bg);
   }
   .play-turn-card .play-turn-counts button [data-ui-icon],
   .play-turn-card .play-turn-counts button [data-ui-icon] svg {
-    inline-size: 14px;
-    block-size: 14px;
+    inline-size: var(--play-turn-icon-size);
+    block-size: var(--play-turn-icon-size);
   }
-  .play-turn-card .play-turn-counts strong { font-size: clamp(var(--ui-secondary), 1.32vw, 20px); }
+  .play-turn-card .play-turn-value {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: stretch;
+    gap: clamp(1px, calc(100% - 4ch - var(--play-turn-icon-size) - 1px), 6px);
+    font-size: clamp(var(--ui-secondary), 1.32vw, 20px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    /* Keep room for four digits within the existing row. */
+    min-inline-size: calc(4ch + var(--play-turn-icon-size) + 1px);
+  }
+  .play-turn-card .play-turn-value strong { min-inline-size: 0; font-size: inherit; font-weight: inherit; }
   .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }
   .play-turn-card .play-rail-heading {
     color: var(--accent);

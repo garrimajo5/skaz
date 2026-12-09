@@ -288,8 +288,9 @@ const SkazPlayPresentation = (() => {
       const count=counts[kind]??1;
       return `<button type="button" id="play-turn-${kind}" data-play-turn-counter="${kind}" aria-haspopup="dialog"
         aria-label="${editor}${round?': осталось '+count:''}" ${round?'':'disabled'}>
-        <span data-ui-icon="${icon}" aria-hidden="true"></span><span class="play-turn-caption">${caption}</span>
-        <strong data-turn-remaining>${round?count:'—'}</strong></button>`;
+        <span class="play-turn-value"><span data-ui-icon="${icon}" aria-hidden="true"></span>
+          <strong data-turn-remaining>${round?count:'—'}</strong></span>
+        <span class="play-turn-caption">${caption}</span></button>`;
     }).join('')}</div>`;
   }
 

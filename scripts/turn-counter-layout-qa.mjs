@@ -19,14 +19,19 @@ const turnIds = ['attack', 'action', 'bonus', 'reaction'].map(kind => 'play-turn
 async function measure(page) {
   return page.locator('.play-turn-counts button').evaluateAll(buttons => buttons.map(button => {
     const box = button.getBoundingClientRect();
-    const items = [...button.querySelectorAll('.play-turn-caption, strong')].map(node => {
+    const textBox = node => {
       const range = document.createRange();
       range.selectNodeContents(node);
-      const text = range.getBoundingClientRect();
-      return text.left >= box.left - 0.1 && text.right <= box.right + 0.1;
-    });
+      return range.getBoundingClientRect();
+    };
+    const caption = textBox(button.querySelector('.play-turn-caption'));
+    const count = textBox(button.querySelector('strong'));
+    const icon = button.querySelector('[data-ui-icon]').getBoundingClientRect();
+    const fits = item => item.left >= box.left - 0.1 && item.right <= box.right + 0.1;
+    const compact = getComputedStyle(button.closest('.play-turn-card')).display === 'contents';
+    const valueCentered = compact ? null : Math.abs((icon.left + count.right - box.left - box.right) / 2) <= 1;
     return {id: button.id, x: box.x, y: box.y + scrollY, width: box.width, height: box.height,
-      captionFits: items[0], countFits: items[1]};
+      captionFits: fits(caption), countFits: fits(count), iconFits: fits(icon), valueCentered};
   }));
 }
 
@@ -125,14 +130,16 @@ try {
               }), 1, label);
             }
             assert.ok(startBox.fits && startBox.height >= 44 && startBox.width >= 44, label);
+            const outsideButtons = await measure(page);
             await start.press('Enter');
             await next.waitFor();
             assert.equal(await start.count(), 0, label);
             assert.equal(await page.evaluate(() => document.activeElement.id), 'play-next-round', label);
             assert.deepEqual(await battleBox(next), startBox, label);
             const buttons = await measure(page);
+            assert.deepEqual(buttons, outsideButtons, label);
             assert.deepEqual(buttons.map(button => button.id), turnIds, label);
-            assert.ok(buttons.every(button => button.captionFits && button.countFits &&
+            assert.ok(buttons.every(button => button.captionFits && button.countFits && button.iconFits &&
               button.width >= 44 && button.height >= 44), label);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
             const rows = new Set(buttons.map(button => button.y)).size;
@@ -151,6 +158,7 @@ try {
             if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
             if (railIsOnTheRight) {
               assert.ok(buttons.every(button => button.height >= 60), label + ' turn tile height');
+              assert.ok(buttons.every(button => button.valueCentered === true), label + ' centered icon and count');
               if (!minimumFont) assert.equal(rows, 1, label);
               if (width === 1512 && !minimumFont) {
                 const countSize = await page.locator('#play-turn-attack strong').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
