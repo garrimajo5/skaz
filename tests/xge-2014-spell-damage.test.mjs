@@ -37,7 +37,7 @@ test('damage search handles Xanathar spell actions, damage options and secondary
   const store = openStore(':memory:');
   try {
     store.catalog.installBundled({version:store.catalog.previewBundled().version});
-    for (const pack of packs) store.catalog.importEntries(pack, {apply:true});
+    for (const pack of packs) store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
     const byName = (q, damageType) => query(store, {q, ...(damageType ? {damageType} : {})}).entries.map(row => row.id);
     for (const damageType of ['acid','cold','fire','force','lightning','poison','psychic','thunder']) {
       assert.deepEqual(byName('chaos bolt', damageType), [id('chaos-bolt')]);

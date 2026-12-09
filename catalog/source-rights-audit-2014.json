@@ -4,10 +4,10 @@
   "accepted": false,
   "complete": false,
   "approvedDenominator": null,
-  "bundleEntriesSha256": "01873b4dcfe61c84f695d6615f14d33bbcb2a03d768afa0a4f69ddd92939cbb0",
+  "bundleEntriesSha256": "d36f8da18001196a23c682b7943fe5481c86180ce5c48476cf8dce3ce2f97f91",
   "summary": {
-    "bundledEntries": 977,
-    "declaredSrd51": 976,
+    "bundledEntries": 978,
+    "declaredSrd51": 977,
     "referenceOnly": 1,
     "metadataFindings": 0,
     "publicationRecords": 78,
@@ -17,8 +17,8 @@
   },
   "categories": {
     "mechanic": {
-      "entries": 53,
-      "declaredSrd51": 52,
+      "entries": 54,
+      "declaredSrd51": 53,
       "referenceOnly": 1,
       "needsMetadataReview": 0,
       "textsIndependentlyClearedByThisAudit": 0,

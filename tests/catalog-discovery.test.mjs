@@ -266,7 +266,9 @@ test('reviewed Xanathar lists cover 117 base memberships for 52 spell cards', t 
   const cards = packs.flatMap(pack => readPack('legacy-2014-'+pack).entries)
     .filter(card => card.source.title === title);
   assert.equal(cards.length,52);
-  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:cards}, {apply:true}).added,52);
+  const installed=store.catalog.importEntries({schemaVersion:1, entries:cards}, {apply:true,withBundledLinks:true});
+ assert.deepEqual(new Set(installed.bundledLinks),new Set(['legacy:2014:monster:dragonnel','legacy:2014:monster:peryton']));
+ assert.equal(installed.added-installed.bundledLinks.length,52);
   const before = store.read();
   const book = store.spellbook();
   const byId = new Map(cards.map(card => [card.id,card]));
@@ -338,7 +340,8 @@ function installAdditionalSpellCards(store, ids) {
   const packs = readdirSync(directory).filter(name => /^(legacy|phb|eepc)-2014-.*summaries.*\.json$/.test(name));
   const distinct = new Map(packs.flatMap(name => JSON.parse(readFileSync(new URL(name,directory),'utf8')).entries)
     .filter(card => ids.has(card.id)).map(card => [card.id,card]));
-  assert.equal(store.catalog.importEntries({schemaVersion:1, entries:[...distinct.values()]},{apply:true}).added,distinct.size);
+  const installed=store.catalog.importEntries({schemaVersion:1, entries:[...distinct.values()]},{apply:true,withBundledLinks:true});
+ assert.equal(installed.added-installed.bundledLinks.length,distinct.size);
 }
 
 test('Artificer finds the 100 checked base spells through level five across their existing sources', t => {

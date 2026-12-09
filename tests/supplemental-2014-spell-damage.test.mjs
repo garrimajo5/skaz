@@ -18,7 +18,7 @@ const search = (catalog, params)=>catalog.search(new URLSearchParams({kind:'spel
 function installed() {
   const store = openStore(':memory:');
   store.catalog.installBundled({version:store.catalog.previewBundled().version});
-  for (const pack of packs) store.catalog.importEntries(pack,{apply:true});
+  for (const pack of packs) store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
   return store;
 }
 

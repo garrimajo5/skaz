@@ -37,7 +37,7 @@ test('damage types combine with the Wildemount traditions, including each Realit
   const store = openStore(':memory:');
   try {
     store.catalog.importEntries(bundledCatalog().bundle,{apply:true});
-    for (const pack of packs) store.catalog.importEntries(pack,{apply:true});
+    for (const pack of packs) store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
     const seen = params=>query(store,params).entries.map(row=>row.id).sort();
     assert.equal(query(store,{}).total,15);
     assert.deepEqual(seen({damageType:'force'}),['dark-star','gravity-fissure','gravity-sinkhole',

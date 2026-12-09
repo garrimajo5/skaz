@@ -47,7 +47,7 @@ test('each of the 280 material spells in the pinned catalogue receives a referen
  const store=openStore(':memory:');
  try{
   store.catalog.installBundled({version:store.catalog.previewBundled().version});
-  for(const pack of packs)store.catalog.importEntries(pack,{apply:true});
+  for(const pack of packs)store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
   assertPlayableIndexedSpells(store.catalog,[46,79,88,74,53,62,48,28,24,22]);
   const before=store.read(),book=store.spellbook();
   const found=new Set();
