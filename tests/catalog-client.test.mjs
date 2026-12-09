@@ -917,7 +917,13 @@ test('catalog uses shared checked spell facts with base dice and keeps changed p
   assert.equal(h.factsCalls.at(-1)[0],card);assert.equal(h.factsCalls.at(-1)[1],undefined);
   if(changed)assert.doesNotMatch(h.region.innerHTML,/catalog-tile-effect/);
   else assert.match(h.region.innerHTML,/class="catalog-tile-effect"[^>]*>спас ЛОВ · 1к6 кислота \(база\)<\/span>/);
-  h.detail();assert.ok(h.dialog().includes(card.name.ru));if(changed)assert.match(h.dialog(),/Личное правило: 9d20/);assert.equal(h.additions.length,0);
+  h.detail();assert.ok(h.dialog().includes(card.name.ru));
+  if(changed){assert.match(h.dialog(),/Личное правило: 9d20/);assert.doesNotMatch(h.dialog(),/catalog-reader-summary/);}
+  else assert.match(h.dialog(),/catalog-reader-summary[^>]*>спас ЛОВ · 1к6 кислота \(база\)<\/p>/);
+  h.readSnapshot(card,()=>{},()=>true,'К игре',{spellFactsLevel:17});
+  if(changed)assert.doesNotMatch(h.dialog(),/catalog-reader-summary/);
+  else assert.match(h.dialog(),/catalog-reader-summary[^>]*>спас ЛОВ · 4к6 кислота<\/p>/);
+  assert.equal(h.additions.length,0);
  }
 });
 

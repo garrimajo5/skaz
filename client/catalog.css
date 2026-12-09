@@ -160,3 +160,4 @@ dialog:has(#spell-inventory){max-width:760px}
 @media (max-width: 650px) {
   .catalog-publisher-row { grid-template-columns: minmax(0, 1fr); }
 }
+.catalog-reader-summary{clear:both;margin:8px 0 12px;color:var(--text);line-height:1.45;overflow-wrap:break-word}
