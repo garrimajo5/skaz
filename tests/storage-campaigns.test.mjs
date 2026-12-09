@@ -1745,11 +1745,47 @@ test('a later explicit denial removes the inventory already displayed after a tr
  assert.deepEqual(reads,[]);
 });
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
-test('own class editor keeps raw values through adding/removing counters, previews and saves one stable-ID command',async()=>{
- const calls=[];const h=harness(memory(),memory(),async(url,options)=>{if(options.method){calls.push({url,body:JSON.parse(options.body)});return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});}return response(payload(0));});await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#counter-add').onclick();
- h.get('#counter-name-0').value='Второе дыхание';h.get('#counter-current-0').value='0';h.get('#counter-max-0').value='1';h.get('#counter-add').onclick();assert.match(h.dialog(),/value="Второе дыхание"/);
- h.get('#counter-name-1').value='Убрать';h.get('#counter-current-1').value='0';h.get('#counter-max-1').value='0';h.get('#counter-remove-1').onclick();h.get('#sheet-form').onsubmit({preventDefault(){}});assert.equal(calls.length,0);assert.match(h.dialog(),/Воин/);assert.match(h.dialog(),/0 \/ 1/);
- const confirm=h.get('#sheet-confirm').onclick;await Promise.all([confirm(),confirm()]);assert.equal(calls.length,1);assert.equal(calls[0].url,'/api/character-sheet');assert.equal(calls[0].body.operation,undefined);assert.match(calls[0].body.sheet.counters[0].id,/^[a-zA-Z0-9-]{8,80}$/);assert.equal(calls[0].body.sheet.counters.length,1);assert.equal(h.api.sheet().className,'Воин');
+test('own class editor focuses counter changes, preserves raw values, and saves once',async()=>{
+ const calls=[], focus=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(payload(0));
+  calls.push({url,body:JSON.parse(options.body)});
+  return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});
+ });
+ await h.api.boot();
+ h.click('edit-sheet');
+ sheetFields(h);
+ for(const id of ['#counter-name-0','#counter-name-1','#counter-add']){
+  h.get(id).focus=()=>focus.push(id);
+ }
+
+ h.get('#counter-add').onclick();
+ assert.deepEqual(focus,['#counter-name-0']);
+ h.get('#counter-name-0').value='Второе дыхание';
+ h.get('#counter-current-0').value='0';
+ h.get('#counter-max-0').value='1';
+ h.get('#counter-add').onclick();
+ assert.equal(focus.at(-1),'#counter-name-1');
+ assert.match(h.dialog(),/value="Второе дыхание"/);
+
+ h.get('#counter-name-1').value='Убрать';
+ h.get('#counter-current-1').value='0';
+ h.get('#counter-max-1').value='0';
+ h.get('#counter-remove-1').onclick();
+ assert.equal(focus.at(-1),'#counter-add');
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.equal(calls.length,0);
+ assert.match(h.dialog(),/Воин/);
+ assert.match(h.dialog(),/0 \/ 1/);
+
+ const confirm=h.get('#sheet-confirm').onclick;
+ await Promise.all([confirm(),confirm()]);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].url,'/api/character-sheet');
+ assert.equal(calls[0].body.operation,undefined);
+ assert.equal(calls[0].body.sheet.counters.length,1);
+ assert.match(calls[0].body.sheet.counters[0].id,/^[a-zA-Z0-9-]{8,80}$/);
+ assert.equal(h.api.sheet().className,'Воин');
 });
 test('own class hides legacy resource edits and preserves every bard balance when saving HP and gold',async()=>{
  let command;const h=harness(memory(),memory(),async(url,options)=>{if(options.method)command=JSON.parse(options.body);return response({...payload(options.method?1:0),characterSheet:ownSheet(),state:command?.state||seed});});await h.api.boot();h.click('edit-resources');assert.ok(!h.dialog().includes('id="resource-inspiration"'));assert.ok(!h.dialog().includes('id="resource-slot1"'));
