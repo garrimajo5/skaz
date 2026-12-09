@@ -13,7 +13,7 @@ const conditionFocus=source.slice(conditionFocusStart,conditionFocusEnd);
 const modal=source.slice(dialogStart,dialogEnd);
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
  let opened=0,focused=0;
- let title={id:'related-card-title'},picker=null;
+ let title={id:'related-card-title'},picker=null,advancementHost=null;
  const names=new Map();
  const menu={open:true};
  const dialog={
@@ -21,12 +21,13 @@ test('replacing an open dialog updates its accessible name and resets focus and 
   setAttribute(name,value){names.set(name,value);},removeAttribute(name){names.delete(name);}
  };
  const content={
-  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:selector=>selector==='.catalog-picker'?picker:title,
+  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:selector=>selector==='.catalog-picker'?picker:selector==='#class-advancement-host'?advancementHost:title,
   focus(options){focused++;assert.deepEqual({...options},{preventScroll:true});}
  };
  const context=vm.createContext({document:{getElementById:id=>id==='session-menu'?menu:null},SkazStorage:{decorate(){}},$:id=>id==='#dialog'?dialog:content});vm.runInContext(modal,context);
  vm.runInContext('modal("New related card")',context);
  assert.equal(names.get('aria-labelledby'),'related-card-title');
+ assert.equal(names.has('data-reveal-focus-on-resize'),false);
  assert.equal(opened,0);assert.equal(menu.open,false);assert.equal(content.innerHTML,'New related card');assert.equal(content.scrollTop,0);assert.equal(content.scrollLeft,0);assert.equal(focused,1);
  title={id:''};
  picker={id:'inventory-picker'};
@@ -34,11 +35,21 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  assert.equal(names.get('data-catalog-picker'),'inventory-picker');
  assert.equal(title.id,'workspace-dialog-title');
  assert.equal(names.get('aria-labelledby'),title.id);
- title=null;picker=null;dialog.open=false;content.scrollTop=400;
+ picker=null;
+ vm.runInContext('modal("Review with resize handling",{revealFocusOnResize:true})',context);
+ assert.equal(names.has('data-reveal-focus-on-resize'),true);
+ assert.equal(names.has('data-class-advancement'),false);
+ advancementHost={};
+ vm.runInContext('modal("Automatic advancement")',context);
+ assert.equal(names.has('data-reveal-focus-on-resize'),true);
+ assert.equal(names.has('data-class-advancement'),true);
+ title=null;advancementHost=null;dialog.open=false;content.scrollTop=400;
  vm.runInContext('modal("New form, no heading")',context);
  assert.equal(names.has('aria-labelledby'),false);
  assert.equal(names.has('data-catalog-picker'),false);
- assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,3);
+ assert.equal(names.has('data-reveal-focus-on-resize'),false);
+ assert.equal(names.has('data-class-advancement'),false);
+ assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,5);
 });
 
 for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action','new-place']) test(id+' dialog restores focus only on the same screen and game', () => {
@@ -161,39 +172,45 @@ test('switching character tabs preserves requested page scroll without restoring
 });
 
 
-test('a size change reveals clipped focus in the advancement dialog without replacing or refocusing it',()=>{
+test('a size change reveals clipped focus in an opted-in dialog without replacing or refocusing it',()=>{
  const start=source.indexOf('function revealWorkspaceDialogControl(');
  const end=source.indexOf('const workspaceNavButtons=',start);
  assert.ok(start>=0&&end>start,'dialog control visibility code is present');
  const region={getBoundingClientRect:()=>({top:20,bottom:400})};
  let position={top:420,bottom:464};
- let fieldType='advancement';
+ let fieldType='resize-enabled';
  const scrolls=[];
  const field={
   matches(selector){
+   if(selector===':focus-visible')return true;
    if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
-   if(selector.includes('[data-class-advancement]'))return fieldType==='advancement';
+   if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled';
    return false;
   },
   closest(selector){return selector==='#dialog-content'?region:null;},
   getBoundingClientRect(){return position;},
   scrollIntoView(options){scrolls.push({...options});}
  };
- const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500}});
+ const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500},
+  getComputedStyle:()=>({outlineWidth:'2px',outlineOffset:'2px'}),
+ });
  vm.runInContext(source.slice(start,end),context);
  vm.runInContext('revealWorkspaceDialogControl()',context);
- assert.equal(scrolls.length,0,'ordinary viewport scroll preserves manual position of the advancement dialog');
- vm.runInContext('revealWorkspaceDialogControl({advancementResized:true})',context);
+ assert.equal(scrolls.length,0,'viewport scrolling by itself preserves the player’s position');
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.deepEqual(scrolls,[{block:'nearest',inline:'nearest',behavior:'instant'}]);
  position={top:100,bottom:144};
- vm.runInContext('revealWorkspaceDialogControl({advancementResized:true})',context);
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,1,'already visible focus does not change scroll');
+ position={top:355,bottom:399};
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,2,'a clipped focus outline requires the same reveal');
  position={top:420,bottom:464};
  fieldType='other';
- vm.runInContext('revealWorkspaceDialogControl({advancementResized:true})',context);
- assert.equal(scrolls.length,1,'unrelated dialogs retain their former behavior');
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,2,'unrelated dialogs retain their former behavior');
  fieldType='keyboard-form';
  vm.runInContext('revealWorkspaceDialogControl()',context);
- assert.equal(scrolls.length,2,'existing keyboard-fitted dialog still reveals its focused control');
+ assert.equal(scrolls.length,3,'existing keyboard-fitted dialog still reveals its focused control');
  assert.equal(context.document.activeElement,field);
 });
