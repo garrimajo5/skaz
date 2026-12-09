@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{bundledCatalog}from'../server/bundled-catalog.mjs';import{definitions,records,render,coverage}from'../scripts/build-spell-facts.mjs';import Facts from'../client/spell-facts.js';
 const entries=bundledCatalog().bundle.entries.filter(e=>e.kind==='spell'),get=slug=>entries.find(e=>e.id==='srd51:2014:spell:'+slug);
-test('34 licensed spells produce repeatable facts for checked snapshots; 285 others are explicitly uncovered',()=>{
- assert.equal(Facts.count,59);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,34);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
- assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,285);
+test('38 licensed spells produce repeatable facts for checked snapshots; 281 others are explicitly uncovered',()=>{
+ assert.equal(Facts.count,63);assert.equal(entries.length,319);assert.equal(entries.filter(e=>Facts.summary(e,5)!==null).length,38);assert.equal(render(),readFileSync(new URL('../client/spell-facts.js',import.meta.url),'utf8').replaceAll('\r\n','\n'));
+ assert.deepEqual(coverage(),JSON.parse(readFileSync(new URL('../catalog/spell-quick-facts.coverage.json',import.meta.url),'utf8')));assert.equal(coverage().uncovered.length,281);
  const facts=records();for(const id of coverage().covered){const r=facts[id];assert.equal(r.source.usage,'cc-by-4.0');assert.ok(r.source.attribution.includes('Wizards of the Coast'));assert.ok(r.source.url.includes('SRD_CC_v5.1.pdf'));const f=r.facts,dice=f.damage||f.healing;if(dice)assert.ok(r.text.includes(dice[0]+'d'+dice[1]),id);if(f.save)assert.ok(r.text.includes({str:'Силы',dex:'Ловкости',con:'Телосложения',wis:'Мудрости'}[f.save]),id);}
 });
 test('2014 cantrips use total character thresholds, not class level or 2024 damage',()=>{
@@ -12,7 +12,7 @@ test('2014 cantrips use total character thresholds, not class level or 2024 dama
 test('healing and leveled damage are marked base; projectiles and successful save retain their qualifiers',()=>{
  assert.equal(Facts.summary(get('cure-wounds'),5),'лечение 1к8+мод. (база)');assert.equal(Facts.summary(get('healing-word'),5),'лечение 1к4+мод. (база)');
  assert.equal(Facts.summary(get('magic-missile'),5),'3×(1к4+1) силовое поле (база)');assert.equal(Facts.summary(get('fireball'),5),'спас ЛОВ · 8к6 огонь (база) · успех: ½');assert.equal(Facts.summary(get('hold-person'),5),'спас МДР · паралич гуманоида');
- assert.equal(Object.keys(definitions).length,34);
+ assert.equal(Object.keys(definitions).length,38);
 });
 test('changed personal snapshots, source versions, edition and circle never inherit facts by name or ID alone',()=>{
  for(const change of[e=>e.text+=' Local house rule',e=>e.source.version+=' edited',e=>e.source.url='https://example.com',e=>e.ruleset='5e-2024',e=>e.kind='item',e=>e.spell.level=1,e=>e.id='personal:mockery']){const e=structuredClone(get('vicious-mockery'));change(e);assert.equal(Facts.calculate(e,5),null);assert.equal(Facts.summary(e,5),null);}
@@ -393,5 +393,25 @@ test('area control summaries do not invent repeated saves, damage or lost reacti
    assert.equal(Facts.format(facts),'спас '+{str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ'}[save]+' · '+label);
   }
   assert.equal(Facts.summary({...card,text:card.text+' Личное правило.'},9),null);
+ }
+});
+
+test('conditions, movement and recurring damage stay distinct in four checked spell summaries', () => {
+ const {entries:old}=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const cases=[
+  ["spike-growth",null,[2,4,"piercing"],"every-five-feet-on-spikes","2к4 колющий (база) · за каждые 5 фт пути по шипам"],
+  ["black-tentacles","dex",[3,6,"bludgeoning"],"tentacles-restrain-or-repeat-damage","спас ЛОВ · 3к6 дробящий (база) · первый вход за ход или начало хода внутри · опутанным щупальцами урон в начале хода без броска"],
+  ["slow","wis",null,"slow-repeat-at-end-of-turn","спас МДР · до 6 целей · повтор спасброска в конце хода цели"],
+  ["hypnotic-pattern","wis",null,"charm-if-sees-pattern","спас МДР · если видит узор в области · провал: очарование, недееспособность и скорость 0"],
+ ];
+ for(const [slug,save,dice,effect,label] of cases){
+  const card=get(slug), prior=old.find(entry=>entry.id===card.id);
+  const damage=dice?{dice:{count:dice[0],sides:dice[1]},bonus:0,type:dice[2],projectiles:null,basis:'base'}:null;
+  for(const snapshot of [card,prior]){
+   const facts=Facts.calculate(snapshot,9);
+   assert.deepEqual(facts,{savingThrow:save,attack:null,damage,healing:null,onSuccessfulSave:null,effect});
+   assert.equal(Facts.format(facts),label);
+  }
+  assert.equal(Facts.summary({...card,text:card.text+' Личная договорённость.'},9),null);
  }
 });
