@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "sources": {
+    "pregens": {
+      "url": "https://media.wizards.com/2022/dnd/downloads/dnd_starterset_characters.pdf",
+      "sha256": "7fd9af4718ba1a9c5f04ea2bcb6bd93e64ab2d0800501e40e27d88e8e1e0eef5",
+      "pdfPages": 10
+    },
+    "drownedSailors": {
+      "url": "https://media.wizards.com/2022/dnd/downloads/dnd_encounter_drownedsailors.pdf",
+      "sha256": "e9dd7bb998e234b115f0635b760151a1eaa8e3d8859af71e664cec7088524ade",
+      "pdfPages": 16
+    },
+    "boxedRulebookListing": {
+      "url": "https://marketplace.dndbeyond.com/adventures/starter-set",
+      "marketedSpellCount": 30,
+      "chapterAccess": "not-verified"
+    }
+  },
+  "pregenLists": [
+    {
+      "classId": "cleric",
+      "pdfPage": 1,
+      "level": 0,
+      "collection": "cantrips-known",
+      "spells": [
+        "Light",
+        "Sacred Flame",
+        "Thaumaturgy"
+      ]
+    },
+    {
+      "classId": "cleric",
+      "pdfPage": 2,
+      "level": 1,
+      "collection": "available",
+      "spells": [
+        "Bless",
+        "Command",
+        "Cure Wounds",
+        "Detect Magic",
+        "Guiding Bolt",
+        "Healing Word",
+        "Protection from Evil and Good",
+        "Sanctuary",
+        "Shield of Faith"
+      ]
+    },
+    {
+      "classId": "cleric",
+      "pdfPage": 2,
+      "level": 2,
+      "collection": "available",
+      "spells": [
+        "Hold Person",
+        "Lesser Restoration",
+        "Spiritual Weapon"
+      ]
+    },
+    {
+      "classId": "paladin",
+      "pdfPage": 6,
+      "level": 1,
+      "collection": "available",
+      "spells": [
+        "Bless",
+        "Command",
+        "Cure Wounds",
+        "Detect Magic",
+        "Protection from Evil and Good",
+        "Shield of Faith"
+      ]
+    },
+    {
+      "classId": "wizard",
+      "pdfPage": 9,
+      "level": 0,
+      "collection": "cantrips-known",
+      "spells": [
+        "Mage Hand",
+        "Prestidigitation",
+        "Ray of Frost",
+        "Shocking Grasp"
+      ]
+    },
+    {
+      "classId": "wizard",
+      "pdfPage": 9,
+      "level": 1,
+      "collection": "starting-spellbook",
+      "spells": [
+        "Detect Magic",
+        "Mage Armor",
+        "Magic Missile",
+        "Shield",
+        "Sleep",
+        "Thunderwave"
+      ]
+    },
+    {
+      "classId": "wizard",
+      "pdfPage": 10,
+      "level": 1,
+      "collection": "available",
+      "spells": [
+        "Comprehend Languages",
+        "Detect Magic",
+        "Mage Armor",
+        "Magic Missile",
+        "Protection from Evil and Good",
+        "Ray of Sickness",
+        "Shield",
+        "Sleep",
+        "Thunderwave"
+      ]
+    },
+    {
+      "classId": "wizard",
+      "pdfPage": 10,
+      "level": 2,
+      "collection": "available",
+      "spells": [
+        "Flaming Sphere",
+        "Hold Person",
+        "Invisibility",
+        "Misty Step",
+        "Shatter"
+      ]
+    }
+  ],
+  "alwaysPrepared": [
+    {
+      "classId": "cleric",
+      "pdfPage": 1,
+      "level": 1,
+      "collection": "life-domain",
+      "subclassId": "cleric-life",
+      "classLevel": 1,
+      "spells": [
+        "Bless",
+        "Cure Wounds"
+      ]
+    },
+    {
+      "classId": "cleric",
+      "pdfPage": 2,
+      "level": 2,
+      "collection": "life-domain",
+      "subclassId": "cleric-life",
+      "classLevel": 3,
+      "spells": [
+        "Lesser Restoration",
+        "Spiritual Weapon"
+      ]
+    },
+    {
+      "classId": "paladin",
+      "pdfPage": 6,
+      "level": 1,
+      "collection": "devotion-oath",
+      "subclassId": "paladin-devotion",
+      "classLevel": 3,
+      "spells": [
+        "Protection from Evil and Good",
+        "Sanctuary"
+      ]
+    }
+  ],
+  "publicEncounterHeaders": [
+    {
+      "pdfPage": 5,
+      "name": "Sacred Flame",
+      "level": 0,
+      "heading": "Evocation Cantrip"
+    },
+    {
+      "pdfPage": 5,
+      "name": "Cure Wounds",
+      "level": 1,
+      "heading": "1st-Level Evocation"
+    },
+    {
+      "pdfPage": 5,
+      "name": "Ray of Frost",
+      "level": 0,
+      "heading": "Wizard Cantrip"
+    },
+    {
+      "pdfPage": 5,
+      "name": "Thunderwave",
+      "level": 1,
+      "heading": "1st-Level Evocation"
+    }
+  ]
+}
