@@ -44,7 +44,7 @@ test('Find Familiar keeps its fifteen base forms and opens the four separate for
 
   const pact = lookup(chain);
   assert.equal(pact.entry.source.url, 'https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=47');
-  assert.match(pact.entry.text, /3-го уровня колдун/);
+  assert.match(pact.entry.text, /На 3-м уровне колдун/);
   assert.match(pact.entry.text, /ритуалом.*обычном списке известных/);
   assert.match(pact.entry.text, /действие «Атака».*одну из своих атак.*свою реакцию/);
   assert.deepEqual(pact.related.map(card => card.id).sort(), [...forms].sort());
