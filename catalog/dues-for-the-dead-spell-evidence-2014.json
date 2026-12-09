@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "publication": "DDEX1-4 Dues for the Dead",
+  "ruleset": "5e-2014",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX14_DuesfortheDead.pdf",
+    "pages": 25,
+    "sha256": "08d2319257e8f48e86de992bcdd8b43d0c7dba2929141503c962d67f37357f1a"
+  },
+  "serviceAndRecovery": {
+    "sameAs": "DDEX1-5 The Courting of Fire",
+    "pages": [
+      4,
+      5
+    ]
+  },
+  "casters": {
+    "cassyt": {
+      "page": 21,
+      "casterLevel": 1,
+      "saveDc": 12,
+      "spellAttackBonus": 4,
+      "levelOneSlots": 3,
+      "baselineId": "srd51:2014:monster:acolyte",
+      "spells": [
+        {
+          "id": "srd51:2014:spell:light",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:sacred-flame",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:thaumaturgy",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:bless",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:cure-wounds",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:sanctuary",
+          "level": 1
+        }
+      ]
+    },
+    "rorreth": {
+      "page": 22,
+      "casterLevel": 4,
+      "saveDc": 13,
+      "spellAttackBonus": 5,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:light",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:shocking-grasp",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:shield",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:mage-armor",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:magic-missile",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:invisibility",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:misty-step",
+          "level": 2
+        }
+      ],
+      "unresolved": {
+        "printedName": "fireblast",
+        "level": 0,
+        "status": "exact-5e-2014-card-unconfirmed"
+      }
+    }
+  },
+  "encounters": [
+    {
+      "page": 10,
+      "spell": {
+        "id": "srd51:2014:spell:magic-mouth",
+        "level": 2
+      },
+      "trigger": "attempt to use a lock without its key"
+    },
+    {
+      "page": 15,
+      "spell": {
+        "id": "srd51:2014:spell:glyph-of-warding",
+        "level": 3
+      },
+      "localDamage": {
+        "type": "lightning",
+        "count": 2,
+        "die": 8
+      },
+      "localSave": {
+        "ability": "dex",
+        "dc": 13
+      }
+    },
+    {
+      "page": 16,
+      "spell": {
+        "id": "srd51:2014:spell:speak-with-dead",
+        "level": 3
+      },
+      "context": "comparison with a local effect"
+    },
+    {
+      "page": 17,
+      "spell": {
+        "id": "srd51:2014:spell:mage-armor",
+        "level": 1
+      }
+    },
+    {
+      "page": 17,
+      "spell": {
+        "id": "srd51:2014:spell:invisibility",
+        "level": 2
+      }
+    },
+    {
+      "page": 18,
+      "spell": {
+        "id": "srd51:2014:spell:misty-step",
+        "level": 2
+      }
+    },
+    {
+      "page": 18,
+      "spell": {
+        "id": "srd51:2014:spell:bless",
+        "level": 1
+      }
+    },
+    {
+      "page": 18,
+      "spell": {
+        "id": "srd51:2014:spell:sacred-flame",
+        "level": 0
+      }
+    },
+    {
+      "page": 18,
+      "spell": {
+        "id": "srd51:2014:spell:sanctuary",
+        "level": 1
+      }
+    },
+    {
+      "page": 18,
+      "spell": {
+        "id": "srd51:2014:spell:charm-person",
+        "level": 1
+      },
+      "context": "suggested interrogation approach"
+    }
+  ],
+  "circle": {
+    "pages": [
+      17,
+      18
+    ],
+    "comparison": {
+      "id": "srd51:2014:spell:teleportation-circle",
+      "level": 5
+    },
+    "localActivation": "bonus action"
+  },
+  "reward": {
+    "page": 20,
+    "id": "srd51:2014:item:goggles-of-night",
+    "ruleId": "srd51:2014:mechanic:darkvision",
+    "rangeFt": 60,
+    "bonusToExistingRangeFt": 60
+  },
+  "excludedMentions": [
+    {
+      "pages": [
+        11
+      ],
+      "reason": "The scroll held by the statue is not identified as a spell scroll."
+    },
+    {
+      "pages": [
+        15
+      ],
+      "reason": "Animating the skeletons in the ceiling has no named spell."
+    },
+    {
+      "pages": [
+        18
+      ],
+      "reason": "Turn Undead is a separate class feature in the encounter."
+    }
+  ]
+}
