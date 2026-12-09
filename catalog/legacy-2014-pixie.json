@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:pixie",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Пикси",
+        "en": "Pixie"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/DDEX18TalesTreesTell.pdf#page=27",
+        "title": "D&D Adventurers League: Tales Trees Tell (DDEX1-8)",
+        "version": "D&D 5e 2014, с. 27; сверка 2026-12-09",
+        "usage": "original-summary",
+        "terms": "Авторское изложение игровых характеристик для СКАЗ. Ссылка указывает источник и редакцию."
+      },
+      "text": "Крошечная фея, нейтрально-добрая. 1 хит (1к4 − 1). Говорит на Сильване. Восприятие +4, Скрытность +7, пассивное Восприятие 14.\nСопротивление магии даёт преимущество на спасбросках против заклинаний и других магических эффектов.\nВрождённая магия использует Харизму (СЛ спасброска 12). Единственный компонент для этих заклинаний — пыльца пикси. «Искусство друидов» доступно без ограничения. По одному применению в день каждого: «Смятение», «Пляшущие огоньки», «Обнаружение добра и зла», «Обнаружение мыслей», «Рассеивание магии», «Опутывание», «Полёт», «Воображаемая сила», «Превращение», «Усыпление».\nДействие «Превосходная невидимость» скрывает пикси вместе с её снаряжением, пока пикси поддерживает концентрацию, как на заклинании.",
+      "links": [
+        "srd51:2014:spell:druidcraft",
+        "srd51:2014:spell:confusion",
+        "srd51:2014:spell:dancing-lights",
+        "srd51:2014:spell:detect-evil-and-good",
+        "srd51:2014:spell:detect-thoughts",
+        "srd51:2014:spell:dispel-magic",
+        "srd51:2014:spell:entangle",
+        "srd51:2014:spell:fly",
+        "phb:2014:spell:phantasmal-force",
+        "srd51:2014:spell:polymorph",
+        "srd51:2014:spell:sleep"
+      ],
+      "monster": {
+        "size": "tiny",
+        "type": "fey",
+        "armorClass": 15,
+        "hitPoints": 1,
+        "speed": {
+          "walk": 10,
+          "fly": 30
+        },
+        "abilities": {
+          "str": 2,
+          "dex": 20,
+          "con": 8,
+          "int": 10,
+          "wis": 14,
+          "cha": 15
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    }
+  ]
+}

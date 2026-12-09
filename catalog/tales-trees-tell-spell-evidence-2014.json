@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "publication": "DDEX1-8 Tales Trees Tell",
+  "ruleset": "5e-2014",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX18TalesTreesTell.pdf",
+    "pages": 28,
+    "sha256": "a8ef66a09285d990147d4c546f809b4af63b59132d8672f3806af51a37e00e68"
+  },
+  "serviceAndRecovery": {
+    "sameAs": "DDEX1-5 The Courting of Fire",
+    "pages": [
+      4,
+      5
+    ]
+  },
+  "reward": {
+    "id": "phb:2014:spell:chromatic-orb",
+    "level": 1,
+    "rarity": "common",
+    "printedKind": "wondrous item",
+    "genericKind": "spell scroll",
+    "pages": [
+      14,
+      23
+    ]
+  },
+  "scene": {
+    "page": 11,
+    "spells": [
+      {
+        "id": "srd51:2014:spell:detect-magic",
+        "level": 1
+      },
+      {
+        "id": "srd51:2014:spell:identify",
+        "level": 1
+      }
+    ]
+  },
+  "innate": {
+    "greenHag": {
+      "id": "srd51:2014:monster:green-hag",
+      "page": 25,
+      "saveDc": 12,
+      "atWill": [
+        {
+          "id": "srd51:2014:spell:dancing-lights",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:minor-illusion",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:vicious-mockery",
+          "level": 0
+        }
+      ]
+    },
+    "pixie": {
+      "id": "legacy:2014:monster:pixie",
+      "page": 27,
+      "saveDc": 12,
+      "atWill": [
+        {
+          "id": "srd51:2014:spell:druidcraft",
+          "level": 0
+        }
+      ],
+      "dailyEach": [
+        {
+          "id": "srd51:2014:spell:confusion",
+          "level": 4
+        },
+        {
+          "id": "srd51:2014:spell:dancing-lights",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:detect-evil-and-good",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:detect-thoughts",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:entangle",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:fly",
+          "level": 3
+        },
+        {
+          "id": "phb:2014:spell:phantasmal-force",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:polymorph",
+          "level": 4
+        },
+        {
+          "id": "srd51:2014:spell:sleep",
+          "level": 1
+        }
+      ]
+    }
+  }
+}
