@@ -7,6 +7,7 @@ export const adventureWordingPath = 'catalog/d07-adventure-wording-rights-2014.j
 const archived = [
   {report: scopeRegisterPath, input: 'catalog/art-coverage.json', snapshot: baseline+'/art-coverage.json'},
   {report: adventureWordingPath, input: 'catalog/source-rights-audit-2014.json', snapshot: baseline+'/source-rights-audit-2014.json'},
+  {report: 'catalog/wand-bag-rule-evidence-2014.json', input: 'catalog/srd51-travel-items.json', snapshot: 'catalog/history/2026-12-09/srd51-travel-items.json'},
 ];
 export const archivedAuditInputPaths = archived.map(({snapshot}) => snapshot);
 
