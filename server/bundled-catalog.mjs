@@ -10,7 +10,8 @@ function readUpgrades(file) {
   return upgrades;
 }
 export function reviewedSupplementalReferences() {
-  return JSON.parse(readFileSync(new URL('../catalog/legacy-2014-greater-steed-forms.json', import.meta.url), 'utf8')).entries;
+  return ['legacy-2014-greater-steed-forms.json', 'legacy-2014-pixie.json'].flatMap(file =>
+    JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
   return readUpgrades('reviewed-supplemental-upgrades.json');
