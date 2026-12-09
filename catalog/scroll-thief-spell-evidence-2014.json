@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "DDEX1-6 The Scroll Thief",
+  "scope": "named spell scrolls and paid spellcasting services in this source",
+  "source": {
+    "url": "https://media.wizards.com/2014/downloads/dnd/DDEX16_TheScrollThief.pdf",
+    "sha256": "bd48724d615c4ce5ae9991f8caf802bd2085903681e2cb1478ac2d32498a407e",
+    "pages": 30
+  },
+  "entries": [
+    {
+      "title": "detect magic",
+      "id": "srd51:2014:spell:detect-magic",
+      "level": 1,
+      "pages": [
+        9,
+        17
+      ],
+      "context": "stolen-scroll"
+    },
+    {
+      "title": "fireball",
+      "id": "srd51:2014:spell:fireball",
+      "level": 3,
+      "pages": [
+        9,
+        19,
+        20
+      ],
+      "context": "stolen-scroll"
+    },
+    {
+      "title": "hold person",
+      "id": "srd51:2014:spell:hold-person",
+      "level": 2,
+      "pages": [
+        9,
+        22,
+        23,
+        25
+      ],
+      "context": "stolen-scroll"
+    },
+    {
+      "title": "dispel magic",
+      "id": "srd51:2014:spell:dispel-magic",
+      "level": 3,
+      "pages": [
+        23,
+        25
+      ],
+      "context": "treasure-scroll"
+    },
+    {
+      "title": "cure wounds",
+      "id": "srd51:2014:spell:cure-wounds",
+      "level": 1,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 10
+    },
+    {
+      "title": "identify",
+      "id": "srd51:2014:spell:identify",
+      "level": 1,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 20
+    },
+    {
+      "title": "lesser restoration",
+      "id": "srd51:2014:spell:lesser-restoration",
+      "level": 2,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 40
+    },
+    {
+      "title": "prayer of healing",
+      "id": "srd51:2014:spell:prayer-of-healing",
+      "level": 2,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 40
+    },
+    {
+      "title": "remove curse",
+      "id": "srd51:2014:spell:remove-curse",
+      "level": 3,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 90
+    },
+    {
+      "title": "speak with dead",
+      "id": "srd51:2014:spell:speak-with-dead",
+      "level": 3,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 90
+    },
+    {
+      "title": "divination",
+      "id": "srd51:2014:spell:divination",
+      "level": 4,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 210
+    },
+    {
+      "title": "greater restoration",
+      "id": "srd51:2014:spell:greater-restoration",
+      "level": 5,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 450
+    },
+    {
+      "title": "raise dead",
+      "id": "srd51:2014:spell:raise-dead",
+      "level": 5,
+      "pages": [
+        4
+      ],
+      "context": "campaign-service",
+      "priceGp": 1250
+    }
+  ],
+  "sourceConflict": {
+    "page": 25,
+    "headingSpellId": "srd51:2014:spell:hold-person",
+    "bodySpellId": "srd51:2014:spell:dispel-magic",
+    "sceneConfirmationPages": [
+      22,
+      23
+    ],
+    "status": "heading-body-conflict"
+  },
+  "campaignRule": {
+    "page": 4,
+    "maximumServicesPerDay": 3,
+    "groupLimit": true,
+    "appliesTo": "published adventure services",
+    "catalogRulesChanged": false
+  }
+}
