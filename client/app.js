@@ -1285,7 +1285,7 @@ function quickNote(){
   :SkazStorage.snapshotKey();
  const key=noteContext();
  let submitted=false;
- modal('<section class="quick-note-entry" data-fit-dialog-viewport><h2>Личная заметка</h2><label for="quick-note-body">Что запомнить</label><textarea id="quick-note-body" maxlength="2000" placeholder="Enter — сохранить, Shift+Enter — новая строка"></textarea><p class="small">Запись сохранится в личных заметках героя. Общий журнал не меняется.</p><button id="quick-note-save" class="primary">Сохранить заметку</button></section>',{revealFocusOnResize:true});
+ modal('<section class="quick-note-entry" data-fit-dialog-viewport><h2 id="quick-note-title">Личная заметка</h2><label for="quick-note-body">Что запомнить</label><textarea id="quick-note-body" maxlength="2000" placeholder="Enter — сохранить, Shift+Enter — новая строка"></textarea><p class="small">Запись сохранится в личных заметках героя. Общий журнал не меняется.</p><button id="quick-note-save" class="primary">Сохранить заметку</button></section>',{revealFocusOnResize:true});
  const submit=()=>{
   if(submitted)return;
   if(key!==noteContext())return toast('Игра изменилась. Скопируй текст и открой заметку заново.');
@@ -1458,7 +1458,11 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
  const bounds=region.getBoundingClientRect(), focused=field.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
- const top=Math.max(bounds.top,start),bottom=Math.min(bounds.bottom,start+(viewport?.height??window.innerHeight));
+ const dialog=content.parentElement, dialogBounds=dialog?.getBoundingClientRect();
+ const dialogTop=dialogBounds?dialogBounds.top+dialog.clientTop:start;
+ const dialogBottom=dialogBounds?dialogTop+dialog.clientHeight:Infinity;
+ const top=Math.max(bounds.top,start,dialogTop);
+ const bottom=Math.min(bounds.bottom,dialogBottom,start+(viewport?.height??window.innerHeight));
  const outline=resizeFocus&&field.matches(':focus-visible')?getComputedStyle(field):null;
  const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
  const label=resizeFocus?field.closest('#sheet-form .sheet-counter label'):null;
