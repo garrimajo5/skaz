@@ -1351,7 +1351,13 @@ test('fixed resource groups render only their book circle and remain in the bott
 });
 
 test('quick personal note saves once on Enter, preserves newlines and never writes common journal',async()=>{
- const h=harness();h.run('quickNote()');h.get('#quick-note-body').value='Запомнить имя';let prevented=0;
+ const h=harness(),attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
+ h.run('quickNote()');
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
+ assert.match(h.get('#dialog-content').innerHTML,/class="quick-note-entry" data-fit-dialog-viewport/);
+ h.get('#quick-note-body').value='Запомнить имя';
+ let prevented=0;
  const handler=h.get('#quick-note-body').onkeydown;
  handler({key:'Enter',shiftKey:true,preventDefault(){prevented++;}});handler({key:'Enter',isComposing:true,preventDefault(){prevented++;}});assert.equal(h.writes.length,0);
  await handler({key:'Enter',preventDefault(){prevented++;}});await handler({key:'Enter',preventDefault(){prevented++;}});

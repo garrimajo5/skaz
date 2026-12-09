@@ -176,7 +176,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const start=source.indexOf('function revealWorkspaceDialogControl(');
  const end=source.indexOf('const workspaceNavButtons=',start);
  assert.ok(start>=0&&end>start,'dialog control visibility code is present');
- const region={getBoundingClientRect:()=>({top:20,bottom:400})};
+ const region={scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:400})};
  let position={top:420,bottom:464};
  let fieldType='resize-enabled';
  let label=null;
@@ -189,8 +189,11 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
    return false;
   },
   closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:null;},
-  getBoundingClientRect(){return position;},
-  scrollIntoView(options){scrolls.push({...options});}
+  getBoundingClientRect(){return {...position,height:position.bottom-position.top};},
+  scrollIntoView(options){
+   scrolls.push({...options});
+   if(position.bottom>400){const height=position.bottom-position.top;position={top:400-height,bottom:400};}
+  }
  };
  const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500},
   getComputedStyle:()=>({outlineWidth:'2px',outlineOffset:'2px'}),
@@ -200,9 +203,11 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  assert.equal(scrolls.length,0,'viewport scrolling by itself preserves the player’s position');
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.deepEqual(scrolls,[{block:'nearest',inline:'nearest',behavior:'instant'}]);
+ assert.equal(region.scrollTop,4,'an engine aligning to the box edge gets the missing focus clearance');
  position={top:100,bottom:144};
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,1,'already visible focus does not change scroll');
+ assert.equal(region.scrollTop,4);
  position={top:355,bottom:399};
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,2,'a clipped focus outline requires the same reveal');
