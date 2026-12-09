@@ -268,7 +268,7 @@ const SkazPlay = (()=>{
   };
   modal('<section id="'+confirmationId+'"><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
    '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
-   '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>',{onCancel:cancelRemoval});
+   '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>',{onCancel:cancelRemoval,revealFocusOnResize:true});
   confirmation=document.getElementById(confirmationId);
   const cancel=document.getElementById('play-cancel-remove-summon');
   cancel.onclick=cancelRemoval;

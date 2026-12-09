@@ -670,9 +670,11 @@ nav i[hidden]{display:none}
 .death-actions button{min-height:44px}
 #dialog[data-reveal-focus-on-resize] :is(.death-actions button,#confirm-death,#cancel-death,
  .hp-entry input,.hp-entry button,#short-rest,#long-rest,
- #conditions-form :is(input,select,button),#quick-note-body,#quick-note-save){scroll-margin-block:6px}
+ #conditions-form :is(input,select,button),#quick-note-body,#quick-note-save,
+ #play-remove-summon-confirmation button){scroll-margin-block:6px}
 @media (max-width: 420px) {
  .death-actions { grid-template-columns: minmax(0, 1fr); }
+ #play-remove-summon-confirmation > .dialog-actions { flex-direction: column; }
  #dialog[aria-labelledby="rest-title"] #dialog-content > .dialog-actions { flex-wrap: wrap; }
  #dialog[aria-labelledby="rest-title"] #dialog-content > .dialog-actions > button {
   flex: 1 1 max-content;
