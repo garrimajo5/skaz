@@ -1317,7 +1317,12 @@ test('health entry starts empty, previews clamping and submits explicit numbers 
  const h=harness();h.run('hpDialog()');assert.match(h.get('#dialog-content').innerHTML,/inputmode="numeric"/);assert.doesNotMatch(h.get('#dialog-content').innerHTML,/value="7"/);
  await h.get('#apply-hp').onclick();assert.equal(h.writes.length,0);
  h.get('#hp-value').value='99';h.get('#hp-value').oninput();assert.equal(h.get('#hp-preview').textContent,'28 → 0 хитов · Погиб · Урон сверх оставшихся хитов: 71');assert.equal(h.get('#apply-hp').textContent,'Применить −99');
- await h.get('#hp-value').onkeydown({key:'Enter',preventDefault(){}});assert.equal(h.writes.length,0);await h.get('#confirm-death').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().hp,0);assert.match(h.writes[0].label,/−99 хитов · 28 → 0/);
+ const attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
+ await h.get('#hp-value').onkeydown({key:'Enter',preventDefault(){}});
+ assert.equal(h.writes.length,0);
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
+ await h.get('#confirm-death').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().hp,0);assert.match(h.writes[0].label,/−99 хитов · 28 → 0/);
 });
 
 test('health entry rejects stale preview and keeps concentration reminder with undo',async()=>{
@@ -1517,6 +1522,8 @@ test('manual concentration end clears pending questions and its one undo restore
 test('the health button at zero opens death saves and allows healing a living character',()=>{
  const h=harness();
  h.run("state.hp=0;state.deathSaves={successes:1,failures:2,status:'dying'}");
+ const attributes=new Map();
+ h.get('#dialog').setAttribute=(name,value)=>attributes.set(name,value);
  assert.match(h.run('hero()'),/class="play-condition-effect">Без сознания/);
  h.click('workspace-health');
  const saves=h.get('#dialog-content').innerHTML;
@@ -1525,6 +1532,7 @@ test('the health button at zero opens death saves and allows healing a living ch
  assert.match(saves,/Натуральная 20/);
  assert.match(saves,/Критический урон/);
  assert.match(saves,/id="death-heal" >Лечение/);
+ assert.equal(attributes.get('data-reveal-focus-on-resize'),'');
  h.get('#death-heal').onclick();
  assert.match(h.get("#dialog-content").innerHTML,/<h2 id="hp-title">Восстановить хиты/);
  h.run("state.deathSaves={successes:0,failures:0,status:'stable'}");
