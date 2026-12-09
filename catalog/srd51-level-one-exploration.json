@@ -36,7 +36,8 @@
         "srd51:2014:monster:quipper",
         "srd51:2014:monster:sea-horse",
         "srd51:2014:monster:spider",
-        "srd51:2014:monster:rat"
+        "srd51:2014:monster:rat",
+        "srd51:2014:mechanic:pact-of-the-chain"
       ],
       "spell": {
         "level": 1,

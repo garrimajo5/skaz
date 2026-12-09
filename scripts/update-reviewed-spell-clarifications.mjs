@@ -123,7 +123,15 @@ const curseOptionsAndMemoryIds = ['srd51:2014:spell:bestow-curse', 'srd51:2014:s
 const invisibilityReferencesBatch = 'invisibility-and-sight';
 const greaterSteedBatch = "greater-steed-forms";
 const mountedCombatBatch = 'mounted-combat-references';
+const chainFamiliarBatch = 'chain-familiar-references';
 const installableReferenceIds = {
+  [chainFamiliarBatch]: [
+    'srd51:2014:mechanic:pact-of-the-chain',
+    'srd51:2014:monster:imp',
+    'srd51:2014:monster:pseudodragon',
+    'srd51:2014:monster:quasit',
+    'srd51:2014:monster:sprite',
+  ],
   [mountedCombatBatch]: ['srd51:2014:mechanic:mounted-combat'],
   [greaterSteedBatch]: ['legacy:2014:monster:peryton', 'legacy:2014:monster:dragonnel'],
   [invisibilityReferencesBatch]: ['srd51:2014:item:robe-of-eyes'],
@@ -153,6 +161,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [chainFamiliarBatch]: 'history/2026-12-09/chain-familiar-references-prior.json',
   [mountedCombatBatch]: 'history/2026-12-09/mounted-combat-references-prior.json',
   [greaterSteedBatch]: 'history/2026-12-09/greater-steed-forms-prior.json',
   'demon-summon-references': 'history/2026-12-09/demon-summon-references-prior.json',
@@ -172,6 +181,9 @@ const intermediateVersions = {
   'phb-targets-and-summons': [{
     ids: ['srd51:2014:spell:find-steed'], snapshot: priorFiles[mountedCombatBatch],
     upgrades: 'history/2026-12-09/mounted-combat-historic-upgrades.json',
+  }, {
+    ids: ['srd51:2014:spell:find-familiar'], snapshot: priorFiles[chainFamiliarBatch],
+    upgrades: 'history/2026-12-09/chain-familiar-references-historic-upgrades.json',
   }],
   [spellOptionsBatch]: [{
     ids: [planarBindingId],
@@ -199,6 +211,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  [chainFamiliarBatch]: ['srd51:2014:spell:find-familiar'],
   [mountedCombatBatch]: ['srd51:2014:spell:find-steed', 'legacy:2014:spell:find-greater-steed'],
   [greaterSteedBatch]: ['legacy:2014:spell:find-greater-steed'],
   [eepcEffectsBatch]: [

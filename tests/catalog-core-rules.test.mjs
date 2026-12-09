@@ -9,7 +9,7 @@ const pack=read('srd51-core-rules.json'),manifest=read('srd51-core-rules.coverag
 
 test('selected core rules have stable provenance, edition-specific limits and resolvable links',()=>{
  const entries=validateCatalog(pack),get=id=>entries.find(e=>e.id.endsWith(':'+id));
- assert.equal(entries.length,8);assert.equal(manifest.expectedSubsetCount,8);assert.equal(manifest.completeGameCatalog,false);
+ assert.equal(entries.length,9);assert.equal(manifest.expectedSubsetCount,9);assert.equal(manifest.completeGameCatalog,false);
  assert.deepEqual(entries.map(e=>e.id).sort(),manifest.entries.map(e=>e.id).sort());
  for(const e of entries){const ref=manifest.entries.find(x=>x.id===e.id);assert.equal(e.name.en,ref.nameEn);assert.equal(e.source.url,manifest.sourceUrl+'#page='+ref.pages[0]);assert.equal(e.source.usage,'cc-by-4.0');assert.match(e.source.attribution,/Wizards of the Coast/);assert.ok(e.source.changes);assert.ok(e.mechanic.effects.every(x=>e.text.includes(x)));}
  assert.match(get('concentration').text,/каждый источник/);assert.match(get('concentration').text,/Сл 10 или половина/);
@@ -17,7 +17,7 @@ test('selected core rules have stable provenance, edition-specific limits and re
  assert.match(get('longer-casting').text,/ячейка не расходуется/);assert.match(get('spell-components').text,/компонент с указанной ценой нужен сам/);
  assert.match(get('death-saving-throws').text,/Натуральная 1 означает два провала/);assert.match(get('long-rest').text,/половины их общего числа/);
  const s=openStore(':memory:');try{const before=s.read();assert.throws(()=>s.catalog.importEntries(pack,{apply:true}),{status:422});assert.equal(s.catalog.coverage().total,0);
- const preview=s.catalog.previewBundled();s.catalog.installBundled({version:preview.version});assert.equal(s.catalog.importEntries({...pack,entries:[...pack.entries].reverse()},{apply:true}).unchanged,8);
+ const preview=s.catalog.previewBundled();s.catalog.installBundled({version:preview.version});assert.equal(s.catalog.importEntries({...pack,entries:[...pack.entries].reverse()},{apply:true}).unchanged,9);
  assert.deepEqual(s.read(),before);assert.deepEqual(s.history(),[]);
  }finally{s.close();}
 });
@@ -34,7 +34,7 @@ test('mechanic sections reject invalid structure atomically while preserving con
 test('mechanic section HTTP filter excludes unstructured references and rejects cross-category or duplicate values',async t=>{
  const s=openStore(':memory:');const p=s.catalog.previewBundled();s.catalog.installBundled({version:p.version});const app=createApp(s);await new Promise(r=>app.listen(0,'127.0.0.1',r));t.after(async()=>{await new Promise(r=>app.close(r));s.close();});
  const base=`http://127.0.0.1:${app.address().port}/api/catalog?`;
- for(const [section,count] of [['condition',15],['spellcasting',5],['combat',12],['rest',2],['equipment',6]]){
+ for(const [section,count] of [['condition',15],['spellcasting',6],['combat',12],['rest',2],['equipment',6]]){
  const response=await fetch(base+new URLSearchParams({kind:'mechanic',mechanicCategory:section}));assert.equal(response.status,200);const data=await response.json();assert.equal(data.total,count);assert.ok(data.entries.every(e=>e.mechanic.category===section));
  }
  const search=await fetch(base+new URLSearchParams({kind:'mechanic',mechanicCategory:'rest',q:'короткий'})).then(r=>r.json());assert.equal(search.total,1);assert.equal(search.entries[0].name.en,'Short Rest');

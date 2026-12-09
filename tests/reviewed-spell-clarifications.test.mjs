@@ -18,7 +18,9 @@ const historicalElementals = JSON.parse(readFileSync(new URL('../catalog/history
 const historicalBinding = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/planar-binding-timing-prior.json', import.meta.url), 'utf8'));
 const historicalWoodland = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-08/woodland-and-animal-forms-prior.json', import.meta.url), 'utf8'));
 const historicalFindSteed = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/mounted-combat-references-prior.json', import.meta.url), 'utf8'));
+const historicalFindFamiliar = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/chain-familiar-references-prior.json', import.meta.url), 'utf8'));
 const historicalCards = new Map([
+  ...validateCatalog(historicalFindFamiliar),
   ...validateCatalog(historicalFindSteed).filter(entry => entry.id === 'srd51:2014:spell:find-steed'),
   ...validateCatalog(historicalElementals), ...validateCatalog(historicalBinding), ...validateCatalog(historicalWoodland),
 ]
