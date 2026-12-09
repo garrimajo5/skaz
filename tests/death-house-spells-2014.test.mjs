@@ -26,8 +26,12 @@ test('all twelve named Death House spells open as ordinary 2014 cards', t => {
     assert.equal(entry.ruleset, report.ruleset);
     assert.equal(entry.spell.level, level);
     assert.ok(entry.text.includes('SRD 5.1 (2014)'), id);
-    const matches = catalog.search(new URLSearchParams({ kind: 'spell', q: title, level: String(level) })).entries;
+    const params = new URLSearchParams({ kind: 'spell', q: title, level: String(level) });
+    const matches = catalog.search(params).entries;
     assert.ok(matches.some(match => match.id === id), id);
+    params.set('spellClass', 'wizard');
+    const wizardMatches = catalog.search(params).entries;
+    assert.equal(wizardMatches.some(match => match.id === id), context === 'wizard-book', id);
     totals.set(level, totals.get(level) + 1);
   }
   assert.deepEqual(totals, new Map([[1, 6], [2, 6]]));
