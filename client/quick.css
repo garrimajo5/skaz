@@ -869,6 +869,7 @@ body[data-page="map"] .shell main{margin-left:0}
 }
 
 #dialog:has(.skaz-art-card) .catalog-facts{clear:both}
+body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fact-recovery { grid-column: 1 / -1; }
 @media(max-width:420px){#dialog .catalog-facts dl{grid-template-columns:1fr}}
 /* Native disclosures keep keyboard semantics and a full touch target. */
 .class-advancement details>summary{min-height:44px;padding:10px 4px;box-sizing:border-box;cursor:pointer;line-height:1.5}
@@ -978,7 +979,6 @@ body[data-page="map"] .shell main{margin-left:0}
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-facts :is(dt, dd) { line-height: 1.3; }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-facts dd { margin-block-start: 2px; }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fact-primary { order: -1; }
- body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fact-recovery { grid-column: 1 / -1; }
 }
 
 /* A second control row gives the section labels and back button room on phones. */
