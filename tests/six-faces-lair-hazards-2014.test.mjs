@@ -32,12 +32,13 @@ test('all four 2018 creatures open their unchanged ordinary cards after import a
 
 test('the 2018 creature effects distinguish the triggering rules and summons', () => {
   assert.match(alkilith.text, /При провале на 5 и больше вместо помехи действует «Смятение» на 1 минуту.*не требуется концентрация/);
-  assert.match(balhannoth.text, /до двух ударов щупальцами либо до четырёх.*СЛ освобождения 15.*Всего щупалец четыре/);
-  assert.match(balhannoth.text, /На инициативе 20.*нельзя применять два раунда подряд.*за 10 минут.*до гибели балханнота/);
+  assert.match(balhannoth.text, /до двух ударов щупальцами либо до четырёх.*СЛ освобождения 15.*к балханноту на расстояние до 5 футов.*Всего щупалец четыре/);
+  assert.match(balhannoth.text, /В бою в собственном логове на инициативе 20.*нельзя применять два раунда подряд.*квадратный участок вокруг себя.*за 10 минут.*до гибели балханнота/);
   assert.match(balhannoth.text, /в пределах 500 футов.*Мудрости СЛ 16.*невидимым только для цели на 1 минуту/);
   assert.match(bulezau.text, /одного или нескольких булезау.*1к6 некротического урона и ещё 1 за каждого/);
   assert.match(bulezau.text, /против болезни.*Каждые 24 часа.*максимум хитов уменьшается на 4 \(1к8\)/);
   assert.match(flower.text, /1к6 \+ 3 тела гуманоидов, вместимость 9/);
+  assert.match(flower.text, /выбросив снаряжение в своё пространство. Тело исчезает целиком/);
   assert.match(flower.text, /Зомби получает ход сразу после цветка по инициативе.*союзник, действует самостоятельно/);
   assert.match(flower.text, /Иммунитет к яду или отравлению даёт автоматический успех.*всех трупных цветков на 24 часа/);
   for (const entry of [alkilith, balhannoth, bulezau, flower]) assert.doesNotMatch(entry.text, /Варго|Стикс|пикселиз/i);
