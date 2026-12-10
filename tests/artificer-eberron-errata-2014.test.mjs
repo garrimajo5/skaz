@@ -38,7 +38,8 @@ test('the Eberron articles retain the edition, source page and actual corrected 
   assert.match(servant.text, /сняла требование 6-го уровня.*самоцвет или кристалл стоимостью от 100 зм/);
   assert.match(servant.text, /слуга ходит сразу после изобретателя.*той же инициативе/);
   assert.match(servant.text, /недееспособен, слуга сам выбирает действие/);
-  assert.match(servant.text, /сердце остаётся на его месте/);
+  assert.match(servant.text, /Если умирает изобретатель или сам слуга, исчезает слуга, а сердце остаётся там, где он находился/);
+  assert.match(servant.text, /используй бонус изобретателя/);
 });
 
 test('protected search opens the three Eberron references and their playable examples', t => {
