@@ -1487,7 +1487,9 @@ function rememberDialogReadingFocus(content,scrolled=false){
  if(scrolled&&dialogReadingFocus?.field===field&&(dialogReadingFocus.width!==width||dialogReadingFocus.height!==height))return;
  const {top,bottom}=dialogControlViewport(content,dialogControlRegion(content,field),field);
  const box=field.getBoundingClientRect();
- dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1};
+ const navigationBounds=field.closest('.catalog-reader-nav')?.getBoundingClientRect();
+ const horizontallyVisible=!navigationBounds||(box.left>=navigationBounds.left-1&&box.right<=navigationBounds.right+1);
+ dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible};
 }
 function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;
@@ -1496,6 +1498,8 @@ function revealWorkspaceDialogControl({resized=false}={}){
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible)return;
+ const navigation=resizeFocus?field.closest('.catalog-reader-nav'):null;
+ if(navigation)SkazUI.revealInlineControl(navigation,field,{includeOutline:true});
  const region=dialogControlRegion(content,field);
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
