@@ -319,10 +319,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #sheet-form :is(input,select,button)),
 #sheet-form :is(.sheet-counter label,.sheet-counter button,#counter-add){scroll-margin-block:6px}
 @media (max-height: 600px), (max-width: 600px) {
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"]):not([data-dialog-viewport]) > #dialog-content {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"], [aria-labelledby="session-list-title"], [aria-labelledby="session-list-error-title"], [aria-labelledby="session-start-title"], [aria-labelledby="session-started-title"]):not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch) + 22px);
  }
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"]):not([data-dialog-viewport]) > .dialog-close {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"], [aria-labelledby="session-list-title"], [aria-labelledby="session-list-error-title"], [aria-labelledby="session-start-title"], [aria-labelledby="session-started-title"]):not([data-dialog-viewport]) > .dialog-close {
   inline-size: var(--touch);
   block-size: var(--touch);
   padding:0;
@@ -330,6 +330,15 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 @media (max-width: 420px) {
   #proposal-review > .dialog-actions > button { padding-inline: 6px; }
+  :is(#new-session-form .dialog-actions, .session-start-actions) > button { padding-inline: 6px; }
+  #session-date { padding-inline:5px; }
+  #session-date::-webkit-datetime-edit { padding:0; }
+  #session-date::-webkit-calendar-picker-indicator { margin-inline-start:4px; }
+  .session-start-actions { flex-wrap:wrap; }
+  .session-start-actions > button { flex:1 1 max-content; min-inline-size:0; }
+  #dialog[aria-labelledby="session-start-title"]:not([data-dialog-viewport]) > #dialog-content {
+    padding-inline-end: calc(var(--touch) + 12px);
+  }
   #dialog[aria-labelledby="proposal-review-title"]:not([data-dialog-viewport]) > #dialog-content {
     padding-inline-end: calc(var(--touch) + 12px);
   }
