@@ -7,7 +7,7 @@ import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../serve
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
 const pack = read('legacy-2014-artificer-published-corrections.json');
 const evidence = read('artificer-errata-scopes-2014.json');
-const [tools, infusion, ritual] = validateCatalog(pack);
+const [tools, infusion, ritual, tinkering, rightTool, shot] = validateCatalog(pack);
 const lookup = (catalog, id) => catalog.lookup(new URLSearchParams({ id }));
 
 function fixture(t) {
@@ -19,11 +19,14 @@ function fixture(t) {
   return { writer, reader };
 }
 
-test('the three artificer notes keep the exact errata scopes and publication boundaries', () => {
+test('the artificer notes keep the six exact errata scopes and publication boundaries', () => {
   const cases = [
     [tools, 'tools-material-clarification', 'eberron-errata.pdf', 'Tools Required'],
     [infusion, 'infused-container-contents', 'eberron-errata.pdf', 'Infusing an Item'],
     [ritual, 'purify-ritual-tag', 'tasha-errata.pdf', 'Artificer Spell List'],
+    [tinkering, 'magical-tinkering', 'eberron-errata.pdf', 'Magical Tinkering'],
+    [rightTool, 'right-tool', 'eberron-errata.pdf', 'The Right Tool for the Job'],
+    [shot, 'repeating-shot-ammunition', 'tasha-errata.pdf', 'Repeating Shot'],
   ];
   for (const [card, key, file, heading] of cases) {
     const source = evidence.sources[file];
@@ -41,19 +44,23 @@ test('the three artificer notes keep the exact errata scopes and publication bou
   assert.match(infusion.text, /прокола, разрыва и взаимодействия с другим межпространственным вместилищем/);
   assert.match(ritual.text, /добавляет отметку «ритуал» к «Очищению пищи и питья»/);
   assert.match(ritual.text, /Условия подготовки и допуска задаёт классовая способность/);
+  assert.match(tinkering.text, /подходят инструменты вора или ремесленника/);
+  assert.match(rightTool.text, /можно воспользоваться с инструментами вора или ремесленника/);
+  assert.match(shot.text, /нет боеприпаса.*один магический боеприпас в момент дальнобойной атаки/);
+  assert.match(shot.text, /просто носит оружие или готовит атаку, запас не пополняется/);
 });
 
 test('each artificer note is searchable in both languages and opens canonical examples', t => {
   const { writer, reader } = fixture(t);
   const total = writer.coverage().total;
-  assert.equal(writer.importEntries(pack).added, 3);
+  assert.equal(writer.importEntries(pack).added, 6);
   assert.equal(writer.coverage().total, total);
-  assert.equal(writer.importEntries(pack, { apply: true }).added, 3);
-  assert.equal(writer.importEntries(pack, { apply: true }).unchanged, 3);
-  assert.equal(writer.coverage().total, total + 3);
-  for (const card of [tools, infusion, ritual]) {
+  assert.equal(writer.importEntries(pack, { apply: true }).added, 6);
+  assert.equal(writer.importEntries(pack, { apply: true }).unchanged, 6);
+  assert.equal(writer.coverage().total, total + 6);
+  for (const card of [tools, infusion, ritual, tinkering, rightTool, shot]) {
     for (const q of [card.name.ru, card.name.en]) {
-      const match = reader.search(new URLSearchParams({ q, kind: 'mechanic', mechanicCategory: 'spellcasting' }));
+      const match = reader.search(new URLSearchParams({ q, kind: 'mechanic', mechanicCategory: card.mechanic.category }));
       assert.deepEqual(match.entries.map(({ id }) => id), [card.id]);
     }
     const { entry, related } = lookup(reader, card.id);
@@ -61,16 +68,19 @@ test('each artificer note is searchable in both languages and opens canonical ex
     assert.deepEqual(related.map(({ id }) => id).sort(), card.links);
   }
   assert.equal(lookup(reader, 'srd51:2014:spell:purify-food-and-drink').entry.spell.ritual, true);
+  const alias = reader.search(new URLSearchParams({ q: 'Повторяющий выстрел', kind: 'mechanic', scope: 'text' }));
+  assert.deepEqual(alias.entries.map(({ id }) => id), [shot.id]);
 });
 
-test('a same-ID personal artificer rule prevents all three additions and stays private', t => {
+test('a same-ID personal artificer rule prevents all additions and stays private', t => {
   const { writer, reader } = fixture(t);
   const personal = { ...infusion, text: 'У этого мастера другое правило окончания инфузии.' };
   writer.importEntries({ schemaVersion: 1, entries: [personal] }, { apply: true });
   assert.equal(isReviewedCatalogEntry(personal), false);
   assert.throws(() => writer.importEntries(pack, { apply: true }), { status: 409 });
   assert.deepEqual(lookup(writer, infusion.id).entry, personal);
-  assert.throws(() => lookup(writer, tools.id), { status: 404 });
-  assert.throws(() => lookup(writer, ritual.id), { status: 404 });
+  for (const card of [tools, ritual, tinkering, rightTool, shot]) {
+    assert.throws(() => lookup(writer, card.id), { status: 404 });
+  }
   assert.throws(() => lookup(reader, infusion.id), { status: 404 });
 });
