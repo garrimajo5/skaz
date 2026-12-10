@@ -1454,7 +1454,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const fitted=resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
- const fields=field.closest('.entity-fields,.proposal-fields');
+ const fields=field.closest('.entity-fields,.proposal-fields,.charges-fields');
  const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
  const bounds=region.getBoundingClientRect(), focused=field.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
