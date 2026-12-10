@@ -7,9 +7,11 @@ import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../serve
 import { openStore } from '../server/store.mjs';
 
 const pack = JSON.parse(readFileSync(new URL('../catalog/legacy-2014-six-faces-utility-items.json', import.meta.url), 'utf8'));
-const [amulet, censer, oar, glasses] = validateCatalog(pack);
+const prior = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-10/six-faces-censer.json', import.meta.url), 'utf8'));
+const originalPack = { ...pack, entries: pack.entries.map(entry => entry.id === prior.entries[0].id ? prior.entries[0] : entry) };
+const [amulet, censer, oar, glasses] = validateCatalog(originalPack);
 const lookup = (catalog, id) => catalog.lookup(new URLSearchParams({ id }));
-const install = (catalog, apply) => catalog.importEntries(pack, { withBundledLinks: true, apply });
+const install = (catalog, apply) => catalog.importEntries(originalPack, { withBundledLinks: true, apply });
 
 function fixture(t) {
   const store = openStore(':memory:');
