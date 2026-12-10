@@ -21,7 +21,7 @@ const legacySpells = [
   'legacy-2014-sixth-circle-summaries', 'legacy-2014-seventh-circle-summaries', 'legacy-2014-upper-circle-summaries',
 ];
 
-function scenario(t, { collide = false } = {}) {
+function scenario(t, { collide = false, changeLegacySpell = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'skaz-rehearsal-test-'));
   const filename = join(dir, 'fixture.sqlite');
   t.after(() => {
@@ -31,6 +31,7 @@ function scenario(t, { collide = false } = {}) {
 
   const db = new DatabaseSync(filename);
   try {
+    db.exec('PRAGMA journal_mode=WAL');
     const catalog = createCatalog(db);
     const { bundle } = bundledCatalog();
     const target = 'srd51:2014:item:staff-of-power';
@@ -39,6 +40,13 @@ function scenario(t, { collide = false } = {}) {
     for (const pack of legacySpells) catalog.importEntries(source(pack), { apply: true });
     db.exec('CREATE TABLE teaching_fixture (id INTEGER PRIMARY KEY, payload BLOB)');
     db.prepare('INSERT INTO teaching_fixture VALUES (?,?)').run(7, Buffer.from('Never print the fixture contents'));
+    if (changeLegacySpell) {
+      const id = 'eepc:2014:spell:create-bonfire';
+      const original = catalog.lookup(new URLSearchParams({ id })).entry;
+      db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?').run(
+        JSON.stringify({ ...original, text: 'Never count this as an official spell' }), id,
+      );
+    }
     if (collide) {
       const expected = bundle.entries.find(entry => entry.id === target);
       db.prepare('INSERT INTO catalog_entries VALUES (?,?)').run(target, JSON.stringify({
@@ -83,6 +91,36 @@ test('rehearsal rejects a divergent occupied ID and hides private values', t => 
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /Bundled preview encountered a collision or missing link/);
   assert.doesNotMatch(result.stderr, /conflicting player card|fixture contents/);
+  assert.deepEqual(readFileSync(fixture.filename), bytes);
+  assert.deepEqual(readdirSync(fixture.dir), ['fixture.sqlite']);
+});
+
+test('rehearsal rejects an open backup with pending WAL without touching its sidecars', t => {
+  const fixture = scenario(t);
+  const writer = new DatabaseSync(fixture.filename);
+  try {
+    writer.exec('UPDATE teaching_fixture SET payload = zeroblob(4)');
+    const before = readdirSync(fixture.dir).map(filename => ({
+      filename, bytes: readFileSync(join(fixture.dir, filename)),
+    }));
+    assert.ok(before.some(file => file.filename.endsWith('-wal') && file.bytes.length > 0));
+    const result = run(fixture);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /Backup has a pending SQLite journal/);
+    assert.deepEqual(readdirSync(fixture.dir), before.map(file => file.filename));
+    for (const file of before) assert.deepEqual(readFileSync(join(fixture.dir, file.filename)), file.bytes);
+  } finally { writer.close(); }
+});
+
+test('rehearsal excludes a same-ID spell with a changed text from official coverage', t => {
+  const fixture = scenario(t, { changeLegacySpell: true });
+  const bytes = readFileSync(fixture.filename);
+  const result = run(fixture);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /Indexed spells are missing or have changed/);
+  assert.doesNotMatch(result.stderr, /count this as an official spell/);
   assert.deepEqual(readFileSync(fixture.filename), bytes);
   assert.deepEqual(readdirSync(fixture.dir), ['fixture.sqlite']);
 });

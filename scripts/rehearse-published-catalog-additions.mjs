@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, rmdir } from 'node:fs/promises';
+import { copyFile, mkdtemp, rm, rmdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,6 +12,19 @@ const examples = [
   'srd51:2014:item:plate-armor-of-etherealness',
   'srd51:2014:monster:giant-owl',
 ];
+
+async function standaloneBackupInfo(backup) {
+  const file = await stat(backup, { bigint: true });
+  assert.ok(file.isFile() && file.size > 0n, 'A complete backup file is required');
+  for (const extension of ['-wal', '-journal']) {
+    const sidecar = await stat(backup + extension).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    assert.ok(!sidecar || sidecar.size === 0, 'Backup has a pending SQLite journal');
+  }
+  return [file.dev, file.ino, file.size, file.mtimeNs, file.ctimeNs];
+}
 
 function verifyIntegrity(db) {
   const integrity = db.prepare('PRAGMA integrity_check').all();
@@ -75,8 +88,9 @@ async function main() {
   const load = (root, path) => import(pathToFileURL(join(root, path)));
   const { privateDatabaseBackup } = await load(releaseRoot, 'scripts/private-backup.mjs');
   const { bundledCatalog } = await load(releaseRoot, 'server/bundled-catalog.mjs');
-  const { createCatalog, validateCatalog } = await load(releaseRoot, 'server/catalog.mjs');
-  const { createCatalog: createRollbackCatalog } = await load(rollbackRoot, 'server/catalog.mjs');
+  const { createCatalog, validateCatalog, isReviewedCatalogEntry } = await load(releaseRoot, 'server/catalog.mjs');
+  const { createCatalog: createRollbackCatalog, isReviewedCatalogEntry: isReviewedRollbackEntry } =
+    await load(rollbackRoot, 'server/catalog.mjs');
   const { assertPlayableIndexedSpells } = await load(releaseRoot, 'tests/playable-indexed-spell-coverage-2014.mjs');
   const verifiedSpellCounts = [46, 79, 88, 74, 53, 62, 48, 28, 24, 22];
   const verifyIndexedSpells = (reader) => assertPlayableIndexedSpells(reader, verifiedSpellCounts);
@@ -84,16 +98,22 @@ async function main() {
   const entries = validateCatalog(bundle);
   const byId = new Map(entries.map(entry => [entry.id, entry]));
   const temporaryDirectory = await mkdtemp(join(tmpdir(), 'skaz-catalog-rehearsal-'));
+  const stagedBackup = join(temporaryDirectory, 'backup.sqlite');
   const restored = join(temporaryDirectory, 'restored.sqlite');
   let original;
   let copy;
 
   try {
-    original = new DatabaseSync(backupFile, { readOnly: true });
+    // Even a read-only SQLite connection may create sidecars for a WAL-mode file.
+    // Open only a private copy of the complete backup.
+    const originalInfo = await standaloneBackupInfo(backupFile);
+    await copyFile(backupFile, stagedBackup);
+    assert.deepEqual(await standaloneBackupInfo(backupFile), originalInfo, 'Backup changed during staging');
+    original = new DatabaseSync(stagedBackup, { readOnly: true });
     original.exec('PRAGMA query_only=ON; BEGIN;');
     verifyIntegrity(original);
     const before = snapshot(original);
-    await privateDatabaseBackup(backupFile, restored);
+    await privateDatabaseBackup(stagedBackup, restored);
     copy = new DatabaseSync(restored);
     copy.exec('PRAGMA foreign_keys=ON');
     assert.ok(isDeepStrictEqual(snapshot(copy), before), 'The restored copy differs from the original backup');
@@ -128,8 +148,10 @@ async function main() {
     assert.equal(repeat.unchanged, entries.length);
     assert.equal(changes() - start, additions.length, 'Install caused extra writes');
 
-    const currentSpells = verifyReader(catalog, additions, byId, verifyIndexedSpells);
-    verifyReader(createRollbackCatalog(copy), additions, byId, verifyIndexedSpells);
+    const currentReader = createCatalog(copy, { visible: isReviewedCatalogEntry });
+    const rollbackReader = createRollbackCatalog(copy, { visible: isReviewedRollbackEntry });
+    const currentSpells = verifyReader(currentReader, additions, byId, verifyIndexedSpells);
+    verifyReader(rollbackReader, additions, byId, verifyIndexedSpells);
     verifyIntegrity(copy);
     assert.ok(isDeepStrictEqual(snapshot(copy), after), 'A repeat or rollback check changed restored data');
     console.log(JSON.stringify({
@@ -147,8 +169,10 @@ async function main() {
   } finally {
     copy?.close();
     original?.close();
-    for (const file of [restored, restored + '-wal', restored + '-shm', restored + '-journal']) {
-      await rm(file, { force: true });
+    for (const file of [stagedBackup, restored]) {
+      for (const extension of ['', '-wal', '-shm', '-journal']) {
+        await rm(file + extension, { force: true });
+      }
     }
     await rmdir(temporaryDirectory);
   }
