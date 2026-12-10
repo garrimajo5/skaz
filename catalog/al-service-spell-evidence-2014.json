@@ -1,0 +1,136 @@
+{
+  "ruleset": "5e-2014",
+  "title": "Adventurers League Dungeon Master’s Guide",
+  "checkedOn": "2026-12-10",
+  "scope": "npc-spellcasting-service-fees",
+  "versions": [
+    {
+      "version": "8.0",
+      "url": "https://media.wizards.com/2018/dnd/downloads/ALDMGv80.pdf#page=3",
+      "pdfPage": 3,
+      "sha256": "db09d890bff408638443d1d48f36d29c5a7885a8dcecc82761624e45f916fe2c"
+    },
+    {
+      "version": "8.1",
+      "url": "https://media.wizards.com/2018/dnd/downloads/ALDMGv81.pdf#page=3",
+      "pdfPage": 3,
+      "sha256": "2fe73f76ba4369cf248b687dffb333fe2ac2afc1d64f2b7df60a180cd9ce4a02"
+    },
+    {
+      "version": "9.1",
+      "url": "https://media.wizards.com/2020/dnd/downloads/ALDMGv91.pdf#page=3",
+      "pdfPage": 3,
+      "sha256": "b4ff36f80d1443a2b6274c6fc5464d16e32edd089c491aab4ff49948d2d6b172"
+    }
+  ],
+  "services": [
+    {
+      "id": "srd51:2014:spell:cure-wounds",
+      "level": 1,
+      "feesInGold": {
+        "8.0": 10,
+        "8.1": 10,
+        "9.1": 10
+      }
+    },
+    {
+      "id": "srd51:2014:spell:identify",
+      "level": 1,
+      "feesInGold": {
+        "8.0": 20,
+        "8.1": 20,
+        "9.1": 20
+      }
+    },
+    {
+      "id": "srd51:2014:spell:lesser-restoration",
+      "level": 2,
+      "feesInGold": {
+        "8.0": 40,
+        "8.1": 40,
+        "9.1": 40
+      }
+    },
+    {
+      "id": "srd51:2014:spell:prayer-of-healing",
+      "level": 2,
+      "feesInGold": {
+        "8.0": 40,
+        "8.1": 40,
+        "9.1": 40
+      }
+    },
+    {
+      "id": "srd51:2014:spell:dispel-magic",
+      "level": 3,
+      "feesInGold": {
+        "8.0": 90,
+        "8.1": 90,
+        "9.1": 90
+      }
+    },
+    {
+      "id": "srd51:2014:spell:remove-curse",
+      "level": 3,
+      "feesInGold": {
+        "8.0": 90,
+        "8.1": 90,
+        "9.1": 90
+      }
+    },
+    {
+      "id": "srd51:2014:spell:speak-with-dead",
+      "level": 3,
+      "feesInGold": {
+        "8.0": 90,
+        "8.1": 90,
+        "9.1": 90
+      }
+    },
+    {
+      "id": "srd51:2014:spell:divination",
+      "level": 4,
+      "feesInGold": {
+        "8.0": 210,
+        "8.1": 210,
+        "9.1": 210
+      }
+    },
+    {
+      "id": "srd51:2014:spell:greater-restoration",
+      "level": 5,
+      "feesInGold": {
+        "8.0": 450,
+        "8.1": 450,
+        "9.1": 450
+      }
+    },
+    {
+      "id": "srd51:2014:spell:raise-dead",
+      "level": 5,
+      "feesInGold": {
+        "8.0": 1250,
+        "8.1": 1000,
+        "9.1": 1000
+      }
+    },
+    {
+      "id": "srd51:2014:spell:resurrection",
+      "level": 7,
+      "feesInGold": {
+        "8.0": 3000,
+        "8.1": 3000,
+        "9.1": 3000
+      }
+    },
+    {
+      "id": "srd51:2014:spell:true-resurrection",
+      "level": 9,
+      "feesInGold": {
+        "8.0": 50000,
+        "8.1": 30000,
+        "9.1": 30000
+      }
+    }
+  ]
+}
