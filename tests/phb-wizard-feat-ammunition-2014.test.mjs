@@ -37,7 +37,7 @@ test('the three PHB 2014 references keep the corrected clauses in their own cont
   assert.match(conjuration.text, /исчезает, если получает или наносит урон/);
   assert.match(brawler.text, /персонаж владеет своими безоружными ударами. Он добавляет бонус мастерства к броску/);
   assert.match(brawler.text, /После попадания безоружным ударом или импровизированным оружием в свой ход/);
-  assert.match(ammunition.text, /расходует одну единицу при каждой атаке/);
+  assert.match(ammunition.text, /При каждой дальнобойной атаке из оружия со свойством «Боеприпас» расходуется один боеприпас/);
   assert.match(ammunition.text, /зарядить одноручное оружие, нужна свободная рука/);
 });
 
