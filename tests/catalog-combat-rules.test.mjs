@@ -12,7 +12,7 @@ test('combat rule summaries retain action costs, contest rules and source proven
  assert.deepEqual(entries.map(e=>e.id).sort(),audit.entries.map(e=>e.id).sort());
  for(const e of entries){const a=audit.entries.find(x=>x.id===e.id);assert.equal(e.name.en,a.nameEn);assert.equal(e.source.url,audit.sourceUrl+'#page='+a.pages[0]);assert.equal(e.source.usage,'cc-by-4.0');assert.match(e.source.attribution,/Wizards of the Coast/);assert.equal(e.mechanic.category,'combat');assert.ok(e.mechanic.effects.every(x=>e.text.includes(x)));}
  assert.match(get('Reactions').text,/в начале твоего следующего хода/);assert.match(get('Ready').text,/требует концентрации/);assert.match(get('Ready').text,/Когда триггер завершится/);
- assert.match(get('Grappling').text,/Силы \(Атлетика\).*Ловкости \(Акробатика\)/);assert.match(get('Grappling').text,/свободная рука/);assert.match(get('Shoving a Creature').text,/на 5 футов/);
+ assert.match(get('Grappling').text,/Силы \(Атлетика\).*Ловкости \(Акробатика\)/);assert.match(get('Grappling').text,/свободная рука/);assert.match(get('Shoving a Creature').text,/оттолкни от себя на 5 футов/);
  const mounted=get('Mounted Combat');
  assert.match(mounted.text,/половине твоей скорости/);
  assert.match(mounted.text,/спасбросок Ловкости Сл 10/);

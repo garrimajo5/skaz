@@ -1754,7 +1754,7 @@
   {
     "id": "srd51:2014:mechanic:shoving",
     "fromSha256": "c181d3b0046b0055965410b629ac17ac34e5b630697072755f7e3ece6b81a481",
-    "toSha256": "34c48db38fc6af9ac05340c21f0cb06cac5d9d06884682262df869b41b7fe8ce",
+    "toSha256": "a8c03fea5272c1091e908f96248755f1a8aee5e4c153a3f63e3591afb868fb49",
     "reason": "PHB 2014 errata v3.0: eligible incapacitated targets are grappled or shoved without the contest."
   }
 ]
