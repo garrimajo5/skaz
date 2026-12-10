@@ -16284,7 +16284,7 @@
     },
     {
       "id": "srd51:2014:spell:tiny-hut",
-      "contentSha256": "e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04",
+      "contentSha256": "bf90ec94db14abe5092c9c8fa5d26b959000f8bf005f951e412fdfaf6ec06dc4",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18308,7 +18308,7 @@
     },
     {
       "id": "srd51:2014:spell:resilient-sphere",
-      "contentSha256": "3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891",
+      "contentSha256": "57ddcb27c548d066ca6df6e32b168a0a4339d0425edbb197738c112d5f912cbc",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -18396,7 +18396,7 @@
     },
     {
       "id": "srd51:2014:spell:secret-chest",
-      "contentSha256": "10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0",
+      "contentSha256": "c21ce3c68539dc44f868c04b461d809353c3b5cc67dc429dacdeb417331051ca",
       "status": "accepted",
       "version": 1,
       "crop": {
