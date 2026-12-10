@@ -24,6 +24,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-six-faces-temple.json',
     'legacy-2014-six-faces-yugoloths.json',
     'legacy-2014-six-faces-last-threats.json',
+    'legacy-2014-six-faces-lair-hazards.json',
     'legacy-2014-basic-beasts.json',
     'legacy-2014-basic-rules-creatures.json',
     'legacy-2014-potion-of-vitality.json',
