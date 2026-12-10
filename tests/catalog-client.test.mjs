@@ -933,6 +933,7 @@ test('game reference marks existing spell, creature and item facts for the compa
   ['spell:magic-missile',[['Накладывание','1 действие'],['Дистанция','120 футов'],['Концентрация','Не нужна']]],
   ['monster:goblin',[['Класс доспеха','15'],['Хиты (базовые)','7'],['Опасность','1/4']]],
   ['item:potion-of-healing',[['Настройка','Не требуется'],['Лечение','2d4 + 2']]],
+  ['item:staff-of-power',[['Настройка','Чародей, колдун или волшебник'],['Максимум зарядов','20']]],
  ];
  const entries=bundledCatalog().bundle.entries;
  for(const [suffix,expected] of cases){
@@ -944,6 +945,7 @@ test('game reference marks existing spell, creature and item facts for the compa
   const html=h.dialog();
   const chosen=[...html.matchAll(/<div class="catalog-fact-primary"><dt>([^<]+)<\/dt><dd>([^<]+)<\/dd><\/div>/g)].map(match=>match.slice(1));
   assert.deepEqual(chosen,expected,suffix);
+  if(suffix==='item:staff-of-power')assert.match(html,/<div class="catalog-fact-recovery"><dt>Восстановление<\/dt><dd>На рассвете /);
   assert.match(html,/class="catalog-reference-note"/);
   assert.doesNotMatch(html,/catalog-add-inventory|catalog-add-spell/);
   h.click('catalog-reference-back');
