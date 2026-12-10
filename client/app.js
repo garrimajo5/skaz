@@ -1477,10 +1477,13 @@ function dialogControlViewport(content,region,field){
  }
  return {top,bottom,pinned};
 }
+function isOpenAdvancementFeature(field){
+ return field?.matches?.('#class-advancement-host .advancement-feature-review > details[open] > summary');
+}
 function rememberDialogReadingFocus(content,scrolled=false){
- if(content.parentElement.getAttribute('data-reveal-focus-on-resize')!=='when-visible')return;
  const field=document.activeElement;
  if(field===content||!content.contains(field))return;
+ if(content.parentElement.getAttribute('data-reveal-focus-on-resize')!=='when-visible'&&!isOpenAdvancementFeature(field))return;
  const width=window.visualViewport?.width??window.innerWidth;
  const height=window.visualViewport?.height??window.innerHeight;
  // A scroll caused by layout in the new size must not overwrite the old visibility.
@@ -1510,7 +1513,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const showLabel=labelBounds&&labelBounds.height+2*clearance<=bottom-top;
  const visibleTarget=showLabel?label:field;
  const targetBounds=showLabel?labelBounds:focused;
- const description=resizeFocus&&field.matches('#class-advancement-host .advancement-feature-review > details[open] > summary')
+ const description=resizeFocus&&isOpenAdvancementFeature(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
  if(description){
