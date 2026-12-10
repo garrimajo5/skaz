@@ -194,6 +194,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
   },
   closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:selector==='.catalog-reader-nav'?inlineNav:null;},
   get nextElementSibling(){return featureDescription;},
+  parentElement:{contains:node=>node===featureDescription},
   getBoundingClientRect(){return {...position,height:position.bottom-position.top};},
   scrollIntoView(options){
    scrolls.push({...options});
@@ -333,4 +334,20 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(region.scrollTop,0,'the title remains the priority if its first line cannot fit');
+
+ region.parentElement.clientHeight=367;
+ position={top:-80,bottom:-36};
+ let paragraph={top:-19,bottom:101,height:120};
+ featureDescription.getBoundingClientRect=()=>paragraph;
+ context.window.innerWidth=700;
+ vm.runInContext('rememberDialogReadingFocus(readingRegion)',context);
+ region.scrollTop=400;
+ context.window.innerHeight=440;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,400,'a height-only change does not move the reading position');
+ context.window.innerWidth=390;
+ paragraph={top:-5,bottom:265,height:270};
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,464,'the same paragraph stays at its relative reading position after wrapping');
+ assert.equal(context.document.activeElement,field);
 });
