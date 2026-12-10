@@ -1235,7 +1235,7 @@ function hpDialog(heal=false,critical=false){
  if(state.deathSaves?.status==='dead')return toast('Обычное лечение не воскрешает погибшего');
  const openedKey=SkazStorage.snapshotKey(),context=(typeof SkazAccount==='undefined'?'local':SkazAccount.userId||'local')+':'+SkazStorage.contextKey(),old=state.hp;
  let temporary=false,resistance=false,vulnerability=false,submitted=false;const recent=healthRecent.get(context)||[];
- modal('<div class="hp-entry" data-fit-dialog-viewport><div class="overline">ЗДОРОВЬЕ · '+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>',{revealFocusOnResize:true});
+ modal('<div class="hp-entry" data-fit-dialog-viewport><div class="overline">ЗДОРОВЬЕ · '+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions" data-dialog-sticky="bottom"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>',{revealFocusOnResize:true});
  const field=$('#hp-value'),apply=$('#apply-hp'),preview=$('#hp-preview');
  const value=()=>Number(field.value),valid=()=>Number.isInteger(value())&&value()>=(temporary?0:1)&&value()<=999&&field.value!=='';
  const amount=()=>heal||temporary?value():Math.floor(value()/(resistance?2:1))*(vulnerability?2:1);
@@ -1458,16 +1458,24 @@ function dialogControlRegion(content,field){
  const region=field.closest('.entity-fields,.proposal-fields,.charges-fields,.catalog-picker-results');
  return region&&getComputedStyle(region).overflowY==='auto'?region:content;
 }
-function dialogControlViewport(content,region){
+function dialogControlViewport(content,region,field){
  const bounds=region.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
  const dialog=content.parentElement, dialogBounds=dialog?.getBoundingClientRect();
  const dialogTop=dialogBounds?dialogBounds.top+dialog.clientTop:start;
  const dialogBottom=dialogBounds?dialogTop+dialog.clientHeight:Infinity;
- return {
-  top:Math.max(bounds.top,start,dialogTop),
-  bottom:Math.min(bounds.bottom,dialogBottom,start+(viewport?.height??window.innerHeight)),
- };
+ let top=Math.max(bounds.top,start,dialogTop);
+ let bottom=Math.min(bounds.bottom,dialogBottom,start+(viewport?.height??window.innerHeight));
+ let pinned=false;
+ const bars=region===content?content.querySelectorAll?.('[data-dialog-sticky]'):null;
+ for(const bar of bars??[]){
+  if(bar.contains(field)||getComputedStyle(bar).position!=='sticky')continue;
+  const edge=bar.getBoundingClientRect();
+  if(bar.dataset.dialogSticky==='top')top=Math.max(top,edge.bottom);
+  else bottom=Math.min(bottom,edge.top);
+  pinned=true;
+ }
+ return {top,bottom,pinned};
 }
 function rememberDialogReadingFocus(content,scrolled=false){
  if(content.parentElement.getAttribute('data-reveal-focus-on-resize')!=='when-visible')return;
@@ -1477,7 +1485,7 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const height=window.visualViewport?.height??window.innerHeight;
  // A scroll caused by layout in the new size must not overwrite the old visibility.
  if(scrolled&&dialogReadingFocus?.field===field&&(dialogReadingFocus.width!==width||dialogReadingFocus.height!==height))return;
- const {top,bottom}=dialogControlViewport(content,dialogControlRegion(content,field));
+ const {top,bottom}=dialogControlViewport(content,dialogControlRegion(content,field),field);
  const box=field.getBoundingClientRect();
  dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1};
 }
@@ -1489,7 +1497,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const content=field.closest('#dialog-content');
  if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible)return;
  const region=dialogControlRegion(content,field);
- const {top,bottom}=dialogControlViewport(content,region);
+ const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
  const outline=resizeFocus&&field.matches(':focus-visible')?getComputedStyle(field):null;
  const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
@@ -1503,12 +1511,13 @@ function revealWorkspaceDialogControl({resized=false}={}){
   :targetBounds.bottom<=top||targetBounds.top>=bottom;
  if(bottom<=top||!clipped)return;
  visibleTarget.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
- if(!clearance||targetBounds.height+2*clearance>bottom-top)return;
- // Some engines stop at the edge of the focused box despite its scroll margin.
+ if((!clearance&&!pinned)||targetBounds.height+2*clearance>bottom-top)return;
+ // Native scrolling can stop behind a sticky section bar or at the edge of the focus outline.
  const revealed=visibleTarget.getBoundingClientRect();
- const offset = revealed.top-clearance<top
-   ? Math.floor(revealed.top-clearance-top)
-   : Math.max(0,Math.ceil(revealed.bottom+clearance-bottom));
+ const visible=pinned?dialogControlViewport(content,region,field):{top,bottom};
+ const offset = revealed.top-clearance<visible.top
+   ? Math.floor(revealed.top-clearance-visible.top)
+   : Math.max(0,Math.ceil(revealed.bottom+clearance-visible.bottom));
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
