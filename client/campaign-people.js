@@ -930,12 +930,13 @@ const SkazCampaign = (function(){
   /** @param {Element|null} previous @param {HTMLElement|null} target */
   function restoreEditorActionFocus(previous,target){
     const active=document.activeElement;
-    if(previous&&(active===previous||active===document.body))target?.focus();
+    if(!previous||!target||(active!==previous&&active!==document.body))return;
+    target.focus();
+    revealWorkspaceDialogControl({resized:true});
   }
   async function submitEditor(meta){
     if(!meta||!activeEditor(meta)||meta.busy||meta.conflicted||meta.blocked)return;
-    const active=document.activeElement;
-    const previous=meta.form.contains(active)&&active!==el('campaign-editor-cancel')?active:null;
+    let previous=null;
     try{
       if(!meta.command){
         const change=meta.spec.build(meta.read());
@@ -943,6 +944,8 @@ const SkazCampaign = (function(){
         meta.command=SkazCampaignModel.command(meta.scope,personId,change,crypto.randomUUID());
         meta.draft?.save();
       }
+      const active=document.activeElement;
+      previous=meta.form.contains(active)&&active!==el('campaign-editor-cancel')?active:null;
       meta.busy=true;refreshEditorControls(meta);
       setEditorMessage('Сохраняем карточку…','status');
       const saved=await api().save(meta.command,meta.scope,meta.draft?.key);

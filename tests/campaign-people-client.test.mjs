@@ -71,7 +71,12 @@ test('campaign editor restores a lost action focus without overriding another co
  const submit={}, cancel={}, body={};
  const document={body,activeElement:submit};
  const reconcile={focus(){document.activeElement=this;}};
- const context=vm.createContext({document,submit,reconcile});
+ let revealed=0;
+ const context=vm.createContext({document,submit,reconcile,revealWorkspaceDialogControl(options){
+  assert.equal(options.resized,true);
+  assert.equal(document.activeElement,reconcile);
+  revealed++;
+ }});
  vm.runInContext(source.slice(sourceStart,sourceEnd),context);
  const recover=()=>vm.runInContext('restoreEditorActionFocus(submit,reconcile)',context);
 
@@ -86,6 +91,7 @@ test('campaign editor restores a lost action focus without overriding another co
  document.activeElement=body;
  vm.runInContext('restoreEditorActionFocus(null,reconcile)',context);
  assert.equal(document.activeElement,body);
+ assert.equal(revealed,2);
 });
 
 test('campaign search keeps mounted results through a background read and clears them on denial',()=>{
