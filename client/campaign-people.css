@@ -171,6 +171,24 @@ details.campaign-record > summary {
   min-width: 0;
 }
 
+.campaign-form > .dialog-actions {
+  flex-wrap: wrap;
+}
+
+.campaign-form > .dialog-actions > button {
+  flex: 1 1 max-content;
+  min-inline-size: 0;
+}
+
+#campaign-compare-title {
+  scroll-margin-block: 6px;
+}
+
+#campaign-compare-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .campaign-form :is(input:not([type="checkbox"]), select, textarea) {
   width: 100%;
   box-sizing: border-box;

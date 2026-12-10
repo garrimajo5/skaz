@@ -64,6 +64,30 @@ test('campaign navigation restores focus only while its initiating focus still b
  assert.deepEqual(moves,['heading',120,'opener']);
 });
 
+test('campaign editor restores a lost action focus without overriding another control',()=>{
+ const sourceStart=source.indexOf('  function restoreEditorActionFocus(');
+ const sourceEnd=source.indexOf('  async function submitEditor(',sourceStart);
+ assert.ok(sourceStart>=0&&sourceEnd>sourceStart);
+ const submit={}, cancel={}, body={};
+ const document={body,activeElement:submit};
+ const reconcile={focus(){document.activeElement=this;}};
+ const context=vm.createContext({document,submit,reconcile});
+ vm.runInContext(source.slice(sourceStart,sourceEnd),context);
+ const recover=()=>vm.runInContext('restoreEditorActionFocus(submit,reconcile)',context);
+
+ recover();
+ assert.equal(document.activeElement,reconcile);
+ document.activeElement=body;
+ recover();
+ assert.equal(document.activeElement,reconcile);
+ document.activeElement=cancel;
+ recover();
+ assert.equal(document.activeElement,cancel);
+ document.activeElement=body;
+ vm.runInContext('restoreEditorActionFocus(null,reconcile)',context);
+ assert.equal(document.activeElement,body);
+});
+
 test('campaign search keeps mounted results through a background read and clears them on denial',()=>{
  const replacements=[];
  const region={
