@@ -6,10 +6,10 @@ import {randomUUID} from 'node:crypto';
 const source=readFileSync(new URL('../client/members.js',import.meta.url),'utf8');
 const roster=()=>({campaignId:'campaign-one',actorId:'member-alice',version:'a'.repeat(64),characters:[{id:'hero-one',name:'<Private hero>'}],members:[{id:'member-alice',displayName:'Alice',enabled:true,role:'owner',characterIds:['hero-one']},{id:'member-boris',displayName:'<Boris>',enabled:true,role:'player',characterIds:[]}]});
 function harness({list=async()=>roster(),change=async()=>roster()}={}){
- let html='',open=true,key='first',allowed=true;const elements=new Map(),groups={},events={};
- const get=id=>{if(id==='dialog')return {open};return elements.get(id)||null;};
- function modal(value){html=value;open=true;elements.clear();for(const match of value.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:'',dataset:{}});for(const name of['member-role','member-remove','member-hero'])groups[name]=[...value.matchAll(new RegExp('data-'+name+'="([^"]+)"','g'))].map(m=>({dataset:{[name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]:m[1]}}));}
- const context=vm.createContext({document:{getElementById:get,querySelectorAll:selector=>groups[selector.slice(6,-1)]||[],addEventListener:(name,fn)=>events[name]=fn},modal,crypto:{randomUUID},SkazStorage:{can:()=>allowed,contextKey:()=>key,membersData:list,changeMembers:change}});vm.runInContext(source,context);
+ let html='',open=true,key='first',allowed=true;const elements=new Map(),groups={},events={},content={scrollTop:0};
+ const get=id=>{if(id==='dialog')return {open};if(id==='dialog-content')return content;return elements.get(id)||null;};
+ function modal(value){html=value;open=true;elements.clear();for(const match of value.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:'',dataset:{},focus(){}});for(const name of['member-role','member-remove','member-hero'])groups[name]=[...value.matchAll(new RegExp('data-'+name+'="([^"]+)"','g'))].map(m=>({dataset:{[name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]:m[1]}}));}
+ const context=vm.createContext({document:{getElementById:get,querySelectorAll:selector=>groups[selector.slice(6,-1)]||[],addEventListener:(name,fn)=>events[name]=fn},modal,revealWorkspaceDialogControl(){},crypto:{randomUUID},SkazStorage:{can:()=>allowed,contextKey:()=>key,membersData:list,changeMembers:change}});vm.runInContext(source,context);
  return {api:vm.runInContext('SkazMembers',context),get,group:name=>groups[name],html:()=>html,close:()=>open=false,switch:()=>key='second',deny:()=>allowed=false};
 }
 const tick=()=>new Promise(r=>setImmediate(r));
