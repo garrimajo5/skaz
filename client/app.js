@@ -775,6 +775,7 @@ function restDialog(trigger=null) {
 let workspaceDialogTrigger = null;
 let deferredCrestReveal = null;
 let modalCancel = null;
+let dialogReadingFocus = null;
 function syncDialogViewport(){
  const viewport=globalThis.visualViewport;
  if(!viewport)return;
@@ -819,7 +820,8 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  const advancement=Boolean(content.querySelector('#class-advancement-host'));
  if(advancement)dialog.setAttribute('data-class-advancement','');
  else dialog.removeAttribute('data-class-advancement');
- if(advancement||revealFocusOnResize)dialog.setAttribute('data-reveal-focus-on-resize','');
+ dialogReadingFocus=null;
+ if(advancement||revealFocusOnResize)dialog.setAttribute('data-reveal-focus-on-resize',revealFocusOnResize==='when-visible'?'when-visible':'');
  else dialog.removeAttribute('data-reveal-focus-on-resize');
  if(picker)dialog.setAttribute('data-catalog-picker',picker.id);
  else dialog.removeAttribute('data-catalog-picker');
@@ -1391,10 +1393,13 @@ $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$(
 window.visualViewport?.addEventListener('resize',syncDialogViewport);
 window.visualViewport?.addEventListener('scroll',syncDialogViewport);
 if(window.visualViewport)window.addEventListener('resize',syncDialogViewport);
+$('#dialog-content').addEventListener('focusin',event=>rememberDialogReadingFocus(event.currentTarget));
+$('#dialog-content').addEventListener('scroll',event=>rememberDialogReadingFocus(event.currentTarget,true),{passive:true});
 $('#dialog').addEventListener('close', restoreWorkspaceDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
   modalCancel=null;
+  dialogReadingFocus=null;
   event.currentTarget.removeAttribute('data-catalog-picker');
   event.currentTarget.removeAttribute('data-class-advancement');
   event.currentTarget.removeAttribute('data-reveal-focus-on-resize');
@@ -1448,21 +1453,40 @@ $('#quick-state').addEventListener('focusin', event => {
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });
 });
+function dialogControlViewport(content,region=content){
+ const bounds=region.getBoundingClientRect();
+ const viewport=window.visualViewport, start=viewport?.offsetTop??0;
+ const dialog=content.parentElement, dialogBounds=dialog?.getBoundingClientRect();
+ const dialogTop=dialogBounds?dialogBounds.top+dialog.clientTop:start;
+ const dialogBottom=dialogBounds?dialogTop+dialog.clientHeight:Infinity;
+ return {
+  top:Math.max(bounds.top,start,dialogTop),
+  bottom:Math.min(bounds.bottom,dialogBottom,start+(viewport?.height??window.innerHeight)),
+ };
+}
+function rememberDialogReadingFocus(content,scrolled=false){
+ if(content.parentElement.getAttribute('data-reveal-focus-on-resize')!=='when-visible')return;
+ const field=document.activeElement;
+ if(field===content||!content.contains(field))return;
+ const width=window.visualViewport?.width??window.innerWidth;
+ const height=window.visualViewport?.height??window.innerHeight;
+ // A scroll caused by layout in the new size must not overwrite the old visibility.
+ if(scrolled&&dialogReadingFocus?.field===field&&(dialogReadingFocus.width!==width||dialogReadingFocus.height!==height))return;
+ const {top,bottom}=dialogControlViewport(content);
+ const box=field.getBoundingClientRect();
+ dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1};
+}
 function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;
  const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
  const fitted=resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
+ if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible)return;
  const fields=field.closest('.entity-fields,.proposal-fields,.charges-fields');
  const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
- const bounds=region.getBoundingClientRect(), focused=field.getBoundingClientRect();
- const viewport=window.visualViewport, start=viewport?.offsetTop??0;
- const dialog=content.parentElement, dialogBounds=dialog?.getBoundingClientRect();
- const dialogTop=dialogBounds?dialogBounds.top+dialog.clientTop:start;
- const dialogBottom=dialogBounds?dialogTop+dialog.clientHeight:Infinity;
- const top=Math.max(bounds.top,start,dialogTop);
- const bottom=Math.min(bounds.bottom,dialogBottom,start+(viewport?.height??window.innerHeight));
+ const {top,bottom}=dialogControlViewport(content,region);
+ const focused=field.getBoundingClientRect();
  const outline=resizeFocus&&field.matches(':focus-visible')?getComputedStyle(field):null;
  const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
  const label=resizeFocus?field.closest('#sheet-form .sheet-counter label'):null;
@@ -1552,6 +1576,7 @@ function revealWorkspaceAfterResize(){
  if(dialog?.getAttribute('data-dialog-viewport')!=='form'||dialog.hasAttribute('data-reveal-focus-on-resize')){
   revealWorkspaceDialogControl({resized:(window.visualViewport?.scale??1)===1});
  }
+ rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch();
 }
