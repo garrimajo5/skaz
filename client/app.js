@@ -1474,7 +1474,7 @@ function rememberDialogReadingFocus(content,scrolled=false){
  if(scrolled&&dialogReadingFocus?.field===field&&(dialogReadingFocus.width!==width||dialogReadingFocus.height!==height))return;
  const {top,bottom}=dialogControlViewport(content);
  const box=field.getBoundingClientRect();
- dialogReadingFocus={field,width,height,visible:box.bottom>top&&box.top<bottom};
+ dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1};
 }
 function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;

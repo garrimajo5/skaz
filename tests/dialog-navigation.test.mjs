@@ -245,8 +245,9 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  region.parentElement.getAttribute=()=> 'when-visible';
  context.readingRegion=region;
  context.window.innerWidth=820;
- position={top:490,bottom:534};
+ position={top:387,bottom:431};
  vm.runInContext('rememberDialogReadingFocus(readingRegion,true)',context);
+ position={top:490,bottom:534};
  const beforeReadingScroll=scrolls.length;
  context.window.innerWidth=700;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
