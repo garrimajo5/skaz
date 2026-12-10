@@ -24,32 +24,85 @@ const SkazArchive = (() => {
   }
   function draw() {
     if (!data || key !== SkazStorage.snapshotKey()) { refresh(); return; }
-    modal(`<div class="overline">${data.session.archived?'АРХИВ':'ПРОСМОТР'} · ТОЛЬКО ЧТЕНИЕ</div><h2 id="archive-title" tabindex="-1">${escape(data.session.name||(Number.isSafeInteger(data.session.number)?'Сессия '+data.session.number:'Сессия без названия'))}</h2><p>${escape(data.session.playedOn||'Дата не указана')} · ${escape(data.characterName)}</p>${data.session.importedFrom?`<p>Перенесена из другой игры · исходная сессия №${escape(data.session.importedFrom.number)}</p>`:''}<p>Журнал общий для сессии. Исходные события показаны только для выбранного персонажа. Просмотр не меняет игру и не применяет события повторно.</p><div class="archive-controls"><label>Раздел<select id="archive-section"><option value="journal" ${section==='journal'?'selected':''}>Журнал (${data.session.data.journal.length})</option><option value="events" ${section==='events'?'selected':''}>Исходные события (${data.proposals.length})</option></select></label><label>Поиск<input type="search" id="archive-search" maxlength="200" value="${escape(query)}" placeholder="Текст, имя или зацепка"></label>${section==='events'?`<label>Решение<select id="archive-status"><option value="all">Все</option><option value="pending">Не разобрано</option><option value="accepted">Записано</option><option value="dismissed">Пропущено</option></select></label>`:''}</div><div id="archive-results" class="settings-actions" aria-live="polite">${results()}</div><button id="back-sessions">${escape(backLabel)}</button>`);
+    const title=data.session.name||(Number.isSafeInteger(data.session.number)?'Сессия '+data.session.number:'Сессия без названия');
+    modal(`<section data-fit-dialog-viewport>
+      <div class="overline">${data.session.archived?'АРХИВ':'ПРОСМОТР'} · ТОЛЬКО ЧТЕНИЕ</div>
+      <h2 id="archive-title" tabindex="-1">${escape(title)}</h2>
+      <p>${escape(data.session.playedOn||'Дата не указана')} · ${escape(data.characterName)}</p>
+      ${data.session.importedFrom?`<p>Перенесена из другой игры · исходная сессия №${escape(data.session.importedFrom.number)}</p>`:''}
+      <p>Журнал общий для сессии. Исходные события показаны только для выбранного персонажа. Просмотр не меняет игру и не применяет события повторно.</p>
+      <div class="archive-controls">
+        <label>Раздел<select id="archive-section">
+          <option value="journal">Журнал (${data.session.data.journal.length})</option>
+          <option value="events">Исходные события (${data.proposals.length})</option>
+        </select></label>
+        <label>Поиск<input type="search" id="archive-search" maxlength="200" placeholder="Текст, имя или зацепка"></label>
+        <label id="archive-status-field" hidden>Решение<select id="archive-status">
+          <option value="all">Все</option><option value="pending">Не разобрано</option>
+          <option value="accepted">Записано</option><option value="dismissed">Пропущено</option>
+        </select></label>
+      </div>
+      <div id="archive-results" class="settings-actions" aria-live="polite">${results()}</div>
+      <button id="back-sessions">${escape(backLabel)}</button>
+    </section>`,{revealFocusOnResize:true});
   }
-  async function open(id, returnToSessions, returnLabel='К списку сессий') {
+  function changePage(button) {
+    const focused=button===document.activeElement;
+    const backwards=button.id==='archive-prev';
+    offset=Math.max(0,offset+(backwards?-limit:limit));
+    refresh();
+    if(!focused)return;
+    const same=document.getElementById(button.id);
+    const other=document.getElementById(backwards?'archive-next':'archive-prev');
+    const target=same?.disabled?other:same;
+    if(!target||target.disabled)return;
+    target.focus();
+    revealWorkspaceDialogControl({resized:true});
+  }
+  async function open(id, returnToSessions, returnLabel='К списку сессий', focusReturn=null) {
     const n = ++serial; key = SkazStorage.snapshotKey(); const requestedKey = key;
     back = returnToSessions; backLabel=returnLabel; data = null; section='journal';query='';status='all';offset=0;
-    modal('<h2>Открываем сессию…</h2><div id="archive-loading" role="status">Загружаем журнал и источники.</div>');
+    modal('<h2>Открываем сессию…</h2><div id="archive-loading" role="status">Загружаем журнал и источники.</div>',{focusReturn});
     try {
       const result = await SkazStorage.sessionReviewData(id);
       if (n !== serial || requestedKey !== SkazStorage.snapshotKey() || !document.getElementById('archive-loading') || !document.getElementById('dialog')?.open) return;
       data = result; draw();
       document.getElementById('archive-title')?.focus({preventScroll:true});
     } catch(error) {
-      if (n !== serial || !document.getElementById('archive-loading') || !document.getElementById('dialog')?.open) return;
-      modal(`<h2>Не удалось открыть сессию</h2><p>${escape(error.message)}</p><button id="back-sessions">${escape(backLabel)}</button>`);
+      if (n !== serial || requestedKey !== SkazStorage.snapshotKey() || !document.getElementById('archive-loading') || !document.getElementById('dialog')?.open) return;
+      modal(`<section data-fit-dialog-viewport><h2 id="archive-error-title">Не удалось открыть сессию</h2><p>${escape(error.message)}</p><button id="back-sessions">${escape(backLabel)}</button></section>`,{revealFocusOnResize:true});
     }
   }
   document.addEventListener('change',event=>{
-    if(event.target.id==='archive-section'){section=event.target.value;offset=0;status='all';draw();}
+    if(event.target.id==='archive-section'){
+      if(key!==SkazStorage.snapshotKey()){refresh();return;}
+      section=event.target.value;offset=0;status='all';
+      document.getElementById('archive-status-field').hidden=section!=='events';
+      document.getElementById('archive-status').value=status;
+      refresh();
+      revealWorkspaceDialogControl({resized:true});
+    }
     if(event.target.id==='archive-status'){status=event.target.value;offset=0;refresh();}
   });
-  document.addEventListener('input',event=>{if(event.target.id==='archive-search'){query=event.target.value;offset=0;refresh();}});
+  function searchArchive(value) {
+    query=value;
+    offset=0;
+    refresh();
+  }
+  document.addEventListener('input',event=>{
+    if(event.target.id==='archive-search')searchArchive(event.target.value);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.target.id!=='archive-search'||event.key!=='Escape'||event.defaultPrevented||event.isComposing)return;
+    event.preventDefault();
+    if(!event.target.value){closeModal();return;}
+    event.target.value='';
+    searchArchive('');
+  });
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button)return;
     if(button.id==='back-sessions'){++serial;return back?.();}
-    if(button.id==='archive-prev'){offset=Math.max(0,offset-limit);refresh();}
-    if(button.id==='archive-next'){offset+=limit;refresh();}
+    if(button.id==='archive-prev'||button.id==='archive-next')changePage(button);
   });
   return {open};
 })();

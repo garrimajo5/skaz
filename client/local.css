@@ -17,7 +17,7 @@
 
 .events-filter{display:grid;gap:6px;max-width:320px;margin:18px 0}.events-filter select{width:100%}.session-events .panel h3{overflow-wrap:anywhere}.session-events .panel details{margin:16px 0}.session-events summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--muted)}.session-events .session-text{max-height:240px;overflow:auto}.confirmed-journal{margin-top:28px}.confirmed-journal>p{color:var(--muted)}#proposal-review .source{max-height:180px;overflow:auto}
 
-.archive-controls{display:grid;gap:12px;margin:20px 0}.archive-controls label{display:grid;gap:6px}.archive-controls select,.archive-controls input{width:100%;min-height:44px}#archive-results .panel{overflow-wrap:anywhere}#archive-results details{margin-top:14px}
+.archive-controls{display:grid;gap:12px;margin:20px 0}.archive-controls label{display:grid;gap:6px}.archive-controls label[hidden]{display:none}.archive-controls select,.archive-controls input{width:100%;min-height:44px}#archive-results .panel{overflow-wrap:anywhere}#archive-results details{margin-top:14px}
 
 .character-choices{display:grid;gap:10px;margin:14px 0}.character-choices button{min-height:44px;text-align:left;overflow-wrap:anywhere;white-space:normal}
 
@@ -319,10 +319,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #sheet-form :is(input,select,button)),
 #sheet-form :is(.sheet-counter label,.sheet-counter button,#counter-add){scroll-margin-block:6px}
 @media (max-height: 600px), (max-width: 600px) {
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"]):not([data-dialog-viewport]) > #dialog-content {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"]):not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch) + 22px);
  }
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"]):not([data-dialog-viewport]) > .dialog-close {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"]):not([data-dialog-viewport]) > .dialog-close {
   inline-size: var(--touch);
   block-size: var(--touch);
   padding:0;
