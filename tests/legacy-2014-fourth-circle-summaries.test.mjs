@@ -111,6 +111,8 @@ test('reviewed spell import installs only missing canonical links and keeps exis
       'srd51:2014:mechanic:prone','srd51:2014:spell:conjure-animals',
       'srd51:2014:mechanic:dash','srd51:2014:mechanic:disengage','srd51:2014:mechanic:dodge',
       'srd51:2014:mechanic:opportunity-attacks','srd51:2014:mechanic:reactions',
+      'srd51:2014:mechanic:bonus-action-spell','srd51:2014:spell:counterspell',
+      'srd51:2014:spell:shield','srd51:2014:spell:magic-missile',
       'srd51:2014:monster:camel','srd51:2014:monster:elk','srd51:2014:monster:mastiff',
       'srd51:2014:monster:pony','srd51:2014:monster:warhorse','srd51:2014:mechanic:concentration',
       'srd51:2014:spell:teleportation-circle','srd51:2014:mechanic:incapacitated',
