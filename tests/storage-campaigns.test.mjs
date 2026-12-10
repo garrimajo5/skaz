@@ -18,15 +18,18 @@ const memory = () => { const values = new Map(); return { get length() { return 
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
   const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){},remove(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;},removeAttribute(name){delete this[name];} }); return elements.get(id); };
-  Object.assign(get('dialog-content'),{scrollTop:0,scrollLeft:0,querySelectorAll:()=>[]});
+  Object.assign(get('dialog'),{clientTop:0,clientHeight:800,getBoundingClientRect:()=>({top:0,bottom:800})});
+  Object.assign(get('dialog-content'),{parentElement:get('dialog'),scrollTop:0,scrollLeft:0,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0,bottom:800})});
+  get('resource-undo-button').getBoundingClientRect=()=>({top:150,bottom:194});
   get('inventory-page').querySelectorAll=selector=>selector==='[data-inventory-group]'
     ?['all','quick','other'].map(group=>Object.assign(get(`[data-inventory-group="${group}"]`),{dataset:{inventoryGroup:group}}))
     :[];
   const context = vm.createContext({ SkazIcons:{markup:kind=>kind}, location: { protocol: 'http:' }, localStorage, sessionStorage, fetch, navigator, SkazAccount,
     crypto: { randomUUID }, AbortSignal, structuredClone, URL, Blob, setTimeout,
+    revealWorkspaceDialogControl() {},
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
     document: { querySelector:get, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
-    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { addEventListener() {} }, $: get, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:(html, {onCancel=null}={})=>{dialog=html;cancelDialog=onCancel;get('dialog').open=true;get('dialog-content').firstElementChild={};}, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
+    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: get, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:(html, {onCancel=null}={})=>{dialog=html;cancelDialog=onCancel;get('dialog').open=true;get('dialog-content').firstElementChild={};}, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
   });
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);
@@ -186,7 +189,7 @@ test('history retries only a recoverable undo with the exact original command',a
     h.document.body={dataset:{page:'play'}};
     const button=h.get('resource-undo-button');
     button.dataset.resourceUndo='0';
-    const item={dataset:{historyEntry:'saved:target-charges'},focus:()=>{h.document.activeElement=item;}};
+    const item={dataset:{historyEntry:'saved:target-charges'},getBoundingClientRect:()=>({top:150,bottom:220}),focus:()=>{h.document.activeElement=item;}};
     button.closest=()=>item;
     button.focus=()=>{h.document.activeElement=button;};
     await h.api.boot();
