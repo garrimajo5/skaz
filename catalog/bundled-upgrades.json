@@ -1700,13 +1700,13 @@
   {
     "id": "srd51:2014:mechanic:reactions",
     "fromSha256": "e83c0d4cbd25aae4a0406729f3905f48f539d91e6115d12db31047dc367acb03",
-    "toSha256": "3a9cfa8e3706c97f53bb6596b952d82bd15935590b207cc73c8852bc583d53dc",
+    "toSha256": "27493250ccfe6fb5e9a47b3cf6df3b7ef78b7e99f7dcd9142663c542be2b3a8f",
     "reason": "Уточнение правил реакции и подготовки заклинания по Sage Advice 2014, с внутренними примерами."
   },
   {
     "id": "srd51:2014:mechanic:ready",
     "fromSha256": "303d3f0ff965dd08f7d1e3161f42008dee50532394e32c09e532766b55ddf1b4",
-    "toSha256": "f0f8d90098a2864d4fafb25575fef3e3d654b3852d1ed257fa78bcf25967d7fd",
+    "toSha256": "871bb04f6c7193499d148be219822e3fcd23a374379e480c42928e9d58a77592",
     "reason": "Уточнение правил реакции и подготовки заклинания по Sage Advice 2014, с внутренними примерами."
   }
 ]
