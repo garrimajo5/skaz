@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "source": {
+    "title": "Dragon+ 21: Six Faces of Death",
+    "url": "https://media.wizards.com/2018/dnd/dragon/21/DRA21_sixfacesdeath.pdf",
+    "sha256": "5db44fabd63637a1ab943c3c175bae546ed0551bbb703d75d94e6b0c9bff4fe8",
+    "pages": 48,
+    "checkedOn": "2026-12-10"
+  },
+  "totals": {
+    "occurrences": 61,
+    "uniqueSpells": 33,
+    "throughFifth": 27
+  },
+  "pages": [
+    {
+      "page": 5,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:wish",
+          "level": 9
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:legend-lore",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:locate-object",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:plane-shift",
+          "level": 7
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:true-seeing",
+          "level": 6
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:greater-restoration",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:lesser-restoration",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:greater-restoration",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "page": 13,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-evil-and-good",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 14,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:flesh-to-stone",
+          "level": 6
+        }
+      ]
+    },
+    {
+      "page": 15,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:speak-with-dead",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 16,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:resilient-sphere",
+          "level": 4,
+          "sourceName": "Otiluke’s Resilient Sphere"
+        }
+      ]
+    },
+    {
+      "page": 17,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:polymorph",
+          "level": 4
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 18,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 25,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:true-seeing",
+          "level": 6
+        }
+      ]
+    },
+    {
+      "page": 26,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 29,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:cloudkill",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:control-water",
+          "level": 4
+        },
+        {
+          "id": "srd51:2014:spell:glyph-of-warding",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 31,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:feather-fall",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:telekinesis",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:wish",
+          "level": 9
+        }
+      ]
+    },
+    {
+      "page": 33,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 35,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:greater-restoration",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:true-seeing",
+          "level": 6
+        }
+      ]
+    },
+    {
+      "page": 36,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:finger-of-death",
+          "level": 7
+        },
+        {
+          "id": "srd51:2014:spell:glyph-of-warding",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 37,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:continual-flame",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:detect-thoughts",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:speak-with-dead",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 39,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:meteor-swarm",
+          "level": 9
+        }
+      ]
+    },
+    {
+      "page": 40,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:creation",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:detect-thoughts",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:fly",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:resilient-sphere",
+          "level": 4,
+          "sourceName": "Otiluke’s Resilient Sphere"
+        }
+      ]
+    },
+    {
+      "page": 41,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dimension-door",
+          "level": 4
+        },
+        {
+          "id": "srd51:2014:spell:fear",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 43,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:continual-flame",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "page": 44,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:feather-fall",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:telekinesis",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "page": 45,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:speak-with-dead",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 47,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:creation",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:darkness",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:hypnotic-pattern",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:illusory-script",
+          "level": 1
+        },
+        {
+          "id": "phb:2014:spell:phantasmal-force",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:phantasmal-killer",
+          "level": 4
+        }
+      ]
+    }
+  ],
+  "excludedReferences": [
+    {
+      "page": 10,
+      "name": "Cure Disease",
+      "reason": "The adventure refers to a way to cure disease without identifying a separate 2014 indexed spell."
+    },
+    {
+      "page": 20,
+      "name": "Water Breathing",
+      "reason": "The named reference is a Cap of Water Breathing, not a spell."
+    },
+    {
+      "page": 24,
+      "name": "Simulacrum",
+      "reason": "The oblex produces imitations through its own trait, not the wizard spell."
+    },
+    {
+      "page": 37,
+      "name": "Resistance and Shield",
+      "reason": "The treasure list refers to armour of resistance and a sentinel shield."
+    },
+    {
+      "page": 39,
+      "name": "Scrying",
+      "reason": "The throne mosaics have their own remote-viewing rules."
+    }
+  ],
+  "localRules": [
+    {
+      "page": 9,
+      "ids": [
+        "srd51:2014:spell:plane-shift"
+      ],
+      "note": "Escape is subject to the location's planar travel restriction."
+    },
+    {
+      "page": 10,
+      "ids": [
+        "srd51:2014:spell:dispel-magic",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:spell:greater-restoration"
+      ],
+      "note": "Treating the pixelating curse requires the adventure's ability check."
+    },
+    {
+      "page": 37,
+      "ids": [
+        "srd51:2014:spell:detect-thoughts",
+        "srd51:2014:spell:speak-with-dead"
+      ],
+      "note": "The adventure supplies its own access to the figure's residual memories."
+    },
+    {
+      "page": 39,
+      "ids": [
+        "srd51:2014:spell:meteor-swarm"
+      ],
+      "note": "The cube cannon borrows an effect. It does not grant the spell to a hero."
+    },
+    {
+      "page": 47,
+      "ids": [
+        "srd51:2014:spell:creation",
+        "srd51:2014:spell:illusory-script",
+        "srd51:2014:spell:darkness"
+      ],
+      "note": "The book sets its own timing and cost. The handkerchief sets the duration of its darkness."
+    }
+  ]
+}
