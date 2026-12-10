@@ -1,0 +1,172 @@
+{
+  "ruleset": "5e-2014",
+  "publication": "The Gribbits Detective Agency Part II",
+  "source": {
+    "url": "https://media.wizards.com/2020/dnd/dragon/30/DRA30_GribbitsII.pdf",
+    "sha256": "d258dfcc4da3a9d718b895eede2c4869e82d9e7a4b572c78a8305e27607c4f2d",
+    "issue": "Dragon+ 30",
+    "pages": 16,
+    "checkedOn": "2026-12-10"
+  },
+  "pages": [
+    {
+      "page": 5,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:floating-disk",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:modify-memory",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:message",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:modify-memory",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "level": 1
+        },
+        {
+          "id": "eepc:2014:spell:create-bonfire",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:fire-bolt",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:antimagic-field",
+          "level": 8
+        },
+        {
+          "id": "srd51:2014:spell:sleep",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:mage-hand",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "page": 15,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:guiding-bolt",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 16,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dancing-lights",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:mage-hand",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:prestidigitation",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:ray-of-frost",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:alarm",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:disguise-self",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:mage-armor",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:scorching-ray",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:sleep",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:detect-thoughts",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:magic-mouth",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:counterspell",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:fly",
+          "level": 3
+        },
+        {
+          "id": "eepc:2014:spell:create-bonfire",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "sceneDifferences": [
+    {
+      "page": 2,
+      "id": "srd51:2014:item:spell-scroll",
+      "effect": "autoscript-access"
+    },
+    {
+      "page": 10,
+      "id": "srd51:2014:spell:fire-bolt",
+      "effect": "printed-DC",
+      "dc": 13
+    },
+    {
+      "page": 16,
+      "id": "srd51:2014:spell:scorching-ray",
+      "effect": "printed-circle",
+      "printedLevel": 1
+    }
+  ]
+}
