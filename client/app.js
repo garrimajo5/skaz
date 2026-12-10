@@ -1510,18 +1510,29 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const showLabel=labelBounds&&labelBounds.height+2*clearance<=bottom-top;
  const visibleTarget=showLabel?label:field;
  const targetBounds=showLabel?labelBounds:focused;
+ const description=resizeFocus&&field.matches('#class-advancement-host .advancement-feature-review > details[open] > summary')
+  ?field.nextElementSibling:null;
+ let readingMargin=0;
+ if(description){
+  const box=description.getBoundingClientRect();
+  const lineHeight=parseFloat(getComputedStyle(description).lineHeight)||0;
+  const firstLineEnd=Math.min(box.bottom,box.top+lineHeight);
+  if(lineHeight&&firstLineEnd+2*clearance-targetBounds.top<=bottom-top){
+   readingMargin=Math.max(0,firstLineEnd-targetBounds.bottom);
+  }
+ }
  const clipped=fitted
-  ?targetBounds.top-clearance<top||targetBounds.bottom+clearance>bottom
+  ?targetBounds.top-clearance<top||targetBounds.bottom+readingMargin+clearance>bottom
   :targetBounds.bottom<=top||targetBounds.top>=bottom;
  if(bottom<=top||!clipped)return;
  visibleTarget.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
- if((!clearance&&!pinned)||targetBounds.height+2*clearance>bottom-top)return;
+ if((!clearance&&!pinned&&!readingMargin)||targetBounds.height+2*clearance>bottom-top)return;
  // Native scrolling can stop behind a sticky section bar or at the edge of the focus outline.
  const revealed=visibleTarget.getBoundingClientRect();
  const visible=pinned?dialogControlViewport(content,region,field):{top,bottom};
  const offset = revealed.top-clearance<visible.top
    ? Math.floor(revealed.top-clearance-visible.top)
-   : Math.max(0,Math.ceil(revealed.bottom+clearance-visible.bottom));
+   : Math.max(0,Math.ceil(revealed.bottom+readingMargin+clearance-visible.bottom));
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';

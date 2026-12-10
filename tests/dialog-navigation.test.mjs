@@ -182,16 +182,18 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const region={scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:400})};
  let position={top:420,bottom:464};
  let fieldType='resize-enabled';
- let label=null,inlineNav=null;
+ let label=null,inlineNav=null,featureDescription=null;
  const inlineCalls=[],scrolls=[];
  const field={
   matches(selector){
    if(selector===':focus-visible')return true;
+   if(selector==='#class-advancement-host .advancement-feature-review > details[open] > summary')return Boolean(featureDescription);
    if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
    if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled';
    return false;
   },
   closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:selector==='.catalog-reader-nav'?inlineNav:null;},
+  get nextElementSibling(){return featureDescription;},
   getBoundingClientRect(){return {...position,height:position.bottom-position.top};},
   scrollIntoView(options){
    scrolls.push({...options});
@@ -298,4 +300,23 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  context.window.innerWidth=625;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(inlineCalls.length,1,'manual horizontal scrolling also keeps its position on resize');
+
+ inlineNav=null;
+ region.parentElement.getAttribute=()=>'';
+ vm.runInContext('dialogReadingFocus=null;',context);
+ position={top:348,bottom:385};
+ featureDescription={getBoundingClientRect:()=>({top:391,bottom:480})};
+ context.getComputedStyle=node=>node===featureDescription?{lineHeight:'31px'}:{outlineWidth:'2px',outlineOffset:'2px'};
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,0,'reading scroll is not forced back to the heading');
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,38,'the full first line fits below the focused summary after resizing');
+ assert.equal(context.document.activeElement,field);
+ region.parentElement.clientHeight=60;
+ position={top:26,bottom:70};
+ featureDescription.getBoundingClientRect=()=>({top:77,bottom:160});
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,0,'the title remains the priority if its first line cannot fit');
 });
