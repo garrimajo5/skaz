@@ -11777,7 +11777,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "da0a5d2e11e9af4cf9734e23dc9de098687b75cd46908022be4b20bbc04f92d8"
+    "contentSha256": "8c107dfb9cc104454a3adef57baccbdf0d2d08687052846e1b4be2c0029f2916"
   },
   {
     "id": "srd51:2014:spell:arcane-lock",
@@ -11834,7 +11834,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "053a69289be2665c25d5331cfaba3f35152151137e505d00be5af9eee3726404"
+    "contentSha256": "3738a1d5ec337e4bf5ffa035296ae05fbf5f51bcc66eb94c8a0b5f35b3f7a198"
   },
   {
     "id": "srd51:2014:spell:astral-projection",
@@ -14760,7 +14760,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "eab1f510bbe8a0f6e56377913ba8b818086362d243be46932e31f2015c3b71ce"
+    "contentSha256": "015ecbc435eb57afc4800e8e447b7106ccff1b46ff405ca2712d7f23a7bedf8d"
   },
   {
     "id": "srd51:2014:spell:invisibility",
@@ -15159,7 +15159,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded"
+    "contentSha256": "bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30"
   },
   {
     "id": "srd51:2014:spell:major-image",
