@@ -348,12 +348,6 @@
     "reason": "Добавлено правило активации предметов с командным словом"
   },
   {
-    "id": "srd51:2014:spell:resilient-sphere",
-    "fromSha256": "6cffe2e892cd56debb1a5c720a77c0402574aa9fb9b02aa83ac0cd958599d486",
-    "toSha256": "3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891",
-    "reason": "Поясняет полное укрытие и исключение для уже удерживаемой цели; открывает «Распад» в СКАЗ."
-  },
-  {
     "id": "srd51:2014:spell:telekinesis",
     "fromSha256": "e764228bf4019f176028484ebee7b7388a5ba838419ef9b5bc07ccbb8e58355c",
     "toSha256": "1544c8481476f650c151925d2a0243cd889584a4c26dbca0138dfa7961b72fda",
@@ -766,12 +760,6 @@
     "fromSha256": "8a546a9016c9c32079c5c6a4f22caa2916a3cdba4d9b193ce3eb6114e972b735",
     "toSha256": "be6dbc5be16a073fdd8af44ad766f76832a1501635a57b642906aba3691addd6",
     "reason": "Отличает возможность наблюдать от возможности действовать через вход и объясняет конец эффекта."
-  },
-  {
-    "id": "srd51:2014:spell:tiny-hut",
-    "fromSha256": "d7c62b45dd1f37d547a30559ba60470769d4240bc1bd9d2b7adcb57dbbbfc6fe",
-    "toSha256": "e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04",
-    "reason": "Различает выход участника и заклинателя, обзор и применение магии."
   },
   {
     "id": "srd51:2014:spell:arcane-eye",
@@ -1314,12 +1302,6 @@
     "reason": "Отличает конец хода, момент возврата, эфирное наблюдение и взаимодействие."
   },
   {
-    "id": "srd51:2014:spell:secret-chest",
-    "fromSha256": "fe1292bb644f5b07073d936574d3a44457bbd889c01a9f600a712671afc9a263",
-    "toSha256": "10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0",
-    "reason": "Выделяет разные действия возврата и сокрытия, накопительный риск и вместимость."
-  },
-  {
     "id": "srd51:2014:spell:creation",
     "fromSha256": "330ec9599108aa80b2633fb8c7c052304a45fe603578ebe8f419dbbcd1622b50",
     "toSha256": "ea88e5d736e5b69b91770e2d86bef383e222c0efee9ea8323266a14c12fae657",
@@ -1576,5 +1558,41 @@
     "fromSha256": "97642923647e12b08c08f9707f8df8ca41526ffb58700f45d475ebab78545f0f",
     "toSha256": "29187897264b861c606aec9489f35a399659213858e32109fb0f0598cf0c8322",
     "reason": "Учитывает круг наложения Вечного огня при пересечении с областью Тьмы."
+  },
+  {
+    "id": "srd51:2014:spell:tiny-hut",
+    "fromSha256": "e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04",
+    "toSha256": "bf90ec94db14abe5092c9c8fa5d26b959000f8bf005f951e412fdfaf6ec06dc4",
+    "reason": "PHB 2014: the caster chooses the opaque outer surface color of Tiny Hut"
+  },
+  {
+    "id": "srd51:2014:spell:tiny-hut",
+    "fromSha256": "d7c62b45dd1f37d547a30559ba60470769d4240bc1bd9d2b7adcb57dbbbfc6fe",
+    "toSha256": "bf90ec94db14abe5092c9c8fa5d26b959000f8bf005f951e412fdfaf6ec06dc4",
+    "reason": "Различает выход участника и заклинателя, обзор и применение магии. PHB 2014: the caster chooses the opaque outer surface color of Tiny Hut"
+  },
+  {
+    "id": "srd51:2014:spell:secret-chest",
+    "fromSha256": "10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0",
+    "toSha256": "c21ce3c68539dc44f868c04b461d809353c3b5cc67dc429dacdeb417331051ca",
+    "reason": "PHB 2014: the Secret Chest reappears in an unoccupied space on the ground"
+  },
+  {
+    "id": "srd51:2014:spell:secret-chest",
+    "fromSha256": "fe1292bb644f5b07073d936574d3a44457bbd889c01a9f600a712671afc9a263",
+    "toSha256": "c21ce3c68539dc44f868c04b461d809353c3b5cc67dc429dacdeb417331051ca",
+    "reason": "Выделяет разные действия возврата и сокрытия, накопительный риск и вместимость. PHB 2014: the Secret Chest reappears in an unoccupied space on the ground"
+  },
+  {
+    "id": "srd51:2014:spell:resilient-sphere",
+    "fromSha256": "3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891",
+    "toSha256": "57ddcb27c548d066ca6df6e32b168a0a4339d0425edbb197738c112d5f912cbc",
+    "reason": "PHB 2014: the size limit covers creature and object, and the sphere is only as large as its contents"
+  },
+  {
+    "id": "srd51:2014:spell:resilient-sphere",
+    "fromSha256": "6cffe2e892cd56debb1a5c720a77c0402574aa9fb9b02aa83ac0cd958599d486",
+    "toSha256": "57ddcb27c548d066ca6df6e32b168a0a4339d0425edbb197738c112d5f912cbc",
+    "reason": "Поясняет полное укрытие и исключение для уже удерживаемой цели; открывает «Распад» в СКАЗ. PHB 2014: the size limit covers creature and object, and the sphere is only as large as its contents"
   }
 ]

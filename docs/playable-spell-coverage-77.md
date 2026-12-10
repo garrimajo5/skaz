@@ -854,3 +854,9 @@ Edge подтвердил 14 строк таблицы в «Справочник
 | 6 | Отилюков ледяной шар | `srd51:2014:spell:freezing-sphere` | [2117](https://www.dndbeyond.com/spells/2117-freezing-sphere) | [2360](https://www.dndbeyond.com/spells/2360-otilukes-freezing-sphere) |
 | 6 | Дромиджево появление | `srd51:2014:spell:instant-summons` | [2158](https://www.dndbeyond.com/spells/2158-instant-summons) | [2359](https://www.dndbeyond.com/spells/2359-drawmijs-instant-summons) |
 | 7 | Великолепный особняк Морденкайнена | `srd51:2014:spell:magnificent-mansion` | [2179](https://www.dndbeyond.com/spells/2179-magnificent-mansion) | [2362](https://www.dndbeyond.com/spells/2362-mordenkainens-magnificent-mansion) |
+
+### Три именные карточки по печатному PHB 2014
+
+У «Леомундовой хижины» заклинатель выбирает цвет полностью непрозрачной внешней поверхности. «Леомундов потайной сундук» возвращается на свободное место именно на земле. «Отилюков упругий шар» ограничен Большой целью, в том числе предметом, и не больше содержимого. Печатные варианты, краткие изложения SRD и обычный поиск сопоставлены по одному стабильному ID на заклинание. Структурированные параметры и подтверждённые справки о материалах сохраняются. [Хижина](https://online.anyflip.com/tqblu/jxih/files/basic-html/page256.html) · [Сундук](https://online.anyflip.com/tqblu/jxih/files/basic-html/page255.html) · [Сфера](https://online.anyflip.com/tqblu/jxih/files/basic-html/page265.html).
+
+Пакет `named-spell-boundaries` обновляет три точные ранее выпущенные версии. Прежние пакеты сохраняют собственные цели отката. Личная карточка с таким же ID и другим текстом останавливает всю операцию. [Проверка точного перехода, материалов и поиска](../tests/named-spell-boundaries-2014.test.mjs).

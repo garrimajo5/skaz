@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:spell:tiny-hut",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Леомундова хижина",
+        "en": "Tiny Hut"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=187",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-three subset v1; проверка временных убежищ и сенсоров 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 187.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 минута. Дистанция: На себя. Компоненты: M, S, V. Длительность: 8 часов.\nНеподвижный купол радиусом 10 футов сохраняется, пока ты не покинешь область. Исходный текст говорит о девяти существах Среднего размера или меньше вместе с тобой, затем запрещает более девяти существ в области; точный подсчёт согласуй с мастером. Более крупное существо в области также срывает наложение. Существа и предметы, находившиеся внутри при наложении, проходят свободно; прочие не проходят. Заклинания и магические эффекты не проходят через купол. Внутри сухо и комфортно, можно выбрать тусклый свет или темноту; снаружи купол непрозрачен, изнутри прозрачен.\nМатериальный компонент: маленькая хрустальная бусина.\nУточнение правил 2014. Заклинатель может выбрать тусклый свет или темноту внутри. Например, союзник, который был внутри в момент сотворения, может выйти и вернуться, пока купол действует. Если выйдет сам заклинатель, купол исчезнет. Наблюдение изнутри сквозь прозрачный купол не позволяет накладывать заклинания через него.",
+      "links": [
+        "srd51:2014:mechanic:ritual-casting",
+        "srd51:2014:spell:rope-trick"
+      ],
+      "spell": {
+        "level": 3,
+        "school": "evocation",
+        "castingTime": "1 минута",
+        "range": {
+          "type": "self"
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "8 часов",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:secret-chest",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Тайный сундук",
+        "en": "Secret Chest"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=177",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-four subset v1; проверка эфира и срока созданных предметов 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 177.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 4. Накладывание: 1 действие. Дистанция: Касание. Компоненты: M, S, V. Длительность: Мгновенная.\nКасанием сундука и его копии отправляешь сундук с неживым содержимым до 12 кубических футов на Эфирный план. Действием коснись копии, чтобы вернуть сундук в свободное место в 5 футах, либо коснись обоих, чтобы спрятать снова. После 60 дней ежедневно накапливается шанс 5% окончания эффекта. Повторное наложение, уничтожение копии или прекращение действием также заканчивают эффект; сундук, оставшийся на Эфирном плане, безвозвратно теряется.\nМатериальный компонент: сундук 3×2×2 фута из редких материалов стоимостью не менее 5000 зм и Крошечная копия из тех же материалов не менее 50 зм; расход не указан.\nУточнение правил 2014. Чтобы снова спрятать большой сундук, действием коснись сундука и копии. Чтобы действием вернуть его на свободное место в 5 футах от себя, коснись только Крошечной копии. После 60 дней риск окончания растёт на 5 процентных пунктов каждый день. Если нужно прекратить эффект и сохранить сундук, сначала верни его. Вместимость 12 кубических футов относится к неживому содержимому.",
+      "links": [
+        "srd51:2014:spell:blink"
+      ],
+      "spell": {
+        "level": 4,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "Мгновенная",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:resilient-sphere",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Упругая сфера",
+        "en": "Resilient Sphere"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=175",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-four subset v1; разъяснение Sage Advice v2.7; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 175.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 4. Накладывание: 1 действие. Дистанция: 30 футов. Компоненты: M, S, V. Длительность: Концентрация, До 1 минуты.\nЗаключает Большое или меньшее существо либо предмет в сферу; несогласное существо делает спасбросок Ловкости. Материя, энергия и эффекты не проходят в обе стороны; внутри можно дышать. Сфера не получает урон, внешние атаки и эффекты не повреждают содержимое, содержимое не повреждает внешнее. Невесомую сферу можно переносить, а заключённое существо действием катит её до половины своей скорости. Если целью «Распада» становится сфера, она исчезает без вреда для содержимого.\nМатериальный компонент: полусфера прозрачного хрусталя и такая же полусфера гуммиарабика.\nРазъяснение Sage Advice для правил 2014. Сфера даёт полное укрытие. Заклинатель внутри может продолжать удерживать цель, которую уже захватил «Телекинезом», но не может выбрать новую цель снаружи через сферу.",
+      "links": [
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:cover",
+        "srd51:2014:spell:disintegrate"
+      ],
+      "spell": {
+        "level": 4,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    }
+  ]
+}

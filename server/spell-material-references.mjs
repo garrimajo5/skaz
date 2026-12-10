@@ -2,9 +2,12 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='98eb9059063c5bd07dc2e2c86e25455217dfcefdbd12ba8a6d8d39403437ffee';
+export const reviewedMaterialSetSha256='7b6e48878adb36de8a33f94eecd0ad8d2c9f08b62235325fefa77ed5c331cdf8';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ 'srd51:2014:spell:tiny-hut':'e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04',
+ 'srd51:2014:spell:secret-chest':'10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0',
+ 'srd51:2014:spell:resilient-sphere':'3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891',
  'srd51:2014:spell:suggestion':'7e1a29f8a2c167939aaedf881b6e15f849459f2feb31f0118a1ef75263fee574',
  'srd51:2014:spell:find-familiar':'c6941d7347eea6ed183291af68869be424a3c19d3ae8b7e1c080fce635da49c0',
  'srd51:2014:spell:continual-flame':'97642923647e12b08c08f9707f8df8ca41526ffb58700f45d475ebab78545f0f',
