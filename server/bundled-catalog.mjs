@@ -36,6 +36,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-wizard-spellbook-preparation.json',
     'legacy-2014-class-spell-recovery.json',
     'legacy-2014-artificer-published-corrections.json',
+    'legacy-2014-artificer-eberron-errata.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
