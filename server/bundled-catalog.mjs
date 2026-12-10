@@ -34,6 +34,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-spell-resolution.json',
     'legacy-2014-spell-range-duration-slots.json',
     'legacy-2014-wizard-spellbook-preparation.json',
+    'legacy-2014-class-spell-recovery.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
