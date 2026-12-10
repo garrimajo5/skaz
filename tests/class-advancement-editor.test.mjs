@@ -530,7 +530,7 @@ test('missing feature description remains visible with manual review and no inve
  assert.equal(walk(e.root).filter(n=>n.tagName==='a').length,0);
 });
 
-test('two required feature checks give guidance independently with their explanations expanded',async()=>{
+test('each required feature guide opens the missing explanation without confirming it',async()=>{
  const e=environment(),previews=[];
  const keys=['Reckless Attack','Danger Sense'];
  const names=['Безрассудная атака','Чувство опасности'];
@@ -542,7 +542,8 @@ test('two required feature checks give guidance independently with their explana
  const go=e.button('К непроверенному умению');
  const alert=walk(e.root).find(node=>node.role==='alert');
  const boxes=walk(e.root).filter(node=>node.type==='checkbox');
- for(const details of walk(e.root).filter(node=>node.tagName==='details'))details.open=true;
+ const explanations=walk(e.root).filter(node=>node.tagName==='details');
+ assert.ok(explanations.every(details=>!details.open));
  for(const [index,name]of names.entries()){
   check.focus();
   await check.onclick();
@@ -551,7 +552,10 @@ test('two required feature checks give guidance independently with their explana
   assert.equal(go.hidden,false);
   assert.equal(previews.length,0);
   go.onclick();
-  assert.equal(e.document.activeElement,boxes[index]);
+  assert.equal(explanations[index].open,true);
+  assert.equal(e.document.activeElement,explanations[index].children[0]);
+  assert.equal(boxes[index].checked??false,false);
+  assert.ok(explanations.slice(index+1).every(details=>!details.open));
   boxes[index].checked=true;
   boxes[index].emit('change');
   assert.equal(go.hidden,true);
