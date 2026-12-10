@@ -546,7 +546,7 @@ nav i[hidden]{display:none}
 }
 
 /* A software keyboard reduces the visible area without resizing the page. */
-#dialog[data-dialog-viewport] {
+#dialog[open][data-dialog-viewport] {
  position: fixed;
  inset-block-start: calc(var(--dialog-visible-top) + 4px);
  inset-block-end: auto;
