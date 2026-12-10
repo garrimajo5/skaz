@@ -53,7 +53,7 @@ test('the 2014 Monodrone and 2018 Merregon are reviewed base creatures and searc
     size: 'medium', type: 'fiend', armorClass: 16, hitPoints: 45, speed: { walk: 30 },
     abilities: { str: 18, dex: 14, con: 17, int: 6, wis: 12, cha: 8 }, challenge: '4', xp: 1100,
   });
-  assert.match(merregon.text, /от немагических атак непосеребрённым оружием/);
+  assert.match(merregon.text, /от немагических атак, кроме атак посеребрённым оружием/);
   assert.match(merregon.text, /Дважды атакует алебардой.*60 футов.*союзное исчадие.*опасности 6 или выше.*трижды/);
   assert.match(merregon.text, /Тяжёлый арбалет.*\+4.*100\/400 футов.*7 \(1к10 \+ 2\)/);
   assert.match(merregon.text, /Реакцией принимает на себя попадание.*другому исчадию в пределах 5 футов/);
