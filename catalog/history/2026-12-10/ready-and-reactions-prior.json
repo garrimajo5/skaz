@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:reactions",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Реакции",
+        "en": "Reactions"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=91",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz combat rules v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 91.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nРеакция — ответ на определённый триггер в свой или чужой ход, если правило даёт такую возможность.\nПосле использования реакция вновь доступна только в начале твоего следующего хода. Прерванное существо затем продолжает свой ход.\nСправка: действия, броски и ресурсы не применяются автоматически.",
+      "links": [],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Реакция — ответ на определённый триггер в свой или чужой ход, если правило даёт такую возможность.",
+          "После использования реакция вновь доступна только в начале твоего следующего хода. Прерванное существо затем продолжает свой ход."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ready",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Подготовленное действие",
+        "en": "Ready"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=93",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz combat rules v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 93, 94.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nДействием в свой ход выбери воспринимаемый триггер и ответное действие либо перемещение до своей скорости. Возможность действует до начала твоего следующего хода.\nКогда триггер завершится, можешь потратить реакцию на ответ или проигнорировать его. Реакция должна быть доступна.\nДля подготовки заклинания его накладывают обычным образом, удерживая энергию до выпуска реакцией. Допустимо только время накладывания 1 действие; удержание требует концентрации, даже если сам эффект её не требует.\nПотеря концентрации рассеивает подготовленное заклинание без эффекта. Подготовка другого заклинания прекращает прежнюю концентрацию.\nСправка: действия, броски и ресурсы не применяются автоматически.",
+      "links": [
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:concentration"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действием в свой ход выбери воспринимаемый триггер и ответное действие либо перемещение до своей скорости. Возможность действует до начала твоего следующего хода.",
+          "Когда триггер завершится, можешь потратить реакцию на ответ или проигнорировать его. Реакция должна быть доступна.",
+          "Для подготовки заклинания его накладывают обычным образом, удерживая энергию до выпуска реакцией. Допустимо только время накладывания 1 действие; удержание требует концентрации, даже если сам эффект её не требует.",
+          "Потеря концентрации рассеивает подготовленное заклинание без эффекта. Подготовка другого заклинания прекращает прежнюю концентрацию."
+        ]
+      }
+    }
+  ]
+}

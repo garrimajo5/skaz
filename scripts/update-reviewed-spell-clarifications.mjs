@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'ready-and-reactions': 'history/2026-12-10/ready-and-reactions-prior.json',
   'phb-errata-targets-and-timing': 'history/2026-12-10/phb-errata-targets-and-timing-prior.json',
   'phb-errata-main-rules': 'history/2026-12-10/phb-errata-main-rules-prior.json',
   'heroes-feast-phb-errata': 'history/2026-12-10/heroes-feast-phb-errata-prior.json',
@@ -273,6 +274,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'ready-and-reactions': ['srd51:2014:mechanic:reactions', 'srd51:2014:mechanic:ready'],
   'phb-errata-targets-and-timing': [
     'srd51:2014:spell:sanctuary',
     'srd51:2014:spell:unseen-servant',
