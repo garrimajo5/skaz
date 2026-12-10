@@ -71,7 +71,7 @@ test('exploration subset preserves material exceptions, rituals and familiar lim
  assert.deepEqual(get('Illusory Script').spell.components,['M','S']);assert.equal(get('Illusory Script').spell.ritual,true);assert.match(get('Illusory Script').text,/10 зм, расходуются/);
  assert.match(get('Identify').text,/100 зм/);assert.match(get('Identify').text,/не указывает расход/);assert.equal(get('Identify').spell.castingTime,'1 минута');
  assert.equal(get('Find Familiar').spell.castingTime,'1 час');assert.equal(get('Find Familiar').spell.ritual,true);assert.match(get('Find Familiar').text,/своей реакцией/);assert.match(get('Find Familiar').text,/только один фамильяр/);assert.match(get('Find Familiar').text,/100 футов/);
- assert.equal(get('Grease').spell.concentration,false);assert.equal(get('Fog Cloud').spell.concentration,true);assert.equal(get('Sanctuary').spell.castingTime,'1 бонусное действие');assert.match(get('Sanctuary').text,/Эффекты по области не блокируются/);assert.match(get('Goodberry').text,/24 часа/);
+ assert.equal(get('Grease').spell.concentration,false);assert.equal(get('Fog Cloud').spell.concentration,true);assert.equal(get('Sanctuary').spell.castingTime,'1 бонусное действие');assert.match(get('Sanctuary').text,/не защищает от эффектов по области/);assert.match(get('Goodberry').text,/24 часа/);
  const s=openStore(':memory:');try{const before=s.read(),p=s.catalog.previewBundled();s.catalog.installBundled({version:p.version});assert.equal(s.catalog.importEntries(pack,{apply:true}).unchanged,18);
  const first=s.catalog.spellInventory().entries.filter(e=>e.level===1);assert.equal(first.length,49);assert.ok(first.every(e=>e.status==='installed'));assert.deepEqual(s.read(),before);
  }finally{s.close();}
