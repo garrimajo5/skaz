@@ -321,19 +321,21 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #sheet-form :is(input,select,button)),
 #sheet-form :is(.sheet-counter label,.sheet-counter button,#counter-add){scroll-margin-block:6px}
 @media (max-height: 600px), (max-width: 600px) {
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"], [aria-labelledby="session-list-title"], [aria-labelledby="session-list-error-title"], [aria-labelledby="session-start-title"], [aria-labelledby="session-started-title"], [aria-labelledby="history-title"], [aria-labelledby="data-settings-title"], [aria-labelledby="saved-drafts-title"], [aria-labelledby="active-import-preview-title"]):not([data-dialog-viewport]) > #dialog-content {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"], [aria-labelledby="session-list-title"], [aria-labelledby="session-list-error-title"], [aria-labelledby="session-start-title"], [aria-labelledby="session-started-title"], [aria-labelledby="history-title"], [aria-labelledby="data-settings-title"], [aria-labelledby="saved-drafts-title"], [aria-labelledby="active-import-preview-title"], [aria-labelledby="campaigns-list-title"], [aria-labelledby="campaigns-list-error-title"], [aria-labelledby="campaigns-list-loading-title"], [aria-labelledby="new-campaign-title"], [aria-labelledby="new-campaign-character-title"]):not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch) + 22px);
  }
  :is(#history-title,#data-settings-title,#saved-drafts-title) { margin-inline-end:0; }
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"], [aria-labelledby="session-list-title"], [aria-labelledby="session-list-error-title"], [aria-labelledby="session-start-title"], [aria-labelledby="session-started-title"], [aria-labelledby="history-title"], [aria-labelledby="data-settings-title"], [aria-labelledby="saved-drafts-title"], [aria-labelledby="active-import-preview-title"]):not([data-dialog-viewport]) > .dialog-close {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"], [aria-labelledby="campaign-editor-title"], [aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"], [aria-labelledby="archive-title"], [aria-labelledby="archive-error-title"], [aria-labelledby="session-list-title"], [aria-labelledby="session-list-error-title"], [aria-labelledby="session-start-title"], [aria-labelledby="session-started-title"], [aria-labelledby="history-title"], [aria-labelledby="data-settings-title"], [aria-labelledby="saved-drafts-title"], [aria-labelledby="active-import-preview-title"], [aria-labelledby="campaigns-list-title"], [aria-labelledby="campaigns-list-error-title"], [aria-labelledby="campaigns-list-loading-title"], [aria-labelledby="new-campaign-title"], [aria-labelledby="new-campaign-character-title"]):not([data-dialog-viewport]) > .dialog-close {
   inline-size: var(--touch);
   block-size: var(--touch);
   padding:0;
  }
 }
 .active-import-preview h2 { overflow-wrap:anywhere; }
-.active-import-preview .dialog-actions { flex-wrap:wrap; }
-.active-import-preview .dialog-actions > button { min-inline-size:0; }
+:is(.active-import-preview,.campaign-setup-form) .dialog-actions { flex-wrap:wrap; }
+:is(.active-import-preview,.campaign-setup-form) .dialog-actions > button { flex:1 1 max-content; min-inline-size:0; }
+.campaign-picker .panel h3 { overflow-wrap:anywhere; }
+.campaign-picker #new-character { max-inline-size:100%; }
 #data-settings-view fieldset,
 #data-settings-view .settings-actions > *,
 #data-settings-view .file-label input,
@@ -342,6 +344,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #saved-drafts-view .list-row > strong { overflow-wrap:anywhere; }
 #saved-drafts-view .list-row > button { flex-shrink:0; }
 @media (max-width: 420px) {
+  :is(.active-import-preview,.campaign-setup-form) .dialog-actions > button { padding-inline:8px; }
   #saved-drafts-view .list-row { flex-wrap:wrap; }
   #saved-drafts-view .list-row > strong { flex-basis:100%; }
   #proposal-review > .dialog-actions > button { padding-inline: 6px; }

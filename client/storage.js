@@ -843,10 +843,12 @@ const SkazStorage = (() => {
     needsTransferFile:()=>pending?.operation==='campaign-import'&&!pending.file,
     historyScreen:showResourceHistory,
   };
+  const campaignListBack='<button type="button" id="back-to-campaign-list">К списку кампаний</button>';
   function newCharacter() {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     const key=snapshotKey(),campaignId=activeContext.campaignId,characterId=crypto.randomUUID();
-    modal(`<div class="overline">ДЕМО-ШАБЛОН · БАРД 5 УРОВНЯ</div><h2>Новый персонаж</h2><p>Кампания: ${esc(state.profile.campaign)}. Отдельные ресурсы, заметки, инвентарь и список заклинаний. Журнал сессии, задания и карта общие. Новый персонаж начнёт с ресурсов примера: 28/38 хитов и 124 зм; имущество и личные записи не копируются. Это ещё не конструктор классов.</p><form id="character-form"><label for="character-name">Имя</label><input id="character-name" required maxlength="80"><label for="character-tagline">Краткое описание</label><input id="character-tagline" maxlength="160"><div class="dialog-actions"><button type="submit" class="primary">Создать и выбрать</button></div></form>`);
+    modal(`<div class="overline">ДЕМО-ШАБЛОН · БАРД 5 УРОВНЯ</div><h2 id="new-campaign-character-title">Новый персонаж</h2><p>Кампания: ${esc(state.profile.campaign)}. Отдельные ресурсы, заметки, инвентарь и список заклинаний. Журнал сессии, задания и карта общие. Новый персонаж начнёт с ресурсов примера: 28/38 хитов и 124 зм; имущество и личные записи не копируются. Это ещё не конструктор классов.</p><form id="character-form" class="campaign-setup-form" data-fit-dialog-viewport><label for="character-name">Имя</label><input id="character-name" required maxlength="80"><label for="character-tagline">Краткое описание</label><input id="character-tagline" maxlength="160"><div class="dialog-actions"><button type="submit" class="primary">Создать и выбрать</button>${campaignListBack}</div></form>`,{revealFocusOnResize:true});
+    $('#back-to-campaign-list').onclick=()=>campaigns('#new-character');
     $('#character-form').onsubmit=async event=>{
       event.preventDefault();if(key!==snapshotKey())return toast('Игра изменилась. Открой форму заново.');
       const profile={name:$('#character-name').value.trim(),tagline:$('#character-tagline').value.trim()};
@@ -854,10 +856,10 @@ const SkazStorage = (() => {
       try{await campaignCommand('character-create',{campaignId,characterId,template:'bard5-demo',profile});}catch(error){toast(error.message);}
     };
   }
-  async function campaigns() {
+  async function campaigns(returnFocus=null) {
     if (demo || status !== 'ready') return toast('Кампании доступны после подключения и сохранения черновика');
     const key=snapshotKey();
-    modal('<h2>Твои кампании</h2><p role="status">Загружаем список…</p>');
+    modal('<section data-fit-dialog-viewport><h2 id="campaigns-list-loading-title">Твои кампании</h2><p role="status">Загружаем список…</p></section>',{revealFocusOnResize:true});
     const dialog=document.getElementById('dialog'), content=document.getElementById('dialog-content');
     const loading=content.firstElementChild;
     const stillLoading=()=>document.getElementById('dialog')===dialog&&dialog.open&&
@@ -865,7 +867,12 @@ const SkazStorage = (() => {
     try {
       const data = await request('/api/campaigns');
       if(!stillLoading())return;
-      modal(`<div class="overline">D&D 2014 · КАМПАНИИ</div><h2>Кампании и персонажи</h2><p>Выбран: ${esc(state.profile.name)}. Выбор героя сохраняется в этой вкладке и не переключает другие окна. Ресурсы и личные записи у каждого персонажа свои, журнал сессии, задания и карта — общие.</p><div class="settings-actions">${data.campaigns.map((game,index)=>`<section class="panel"><h3>${esc(game.name)}</h3><div class="character-choices">${game.characters.map((character,ci)=>`<button data-select-character="${index}:${ci}" ${character.id===activeContext?.characterId?'disabled':''}>${esc(character.name)}${character.id===activeContext?.characterId?' · Выбран':' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span>'}</button>`).join('')}</div>${game.id===activeContext?.campaignId?'<button id="new-character"><span class="ui-inline-icon" data-ui-icon="add"></span> Персонаж из демо-шаблона</button>':''}</section>`).join('')}<button id="new-campaign" class="primary">Новая кампания из демо-шаблона</button></div>`);
+      const keepCloseFocus=document.activeElement?.matches?.('.dialog-close');
+      modal(`<section class="campaign-picker" data-fit-dialog-viewport><div class="overline">D&D 2014 · КАМПАНИИ</div><h2 id="campaigns-list-title">Кампании и персонажи</h2><p>Выбран: ${esc(state.profile.name)}. Выбор героя сохраняется в этой вкладке и не переключает другие окна. Ресурсы и личные записи у каждого персонажа свои, журнал сессии, задания и карта — общие.</p><div class="settings-actions">${data.campaigns.map((game,index)=>`<section class="panel"><h3>${esc(game.name)}</h3><div class="character-choices">${game.characters.map((character,ci)=>`<button data-select-character="${index}:${ci}" ${character.id===activeContext?.characterId?'disabled':''}>${esc(character.name)}${character.id===activeContext?.characterId?' · Выбран':' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span>'}</button>`).join('')}</div>${game.id===activeContext?.campaignId?'<button id="new-character"><span class="ui-inline-icon" data-ui-icon="add"></span> Персонаж из демо-шаблона</button>':''}</section>`).join('')}<button id="new-campaign" class="primary">Новая кампания из демо-шаблона</button></div></section>`,{retainView:keepCloseFocus,revealFocusOnResize:true});
+      if(returnFocus&&!keepCloseFocus){
+        $(returnFocus).focus({preventScroll:true});
+        revealWorkspaceDialogControl({resized:true});
+      }
       $$('[data-select-character]').forEach(button=>button.onclick=async()=>{
         if(key!==snapshotKey())return toast('Игра изменилась. Открой список заново.');
         const [gi,ci]=button.dataset.selectCharacter.split(':').map(Number),game=data.campaigns[gi],character=game.characters[ci];
@@ -874,7 +881,8 @@ const SkazStorage = (() => {
       });
       if($('#new-character'))$('#new-character').onclick=newCharacter;
       $('#new-campaign').onclick = () => {
-        modal('<div class="overline">ДЕМО-ШАБЛОН · БАРД 5 УРОВНЯ</div><h2>Новое приключение</h2><p>Новая игра начнётся с ресурсов демо-барда, восьми примеров заклинаний и демонстрационных сюжета, заданий и карты. Твои записи из текущей кампании не копируются.</p><form id="create-campaign-form"><label for="new-campaign-name">Название кампании</label><input id="new-campaign-name" maxlength="120" required><label for="new-hero-name">Имя персонажа</label><input id="new-hero-name" maxlength="80" required><div class="dialog-actions"><button type="submit" class="primary">Создать и открыть</button></div></form>');
+        modal('<div class="overline">ДЕМО-ШАБЛОН · БАРД 5 УРОВНЯ</div><h2 id="new-campaign-title">Новое приключение</h2><p>Новая игра начнётся с ресурсов демо-барда, восьми примеров заклинаний и демонстрационных сюжета, заданий и карты. Твои записи из текущей кампании не копируются.</p><form id="create-campaign-form" class="campaign-setup-form" data-fit-dialog-viewport><label for="new-campaign-name">Название кампании</label><input id="new-campaign-name" maxlength="120" required><label for="new-hero-name">Имя персонажа</label><input id="new-hero-name" maxlength="80" required><div class="dialog-actions"><button type="submit" class="primary">Создать и открыть</button>'+campaignListBack+'</div></form>',{revealFocusOnResize:true});
+        $('#back-to-campaign-list').onclick=()=>campaigns('#new-campaign');
         $('#create-campaign-form').onsubmit = async event => {
           event.preventDefault();
           const campaign = $('#new-campaign-name').value.trim(), name = $('#new-hero-name').value.trim();
@@ -884,7 +892,10 @@ const SkazStorage = (() => {
         };
       };
     } catch {
-      if(stillLoading())modal('<h2>Не удалось загрузить кампании</h2><p>Проверь соединение и открой список снова.</p>');
+      if(!stillLoading())return;
+      const keepCloseFocus=document.activeElement?.matches?.('.dialog-close');
+      modal('<section data-fit-dialog-viewport><h2 id="campaigns-list-error-title">Не удалось загрузить кампании</h2><p role="alert">Проверь соединение.</p><button type="button" id="retry-campaign-list">Повторить</button></section>',{retainView:keepCloseFocus,revealFocusOnResize:true});
+      $('#retry-campaign-list').onclick=()=>campaigns(returnFocus);
     }
   }
   const inventoryAccessDenied=status=>[401,403,404].includes(status);
