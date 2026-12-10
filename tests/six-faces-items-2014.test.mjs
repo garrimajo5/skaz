@@ -56,7 +56,7 @@ test('the 2014 items link to unchanged spells and install only when the reviewed
   assert.match(book.text, /48 часов за 7 дней.*Харизмы СЛ 17/);
   assert.match(book.text, /Действием используй заклинание из книги, СЛ 17/);
   assert.equal(cloth.item.charges, undefined);
-  assert.match(cloth.text, /высотой 100 футов и диаметром 1000 футов/);
+  assert.match(cloth.text, /высотой 100 футов и диаметром 1000 футов. Платок находится в центре цилиндра/);
   assert.match(cloth.text, /пока кто-нибудь не поднимет платок/);
   assert.match(cloth.text, /Туман исчезает, когда существо забирает платок/);
   assert.equal(spells[0].spell.castingTime, '1 минута');
