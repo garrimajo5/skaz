@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'grapple-shove-incapacitated': 'history/2026-12-11/grapple-shove-incapacitated-prior.json',
   'item-spell-context': 'history/2026-12-10/item-spell-context-prior.json',
   'components-and-concentration': 'history/2026-12-10/components-and-concentration-prior.json',
   'ritual-and-casting': 'history/2026-12-10/ritual-and-casting-prior.json',
@@ -277,6 +278,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'grapple-shove-incapacitated': ['srd51:2014:mechanic:grappling','srd51:2014:mechanic:shoving'],
   'item-spell-context': ['srd51:2014:mechanic:spells-from-items', 'srd51:2014:item:staff-of-fire'],
   'components-and-concentration': ['srd51:2014:mechanic:concentration', 'srd51:2014:mechanic:spell-components'],
   'ritual-and-casting': ['srd51:2014:mechanic:ritual-casting', 'srd51:2014:mechanic:longer-casting'],

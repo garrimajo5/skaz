@@ -1744,5 +1744,17 @@
     "fromSha256": "61dcfb0fb37a5e5f7602066f3d3b259e2fe168227db5a2e5057668d25f11f53b",
     "toSha256": "9079a18ef965fca03b9ac6acd1bc72f20ae574e7fe0904fe46cc5a7b25a42626",
     "reason": "Примеры кругов, собственной и фиксированной СЛ, концентрации и заряда предметов 2014."
+  },
+  {
+    "id": "srd51:2014:mechanic:grappling",
+    "fromSha256": "e46677027fecb1d5cd5e3860cc68bc54b34933113237cc8656cf2e0be5040850",
+    "toSha256": "9544a171e11cc29489b6313a9bb51d52229fc0b2c1cd42abf4070a3c3776dc39",
+    "reason": "PHB 2014 errata v3.0: eligible incapacitated targets are grappled or shoved without the contest."
+  },
+  {
+    "id": "srd51:2014:mechanic:shoving",
+    "fromSha256": "c181d3b0046b0055965410b629ac17ac34e5b630697072755f7e3ece6b81a481",
+    "toSha256": "34c48db38fc6af9ac05340c21f0cb06cac5d9d06884682262df869b41b7fe8ce",
+    "reason": "PHB 2014 errata v3.0: eligible incapacitated targets are grappled or shoved without the contest."
   }
 ]

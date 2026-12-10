@@ -90,7 +90,7 @@
   "completeGameCatalog": false,
   "limitations": [
     "Selected base rules, not all combat options, class features or exceptions.",
-    "Grappling and shoving use contested checks from 2014, not 2024 saving throws.",
+    "The 2014 contest is skipped for an eligible incapacitated target, as clarified in PHB 2014 errata v3.0, pp. 195–196.",
     "Reference summaries only; initiative, reactions, attacks and resource spending are not automated."
   ]
 }
