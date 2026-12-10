@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'phb-errata-targets-and-timing': 'history/2026-12-10/phb-errata-targets-and-timing-prior.json',
   'phb-errata-main-rules': 'history/2026-12-10/phb-errata-main-rules-prior.json',
   'heroes-feast-phb-errata': 'history/2026-12-10/heroes-feast-phb-errata-prior.json',
   'named-spell-limits': 'history/2026-12-10/named-spell-limits-prior.json',
@@ -198,10 +199,16 @@ const priorFiles = {
 };
 const intermediateVersions = {
   'phb-spell-boundaries': [{
+    ids: ["srd51:2014:spell:sanctuary","srd51:2014:spell:levitate"], snapshot: priorFiles['phb-errata-targets-and-timing'],
+    upgrades: 'history/2026-12-10/phb-errata-targets-and-timing-historic-upgrades.json',
+  }, {
     ids: ["srd51:2014:spell:contagion"], snapshot: priorFiles['phb-errata-main-rules'],
     upgrades: 'history/2026-12-10/phb-errata-main-rules-historic-upgrades.json',
   }],
-  [areaEffectsBatch]: [{ ids: ['srd51:2014:spell:black-tentacles'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
+  [areaEffectsBatch]: [{
+    ids: ["srd51:2014:spell:sleet-storm"], snapshot: priorFiles['phb-errata-targets-and-timing'],
+    upgrades: 'history/2026-12-10/phb-errata-targets-and-timing-historic-upgrades.json',
+  }, { ids: ['srd51:2014:spell:black-tentacles'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
   'named-spell-choices': [{ ids: ['srd51:2014:spell:magnificent-mansion'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
   'false-aura-and-physical-illusions': [{ ids: ['srd51:2014:spell:arcanists-magic-aura'], snapshot: priorFiles['named-spell-choices'], upgrades: 'history/2026-12-10/named-spell-choices-historic-upgrades.json' }],
   'arcane-hand-and-strength-effects': [{ ids: ['srd51:2014:spell:arcane-hand'], snapshot: priorFiles['named-spell-choices'], upgrades: 'history/2026-12-10/named-spell-choices-historic-upgrades.json' }],
@@ -222,6 +229,9 @@ const intermediateVersions = {
   }],
   [greaterSteedBatch]: [{ ids: ['legacy:2014:spell:find-greater-steed'], snapshot: priorFiles[mountedCombatBatch] }],
   'phb-targets-and-summons': [{
+    ids: ["srd51:2014:spell:unseen-servant"], snapshot: priorFiles['phb-errata-targets-and-timing'],
+    upgrades: 'history/2026-12-10/phb-errata-targets-and-timing-historic-upgrades.json',
+  }, {
     ids: ["srd51:2014:spell:acid-splash"], snapshot: priorFiles['phb-errata-main-rules'],
     upgrades: 'history/2026-12-10/phb-errata-main-rules-historic-upgrades.json',
   }, {
@@ -263,6 +273,12 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'phb-errata-targets-and-timing': [
+    'srd51:2014:spell:sanctuary',
+    'srd51:2014:spell:unseen-servant',
+    'srd51:2014:spell:levitate',
+    'srd51:2014:spell:sleet-storm',
+  ],
   'phb-errata-main-rules': [
     'srd51:2014:spell:acid-splash',
     'srd51:2014:spell:color-spray',

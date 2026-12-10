@@ -84,12 +84,6 @@
     "reason": "Разделены обычное сотворение при 1–10 и потеря отложенного заклинания, если его не удалось завершить."
   },
   {
-    "id": "srd51:2014:spell:sleet-storm",
-    "fromSha256": "9454fcb828b8a753838b4a3574ec1fde3e433de3bbd9658b387d392cf4231e2f",
-    "toSha256": "5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7",
-    "reason": "Учтены исправление Книги игрока 2014 и разъяснение Sage Advice о первом входе в область"
-  },
-  {
     "id": "srd51:2014:spell:find-familiar",
     "fromSha256": "e0dd694f82829cd9392cc488fdd4818149c20a7113cbf255d369efd49559d7d6",
     "toSha256": "dd54975c42102f1322ad3c822ce8367b6bdf5ef109375b92fc39d839ef781896",
@@ -100,24 +94,6 @@
     "fromSha256": "c6b9f544452dff714ca73af5da527f1d8d59bbf33fed14a975786b5edce2c92d",
     "toSha256": "6a8003490c9f23ab09300044a6415d247ff21ae6e5c7f0970038358e9fcb9fbd",
     "reason": "Двусторонняя телепатия явно указана по исправлению PHB 2014. Добавлена ссылка на бой верхом из SRD 5.1."
-  },
-  {
-    "id": "srd51:2014:spell:unseen-servant",
-    "fromSha256": "014ace68d133b9d0d5790c0e461f1ba3912f7cb16d7cbc030bd285f20c94c2c6",
-    "toSha256": "03bd176c63419a365161c3c0d2d18e704eb9be62e97d17e4748c33e4c2f64506",
-    "reason": "Указан Средний размер силы по исправлению PHB 2014."
-  },
-  {
-    "id": "srd51:2014:spell:levitate",
-    "fromSha256": "ec84729a9cb231d4ad54c5fc195b9e8a91b4643585720263bc9cb679961e5c4d",
-    "toSha256": "e48a45edd48e75d502d1496067d36bcf3ee1767f4662a947779e8173a25cf746",
-    "reason": "Указано ограничение на закреплённые предметы из исправления PHB 2014."
-  },
-  {
-    "id": "srd51:2014:spell:sanctuary",
-    "fromSha256": "c94bed5038e613b4c03b4db8008ec49425014fad3dba8f482a20194b4fa2763a",
-    "toSha256": "28c39edd9e897ec41452d817d3b09b2d1ac6ec0d272756cf44bb0a161468e58e",
-    "reason": "Показано дополнительное условие окончания защиты из исправления PHB 2014."
   },
   {
     "id": "srd51:2014:spell:darkvision",
@@ -232,12 +208,6 @@
     "fromSha256": "ba12487ffc8e086e013af2b4529e4417294fd2db5302fa7b32ef06d317ae2acc",
     "toSha256": "d84116891da019c6b98764f9dc8af951e57a6fcbeb4455220c1d7bfd8d37b422",
     "reason": "2014 Sage Advice: distinguish entering an area from an area moving to the creature"
-  },
-  {
-    "id": "srd51:2014:spell:sleet-storm",
-    "fromSha256": "418a33da975a8beba6e4deca918bbc04be42cd67db4710e2a08fbe26114b7ebc",
-    "toSha256": "5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7",
-    "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область"
   },
   {
     "id": "srd51:2014:spell:cloudkill",
@@ -1672,5 +1642,59 @@
     "fromSha256": "dc977a65fdc09472488b003c38b3af3dfda434af2d26529eb1b12b0e81faebca",
     "toSha256": "69532080edfbeb9685e6c83b23f11ac8b409b580d871b1c4e9470d1b12e4a3ad",
     "reason": "Отдельно изложено исправление PHB 2014 о стадии отравления и выборе болезни после трёх провалов. PHB 2014 errata: place the poisoned stage before the chosen disease"
+  },
+  {
+    "id": "srd51:2014:spell:sanctuary",
+    "fromSha256": "28c39edd9e897ec41452d817d3b09b2d1ac6ec0d272756cf44bb0a161468e58e",
+    "toSha256": "a64bfadae842f8e1d5fa579754e5186dbd5e6e31c68a88043193abb03a9f4e92",
+    "reason": "PHB 2014 errata: deal damage to another creature as a separate cause of ending Sanctuary"
+  },
+  {
+    "id": "srd51:2014:spell:sanctuary",
+    "fromSha256": "c94bed5038e613b4c03b4db8008ec49425014fad3dba8f482a20194b4fa2763a",
+    "toSha256": "a64bfadae842f8e1d5fa579754e5186dbd5e6e31c68a88043193abb03a9f4e92",
+    "reason": "Показано дополнительное условие окончания защиты из исправления PHB 2014. PHB 2014 errata: deal damage to another creature as a separate cause of ending Sanctuary"
+  },
+  {
+    "id": "srd51:2014:spell:unseen-servant",
+    "fromSha256": "03bd176c63419a365161c3c0d2d18e704eb9be62e97d17e4748c33e4c2f64506",
+    "toSha256": "aa7a69f85cf5acf4b267fd24a493dd789b0ba21fe6a44f5b4188724be5dbb236",
+    "reason": "PHB 2014 errata: describe the Medium shapeless force in the main text"
+  },
+  {
+    "id": "srd51:2014:spell:unseen-servant",
+    "fromSha256": "014ace68d133b9d0d5790c0e461f1ba3912f7cb16d7cbc030bd285f20c94c2c6",
+    "toSha256": "aa7a69f85cf5acf4b267fd24a493dd789b0ba21fe6a44f5b4188724be5dbb236",
+    "reason": "Указан Средний размер силы по исправлению PHB 2014. PHB 2014 errata: describe the Medium shapeless force in the main text"
+  },
+  {
+    "id": "srd51:2014:spell:levitate",
+    "fromSha256": "e48a45edd48e75d502d1496067d36bcf3ee1767f4662a947779e8173a25cf746",
+    "toSha256": "a56dfe9f41f0c4f9fce74ea1e156febf32c3e31d1285e4decdf1887dea38f24f",
+    "reason": "PHB 2014 errata: restrict objects to loose objects in the main text"
+  },
+  {
+    "id": "srd51:2014:spell:levitate",
+    "fromSha256": "ec84729a9cb231d4ad54c5fc195b9e8a91b4643585720263bc9cb679961e5c4d",
+    "toSha256": "a56dfe9f41f0c4f9fce74ea1e156febf32c3e31d1285e4decdf1887dea38f24f",
+    "reason": "Указано ограничение на закреплённые предметы из исправления PHB 2014. PHB 2014 errata: restrict objects to loose objects in the main text"
+  },
+  {
+    "id": "srd51:2014:spell:sleet-storm",
+    "fromSha256": "5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7",
+    "toSha256": "85675ebddaf70fd7723421641e6add610dd2280ba77b4fd7f37e06e5d8371dae",
+    "reason": "PHB 2014 errata and Sage Advice: distinguish first entry, start of own turn, and the concentration check"
+  },
+  {
+    "id": "srd51:2014:spell:sleet-storm",
+    "fromSha256": "9454fcb828b8a753838b4a3574ec1fde3e433de3bbd9658b387d392cf4231e2f",
+    "toSha256": "85675ebddaf70fd7723421641e6add610dd2280ba77b4fd7f37e06e5d8371dae",
+    "reason": "Учтены исправление Книги игрока 2014 и разъяснение Sage Advice о первом входе в область PHB 2014 errata and Sage Advice: distinguish first entry, start of own turn, and the concentration check"
+  },
+  {
+    "id": "srd51:2014:spell:sleet-storm",
+    "fromSha256": "418a33da975a8beba6e4deca918bbc04be42cd67db4710e2a08fbe26114b7ebc",
+    "toSha256": "85675ebddaf70fd7723421641e6add610dd2280ba77b4fd7f37e06e5d8371dae",
+    "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область PHB 2014 errata and Sage Advice: distinguish first entry, start of own turn, and the concentration check"
   }
 ]

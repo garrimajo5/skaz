@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:spell:sanctuary",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Убежище",
+        "en": "Sanctuary"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=176",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 176.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 бонусное действие. Дистанция: 30 футов. Компоненты: V, S, M. Длительность: 1 минута.\nЗащищает существо: перед атакой по нему или вредоносным заклинанием с ним в качестве цели нападающий совершает спасбросок Мудрости. При провале он должен выбрать другую цель или потерять атаку либо заклинание. Эффекты по области не блокируются. Если защищённое существо атакует или накладывает заклинание, воздействующее на врага, защита заканчивается. Формулировка соответствует закреплённому PDF SRD 5.1.\nМатериальный компонент: маленькое серебряное зеркало.\nИсправление Книги игрока 2014. Защита также прекращается, если защищённое существо наносит урон другому существу.",
+      "links": [],
+      "spell": {
+        "level": 1,
+        "school": "abjuration",
+        "castingTime": "1 бонусное действие",
+        "range": {
+          "type": "feet",
+          "feet": 30
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "1 минута",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:unseen-servant",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Невидимый слуга",
+        "en": "Unseen Servant"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=189",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 189.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 1. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: 1 час.\nСоздаёт невидимую, лишённую разума и формы силу в свободном месте на земле: КД 10, 1 хит, Сила 2, атаковать не может. При 0 хитов заклинание заканчивается. Один раз в каждый свой ход бонусным действием можно мысленно приказать ей переместиться до 15 футов и взаимодействовать с предметом. Выполняет простые человеческие задачи: принести вещь, убрать, починить или сложить одежду, разжечь огонь, подать еду, налить вино. Завершив поручение, ждёт следующего. Если приказ требует уйти дальше 60 футов от тебя, заклинание заканчивается.\nМатериалы: кусок верёвки и немного дерева.\nИсправление Книги игрока 2014. Созданная заклинанием бесформенная сила имеет Средний размер.",
+      "links": [],
+      "spell": {
+        "level": 1,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "1 час",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:levitate",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Левитация",
+        "en": "Levitate"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=158",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 158, 159.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: 60 футов. Компоненты: V, S, M. Длительность: До 10 минут. Требует концентрации.\nВидимое существо или предмет весом до 500 фунтов поднимается вертикально до 20 футов. Несогласное существо избегает эффекта успешным спасброском Телосложения. Цель перемещается только отталкиваясь или подтягиваясь к неподвижным предметам и поверхностям, словно лазая. В свой ход можно менять высоту на величину до 20 футов: для себя частью перемещения, для иной цели действием, оставляя её в дистанции. По окончании оставшаяся в воздухе цель мягко опускается на землю.\nМатериальный компонент: маленькая кожаная петля либо золотая проволока в форме чаши с длинным стержнем.\nИсправление Книги игрока 2014. Если выбираешь предмет, он должен быть незакреплённым. Ограничение веса в 500 фунтов сохраняется.",
+      "links": [],
+      "spell": {
+        "level": 2,
+        "school": "transmutation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 60
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "До 10 минут",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:sleet-storm",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Метель",
+        "en": "Sleet Storm"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=180",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; отдельно отмечено исправление PHB 2014 v3.0; 2026-12-08; Sage Advice v2.7: области; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 180.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 3. Накладывание: 1 действие. Дистанция: 150 футов. Компоненты: M, S, V. Длительность: Концентрация, До 1 минуты.\nЛедяной дождь в цилиндре радиусом 40 и высотой 20 футов сильно заслоняет область, гасит открытый огонь и создаёт труднопроходимую ледяную землю. При первом входе за ход или начале своего хода внутри — спасбросок Ловкости, провал сбивает с ног. Концентрирующееся в области существо должно пройти спасбросок Телосложения против Сл твоих заклинаний или потерять концентрацию. Прямого урона заклинание не наносит.\nМатериальный компонент: щепотка пыли и несколько капель воды.\nИсправление Книги игрока 2014. Спасбросок для сохранения концентрации нужен тому, кто начинает свой ход в области и уже концентрируется на заклинании.\nРазъяснение Sage Advice для правил 2014. Появление «Метели» на существе само по себе не вызывает спасбросок Ловкости против падения. Спасбросок при входе относится к первому движению существа снаружи внутрь за текущий ход, включая принудительное. Повторный вход в тот же ход её не вызывает. Начало своего хода в области остаётся отдельным условием. Спасбросок для концентрации применяется по указанному выше исправлению Книги игрока.",
+      "links": [
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:prone"
+      ],
+      "spell": {
+        "level": 3,
+        "school": "conjuration",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 150
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    }
+  ]
+}

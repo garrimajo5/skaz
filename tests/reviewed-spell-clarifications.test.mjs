@@ -21,7 +21,9 @@ const historicalFindSteed = JSON.parse(readFileSync(new URL('../catalog/history/
 const historicalFindFamiliar = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/chain-familiar-references-prior.json', import.meta.url), 'utf8'));
 const historicalSuggestion = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-09/suggestion-charmed-prior.json', import.meta.url), 'utf8'));
 const historicalMainRules = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-10/phb-errata-main-rules-prior.json', import.meta.url), 'utf8'));
+const historicalMoreRules = JSON.parse(readFileSync(new URL('../catalog/history/2026-12-10/phb-errata-targets-and-timing-prior.json', import.meta.url), 'utf8'));
 const historicalCards = new Map([
+  ...validateCatalog(historicalMoreRules),
   ...validateCatalog(historicalMainRules),
   ...validateCatalog(historicalSuggestion).filter(entry => entry.id === 'srd51:2014:spell:suggestion'),
   ...validateCatalog(historicalFindFamiliar),
