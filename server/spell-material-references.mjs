@@ -2,9 +2,10 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='51f87f4a560d06c9f839c683717c703e855ed9277cba70a4314236865e8c9c15';
+export const reviewedMaterialSetSha256='c68d828465f8e731aec940ad00fc3a00ba2d8619acaa735200072a6e777b9f6e';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ "srd51:2014:spell:heroes-feast":["208198a15add61a75a3d3978e4ba50bcb0f886919bbfa21257d6a776dd4af9a5"],
  'srd51:2014:spell:arcanists-magic-aura':["d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03"],
  'srd51:2014:spell:arcane-hand':["9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950"],
  'srd51:2014:spell:instant-summons':["eab1f510bbe8a0f6e56377913ba8b818086362d243be46932e31f2015c3b71ce"],
