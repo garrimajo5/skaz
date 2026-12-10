@@ -599,9 +599,9 @@ const SkazCampaign = (function(){
     if(kind==='person'){navigate('people',id);return;}
     const path=kind==='quest'?'quests':'map';
     const section=kind==='quest'?'К заданиям':'К местам';
-    modal(`<h2>${esc(row.title)}</h2>${row.description?`<p class="session-text">${esc(row.description)}</p>`:''}
+    modal(`<section data-fit-dialog-viewport><h2 id="campaign-reference-title">${esc(row.title)}</h2>${row.description?`<p class="session-text">${esc(row.description)}</p>`:''}
       ${kind==='quest'?`<ul>${row.steps.map(step=>`<li>${esc(step.title)} · ${step.done?'выполнен':'открыт'}</li>`).join('')}</ul>`:''}
-      <div class="dialog-actions"><button id="campaign-reference-back">К кампании</button><button id="campaign-reference-page">${section}</button></div>`);
+      <div class="dialog-actions campaign-dialog-actions"><button id="campaign-reference-back">К кампании</button><button id="campaign-reference-page">${section}</button></div></section>`,{focusReturn:origin,revealFocusOnResize:true});
     el('campaign-reference-back').onclick=opener;
     el('campaign-reference-page').onclick=()=>{closeModal();go(path);};
   }
@@ -684,10 +684,10 @@ const SkazCampaign = (function(){
       const review=SkazCampaignModel.transferPreview(value);
       if(!review)throw new Error('Нужен пакет картотеки кампании v1 для D&D 2014.');
       api().checkImport?.(value);
-      modal(`<h2>Открыть пакет кампании</h2><p>${esc(review.name)} · ${esc(review.hero)}</p>
+      modal(`<section data-fit-dialog-viewport><h2 id="campaign-transfer-title">Открыть пакет кампании</h2><p>${esc(review.name)} · ${esc(review.hero)}</p>
         <p>Карточек: ${review.people}. Архивных сессий: ${review.archives}.</p>
         <p>Будет создана отдельная кампания с выбранным героем, картотекой и связанными архивами.</p>
-        <div class="dialog-actions"><button id="campaign-confirm-import" class="primary">Импортировать в новую кампанию</button></div>`);
+        <div class="dialog-actions campaign-dialog-actions"><button id="campaign-confirm-import" class="primary">Импорт в новую кампанию</button></div></section>`,{focusReturn:event.target,revealFocusOnResize:true});
       el('campaign-confirm-import').onclick=async event=>{
         if(!current(opened))return;
         const submit=event.currentTarget;
@@ -886,7 +886,7 @@ const SkazCampaign = (function(){
         <p id="${spec.kind}-draft-status" class="small" role="status"></p>
         <fieldset>${spec.markup}</fieldset><p id="campaign-editor-message" role="status"></p>
         <div id="campaign-compare"></div>
-        <div class="dialog-actions"><button id="campaign-editor-submit" class="primary" type="submit">Сохранить</button>
+        <div class="dialog-actions campaign-dialog-actions"><button id="campaign-editor-submit" class="primary" type="submit">Сохранить</button>
           <button id="campaign-reconcile" type="button" hidden>Сверить с сервером</button>
           <button id="campaign-editor-cancel" type="button">Отменить</button></div>
       </form>`,{revealFocusOnResize:true});

@@ -171,13 +171,20 @@ details.campaign-record > summary {
   min-width: 0;
 }
 
-.campaign-form > .dialog-actions {
+.campaign-dialog-actions {
   flex-wrap: wrap;
 }
 
-.campaign-form > .dialog-actions > button {
+.campaign-dialog-actions > button {
   flex: 1 1 max-content;
   min-inline-size: 0;
+}
+
+@media (max-width: 420px) {
+  #dialog:is([aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"]) .campaign-dialog-actions > button { padding-inline: 6px; }
+  #dialog:is([aria-labelledby="campaign-reference-title"], [aria-labelledby="campaign-transfer-title"]):not([data-dialog-viewport]) > #dialog-content {
+    padding-inline: 12px calc(var(--touch) + 10px);
+  }
 }
 
 #campaign-compare-title {
