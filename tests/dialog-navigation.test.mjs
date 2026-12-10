@@ -182,8 +182,8 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const region={scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:400})};
  let position={top:420,bottom:464};
  let fieldType='resize-enabled';
- let label=null;
- const scrolls=[];
+ let label=null,inlineNav=null;
+ const inlineCalls=[],scrolls=[];
  const field={
   matches(selector){
    if(selector===':focus-visible')return true;
@@ -191,7 +191,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
    if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled';
    return false;
   },
-  closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:null;},
+  closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:selector==='.catalog-reader-nav'?inlineNav:null;},
   getBoundingClientRect(){return {...position,height:position.bottom-position.top};},
   scrollIntoView(options){
    scrolls.push({...options});
@@ -200,6 +200,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  };
  const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500},
   getComputedStyle:()=>({outlineWidth:'2px',outlineOffset:'2px'}),
+  SkazUI:{revealInlineControl(...args){inlineCalls.push(args);}},
  });
  vm.runInContext('let dialogReadingFocus=null;\n'+source.slice(start,end),context);
  vm.runInContext('revealWorkspaceDialogControl()',context);
@@ -279,4 +280,22 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  context.getComputedStyle=node=>node===footer?{position:'static'}:{outlineWidth:'2px',outlineOffset:'2px'};
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(region.scrollTop,493,'an action in the normal flow leaves the viewport bounds alone');
+ inlineNav={getBoundingClientRect:()=>({left:10,right:170})};
+ region.querySelectorAll=()=>[];
+ position={top:100,bottom:144,left:100,right:140};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion)',context);
+ position={top:100,bottom:144,left:145,right:185};
+ context.window.innerWidth=640;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(inlineCalls.length,1);
+ assert.equal(inlineCalls[0][0],inlineNav);
+ assert.equal(inlineCalls[0][1],field);
+ assert.equal(inlineCalls[0][2].includeOutline,true);
+ position={top:100,bottom:144,left:100,right:140};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion)',context);
+ position={top:100,bottom:144,left:145,right:185};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion,true)',context);
+ context.window.innerWidth=625;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(inlineCalls.length,1,'manual horizontal scrolling also keeps its position on resize');
 });
