@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:spell:arcanists-magic-aura",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Магическая аура арканиста",
+        "en": "Arcanist’s Magic Aura"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=119",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-two subset v1; проверка ложной ауры и физического взаимодействия 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 119.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nУровень 2. Накладывание: 1 действие. Дистанция: Касание. Компоненты: V, S, M. Длительность: 24 часа.\nЦель — согласное существо или предмет, который не носит и не несёт другое существо. Выбери один или оба эффекта. Ложная аура: меняет сведения для обнаружения магии, показывая магический предмет немагическим, немагический магическим или другую школу; можно сделать так, чтобы взявший предмет воспринимал ложную ауру. Маскировка: выбираешь тип существа, и обнаруживающие тип магические эффекты воспринимают цель соответствующим образом. Одинаковое наложение на одну цель ежедневно 30 дней делает иллюзию постоянной до рассеивания.\nМатериальный компонент: небольшой квадрат шёлка.\nУточнение правил 2014. Ложная аура может показать обычный предмет как магический для «Обнаружения магии» и подобных способов чтения ауры. Маскировка меняет сведения для магии, различающей тип существ. Например, она влияет на «Божественное чувство» паладина или триггер «Символа», если он проверяет тип. Иллюзия меняет полученные сведения. Свойства предмета остаются прежними.",
+      "links": [
+        "srd51:2014:spell:detect-evil-and-good",
+        "srd51:2014:spell:detect-magic"
+      ],
+      "spell": {
+        "level": 2,
+        "school": "illusion",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "24 часа",
+        "concentration": false,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:arcane-hand",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Волшебная рука",
+        "en": "Arcane Hand"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=118",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-five remaining v1; проверка управления рукой и изменений Силы 2014; 2026-12-08",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 118.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nВ видимом свободном месте создаётся Большая рука силы: предмет с КД 20, хитами равными твоему максимуму, СИЛ 26 (+8), ЛОВ 10; при 0 хитов заклинание заканчивается, а рука не заполняет своё пространство. При наложении, затем бонусным действием в последующие ходы можно переместить её до 60 футов и выбрать эффект.\nКулак: рукопашная атака заклинанием по существу или предмету в 5 футах, 4d8 силового урона. Толчок: СИЛ руки против СИЛ (Атлетика) существа в 5 футах; преимущество против Среднего или меньшего; сдвиг до 5 + 5 × модификатор базовой характеристики футов, рука следует за целью. Захват: Огромная или меньшая цель в 5 футах, СИЛ руки по правилам захвата; преимущество против Средней или меньшей. Уже захваченную цель бонусным действием можно сжать на 2d6 + модификатор базовой характеристики дробящего урона. Преграда: рука держится между тобой и выбранным существом, даёт половинное укрытие; при СИЛ цели 26 или ниже та не может пройти через пространство руки, иначе оно труднопроходимо для движения к тебе. Ячейка выше 5-го: +2d8 кулаку и +2d6 сжатию за уровень.\nМатериальный компонент: яичная скорлупа и перчатка из змеиной кожи.\nУточнение правил 2014. При наложении можешь сдвинуть руку до 60 футов и выбрать один из четырёх вариантов. В последующие ходы для перемещения и выбора варианта нужно одно бонусное действие. Кулак использует твою атаку заклинанием, толчок и захват используют Силу руки. Преграда продолжает давать половинное укрытие от выбранного существа, пока не отдашь новую команду.",
+      "links": [
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:cover",
+        "srd51:2014:mechanic:grappling",
+        "srd51:2014:spell:enhance-ability",
+        "srd51:2014:spell:enlarge-reduce"
+      ],
+      "spell": {
+        "level": 5,
+        "school": "evocation",
+        "castingTime": "1 действие",
+        "range": {
+          "type": "feet",
+          "feet": 120
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "До 1 минуты",
+        "concentration": true,
+        "ritual": false
+      }
+    },
+    {
+      "id": "srd51:2014:spell:instant-summons",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Мгновенные призывы",
+        "en": "Instant Summons"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=157",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-six v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 157.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nКасанием помечает предмет до 10 фунтов и не длиннее 6 футов, его имя невидимо записывается на сапфире; каждое наложение требует другого сапфира. Позже действием произносишь имя и раздавливаешь сапфир: предмет оказывается в руке независимо от расстояния и плана, эффект заканчивается. Если предмет держит или несёт другое существо, перемещения нет: узнаёшь, кто владелец и где примерно находится. Успешное Рассеивание магии на сапфире также прекращает эффект.\nМатериальный компонент: сапфир стоимостью 1000 зм; уничтожается при вызове предмета.",
+      "links": [
+        "srd51:2014:mechanic:ritual-casting"
+      ],
+      "spell": {
+        "level": 6,
+        "school": "conjuration",
+        "castingTime": "1 минута",
+        "range": {
+          "type": "touch"
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "Пока не рассеяно",
+        "concentration": false,
+        "ritual": true
+      }
+    },
+    {
+      "id": "srd51:2014:spell:magnificent-mansion",
+      "ruleset": "5e-2014",
+      "kind": "spell",
+      "name": {
+        "ru": "Великолепный особняк",
+        "en": "Magnificent Mansion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=162",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz level-seven v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 162.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nСоздаёт внепространственное жилище с входом 5×10 футов. Входят ты и назначенные при наложении существа, пока портал открыт; открываешь/закрываешь его из 30 футов, закрытый невидим. Планировка до пятидесяти кубов 10 футов, свежий тёплый воздух, выбранная обстановка и еда для пира из девяти блюд на 100 человек. Сто полупрозрачных слуг выполняют обычные человеческие обязанности, но не атакуют и не причиняют прямой вред, не выходят наружу. Созданные вещи вне особняка исчезают. В конце эффекта существа выходят в ближайшие свободные места у входа.\nМатериальный компонент: миниатюрный портал из слоновой кости, кусочек полированного мрамора и серебряная ложечка — каждый предмет не менее 5 зм; расход не указан.",
+      "links": [],
+      "spell": {
+        "level": 7,
+        "school": "conjuration",
+        "castingTime": "1 минута",
+        "range": {
+          "type": "feet",
+          "feet": 300
+        },
+        "components": [
+          "M",
+          "S",
+          "V"
+        ],
+        "duration": "24 часа",
+        "concentration": false,
+        "ritual": false
+      }
+    }
+  ]
+}

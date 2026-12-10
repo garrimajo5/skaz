@@ -2,9 +2,13 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='7b6e48878adb36de8a33f94eecd0ad8d2c9f08b62235325fefa77ed5c331cdf8';
+export const reviewedMaterialSetSha256='9520ebd0adff86d4f293d84d75a837ddb8e1fad258384a2db659b12aa0bd66d5';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ 'srd51:2014:spell:arcanists-magic-aura':'d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03',
+ 'srd51:2014:spell:arcane-hand':'9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950',
+ 'srd51:2014:spell:instant-summons':'eab1f510bbe8a0f6e56377913ba8b818086362d243be46932e31f2015c3b71ce',
+ 'srd51:2014:spell:magnificent-mansion':'dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded',
  'srd51:2014:spell:tiny-hut':'e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04',
  'srd51:2014:spell:secret-chest':'10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0',
  'srd51:2014:spell:resilient-sphere':'3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891',

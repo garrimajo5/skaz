@@ -1206,12 +1206,6 @@
     "reason": "Показывает хиты отдельных панелей, добровольную реакцию и момент постоянства."
   },
   {
-    "id": "srd51:2014:spell:arcanists-magic-aura",
-    "fromSha256": "9cab49e2a884c84dc4bedf790901bef72a24ba1579bc0ea8c68f53d862cf44a5",
-    "toSha256": "d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03",
-    "reason": "Заменяет отсылку к внешнему тексту конкретными допустимыми примерами применения 2014."
-  },
-  {
     "id": "srd51:2014:spell:hallucinatory-terrain",
     "fromSha256": "d4cb49e20e28ff8e5d6f9160143ef493e365fc9bfa8016e53d9a49d33f2b41ee",
     "toSha256": "be8619b598d5b4a5ab2ec4f3edd9d0478009e83680692776a6ee308bccfb10f0",
@@ -1258,12 +1252,6 @@
     "fromSha256": "06fa00863972b158be969f51c759b9656c5ccb820fc4006b5628a27956f954fc",
     "toSha256": "5e8bdf61401a96726cb646ac0e1b863356511acdd120287e61537c28f59ef682",
     "reason": "Различает три типа целей, пример максимума и исключения."
-  },
-  {
-    "id": "srd51:2014:spell:arcane-hand",
-    "fromSha256": "8a8fc054d578321e06908d67b941eb655ffde5470275019ec762efc53bf1bba0",
-    "toSha256": "9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950",
-    "reason": "Отличает способы управления, профиль атаки, срок преграды и прекращение при нулевых хитах."
   },
   {
     "id": "srd51:2014:spell:enlarge-reduce",
@@ -1594,5 +1582,41 @@
     "fromSha256": "6cffe2e892cd56debb1a5c720a77c0402574aa9fb9b02aa83ac0cd958599d486",
     "toSha256": "57ddcb27c548d066ca6df6e32b168a0a4339d0425edbb197738c112d5f912cbc",
     "reason": "Поясняет полное укрытие и исключение для уже удерживаемой цели; открывает «Распад» в СКАЗ. PHB 2014: the size limit covers creature and object, and the sphere is only as large as its contents"
+  },
+  {
+    "id": "srd51:2014:spell:arcanists-magic-aura",
+    "fromSha256": "d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03",
+    "toSha256": "6c38f977838c58c73a950ab0dce803676ab00e5a077d6ac2ab941026af104a57",
+    "reason": "PHB 2014 Nystul: record the type and alignment wording of the original Mask effect"
+  },
+  {
+    "id": "srd51:2014:spell:arcanists-magic-aura",
+    "fromSha256": "9cab49e2a884c84dc4bedf790901bef72a24ba1579bc0ea8c68f53d862cf44a5",
+    "toSha256": "6c38f977838c58c73a950ab0dce803676ab00e5a077d6ac2ab941026af104a57",
+    "reason": "Заменяет отсылку к внешнему тексту конкретными допустимыми примерами применения 2014. PHB 2014 Nystul: record the type and alignment wording of the original Mask effect"
+  },
+  {
+    "id": "srd51:2014:spell:arcane-hand",
+    "fromSha256": "9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950",
+    "toSha256": "1a9a8edfc466b00ccaf314cdc2a16b460b793a8fb5cc1008245bdbbdc8db6159",
+    "reason": "PHB 2014 Bigby: a successful push follows the chosen direction and the hand keeps within five feet"
+  },
+  {
+    "id": "srd51:2014:spell:arcane-hand",
+    "fromSha256": "8a8fc054d578321e06908d67b941eb655ffde5470275019ec762efc53bf1bba0",
+    "toSha256": "1a9a8edfc466b00ccaf314cdc2a16b460b793a8fb5cc1008245bdbbdc8db6159",
+    "reason": "Отличает способы управления, профиль атаки, срок преграды и прекращение при нулевых хитах. PHB 2014 Bigby: a successful push follows the chosen direction and the hand keeps within five feet"
+  },
+  {
+    "id": "srd51:2014:spell:instant-summons",
+    "fromSha256": "eab1f510bbe8a0f6e56377913ba8b818086362d243be46932e31f2015c3b71ce",
+    "toSha256": "015ecbc435eb57afc4800e8e447b7106ccff1b46ff405ca2712d7f23a7bedf8d",
+    "reason": "PHB 2014 Drawmij: the current holder replaces ownership, and similar dispelling effects target the sapphire"
+  },
+  {
+    "id": "srd51:2014:spell:magnificent-mansion",
+    "fromSha256": "dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded",
+    "toSha256": "bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30",
+    "reason": "PHB 2014 Mordenkainen: choose the single entrance in range and the servants’ appearance"
   }
 ]
