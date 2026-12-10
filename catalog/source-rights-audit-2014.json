@@ -4,7 +4,7 @@
   "accepted": false,
   "complete": false,
   "approvedDenominator": null,
-  "bundleEntriesSha256": "b374c37fd7d260139bf1d6f6ebfac310a376e0eb42deeed5513d719e5af0ebc5",
+  "bundleEntriesSha256": "8e682d19730df8cb16ba0598d5bee987679273e3a879a704c55386517debdad2",
   "summary": {
     "bundledEntries": 979,
     "declaredSrd51": 978,

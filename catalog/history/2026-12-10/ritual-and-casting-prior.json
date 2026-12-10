@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:ritual-casting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ритуальное накладывание",
+        "en": "Ritual Casting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=101",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz core rules v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 101.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nЗаклинание с отметкой «ритуал» можно наложить обычным способом либо ритуалом. Ритуал занимает на 10 минут больше обычного времени и не расходует ячейку.\nБез расхода ячейки ритуал нельзя усилить ячейкой более высокого уровня. Нужна особенность, позволяющая ритуальное накладывание.\nЗаклинание должно быть подготовлено или известно, если особенность персонажа не устанавливает исключение. Возможности классов проверяются отдельно.\nДлительное накладывание требует концентрации во время процесса, даже если готовый эффект её не требует.\nСправка: применение к листу, броски и расход ресурсов не автоматизированы.",
+      "links": [
+        "srd51:2014:mechanic:longer-casting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Заклинание с отметкой «ритуал» можно наложить обычным способом либо ритуалом. Ритуал занимает на 10 минут больше обычного времени и не расходует ячейку.",
+          "Без расхода ячейки ритуал нельзя усилить ячейкой более высокого уровня. Нужна особенность, позволяющая ритуальное накладывание.",
+          "Заклинание должно быть подготовлено или известно, если особенность персонажа не устанавливает исключение. Возможности классов проверяются отдельно.",
+          "Длительное накладывание требует концентрации во время процесса, даже если готовый эффект её не требует."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:longer-casting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Длительное накладывание",
+        "en": "Longer Casting Times"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=101",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-10-19; skaz core rules v1",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. Страницы 101.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
+      },
+      "text": "Краткое изложение SRD 5.1 (2014).\nПри накладывании в течение минут или часов, включая ритуалы, каждый ход тратится действие и поддерживается концентрация.\nЕсли концентрация нарушена, заклинание не срабатывает, но ячейка не расходуется. Для новой попытки нужно начать заново.\nСправка: применение к листу, броски и расход ресурсов не автоматизированы.",
+      "links": [
+        "srd51:2014:mechanic:concentration"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "При накладывании в течение минут или часов, включая ритуалы, каждый ход тратится действие и поддерживается концентрация.",
+          "Если концентрация нарушена, заклинание не срабатывает, но ячейка не расходуется. Для новой попытки нужно начать заново."
+        ]
+      }
+    }
+  ]
+}

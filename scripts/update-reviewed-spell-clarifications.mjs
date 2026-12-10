@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'ritual-and-casting': 'history/2026-12-10/ritual-and-casting-prior.json',
   'ready-and-reactions': 'history/2026-12-10/ready-and-reactions-prior.json',
   'phb-errata-targets-and-timing': 'history/2026-12-10/phb-errata-targets-and-timing-prior.json',
   'phb-errata-main-rules': 'history/2026-12-10/phb-errata-main-rules-prior.json',
@@ -274,6 +275,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'ritual-and-casting': ['srd51:2014:mechanic:ritual-casting', 'srd51:2014:mechanic:longer-casting'],
   'ready-and-reactions': ['srd51:2014:mechanic:reactions', 'srd51:2014:mechanic:ready'],
   'phb-errata-targets-and-timing': [
     'srd51:2014:spell:sanctuary',
