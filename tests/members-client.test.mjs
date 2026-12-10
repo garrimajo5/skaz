@@ -8,7 +8,7 @@ const roster=()=>({campaignId:'campaign-one',actorId:'member-alice',version:'a'.
 function harness({list=async()=>roster(),change=async()=>roster()}={}){
  let html='',open=true,key='first',allowed=true;const elements=new Map(),groups={},events={},content={scrollTop:0};
  const get=id=>{if(id==='dialog')return {open};if(id==='dialog-content')return content;return elements.get(id)||null;};
- function modal(value){html=value;open=true;elements.clear();for(const match of value.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:'',dataset:{},focus(){},setAttribute(name,value){this[name]=value;}});for(const name of['member-role','member-remove','member-hero'])groups[name]=[...value.matchAll(new RegExp('data-'+name+'="([^"]+)"','g'))].map(m=>({dataset:{[name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]:m[1]}}));}
+ function modal(value){html=value;open=true;elements.clear();for(const match of value.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:'',dataset:{},focus(){},setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];}});for(const name of['member-role','member-remove','member-hero'])groups[name]=[...value.matchAll(new RegExp('data-'+name+'="([^"]+)"','g'))].map(m=>({dataset:{[name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]:m[1]}}));}
  const context=vm.createContext({document:{getElementById:get,querySelectorAll:selector=>groups[selector.slice(6,-1)]||[],addEventListener:(name,fn)=>events[name]=fn},modal,revealWorkspaceDialogControl(){},crypto:{randomUUID},SkazStorage:{can:()=>allowed,contextKey:()=>key,membersData:list,changeMembers:change}});vm.runInContext(source,context);
  return {api:vm.runInContext('SkazMembers',context),get,group:name=>groups[name],html:()=>html,close:()=>open=false,switch:()=>key='second',deny:()=>allowed=false};
 }
@@ -42,6 +42,10 @@ test('a rejected participant code keeps the chosen role for an explicitly confir
  assert.match(c.html(),/Аккаунт не найден/);
  assert.equal(c.get('members-retry'),null);
  c.get('member-code').value='new-member';
+ c.get('member-code').oninput();
+ assert.equal(c.get('member-code')['aria-invalid'],undefined);
+ assert.equal(c.get('member-code')['aria-describedby'],undefined);
+ assert.equal(c.get('members-status').textContent,'');
  c.get('member-add').onsubmit({preventDefault(){}});
  assert.equal(writes.length,1);
  await c.get('members-confirm').onclick();

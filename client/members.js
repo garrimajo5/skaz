@@ -22,6 +22,13 @@ const SkazMembers=(()=>{
    code.value=draft.userId;
    code.setAttribute('aria-describedby','members-status');
    code.setAttribute('aria-invalid','true');
+   code.oninput=()=>{
+    if(code.value.trim()===draft.userId)return;
+    code.removeAttribute('aria-invalid');
+    code.removeAttribute('aria-describedby');
+    document.getElementById('members-status').textContent='';
+    code.oninput=null;
+   };
    document.getElementById('member-new-role').value=draft.role;
   }
   if(focusId&&!keepCloseFocus)focusControl(document.getElementById(focusId));
