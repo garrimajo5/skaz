@@ -150,7 +150,7 @@ test('a pending spend from an excess keeps the numeric control until settlement'
  }
 });
 
-test('manual advancement keeps the editing controls eligible for resize reveal',()=>{
+test('all manual sheet entry points use the shared resize reveal',()=>{
  const fields=new Map();
  let rendered;
  const getField=id=>{
@@ -180,11 +180,11 @@ test('manual advancement keeps the editing controls eligible for resize reveal',
 
  vm.runInContext('SkazCharacterSheet.edit({focusClass:true})',context);
  assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport>/);
- assert.equal(rendered.options.revealFocusOnResize,false);
+ assert.equal(rendered.options.revealFocusOnResize,true);
 
  vm.runInContext('SkazCharacterSheet.edit()',context);
- assert.match(rendered.html,/<form id="sheet-form">/);
+ assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport>/);
  assert.match(rendered.html,/id="sheet-template"/);
  assert.match(rendered.html,/При возврате к барду/);
- assert.equal(rendered.options.revealFocusOnResize,false);
+ assert.equal(rendered.options.revealFocusOnResize,true);
 });
