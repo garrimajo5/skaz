@@ -882,14 +882,14 @@ const SkazCampaign = (function(){
     const spec=editorSpec(action,id),scope=api().scope();
     if(!spec||!scope)return;
     modal(`<h2 id="campaign-editor-title" tabindex="-1">${esc(spec.title)}</h2>
-      <form id="${spec.kind}-form" class="campaign-form">
+      <form id="${spec.kind}-form" class="campaign-form" data-fit-dialog-viewport>
         <p id="${spec.kind}-draft-status" class="small" role="status"></p>
         <fieldset>${spec.markup}</fieldset><p id="campaign-editor-message" role="status"></p>
         <div id="campaign-compare"></div>
         <div class="dialog-actions"><button id="campaign-editor-submit" class="primary" type="submit">Сохранить</button>
           <button id="campaign-reconcile" type="button" hidden>Сверить с сервером</button>
           <button id="campaign-editor-cancel" type="button">Отменить</button></div>
-      </form>`);
+      </form>`,{revealFocusOnResize:true});
     const form=el(spec.kind+'-form');
     const defaults={read:()=>SkazCampaignModel.fields(form),restore:values=>SkazCampaignModel.restore(form,values),valid:validValues};
     const adapter=spec.initialize?.(form)??defaults;
@@ -927,8 +927,16 @@ const SkazCampaign = (function(){
   function activeEditor(meta){
     return editor===meta && meta.form.isConnected && rootActive() && api().scope()?.key===meta.scope.key;
   }
+  /** @param {Element|null} previous @param {HTMLElement|null} target */
+  function restoreEditorActionFocus(previous,target){
+    const active=document.activeElement;
+    if(!previous||!target||(active!==previous&&active!==document.body))return;
+    target.focus();
+    revealWorkspaceDialogControl({resized:true});
+  }
   async function submitEditor(meta){
     if(!meta||!activeEditor(meta)||meta.busy||meta.conflicted||meta.blocked)return;
+    let previous=null;
     try{
       if(!meta.command){
         const change=meta.spec.build(meta.read());
@@ -936,6 +944,8 @@ const SkazCampaign = (function(){
         meta.command=SkazCampaignModel.command(meta.scope,personId,change,crypto.randomUUID());
         meta.draft?.save();
       }
+      const active=document.activeElement;
+      previous=meta.form.contains(active)&&active!==el('campaign-editor-cancel')?active:null;
       meta.busy=true;refreshEditorControls(meta);
       setEditorMessage('Сохраняем карточку…','status');
       const saved=await api().save(meta.command,meta.scope,meta.draft?.key);
@@ -973,11 +983,18 @@ const SkazCampaign = (function(){
         setEditorMessage(error.message,'alert');
       }
     }finally{
-      if(activeEditor(meta)){meta.busy=false;refreshEditorControls(meta);}
+      if(activeEditor(meta)){
+        meta.busy=false;
+        refreshEditorControls(meta);
+        restoreEditorActionFocus(previous,el(meta.conflicted?'campaign-reconcile':'campaign-editor-submit'));
+      }
     }
   }
   async function reconcileEditor(meta){
     if(!meta||!activeEditor(meta)||!meta.conflicted||meta.busy)return;
+    const reconcile=el('campaign-reconcile');
+    const previous=document.activeElement===reconcile?reconcile:null;
+    let target=reconcile;
     meta.busy=true;refreshEditorControls(meta);
     try{
       if(!meta.reconciled){
@@ -998,7 +1015,7 @@ const SkazCampaign = (function(){
         if(old.operation==='set-links'||old.operation==='remove-link-snapshot')fields.push(describeLinks(ref.links,refs));
       }
       meta.blocked=old.operation==='remove-link-snapshot';
-      comparison.innerHTML=`<section class="panel"><h3>Актуальные данные сервера</h3>
+      comparison.innerHTML=`<section class="panel"><h3 id="campaign-compare-title" tabindex="-1">Актуальные данные сервера</h3>
         ${fields.length?fields.map(value=>note(value)).join(''):note('Игра обновилась. Черновик создания сохранён.')}
         <p>${meta.blocked?'Список мог изменить порядок. Закрой форму и выбери снимок заново.':'Сравни с полями формы. Чтобы применить свои значения к новой версии, нажми «Сохранить».'}</p></section>`;
       if(meta.draft&&meta.spec.entityId){
@@ -1009,10 +1026,15 @@ const SkazCampaign = (function(){
       }
       meta.scope=scope;meta.command=null;meta.conflicted=false;meta.reconciled=false;
       setEditorMessage('Актуальная версия показана ниже. Поля черновика сохранены.','status');
+      target=el('campaign-compare-title');
     }catch(error){
       if(activeEditor(meta))setEditorMessage(error.message,'alert');
     }finally{
-      if(activeEditor(meta)){meta.busy=false;refreshEditorControls(meta);}
+      if(activeEditor(meta)){
+        meta.busy=false;
+        refreshEditorControls(meta);
+        restoreEditorActionFocus(previous,target);
+      }
     }
   }
   function allowClose(){
