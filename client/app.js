@@ -1480,10 +1480,16 @@ function dialogControlViewport(content,region,field){
 function isOpenAdvancementFeature(field){
  return field?.matches?.('#class-advancement-host .advancement-feature-review > details[open] > summary');
 }
+function preservesDialogReadingFocus(content,field){
+ return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementFeature(field);
+}
 function rememberDialogReadingFocus(content,scrolled=false){
  const field=document.activeElement;
  if(field===content||!content.contains(field))return;
- if(content.parentElement.getAttribute('data-reveal-focus-on-resize')!=='when-visible'&&!isOpenAdvancementFeature(field))return;
+ if(!preservesDialogReadingFocus(content,field)){
+  if(dialogReadingFocus?.field===field)dialogReadingFocus=null;
+  return;
+ }
  const width=window.visualViewport?.width??window.innerWidth;
  const height=window.visualViewport?.height??window.innerHeight;
  // A scroll caused by layout in the new size must not overwrite the old visibility.
@@ -1500,7 +1506,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const fitted=resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
- if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible)return;
+ if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible&&preservesDialogReadingFocus(content,field))return;
  const navigation=resizeFocus?field.closest('.catalog-reader-nav'):null;
  if(navigation)SkazUI.revealInlineControl(navigation,field,{includeOutline:true});
  const region=dialogControlRegion(content,field);

@@ -318,6 +318,13 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  context.window.innerWidth=390;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(region.scrollTop,38,'reading past the heading suppresses the rewind even in the advancement dialog');
+ const openFeatureDescription=featureDescription;
+ featureDescription=null;
+ const beforeCollapsedReveal=scrolls.length;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,beforeCollapsedReveal+1,'after closing the description, an offscreen heading needs the normal focus reveal');
+ assert.equal(context.document.activeElement,field);
+ featureDescription=openFeatureDescription;
  assert.equal(context.document.activeElement,field);
  region.parentElement.clientHeight=60;
  position={top:26,bottom:70};
