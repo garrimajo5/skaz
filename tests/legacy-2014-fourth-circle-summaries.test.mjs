@@ -116,6 +116,7 @@ test('reviewed spell import installs only missing canonical links and keeps exis
       'srd51:2014:monster:camel','srd51:2014:monster:elk','srd51:2014:monster:mastiff',
       'srd51:2014:monster:pony','srd51:2014:monster:warhorse','srd51:2014:mechanic:concentration',
       'srd51:2014:spell:teleportation-circle','srd51:2014:mechanic:incapacitated',
+      'srd51:2014:spell:sleet-storm',
       'srd51:2014:monster:brown-bear','srd51:2014:monster:ape','srd51:2014:monster:wolf',
       'srd51:2014:monster:dretch','srd51:2014:monster:quasit','srd51:2014:monster:vrock',
       'srd51:2014:mechanic:poisoned','srd51:2014:mechanic:frightened','srd51:2014:mechanic:invisible','srd51:2014:mechanic:stunned','srd51:2014:mechanic:exhaustion',

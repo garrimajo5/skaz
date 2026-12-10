@@ -509,6 +509,10 @@ Edge подтвердил 14 строк таблицы в «Справочник
 
 Пакет `damage-resistance-boundaries` обновляет три точных версии. Параметры, алмазная пыль и платиновые кольца сохранены. Повтор и точный откат проверяются на вымышленном каталоге.
 
+### Компоненты, свободная рука и спасбросок концентрации
+
+«Компоненты заклинаний» различают жесты без материального компонента и жесты с материалом или фокусировкой в той же руке. «Щит», «Опознание» и «Возрождение» показывают три отдельные ситуации. «Концентрация» поясняет округление вниз, урон, поглощённый временными хитами, и урон, принятый отдельной защитой. «Метель» открывается как пример особого спасброска. Две штатные карточки обновляются с точным повтором и откатом. [Компоненты](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spellcasting#Components) · [Концентрация](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spellcasting#Concentration) · [Округление](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/introduction#RoundDown) · [Разъяснения Sage Advice 2014](https://www.dndbeyond.com/sources/dnd/sac/sage-advice-compendium#Spellcasting).
+
 ### Как классы восстанавливают ячейки
 
 В справке волшебника используется сумма кругов, половина уровня волшебника с округлением вверх и потолок 5-го круга. Друид Круга Земли получает похожий выбор на 2-м уровне и восстанавливает право применения после продолжительного отдыха. Колдун возвращает весь отдельный запас Магии договора после короткого либо продолжительного отдыха. Справки открывают отдых, ячейки и особенности связанных классов внутри СКАЗ. Они сохраняют действующие ручные счётчики. [Arcane Recovery](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#ArcaneRecovery) · [Natural Recovery](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#NaturalRecovery) · [Pact Magic](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#PactMagic) · [Мультикласс](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/customization-options#Multiclassing) · [Сверка восстановления волшебника](wizard-recovery-source-comparison-2014.md).
