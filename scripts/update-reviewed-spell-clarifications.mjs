@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'named-spell-boundaries': 'history/2026-12-10/named-spell-boundaries-prior.json',
   'six-faces-censer': 'history/2026-12-10/six-faces-censer.json',
   'spell-scroll-copying': 'history/2026-12-09/spell-scroll-copying-prior.json',
   'shield-guardian-concentration': 'history/2026-12-09/shield-guardian-concentration-prior.json',
@@ -192,6 +193,9 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  'shelters-and-sensors': [{ ids: ['srd51:2014:spell:tiny-hut'], snapshot: priorFiles['named-spell-boundaries'], upgrades: 'history/2026-12-10/named-spell-boundaries-historic-upgrades.json' }],
+  'ethereal-and-temporary-objects': [{ ids: ['srd51:2014:spell:secret-chest'], snapshot: priorFiles['named-spell-boundaries'], upgrades: 'history/2026-12-10/named-spell-boundaries-historic-upgrades.json' }],
+  'sage-advice-cover-and-attacks': [{ ids: ['srd51:2014:spell:resilient-sphere'], snapshot: priorFiles['named-spell-boundaries'], upgrades: 'history/2026-12-10/named-spell-boundaries-historic-upgrades.json' }],
   'lighting-and-magical-darkness': [{ids: ['srd51:2014:spell:continual-flame'], snapshot: priorFiles['continual-flame-magical-darkness'],
     upgrades: 'history/2026-12-09/continual-flame-historic-upgrades.json'}],
   'everyday-cantrip-options': [{ids: ['srd51:2014:spell:thaumaturgy'], snapshot: priorFiles['thaumaturgy-own-voice'],
@@ -241,6 +245,11 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'named-spell-boundaries': [
+    'srd51:2014:spell:tiny-hut',
+    'srd51:2014:spell:secret-chest',
+    'srd51:2014:spell:resilient-sphere',
+  ],
   'six-faces-censer': ['legacy:2014:item:censer-of-blood'],
   'spell-scroll-copying': ['srd51:2014:item:spell-scroll'],
   'shield-guardian-concentration': ['srd51:2014:monster:shield-guardian'],

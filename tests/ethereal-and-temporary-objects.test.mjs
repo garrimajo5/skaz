@@ -31,7 +31,7 @@ test('the reviewed 2014 cards retain the checked limits and materials', () => {
   assert.match(current.get(active).text, /серых тонах на расстоянии до 60 футов и слышишь происходящее там/);
   assert.match(current.get(active).text, /На 1–10 ты остаёшься на исходном плане/);
   assert.match(current.get(active).text, /заклинание закончилось, вернись сразу/);
-  assert.match(current.get(second).text, /свободное место в 5 футах от себя, коснись только Крошечной копии/);
+  assert.match(current.get(second).text, /свободное место (?:на земле )?в 5 футах от себя, коснись только Крошечной копии/);
   assert.match(current.get(second).text, /После 60 дней риск окончания растёт на 5 процентных пунктов каждый день/);
   assert.match(current.get(third).text, /из дерева и камня срок 12 часов/);
   assert.match(current.get(third).text, /материальный компонент другого заклинания, то заклинание не сработает/);
