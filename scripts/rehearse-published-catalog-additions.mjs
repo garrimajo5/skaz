@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdtemp, rm, rmdir, stat } from 'node:fs/promises';
+import { copyFile, mkdtemp, realpath, rm, rmdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
+
+class RehearsalFailure extends Error {}
 
 const examples = [
   'srd51:2014:item:staff-of-power',
@@ -16,6 +18,7 @@ const examples = [
 async function standaloneBackupInfo(backup) {
   const file = await stat(backup, { bigint: true });
   assert.ok(file.isFile() && file.size > 0n, 'A complete backup file is required');
+  assert.equal(file.nlink, 1n, 'Backup must have a single filesystem link');
   for (const extension of ['-wal', '-journal']) {
     const sidecar = await stat(backup + extension).catch(error => {
       if (error.code !== 'ENOENT') throw error;
@@ -59,7 +62,7 @@ function guarded(message, operation) {
     return operation();
   } catch {
     // SQLite errors and JSON fragments may contain private values from the backup.
-    throw new Error(message);
+    throw new RehearsalFailure(message);
   }
 }
 
@@ -82,7 +85,7 @@ async function main() {
   const [releaseRoot, rollbackRoot, backupFile, ...extra] = process.argv.slice(2);
   if (!releaseRoot || !rollbackRoot || !backupFile || extra.length
     || ![releaseRoot, rollbackRoot, backupFile].every(isAbsolute)) {
-    throw new Error('Usage: node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE');
+    throw new RehearsalFailure('Usage: node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE');
   }
 
   const load = (root, path) => import(pathToFileURL(join(root, path)));
@@ -106,9 +109,10 @@ async function main() {
   try {
     // Even a read-only SQLite connection may create sidecars for a WAL-mode file.
     // Open only a private copy of the complete backup.
-    const originalInfo = await standaloneBackupInfo(backupFile);
-    await copyFile(backupFile, stagedBackup);
-    assert.deepEqual(await standaloneBackupInfo(backupFile), originalInfo, 'Backup changed during staging');
+    const source = await realpath(backupFile);
+    const originalInfo = await standaloneBackupInfo(source);
+    await copyFile(source, stagedBackup);
+    assert.deepEqual(await standaloneBackupInfo(source), originalInfo, 'Backup changed during staging');
     original = new DatabaseSync(stagedBackup, { readOnly: true });
     original.exec('PRAGMA query_only=ON; BEGIN;');
     verifyIntegrity(original);
@@ -179,6 +183,7 @@ async function main() {
 }
 
 await main().catch(error => {
-  console.error(error.message);
+  const reportable = error instanceof RehearsalFailure || error instanceof assert.AssertionError;
+  console.error(reportable ? error.message : 'Catalogue rehearsal failed while preparing or reading the backup');
   process.exitCode = 1;
 });

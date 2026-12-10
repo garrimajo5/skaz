@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync } from 'node:fs';
+import { linkSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -123,4 +123,18 @@ test('rehearsal excludes a same-ID spell with a changed text from official cover
   assert.doesNotMatch(result.stderr, /count this as an official spell/);
   assert.deepEqual(readFileSync(fixture.filename), bytes);
   assert.deepEqual(readdirSync(fixture.dir), ['fixture.sqlite']);
+});
+
+test('rehearsal fails closed for an ambiguous backup path and hides paths on read failure', t => {
+  const fixture = scenario(t);
+  const alias = join(fixture.dir, 'alias.sqlite');
+  linkSync(fixture.filename, alias);
+  const linked = run({ ...fixture, filename: alias });
+  assert.equal(linked.status, 1);
+  assert.match(linked.stderr, /Backup must have a single filesystem link/);
+  const missing = run({ ...fixture, filename: join(fixture.dir, 'private-backup-path.sqlite') });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /Catalogue rehearsal failed while preparing or reading the backup/);
+  assert.doesNotMatch(missing.stderr, /private-backup-path/);
+  assert.deepEqual(readdirSync(fixture.dir), ['alias.sqlite', 'fixture.sqlite']);
 });
