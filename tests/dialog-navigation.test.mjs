@@ -33,6 +33,7 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  picker={id:'inventory-picker'};
  vm.runInContext('modal("Review, same dialog")',context);
  assert.equal(names.get('data-catalog-picker'),'inventory-picker');
+ assert.equal(names.get('data-reveal-focus-on-resize'),'when-visible');
  assert.equal(title.id,'workspace-dialog-title');
  assert.equal(names.get('aria-labelledby'),title.id);
  picker=null;
@@ -175,7 +176,7 @@ test('switching character tabs preserves requested page scroll without restoring
 
 
 test('a size change reveals clipped focus in an opted-in dialog without replacing or refocusing it',()=>{
- const start=source.indexOf('function dialogControlViewport(');
+ const start=source.indexOf('function dialogControlRegion(');
  const end=source.indexOf('const workspaceNavButtons=',start);
  assert.ok(start>=0&&end>start,'dialog control visibility code is present');
  const region={scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:400})};

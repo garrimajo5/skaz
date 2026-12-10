@@ -821,7 +821,8 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  if(advancement)dialog.setAttribute('data-class-advancement','');
  else dialog.removeAttribute('data-class-advancement');
  dialogReadingFocus=null;
- if(advancement||revealFocusOnResize)dialog.setAttribute('data-reveal-focus-on-resize',revealFocusOnResize==='when-visible'?'when-visible':'');
+ const keepReadingPosition=picker||revealFocusOnResize==='when-visible';
+ if(advancement||picker||revealFocusOnResize)dialog.setAttribute('data-reveal-focus-on-resize',keepReadingPosition?'when-visible':'');
  else dialog.removeAttribute('data-reveal-focus-on-resize');
  if(picker)dialog.setAttribute('data-catalog-picker',picker.id);
  else dialog.removeAttribute('data-catalog-picker');
@@ -1394,7 +1395,7 @@ window.visualViewport?.addEventListener('resize',syncDialogViewport);
 window.visualViewport?.addEventListener('scroll',syncDialogViewport);
 if(window.visualViewport)window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>rememberDialogReadingFocus(event.currentTarget));
-$('#dialog-content').addEventListener('scroll',event=>rememberDialogReadingFocus(event.currentTarget,true),{passive:true});
+$('#dialog-content').addEventListener('scroll',event=>rememberDialogReadingFocus(event.currentTarget,true),{capture:true,passive:true});
 $('#dialog').addEventListener('close', restoreWorkspaceDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
@@ -1453,7 +1454,11 @@ $('#quick-state').addEventListener('focusin', event => {
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });
 });
-function dialogControlViewport(content,region=content){
+function dialogControlRegion(content,field){
+ const region=field.closest('.entity-fields,.proposal-fields,.charges-fields,.catalog-picker-results');
+ return region&&getComputedStyle(region).overflowY==='auto'?region:content;
+}
+function dialogControlViewport(content,region){
  const bounds=region.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
  const dialog=content.parentElement, dialogBounds=dialog?.getBoundingClientRect();
@@ -1472,7 +1477,7 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const height=window.visualViewport?.height??window.innerHeight;
  // A scroll caused by layout in the new size must not overwrite the old visibility.
  if(scrolled&&dialogReadingFocus?.field===field&&(dialogReadingFocus.width!==width||dialogReadingFocus.height!==height))return;
- const {top,bottom}=dialogControlViewport(content);
+ const {top,bottom}=dialogControlViewport(content,dialogControlRegion(content,field));
  const box=field.getBoundingClientRect();
  dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1};
 }
@@ -1483,8 +1488,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible)return;
- const fields=field.closest('.entity-fields,.proposal-fields,.charges-fields');
- const region=fields&&getComputedStyle(fields).overflowY==='auto'?fields:content;
+ const region=dialogControlRegion(content,field);
  const {top,bottom}=dialogControlViewport(content,region);
  const focused=field.getBoundingClientRect();
  const outline=resizeFocus&&field.matches(':focus-visible')?getComputedStyle(field):null;
