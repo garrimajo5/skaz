@@ -328,6 +328,12 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   padding:0;
  }
 }
+@media (max-width: 420px) {
+  #proposal-review > .dialog-actions > button { padding-inline: 6px; }
+  #dialog[aria-labelledby="proposal-review-title"]:not([data-dialog-viewport]) > #dialog-content {
+    padding-inline-end: calc(var(--touch) + 12px);
+  }
+}
 #class-advancement-host legend{max-width:100%;overflow-wrap:anywhere}
 #class-advancement-host{overflow-wrap:anywhere}
 #class-advancement-host button{touch-action:manipulation;scroll-margin-block:4px}
