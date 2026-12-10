@@ -2,19 +2,22 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='9520ebd0adff86d4f293d84d75a837ddb8e1fad258384a2db659b12aa0bd66d5';
+export const reviewedMaterialSetSha256='51f87f4a560d06c9f839c683717c703e855ed9277cba70a4314236865e8c9c15';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
- 'srd51:2014:spell:arcanists-magic-aura':'d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03',
- 'srd51:2014:spell:arcane-hand':'9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950',
- 'srd51:2014:spell:instant-summons':'eab1f510bbe8a0f6e56377913ba8b818086362d243be46932e31f2015c3b71ce',
- 'srd51:2014:spell:magnificent-mansion':'dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded',
- 'srd51:2014:spell:tiny-hut':'e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04',
- 'srd51:2014:spell:secret-chest':'10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0',
- 'srd51:2014:spell:resilient-sphere':'3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891',
- 'srd51:2014:spell:suggestion':'7e1a29f8a2c167939aaedf881b6e15f849459f2feb31f0118a1ef75263fee574',
- 'srd51:2014:spell:find-familiar':'c6941d7347eea6ed183291af68869be424a3c19d3ae8b7e1c080fce635da49c0',
- 'srd51:2014:spell:continual-flame':'97642923647e12b08c08f9707f8df8ca41526ffb58700f45d475ebab78545f0f',
+ 'srd51:2014:spell:arcanists-magic-aura':["d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03"],
+ 'srd51:2014:spell:arcane-hand':["9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950"],
+ 'srd51:2014:spell:instant-summons':["eab1f510bbe8a0f6e56377913ba8b818086362d243be46932e31f2015c3b71ce"],
+ 'srd51:2014:spell:magnificent-mansion':["bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30","dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded"],
+ 'srd51:2014:spell:tiny-hut':["e8a7e1a80e215b81ca7f2e807063a5c9832f898f400f05994045ca9c53035f04"],
+ 'srd51:2014:spell:secret-chest':["10a927242f1b747274d4f545feb140af0d456749f2c626351f1fb98e72cb52c0"],
+ 'srd51:2014:spell:resilient-sphere':["3af7eb3f5ebc7bb78b1fdd9bf50bb23395829b73688bb3ca9b667d91d236d891"],
+ 'srd51:2014:spell:suggestion':["7e1a29f8a2c167939aaedf881b6e15f849459f2feb31f0118a1ef75263fee574"],
+ 'srd51:2014:spell:find-familiar':["c6941d7347eea6ed183291af68869be424a3c19d3ae8b7e1c080fce635da49c0"],
+ 'srd51:2014:spell:continual-flame':["97642923647e12b08c08f9707f8df8ca41526ffb58700f45d475ebab78545f0f"],
+ 'srd51:2014:spell:black-tentacles':["b8011a0a40a109b7feea2a50a1f3e3bf1281b7ef1430531e0c0683f0991f3c48","6173be5d6d27e6493ae3b9b2313ec5d212f40f4fc381abd153eea3e5d9fd0067"],
+ 'srd51:2014:spell:freezing-sphere':["306105e0cf816835ffe9d50fe97148de7b750342c6e678d3ba8b31878166a462"],
+ 'srd51:2014:spell:arcane-sword':["f9a952119aa68785f74ed46ba04cc4b907f0fac2c2820839b6ad19a120964383"],
 });
 const reviewedSupplementalMaterialSets={
  phb:'9c22585b2fc6256e3ca9093ad65b8be7318b1a69bfbdd40be6abbebb592d6ab9',
@@ -64,7 +67,7 @@ export function spellMaterialReferences(entries){
   const row=references.get(entry?.id);
   if(!row||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!entry.spell?.components?.includes('M'))continue;
   const entrySha256=hash(JSON.stringify(entry));
-  if(entrySha256!==row.entrySha256&&entrySha256!==previouslyReviewedMaterialEntrySha256[row.id])continue;
+  if(entrySha256!==row.entrySha256&&!previouslyReviewedMaterialEntrySha256[row.id]?.includes(entrySha256))continue;
   const {materials,source,checkedOn}=row;
   result.push(structuredClone({catalogId:row.id,entrySha256,materials,source,checkedOn}));
  }

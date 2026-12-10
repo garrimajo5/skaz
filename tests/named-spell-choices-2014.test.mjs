@@ -9,7 +9,10 @@ import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-sp
 
 const prior = validateCatalog(JSON.parse(readFileSync(new URL('../catalog/history/2026-12-10/named-spell-choices-prior.json', import.meta.url), 'utf8')));
 const { bundle } = bundledCatalog();
-const current = validateCatalog(bundle).filter(entry => prior.some(card => card.id === entry.id));
+const nextBatchPrior = validateCatalog(JSON.parse(readFileSync(new URL('../catalog/history/2026-12-10/named-spell-limits-prior.json', import.meta.url), 'utf8')));
+const mansion = nextBatchPrior.find(card => card.id === 'srd51:2014:spell:magnificent-mansion');
+const current = validateCatalog(bundle).filter(entry => prior.some(card => card.id === entry.id))
+  .map(entry => entry.id === mansion.id ? mansion : entry);
 const spell = (cards, slug) => cards.find(entry => entry.id === 'srd51:2014:spell:' + slug);
 const batch = 'named-spell-choices';
 

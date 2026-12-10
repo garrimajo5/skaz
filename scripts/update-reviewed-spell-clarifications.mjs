@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'named-spell-limits': 'history/2026-12-10/named-spell-limits-prior.json',
   'named-spell-choices': 'history/2026-12-10/named-spell-choices-prior.json',
   'named-spell-boundaries': 'history/2026-12-10/named-spell-boundaries-prior.json',
   'six-faces-censer': 'history/2026-12-10/six-faces-censer.json',
@@ -194,6 +195,8 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  [areaEffectsBatch]: [{ ids: ['srd51:2014:spell:black-tentacles'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
+  'named-spell-choices': [{ ids: ['srd51:2014:spell:magnificent-mansion'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
   'false-aura-and-physical-illusions': [{ ids: ['srd51:2014:spell:arcanists-magic-aura'], snapshot: priorFiles['named-spell-choices'], upgrades: 'history/2026-12-10/named-spell-choices-historic-upgrades.json' }],
   'arcane-hand-and-strength-effects': [{ ids: ['srd51:2014:spell:arcane-hand'], snapshot: priorFiles['named-spell-choices'], upgrades: 'history/2026-12-10/named-spell-choices-historic-upgrades.json' }],
   'shelters-and-sensors': [{ ids: ['srd51:2014:spell:tiny-hut'], snapshot: priorFiles['named-spell-boundaries'], upgrades: 'history/2026-12-10/named-spell-boundaries-historic-upgrades.json' }],
@@ -248,6 +251,12 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'named-spell-limits': [
+    'srd51:2014:spell:black-tentacles',
+    'srd51:2014:spell:freezing-sphere',
+    'srd51:2014:spell:arcane-sword',
+    'srd51:2014:spell:magnificent-mansion',
+  ],
   'named-spell-choices': [
     'srd51:2014:spell:arcanists-magic-aura',
     'srd51:2014:spell:arcane-hand',

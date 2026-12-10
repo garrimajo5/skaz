@@ -112,7 +112,8 @@ const supplementaryBooks=[
 ];
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
- const history=JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/bundled-catalog.json',import.meta.url),'utf8'));
+ const history=readEntries('history/2026-11-28/bundled-catalog');
+ const additionalHistory=readEntries('history/2026-12-10/named-spell-limits-prior');
  const withReviewedPredecessor=['spike-growth','black-tentacles','slow','hypnotic-pattern','entangle','grease','web','stinking-cloud','faerie-fire','moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
  const core=Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;
@@ -120,12 +121,16 @@ export function records(){
   if(!entry||entry.ruleset!=='5e-2014'||entry.source.usage!=='cc-by-4.0')throw Error('Missing licensed source '+id);
   const record={source:entry.source,level:entry.spell.level,text:entry.text,facts};
   if(withReviewedPredecessor.includes(slug)){
-   const previous=history.entries.find(card=>card.id===id);
-   const [before,after]=[previous,entry].map(card=>validateCatalog({schemaVersion:1,entries:[card]})[0]);
-   if(before.spell.level!==after.spell.level||!isKnownBundledUpgrade(before,after,upgrades)){
-    throw Error('Missing verified spell snapshot pair: '+id);
-   }
-   record.predecessor={source:before.source,text:before.text};
+   const previous=[history.find(card=>card.id===id)];
+   const intermediate=additionalHistory.find(card=>card.id===id);
+   if(intermediate)previous.push(intermediate);
+   const [after,...predecessors]=[entry,...previous].map(card=>validateCatalog({schemaVersion:1,entries:[card]})[0]);
+   record.predecessors=predecessors.map(before=>{
+    if(before.spell.level!==after.spell.level||!isKnownBundledUpgrade(before,after,upgrades)){
+     throw Error('Missing verified spell snapshot pair: '+id);
+    }
+    return {source:before.source,text:before.text};
+   });
   }
   return [id,record];
  }));
@@ -160,7 +165,7 @@ const SkazSpellFacts = (()=>{
  function calculate(entry,level){
   const record=Object.hasOwn(records,entry?.id)?records[entry.id]:null;
   if(!record||entry.ruleset!=='5e-2014'||entry.kind!=='spell'||entry.spell?.level!==record.level)return null;
-  if(!matchesSnapshot(entry,record)&&!matchesSnapshot(entry,record.predecessor))return null;
+  if(!matchesSnapshot(entry,record)&&!record.predecessors?.some(snapshot=>matchesSnapshot(entry,snapshot)))return null;
   const f=record.facts,knownLevel=Number.isInteger(level)&&level>=1&&level<=20;
   const scale=knownLevel&&(f.cantrip||f.cantripProjectiles)?cantripScalingCount(level):null;
   const damageDiceCount=f.damage?(f.cantrip&&scale!==null?scale:f.damage[0]):null;

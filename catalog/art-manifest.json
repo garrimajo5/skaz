@@ -5108,7 +5108,7 @@
     },
     {
       "id": "srd51:2014:spell:black-tentacles",
-      "contentSha256": "305223abf28d6cc32be5cc5b503a1cf2f91e3dfb4a8b5cef5892473945b97880",
+      "contentSha256": "2bb1f31793ef13cd1c88992056bcadee26d142deb01299004126ddb2b2504cee",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12368,7 +12368,7 @@
     },
     {
       "id": "srd51:2014:spell:arcane-sword",
-      "contentSha256": "f9a952119aa68785f74ed46ba04cc4b907f0fac2c2820839b6ad19a120964383",
+      "contentSha256": "4843bf4cb1aa9fc0e4026e489105330703e43f033e25ed9400201a1eafd0c7ed",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -19804,7 +19804,7 @@
     },
     {
       "id": "srd51:2014:spell:freezing-sphere",
-      "contentSha256": "306105e0cf816835ffe9d50fe97148de7b750342c6e678d3ba8b31878166a462",
+      "contentSha256": "dbec697948a8d83437ffc6c607d44a2539cae49572c0343efd04ad93beef858e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -20420,7 +20420,7 @@
     },
     {
       "id": "srd51:2014:spell:magnificent-mansion",
-      "contentSha256": "bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30",
+      "contentSha256": "3abca0e0b0aad1e93223e4b5b9335ccda2d2bf0898b87867e60ce5eedc682f4c",
       "status": "accepted",
       "version": 1,
       "crop": {
