@@ -488,7 +488,16 @@ const SkazStorage = (() => {
     if(control?.id==='history-scope'||control?.id==='history-refresh')return {id:control.id};
     return null;
   }
-  function historyViewPosition(content,focus,keepScroll){
+  function historyControlVisible(content,control){
+    if(!control)return false;
+    const box=control.getBoundingClientRect(), panel=content.getBoundingClientRect();
+    const dialog=content.parentElement, dialogBounds=dialog.getBoundingClientRect();
+    const viewport=window.visualViewport;
+    const top=Math.max(panel.top,dialogBounds.top+dialog.clientTop,viewport?.offsetTop??0);
+    const bottom=Math.min(panel.bottom,dialogBounds.top+dialog.clientTop+dialog.clientHeight,(viewport?.offsetTop??0)+(viewport?.height??window.innerHeight));
+    return box.bottom>top&&box.top<bottom;
+  }
+  function historyViewPosition(content,focus,keepScroll,revealFocus){
     const top=keepScroll?content.scrollTop:0;
     const left=keepScroll?content.scrollLeft:0;
     const anchors=[];
@@ -500,7 +509,7 @@ const SkazStorage = (() => {
         if(rect.bottom>panel.top)anchors.push({key:entry.dataset.historyEntry,y:rect.top});
       }
     }
-    return {top,left,anchors,focus};
+    return {top,left,anchors,focus,revealFocus};
   }
   function restoreHistoryView(content,position){
     const entries=[...content.querySelectorAll('[data-history-entry]')];
@@ -525,7 +534,7 @@ const SkazStorage = (() => {
       const action=focus.action&&row?.querySelector('button:not([disabled])');
       (action||row||firstVisible||content).focus({preventScroll:true});
     }
-    revealWorkspaceDialogControl({resized:true});
+    if(position.revealFocus)revealWorkspaceDialogControl({resized:true});
   }
   let historyRequestSerial=0;
   async function showResourceHistory(scope='session', previousView=null){
@@ -587,7 +596,13 @@ const SkazStorage = (() => {
       const active=document.activeElement;
       const lostFocus=!active||active===document.body||active===content||active===dialog;
       const focus=historyFocusPoint(active)||(lostFocus?previousView.focus:null);
-      const position=historyViewPosition(content,focus,scope===previousView.scope);
+      const previousRow=lostFocus&&focus?.entry
+        ?[...content.querySelectorAll('[data-history-entry]')].find(row=>row.dataset.historyEntry===focus.entry)
+        :null;
+      const previousControl=lostFocus
+        ?focus?.id?document.getElementById(focus.id):(focus?.action&&previousRow?.querySelector('button'))||previousRow
+        :active;
+      const position=historyViewPosition(content,focus,scope===previousView.scope,historyControlVisible(content,previousControl));
       modal(markup,{retainView:true,revealFocusOnResize:true});
       restoreHistoryView(content,position);
     }else modal(markup,{revealFocusOnResize:true});
@@ -643,8 +658,9 @@ const SkazStorage = (() => {
           }
           if(focus&&dialog.open&&content.firstElementChild===historyView&&document.activeElement===document.body){
             const target=button.disabled?button.closest('[data-history-entry]'):button;
+            const revealFocus=historyControlVisible(content,target);
             target?.focus({preventScroll:true});
-            revealWorkspaceDialogControl({resized:true});
+            if(revealFocus)revealWorkspaceDialogControl({resized:true});
           }
         }
       };
