@@ -1967,7 +1967,7 @@ const SkazStorage = (() => {
     return { name: sessionInfo?.name ?? '', number: sessionInfo?.number ?? null };
   }
   function sessionTitle() { return sessionInfo?.name || (demo ? 'Демонстрационная сессия' : Number.isSafeInteger(sessionInfo?.number)&&sessionInfo.number>0?'Сессия '+sessionInfo.number:sessionInfo?.playedOn?'Сессия · '+sessionInfo.playedOn:'Текущая сессия'); }
-  async function sessions() {
+  async function sessions(returnToSession=null) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сессии доступны после подключения и сохранения черновика');
     const key = contextKey(), route = typeof routeVersion === 'number' ? routeVersion : 0;
     const dialog = document.getElementById('dialog'), content = document.getElementById('dialog-content');
@@ -1982,10 +1982,27 @@ const SkazStorage = (() => {
     try {
       const { sessions: list } = await request('/api/campaigns/' + activeContext.campaignId + '/sessions');
       if (!current()) return;
-      modal(`<div class="overline">${esc(state.profile.campaign)}</div><h2>Сессии кампании</h2><div class="settings-actions">${list.slice().reverse().map((item, i) => `<section class="panel"><h3>${esc(item.name || 'Сессия '+(list.length-i))}</h3><p>${esc(item.playedOn || 'Дата не указана')} · ${item.archived ? 'Архив' : 'Текущая'}</p><button data-session-view="${list.length - 1 - i}">Журнал и события</button></section>`).join('')}<button id="new-session" class="primary">Начать следующую сессию</button></div>`);
-      $$('[data-session-view]').forEach(button => button.onclick = () => SkazArchive.open(list[Number(button.dataset.sessionView)].id, sessions));
+      const keepCloseFocus=document.activeElement?.matches?.('.dialog-close');
+      const latestFirst=list.slice().reverse();
+      modal(`<section data-fit-dialog-viewport>
+        <div class="overline">${esc(state.profile.campaign)}</div><h2 id="session-list-title">Сессии кампании</h2>
+        <div class="settings-actions">${latestFirst.map((item,index)=>`<section class="panel">
+          <h3>${esc(item.name || 'Сессия '+(list.length-index))}</h3>
+          <p>${esc(item.playedOn || 'Дата не указана')} · ${item.archived ? 'Архив' : 'Текущая'}</p>
+          <button type="button" data-session-view="${index}">Журнал и события</button>
+        </section>`).join('')}<button type="button" id="new-session" class="primary">Начать следующую сессию</button></div>
+      </section>`,{retainView:keepCloseFocus,revealFocusOnResize:true});
+      const sessionButtons=$$('[data-session-view]');
+      latestFirst.forEach(({id},index)=>{
+        const button=sessionButtons[index];
+        button.onclick=()=>SkazArchive.open(id,()=>sessions(id));
+        if(returnToSession===id&&!keepCloseFocus){
+          button.focus();
+          revealWorkspaceDialogControl({resized:true});
+        }
+      });
       $('#new-session').onclick = () => {
-        modal('<h2>Следующая сессия</h2><p>Переход затронет всю кампанию: в других окнах тоже откроется новая сессия, выбранные герои сохранятся. Текущий журнал станет архивом только для чтения. Ресурсы персонажа, карта, задания и личные заметки сохранятся. Это не отдых. Новый журнал будет пустым. Сначала проверь ожидающие события в журнале: после перехода их нельзя подтвердить. Исходные предложения и решения останутся доступны в архиве только для чтения.</p><form id="new-session-form"><label for="session-name">Название</label><input id="session-name" maxlength="120" required><label for="session-date">Дата игры</label><input id="session-date" type="date" required><div class="dialog-actions"><button type="submit" class="primary">Завершить текущую и начать</button></div></form>');
+        modal('<h2 id="session-start-title">Следующая сессия</h2><p>Переход затронет всю кампанию: в других окнах тоже откроется новая сессия, выбранные герои сохранятся. Текущий журнал станет архивом только для чтения. Ресурсы персонажа, карта, задания и личные заметки сохранятся. Это не отдых. Новый журнал будет пустым. Сначала проверь ожидающие события в журнале: после перехода их нельзя подтвердить. Исходные предложения и решения останутся доступны в архиве только для чтения.</p><form id="new-session-form" data-fit-dialog-viewport><label for="session-name">Название</label><input id="session-name" maxlength="120" required><label for="session-date">Дата игры</label><input id="session-date" type="date" required><div class="dialog-actions"><button type="submit" class="primary">Завершить текущую и начать</button></div></form>',{revealFocusOnResize:true});
         $('#new-session-form').onsubmit = async event => {
           event.preventDefault();
           const name = $('#session-name').value.trim(), playedOn = $('#session-date').value;
@@ -1997,14 +2014,15 @@ const SkazStorage = (() => {
             if (typeof SkazPlay === 'undefined' || dialog.open || content.firstElementChild !== formView ||
                 (typeof routeVersion === 'number' && routeVersion !== submittedRoute) ||
                 contextKey() !== JSON.stringify(result.context)) return;
-            modal('<h2>Сессия началась</h2><p>Перейти к подготовленным заклинаниям и расходникам?</p><button data-play-mode="play">Перейти в игру</button><button data-play-mode="prepare">Остаться в подготовке</button>');
+            modal('<section data-fit-dialog-viewport><h2 id="session-started-title">Сессия началась</h2><p>Перейти к подготовленным заклинаниям и расходникам?</p><div class="dialog-actions session-start-actions"><button type="button" data-play-mode="play">Перейти в игру</button><button type="button" data-play-mode="prepare">Остаться в подготовке</button></div></section>',{revealFocusOnResize:true});
           } catch (error) { toast(error.message); }
         };
       };
     } catch {
       if (!current()) return;
-      modal('<h2>Сессии кампании</h2><p role="alert">Не удалось загрузить сессии. Проверь соединение.</p><button type="button" id="retry-session-list">Повторить</button>');
-      $('#retry-session-list').onclick = sessions;
+      const keepCloseFocus=document.activeElement?.matches?.('.dialog-close');
+      modal('<section data-fit-dialog-viewport><h2 id="session-list-error-title">Сессии кампании</h2><p role="alert">Не удалось загрузить сессии. Проверь соединение.</p><button type="button" id="retry-session-list">Повторить</button></section>',{retainView:keepCloseFocus,revealFocusOnResize:true});
+      $('#retry-session-list').onclick = ()=>sessions(returnToSession);
     }
   }
   function settings() {
