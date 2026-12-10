@@ -20,7 +20,7 @@ test('2014 fifth-level limits preserve triggers, contested checks, components an
  assert.match(get('Animate Objects').text,/Огромный за 8/);assert.match(get('Animate Objects').text,/500 футов/);
  assert.match(get('Cloudkill').text,/начале своего хода/);assert.match(get('Insect Plague').text,/в конце своего хода/);
  assert.match(get('Telekinesis').text,/состязание проверок, не спасбросок/);
- assert.match(get('Contagion').text,/сразу получает выбранную болезнь/);assert.match(get('Contagion').text,/именно этого PDF/);
+ assert.match(get('Contagion').text,/При попадании цель сначала отравлена/);assert.match(get('Contagion').text,/Вариант SRD 5\.1\..*применяет выбранную болезнь сразу/);
  assert.match(get('Conjure Elemental').text,/Потеря концентрации не убирает/);
  assert.match(get('Flame Strike').text,/один выбранный вид урона/);
  assert.match(get('Wall of Stone').text,/30 хитов на дюйм/);assert.match(get('Wall of Stone').text,/все 10 минут/);

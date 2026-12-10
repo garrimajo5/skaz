@@ -113,7 +113,10 @@ const supplementaryBooks=[
 export function records(){
  const {bundle,upgrades}=bundledCatalog();
  const history=readEntries('history/2026-11-28/bundled-catalog');
- const additionalHistory=readEntries('history/2026-12-10/named-spell-limits-prior');
+ const additionalHistory=[
+  ...readEntries('history/2026-12-10/named-spell-limits-prior'),
+  ...readEntries('history/2026-12-10/phb-errata-main-rules-prior'),
+ ];
  const withReviewedPredecessor=['spike-growth','black-tentacles','slow','hypnotic-pattern','entangle','grease','web','stinking-cloud','faerie-fire','moonbeam','cloudkill','insect-plague','flaming-sphere','acid-splash','chill-touch','fireball','cure-wounds','healing-word','hold-person','thunderwave','shatter','burning-hands','lightning-bolt','fire-bolt','ray-of-frost','eldritch-blast','produce-flame','shocking-grasp','poison-spray','sacred-flame','vicious-mockery','magic-missile','guiding-bolt','hellish-rebuke','prayer-of-healing','scorching-ray','cone-of-cold','blight'];
  const core=Object.fromEntries(Object.entries(definitions).map(([slug,facts])=>{
   const id='srd51:2014:spell:'+slug;

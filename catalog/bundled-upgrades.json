@@ -84,28 +84,10 @@
     "reason": "Разделены обычное сотворение при 1–10 и потеря отложенного заклинания, если его не удалось завершить."
   },
   {
-    "id": "srd51:2014:spell:call-lightning",
-    "fromSha256": "53b768048c5a7ea88069c188bb9e2015564d677b82e6b88fc394885cf9cd8653",
-    "toSha256": "3ff33abc97eb7679e3cc9702914996d186730e17643b26e65424e62be693fca8",
-    "reason": "Отдельно приведены уточнённые условия размещения облака и точки удара по исправлению PHB 2014."
-  },
-  {
-    "id": "srd51:2014:spell:color-spray",
-    "fromSha256": "ce36d4c895a653358c18c7292b7a92e9af5482f3ba41d7dee8f5a82192801493",
-    "toSha256": "809d2f23edabb611ea74522f5646392becc934d4384b26c1b4c5cdf15046ae47",
-    "reason": "Отдельно приведён точный момент окончания ослепления в исправлении PHB 2014."
-  },
-  {
     "id": "srd51:2014:spell:sleet-storm",
     "fromSha256": "9454fcb828b8a753838b4a3574ec1fde3e433de3bbd9658b387d392cf4231e2f",
     "toSha256": "5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7",
     "reason": "Учтены исправление Книги игрока 2014 и разъяснение Sage Advice о первом входе в область"
-  },
-  {
-    "id": "srd51:2014:spell:acid-splash",
-    "fromSha256": "6fb286fb36cf96d1365a9664a107ad68e1c458d5e7e32e47d83a92b724bc435c",
-    "toSha256": "52dc311a31bab51e537a6a8aad66459f9fbcf54999ccdf98dfee4ed96477f245",
-    "reason": "Указана видимость одной или обеих целей в исправлении PHB 2014, без смены формулы сводки."
   },
   {
     "id": "srd51:2014:spell:find-familiar",
@@ -124,12 +106,6 @@
     "fromSha256": "014ace68d133b9d0d5790c0e461f1ba3912f7cb16d7cbc030bd285f20c94c2c6",
     "toSha256": "03bd176c63419a365161c3c0d2d18e704eb9be62e97d17e4748c33e4c2f64506",
     "reason": "Указан Средний размер силы по исправлению PHB 2014."
-  },
-  {
-    "id": "srd51:2014:spell:contagion",
-    "fromSha256": "dc977a65fdc09472488b003c38b3af3dfda434af2d26529eb1b12b0e81faebca",
-    "toSha256": "763511073c29561453979bdac8aa607daf86648ec1b72555a597179d66f19510",
-    "reason": "Отдельно изложено исправление PHB 2014 о стадии отравления и выборе болезни после трёх провалов."
   },
   {
     "id": "srd51:2014:spell:levitate",
@@ -1648,5 +1624,53 @@
     "fromSha256": "208198a15add61a75a3d3978e4ba50bcb0f886919bbfa21257d6a776dd4af9a5",
     "toSha256": "f934c2b63ccded8a3f3e2b0dc2f5aa6b22471e7e1e59a7f2a0ddfa498a05cdef",
     "reason": "WotC PHB 2014 errata: up to twelve participants total; retain the distinct SRD 5.1 wording"
+  },
+  {
+    "id": "srd51:2014:spell:acid-splash",
+    "fromSha256": "52dc311a31bab51e537a6a8aad66459f9fbcf54999ccdf98dfee4ed96477f245",
+    "toSha256": "f5d5aa36fb3620ff58cbca6f38595b76644cf001861876d999613f10e44be864",
+    "reason": "PHB 2014 errata: make the sight requirement explicit for each target"
+  },
+  {
+    "id": "srd51:2014:spell:acid-splash",
+    "fromSha256": "6fb286fb36cf96d1365a9664a107ad68e1c458d5e7e32e47d83a92b724bc435c",
+    "toSha256": "f5d5aa36fb3620ff58cbca6f38595b76644cf001861876d999613f10e44be864",
+    "reason": "Указана видимость одной или обеих целей в исправлении PHB 2014, без смены формулы сводки. PHB 2014 errata: make the sight requirement explicit for each target"
+  },
+  {
+    "id": "srd51:2014:spell:color-spray",
+    "fromSha256": "809d2f23edabb611ea74522f5646392becc934d4384b26c1b4c5cdf15046ae47",
+    "toSha256": "f8a78b04a0e00b80cc107bf75889348f5edc7d8d3eae7003458191118c10fb74",
+    "reason": "PHB 2014 errata: blind targets until the end of the caster’s next turn"
+  },
+  {
+    "id": "srd51:2014:spell:color-spray",
+    "fromSha256": "ce36d4c895a653358c18c7292b7a92e9af5482f3ba41d7dee8f5a82192801493",
+    "toSha256": "f8a78b04a0e00b80cc107bf75889348f5edc7d8d3eae7003458191118c10fb74",
+    "reason": "Отдельно приведён точный момент окончания ослепления в исправлении PHB 2014. PHB 2014 errata: blind targets until the end of the caster’s next turn"
+  },
+  {
+    "id": "srd51:2014:spell:call-lightning",
+    "fromSha256": "3ff33abc97eb7679e3cc9702914996d186730e17643b26e65424e62be693fca8",
+    "toSha256": "a1e44187827698ec7ba1390052e464ada6876004432cbd4f44c9b196773d6881",
+    "reason": "PHB 2014 errata: place the cloud within range and strike a visible point below it"
+  },
+  {
+    "id": "srd51:2014:spell:call-lightning",
+    "fromSha256": "53b768048c5a7ea88069c188bb9e2015564d677b82e6b88fc394885cf9cd8653",
+    "toSha256": "a1e44187827698ec7ba1390052e464ada6876004432cbd4f44c9b196773d6881",
+    "reason": "Отдельно приведены уточнённые условия размещения облака и точки удара по исправлению PHB 2014. PHB 2014 errata: place the cloud within range and strike a visible point below it"
+  },
+  {
+    "id": "srd51:2014:spell:contagion",
+    "fromSha256": "763511073c29561453979bdac8aa607daf86648ec1b72555a597179d66f19510",
+    "toSha256": "69532080edfbeb9685e6c83b23f11ac8b409b580d871b1c4e9470d1b12e4a3ad",
+    "reason": "PHB 2014 errata: place the poisoned stage before the chosen disease"
+  },
+  {
+    "id": "srd51:2014:spell:contagion",
+    "fromSha256": "dc977a65fdc09472488b003c38b3af3dfda434af2d26529eb1b12b0e81faebca",
+    "toSha256": "69532080edfbeb9685e6c83b23f11ac8b409b580d871b1c4e9470d1b12e4a3ad",
+    "reason": "Отдельно изложено исправление PHB 2014 о стадии отравления и выборе болезни после трёх провалов. PHB 2014 errata: place the poisoned stage before the chosen disease"
   }
 ]

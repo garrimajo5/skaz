@@ -2,9 +2,10 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='c68d828465f8e731aec940ad00fc3a00ba2d8619acaa735200072a6e777b9f6e';
+export const reviewedMaterialSetSha256='41db07f6aa04a9d7ee18c7f33fce84c4e9943e23d9ecdc4cc1d2aace5d58f9e6';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ "srd51:2014:spell:color-spray":["809d2f23edabb611ea74522f5646392becc934d4384b26c1b4c5cdf15046ae47","ce36d4c895a653358c18c7292b7a92e9af5482f3ba41d7dee8f5a82192801493"],
  "srd51:2014:spell:heroes-feast":["208198a15add61a75a3d3978e4ba50bcb0f886919bbfa21257d6a776dd4af9a5"],
  'srd51:2014:spell:arcanists-magic-aura':["d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03"],
  'srd51:2014:spell:arcane-hand':["9441100e23050dbe496c6632c806a464a507fa721b058520cb16f2eb12fa8950"],

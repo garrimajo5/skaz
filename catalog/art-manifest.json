@@ -180,7 +180,7 @@
     },
     {
       "id": "srd51:2014:spell:acid-splash",
-      "contentSha256": "20e3c69d63516564d7290dafcc8b3348a2ec5f7654c063ab69041403a6b799a6",
+      "contentSha256": "c813808a677b10aad10aa3f77d84f2030d41db2de972a0294eb6e47b7287dec8",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -4932,7 +4932,7 @@
     },
     {
       "id": "srd51:2014:spell:call-lightning",
-      "contentSha256": "3ff33abc97eb7679e3cc9702914996d186730e17643b26e65424e62be693fca8",
+      "contentSha256": "a1e44187827698ec7ba1390052e464ada6876004432cbd4f44c9b196773d6881",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -12632,7 +12632,7 @@
     },
     {
       "id": "srd51:2014:spell:color-spray",
-      "contentSha256": "1df89e79a9d56f2e740822843391399b05576c94db6dfd0ea4818db11ef7fa1e",
+      "contentSha256": "9caf271d598a0536fdf7156349c86dd27db66e02f80f247a9d896ab98ac83229",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -16812,7 +16812,7 @@
     },
     {
       "id": "srd51:2014:spell:contagion",
-      "contentSha256": "691876932826dc3a145cdc308c10832128529b39a864042bb136552c502c5977",
+      "contentSha256": "c32653bf228d4dc567fe64d60249c0578a61e069c077504dc98ba928eb0dfd06",
       "status": "accepted",
       "version": 1,
       "crop": {

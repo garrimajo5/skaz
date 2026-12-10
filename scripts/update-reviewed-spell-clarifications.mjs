@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'phb-errata-main-rules': 'history/2026-12-10/phb-errata-main-rules-prior.json',
   'heroes-feast-phb-errata': 'history/2026-12-10/heroes-feast-phb-errata-prior.json',
   'named-spell-limits': 'history/2026-12-10/named-spell-limits-prior.json',
   'named-spell-choices': 'history/2026-12-10/named-spell-choices-prior.json',
@@ -196,6 +197,10 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  'phb-spell-boundaries': [{
+    ids: ["srd51:2014:spell:contagion"], snapshot: priorFiles['phb-errata-main-rules'],
+    upgrades: 'history/2026-12-10/phb-errata-main-rules-historic-upgrades.json',
+  }],
   [areaEffectsBatch]: [{ ids: ['srd51:2014:spell:black-tentacles'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
   'named-spell-choices': [{ ids: ['srd51:2014:spell:magnificent-mansion'], snapshot: priorFiles['named-spell-limits'], upgrades: 'history/2026-12-10/named-spell-limits-historic-upgrades.json' }],
   'false-aura-and-physical-illusions': [{ ids: ['srd51:2014:spell:arcanists-magic-aura'], snapshot: priorFiles['named-spell-choices'], upgrades: 'history/2026-12-10/named-spell-choices-historic-upgrades.json' }],
@@ -217,6 +222,9 @@ const intermediateVersions = {
   }],
   [greaterSteedBatch]: [{ ids: ['legacy:2014:spell:find-greater-steed'], snapshot: priorFiles[mountedCombatBatch] }],
   'phb-targets-and-summons': [{
+    ids: ["srd51:2014:spell:acid-splash"], snapshot: priorFiles['phb-errata-main-rules'],
+    upgrades: 'history/2026-12-10/phb-errata-main-rules-historic-upgrades.json',
+  }, {
     ids: ['srd51:2014:spell:find-steed'], snapshot: priorFiles[mountedCombatBatch],
     upgrades: 'history/2026-12-09/mounted-combat-historic-upgrades.json',
   }, {
@@ -238,6 +246,9 @@ const intermediateVersions = {
     upgrades: areaHistory + 'woodland-and-animal-forms-historic-upgrades.json',
   }],
   'phb-errata-notes': [{
+    ids: ["srd51:2014:spell:color-spray","srd51:2014:spell:call-lightning"], snapshot: priorFiles['phb-errata-main-rules'],
+    upgrades: 'history/2026-12-10/phb-errata-main-rules-historic-upgrades.json',
+  }, {
     ids: ['srd51:2014:spell:sleet-storm'],
     snapshot: priorFiles[areaEffectsBatch],
     upgrades: areaHistory + 'spell-area-effects-historic-upgrades.json',
@@ -252,6 +263,12 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'phb-errata-main-rules': [
+    'srd51:2014:spell:acid-splash',
+    'srd51:2014:spell:color-spray',
+    'srd51:2014:spell:call-lightning',
+    'srd51:2014:spell:contagion',
+  ],
   'heroes-feast-phb-errata': ['srd51:2014:spell:heroes-feast'],
   'named-spell-limits': [
     'srd51:2014:spell:black-tentacles',
