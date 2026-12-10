@@ -38,7 +38,7 @@ test('Adventurers League service spells resolve while preserving their ordinary 
     const {materialReferences}=catalogWithMaterialReferences(catalog,new URLSearchParams({id,includeMaterials:'1'}),{lookup:true});
     assert.equal(materialReferences.length,1,id);
     const {price,consumption}=materialReferences[0].materials;
-    assert.match(price.text.replace(/\s/g,''),new RegExp(componentPrice+'зм'),id);
+    assert.match(price.text.replace(/\s/g,''),new RegExp('(?:^|[^0-9])'+componentPrice+'зм'),id);
     assert.equal(consumption.kind,'consumed',id);
     assert.ok(Object.values(feesInGold).every(fee=>fee!==componentPrice),id);
   }
