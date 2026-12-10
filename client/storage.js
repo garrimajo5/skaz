@@ -1508,7 +1508,7 @@ const SkazStorage = (() => {
     const context=JSON.stringify(activeContext);
     let base=clean(state),key=snapshotKey(),coin='gp',kind='receive',busy=false,mutationId=null;
 
-    modal(`<section id="wallet-operations" aria-labelledby="wallet-operations-title">
+    modal(`<section id="wallet-operations" data-fit-dialog-viewport aria-labelledby="wallet-operations-title">
       <div class="overline">Кошелёк · D&amp;D 5e</div>
       <h2 id="wallet-operations-title">Монеты</h2>
       <div class="wallet-operation-total">Всего в золоте <strong id="wallet-operation-total"></strong></div>
@@ -1536,7 +1536,7 @@ const SkazStorage = (() => {
 
       <p class="small">Курс: 1 пм = 10 зм · 1 зм = 2 эм = 10 см = 100 мм</p>
       <button type="button" class="secondary" id="wallet-operation-manual">Указать остатки вручную</button>
-    </section>`);
+    </section>`,{revealFocusOnResize:true});
 
     const root=$('#wallet-operations'),dialog=$('#dialog'),field=$('#wallet-operation-amount');
     const submit=$('#wallet-operation-submit'),retry=$('#wallet-operation-retry');
