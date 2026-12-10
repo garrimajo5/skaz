@@ -19804,7 +19804,7 @@
     },
     {
       "id": "srd51:2014:spell:freezing-sphere",
-      "contentSha256": "20996f90fc85712afe50b7ece077fb2668f4939d0f0308575970ba7ede4c6de9",
+      "contentSha256": "dbec697948a8d83437ffc6c607d44a2539cae49572c0343efd04ad93beef858e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -20420,7 +20420,7 @@
     },
     {
       "id": "srd51:2014:spell:magnificent-mansion",
-      "contentSha256": "aac804bc71150565f256ca441364e350548daa0bbeb689278c079ba8bfd79c8f",
+      "contentSha256": "3abca0e0b0aad1e93223e4b5b9335ccda2d2bf0898b87867e60ce5eedc682f4c",
       "status": "accepted",
       "version": 1,
       "crop": {

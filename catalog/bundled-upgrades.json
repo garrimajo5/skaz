@@ -1622,7 +1622,7 @@
   {
     "id": "srd51:2014:spell:freezing-sphere",
     "fromSha256": "306105e0cf816835ffe9d50fe97148de7b750342c6e678d3ba8b31878166a462",
-    "toSha256": "20996f90fc85712afe50b7ece077fb2668f4939d0f0308575970ba7ede4c6de9",
+    "toSha256": "dbec697948a8d83437ffc6c607d44a2539cae49572c0343efd04ad93beef858e",
     "reason": "PHB 2014 Freezing Sphere: distinguish the cold blast from ice and explain the completed spell with a held sphere"
   },
   {
@@ -1634,13 +1634,13 @@
   {
     "id": "srd51:2014:spell:magnificent-mansion",
     "fromSha256": "bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30",
-    "toSha256": "aac804bc71150565f256ca441364e350548daa0bbeb689278c079ba8bfd79c8f",
+    "toSha256": "3abca0e0b0aad1e93223e4b5b9335ccda2d2bf0898b87867e60ce5eedc682f4c",
     "reason": "WotC PHB 2014 errata: restore outside objects left inside a magnificent mansion when it ends"
   },
   {
     "id": "srd51:2014:spell:magnificent-mansion",
     "fromSha256": "dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded",
-    "toSha256": "aac804bc71150565f256ca441364e350548daa0bbeb689278c079ba8bfd79c8f",
+    "toSha256": "3abca0e0b0aad1e93223e4b5b9335ccda2d2bf0898b87867e60ce5eedc682f4c",
     "reason": "PHB 2014 Mordenkainen: choose the single entrance in range and the servants’ appearance WotC PHB 2014 errata: restore outside objects left inside a magnificent mansion when it ends"
   }
 ]

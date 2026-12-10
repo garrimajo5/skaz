@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='0f2dac9d3d84b33cb210417de6d9fef24ed34c5f843c4fd6e158fdef6bab1b75';
+export const reviewedMaterialSetSha256='51f87f4a560d06c9f839c683717c703e855ed9277cba70a4314236865e8c9c15';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
  'srd51:2014:spell:arcanists-magic-aura':["d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03"],

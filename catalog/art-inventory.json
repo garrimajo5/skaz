@@ -13981,7 +13981,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "20996f90fc85712afe50b7ece077fb2668f4939d0f0308575970ba7ede4c6de9"
+    "contentSha256": "dbec697948a8d83437ffc6c607d44a2539cae49572c0343efd04ad93beef858e"
   },
   {
     "id": "srd51:2014:spell:gaseous-form",
@@ -15159,7 +15159,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "aac804bc71150565f256ca441364e350548daa0bbeb689278c079ba8bfd79c8f"
+    "contentSha256": "3abca0e0b0aad1e93223e4b5b9335ccda2d2bf0898b87867e60ce5eedc682f4c"
   },
   {
     "id": "srd51:2014:spell:major-image",
