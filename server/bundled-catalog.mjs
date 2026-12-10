@@ -39,6 +39,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-artificer-eberron-errata.json',
     'legacy-2014-phb-wizard-feat-ammunition.json',
     'legacy-2014-wizard-conjuration.json',
+    'legacy-2014-tasha-artillerist.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
