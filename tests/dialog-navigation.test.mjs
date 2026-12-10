@@ -39,6 +39,8 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  vm.runInContext('modal("Review with resize handling",{revealFocusOnResize:true})',context);
  assert.equal(names.has('data-reveal-focus-on-resize'),true);
  assert.equal(names.has('data-class-advancement'),false);
+ vm.runInContext('modal("Read rules",{revealFocusOnResize:"when-visible"})',context);
+ assert.equal(names.get('data-reveal-focus-on-resize'),'when-visible');
  advancementHost={};
  vm.runInContext('modal("Automatic advancement")',context);
  assert.equal(names.has('data-reveal-focus-on-resize'),true);
@@ -49,7 +51,7 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  assert.equal(names.has('data-catalog-picker'),false);
  assert.equal(names.has('data-reveal-focus-on-resize'),false);
  assert.equal(names.has('data-class-advancement'),false);
- assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,5);
+ assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,6);
 });
 
 for(const id of ['workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action','new-place']) test(id+' dialog restores focus only on the same screen and game', () => {
@@ -173,7 +175,7 @@ test('switching character tabs preserves requested page scroll without restoring
 
 
 test('a size change reveals clipped focus in an opted-in dialog without replacing or refocusing it',()=>{
- const start=source.indexOf('function revealWorkspaceDialogControl(');
+ const start=source.indexOf('function dialogControlViewport(');
  const end=source.indexOf('const workspaceNavButtons=',start);
  assert.ok(start>=0&&end>start,'dialog control visibility code is present');
  const region={scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:400})};
@@ -198,7 +200,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500},
   getComputedStyle:()=>({outlineWidth:'2px',outlineOffset:'2px'}),
  });
- vm.runInContext(source.slice(start,end),context);
+ vm.runInContext('let dialogReadingFocus=null;\n'+source.slice(start,end),context);
  vm.runInContext('revealWorkspaceDialogControl()',context);
  assert.equal(scrolls.length,0,'viewport scrolling by itself preserves the player’s position');
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
@@ -238,4 +240,22 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(region.scrollTop,6,'the outer dialog can clip the edge inside the scrollable content box');
  assert.equal(context.document.activeElement,field);
+
+ region.contains=control=>control===field;
+ region.parentElement.getAttribute=()=> 'when-visible';
+ context.readingRegion=region;
+ context.window.innerWidth=820;
+ position={top:490,bottom:534};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion,true)',context);
+ const beforeReadingScroll=scrolls.length;
+ context.window.innerWidth=700;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,beforeReadingScroll,'a previous manual scroll away from focus keeps the reading position');
+ position={top:100,bottom:144};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion)',context);
+ position={top:490,bottom:534};
+ context.window.innerWidth=680;
+ vm.runInContext('rememberDialogReadingFocus(readingRegion,true)',context);
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,beforeReadingScroll+1,'a layout scroll cannot hide the previous visible focus from the resize handler');
 });
