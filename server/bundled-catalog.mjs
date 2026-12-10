@@ -18,6 +18,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-six-faces-items.json',
     'legacy-2014-six-faces-utility-items.json',
     'legacy-2014-vampiric-mist.json',
+    'legacy-2014-six-faces-guards.json',
     'legacy-2014-basic-beasts.json',
     'legacy-2014-basic-rules-creatures.json',
     'legacy-2014-potion-of-vitality.json',
