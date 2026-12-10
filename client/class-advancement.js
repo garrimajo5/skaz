@@ -17,7 +17,7 @@ const SkazClassAdvancement=(()=>{
  }
  function renderFeatureHelp(parent,info,feature){
       const details=el('details',undefined,parent);
-      el('summary',info?.name||feature,details);
+      const heading=el('summary',info?.name||feature,details);
       for(const paragraph of (info?.text||'Описание этого умения пока не подключено. Проверь правила отдельно.').split(/\n\s*\n/))el('p',paragraph,details);
       for(const option of info?.referenceOptions||[])renderFeatureHelp(details,{...option,source:option.source||info.source},option.key);
       if(info?.status==='unsupported')el('p','Правила этого умения пока не подключены полностью.',details);
@@ -27,6 +27,7 @@ const SkazClassAdvancement=(()=>{
        link.target='_blank';link.rel='noopener noreferrer';
        if(info.source?.attribution){const license=el('details',undefined,details);el('summary','Лицензия и авторство',license);el('p',info.source.attribution,license);}
       }
+      return {details,heading};
  }
  function ritualPicker(parent,data){
   const root=el('div',undefined,parent);root.hidden=true;
@@ -218,7 +219,11 @@ el('p','Подтверждается прежний покровитель Ис�
    status.textContent='';actionError.hidden=false;actionError.textContent=message;
    if(guide){
     goToChoice.textContent=guide.label;
-    goToChoice.onclick=()=>guide.target.focus();
+    goToChoice.onclick=()=>{
+     const origin=document.activeElement;
+     guide.open?.();
+     restoreFocus(origin,guide.target,{alignStart:Boolean(guide.open)});
+    };
     goToChoice.hidden=false;
    }
   }
@@ -494,10 +499,10 @@ el('p','Подтверждается прежний покровитель Ис�
    const reviews=[];
    if(data.plan.requiresFeatureReview.length){const fs=el('fieldset',undefined,form);fs.className='advancement-feature-review';el('legend','Новые умения: ручная проверка',fs);el('p','Проверь условия применения новых умений. Автоматические изменения перечислены в итоге повышения; остальные эффекты учитывай вручную.',fs);for(const feature of data.plan.requiresFeatureReview){
       const info=data.plan.featureDetails?.find(item=>item.key===feature);
-      renderFeatureHelp(fs,info,feature);
+      const {details,heading}=renderFeatureHelp(fs,info,feature);
       const l=el('label',undefined,fs),box=el('input',undefined,l);box.type='checkbox';
       const name=info?.name||feature;
-      el('span','Проверил: '+name,l);reviews.push({feature,name,box});
+      el('span','Проверил: '+name,l);reviews.push({feature,name,box,details,heading});
      }}
    const firstUnreviewed=()=>reviews.find(review=>!review.box.checked);
 
@@ -513,7 +518,9 @@ el('p','Подтверждается прежний покровитель Ис�
     const unreviewed=firstUnreviewed();
     if(unreviewed){
      invalidate();
-     showActionError('Отметь проверку умения «'+unreviewed.name+'».',{label:'К непроверенному умению',target:unreviewed.box});
+     showActionError('Отметь проверку умения «'+unreviewed.name+'».',{
+      label:'К непроверенному умению',target:unreviewed.heading,open:()=>{unreviewed.details.open=true;}
+     });
      restoreFocus(origin,actionError);
      return;
     }

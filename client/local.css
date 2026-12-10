@@ -302,6 +302,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  line-height: 1.25;
  scroll-margin-block: 4px;
 }
+#class-advancement-host .advancement-feature-review summary { scroll-margin-block: 6px; }
+@media (max-height: 600px), (max-width: 600px) {
+ #class-advancement-host .advancement-feature-review summary { margin-inline-end: 12px; }
+}
 #class-advancement-host .advancement-action-error:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 #class-advancement-host .advancement-action-error:not([hidden]) + .advancement-actions { margin-block-start: 8px; }
 #class-advancement-host [hidden]{display:none}
@@ -316,6 +320,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 .advancement-summary{margin-top:16px;padding:16px}
 .advancement-summary h3{margin:0 0 8px;scroll-margin-block:12px 4px}
 #class-advancement-host :is(h3,button):focus-visible,
+#class-advancement-host .advancement-feature-review summary:focus-visible,
 #sheet-review-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #dialog[data-reveal-focus-on-resize] :is(#sheet-review-title,#sheet-confirm,#sheet-back,
  #sheet-form :is(input,select,button)),
@@ -384,7 +389,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   padding-inline: 8px;
   overflow-wrap: break-word;
  }
- #class-advancement-host .advancement-feature-review summary { padding-inline: 0; }
+ #class-advancement-host .advancement-feature-review summary {
+  padding-inline: 0;
+  margin-inline-end: calc(var(--touch) - 12px);
+ }
  #class-advancement-host .advancement-feature-review > label { display: block; }
  #class-advancement-host .advancement-feature-review > label > input {
   margin: 0 8px 0 0;
