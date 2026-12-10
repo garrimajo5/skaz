@@ -33,6 +33,7 @@ test('last six 2014 entries install and open their ordinary links without replac
 });
 
 test('2014 creature reading preserves the corrected stride, age-specific traits, and triggered choices', () => {
+  assert.match(adult.text, /неотличима на ощупь.*серой/);
   assert.match(adult.text, /1к4 \+ 1.*120 футов.*1 дюйм/);
   assert.match(adult.text, /Конструкты, слизь, растения и нежить автоматически преуспевают.*к4, к6, к8, к10, к12, к20/);
   assert.doesNotMatch(spawn.text, /двойник|Пожирание воспоминаний/);
@@ -40,6 +41,8 @@ test('2014 creature reading preserves the corrected stride, age-specific traits,
   assert.match(captain.text, /Парирование[.] Реакцией получает [+]3 к КД.*видимость нападающего и оружие ближнего боя в руке/);
   assert.match(engine.text, /При успехе его сдвигает в ближайшее место вне траектории машины/);
   assert.doesNotMatch(engine.text, /сдвигает на 5 футов/);
+  assert.match(engine.text, /от немагических атак, кроме атак посеребрённым оружием/);
+  assert.match(engine.text, /опутано, пока машина остаётся с ним в одном пространстве/);
   assert.match(engine.text, /адское оружие убивает существо, через 1к4 часа.*лемур/);
   assert.match(shadow.text, /Исходная и конечная точки.*Может прыгнуть между атаками оружием/);
   assert.match(shadow.text, /танцор выбирает один дополнительный эффект/);
