@@ -1792,6 +1792,7 @@ body[data-page="play"] .play-layout { display: block; }
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
+  scroll-padding-block: 6px;
   color: var(--text);
   background: var(--panel);
   border: 1px solid var(--line);

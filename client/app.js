@@ -1542,6 +1542,7 @@ function revealWorkspaceAfterResize(){
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
+ if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
  if(page==='play'&&!$('#dialog')?.open){
