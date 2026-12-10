@@ -74,6 +74,43 @@ test('save indicator is actionable only when the current game history can open',
  assert.match(h.dialog(),/История изменений/);
 });
 
+test('import preview ignores a superseded or closed file read and rechecks the game before restoring v1',async()=>{
+  let revision=0;
+  let writes=0;
+  const h=harness(memory(),memory(),async(_url,options)=>{
+    if(options.method==='POST'||options.method==='PUT')writes++;
+    return response(payload(revision));
+  });
+  const file=name=>JSON.stringify({app:'skaz',schemaVersion:1,state:{...seed,profile:{...seed.profile,name}}});
+  const choose=(text)=>h.get('#import-state').onchange({target:{files:[{size:200,text}]}});
+  await h.api.boot();
+  h.api.settings();
+  let resolveFirst;
+  const first=choose(()=>new Promise(resolve=>{resolveFirst=resolve;}));
+  await choose(async()=>file('Последний выбор'));
+  assert.match(h.dialog(),/Последний выбор/);
+  resolveFirst(file('Первый выбор'));
+  await first;
+  assert.match(h.dialog(),/Последний выбор/);
+  assert.doesNotMatch(h.dialog(),/Первый выбор/);
+
+  h.api.settings();
+  let resolveClosed;
+  const closed=choose(()=>new Promise(resolve=>{resolveClosed=resolve;}));
+  h.get('dialog').open=false;
+  resolveClosed(file('Закрытый выбор'));
+  await closed;
+  assert.doesNotMatch(h.dialog(),/Закрытый выбор/);
+
+  h.api.settings();
+  await choose(async()=>file('Нужна сверка версии'));
+  revision=1;
+  await h.api.boot();
+  h.get('#confirm-import').onclick();
+  assert.match(h.messages.at(-1),/Игра изменилась/);
+  assert.equal(writes,0);
+});
+
 test('the badge still reports saves for a character without access to history', async () => {
  const h=harness(memory(),memory(),url=>{
   assert.equal(url,'/api/workspace');

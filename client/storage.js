@@ -699,7 +699,7 @@ const SkazStorage = (() => {
       download(file, 'skaz-active-v'+fileVersion+'.json');
     } catch (error) { toast(error.message || 'Не удалось скачать игру'); }
   }
-  function previewActive(file) {
+  function previewActive(file,returnTo) {
     let walletPreview='';
     if(file.state&&Object.hasOwn(file.state,'coins')){
       if(file.schemaVersion<16)throw new Error('Остатки монет требуют формат v16');
@@ -723,7 +723,8 @@ const SkazStorage = (() => {
     if(file.schemaVersion>=9){if(!Object.hasOwn(file,'characterSheet'))throw new Error('В файле отсутствует ручной лист');normalizedSheet(file.characterSheet);}
     if(file.schemaVersion>=8){if(!Object.hasOwn(file,'characterStats'))throw new Error('В файле отсутствуют характеристики');normalizedStats(file.characterStats);}
     const key = JSON.stringify(activeContext), version = revision;
-    modal(`<div class="overline">ПЕРЕНОС D&D 2014 · НОВАЯ КАМПАНИЯ</div><h2>${esc(file.state.profile.campaign)}</h2><p>Персонаж: ${esc(file.state.profile.name)}. Видов предметов: ${file.inventory.length}. Материалов каталога: ${file.catalog.entries.length}. Заклинаний: ${file.schemaVersion >= 3 ? file.spellbook.length : 'не включены в v2'}. Заданий: ${file.schemaVersion >= 4 ? file.quests.length : 'не включены в v' + file.schemaVersion}. Мест на карте: ${file.schemaVersion >= 5 ? file.places.length : 'не включены в этот формат'}. Предложений событий: ${file.schemaVersion >= 6 ? file.proposals.length : 'не включены в этот формат'}.</p>${walletPreview}<p>${file.schemaVersion>=8&&file.characterStats?'Ручные характеристики: '+[...['str','dex','con','int','wis','cha'].map((id,i)=>['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'][i]+' '+file.characterStats.abilities[id]),'КД '+file.characterStats.armorClass,'Инициатива '+file.characterStats.initiative,'Скорость '+file.characterStats.speed+' футов'].join(' · '):'Характеристики шаблона барда 5 уровня.'}</p>${file.schemaVersion >= 4 ? '<p>Задания и места появятся в новой кампании. Сведения об исходной сессии сохранятся, даже если её архив отсутствует в файле.</p>' : ''}${file.state.conditions!==undefined?'<p>Ручные состояния: '+esc(SkazConditions.names(file.state.conditions).join(', ')||'нет отметок')+'. Механические эффекты не применяются автоматически.</p>':''}${file.schemaVersion>=9&&file.characterSheet?`<p>Свой класс: ${esc(file.characterSheet.className)}, уровень ${file.characterSheet.level}. Счётчиков: ${file.characterSheet.counters.length}.</p>`:''}<p>Будет создана и открыта новая кампания. Существующие игры сохранятся. В файле только выбранный персонаж и текущая сессия: другие персонажи и архивы не переносятся. ${file.schemaVersion>=13?'Происхождение повышения сохранится; общий журнал изменений не переносится.':'История изменений не переносится.'} Сервер проверит данные и источники; конфликт отменит весь импорт.</p><div class="dialog-actions"><button id="confirm-active-import" class="primary">Создать новую кампанию из файла</button></div>`);
+    modal(`<section class="active-import-preview" data-fit-dialog-viewport><div class="overline">ПЕРЕНОС D&D 2014 · НОВАЯ КАМПАНИЯ</div><h2 id="active-import-preview-title">${esc(file.state.profile.campaign)}</h2><p>Персонаж: ${esc(file.state.profile.name)}. Видов предметов: ${file.inventory.length}. Материалов каталога: ${file.catalog.entries.length}. Заклинаний: ${file.schemaVersion >= 3 ? file.spellbook.length : 'не включены в v2'}. Заданий: ${file.schemaVersion >= 4 ? file.quests.length : 'не включены в v' + file.schemaVersion}. Мест на карте: ${file.schemaVersion >= 5 ? file.places.length : 'не включены в этот формат'}. Предложений событий: ${file.schemaVersion >= 6 ? file.proposals.length : 'не включены в этот формат'}.</p>${walletPreview}<p>${file.schemaVersion>=8&&file.characterStats?'Ручные характеристики: '+[...['str','dex','con','int','wis','cha'].map((id,i)=>['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'][i]+' '+file.characterStats.abilities[id]),'КД '+file.characterStats.armorClass,'Инициатива '+file.characterStats.initiative,'Скорость '+file.characterStats.speed+' футов'].join(' · '):'Характеристики шаблона барда 5 уровня.'}</p>${file.schemaVersion >= 4 ? '<p>Задания и места появятся в новой кампании. Сведения об исходной сессии сохранятся, даже если её архив отсутствует в файле.</p>' : ''}${file.state.conditions!==undefined?'<p>Ручные состояния: '+esc(SkazConditions.names(file.state.conditions).join(', ')||'нет отметок')+'. Механические эффекты не применяются автоматически.</p>':''}${file.schemaVersion>=9&&file.characterSheet?`<p>Свой класс: ${esc(file.characterSheet.className)}, уровень ${file.characterSheet.level}. Счётчиков: ${file.characterSheet.counters.length}.</p>`:''}<p>Будет создана и открыта новая кампания. Существующие игры сохранятся. В файле только выбранный персонаж и текущая сессия: другие персонажи и архивы не переносятся. ${file.schemaVersion>=13?'Происхождение повышения сохранится; общий журнал изменений не переносится.':'История изменений не переносится.'} Сервер проверит данные и источники; конфликт отменит весь импорт.</p><div class="dialog-actions"><button id="confirm-active-import" class="primary">Создать новую кампанию из файла</button>${importPreviewBack}</div></section>`,{revealFocusOnResize:true});
+    $('#import-preview-back').onclick=returnTo;
     $('#confirm-active-import').onclick = async () => {
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Выбери файл заново.');
       try { await campaignCommand('import-active', { destination: 'new-campaign', file }); }
@@ -2050,7 +2051,7 @@ const SkazStorage = (() => {
       $('#retry-session-list').onclick = ()=>sessions(returnToSession);
     }
   }
-  function settings({returnToDrafts=false}={}) {
+  function settings(returnFocus=null) {
     const activeFormat=activeTransferVersion();
     modal(`<section id="data-settings-view" data-fit-dialog-viewport><div class="overline">СКАЗ · ${privateServer?'ЗАКРЫТЫЙ СЕРВЕР':'ЛОКАЛЬНАЯ ВЕРСИЯ'} 0.2</div><h2 id="data-settings-title">Данные приключения</h2><label><input type="checkbox" id="show-examples" ${showExamples()?'checked':''}> Показывать примеры</label><p>Примеры явно отмечены. Их действия могут менять ресурсы выбранного персонажа.</p><fieldset><legend>Тема оформления</legend><div class="themes"><button data-theme-choice="polar" aria-pressed="${state.theme==='polar'}">Полярис</button><button data-theme-choice="coal" aria-pressed="${state.theme==='coal'}">Уголь</button><button data-theme-choice="atlas" aria-pressed="${state.theme==='atlas'}">Атлас</button></div></fieldset><p>${demo ? 'Этот HTML-файл работает в демонстрационном режиме. Для сохранения в базе открой локальное приложение.' : privateServer?(permissions?'Прогресс хранится на сервере. Доступ ограничен твоими назначениями. Общие записи меняет мастер или владелец.':'Прогресс хранится на сервере. Вход общий для приглашённых: выбранная игра и изменения общие для подключённых устройств. Тема выбирается отдельно в браузере.'):'Прогресс хранится в SQLite на этом компьютере. Тема выбирается отдельно для каждого браузера.'}</p><div class="settings-actions"><button id="export-state">Скачать прогресс без инвентаря (v1)</button>${!demo ? '<button id="export-active" class="primary">Скачать активную игру (v'+activeFormat+')</button>' : ''}<label class="file-label">Импортировать JSON v1–v${transferVersionLimit()}<input id="import-state" type="file" accept=".json,application/json"></label><button id="import-old">Перенести данные раннего прототипа</button>${!demo ? '<button id="change-history">История сохранений</button><button id="saved-drafts">Несохранённые черновики</button>' : ''}</div><p>${activeFormat>=16?'v16 сохраняет остатки монет по номиналам. ':''}${activeFormat>=15?'v15 сохраняет ручные отклонения и согласования. ':''}${activeFormat>=14?'v14 сохраняет ручные состояния и истощение. ':''}${activeFormat>=13?'v13 также сохраняет происхождение повышения уровня. ':''}v12 также переносит ожидающие проверки концентрации и спасброски от смерти. v11 переносит временные хиты. v10 переносит заклинательную характеристику и ручные СЛ/атаку. v9 также переносит свой класс, уровень и ручные счётчики. v8 переносит ручные характеристики. v7 переносит остатки зарядов, предложения событий, активного персонажа, текущую сессию, задания, места кампании, инвентарь и заклинания с источниками в новую кампанию. Другие персонажи, архивы сессий и история не входят. v2–v6 не содержат текущих зарядов. v2–v5 не содержат предложений событий. v2–v4 не содержат собственных мест кампании. v2/v3 не содержат сохранённых заданий; в v2 также нет списка заклинаний. v1 заменяет текущий прогресс без инвентаря, списка заклинаний и сохранённых заданий. Лимит импорта — 512 КиБ. Для полной копии нужна резервная копия SQLite.</p><p>Новый персонаж начинает с шаблона барда 5 уровня. В «Своём классе» можно вручную задать другой класс, уровень и счётчики. В магии доступны 8 демонстрационных заклинаний. События из текста вводятся и подтверждаются вручную. Распознавание речи не подключено.</p><button class="text-button" id="reset-workspace">Начать демо заново</button></section>`,{revealFocusOnResize:true});
     const settingsView=$('#data-settings-view');
@@ -2086,25 +2087,37 @@ const SkazStorage = (() => {
         }
       } catch { toast('Хранилище браузера недоступно'); return; }
       modal(`<section id="saved-drafts-view" data-fit-dialog-viewport><h2 id="saved-drafts-title">Несохранённые черновики</h2><button type="button" id="drafts-back">К настройкам</button><p>Здесь остаются черновики закрытых вкладок. Ввод события, задания, места, класса, характеристик или ресурсов можно скачать для чтения и копирования; это ещё не запись сервера и не файл импорта игры. Прогресс можно скачать и восстановить импортом. Копии команд создания и переключения — только для сохранности; повтор доступен в исходной вкладке.</p>${drafts.map((draft, i) => `<div class="list-row"><strong>${esc((draft.kind === 'entity-form' ? entityDraftLabel(draft) : draft.kind === 'proposal-form' ? 'Текст события · ' + (draft.characterName || '') + ' · ' + (draft.sessionName || '') : draft.label) || (draft.operation?.startsWith('proposal-') ? 'Решение по событию' : draft.operation?.startsWith('place-') ? 'Сохранение места' : draft.operation?.startsWith('quest-') ? 'Сохранение задания' : draft.operation === 'spell-set' ? 'Изменение списка заклинаний' : draft.operation === 'import-active' ? 'Импорт игры в новую кампанию' : draft.operation === 'inventory-charges' ? 'Изменение зарядов' : draft.operation === 'inventory-remove' ? 'Списание предмета' : draft.operation === 'inventory-undo' ? 'Отмена операции инвентаря' : draft.operation === 'inventory-add' ? 'Добавление предмета' : draft.operation === 'session' ? 'Начало сессии' : draft.operation === 'select' ? 'Переключение кампании' : 'Создание кампании'))}</strong><button data-draft-index="${i}">Скачать</button></div>`).join('') || '<p>Несохранённых черновиков нет.</p>'}</section>`,{revealFocusOnResize:true});
-      $('#drafts-back').onclick=()=>settings({returnToDrafts:true});
+      $('#drafts-back').onclick=()=>settings('#saved-drafts');
       $$('[data-draft-index]').forEach(button => button.onclick = () => downloadDraft(drafts[Number(button.dataset.draftIndex)]));
     };
-    if(returnToDrafts){
-      $('#saved-drafts').focus({preventScroll:true});
+    if(returnFocus){
+      $(returnFocus).focus({preventScroll:true});
       revealWorkspaceDialogControl({resized:true});
     }
+    const dialog=document.getElementById('dialog'), content=document.getElementById('dialog-content');
+    const openedSettings=content.firstElementChild;
+    let importSelection=0;
     $('#import-state').onchange = async event => {
-      const file = event.target.files[0]; if (!file) return;
+      const input=event.target, file=input.files[0];
+      if(!file)return;
+      input.value='';
+      const selection=++importSelection, game=snapshotKey();
+      const stillReading=()=>dialog.open&&content.firstElementChild===openedSettings&&selection===importSelection;
       try {
         if (file.size > 512 * 1024) throw new Error('Максимальный размер файла — 512 КБ');
-        previewImport(JSON.parse(await file.text()));
-      } catch (error) { toast(error.message || 'Не удалось прочитать файл'); }
+        const text=await file.text();
+        if(!stillReading())return;
+        if(game!==snapshotKey())return toast('Игра изменилась. Выбери файл заново.');
+        previewImport(JSON.parse(text),()=>settings('#import-state'));
+      } catch (error) {
+        if(stillReading())toast(error.message || 'Не удалось прочитать файл');
+      }
     };
     $('#import-old').onclick = () => {
       try {
         const previous = JSON.parse(localStorage.getItem('skaz-v1') || 'null');
         if (!previous) return toast('В этом браузере нет сохранения раннего прототипа');
-        previewImport({ app: 'skaz', schemaVersion: 1, state: clean({ ...initial, ...previous }) });
+        previewImport({ app: 'skaz', schemaVersion: 1, state: clean({ ...initial, ...previous }) },()=>settings('#import-old'));
       } catch { toast('Не удалось прочитать старое сохранение'); }
     };
     if ($('#change-history')) $('#change-history').onclick = async () => {
@@ -2117,17 +2130,21 @@ const SkazStorage = (() => {
       $('#confirm-reset').onclick = () => { closeModal(); change('Демонстрация начата заново', () => { state = { ...structuredClone(initial), theme: state.theme }; }); };
     };
   }
-  function previewImport(data) {
+  const importPreviewBack='<button type="button" id="import-preview-back">К настройкам</button>';
+  function previewImport(data,returnTo) {
     if (data?.app === 'skaz-active' && data.schemaVersion >= 15 && transferVersionLimit() === 14) {
       return toast('Импорт этой версии станет доступен после обновления формата профилей.');
     }
-    if (data?.app === 'skaz-active' && [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(data.schemaVersion)) return previewActive(data);
+    if (data?.app === 'skaz-active' && [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(data.schemaVersion)) return previewActive(data,returnTo);
     if(data?.state&&Object.hasOwn(data.state,'coins'))throw new Error('Остатки монет требуют активную игру v16');
     if (data?.app !== 'skaz' || data.schemaVersion !== 1 || !data.state?.profile || typeof data.state.profile.name !== 'string') throw new Error('Это не файл сохранения СКАЗ версии 1');
-    modal(`<div class="overline">ВОССТАНОВЛЕНИЕ ПРОГРЕССА</div><h2>${esc(data.state.profile.name)}</h2><p>Файл заменит данные активной кампании «${esc(state.profile.campaign)}»: персонажа, журнал, этапы заданий и заметки карты. Тема останется прежней. Сервер проверит данные перед записью.</p><div class="dialog-actions"><button id="import-backup-first">Скачать текущие</button><button class="primary" id="confirm-import">Восстановить</button></div>`);
+    const game=snapshotKey();
+    modal(`<section class="active-import-preview" data-fit-dialog-viewport><div class="overline">ВОССТАНОВЛЕНИЕ ПРОГРЕССА</div><h2 id="active-import-preview-title">${esc(data.state.profile.name)}</h2><p>Файл заменит данные активной кампании «${esc(state.profile.campaign)}»: персонажа, журнал, этапы заданий и заметки карты. Тема останется прежней. Сервер проверит данные перед записью.</p><div class="dialog-actions"><button id="import-backup-first">Скачать текущие</button><button class="primary" id="confirm-import">Восстановить</button>${importPreviewBack}</div></section>`,{revealFocusOnResize:true});
+    $('#import-preview-back').onclick=returnTo;
     $('#import-backup-first').onclick = exportState;
     $('#confirm-import').onclick = () => {
       if (demo) return toast('Восстановление доступно в локальном приложении с сервером');
+      if(game!==snapshotKey())return toast('Игра изменилась. Выбери файл заново.');
       closeModal(); change('Прогресс восстановлен', () => { state = { ...data.state, theme: state.theme }; });
     };
   }
