@@ -79,6 +79,85 @@
           "В исправленном списке изобретателя Таши «Очищение пищи и питья» имеет отметку «ритуал»."
         ]
       }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-eberron-magical-tinkering-tools",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Эберрона: Магический мастеровой",
+        "en": "Eberron Artificer Magical Tinkering Tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2020/dnd/downloads/ERftLW-Errata.pdf#page=1",
+        "title": "Eberron: Rising from the Last War Errata",
+        "version": "D&D 5e 2014; официальная поправка v2.0, Magical Tinkering, с. 55 книги",
+        "usage": "original-summary",
+        "terms": "Авторское изложение выбранной официальной поправки Wizards of the Coast для СКАЗ. Источник и версия указаны для проверки."
+      },
+      "text": "Для «Магического мастерового» в Эберроне подходят инструменты вора или ремесленника. Инструменты ремонтника остаются одним из ремесленных наборов, поэтому отдельный набор ремонтника не требуется.\n\nПоправка уточняет выбор инструмента. Эффекты на предмете и их ограничения определяет описание умения. В СКАЗ это справка, изменения предмета отмечает игрок.",
+      "links": [
+        "legacy:2014:mechanic:artificer-eberron-right-tool",
+        "legacy:2014:mechanic:artificer-eberron-spell-components"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Для «Магического мастерового» подходят инструменты вора или ремесленника."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-eberron-right-tool",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Эберрона: Подходящий инструмент",
+        "en": "Eberron Artificer The Right Tool for the Job"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2020/dnd/downloads/ERftLW-Errata.pdf#page=1",
+        "title": "Eberron: Rising from the Last War Errata",
+        "version": "D&D 5e 2014; официальная поправка v2.0, The Right Tool for the Job, с. 57 книги",
+        "usage": "original-summary",
+        "terms": "Авторское изложение выбранной официальной поправки Wizards of the Coast для СКАЗ. Источник и версия указаны для проверки."
+      },
+      "text": "«Подходящим инструментом» в Эберроне можно воспользоваться с инструментами вора или ремесленника. Если у изобретателя с собой только инструменты вора, они подходят для этого требования.\n\nКакой набор можно создать, сколько это занимает и когда он исчезает, определяет описание умения. В СКАЗ созданный набор можно отметить вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-eberron-magical-tinkering-tools"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Для применения «Подходящего инструмента» годится набор вора или ремесленника."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-repeating-shot-ammunition",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Повторный выстрел",
+        "en": "Tasha Artificer Repeating Shot Ammunition"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2021/dnd/downloads/TCE-Errata.pdf#page=1",
+        "title": "Tasha’s Cauldron of Everything Errata",
+        "version": "D&D 5e 2014; официальная поправка v1.0, Repeating Shot, с. 22 книги",
+        "usage": "original-summary",
+        "terms": "Авторское изложение выбранной официальной поправки Wizards of the Coast для СКАЗ. Источник и версия указаны для проверки."
+      },
+      "text": "Если в оружии с этой инфузией нет боеприпаса, оно создаёт один магический боеприпас в момент дальнобойной атаки из него. Например, незаряженный арбалет создаст болт для выстрела. Пока владелец просто носит оружие или готовит атаку, запас не пополняется.\n\n«Повторяющий выстрел» — другое название этой инфузии. Другие свойства инфузии и оружия смотри в описании своей версии. Боеприпасы в СКАЗ можно учитывать вручную.",
+      "links": [
+        "srd51:2014:mechanic:ready"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Оружие без боеприпаса создаёт одну магическую единицу при дальнобойной атаке из него."
+        ]
+      }
     }
   ]
 }
