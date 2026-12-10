@@ -1,0 +1,164 @@
+{
+  "ruleset": "5e-2014",
+  "publication": "The Crypts of Kelemvor",
+  "source": {
+    "url": "https://media.wizards.com/2018/dnd/dragon/18/DRA18_CryptsKelemvor.pdf",
+    "sha256": "f0179cb2f89f627e5838b1f90dac8b9b1bdc861b756cad454b3c88fe6fafcb5d",
+    "pages": 15,
+    "issue": "Dragon+ 18",
+    "checkedOn": "2026-12-10"
+  },
+  "scenes": [
+    {
+      "context": "lock",
+      "pages": [
+        3,
+        11
+      ],
+      "spell": {
+        "id": "srd51:2014:spell:knock",
+        "level": 2
+      }
+    },
+    {
+      "context": "reward-scroll",
+      "pages": [
+        5
+      ],
+      "spell": {
+        "id": "srd51:2014:spell:prayer-of-healing",
+        "level": 2
+      }
+    },
+    {
+      "context": "ward-detection",
+      "pages": [
+        5,
+        11
+      ],
+      "spell": {
+        "id": "srd51:2014:spell:detect-magic",
+        "level": 1
+      }
+    },
+    {
+      "context": "flameskull-conditional-replacement",
+      "pages": [
+        11,
+        12
+      ],
+      "spell": {
+        "id": "srd51:2014:spell:lightning-bolt",
+        "level": 3
+      }
+    }
+  ],
+  "casters": {
+    "flameskull": {
+      "page": 13,
+      "baselineId": "legacy:2014:monster:flameskull",
+      "slotLevelsAndCounts": {
+        "1": 3,
+        "2": 2,
+        "3": 1
+      },
+      "spells": [
+        {
+          "id": "srd51:2014:spell:mage-hand",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:magic-missile",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:shield",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:blur",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:flaming-sphere",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:fireball",
+          "level": 3
+        }
+      ],
+      "remains": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        }
+      ]
+    },
+    "illusionist": {
+      "page": 15,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dancing-lights",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:mage-hand",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:minor-illusion",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:poison-spray",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:color-spray",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:disguise-self",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:mage-armor",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:magic-missile",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:invisibility",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:mirror-image",
+          "level": 2
+        },
+        {
+          "id": "phb:2014:spell:phantasmal-force",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:major-image",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:phantom-steed",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:phantasmal-killer",
+          "level": 4
+        }
+      ]
+    }
+  }
+}
