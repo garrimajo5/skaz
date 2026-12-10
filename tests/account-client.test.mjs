@@ -5,8 +5,9 @@ import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../client/account.js',import.meta.url),'utf8');
 function client(fetch){
  const events={},body={dataset:{userId:'alice-user'},replaceChildren(){this.cleared=true;},append(){}};
- const context={document:{body,createElement:()=>({append(){}}),addEventListener:(name,fn)=>events[name]=fn},location:{href:'https://example.test/',origin:'https://example.test',replace(){}},Headers,Request,URL,AbortSignal,window:{fetch,addEventListener:(name,fn)=>events[name]=fn}};
- vm.createContext(context);vm.runInContext(readFileSync(new URL('../client/personal-art-session.js',import.meta.url),'utf8'),context);vm.runInContext(source,context);return {context,events,body,api:vm.runInContext('SkazAccount',context)};
+ const elements=new Map();
+ const context={document:{body,createElement:()=>({append(){}}),getElementById:id=>elements.get(id),addEventListener:(name,fn)=>events[name]=fn},location:{href:'https://example.test/',origin:'https://example.test',replace(){}},Headers,Request,URL,AbortSignal,window:{fetch,addEventListener:(name,fn)=>events[name]=fn}};
+ vm.createContext(context);vm.runInContext(readFileSync(new URL('../client/personal-art-session.js',import.meta.url),'utf8'),context);vm.runInContext(source,context);return {context,events,body,elements,api:vm.runInContext('SkazAccount',context)};
 }
 test('account adapter pins every API request to server identity and locks on 401',async()=>{
  const calls=[],c=client(async(input,options)=>{calls.push(options);return new Response('{}',{status:calls.length===1?200:401});});
@@ -31,6 +32,12 @@ test('restored history document and withdrawn hero hide the old interface',async
 
 test('participant code is readable without a network call or credential and locked pages cannot reopen it',async()=>{
  let calls=0,html='';const c=client(async()=>{calls++;return new Response('{}');});c.context.modal=value=>html=value;
+ const select={},code={textContent:'alice-user'},status={};let selected=null,rangeTarget=null;
+ c.elements.set('account-code-select',select);c.elements.set('account-code-value',code);c.elements.set('account-code-status',status);
+ c.context.document.createRange=()=>({selectNodeContents(value){rangeTarget=value;}});
+ c.context.window.getSelection=()=>({removeAllRanges(){selected=null;},addRange(){selected=rangeTarget;}});
+
  await c.events.click({target:{closest:()=>({id:'account-code'})}});assert.match(html,/alice-user/);assert.match(html,/не заменяет пароль/);assert.equal(calls,0);
+ select.onclick();assert.equal(selected,code);assert.match(status.textContent,/Код выделен/);assert.equal(calls,0);
  c.api.lock();html='';await c.events.click({target:{closest:()=>({id:'account-code'})}});assert.equal(html,'');
 });
