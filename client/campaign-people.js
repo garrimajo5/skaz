@@ -595,7 +595,7 @@ const SkazCampaign = (function(){
     const row=linkedRows(kind,refs).find(item=>item.id===id);
     if(!row)return;
     const opener=()=>{closeModal();if(origin.isConnected)origin.focus({preventScroll:true});};
-    if(kind==='session'){void SkazArchive.open(id,opener,view.selectedId?'К персонажу':'К кампании');return;}
+    if(kind==='session'){void SkazArchive.open(id,opener,view.selectedId?'К персонажу':'К кампании',origin);return;}
     if(kind==='person'){navigate('people',id);return;}
     const path=kind==='quest'?'quests':'map';
     const section=kind==='quest'?'К заданиям':'К местам';
