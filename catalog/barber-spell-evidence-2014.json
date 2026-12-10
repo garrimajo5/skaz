@@ -1,0 +1,159 @@
+{
+  "ruleset": "5e-2014",
+  "publication": "The Barber of Silverymoon",
+  "source": {
+    "url": "https://media.wizards.com/2017/dnd/dragon/DRA12_barbersilverymoon_jbt.pdf",
+    "sha256": "b822de0d7eb38de36462498fff3093f6e12b34aa65872d49e0c33f1659ef76d4",
+    "issue": "Dragon+ 12",
+    "pages": 13,
+    "checkedOn": "2026-12-10"
+  },
+  "pages": [
+    {
+      "page": 3,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:disguise-self",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:wish",
+          "level": 9
+        },
+        {
+          "id": "srd51:2014:spell:detect-evil-and-good",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:remove-curse",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:hideous-laughter",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:jump",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:spider-climb",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:thunderwave",
+          "level": 1
+        },
+        {
+          "id": "srd51:2014:spell:greater-restoration",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:black-tentacles",
+          "level": 4
+        },
+        {
+          "id": "srd51:2014:spell:dispel-evil-and-good",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:wish",
+          "level": 9
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:dispel-magic",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:shocking-grasp",
+          "level": 0
+        },
+        {
+          "id": "srd51:2014:spell:lightning-bolt",
+          "level": 3
+        },
+        {
+          "id": "srd51:2014:spell:burning-hands",
+          "level": 1
+        },
+        {
+          "id": "eepc:2014:spell:ice-knife",
+          "level": 1
+        },
+        {
+          "id": "eepc:2014:spell:snillocs-snowball-swarm",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "spells": [
+        {
+          "id": "srd51:2014:spell:greater-restoration",
+          "level": 5
+        },
+        {
+          "id": "srd51:2014:spell:wish",
+          "level": 9
+        },
+        {
+          "id": "srd51:2014:spell:lesser-restoration",
+          "level": 2
+        },
+        {
+          "id": "srd51:2014:spell:prismatic-spray",
+          "level": 7
+        },
+        {
+          "id": "srd51:2014:spell:cure-wounds",
+          "level": 1
+        }
+      ]
+    }
+  ],
+  "sceneException": {
+    "page": 9,
+    "id": "srd51:2014:spell:black-tentacles",
+    "concentration": false,
+    "durationRounds": "1d6"
+  }
+}
