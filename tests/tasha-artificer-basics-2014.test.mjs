@@ -48,6 +48,7 @@ test('Tasha preparation rounds down and does not use higher multiclass slots to 
   assert.match(tools.text, /Дорогой или расходуемый материал/);
   assert.match(infusions.text, /четыре известных инфузии и до двух предметов/);
   assert.match(infusions.text, /можно заменить одну ранее изученную инфузию/);
+  assert.match(infusions.text, /За один продолжительный отдых.*к нескольким предметам в пределах лимита/);
   assert.match(infusions.text, /На предмете действует одна инфузия.*одна выбранная инфузия действует на одном предмете/);
   assert.match(infusions.text, /первой прекращается самая старая/);
   assert.match(infusions.text, /правила кампании разрешают больше/);
