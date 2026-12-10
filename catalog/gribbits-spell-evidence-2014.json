@@ -1,0 +1,54 @@
+{
+  "ruleset": "5e-2014",
+  "publication": "The Gribbits Detective Agency",
+  "source": {
+    "url": "https://media.wizards.com/2018/dnd/dragon/18/DRA18_GribbitsAgency.pdf",
+    "sha256": "1526539c12916ee9a3c1268b0fb1ad6c5a53c1f0c9f2db406eda4ce7c51220e9",
+    "issue": "Dragon+ 18",
+    "pages": 15,
+    "checkedOn": "2026-12-10"
+  },
+  "characterSheets": [
+    {
+      "page": 13,
+      "name": "Bobby",
+      "spells": []
+    },
+    {
+      "page": 14,
+      "name": "Philge",
+      "spells": []
+    },
+    {
+      "page": 15,
+      "name": "Freezo",
+      "spells": [
+        {
+          "id": "srd51:2014:spell:detect-magic",
+          "printedLevel": 0,
+          "rulesLevel": 1
+        },
+        {
+          "id": "srd51:2014:spell:eldritch-blast",
+          "printedLevel": 0,
+          "rulesLevel": 0
+        },
+        {
+          "id": "srd51:2014:spell:prestidigitation",
+          "printedLevel": 0,
+          "rulesLevel": 0
+        },
+        {
+          "id": "srd51:2014:spell:comprehend-languages",
+          "printedLevel": 1,
+          "rulesLevel": 1
+        },
+        {
+          "id": "phb:2014:spell:witch-bolt",
+          "printedLevel": 1,
+          "rulesLevel": 1
+        }
+      ]
+    }
+  ]
+}
