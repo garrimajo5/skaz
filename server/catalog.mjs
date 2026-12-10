@@ -394,7 +394,11 @@ export function createCatalog(db, { visible, preferred } = {}) {
       if (withBundledLinks) {
         const { bundle: stock } = bundledCatalog();
         const licensed = stock.entries.filter(entry => entry.source.usage === 'cc-by-4.0');
-        const linkedCards = validateCatalog({schemaVersion:1,entries:[...licensed,...reviewedSupplementalReferences()]});
+        // These are two trusted sources for lookup, each validated as its own bundle.
+        const linkedCards = [
+          ...validateCatalog({schemaVersion:1,entries:licensed}),
+          ...validateCatalog({schemaVersion:1,entries:reviewedSupplementalReferences()}),
+        ];
         const stockById = new Map(linkedCards.map(entry => [entry.id, entry]));
         // Resolve links with the same trust check as the protected catalogue.
         const queue = [...entries];
