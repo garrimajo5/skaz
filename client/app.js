@@ -1483,6 +1483,15 @@ function isOpenAdvancementFeature(field){
 function preservesDialogReadingFocus(content,field){
  return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementFeature(field);
 }
+function advancementReadingAnchor(field,bounds,top,bottom){
+ if(!isOpenAdvancementFeature(field)||bounds.bottom>top)return null;
+ for(let node=field.nextElementSibling;node;node=node.nextElementSibling){
+  const box=node.getBoundingClientRect();
+  if(box.top>=bottom)break;
+  if(box.height>0&&box.bottom>top)return {node,fraction:(top-box.top)/box.height};
+ }
+ return null;
+}
 function rememberDialogReadingFocus(content,scrolled=false){
  const field=document.activeElement;
  if(field===content||!content.contains(field))return;
@@ -1498,7 +1507,8 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const box=field.getBoundingClientRect();
  const navigationBounds=field.closest('.catalog-reader-nav')?.getBoundingClientRect();
  const horizontallyVisible=!navigationBounds||(box.left>=navigationBounds.left-1&&box.right<=navigationBounds.right+1);
- dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible};
+ dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,
+  advancementAnchor:advancementReadingAnchor(field,box,top,bottom)};
 }
 function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;
@@ -1506,7 +1516,17 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const fitted=resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
- if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible&&preservesDialogReadingFocus(content,field))return;
+ if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible&&preservesDialogReadingFocus(content,field)){
+  const {advancementAnchor,width}=dialogReadingFocus;
+  const currentWidth=window.visualViewport?.width??window.innerWidth;
+  if(advancementAnchor&&width!==currentWidth&&isOpenAdvancementFeature(field)&&field.parentElement.contains(advancementAnchor.node)){
+   const region=dialogControlRegion(content,field);
+   const {top}=dialogControlViewport(content,region,field);
+   const box=advancementAnchor.node.getBoundingClientRect();
+   if(box.height>0)region.scrollTop+=Math.round(box.top+advancementAnchor.fraction*box.height-top);
+  }
+  return;
+ }
  const navigation=resizeFocus?field.closest('.catalog-reader-nav'):null;
  if(navigation)SkazUI.revealInlineControl(navigation,field,{includeOutline:true});
  const region=dialogControlRegion(content,field);
