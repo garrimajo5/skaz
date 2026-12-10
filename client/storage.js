@@ -518,10 +518,14 @@ const SkazStorage = (() => {
     }
     const focus=position.focus;
     if(!focus)return;
-    if(focus.id){document.getElementById(focus.id)?.focus({preventScroll:true});return;}
-    const row=find(focus.entry);
-    const action=focus.action&&row?.querySelector('button:not([disabled])');
-    (action||row||firstVisible||content).focus({preventScroll:true});
+    if(focus.id){
+      document.getElementById(focus.id)?.focus({preventScroll:true});
+    }else{
+      const row=find(focus.entry);
+      const action=focus.action&&row?.querySelector('button:not([disabled])');
+      (action||row||firstVisible||content).focus({preventScroll:true});
+    }
+    revealWorkspaceDialogControl({resized:true});
   }
   let historyRequestSerial=0;
   async function showResourceHistory(scope='session', previousView=null){
@@ -574,15 +578,19 @@ const SkazStorage = (() => {
       const next=casting?(command.resource.operation==='restore'?castReceipt.before:castReceipt.after):health?health.hp:command.resource.kind==='counter'?command.before+command.delta:Math.max(0,Math.min(command.maximum,command.before+command.delta));
       return `<div class="list-row history-pending" data-history-entry="queued:${esc(command.mutationId)}" tabindex="-1"><div><strong>${command.targetMutationId?'Отмена · ':''}${esc(label)}${manual||command.resource.kind==='note'?'':': '+command.before+' → '+next}${health?' · временные '+command.resource.temporaryBefore+' → '+health.tempHp:''}</strong><small>${esc(resourceQueue?.data?.createdAt?.[command.mutationId]?new Date(resourceQueue.data.createdAt[command.mutationId]).toLocaleString('ru-RU'):'Время не записано')} · Ждёт подтверждения сервера</small>${!allowed?'<small>'+esc(reason||'Отмена недоступна с текущими правами')+'</small>':''}</div>${allowed?'<button data-queued-undo="'+esc(command.mutationId)+'"'+chargeUndoLabel(command.resource)+'>Отменить</button>':''}</div>`;
     }).join('')+(pending?'<div class="list-row history-pending"><strong>Правка листа · ждёт подтверждения сервера</strong></div>':'');
-    const markup=`<h2>История изменений</h2><button id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<button id="history-refresh">Обновить историю</button><p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row" data-history-entry="saved:${esc(item.mutationId)}" tabindex="-1"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?`<button data-resource-undo="${i}"${chargeUndoLabel(item.changes?.length===1?item.changes[0].resource:null)}>Отменить</button>`:''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}`;
+    const controls=`<div class="history-controls">
+      <button type="button" id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>
+      <button type="button" id="history-refresh">Обновить историю</button>
+    </div>`;
+    const markup=`<section id="history-view" data-fit-dialog-viewport><h2 id="history-title">История изменений</h2>${controls}${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row" data-history-entry="saved:${esc(item.mutationId)}" tabindex="-1"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?`<button data-resource-undo="${i}"${chargeUndoLabel(item.changes?.length===1?item.changes[0].resource:null)}>Отменить</button>`:''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}</section>`;
     if(previousView){
       const active=document.activeElement;
       const lostFocus=!active||active===document.body||active===content||active===dialog;
       const focus=historyFocusPoint(active)||(lostFocus?previousView.focus:null);
       const position=historyViewPosition(content,focus,scope===previousView.scope);
-      modal(markup,{retainView:true});
+      modal(markup,{retainView:true,revealFocusOnResize:true});
       restoreHistoryView(content,position);
-    }else modal(markup);
+    }else modal(markup,{revealFocusOnResize:true});
     const historyView=content.firstElementChild;
     const refreshHistory=(nextScope=scope,focus=null)=>showResourceHistory(nextScope,{element:historyView,scope,focus});
     $$('[data-queued-undo]').forEach(button=>button.onclick=async()=>{
@@ -636,6 +644,7 @@ const SkazStorage = (() => {
           if(focus&&dialog.open&&content.firstElementChild===historyView&&document.activeElement===document.body){
             const target=button.disabled?button.closest('[data-history-entry]'):button;
             target?.focus({preventScroll:true});
+            revealWorkspaceDialogControl({resized:true});
           }
         }
       };
