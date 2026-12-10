@@ -31,9 +31,29 @@ const SkazAccount=(()=>{
  };
  window.addEventListener('pageshow',event=>{if(event.persisted)lock();});
  window.addEventListener('storage',event=>{if(event.key==='skaz-auth-change')lock();});
+ function showParticipantCode(){
+  modal(`<section id="account-code-dialog" data-fit-dialog-viewport>
+    <h2 id="account-code-title">Мой код участника</h2>
+    <p>Передай код владельцу кампании, чтобы он мог добавить тебя и открыть доступ к герою.</p>
+    <code id="account-code-value">${userId}</code>
+    <p>Это идентификатор аккаунта. Он не заменяет пароль и не открывает вход.</p>
+    <button id="account-code-select" type="button">Выделить код</button>
+    <p aria-live="polite" role="status" id="account-code-status"></p>
+  </section>`,{revealFocusOnResize:true});
+  document.getElementById('account-code-select').onclick=()=>{
+   const selection=window.getSelection();
+   if(!selection)return;
+   const code=document.getElementById('account-code-value');
+   const range=document.createRange();
+   range.selectNodeContents(code);
+   selection.removeAllRanges();
+   selection.addRange(range);
+   document.getElementById('account-code-status').textContent='Код выделен. Скопируй его.';
+  };
+ }
  document.addEventListener('click',async event=>{
   const action=event.target.closest('button')?.id;
-  if(action==='account-code'){if(!locked&&typeof modal==='function')modal('<h2>Мой код участника</h2><p>Передай код владельцу кампании, чтобы он мог добавить тебя и открыть доступ к герою.</p><p><code>'+userId+'</code></p><p>Это идентификатор аккаунта. Он не заменяет пароль и не открывает вход.</p>');return;}
+  if(action==='account-code'){if(!locked&&typeof modal==='function')showParticipantCode();return;}
   if(action!=='account-logout')return;
   event.preventDefault();lock('Завершаем сеанс…');
   try{
