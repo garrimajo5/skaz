@@ -76,5 +76,11 @@
     "fromSha256": "a2c31d47badd36a4545112eebeff8369e9fee16ecdb99a80022a16ea353fd89b",
     "toSha256": "acb26870b2b3730512330fd270ec6527ca62f99a785b5eef1e8ea7f93d714aee",
     "reason": "In-app steed stat blocks and the checked 2014 mounted combat rules"
+  },
+  {
+    "id": "legacy:2014:item:censer-of-blood",
+    "fromSha256": "114698af4689c0d379418d16e2cf6c6fec8492f319314490adff1903ce5238b6",
+    "toSha256": "cc2c213464558d11a1b1a6382acf511d9259d969313ef02460f6f489ca4ea475",
+    "reason": "Link the Six Faces Censer of Blood to its specific MToF 2018 Vampiric Mist"
   }
 ]

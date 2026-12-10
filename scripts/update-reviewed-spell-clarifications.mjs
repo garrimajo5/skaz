@@ -130,6 +130,7 @@ const calmEmotionsId = 'srd51:2014:spell:calm-emotions';
 const magicMissileShieldBatch = 'magic-missile-shield-link';
 const magicMissileId = 'srd51:2014:spell:magic-missile';
 const installableReferenceIds = {
+  'six-faces-censer': ['legacy:2014:monster:vampiric-mist'],
   [chainFamiliarBatch]: [
     'srd51:2014:mechanic:pact-of-the-chain',
     'srd51:2014:monster:imp',
@@ -156,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'six-faces-censer': ['legacy-2014-six-faces-utility-items.json'],
   [mountedCombatBatch]: ['legacy-2014-fourth-circle-summaries.json'],
   [greaterSteedBatch]: ['legacy-2014-fourth-circle-summaries.json'],
   [areaEntryBatch]: ['phb-2014-spell-summaries-2-5.json'],
@@ -166,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'six-faces-censer': 'history/2026-12-10/six-faces-censer.json',
   'spell-scroll-copying': 'history/2026-12-09/spell-scroll-copying-prior.json',
   'shield-guardian-concentration': 'history/2026-12-09/shield-guardian-concentration-prior.json',
   'goggles-darkvision': 'history/2026-12-09/goggles-darkvision-prior.json',
@@ -238,6 +241,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'six-faces-censer': ['legacy:2014:item:censer-of-blood'],
   'spell-scroll-copying': ['srd51:2014:item:spell-scroll'],
   'shield-guardian-concentration': ['srd51:2014:monster:shield-guardian'],
   'goggles-darkvision': ['srd51:2014:item:goggles-of-night'],
