@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='5890d6de1c6c5a217594711a84b60a42f5c562f2cc22e2604989fd90661d8fce';
+export const reviewedMaterialSetSha256='ca78e6746e6434d55876499c9ed11052840132efeed299f512d5589f5a25a77e';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
  "srd51:2014:spell:sanctuary":["28c39edd9e897ec41452d817d3b09b2d1ac6ec0d272756cf44bb0a161468e58e","c94bed5038e613b4c03b4db8008ec49425014fad3dba8f482a20194b4fa2763a"],

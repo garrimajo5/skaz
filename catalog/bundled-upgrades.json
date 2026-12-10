@@ -1670,13 +1670,13 @@
   {
     "id": "srd51:2014:spell:levitate",
     "fromSha256": "e48a45edd48e75d502d1496067d36bcf3ee1767f4662a947779e8173a25cf746",
-    "toSha256": "e2cffc98b41e8308b299f71b80b25000ab3659454ab1a4075474af3c5e4f0343",
+    "toSha256": "a56dfe9f41f0c4f9fce74ea1e156febf32c3e31d1285e4decdf1887dea38f24f",
     "reason": "PHB 2014 errata: restrict objects to loose objects in the main text"
   },
   {
     "id": "srd51:2014:spell:levitate",
     "fromSha256": "ec84729a9cb231d4ad54c5fc195b9e8a91b4643585720263bc9cb679961e5c4d",
-    "toSha256": "e2cffc98b41e8308b299f71b80b25000ab3659454ab1a4075474af3c5e4f0343",
+    "toSha256": "a56dfe9f41f0c4f9fce74ea1e156febf32c3e31d1285e4decdf1887dea38f24f",
     "reason": "Указано ограничение на закреплённые предметы из исправления PHB 2014. PHB 2014 errata: restrict objects to loose objects in the main text"
   },
   {
