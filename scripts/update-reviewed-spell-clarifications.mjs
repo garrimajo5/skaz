@@ -168,6 +168,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'heroes-feast-phb-errata': 'history/2026-12-10/heroes-feast-phb-errata-prior.json',
   'named-spell-limits': 'history/2026-12-10/named-spell-limits-prior.json',
   'named-spell-choices': 'history/2026-12-10/named-spell-choices-prior.json',
   'named-spell-boundaries': 'history/2026-12-10/named-spell-boundaries-prior.json',
@@ -251,6 +252,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'heroes-feast-phb-errata': ['srd51:2014:spell:heroes-feast'],
   'named-spell-limits': [
     'srd51:2014:spell:black-tentacles',
     'srd51:2014:spell:freezing-sphere',
