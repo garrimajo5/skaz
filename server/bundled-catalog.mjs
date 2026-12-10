@@ -31,6 +31,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-potion-of-vitality.json',
     'legacy-2014-combining-magical-effects.json',
     'legacy-2014-spell-targeting-and-areas.json',
+    'legacy-2014-spell-resolution.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
