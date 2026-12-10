@@ -24,7 +24,8 @@
         "srd51:2014:mechanic:magic-item-charges",
         "srd51:2014:spell:burning-hands",
         "srd51:2014:spell:fireball",
-        "srd51:2014:spell:wall-of-fire"
+        "srd51:2014:spell:wall-of-fire",
+        "srd51:2014:mechanic:spells-from-items"
       ],
       "item": {
         "type": "staff",
