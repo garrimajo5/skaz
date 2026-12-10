@@ -39,6 +39,8 @@ test('official 2018 Vampiric Mist and the censer link install and roll back inde
   assert.deepEqual(stats.entry.monster.speed, { walk: 0, fly: 30 });
   assert.deepEqual(stats.entry.monster.abilities, { str: 6, dex: 16, con: 16, int: 6, wis: 12, cha: 7 });
   assert.equal(stats.entry.monster.challenge, '3');
+  assert.match(stats.entry.text, /Может зависать в полёте/);
+  assert.match(stats.entry.text, /дробящему, колющему и рубящему урону от немагических атак/);
   assert.match(stats.entry.text, /10 урона излучением/);
   assert.match(stats.entry.text, /Телосложения СЛ 13.*автоматически.*2к6 \+ 3.*восстанавливает 10 хитов.*до конца её продолжительного отдыха/);
   assert.ok(stats.related.some(({ id }) => id === censer));
