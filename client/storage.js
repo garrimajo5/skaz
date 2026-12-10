@@ -275,6 +275,28 @@ const SkazStorage = (() => {
   function personalTransferScope(){const s=personalArtReadScope();return s&&can('export')?{...s,allowImport:can('import')&&can('newCampaign'),coinWalletEnabled:coinWalletEnabled()}:null;}
   async function reloadAfterArtTransfer(){closeModal();await load();}
   function personalArtScope(){if(demo||document.body.dataset.personalArt!=='enabled'||!individual()||!can('character')||!activeContext)return null;return {identity:SkazAccount.userId,characterId:activeContext.characterId,viewId:tabId,name:state.profile.name};}
+  function menuControlViewport(control){
+    const panel=control?.closest?.('#session-menu[open] .session-menu-panel');
+    if(!panel)return null;
+    const rect=control.getBoundingClientRect();
+    const panelTop=panel.getBoundingClientRect().top+panel.clientTop;
+    const viewport=window.visualViewport;
+    const viewTop=viewport?.offsetTop??0;
+    return {
+      panel,rect,top:Math.max(panelTop,viewTop),
+      bottom:Math.min(panelTop+panel.clientHeight,viewTop+(viewport?.height??window.innerHeight)),
+    };
+  }
+  function revealMenuFocus(){
+    const control=document.activeElement, viewport=menuControlViewport(control);
+    if(!viewport||viewport.bottom<=viewport.top)return;
+    const {panel,rect,top,bottom}=viewport;
+    const outline=control.matches(':focus-visible')?getComputedStyle(control):null;
+    const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
+    const start=rect.top-clearance-top, end=rect.bottom+clearance-bottom;
+    if(start<0)panel.scrollTop+=Math.floor(start);
+    else if(end>0)panel.scrollTop+=Math.ceil(end);
+  }
   function paint() {
     if(typeof SkazPersonalArtView!=='undefined')SkazPersonalArtView.sync();
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.sweep();
@@ -320,10 +342,13 @@ const SkazStorage = (() => {
       lastMenuMarkup = menuMarkup;
       const focused = document.activeElement;
       const focusedId = focused && menuContent.contains(focused) ? focused.id : '';
+      const previous=focusedId?menuControlViewport(focused):null;
+      const wasVisible=previous&&previous.rect.top>=previous.top-1&&previous.rect.bottom<=previous.bottom+1;
       menuContent.innerHTML = menuMarkup;
       if(focusedId){
         const target = document.getElementById(focusedId) || document.querySelector('#session-menu > summary');
         target?.focus({preventScroll:true});
+        if(wasVisible)revealMenuFocus();
       }
     }
   }
@@ -2204,5 +2229,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { historyAvailable, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();
