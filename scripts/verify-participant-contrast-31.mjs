@@ -21,8 +21,27 @@ const profiles=['polar','coal','atlas'].flatMap(theme=>[
 ]);
 const results=[];
 let failed=false;
-const ids=['members-status','member-code','member-new-role','member-add-review','members-confirm','members-back','members-load-retry',
- 'account-code-value','account-code-select','account-code-status','session-menu-state','data-settings'];
+const expected={
+ 'open-menu':{labels:['session-menu-state','data-settings'],fields:[],focus:'data-settings'},
+ 'participant-code':{labels:['account-code-value','account-code-select','account-code-status'],fields:[],focus:'account-code-select'},
+ 'roster-load-retry':{labels:['members-load-retry'],fields:[],focus:'members-load-retry'},
+ 'roster-fields':{labels:['member-code','member-new-role','member-add-review'],fields:['member-code','member-new-role'],focus:'member-code'},
+ 'confirm-access':{labels:['members-confirm','members-back'],fields:[],focus:'members-confirm'},
+ 'unknown-code':{labels:['members-status','member-code','member-new-role','member-add-review'],fields:['member-code','member-new-role'],focus:'member-code'},
+};
+const ids=[...new Set(Object.values(expected).flatMap(state=>state.labels))];
+function checkMeasurement(rows,expectedIds,ratio,type,phase,failures){
+ const actualIds=rows.map(row=>row.id);
+ if(JSON.stringify(actualIds.toSorted())!==JSON.stringify(expectedIds.toSorted())){
+  failures.push({phase,type,expectedIds,actualIds});
+ }
+ for(const row of rows){
+  if(row.pass!==true||row.manual?.length||!Number.isFinite(ratio(row))){
+   failures.push({phase,type,id:row.id,pass:row.pass,manual:row.manual,ratio:ratio(row)});
+  }
+ }
+ return Math.min(...rows.map(ratio));
+}
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function focus(page,selector){
  const target=page.locator(selector);
@@ -90,11 +109,12 @@ try{
    const audit={profile,samples};results.push(audit);
    let textMin=Infinity,focusMin=Infinity,edgeMin=Infinity;
    const failures=[];
+   assert.deepEqual(samples.map(state=>state.phase),Object.keys(expected));
    for(const state of samples){
-     for(const row of state.labels){if(row.ratio!==undefined)textMin=Math.min(textMin,row.ratio);if(row.pass===false)failures.push({phase:state.phase,type:'text',id:row.id,ratio:row.ratio});}
-     for(const row of state.fields){edgeMin=Math.min(edgeMin,Math.max(row.edge,row.fill));if(row.pass===false)failures.push({phase:state.phase,type:'field',id:row.id,ratio:Math.max(row.edge,row.fill)});}
-     if(state.focus.ratio!==undefined)focusMin=Math.min(focusMin,state.focus.ratio);
-     if(state.focus.pass===false)failures.push({phase:state.phase,type:'focus',id:state.focus.id,ratio:state.focus.ratio});
+    const target=expected[state.phase];
+    textMin=Math.min(textMin,checkMeasurement(state.labels,target.labels,row=>row.ratio,'text',state.phase,failures));
+    edgeMin=Math.min(edgeMin,checkMeasurement(state.fields,target.fields,row=>Math.max(row.edge,row.fill),'field',state.phase,failures));
+    focusMin=Math.min(focusMin,checkMeasurement([state.focus],[target.focus],row=>row.ratio,'focus',state.phase,failures));
    }
    failed||=failures.length>0;
    console.log(JSON.stringify({profile,textMin,focusMin,edgeMin,failures}));
