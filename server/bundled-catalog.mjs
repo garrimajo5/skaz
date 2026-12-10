@@ -14,6 +14,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-greater-steed-forms.json',
     'legacy-2014-pixie.json',
     'legacy-2014-flameskull.json',
+    'legacy-2014-tressym.json',
     'legacy-2014-basic-beasts.json',
     'legacy-2014-basic-rules-creatures.json',
     'legacy-2014-potion-of-vitality.json',
