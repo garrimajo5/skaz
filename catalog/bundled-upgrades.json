@@ -264,12 +264,6 @@
     "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область"
   },
   {
-    "id": "srd51:2014:spell:black-tentacles",
-    "fromSha256": "6173be5d6d27e6493ae3b9b2313ec5d212f40f4fc381abd153eea3e5d9fd0067",
-    "toSha256": "b8011a0a40a109b7feea2a50a1f3e3bf1281b7ef1430531e0c0683f0991f3c48",
-    "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область"
-  },
-  {
     "id": "srd51:2014:spell:cloudkill",
     "fromSha256": "c5d26093f1fa7b68768aeed958f3b8904f1f473cae9216c2e8c323a6c3a38cba",
     "toSha256": "2d96be91f844cadce99bbad5ddf26a5d754bb4600398e7dbe89477476ee531c3",
@@ -1614,9 +1608,39 @@
     "reason": "PHB 2014 Drawmij: the current holder replaces ownership, and similar dispelling effects target the sapphire"
   },
   {
+    "id": "srd51:2014:spell:black-tentacles",
+    "fromSha256": "b8011a0a40a109b7feea2a50a1f3e3bf1281b7ef1430531e0c0683f0991f3c48",
+    "toSha256": "2d427a85ee46c87b13e740bec0a524f856697e9b1dbc23fa98acb8b9297c182f",
+    "reason": "PHB 2014 Black Tentacles: visible ground within range and the full restrained duration"
+  },
+  {
+    "id": "srd51:2014:spell:black-tentacles",
+    "fromSha256": "6173be5d6d27e6493ae3b9b2313ec5d212f40f4fc381abd153eea3e5d9fd0067",
+    "toSha256": "2d427a85ee46c87b13e740bec0a524f856697e9b1dbc23fa98acb8b9297c182f",
+    "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область PHB 2014 Black Tentacles: visible ground within range and the full restrained duration"
+  },
+  {
+    "id": "srd51:2014:spell:freezing-sphere",
+    "fromSha256": "306105e0cf816835ffe9d50fe97148de7b750342c6e678d3ba8b31878166a462",
+    "toSha256": "20996f90fc85712afe50b7ece077fb2668f4939d0f0308575970ba7ede4c6de9",
+    "reason": "PHB 2014 Freezing Sphere: distinguish the cold blast from ice and explain the completed spell with a held sphere"
+  },
+  {
+    "id": "srd51:2014:spell:arcane-sword",
+    "fromSha256": "f9a952119aa68785f74ed46ba04cc4b907f0fac2c2820839b6ad19a120964383",
+    "toSha256": "4843bf4cb1aa9fc0e4026e489105330703e43f033e25ed9400201a1eafd0c7ed",
+    "reason": "PHB 2014 Arcane Sword: retain range and duration for the first placement"
+  },
+  {
+    "id": "srd51:2014:spell:magnificent-mansion",
+    "fromSha256": "bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30",
+    "toSha256": "aac804bc71150565f256ca441364e350548daa0bbeb689278c079ba8bfd79c8f",
+    "reason": "WotC PHB 2014 errata: restore outside objects left inside a magnificent mansion when it ends"
+  },
+  {
     "id": "srd51:2014:spell:magnificent-mansion",
     "fromSha256": "dfa0fe6e2c8c0f7cc9bf424a64159efde64306b3412aa5267d8da178f68a2ded",
-    "toSha256": "bec1abf8da02f2f79fdfc58b6bfc58197277b836999f678e5fb3f4e0b65f5c30",
-    "reason": "PHB 2014 Mordenkainen: choose the single entrance in range and the servants’ appearance"
+    "toSha256": "aac804bc71150565f256ca441364e350548daa0bbeb689278c079ba8bfd79c8f",
+    "reason": "PHB 2014 Mordenkainen: choose the single entrance in range and the servants’ appearance WotC PHB 2014 errata: restore outside objects left inside a magnificent mansion when it ends"
   }
 ]

@@ -89,7 +89,10 @@ test('one personal PHB edit or missing bundled card prevents the whole batch fro
 
 const effectGroup = 'sage-advice-area-effects';
 const effectsBefore = validateCatalog(read('history/2026-12-08/spell-area-effects-prior.json'));
-const effectsAfter = validateCatalog(bundledCatalog().bundle).filter(card => sageAdviceAreaEffectSpellIds.includes(card.id));
+const tentaclesBeforeLimits = validateCatalog(read('history/2026-12-10/named-spell-limits-prior.json'))
+  .find(card => card.id === 'srd51:2014:spell:black-tentacles');
+const effectsAfter = validateCatalog(bundledCatalog().bundle).filter(card => sageAdviceAreaEffectSpellIds.includes(card.id))
+  .map(card => card.id === tentaclesBeforeLimits.id ? tentaclesBeforeLimits : card);
 const effectsById = new Map(effectsAfter.map(card => [card.id, card]));
 const [sleet, tentacles, cloud, blades, ward] = sageAdviceAreaEffectSpellIds.map(id => effectsById.get(id));
 
