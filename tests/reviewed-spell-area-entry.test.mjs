@@ -91,8 +91,10 @@ const effectGroup = 'sage-advice-area-effects';
 const effectsBefore = validateCatalog(read('history/2026-12-08/spell-area-effects-prior.json'));
 const tentaclesBeforeLimits = validateCatalog(read('history/2026-12-10/named-spell-limits-prior.json'))
   .find(card => card.id === 'srd51:2014:spell:black-tentacles');
+const sleetBeforeMainRules = validateCatalog(read('history/2026-12-10/phb-errata-targets-and-timing-prior.json'))
+  .find(card => card.id === 'srd51:2014:spell:sleet-storm');
 const effectsAfter = validateCatalog(bundledCatalog().bundle).filter(card => sageAdviceAreaEffectSpellIds.includes(card.id))
-  .map(card => card.id === tentaclesBeforeLimits.id ? tentaclesBeforeLimits : card);
+  .map(card => card.id === tentaclesBeforeLimits.id ? tentaclesBeforeLimits : card.id === sleetBeforeMainRules.id ? sleetBeforeMainRules : card);
 const effectsById = new Map(effectsAfter.map(card => [card.id, card]));
 const [sleet, tentacles, cloud, blades, ward] = sageAdviceAreaEffectSpellIds.map(id => effectsById.get(id));
 
@@ -141,13 +143,14 @@ test('the later area batch rolls Sleet Storm back to its corrected PHB version',
   assert.match(catalog.lookup(new URLSearchParams({ id: sleet.id })).entry.text, /Исправление Книги игрока 2014/);
 });
 
-test('the bundled installer upgrades Sleet Storm from either reviewed earlier version', t => {
+test('the bundled installer upgrades Sleet Storm from all three reviewed earlier versions', t => {
   const oldest = read('history/2026-11-28/bundled-catalog.json').entries.find(card => card.id === sleet.id);
   const corrected = effectsBefore.find(card => card.id === sleet.id);
-  for (const previous of [oldest, corrected]) {
+  const latest = validateCatalog(bundledCatalog().bundle).find(card => card.id === sleet.id);
+  for (const previous of [oldest, corrected, sleet]) {
     const { catalog } = installedCatalog(t, { entries: [previous], ids: [sleet.id] });
     const preview = catalog.previewBundled();
     catalog.installBundled({ version: preview.version });
-    assert.deepEqual(catalog.lookup(new URLSearchParams({ id: sleet.id })).entry, sleet);
+    assert.deepEqual(catalog.lookup(new URLSearchParams({ id: sleet.id })).entry, latest);
   }
 });

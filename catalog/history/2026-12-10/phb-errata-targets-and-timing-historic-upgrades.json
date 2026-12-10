@@ -1,0 +1,32 @@
+[
+  {
+    "id": "srd51:2014:spell:sleet-storm",
+    "fromSha256": "9454fcb828b8a753838b4a3574ec1fde3e433de3bbd9658b387d392cf4231e2f",
+    "toSha256": "5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7",
+    "reason": "Учтены исправление Книги игрока 2014 и разъяснение Sage Advice о первом входе в область"
+  },
+  {
+    "id": "srd51:2014:spell:unseen-servant",
+    "fromSha256": "014ace68d133b9d0d5790c0e461f1ba3912f7cb16d7cbc030bd285f20c94c2c6",
+    "toSha256": "03bd176c63419a365161c3c0d2d18e704eb9be62e97d17e4748c33e4c2f64506",
+    "reason": "Указан Средний размер силы по исправлению PHB 2014."
+  },
+  {
+    "id": "srd51:2014:spell:levitate",
+    "fromSha256": "ec84729a9cb231d4ad54c5fc195b9e8a91b4643585720263bc9cb679961e5c4d",
+    "toSha256": "e48a45edd48e75d502d1496067d36bcf3ee1767f4662a947779e8173a25cf746",
+    "reason": "Указано ограничение на закреплённые предметы из исправления PHB 2014."
+  },
+  {
+    "id": "srd51:2014:spell:sanctuary",
+    "fromSha256": "c94bed5038e613b4c03b4db8008ec49425014fad3dba8f482a20194b4fa2763a",
+    "toSha256": "28c39edd9e897ec41452d817d3b09b2d1ac6ec0d272756cf44bb0a161468e58e",
+    "reason": "Показано дополнительное условие окончания защиты из исправления PHB 2014."
+  },
+  {
+    "id": "srd51:2014:spell:sleet-storm",
+    "fromSha256": "418a33da975a8beba6e4deca918bbc04be42cd67db4710e2a08fbe26114b7ebc",
+    "toSha256": "5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7",
+    "reason": "Разъяснение Sage Advice 2014 о первом входе существа в область"
+  }
+]

@@ -2,9 +2,13 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {AppError} from './state.mjs';
 // Independently reviewed subsets. References stay outside stored/exported entries.
-export const reviewedMaterialSetSha256='41db07f6aa04a9d7ee18c7f33fce84c4e9943e23d9ecdc4cc1d2aace5d58f9e6';
+export const reviewedMaterialSetSha256='5890d6de1c6c5a217594711a84b60a42f5c562f2cc22e2604989fd90661d8fce';
 // Verified older spell cards retain their matching material references.
 const previouslyReviewedMaterialEntrySha256=Object.freeze({
+ "srd51:2014:spell:sanctuary":["28c39edd9e897ec41452d817d3b09b2d1ac6ec0d272756cf44bb0a161468e58e","c94bed5038e613b4c03b4db8008ec49425014fad3dba8f482a20194b4fa2763a"],
+ "srd51:2014:spell:unseen-servant":["03bd176c63419a365161c3c0d2d18e704eb9be62e97d17e4748c33e4c2f64506","014ace68d133b9d0d5790c0e461f1ba3912f7cb16d7cbc030bd285f20c94c2c6"],
+ "srd51:2014:spell:levitate":["e48a45edd48e75d502d1496067d36bcf3ee1767f4662a947779e8173a25cf746","ec84729a9cb231d4ad54c5fc195b9e8a91b4643585720263bc9cb679961e5c4d"],
+ "srd51:2014:spell:sleet-storm":["5455493eaf0e19cdb9c9631e1e6643564e6ab5ebbdcdbf6c41da30e05f13dea7","9454fcb828b8a753838b4a3574ec1fde3e433de3bbd9658b387d392cf4231e2f","418a33da975a8beba6e4deca918bbc04be42cd67db4710e2a08fbe26114b7ebc"],
  "srd51:2014:spell:color-spray":["809d2f23edabb611ea74522f5646392becc934d4384b26c1b4c5cdf15046ae47","ce36d4c895a653358c18c7292b7a92e9af5482f3ba41d7dee8f5a82192801493"],
  "srd51:2014:spell:heroes-feast":["208198a15add61a75a3d3978e4ba50bcb0f886919bbfa21257d6a776dd4af9a5"],
  'srd51:2014:spell:arcanists-magic-aura':["d8389206748ee789349a1cbed5339d585cd54cf372b6c40383117876d15c7d03"],
