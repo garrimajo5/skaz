@@ -58,7 +58,8 @@ dialog:has(#proposal-form){height:min(850px,90dvh);max-height:90dvh;overflow:hid
 #dialog-content:has(#proposal-form)>h2{font-size:26px;margin-block:8px;flex-shrink:0}
 #dialog-content:has(#proposal-form)>p{font-size:12px;margin-block:6px;flex-shrink:0}
 #proposal-form{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:8px}
-.proposal-fields{overflow:auto;min-height:0;padding:4px;scrollbar-gutter:stable}
+.proposal-fields{min-height:0;padding:4px}
+:where(#dialog-content:has(#proposal-form)) .proposal-fields{overflow:auto;scrollbar-gutter:stable}
 #proposal-form .dialog-actions{flex-shrink:0;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 #proposal-form input,#proposal-form select,#proposal-form button{min-height:44px}
 #proposal-form input,#proposal-form select,#proposal-form textarea{width:100%;min-width:0}
@@ -126,7 +127,7 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
   .wallet-review-label { display: block; color: var(--muted); }
 }
 @media (max-width: 420px) {
-  :is(#dialog-content:has(.resource-review), .stats-review) > .dialog-actions {
+  :is(#dialog-content:has(.resource-review), .stats-review, #proposal-review) > .dialog-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -198,15 +199,24 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 @media(max-width:480px){#sheet-form .dialog-actions{display:grid;grid-template-columns:1fr}}
 
 /* Use the outer scroll surface while the keyboard shrinks a profile editor. */
-#dialog[data-dialog-viewport="form"] > #dialog-content:has(#sheet-form,#stats-form,#resource-form,#quest-form),
-#dialog[data-dialog-viewport="form"] :is(#sheet-form,#stats-form,#resource-form,#quest-form) { display:block; }
-#dialog[data-dialog-viewport="form"] :is(#sheet-form,#stats-form,#resource-form,#quest-form) .entity-fields {
+#dialog[data-dialog-viewport="form"] > #dialog-content:has(#sheet-form,#stats-form,#resource-form,#quest-form,#proposal-form),
+#dialog[data-dialog-viewport="form"] :is(#sheet-form,#stats-form,#resource-form,#quest-form,#proposal-form) { display:block; }
+#dialog[data-dialog-viewport="form"] :is(#sheet-form,#stats-form,#resource-form,#quest-form,#proposal-form) :is(.entity-fields,.proposal-fields) {
  overflow:visible;
  scrollbar-gutter:auto;
 }
 
+#dialog[data-dialog-viewport="form"] :is(#proposal-source, #review-text) {
+ max-height: calc(var(--dialog-visible-height) - 26px);
+}
+
 /* Compact dialogs scroll as one surface so the headings cannot collapse the fields. */
 @media (max-height: 600px), (max-width: 600px) {
+  :is(#proposal-source, #review-text) {
+    max-height: calc(85vh - 26px);
+    max-height: calc(85dvh - 26px);
+  }
+
   #dialog-content:has(#place-form, #quest-form, #proposal-form, #sheet-form, #stats-form, #resource-form, .sheet-review, .resource-review) {
     display: block;
     overflow-y: auto;
@@ -309,10 +319,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #sheet-form :is(input,select,button)),
 #sheet-form :is(.sheet-counter label,.sheet-counter button,#counter-add){scroll-margin-block:6px}
 @media (max-height: 600px), (max-width: 600px) {
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"]):not([data-dialog-viewport]) > #dialog-content {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"]):not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch) + 22px);
  }
- #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"]):not([data-dialog-viewport]) > .dialog-close {
+ #dialog:is([aria-labelledby="sheet-editor-title"], [aria-labelledby="sheet-review-title"], [aria-labelledby="quest-editor-title"], [aria-labelledby="proposal-editor-title"], [aria-labelledby="proposal-review-title"]):not([data-dialog-viewport]) > .dialog-close {
   inline-size: var(--touch);
   block-size: var(--touch);
   padding:0;
