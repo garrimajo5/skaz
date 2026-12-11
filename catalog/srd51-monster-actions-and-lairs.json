@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:monster-innate-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Врождённые заклинания и псионика чудовищ",
+        "en": "Innate Spellcasting and Psionics"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=258",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 258–259",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Врождённое накладывание заклинаний описывается в особых свойствах чудовища. Следуй списку и ограничениям в его статблоке. Например, врождённое заклинание может действовать только на самого заклинателя. Если заклинания не требуют броска атаки, бонус такой атаки в записи не указан.\n\nВрождённое заклинание 1-го круга и выше обычно накладывается на самом низком доступном ему круге. Описание свойства может установить исключение. Для врождённого заговора, чей эффект зависит от уровня, используй показатель опасности, если уровень не указан. Врождённые заклинания из этой особенности нельзя заменить другими по обычному правилу.\n\nПометка «псионика» может относиться к «Использованию заклинаний» и к врождённому накладыванию. Она указывает на магию разума и сама по себе не вводит правил. У отмеченных существ заклинания обычно не требуют компонентов. Проверь описание особенности.",
+      "links": [
+        "srd51:2014:mechanic:spellcasting-overview",
+        "srd51:2014:mechanic:spell-components",
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:monster-challenge-and-experience",
+        "srd51:2014:monster:drow",
+        "srd51:2014:monster:green-hag"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Учитывать ограничения статблока",
+          "Для заговора без указанного уровня используется опасность"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания и ячейки чудовища",
+        "en": "Monster Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=258",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 258",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Особенность «Использование заклинаний» даёт чудовищу уровень заклинателя, ячейки и список известных или подготовленных заклинаний определённого класса. Уровень заклинателя используется и для заговоров этой особенности.\n\nЧудовище может наложить заклинание из списка на более высоком круге, если есть подходящая ячейка. При использовании или настройке предмета, который требует принадлежности к классу или доступа к его списку заклинаний, чудовище считается представителем указанного класса.\n\nМастер может заменить известное или подготовленное заклинание другим того же круга из списка того же класса. Такая замена может повлиять на фактическую угрозу чудовища.",
+      "links": [
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "legacy:2014:mechanic:spell-slots",
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:monster-innate-spellcasting",
+        "srd51:2014:monster:mage"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Уровень заклинателя и ячейки указаны в особенности",
+          "Замена сохраняет круг и список класса"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-actions",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Действия и атаки чудовища",
+        "en": "Monster Actions"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=259",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 259",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В свой ход чудовище может выбрать действие из статблока или доступное всем существам действие, например «Рывок» или «Спрятаться». Особые реакции указаны в отдельном разделе, если они у него есть.\n\nРукопашная или дальнобойная атака может быть атакой оружием или заклинанием. Природное оружие, например коготь, тоже может использоваться для атаки оружием. Проверь поле цели. «Одно существо» ограничивает выбор существами, а «одна цель» может допускать объект.\n\nПосле отметки «Попадание» указаны урон и дополнительные эффекты. Мастер может взять приведённый средний урон или бросить кубики по формуле. Если есть эффект при промахе, он указан отдельно.",
+      "links": [
+        "srd51:2014:mechanic:dash",
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:interacting-with-objects-in-the-environment",
+        "srd51:2014:monster:goblin"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Варианты из статблока и общие действия",
+          "Средний урон или бросок по формуле"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-multiattack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мультиатака чудовища",
+        "en": "Multiattack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=259",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 259",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мультиатака — действие, с помощью которого чудовище совершает несколько атак в свой ход. Статблок задаёт число атак и допустимые сочетания. Например, совомед делает одну атаку клювом и одну когтями.\n\nДля провоцированной атаки мультиатака не применяется. Чудовище совершает одну рукопашную атаку по общему правилу провоцированной атаки.",
+      "links": [
+        "srd51:2014:mechanic:monster-actions",
+        "srd51:2014:mechanic:opportunity-attacks",
+        "srd51:2014:monster:owlbear"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Число и виды атак в статблоке",
+          "Провоцированная атака — одна рукопашная атака"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-equipment-and-ammunition",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Снаряжение и боеприпасы чудовища",
+        "en": "Monster Equipment and Ammunition"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=259",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 259–260",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Чудовище обычно имеет достаточно боеприпасов для дальнобойных атак. Для метательного оружия можно принять запас 2к4 предметов, для оружия со снарядами, например лука или арбалета, — 2к10 боеприпасов.\n\nЕсли снаряжение в статблоке не расписано, мастер может добавить подходящую одежду и предметы. Он решает, какие вещи после гибели можно забрать и пригодны ли они к использованию. Материальные компоненты, необходимые для заклинаний из статблока, у чудовища предполагаются в наличии.",
+      "links": [
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:monster-actions",
+        "srd51:2014:mechanic:monster-spellcasting",
+        "srd51:2014:mechanic:spell-components",
+        "srd51:2014:monster:goblin"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Метательное оружие — запас 2к4",
+          "Оружие со снарядами — запас 2к10"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-limited-usage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ограниченные применения и перезарядка",
+        "en": "Limited Usage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=259",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 259",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "«X/день» означает X применений. Израсходованные применения восстанавливаются после продолжительного отдыха.\n\n«Перезарядка X–Y» даёт одно применение. После расхода в начале каждого следующего хода чудовища брось к6. Если выпало указанное число, применение восстановилось. Например, при перезарядке 5–6 подходят результаты 5 и 6. Применение также восстанавливается после короткого или продолжительного отдыха.\n\nОтметка «Перезарядка после короткого или продолжительного отдыха» даёт одно применение и восстанавливает его после любого из этих двух видов отдыха.",
+      "links": [
+        "srd51:2014:mechanic:monster-actions",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:monster:adult-red-dragon",
+        "srd51:2014:monster:air-elemental"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "X/день восстанавливается после продолжительного отдыха",
+          "Перезарядка к6 в начале хода"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-grapple-on-hit",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Захват атакой чудовища",
+        "en": "Grapple Rules for Monsters"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=259",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 259",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если атака чудовища при попадании захватывает цель, дополнительная проверка от чудовища обычно не нужна. Если атака устанавливает особое условие, следуй ей.\n\nЦель может потратить действие на освобождение. Она делает проверку Силы (Атлетика) или Ловкости (Акробатика) против СЛ освобождения из статблока. Если СЛ не указана, используй 10 + модификатор Силы (Атлетика) чудовища.\n\nСвязанные последствия, например опутывание, применяются по тексту конкретной атаки.",
+      "links": [
+        "srd51:2014:mechanic:monster-actions",
+        "srd51:2014:mechanic:grappling",
+        "srd51:2014:mechanic:grappled",
+        "srd51:2014:monster:giant-octopus"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "При попадании обычно нет дополнительной проверки",
+          "Освобождение — действие против СЛ"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-legendary-actions",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Легендарные действия чудовища",
+        "en": "Legendary Actions"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=260",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 260",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Легендарное чудовище может использовать особые варианты вне своего хода. Используется один вариант за раз, только в конце хода другого существа. Стоимость и доступный запас указаны в статблоке. Потраченные легендарные действия восстанавливаются в начале хода самого чудовища.\n\nВ состоянии недееспособности или при иной невозможности действовать легендарные действия недоступны. Если чудовище застигнуто врасплох, оно может применять их после завершения своего первого хода.\n\nСущество, которое принимает облик легендарного чудовища, не получает его легендарные действия, действия логова и региональные эффекты.",
+      "links": [
+        "srd51:2014:mechanic:monster-lair-and-regional-effects",
+        "srd51:2014:mechanic:your-turn",
+        "srd51:2014:mechanic:surprise",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:monster:adult-red-dragon",
+        "srd51:2014:monster:aboleth"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "В конце хода другого существа",
+          "Восстановление в начале собственного хода"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-lair-and-regional-effects",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Действия логова и региональные эффекты",
+        "en": "Lair Actions and Regional Effects"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=260",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 260",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "У некоторых легендарных чудовищ описано логово, где они проводят много времени. Особые действия логова используют магию этого места. Если такие действия есть, чудовище может выбрать одно из них на отметке инициативы 20. Участники с инициативой 20 ходят раньше действия логова. Момент действия логова не зависит от того, когда ходит само чудовище.\n\nДействия логова недоступны при недееспособности или иной невозможности действовать. Если чудовище застигнуто врасплох, оно может применять их после первого своего хода.\n\nПрисутствие легендарного чудовища может менять окружающую местность. Конкретные региональные эффекты и их область указаны в описании. После гибели чудовища эти эффекты прекращаются сразу или постепенно исчезают.",
+      "links": [
+        "srd51:2014:mechanic:monster-legendary-actions",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:surprise",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:monster:aboleth"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Инициатива 20 с проигрышем ничьих",
+          "Региональные эффекты после гибели могут исчезать постепенно"
+        ]
+      }
+    }
+  ]
+}
