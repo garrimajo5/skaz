@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:contests",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Состязания в бою",
+        "en": "Contests in Combat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=96",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 77, 96",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Состязание используют, когда усилия участников прямо противостоят друг другу. Каждый делает подходящую проверку характеристики со своими бонусами и штрафами. Сравнивают результаты двух проверок между собой.\n\nВыигрывает участник с более высоким результатом. Он добивается своей цели или мешает другому её достичь. При равных результатах положение остаётся таким, каким было до состязания. Например, дверь остаётся закрытой, если один участник её удерживал, а второй пытался открыть.\n\nВ бою типичные примеры — захват и толчок. У каждого есть собственные условия и возможные исключения.",
+      "links": [
+        "srd51:2014:mechanic:grappling",
+        "srd51:2014:mechanic:shoving"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Состязание сравнивает два результата проверок характеристик.",
+          "При равенстве сохраняется прежнее положение."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:hit-points",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Хиты",
+        "en": "Hit Points"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=96",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 96",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Хиты отражают физическую и психическую стойкость, волю к жизни и удачу. Текущие хиты находятся между 0 и максимумом хитов. Урон уменьшает запас, лечение его восстанавливает в пределах максимума.\n\nСамо по себе снижение хитов не ограничивает возможности существа, пока его текущие хиты выше 0. Особые последствия при 0 описаны в связанных правилах. Если у существа есть временные хиты, урон сначала поглощается ими.",
+      "links": [
+        "srd51:2014:mechanic:temporary-hit-points",
+        "srd51:2014:mechanic:healing",
+        "srd51:2014:mechanic:instant-death",
+        "srd51:2014:mechanic:death-saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Текущие хиты могут быть от 0 до максимума включительно.",
+          "Само снижение текущих хитов выше 0 не меняет возможности существа."
+        ]
+      }
+    }
+  ]
+}
