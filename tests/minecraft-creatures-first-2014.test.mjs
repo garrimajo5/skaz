@@ -36,7 +36,7 @@ test('the first two Minecraft cards use the revised publisher pages and preserve
     assert.ok(isReviewedCatalogEntry(card));
   }
   assert.match(enderman.text, /получает урон или становится целью дальнобойной атаки.*20 футов.*реакция.*атака промахивается.*Недееспособность отключает/);
-  assert.match(enderman.text, /10 на 1к10.*500 зм.*до 60 футов.*свободном пространстве.*жемчужина исчезает/);
+  assert.match(enderman.text, /тело схлопывается.*1к10.*1–9 останков нет.*На 10.*500 зм.*до 60 футов.*свободном пространстве.*жемчужина исчезает/);
   assert.match(wolf.text, /Восприятие \+5.*пассивное Восприятие 15/);
   assert.match(wolf.text, /дееспособный союзник волка.*5 футов от цели/);
   assert.match(wolf.text, /спасбросок Силы СЛ 11, сбита с ног/);
