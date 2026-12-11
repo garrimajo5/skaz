@@ -47,6 +47,7 @@ test('the ten Spelljammer entries match the publisher inventory and preserve enc
   assert.match(tree.text, /распределяет поровну между схваченными.*возвращает одно применение разряда/);
 
   const spider = byName('Asteroid Spider');
+  assert.deepEqual(spider.monster.abilities, { str: 26, dex: 10, con: 18, int: 17, wis: 13, cha: 12 });
   assert.equal(spider.monster.hitPoints, 348);
   assert.match(spider.text, /до шести существ.*КД 12, 20 хитов/);
   assert.match(spider.text, /Урон не разрушает эту сеть.*«Рассеивание магии» со СЛ 18/);
