@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "status": "observed-rules-differences-pending-publisher-text-review",
+  "checkedOn": "2026-12-11",
+  "accepted": false,
+  "complete": false,
+  "approvedDenominator": null,
+  "groups": [
+    {
+      "reviewId": "name-review:c33e38cd5ba6bfdcd994",
+      "observedKey": "red ruffian",
+      "proposal": "keep-the-two-source-observations-separate",
+      "accepted": false,
+      "automaticAlias": false,
+      "automaticMerge": false,
+      "automaticCharacterMigration": false,
+      "units": [
+        {
+          "observationId": "dndsu:bestiary:10",
+          "sourceIds": [
+            "110"
+          ],
+          "observedName": "Red ruffian",
+          "observationUrl": "https://dnd.su/bestiary/10-red-ruffian/",
+          "publishedListing": {
+            "claimKey": "dndsu:bestiary:10|110",
+            "name": "Redbrand Ruffian",
+            "publication": "Lost Mine of Phandelver",
+            "cardId": 22030,
+            "cardUrl": "https://www.dndbeyond.com/monsters/22030-redbrand-ruffian",
+            "anonymousCardResult": "claim-page",
+            "anonymousLandingUrl": "https://www.dndbeyond.com/claim/source/lost-mine-of-phandelver"
+          },
+          "observedFacts": {
+            "armorClass": 14,
+            "hitPoints": 16,
+            "strength": 11,
+            "dexterity": 14,
+            "actionKeys": [
+              "multiattack",
+              "shortsword"
+            ]
+          },
+          "additionalEvidence": {
+            "kind": "licensed-digital-catalog-listing",
+            "url": "https://www.fantasygrounds.com/library/dnd5e/npcs/redbrand-ruffian",
+            "verifiedFields": [
+              "name",
+              "publication",
+              "armorClass",
+              "hitPoints"
+            ]
+          },
+          "accepted": false,
+          "canonicalId": null,
+          "fullRules": "unverified",
+          "exactErrataVersion": "unverified",
+          "translationReusePermission": "not-established"
+        },
+        {
+          "observationId": "dndsu:bestiary:12554",
+          "sourceIds": [
+            "202"
+          ],
+          "observedName": "Red ruffian",
+          "observationUrl": "https://dnd.su/bestiary/12554-red-ruffian/",
+          "publishedListing": {
+            "claimKey": "dndsu:bestiary:12554|202",
+            "name": "Redbrand Ruffian",
+            "publication": "Phandelver and Below: The Shattered Obelisk",
+            "cardId": 3805766,
+            "cardUrl": "https://www.dndbeyond.com/monsters/3805766-redbrand-ruffian",
+            "anonymousCardResult": "marketplace",
+            "anonymousLandingUrl": "https://marketplace.dndbeyond.com/category/phandelver-and-below"
+          },
+          "observedFacts": {
+            "armorClass": 11,
+            "hitPoints": 16,
+            "strength": 14,
+            "dexterity": 10,
+            "actionKeys": [
+              "shortsword"
+            ]
+          },
+          "additionalEvidence": {
+            "kind": "publisher-bestiary-table-of-contents",
+            "url": "https://www.dndbeyond.com/sources/dnd/pbtso",
+            "targetUrl": "https://www.dndbeyond.com/sources/pbtso/bestiary#RedbrandRuffian",
+            "verifiedFields": [
+              "name",
+              "publication",
+              "section"
+            ]
+          },
+          "accepted": false,
+          "canonicalId": null,
+          "fullRules": "unverified",
+          "exactErrataVersion": "unverified",
+          "translationReusePermission": "not-established"
+        }
+      ]
+    }
+  ]
+}

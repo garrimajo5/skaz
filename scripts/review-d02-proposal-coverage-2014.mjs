@@ -3,7 +3,11 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 export const proposalFiles=['race-version-unit-proposals-2014','race-other-version-proposals-2014','monster-version-unit-proposals-2014','mtf-monster-version-unit-proposals-2014','multibook-monster-unit-proposals-2014','remaining-bestiary-attribution-proposals-2014','item-publication-attribution-proposals-2014'].map(n=>'catalog/'+n+'.json');
-export const overlayFiles=['catalog/genasi-granularity-proposals-2014.json','catalog/bestiary-spelling-alias-proposals-2014.json'];
+export const overlayFiles=[
+ 'catalog/genasi-granularity-proposals-2014.json',
+ 'catalog/bestiary-spelling-alias-proposals-2014.json',
+ 'catalog/redbrand-ruffian-version-observations-2014.json',
+];
 export const inputFiles=['catalog/effective-m0-review-2014.json',...proposalFiles,...overlayFiles];
 function unaccepted(value){
  if(!value||typeof value!=='object')return;

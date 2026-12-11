@@ -5,7 +5,7 @@ import {reviewD02Coverage,buildD02Coverage,proposalFiles,overlayFiles} from '../
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const inputs=()=>[read('catalog/effective-m0-review-2014.json'),Object.fromEntries(proposalFiles.map(p=>[p,read(p)])),Object.fromEntries(overlayFiles.map(p=>[p,read(p)]))];
 test('all D02 groups represented with exact observations, no accepted denominator',()=>{
- const r=buildD02Coverage();const {observationsByOriginalRouting,...summary}=r.summary;assert.deepEqual(observationsByOriginalRouting,{"ready-for-version-and-rights-review":580,"excluded-by-reference-scope":3});assert.deepEqual(summary,{targetGroups:283,representedGroups:283,unrepresentedGroups:0,preservedObservations:583,preservedSourceAttributions:593,supplementalParentReferences:3,acceptedCanonicalUnits:0});assert.equal(r.complete,false);assert.equal(r.approvedDenominator,null);assert.deepEqual(r,read('catalog/d02-proposal-coverage-2014.json'));
+ const r=buildD02Coverage();const {observationsByOriginalRouting,...summary}=r.summary;assert.deepEqual(observationsByOriginalRouting,{"ready-for-version-and-rights-review":580,"excluded-by-reference-scope":3});assert.deepEqual(summary,{targetGroups:283,representedGroups:283,unrepresentedGroups:0,preservedObservations:583,preservedSourceAttributions:593,supplementalParentReferences:4,acceptedCanonicalUnits:0});assert.equal(r.complete,false);assert.equal(r.approvedDenominator,null);assert.deepEqual(r,read('catalog/d02-proposal-coverage-2014.json'));
 });
 test('missing proposal is visible without accepting completeness',()=>{const a=inputs();delete a[1][proposalFiles[6]];const r=reviewD02Coverage(...a);assert.equal(r.summary.unrepresentedGroups,4);assert.equal(r.complete,false);assert.equal(r.approvedDenominator,null);});
 test('same group in two proposals is rejected',()=>{const a=inputs();a[1][proposalFiles[1]].groups.push(a[1][proposalFiles[0]].groups[0]);assert.throws(()=>reviewD02Coverage(...a),/Duplicate proposal/);});
@@ -17,3 +17,41 @@ test('unknown report and orphan overlay are rejected',()=>{const a=inputs();a[1]
 
 test('original exclusion routing remains visible, not a new missing eligible unit',()=>{const a=inputs();const r=reviewD02Coverage(...a);const u=r.groups.flatMap(g=>g.observations).find(o=>o.observationId==='dndsu:race:328');assert.equal(u.routing,'excluded-by-reference-scope');assert.deepEqual(u.sourceIds,[]);assert.equal(Object.values(r.summary.observationsByOriginalRouting).reduce((s,n)=>s+n,0),583);});
 test('same root observation in different groups and duplicate overlay parent fail',()=>{const a=inputs();const gs=a[0].identityGroups.filter(g=>g.decision==='define-separate-source-version-units');gs[1].members[0].id=gs[0].members[0].id;assert.throws(()=>reviewD02Coverage(...a),/Duplicate root observation/);const b=inputs();b[2][overlayFiles[1]].groups.push(structuredClone(b[2][overlayFiles[1]].groups[0]));assert.throws(()=>reviewD02Coverage(...b),/Duplicate supplemental/);});
+
+
+test('Redbrand evidence preserves source-specific observations without accepting a version', () => {
+ const path = 'catalog/redbrand-ruffian-version-observations-2014.json';
+ const {groups: [group]} = read(path);
+ const {records} = read('catalog/scope-register-2014.json');
+ const {captures} = read('catalog/remaining-bestiary-filter-evidence-2014.json');
+ const report = buildD02Coverage();
+ assert.deepEqual(report.supplemental.find(entry => entry.path === path), {
+  path,
+  reviewId: group.reviewId,
+  additionalCanonicalUnits: 0,
+ });
+ const matches = group.units.map(unit => {
+  const observation = records.find(record => record.id === unit.observationId);
+  assert.deepEqual(observation.sourceIds, unit.sourceIds);
+  assert.equal(observation.url, unit.observationUrl);
+  assert.equal(observation.names.en, unit.observedName);
+  const publisher = captures.find(capture =>
+   capture.checkedClaimKey === unit.publishedListing.claimKey && capture.reviewId === group.reviewId);
+  assert.equal(publisher.referenceSourceId, unit.sourceIds[0]);
+  assert.equal(publisher.selectedPublisherLabel, unit.publishedListing.publication);
+  assert.ok(publisher.indexRows.some(row => row.nameMatch === 'different' &&
+   row.name === unit.publishedListing.name && row.cardUrl === unit.publishedListing.cardUrl));
+  assert.equal(unit.publishedListing.cardUrl, 'https://www.dndbeyond.com/monsters/' +
+   unit.publishedListing.cardId + '-redbrand-ruffian');
+  assert.equal(unit.fullRules, 'unverified');
+  assert.equal(unit.exactErrataVersion, 'unverified');
+  assert.equal(unit.translationReusePermission, 'not-established');
+  assert.equal(unit.canonicalId, null);
+  return [unit.publishedListing.cardId, unit.observedFacts.armorClass,
+   unit.observedFacts.hitPoints, unit.observedFacts.actionKeys, unit.publishedListing.anonymousCardResult];
+ });
+ assert.deepEqual(matches, [
+  [22030, 14, 16, ['multiattack', 'shortsword'], 'claim-page'],
+  [3805766, 11, 16, ['shortsword'], 'marketplace'],
+ ]);
+});
