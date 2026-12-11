@@ -30,7 +30,7 @@ test('SRD 5.1 racial references preserve the nine base entries and four additive
  }
  assert.match(traits('dwarf').text, /25 футов.*Ношение тяжёлого доспеха не уменьшает/);
  assert.match(traits('halfling').text, /выпадает 1 при броске атаки, проверке характеристики или спасброске.*новый результат/);
- assert.match(traits('rock-gnome').text, /1 час и материалы на 10 зм.*КД 5 и 1 хитом.*24 часа.*до трёх/);
+ assert.match(traits('rock-gnome').text, /1 час и материалы на 10 зм.*КД 5 и 1 хитом.*24 часа.*до трёх работающих устройств/);
  assert.match(traits('half-orc').text, /до 0 и ты не погибаешь сразу.*с 1 хитом/);
 });
 
