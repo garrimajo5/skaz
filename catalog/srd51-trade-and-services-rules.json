@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:trade-goods",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Торговые товары",
+        "en": "Trade Goods"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 72–74",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Перечень справочных цен для торговли. Цена относится к одному товару из строки; варианты разделены словом «или».\n\n1 мм — 1 фнт пшеницы.\n2 мм — 1 фнт муки или 1 курица.\n5 мм — 1 фнт соли.\n1 см — 1 фнт железа или 1 кв. ярд холста.\n5 см — 1 фнт меди или 1 кв. ярд хлопковой ткани.\n1 зм — 1 фнт имбиря или 1 коза.\n2 зм — 1 фнт корицы или 1 фнт перца или 1 овца.\n3 зм — 1 фнт гвоздики или 1 свинья.\n5 зм — 1 фнт серебра или 1 кв. ярд льняной ткани.\n10 зм — 1 кв. ярд шёлка или 1 корова.\n15 зм — 1 фнт шафрана или 1 вол.\n50 зм — 1 фнт золота.\n500 зм — 1 фнт платины.",
+      "links": [
+        "srd51:2014:mechanic:food-drink-and-lodging"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Фунты, квадратные ярды и отдельные животные имеют разные единицы."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:lifestyle-expenses",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Расходы на образ жизни",
+        "en": "Lifestyle Expenses"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 72–74",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Расходы покрывают жильё, еду, питьё, прочие необходимые вещи и обслуживание снаряжения.\n\nОбраз жизни выбирается в начале недели или месяца; ставка дана за день. Период может отличаться от предыдущего; пример 30 дней не устанавливает длину каждого календарного месяца.\n\nВыбор образа жизни может влиять на знакомства и риски; это повествовательные последствия, а не гарантированные числовые бонусы или автоматические состояния.\n\nНищенский — ставка не указана. Нет постоянного жилья; приходится искать случайный кров. Постоянные угрозы голода, болезней и насилия; снаряжение может привлекать чужую зависть.\nУбогий — 1 см в день. Есть укрытие от непогоды, но жильё крайне убогое, окружение опасное, голод и болезни распространены; правовая защита мала.\nБедный — 2 см в день. Простая еда и ночлег, изношенная одежда и нестабильные условия. Некоторая правовая защита есть, но сохраняются риски насилия, преступности и болезней.\nСкромный — 1 зм в день. Простое чистое жильё вне трущоб, достаточно еды и питья; можно поддерживать снаряжение в порядке.\nКомфортный — 2 зм в день. Хорошая одежда, удобное жильё; можно без затруднений поддерживать снаряжение в порядке; обычный круг общения включает торговцев, мастеров и офицеров.\nБогатый — 4 зм в день. Роскошное жильё и обычно небольшой штат прислуги; высокий достаток не равен наследственному статусу знати.\nАристократический — от 10 зм в день. Лучшие жильё, еда, одежда и прислуга; связи с влиятельными людьми сочетаются с риском интриг, обмана и предательства.\n\nСамостоятельное обеспечение вдали от цивилизации не требует монет, но отнимает время: охота, сбор пищи и ремонт своего снаряжения. Если заниматься профессией между приключениями, можно обеспечить эквивалент бедного образа жизни; владение Выживанием позволяет эквивалент комфортного. Точная длительность в этом фрагменте не указана.",
+      "links": [
+        "srd51:2014:mechanic:food-drink-and-lodging"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Дневная ставка уже включает жильё, еду и питьё.",
+          "Аристократический образ жизни стоит от 10 зм в день."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:food-drink-and-lodging",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Еда, питьё и ночлег",
+        "en": "Food, Drink, and Lodging"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=73",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 72–74",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Используй отдельные цены, когда оплачиваешь только еду, питьё или ночлег. Эти расходы уже входят в выбранный образ жизни.\n\nЭль — 2 см за галлон.\nЭль — 4 мм за кружку.\nПир — 10 зм за человека.\nХлеб — 2 мм за буханку.\nСыр — 1 см за кусок.\nНочлег · убогий уровень — 7 мм в день.\nНочлег · бедный уровень — 1 см в день.\nНочлег · скромный уровень — 5 см в день.\nНочлег · комфортный уровень — 8 см в день.\nНочлег · богатый уровень — 2 зм в день.\nНочлег · аристократический уровень — 4 зм в день.\nЕда · убогий уровень — 3 мм в день.\nЕда · бедный уровень — 6 мм в день.\nЕда · скромный уровень — 3 см в день.\nЕда · комфортный уровень — 5 см в день.\nЕда · богатый уровень — 8 см в день.\nЕда · аристократический уровень — 2 зм в день.\nМясо — 3 см за кусок.\nОбычное вино — 2 см за кувшин.\nХорошее вино — 10 зм за бутылку.",
+      "links": [
+        "srd51:2014:mechanic:lifestyle-expenses",
+        "srd51:2014:mechanic:services"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Для еды и ночлега указаны отдельные дневные ставки."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:services",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Услуги и наёмники",
+        "en": "Services"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=74",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 72–74",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Справочные ставки за проезд, сообщение или наём работника. У городского экипажа и дорожной пошлины таблица не уточняет единицу оплаты.\n\nЭкипаж между городами — 3 мм за милю.\nЭкипаж в городе — 1 мм.\nКвалифицированный наёмник — от 2 зм в день.\nНеквалифицированный наёмник — 2 см в день.\nПосыльный — 2 мм за милю.\nПлата за дорогу или ворота — 1 мм.\nПроезд на корабле — 1 см за милю.\n\nКвалифицированный наёмник выполняет работу, требующую владения оружием, инструментом или навыком: например, наёмный воин, ремесленник или писец. Указанные 2 зм в день — минимальная оплата, эксперт может потребовать больше.\n\nНеквалифицированных работников нанимают для простых задач без особого навыка: например, переноски грузов или уборки.\n\nТаблица содержит лишь основные услуги. Можно нанять специалиста для отдельного поручения; опасная или экспертная работа не получает автоматически обычную ставку. Долгосрочный договор со слугами и управляющими может включать жильё как часть вознаграждения.",
+      "links": [
+        "srd51:2014:mechanic:spellcasting-services",
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Оплата квалифицированного наёмника начинается от 2 зм в день."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:spellcasting-services",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Услуги заклинателей",
+        "en": "Spellcasting Services"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=74",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 72–74",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинатели не относятся к обычным наёмникам; установленного тарифа нет. В городе или посёлке сравнительно легко найти распространённое заклинание 1–2 круга: примерная плата может составить 10–50 зм плюс стоимость дорогих материальных компонентов. Чем выше круг, тем сложнее найти исполнителя и тем дороже услуга. Для высоких кругов может понадобиться большой город, университет или значительный храм. Вместо денег заклинатель может попросить услугу, например опасное поручение.\n\nПримеры распространённых заклинаний из этого правила — «Лечение ран» и «Опознание».",
+      "links": [
+        "srd51:2014:mechanic:services",
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:identify"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "10–50 зм — пример платы за знакомое заклинание 1–2 круга.",
+          "Дорогие материальные компоненты оплачиваются отдельно."
+        ]
+      }
+    }
+  ]
+}
