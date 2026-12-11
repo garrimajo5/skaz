@@ -88,7 +88,7 @@
     "Ender Pearl is described within a creature trait; a separate reference item page does not establish a separate source item statblock.",
     "Original and revised PDF exist; reference-page equivalence to either version has not been checked. Text search did not find End Crystals in the revised extraction; this does not prove omission from the actual PDF.",
     "Publication restricts redistribution; only identities and locators are recorded, no rules text or artwork copied.",
-    "The observation table alone establishes neither runtime cards nor source-text reuse. reviewedSummaries covers four creature cards. The overall denominator and completeness remain open."
+    "The observation table alone establishes neither runtime cards nor source-text reuse. reviewedSummaries covers the five creature cards, including one pinned to the first edition of this publication. The larger catalog denominator remains open."
   ],
   "reviewedSummaries": [
     {
@@ -136,6 +136,25 @@
         "selected": "revised"
       },
       "usage": "original-summary"
+    },
+    {
+      "observationId": "dndsu:bestiary:11849",
+      "canonicalId": "legacy:2014:monster:ender-dragon",
+      "pages": {
+        "original": 5,
+        "revised": null
+      },
+      "factsMatch": null,
+      "selectedEdition": "original",
+      "usage": "original-summary",
+      "embedded": [
+        {
+          "observationId": "dndsu:items:6328",
+          "locator": "End Crystals > Crystal Statistics",
+          "kind": "object",
+          "presentation": "creature-summary"
+        }
+      ]
     }
   ]
 }
