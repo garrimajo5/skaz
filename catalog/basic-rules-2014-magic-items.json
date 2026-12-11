@@ -1,0 +1,2216 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "chapter": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MagicItemDescriptions",
+  "evidence": {
+    "capturedOn": "2026-12-11",
+    "htmlSha256": "b5b3fd6cf831b7691db58f03131a280f2b9c105117ac2149a6fcf980441eabdf",
+    "htmlBytes": 802583
+  },
+  "coverageScope": "publisher-chapter-headings",
+  "wholeCatalogComplete": false,
+  "entries": [
+    {
+      "anchor": "AdamantineArmor",
+      "name": "Adamantine Armor",
+      "publisherPath": "/magic-items/5370-adamantine-armor",
+      "cards": [
+        "srd51:2014:item:adamantine-armor"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "Ammunition12or3",
+      "name": "Ammunition, +1, +2, or +3",
+      "cards": [
+        "srd51:2014:item:ammunition-plus-1",
+        "srd51:2014:item:ammunition-plus-2",
+        "srd51:2014:item:ammunition-plus-3"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "AmuletofHealth",
+      "name": "Amulet of Health",
+      "publisherPath": "/magic-items/4568-amulet-of-health",
+      "cards": [
+        "srd51:2014:item:amulet-of-health"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "AmuletofProofagainstDetectionandLocation",
+      "name": "Amulet of Proof against Detection and Location",
+      "publisherPath": "/magic-items/4569-amulet-of-proof-against-detection-and-location",
+      "cards": [
+        "srd51:2014:item:amulet-of-proof-against-detection-and-location"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "AmuletofthePlanes",
+      "name": "Amulet of the Planes",
+      "publisherPath": "/magic-items/4570-amulet-of-the-planes",
+      "cards": [
+        "srd51:2014:item:amulet-of-the-planes"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "AnimatedShield",
+      "name": "Animated Shield",
+      "publisherPath": "/magic-items/4571-animated-shield",
+      "cards": [
+        "srd51:2014:item:animated-shield"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ApparatusofKwalish",
+      "name": "Apparatus of the Crab",
+      "publisherPath": "/magic-items/4572-apparatus-of-the-crab",
+      "cards": [
+        "srd51:2014:item:apparatus-of-the-crab"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "Armor12or3",
+      "name": "Armor, +1, +2, or +3",
+      "cards": [
+        "srd51:2014:item:armor-plus-1",
+        "srd51:2014:item:armor-plus-2",
+        "srd51:2014:item:armor-plus-3"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "ArmorofInvulnerability",
+      "name": "Armor of Invulnerability",
+      "publisherPath": "/magic-items/4574-armor-of-invulnerability",
+      "cards": [
+        "srd51:2014:item:armor-of-invulnerability"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ArmorofResistance",
+      "name": "Armor of Resistance",
+      "publisherPath": "/magic-items/5371-armor-of-resistance",
+      "cards": [
+        "srd51:2014:item:armor-of-resistance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ArmorofVulnerability",
+      "name": "Armor of Vulnerability",
+      "publisherPath": "/magic-items/5376-armor-of-vulnerability",
+      "cards": [
+        "srd51:2014:item:armor-of-vulnerability"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ArrowCatchingShield",
+      "name": "Arrow-Catching Shield",
+      "publisherPath": "/magic-items/4577-arrow-catching-shield",
+      "cards": [
+        "srd51:2014:item:arrow-catching-shield"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ArrowofSlaying",
+      "name": "Arrow of Slaying",
+      "publisherPath": "/magic-items/4578-arrow-of-slaying",
+      "cards": [
+        "srd51:2014:item:arrow-of-slaying"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BagofBeans",
+      "name": "Bag of Beans",
+      "publisherPath": "/magic-items/4579-bag-of-beans",
+      "cards": [
+        "srd51:2014:item:bag-of-beans"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BagofDevouring",
+      "name": "Bag of Devouring",
+      "publisherPath": "/magic-items/4580-bag-of-devouring",
+      "cards": [
+        "srd51:2014:item:bag-of-devouring"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BagofHolding",
+      "name": "Bag of Holding",
+      "publisherPath": "/magic-items/4581-bag-of-holding",
+      "cards": [
+        "srd51:2014:item:bag-of-holding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BagofTricks",
+      "name": "Bag of Tricks",
+      "publisherPath": "/magic-items/4582-bag-of-tricks",
+      "cards": [
+        "srd51:2014:item:gray-bag-of-tricks",
+        "srd51:2014:item:rust-bag-of-tricks",
+        "srd51:2014:item:tan-bag-of-tricks"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "BeadofForce",
+      "name": "Bead of Force",
+      "publisherPath": "/magic-items/4583-bead-of-force",
+      "cards": [
+        "srd51:2014:item:bead-of-force"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BeltofDwarvenkind",
+      "name": "Belt of Dwarvenkind",
+      "publisherPath": "/magic-items/4584-belt-of-dwarvenkind",
+      "cards": [
+        "srd51:2014:item:belt-of-dwarvenkind"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BeltofGiantStrength",
+      "name": "Belt of Giant Strength",
+      "publisherPath": "/magic-items/5372-belt-of-giant-strength",
+      "cards": [
+        "srd51:2014:item:belt-of-cloud-giant-strength",
+        "srd51:2014:item:belt-of-fire-giant-strength",
+        "srd51:2014:item:belt-of-frost-giant-strength",
+        "srd51:2014:item:belt-of-hill-giant-strength",
+        "srd51:2014:item:belt-of-stone-giant-strength",
+        "srd51:2014:item:belt-of-storm-giant-strength"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "BerserkerAxe",
+      "name": "Berserker Axe",
+      "publisherPath": "/magic-items/12225936-berserker-axe",
+      "cards": [
+        "srd51:2014:item:berserker-axe"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BootsofElvenkind",
+      "name": "Boots of Elvenkind",
+      "publisherPath": "/magic-items/4587-boots-of-elvenkind",
+      "cards": [
+        "srd51:2014:item:boots-of-elvenkind"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BootsofLevitation",
+      "name": "Boots of Levitation",
+      "publisherPath": "/magic-items/4588-boots-of-levitation",
+      "cards": [
+        "srd51:2014:item:boots-of-levitation"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BootsofSpeed",
+      "name": "Boots of Speed",
+      "publisherPath": "/magic-items/4589-boots-of-speed",
+      "cards": [
+        "srd51:2014:item:boots-of-speed"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BootsofStridingandSpringing",
+      "name": "Boots of Striding and Springing",
+      "publisherPath": "/magic-items/4590-boots-of-striding-and-springing",
+      "cards": [
+        "srd51:2014:item:boots-of-striding-and-springing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BootsoftheWinterlands",
+      "name": "Boots of the Winterlands",
+      "publisherPath": "/magic-items/4591-boots-of-the-winterlands",
+      "cards": [
+        "srd51:2014:item:boots-of-the-winterlands"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BowlofCommandingWaterElementals",
+      "name": "Bowl of Commanding Water Elementals",
+      "publisherPath": "/magic-items/4592-bowl-of-commanding-water-elementals",
+      "cards": [
+        "srd51:2014:item:bowl-of-commanding-water-elementals"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BracersofArchery",
+      "name": "Bracers of Archery",
+      "publisherPath": "/magic-items/4593-bracers-of-archery",
+      "cards": [
+        "srd51:2014:item:bracers-of-archery"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BracersofDefense",
+      "name": "Bracers of Defense",
+      "publisherPath": "/magic-items/4594-bracers-of-defense",
+      "cards": [
+        "srd51:2014:item:bracers-of-defense"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BrazierofCommandingFireElementals",
+      "name": "Brazier of Commanding Fire Elementals",
+      "publisherPath": "/magic-items/4595-brazier-of-commanding-fire-elementals",
+      "cards": [
+        "srd51:2014:item:brazier-of-commanding-fire-elementals"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BroochofShielding",
+      "name": "Brooch of Shielding",
+      "publisherPath": "/magic-items/4596-brooch-of-shielding",
+      "cards": [
+        "srd51:2014:item:brooch-of-shielding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "BroomofFlying",
+      "name": "Broom of Flying",
+      "publisherPath": "/magic-items/4597-broom-of-flying",
+      "cards": [
+        "srd51:2014:item:broom-of-flying"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CandleofInvocation",
+      "name": "Candle of Invocation",
+      "publisherPath": "/magic-items/4598-candle-of-invocation",
+      "cards": [
+        "srd51:2014:item:candle-of-invocation"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CapeoftheMountebank",
+      "name": "Cape of the Mountebank",
+      "publisherPath": "/magic-items/4599-cape-of-the-mountebank",
+      "cards": [
+        "srd51:2014:item:cape-of-the-mountebank"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CarpetofFlying",
+      "name": "Carpet of Flying",
+      "publisherPath": "/magic-items/5373-carpet-of-flying",
+      "cards": [
+        "srd51:2014:item:carpet-of-flying"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CenserofControllingAirElementals",
+      "name": "Censer of Controlling Air Elementals",
+      "publisherPath": "/magic-items/4601-censer-of-controlling-air-elementals",
+      "cards": [
+        "srd51:2014:item:censer-of-controlling-air-elementals"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ChimeofOpening",
+      "name": "Chime of Opening",
+      "publisherPath": "/magic-items/4602-chime-of-opening",
+      "cards": [
+        "srd51:2014:item:chime-of-opening"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CircletofBlasting",
+      "name": "Circlet of Blasting",
+      "publisherPath": "/magic-items/4603-circlet-of-blasting",
+      "cards": [
+        "srd51:2014:item:circlet-of-blasting"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CloakofArachnida",
+      "name": "Cloak of Arachnida",
+      "publisherPath": "/magic-items/4604-cloak-of-arachnida",
+      "cards": [
+        "srd51:2014:item:cloak-of-arachnida"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CloakofDisplacement",
+      "name": "Cloak of Displacement",
+      "publisherPath": "/magic-items/4605-cloak-of-displacement",
+      "cards": [
+        "srd51:2014:item:cloak-of-displacement"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CloakofElvenkind",
+      "name": "Cloak of Elvenkind",
+      "publisherPath": "/magic-items/4606-cloak-of-elvenkind",
+      "cards": [
+        "srd51:2014:item:cloak-of-elvenkind"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CloakofProtection",
+      "name": "Cloak of Protection",
+      "publisherPath": "/magic-items/4607-cloak-of-protection",
+      "cards": [
+        "srd51:2014:item:cloak-of-protection"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CloakoftheBat",
+      "name": "Cloak of the Bat",
+      "publisherPath": "/magic-items/4608-cloak-of-the-bat",
+      "cards": [
+        "srd51:2014:item:cloak-of-the-bat"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CloakoftheMantaRay",
+      "name": "Cloak of the Manta Ray",
+      "publisherPath": "/magic-items/4609-cloak-of-the-manta-ray",
+      "cards": [
+        "srd51:2014:item:cloak-of-the-manta-ray"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CrystalBall",
+      "name": "Crystal Ball",
+      "publisherPath": "/magic-items/4610-crystal-ball",
+      "cards": [
+        "srd51:2014:item:crystal-ball"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CubeofForce",
+      "name": "Cube of Force",
+      "publisherPath": "/magic-items/4611-cube-of-force",
+      "cards": [
+        "srd51:2014:item:cube-of-force"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "CubicGate",
+      "name": "Cubic Gate",
+      "publisherPath": "/magic-items/4612-cubic-gate",
+      "cards": [
+        "srd51:2014:item:cubic-gate"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DaggerofVenom",
+      "name": "Dagger of Venom",
+      "publisherPath": "/magic-items/4613-dagger-of-venom",
+      "cards": [
+        "srd51:2014:item:dagger-of-venom"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DancingSword",
+      "name": "Dancing Sword",
+      "publisherPath": "/magic-items/5383-dancing-sword",
+      "cards": [
+        "srd51:2014:item:dancing-sword"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DecanterofEndlessWater",
+      "name": "Decanter of Endless Water",
+      "publisherPath": "/magic-items/4615-decanter-of-endless-water",
+      "cards": [
+        "srd51:2014:item:decanter-of-endless-water"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DeckofIllusions",
+      "name": "Deck of Illusions",
+      "publisherPath": "/magic-items/4616-deck-of-illusions",
+      "cards": [
+        "srd51:2014:item:deck-of-illusions"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DeckofManyThings",
+      "name": "Deck of Many Things",
+      "publisherPath": "/magic-items/4617-deck-of-many-things",
+      "cards": [
+        "srd51:2014:item:deck-of-many-things"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "Defender",
+      "name": "Defender",
+      "publisherPath": "/magic-items/5384-defender",
+      "cards": [
+        "srd51:2014:item:defender"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DemonArmor",
+      "name": "Demon Armor",
+      "publisherPath": "/magic-items/4619-demon-armor",
+      "cards": [
+        "srd51:2014:item:demon-armor"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DimensionalShackles",
+      "name": "Dimensional Shackles",
+      "publisherPath": "/magic-items/4620-dimensional-shackles",
+      "cards": [
+        "srd51:2014:item:dimensional-shackles"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DragonScaleMail",
+      "name": "Dragon Scale Mail",
+      "publisherPath": "/magic-items/5380-dragon-scale-mail",
+      "cards": [
+        "srd51:2014:item:dragon-scale-mail"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DragonSlayer",
+      "name": "Dragon Slayer",
+      "publisherPath": "/magic-items/5385-dragon-slayer",
+      "cards": [
+        "srd51:2014:item:dragon-slayer"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DustofDisappearance",
+      "name": "Dust of Disappearance",
+      "publisherPath": "/magic-items/4623-dust-of-disappearance",
+      "cards": [
+        "srd51:2014:item:dust-of-disappearance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DustofDryness",
+      "name": "Dust of Dryness",
+      "publisherPath": "/magic-items/4624-dust-of-dryness",
+      "cards": [
+        "srd51:2014:item:dust-of-dryness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DustofSneezingandChoking",
+      "name": "Dust of Sneezing and Choking",
+      "publisherPath": "/magic-items/4625-dust-of-sneezing-and-choking",
+      "cards": [
+        "srd51:2014:item:dust-of-sneezing-and-choking"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DwarvenPlate",
+      "name": "Dwarven Plate",
+      "publisherPath": "/magic-items/4626-dwarven-plate",
+      "cards": [
+        "srd51:2014:item:dwarven-plate"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "DwarvenThrower",
+      "name": "Dwarven Thrower",
+      "publisherPath": "/magic-items/4627-dwarven-thrower",
+      "cards": [
+        "srd51:2014:item:dwarven-thrower"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "EfficientQuiver",
+      "name": "Efficient Quiver",
+      "publisherPath": "/magic-items/4628-efficient-quiver",
+      "cards": [
+        "srd51:2014:item:efficient-quiver"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "EfreetiBottle",
+      "name": "Efreeti Bottle",
+      "publisherPath": "/magic-items/4629-efreeti-bottle",
+      "cards": [
+        "srd51:2014:item:efreeti-bottle"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ElementalGem",
+      "name": "Elemental Gem",
+      "publisherPath": "/magic-items/5374-elemental-gem",
+      "cards": [
+        "srd51:2014:item:elemental-gem-blue-sapphire",
+        "srd51:2014:item:elemental-gem-emerald",
+        "srd51:2014:item:elemental-gem-red-corundum",
+        "srd51:2014:item:elemental-gem-yellow-diamond"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "ElvenChain",
+      "name": "Elven Chain",
+      "publisherPath": "/magic-items/4631-elven-chain",
+      "cards": [
+        "srd51:2014:item:elven-chain"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "EversmokingBottle",
+      "name": "Eversmoking Bottle",
+      "publisherPath": "/magic-items/4632-eversmoking-bottle",
+      "cards": [
+        "srd51:2014:item:eversmoking-bottle"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "EyesofCharming",
+      "name": "Eyes of Charming",
+      "publisherPath": "/magic-items/4633-eyes-of-charming",
+      "cards": [
+        "srd51:2014:item:eyes-of-charming"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "EyesofMinuteSeeing",
+      "name": "Eyes of Minute Seeing",
+      "publisherPath": "/magic-items/4634-eyes-of-minute-seeing",
+      "cards": [
+        "srd51:2014:item:eyes-of-minute-seeing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "EyesoftheEagle",
+      "name": "Eyes of the Eagle",
+      "publisherPath": "/magic-items/4635-eyes-of-the-eagle",
+      "cards": [
+        "srd51:2014:item:eyes-of-the-eagle"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "FeatherToken",
+      "name": "Feather Token",
+      "publisherPath": "/magic-items/5412-feather-token",
+      "cards": [
+        "srd51:2014:item:feather-token"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "FigurineofWondrousPower",
+      "name": "Figurine of Wondrous Power",
+      "publisherPath": "/magic-items/5413-figurine-of-wondrous-power",
+      "cards": [
+        "srd51:2014:item:figurine-bronze-griffon",
+        "srd51:2014:item:figurine-ebony-fly",
+        "srd51:2014:item:figurine-golden-lions",
+        "srd51:2014:item:figurine-ivory-goats",
+        "srd51:2014:item:figurine-marble-elephant",
+        "srd51:2014:item:figurine-obsidian-steed",
+        "srd51:2014:item:figurine-onyx-dog",
+        "srd51:2014:item:figurine-serpentine-owl",
+        "srd51:2014:item:figurine-silver-raven"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "FlameTongue",
+      "name": "Flame Tongue",
+      "publisherPath": "/magic-items/5386-flame-tongue",
+      "cards": [
+        "srd51:2014:item:flame-tongue"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "FoldingBoat",
+      "name": "Folding Boat",
+      "publisherPath": "/magic-items/4639-folding-boat",
+      "cards": [
+        "srd51:2014:item:folding-boat"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "FrostBrand",
+      "name": "Frost Brand",
+      "publisherPath": "/magic-items/5387-frost-brand",
+      "cards": [
+        "srd51:2014:item:frost-brand"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GauntletsofOgrePower",
+      "name": "Gauntlets of Ogre Power",
+      "publisherPath": "/magic-items/4641-gauntlets-of-ogre-power",
+      "cards": [
+        "srd51:2014:item:gauntlets-of-ogre-power"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GemofBrightness",
+      "name": "Gem of Brightness",
+      "publisherPath": "/magic-items/4642-gem-of-brightness",
+      "cards": [
+        "srd51:2014:item:gem-of-brightness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GemofSeeing",
+      "name": "Gem of Seeing",
+      "publisherPath": "/magic-items/4643-gem-of-seeing",
+      "cards": [
+        "srd51:2014:item:gem-of-seeing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GiantSlayer",
+      "name": "Giant Slayer",
+      "publisherPath": "/magic-items/5388-giant-slayer",
+      "cards": [
+        "srd51:2014:item:giant-slayer"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GlamouredStuddedLeather",
+      "name": "Glamoured Studded Leather",
+      "publisherPath": "/magic-items/4645-glamoured-studded-leather",
+      "cards": [
+        "srd51:2014:item:glamoured-studded-leather"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GlovesofMissileSnaring",
+      "name": "Gloves of Missile Snaring",
+      "publisherPath": "/magic-items/4646-gloves-of-missile-snaring",
+      "cards": [
+        "srd51:2014:item:gloves-of-missile-snaring"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GlovesofSwimmingandClimbing",
+      "name": "Gloves of Swimming and Climbing",
+      "publisherPath": "/magic-items/4647-gloves-of-swimming-and-climbing",
+      "cards": [
+        "srd51:2014:item:gloves-of-swimming-and-climbing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "GogglesofNight",
+      "name": "Goggles of Night",
+      "publisherPath": "/magic-items/4648-goggles-of-night",
+      "cards": [
+        "srd51:2014:item:goggles-of-night"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HammerofThunderbolts",
+      "name": "Hammer of Thunderbolts",
+      "publisherPath": "/magic-items/4649-hammer-of-thunderbolts",
+      "cards": [
+        "srd51:2014:item:hammer-of-thunderbolts"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HewardsHandyHaversack",
+      "name": "Handy Haversack",
+      "publisherPath": "/magic-items/4650-handy-haversack",
+      "cards": [
+        "srd51:2014:item:handy-haversack"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HatofDisguise",
+      "name": "Hat of Disguise",
+      "publisherPath": "/magic-items/4651-hat-of-disguise",
+      "cards": [
+        "srd51:2014:item:hat-of-disguise"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HeadbandofIntellect",
+      "name": "Headband of Intellect",
+      "publisherPath": "/magic-items/4652-headband-of-intellect",
+      "cards": [
+        "srd51:2014:item:headband-of-intellect"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HelmofBrilliance",
+      "name": "Helm of Brilliance",
+      "publisherPath": "/magic-items/4653-helm-of-brilliance",
+      "cards": [
+        "srd51:2014:item:helm-of-brilliance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HelmofComprehendingLanguages",
+      "name": "Helm of Comprehending Languages",
+      "publisherPath": "/magic-items/4654-helm-of-comprehending-languages",
+      "cards": [
+        "srd51:2014:item:helm-of-comprehending-languages"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HelmofTelepathy",
+      "name": "Helm of Telepathy",
+      "publisherPath": "/magic-items/4655-helm-of-telepathy",
+      "cards": [
+        "srd51:2014:item:helm-of-telepathy"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HelmofTeleportation",
+      "name": "Helm of Teleportation",
+      "publisherPath": "/magic-items/4656-helm-of-teleportation",
+      "cards": [
+        "srd51:2014:item:helm-of-teleportation"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HolyAvenger",
+      "name": "Holy Avenger",
+      "publisherPath": "/magic-items/5389-holy-avenger",
+      "cards": [
+        "srd51:2014:item:holy-avenger"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HornofBlasting",
+      "name": "Horn of Blasting",
+      "publisherPath": "/magic-items/4658-horn-of-blasting",
+      "cards": [
+        "srd51:2014:item:horn-of-blasting"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HornofValhalla",
+      "name": "Horn of Valhalla",
+      "publisherPath": "/magic-items/5414-horn-of-valhalla",
+      "cards": [
+        "srd51:2014:item:horn-of-valhalla"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HorseshoesofaZephyr",
+      "name": "Horseshoes of a Zephyr",
+      "publisherPath": "/magic-items/4660-horseshoes-of-a-zephyr",
+      "cards": [
+        "srd51:2014:item:horseshoes-of-a-zephyr"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "HorseshoesofSpeed",
+      "name": "Horseshoes of Speed",
+      "publisherPath": "/magic-items/4661-horseshoes-of-speed",
+      "cards": [
+        "srd51:2014:item:horseshoes-of-speed"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ImmovableRod",
+      "name": "Immovable Rod",
+      "publisherPath": "/magic-items/4662-immovable-rod",
+      "cards": [
+        "srd51:2014:item:immovable-rod"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "InstantFortress",
+      "name": "Instant Fortress",
+      "publisherPath": "/magic-items/4663-instant-fortress",
+      "cards": [
+        "srd51:2014:item:instant-fortress"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "IounStone",
+      "name": "Ioun Stone",
+      "publisherPath": "/magic-items/5415-ioun-stone",
+      "cards": [
+        "srd51:2014:item:ioun-stone-absorption",
+        "srd51:2014:item:ioun-stone-agility",
+        "srd51:2014:item:ioun-stone-awareness",
+        "srd51:2014:item:ioun-stone-fortitude",
+        "srd51:2014:item:ioun-stone-greater-absorption",
+        "srd51:2014:item:ioun-stone-insight",
+        "srd51:2014:item:ioun-stone-intellect",
+        "srd51:2014:item:ioun-stone-leadership",
+        "srd51:2014:item:ioun-stone-mastery",
+        "srd51:2014:item:ioun-stone-protection",
+        "srd51:2014:item:ioun-stone-regeneration",
+        "srd51:2014:item:ioun-stone-reserve",
+        "srd51:2014:item:ioun-stone-strength",
+        "srd51:2014:item:ioun-stone-sustenance"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "IronBandsofBinding",
+      "name": "Iron Bands of Binding",
+      "publisherPath": "/magic-items/4665-iron-bands-of-binding",
+      "cards": [
+        "srd51:2014:item:iron-bands-of-binding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "IronFlask",
+      "name": "Iron Flask",
+      "publisherPath": "/magic-items/4666-iron-flask",
+      "cards": [
+        "srd51:2014:item:iron-flask"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "KeoghtomsOintment",
+      "name": "Keoghtom’s Ointment",
+      "publisherPath": "/magic-items/5355-keoghtoms-ointment",
+      "cards": [
+        "srd51:2014:item:restorative-ointment"
+      ],
+      "mapping": "srd-alias"
+    },
+    {
+      "anchor": "LanternofRevealing",
+      "name": "Lantern of Revealing",
+      "publisherPath": "/magic-items/4668-lantern-of-revealing",
+      "cards": [
+        "srd51:2014:item:lantern-of-revealing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "LuckBlade",
+      "name": "Luck Blade",
+      "publisherPath": "/magic-items/5393-luck-blade",
+      "cards": [
+        "srd51:2014:item:luck-blade"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MaceofDisruption",
+      "name": "Mace of Disruption",
+      "publisherPath": "/magic-items/4670-mace-of-disruption",
+      "cards": [
+        "srd51:2014:item:mace-of-disruption"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MaceofSmiting",
+      "name": "Mace of Smiting",
+      "publisherPath": "/magic-items/4671-mace-of-smiting",
+      "cards": [
+        "srd51:2014:item:mace-of-smiting"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MaceofTerror",
+      "name": "Mace of Terror",
+      "publisherPath": "/magic-items/4672-mace-of-terror",
+      "cards": [
+        "srd51:2014:item:mace-of-terror"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MantleofSpellResistance",
+      "name": "Mantle of Spell Resistance",
+      "publisherPath": "/magic-items/4673-mantle-of-spell-resistance",
+      "cards": [
+        "srd51:2014:item:mantle-of-spell-resistance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ManualofBodilyHealth",
+      "name": "Manual of Bodily Health",
+      "publisherPath": "/magic-items/4674-manual-of-bodily-health",
+      "cards": [
+        "srd51:2014:item:manual-of-bodily-health"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ManualofGainfulExercise",
+      "name": "Manual of Gainful Exercise",
+      "publisherPath": "/magic-items/4675-manual-of-gainful-exercise",
+      "cards": [
+        "srd51:2014:item:manual-of-gainful-exercise"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ManualofGolems",
+      "name": "Manual of Golems",
+      "publisherPath": "/magic-items/5416-manual-of-golems",
+      "cards": [
+        "srd51:2014:item:manual-of-golems"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ManualofQuicknessofAction",
+      "name": "Manual of Quickness of Action",
+      "publisherPath": "/magic-items/4677-manual-of-quickness-of-action",
+      "cards": [
+        "srd51:2014:item:manual-of-quickness-of-action"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MarvelousPigments",
+      "name": "Marvelous Pigments",
+      "publisherPath": "/magic-items/4678-marvelous-pigments",
+      "cards": [
+        "srd51:2014:item:marvelous-pigments"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MedallionofThoughts",
+      "name": "Medallion of Thoughts",
+      "publisherPath": "/magic-items/4679-medallion-of-thoughts",
+      "cards": [
+        "srd51:2014:item:medallion-of-thoughts"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MirrorofLifeTrapping",
+      "name": "Mirror of Life Trapping",
+      "publisherPath": "/magic-items/4680-mirror-of-life-trapping",
+      "cards": [
+        "srd51:2014:item:mirror-of-life-trapping"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "MithralArmor",
+      "name": "Mithral Armor",
+      "publisherPath": "/magic-items/5381-mithral-armor",
+      "cards": [
+        "srd51:2014:item:mithral-armor"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "NecklaceofAdaptation",
+      "name": "Necklace of Adaptation",
+      "publisherPath": "/magic-items/4682-necklace-of-adaptation",
+      "cards": [
+        "srd51:2014:item:necklace-of-adaptation"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "NecklaceofFireballs",
+      "name": "Necklace of Fireballs",
+      "publisherPath": "/magic-items/4683-necklace-of-fireballs",
+      "cards": [
+        "srd51:2014:item:necklace-of-fireballs"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "NecklaceofPrayerBeads",
+      "name": "Necklace of Prayer Beads",
+      "publisherPath": "/magic-items/4684-necklace-of-prayer-beads",
+      "cards": [
+        "srd51:2014:item:necklace-of-prayer-beads"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "NineLivesStealer",
+      "name": "Nine Lives Stealer",
+      "publisherPath": "/magic-items/5394-nine-lives-stealer",
+      "cards": [
+        "srd51:2014:item:nine-lives-stealer"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "Oathbow",
+      "name": "Oathbow",
+      "publisherPath": "/magic-items/4686-oathbow",
+      "cards": [
+        "srd51:2014:item:oathbow"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "OilofEtherealness",
+      "name": "Oil of Etherealness",
+      "publisherPath": "/magic-items/4687-oil-of-etherealness",
+      "cards": [
+        "srd51:2014:item:oil-of-etherealness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "OilofSharpness",
+      "name": "Oil of Sharpness",
+      "publisherPath": "/magic-items/4688-oil-of-sharpness",
+      "cards": [
+        "srd51:2014:item:oil-of-sharpness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "OilofSlipperiness",
+      "name": "Oil of Slipperiness",
+      "publisherPath": "/magic-items/4689-oil-of-slipperiness",
+      "cards": [
+        "srd51:2014:item:oil-of-slipperiness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PearlofPower",
+      "name": "Pearl of Power",
+      "publisherPath": "/magic-items/4691-pearl-of-power",
+      "cards": [
+        "srd51:2014:item:pearl-of-power"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PeriaptofHealth",
+      "name": "Periapt of Health",
+      "publisherPath": "/magic-items/4692-periapt-of-health",
+      "cards": [
+        "srd51:2014:item:periapt-of-health"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PeriaptofProofagainstPoison",
+      "name": "Periapt of Proof against Poison",
+      "publisherPath": "/magic-items/4693-periapt-of-proof-against-poison",
+      "cards": [
+        "srd51:2014:item:periapt-of-proof-against-poison"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PeriaptofWoundClosure",
+      "name": "Periapt of Wound Closure",
+      "publisherPath": "/magic-items/4694-periapt-of-wound-closure",
+      "cards": [
+        "srd51:2014:item:periapt-of-wound-closure"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PhilterofLove",
+      "name": "Philter of Love",
+      "publisherPath": "/magic-items/4695-philter-of-love",
+      "cards": [
+        "srd51:2014:item:philter-of-love"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PipesofHaunting",
+      "name": "Pipes of Haunting",
+      "publisherPath": "/magic-items/4696-pipes-of-haunting",
+      "cards": [
+        "srd51:2014:item:pipes-of-haunting"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PipesoftheSewers",
+      "name": "Pipes of the Sewers",
+      "publisherPath": "/magic-items/4697-pipes-of-the-sewers",
+      "cards": [
+        "srd51:2014:item:pipes-of-the-sewers"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PlateArmorofEtherealness",
+      "name": "Plate Armor of Etherealness",
+      "publisherPath": "/magic-items/4698-plate-armor-of-etherealness",
+      "cards": [
+        "srd51:2014:item:plate-armor-of-etherealness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PortableHole",
+      "name": "Portable Hole",
+      "publisherPath": "/magic-items/4699-portable-hole",
+      "cards": [
+        "srd51:2014:item:portable-hole"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofAnimalFriendship",
+      "name": "Potion of Animal Friendship",
+      "publisherPath": "/magic-items/4700-potion-of-animal-friendship",
+      "cards": [
+        "srd51:2014:item:potion-of-animal-friendship"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofClairvoyance",
+      "name": "Potion of Clairvoyance",
+      "publisherPath": "/magic-items/4701-potion-of-clairvoyance",
+      "cards": [
+        "srd51:2014:item:potion-of-clairvoyance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofClimbing",
+      "name": "Potion of Climbing",
+      "publisherPath": "/magic-items/4702-potion-of-climbing",
+      "cards": [
+        "srd51:2014:item:potion-of-climbing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofDiminution",
+      "name": "Potion of Diminution",
+      "publisherPath": "/magic-items/4703-potion-of-diminution",
+      "cards": [
+        "srd51:2014:item:potion-of-diminution"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofFlying",
+      "name": "Potion of Flying",
+      "publisherPath": "/magic-items/4704-potion-of-flying",
+      "cards": [
+        "srd51:2014:item:potion-of-flying"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofGaseousForm",
+      "name": "Potion of Gaseous Form",
+      "publisherPath": "/magic-items/4705-potion-of-gaseous-form",
+      "cards": [
+        "srd51:2014:item:potion-of-gaseous-form"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofGiantStrength",
+      "name": "Potion of Giant Strength",
+      "publisherPath": "/magic-items/5417-potion-of-giant-strength",
+      "cards": [
+        "srd51:2014:item:potion-of-cloud-giant-strength",
+        "srd51:2014:item:potion-of-fire-giant-strength",
+        "srd51:2014:item:potion-of-frost-giant-strength",
+        "srd51:2014:item:potion-of-hill-giant-strength",
+        "srd51:2014:item:potion-of-stone-giant-strength",
+        "srd51:2014:item:potion-of-storm-giant-strength"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "PotionofGrowth",
+      "name": "Potion of Growth",
+      "publisherPath": "/magic-items/4707-potion-of-growth",
+      "cards": [
+        "srd51:2014:item:potion-of-growth"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofHealing",
+      "name": "Potion of Healing",
+      "publisherPath": "/magic-items/8960641-potion-of-healing",
+      "cards": [
+        "srd51:2014:item:potion-of-healing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofHeroism",
+      "name": "Potion of Heroism",
+      "publisherPath": "/magic-items/4709-potion-of-heroism",
+      "cards": [
+        "srd51:2014:item:potion-of-heroism"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofInvisibility",
+      "name": "Potion of Invisibility",
+      "publisherPath": "/magic-items/4710-potion-of-invisibility",
+      "cards": [
+        "srd51:2014:item:potion-of-invisibility"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofMindReading",
+      "name": "Potion of Mind Reading",
+      "publisherPath": "/magic-items/4711-potion-of-mind-reading",
+      "cards": [
+        "srd51:2014:item:potion-of-mind-reading"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofPoison",
+      "name": "Potion of Poison",
+      "publisherPath": "/magic-items/4712-potion-of-poison",
+      "cards": [
+        "srd51:2014:item:potion-of-poison"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofResistance",
+      "name": "Potion of Resistance",
+      "publisherPath": "/magic-items/5419-potion-of-resistance",
+      "cards": [
+        "srd51:2014:item:potion-of-resistance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofSpeed",
+      "name": "Potion of Speed",
+      "publisherPath": "/magic-items/4714-potion-of-speed",
+      "cards": [
+        "srd51:2014:item:potion-of-speed"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofVitality",
+      "name": "Potion of Vitality",
+      "publisherPath": "/magic-items/5360-potion-of-vitality",
+      "cards": [
+        "legacy:2014:item:potion-of-vitality"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "PotionofWaterBreathing",
+      "name": "Potion of Water Breathing",
+      "publisherPath": "/magic-items/4715-potion-of-water-breathing",
+      "cards": [
+        "srd51:2014:item:potion-of-water-breathing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofAnimalInfluence",
+      "name": "Ring of Animal Influence",
+      "publisherPath": "/magic-items/4717-ring-of-animal-influence",
+      "cards": [
+        "srd51:2014:item:ring-of-animal-influence"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofDjinniSummoning",
+      "name": "Ring of Djinni Summoning",
+      "publisherPath": "/magic-items/4718-ring-of-djinni-summoning",
+      "cards": [
+        "srd51:2014:item:ring-of-djinni-summoning"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofElementalCommand",
+      "name": "Ring of Elemental Command",
+      "publisherPath": "/magic-items/5509-ring-of-elemental-command",
+      "cards": [
+        "srd51:2014:item:ring-of-elemental-command"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofEvasion",
+      "name": "Ring of Evasion",
+      "publisherPath": "/magic-items/4720-ring-of-evasion",
+      "cards": [
+        "srd51:2014:item:ring-of-evasion"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofFeatherFalling",
+      "name": "Ring of Feather Falling",
+      "publisherPath": "/magic-items/4721-ring-of-feather-falling",
+      "cards": [
+        "srd51:2014:item:ring-of-feather-falling"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofFreeAction",
+      "name": "Ring of Free Action",
+      "publisherPath": "/magic-items/4722-ring-of-free-action",
+      "cards": [
+        "srd51:2014:item:ring-of-free-action"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofInvisibility",
+      "name": "Ring of Invisibility",
+      "publisherPath": "/magic-items/4723-ring-of-invisibility",
+      "cards": [
+        "srd51:2014:item:ring-of-invisibility"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofJumping",
+      "name": "Ring of Jumping",
+      "publisherPath": "/magic-items/4724-ring-of-jumping",
+      "cards": [
+        "srd51:2014:item:ring-of-jumping"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofMindShielding",
+      "name": "Ring of Mind Shielding",
+      "publisherPath": "/magic-items/4725-ring-of-mind-shielding",
+      "cards": [
+        "srd51:2014:item:ring-of-mind-shielding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofProtection",
+      "name": "Ring of Protection",
+      "publisherPath": "/magic-items/4726-ring-of-protection",
+      "cards": [
+        "srd51:2014:item:ring-of-protection"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofRegeneration",
+      "name": "Ring of Regeneration",
+      "publisherPath": "/magic-items/4727-ring-of-regeneration",
+      "cards": [
+        "srd51:2014:item:ring-of-regeneration"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofResistance",
+      "name": "Ring of Resistance",
+      "publisherPath": "/magic-items/5420-ring-of-resistance",
+      "cards": [
+        "srd51:2014:item:ring-of-resistance"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofShootingStars",
+      "name": "Ring of Shooting Stars",
+      "publisherPath": "/magic-items/4729-ring-of-shooting-stars",
+      "cards": [
+        "srd51:2014:item:ring-of-shooting-stars"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofSpellStoring",
+      "name": "Ring of Spell Storing",
+      "publisherPath": "/magic-items/4730-ring-of-spell-storing",
+      "cards": [
+        "srd51:2014:item:ring-of-spell-storing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofSpellTurning",
+      "name": "Ring of Spell Turning",
+      "publisherPath": "/magic-items/4731-ring-of-spell-turning",
+      "cards": [
+        "srd51:2014:item:ring-of-spell-turning"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofSwimming",
+      "name": "Ring of Swimming",
+      "publisherPath": "/magic-items/4732-ring-of-swimming",
+      "cards": [
+        "srd51:2014:item:ring-of-swimming"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofTelekinesis",
+      "name": "Ring of Telekinesis",
+      "publisherPath": "/magic-items/4733-ring-of-telekinesis",
+      "cards": [
+        "srd51:2014:item:ring-of-telekinesis"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingoftheRam",
+      "name": "Ring of the Ram",
+      "publisherPath": "/magic-items/4734-ring-of-the-ram",
+      "cards": [
+        "srd51:2014:item:ring-of-the-ram"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofThreeWishes",
+      "name": "Ring of Three Wishes",
+      "publisherPath": "/magic-items/4735-ring-of-three-wishes",
+      "cards": [
+        "srd51:2014:item:ring-of-three-wishes"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofWarmth",
+      "name": "Ring of Warmth",
+      "publisherPath": "/magic-items/4736-ring-of-warmth",
+      "cards": [
+        "srd51:2014:item:ring-of-warmth"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofWaterWalking",
+      "name": "Ring of Water Walking",
+      "publisherPath": "/magic-items/4737-ring-of-water-walking",
+      "cards": [
+        "srd51:2014:item:ring-of-water-walking"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RingofXrayVision",
+      "name": "Ring of X-ray Vision",
+      "publisherPath": "/magic-items/4738-ring-of-x-ray-vision",
+      "cards": [
+        "srd51:2014:item:ring-of-x-ray-vision"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RobeofEyes",
+      "name": "Robe of Eyes",
+      "publisherPath": "/magic-items/4739-robe-of-eyes",
+      "cards": [
+        "srd51:2014:item:robe-of-eyes"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RobeofScintillatingColors",
+      "name": "Robe of Scintillating Colors",
+      "publisherPath": "/magic-items/4740-robe-of-scintillating-colors",
+      "cards": [
+        "srd51:2014:item:robe-of-scintillating-colors"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RobeofStars",
+      "name": "Robe of Stars",
+      "publisherPath": "/magic-items/4741-robe-of-stars",
+      "cards": [
+        "srd51:2014:item:robe-of-stars"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RobeoftheArchmagi",
+      "name": "Robe of the Archmagi",
+      "publisherPath": "/magic-items/11422918-robe-of-the-archmagi",
+      "cards": [
+        "srd51:2014:item:robe-of-the-archmagi"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RobeofUsefulItems",
+      "name": "Robe of Useful Items",
+      "publisherPath": "/magic-items/4743-robe-of-useful-items",
+      "cards": [
+        "srd51:2014:item:robe-of-useful-items"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RodofAbsorption",
+      "name": "Rod of Absorption",
+      "publisherPath": "/magic-items/4744-rod-of-absorption",
+      "cards": [
+        "srd51:2014:item:rod-of-absorption"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RodofAlertness",
+      "name": "Rod of Alertness",
+      "publisherPath": "/magic-items/4745-rod-of-alertness",
+      "cards": [
+        "srd51:2014:item:rod-of-alertness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RodofLordlyMight",
+      "name": "Rod of Lordly Might",
+      "publisherPath": "/magic-items/4746-rod-of-lordly-might",
+      "cards": [
+        "srd51:2014:item:rod-of-lordly-might"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RodofRulership",
+      "name": "Rod of Rulership",
+      "publisherPath": "/magic-items/4747-rod-of-rulership",
+      "cards": [
+        "srd51:2014:item:rod-of-rulership"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RodofSecurity",
+      "name": "Rod of Security",
+      "publisherPath": "/magic-items/4748-rod-of-security",
+      "cards": [
+        "srd51:2014:item:rod-of-security"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RopeofClimbing",
+      "name": "Rope of Climbing",
+      "publisherPath": "/magic-items/4749-rope-of-climbing",
+      "cards": [
+        "srd51:2014:item:rope-of-climbing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "RopeofEntanglement",
+      "name": "Rope of Entanglement",
+      "publisherPath": "/magic-items/4750-rope-of-entanglement",
+      "cards": [
+        "srd51:2014:item:rope-of-entanglement"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ScarabofProtection",
+      "name": "Scarab of Protection",
+      "publisherPath": "/magic-items/4751-scarab-of-protection",
+      "cards": [
+        "srd51:2014:item:scarab-of-protection"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ScimitarofSpeed",
+      "name": "Scimitar of Speed",
+      "publisherPath": "/magic-items/4752-scimitar-of-speed",
+      "cards": [
+        "srd51:2014:item:scimitar-of-speed"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "Shield12or3",
+      "name": "Shield, +1, +2, or +3",
+      "cards": [
+        "srd51:2014:item:shield-plus-1",
+        "srd51:2014:item:shield-plus-2",
+        "srd51:2014:item:shield-plus-3"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "ShieldofMissileAttraction",
+      "name": "Shield of Missile Attraction",
+      "publisherPath": "/magic-items/4754-shield-of-missile-attraction",
+      "cards": [
+        "srd51:2014:item:shield-of-missile-attraction"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SlippersofSpiderClimbing",
+      "name": "Slippers of Spider Climbing",
+      "publisherPath": "/magic-items/4755-slippers-of-spider-climbing",
+      "cards": [
+        "srd51:2014:item:slippers-of-spider-climbing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SovereignGlue",
+      "name": "Sovereign Glue",
+      "publisherPath": "/magic-items/4756-sovereign-glue",
+      "cards": [
+        "srd51:2014:item:sovereign-glue"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SpellScroll",
+      "name": "Spell Scroll",
+      "publisherPath": "/magic-items/5418-spell-scroll",
+      "cards": [
+        "srd51:2014:item:spell-scroll"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SpellguardShield",
+      "name": "Spellguard Shield",
+      "publisherPath": "/magic-items/4757-spellguard-shield",
+      "cards": [
+        "srd51:2014:item:spellguard-shield"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SphereofAnnihilation",
+      "name": "Sphere of Annihilation",
+      "publisherPath": "/magic-items/4759-sphere-of-annihilation",
+      "cards": [
+        "srd51:2014:item:sphere-of-annihilation"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofCharming",
+      "name": "Staff of Charming",
+      "publisherPath": "/magic-items/4760-staff-of-charming",
+      "cards": [
+        "srd51:2014:item:staff-of-charming"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofFire",
+      "name": "Staff of Fire",
+      "publisherPath": "/magic-items/4761-staff-of-fire",
+      "cards": [
+        "srd51:2014:item:staff-of-fire"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofFrost",
+      "name": "Staff of Frost",
+      "publisherPath": "/magic-items/4762-staff-of-frost",
+      "cards": [
+        "srd51:2014:item:staff-of-frost"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofHealing",
+      "name": "Staff of Healing",
+      "publisherPath": "/magic-items/4763-staff-of-healing",
+      "cards": [
+        "srd51:2014:item:staff-of-healing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofPower",
+      "name": "Staff of Power",
+      "publisherPath": "/magic-items/4764-staff-of-power",
+      "cards": [
+        "srd51:2014:item:staff-of-power"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofStriking",
+      "name": "Staff of Striking",
+      "publisherPath": "/magic-items/4765-staff-of-striking",
+      "cards": [
+        "srd51:2014:item:staff-of-striking"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofSwarmingInsects",
+      "name": "Staff of Swarming Insects",
+      "publisherPath": "/magic-items/4766-staff-of-swarming-insects",
+      "cards": [
+        "srd51:2014:item:staff-of-swarming-insects"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffoftheMagi",
+      "name": "Staff of the Magi",
+      "publisherPath": "/magic-items/4767-staff-of-the-magi",
+      "cards": [
+        "srd51:2014:item:staff-of-the-magi"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofthePython",
+      "name": "Staff of the Python",
+      "publisherPath": "/magic-items/4768-staff-of-the-python",
+      "cards": [
+        "srd51:2014:item:staff-of-the-python"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffoftheWoodlands",
+      "name": "Staff of the Woodlands",
+      "publisherPath": "/magic-items/4769-staff-of-the-woodlands",
+      "cards": [
+        "srd51:2014:item:staff-of-the-woodlands"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofThunderandLightning",
+      "name": "Staff of Thunder and Lightning",
+      "publisherPath": "/magic-items/4770-staff-of-thunder-and-lightning",
+      "cards": [
+        "srd51:2014:item:staff-of-thunder-and-lightning"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StaffofWithering",
+      "name": "Staff of Withering",
+      "publisherPath": "/magic-items/4771-staff-of-withering",
+      "cards": [
+        "srd51:2014:item:staff-of-withering"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StoneofControllingEarthElementals",
+      "name": "Stone of Controlling Earth Elementals",
+      "publisherPath": "/magic-items/4772-stone-of-controlling-earth-elementals",
+      "cards": [
+        "srd51:2014:item:stone-of-controlling-earth-elementals"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "StoneofGoodLuckLuckstone",
+      "name": "Stone of Good Luck (Luckstone)",
+      "publisherPath": "/magic-items/4773-stone-of-good-luck-luckstone",
+      "cards": [
+        "srd51:2014:item:stone-of-good-luck"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SunBlade",
+      "name": "Sun Blade",
+      "publisherPath": "/magic-items/4774-sun-blade",
+      "cards": [
+        "srd51:2014:item:sun-blade"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SwordofLifeStealing",
+      "name": "Sword of Life Stealing",
+      "publisherPath": "/magic-items/5390-sword-of-life-stealing",
+      "cards": [
+        "srd51:2014:item:sword-of-life-stealing"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SwordofSharpness",
+      "name": "Sword of Sharpness",
+      "publisherPath": "/magic-items/5391-sword-of-sharpness",
+      "cards": [
+        "srd51:2014:item:sword-of-sharpness"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "SwordofWounding",
+      "name": "Sword of Wounding",
+      "publisherPath": "/magic-items/5392-sword-of-wounding",
+      "cards": [
+        "srd51:2014:item:sword-of-wounding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TalismanofPureGood",
+      "name": "Talisman of Pure Good",
+      "publisherPath": "/magic-items/4778-talisman-of-pure-good",
+      "cards": [
+        "srd51:2014:item:talisman-of-pure-good"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TalismanoftheSphere",
+      "name": "Talisman of the Sphere",
+      "publisherPath": "/magic-items/4779-talisman-of-the-sphere",
+      "cards": [
+        "srd51:2014:item:talisman-of-the-sphere"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TalismanofUltimateEvil",
+      "name": "Talisman of Ultimate Evil",
+      "publisherPath": "/magic-items/4780-talisman-of-ultimate-evil",
+      "cards": [
+        "srd51:2014:item:talisman-of-ultimate-evil"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TomeofClearThought",
+      "name": "Tome of Clear Thought",
+      "publisherPath": "/magic-items/4781-tome-of-clear-thought",
+      "cards": [
+        "srd51:2014:item:tome-of-clear-thought"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TomeofLeadershipandInfluence",
+      "name": "Tome of Leadership and Influence",
+      "publisherPath": "/magic-items/4782-tome-of-leadership-and-influence",
+      "cards": [
+        "srd51:2014:item:tome-of-leadership-and-influence"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TomeofUnderstanding",
+      "name": "Tome of Understanding",
+      "publisherPath": "/magic-items/4783-tome-of-understanding",
+      "cards": [
+        "srd51:2014:item:tome-of-understanding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "TridentofFishCommand",
+      "name": "Trident of Fish Command",
+      "publisherPath": "/magic-items/12085078-trident-of-fish-command",
+      "cards": [
+        "srd51:2014:item:trident-of-fish-command"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "UniversalSolvent",
+      "name": "Universal Solvent",
+      "publisherPath": "/magic-items/4785-universal-solvent",
+      "cards": [
+        "srd51:2014:item:universal-solvent"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "ViciousWeapon",
+      "name": "Vicious Weapon",
+      "publisherPath": "/magic-items/5399-vicious-weapon",
+      "cards": [
+        "srd51:2014:item:vicious-weapon"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "VorpalSword",
+      "name": "Vorpal Sword",
+      "publisherPath": "/magic-items/5397-vorpal-sword",
+      "cards": [
+        "srd51:2014:item:vorpal-sword"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofBinding",
+      "name": "Wand of Binding",
+      "publisherPath": "/magic-items/4788-wand-of-binding",
+      "cards": [
+        "srd51:2014:item:wand-of-binding"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofEnemyDetection",
+      "name": "Wand of Enemy Detection",
+      "publisherPath": "/magic-items/4789-wand-of-enemy-detection",
+      "cards": [
+        "srd51:2014:item:wand-of-enemy-detection"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofFear",
+      "name": "Wand of Fear",
+      "publisherPath": "/magic-items/4790-wand-of-fear",
+      "cards": [
+        "srd51:2014:item:wand-of-fear"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofFireballs",
+      "name": "Wand of Fireballs",
+      "publisherPath": "/magic-items/4791-wand-of-fireballs",
+      "cards": [
+        "srd51:2014:item:wand-of-fireballs"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofLightningBolts",
+      "name": "Wand of Lightning Bolts",
+      "publisherPath": "/magic-items/4792-wand-of-lightning-bolts",
+      "cards": [
+        "srd51:2014:item:wand-of-lightning-bolts"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofMagicDetection",
+      "name": "Wand of Magic Detection",
+      "publisherPath": "/magic-items/4793-wand-of-magic-detection",
+      "cards": [
+        "srd51:2014:item:wand-of-magic-detection"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofMagicMissiles",
+      "name": "Wand of Magic Missiles",
+      "publisherPath": "/magic-items/4794-wand-of-magic-missiles",
+      "cards": [
+        "srd51:2014:item:wand-of-magic-missiles"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofParalysis",
+      "name": "Wand of Paralysis",
+      "publisherPath": "/magic-items/4795-wand-of-paralysis",
+      "cards": [
+        "srd51:2014:item:wand-of-paralysis"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofPolymorph",
+      "name": "Wand of Polymorph",
+      "publisherPath": "/magic-items/4796-wand-of-polymorph",
+      "cards": [
+        "srd51:2014:item:wand-of-polymorph"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofSecrets",
+      "name": "Wand of Secrets",
+      "publisherPath": "/magic-items/4797-wand-of-secrets",
+      "cards": [
+        "srd51:2014:item:wand-of-secrets"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandoftheWarMage12or3",
+      "name": "Wand of the War Mage, +1, +2, or +3",
+      "publisherPath": "/magic-items/34712-wand-of-the-war-mage",
+      "cards": [
+        "srd51:2014:item:wand-of-the-war-mage-1",
+        "srd51:2014:item:wand-of-the-war-mage-2",
+        "srd51:2014:item:wand-of-the-war-mage-3"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "WandofWeb",
+      "name": "Wand of Web",
+      "publisherPath": "/magic-items/4799-wand-of-web",
+      "cards": [
+        "srd51:2014:item:wand-of-web"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WandofWonder",
+      "name": "Wand of Wonder",
+      "publisherPath": "/magic-items/4800-wand-of-wonder",
+      "cards": [
+        "srd51:2014:item:wand-of-wonder"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "Weapon12or3",
+      "name": "Weapon, +1, +2, or +3",
+      "cards": [
+        "srd51:2014:item:weapon-plus-1",
+        "srd51:2014:item:weapon-plus-2",
+        "srd51:2014:item:weapon-plus-3"
+      ],
+      "mapping": "variants"
+    },
+    {
+      "anchor": "WellofManyWorlds",
+      "name": "Well of Many Worlds",
+      "publisherPath": "/magic-items/4802-well-of-many-worlds",
+      "cards": [
+        "srd51:2014:item:well-of-many-worlds"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WindFan",
+      "name": "Wind Fan",
+      "publisherPath": "/magic-items/4803-wind-fan",
+      "cards": [
+        "srd51:2014:item:wind-fan"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WingedBoots",
+      "name": "Winged Boots",
+      "publisherPath": "/magic-items/4804-winged-boots",
+      "cards": [
+        "srd51:2014:item:winged-boots"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "WingsofFlying",
+      "name": "Wings of Flying",
+      "publisherPath": "/magic-items/4805-wings-of-flying",
+      "cards": [
+        "srd51:2014:item:wings-of-flying"
+      ],
+      "mapping": "direct"
+    },
+    {
+      "anchor": "OrbofDragonkind",
+      "name": "Orb of Dragonkind",
+      "publisherPath": "/magic-items/4690-orb-of-dragonkind",
+      "cards": [
+        "srd51:2014:artifact:orb-of-dragonkind"
+      ],
+      "mapping": "direct"
+    }
+  ]
+}

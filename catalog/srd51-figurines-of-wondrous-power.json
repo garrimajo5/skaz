@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:figurine-of-wondrous-power",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Фигурки чудесной силы",
+        "en": "Figurine of Wondrous Power"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=221",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 221–223",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 221–223. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием произнеси командное слово и брось фигурку в точку на земле в пределах 60 футов. Она становится существом, если место свободно от существ и предметов и пространства достаточно.\n\nСущество дружелюбно к тебе и спутникам, понимает твои языки и выполняет устные команды. Без команд оно только защищается. Форма, время действия и условия повтора указаны у выбранной фигурки.\n\nСущество становится фигуркой при истечении времени или при 0 хитов. Можно вернуть его раньше: прикоснись к нему и действием снова произнеси командное слово. Перед следующим применением выдержи срок выбранной фигурки.",
+      "links": [
+        "srd51:2014:item:figurine-bronze-griffon",
+        "srd51:2014:item:figurine-ebony-fly",
+        "srd51:2014:item:figurine-golden-lions",
+        "srd51:2014:item:figurine-ivory-goats",
+        "srd51:2014:item:figurine-marble-elephant",
+        "srd51:2014:item:figurine-obsidian-steed",
+        "srd51:2014:item:figurine-onyx-dog",
+        "srd51:2014:item:figurine-serpentine-owl",
+        "srd51:2014:item:figurine-silver-raven"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Для превращения нужно свободное место в пределах 60 футов.",
+          "Обратное превращение происходит по истечении времени, при 0 хитов или от команды при касании.",
+          "Срок следующего применения указан у каждой фигурки."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-bronze-griffon",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бронзовый грифон",
+        "en": "Bronze Griffon (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бронзовая фигурка чудесной силы становится грифоном на срок до 6 часов. Новое применение доступно через 5 дней.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:griffon"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-ebony-fly",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Эбеновая муха",
+        "en": "Ebony Fly (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эта фигурка чудесной силы становится гигантской мухой на срок до 12 часов. На мухе можно ездить верхом. Повторное применение через 2 дня.\n\nГигантская муха — Большой зверь без мировоззрения. КД 11, хиты 19 (3к10 + 3), скорость 30 футов, полёт 60 футов. СИЛ 14, ЛОВ 13, ТЕЛ 13, ИНТ 2, МДР 10, ХАР 3. Тёмное зрение 60 футов, пассивное Восприятие 10. Языков нет.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:mechanic:mounted-combat"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-golden-lions",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Золотые львы",
+        "en": "Golden Lions (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эти фигурки чудесной силы создаются парами. Можно использовать одну или обе одновременно. Каждая становится львом на срок до 1 часа. Семидневный срок до следующего применения учитывается отдельно для каждого льва.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:lion"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-ivory-goats",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Козлы из слоновой кости",
+        "en": "Ivory Goats (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Набор состоит из трёх разных фигурок чудесной силы.\n\nПоходный козёл. Большой козёл с параметрами верховой лошади. Имеет 24 заряда, тратит по одному за каждый час или его часть в облике зверя. Пока есть заряды, его можно вызывать снова. При исчерпании возвращается в фигурку, через 7 дней восстанавливает все заряды.\n\nРабочий козёл. Становится гигантским козлом на срок до 3 часов. Повторное применение через 30 дней.\n\nКозёл ужаса. Становится гигантским козлом на срок до 3 часов. Сам не атакует. Действием можно снять один рог: один превращается в длинное копьё +1, другой в длинный меч +2. Когда козёл снова становится фигуркой, оружие исчезает и рога возвращаются.\n\nКогда ты едешь на Козле ужаса, вокруг него действует аура радиусом 30 футов. Враждебное тебе существо, начавшее ход в ауре, делает спасбросок Мудрости СЛ 15. При провале оно боится козла минуту или до его превращения обратно. В конце своего хода оно может повторить спасбросок и при успехе снять испуг. После успешного спасброска действует иммунитет к этой ауре 24 часа. Повторное применение фигурки Козла ужаса через 15 дней.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:riding-horse",
+        "srd51:2014:monster:giant-goat",
+        "srd51:2014:mechanic:frightened"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-marble-elephant",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мраморный слон",
+        "en": "Marble Elephant (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фигурка чудесной силы становится слоном на срок до 24 часов. Повторное применение через 7 дней.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:elephant"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-obsidian-steed",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Обсидиановый скакун",
+        "en": "Obsidian Steed (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фигурка чудесной силы становится кошмаром на срок до 24 часов. Он сражается только для самозащиты. Повторное применение через 5 дней.\n\nЕсли у тебя доброе мировоззрение, при каждом применении есть 10% шанс, что кошмар проигнорирует твои приказы, включая приказ стать фигуркой. Если сесть на него, пока он игнорирует приказы, вы мгновенно переместитесь в случайное место Аида, где кошмар станет фигуркой.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:nightmare"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "very-rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-onyx-dog",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ониксовый пёс",
+        "en": "Onyx Dog (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фигурка чудесной силы становится мастифом на срок до 6 часов. У него Интеллект 8, он говорит на Общем. Тёмное зрение 60 футов. В том же радиусе он различает невидимых существ и предметы. Повторное применение через 7 дней.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:mastiff",
+        "srd51:2014:mechanic:invisible"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-serpentine-owl",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Змеевиковая сова",
+        "en": "Serpentine Owl (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фигурка чудесной силы становится гигантской совой на срок до 8 часов. Пока вы на одном плане, сова может общаться с тобой телепатически на любом расстоянии. Повторное применение через 2 дня.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:giant-owl"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:figurine-silver-raven",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Серебряный ворон",
+        "en": "Silver Raven (Figurine of Wondrous Power)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=222",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 222–223",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode. с. 222–223. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фигурка чудесной силы становится вороном на срок до 12 часов. В этом облике на него можно без ограничения числа применений накладывать «Животное-посланник» с помощью фигурки. Повторное применение самой фигурки через 2 дня.",
+      "links": [
+        "srd51:2014:mechanic:figurine-of-wondrous-power",
+        "srd51:2014:monster:raven",
+        "srd51:2014:spell:animal-messenger"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    }
+  ]
+}

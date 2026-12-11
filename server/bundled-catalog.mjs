@@ -46,6 +46,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-minecraft-creatures-first.json',
     'legacy-2014-minecraft-creatures-battle.json',
     'legacy-2014-minecraft-ender-dragon.json',
+    'srd51-figurines-of-wondrous-power.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
