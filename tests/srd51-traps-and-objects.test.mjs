@@ -27,14 +27,14 @@ test('trap and object references preserve detection, danger, damage and exact ga
  const threshold = get('object-damage-threshold').text;
  assert.match(threshold, /иммунны к урону ядом и психической энергией/);
  assert.match(threshold, /одной атаки или одного эффекта.*ниже порога.*равен порогу или превышает.*весь урон/s);
- assert.match(get('trap-collapsing-roof').text, /Ловкости СЛ 15.*22 \(4к10\).*половину.*труднопроходимой/s);
- assert.match(get('trap-falling-net').text, /10 футов.*опутаны.*Силы СЛ 10.*ничком.*КД сети 10, хиты 20.*5 рубящего урона/s);
+ assert.match(get('trap-collapsing-roof').text, /задеть растяжку.*действием опрокинуть опору.*Ловкости СЛ 15.*22 \(4к10\).*половину.*труднопроходимой/s);
+ assert.match(get('trap-falling-net').text, /задеть растяжку.*10 футов.*опутаны.*Силы СЛ 10.*ничком.*КД сети 10, хиты 20.*5 рубящего урона/s);
  assert.match(get('trap-fire-breathing-statue').text, /свыше 20 фунтов.*30 футов.*Ловкости СЛ 13.*22 \(4к10\).*половину.*Рассеивание магии/s);
- assert.match(get('trap-pits').text, /СЛ 20 либо разбить.*Ловкости СЛ 15.*11 \(2к10\).*Телосложения СЛ 13.*22 \(4к10\)/s);
- assert.match(get('trap-poison-darts').text, /четыре дротика.*\+8 против случайной цели в пределах 10 футов.*Телосложения СЛ 15.*11 \(2к10\)/s);
+ assert.match(get('trap-pits').text, /наступает на маскировку.*Крышка открывается, когда на неё наступают.*СЛ 20 либо разбить.*Ловкости СЛ 15.*11 \(2к10\).*Телосложения СЛ 13.*22 \(4к10\)/s);
+ assert.match(get('trap-poison-darts').text, /Блокировка плиты предотвращает срабатывание.*одно отверстие.*Остальные отверстия продолжают действовать.*четыре дротика.*\+8 против случайной цели в пределах 10 футов.*Телосложения СЛ 15.*11 \(2к10\)/s);
  assert.match(get('trap-poison-needle').text, /Анализ\) СЛ 20.*1 колющий урон и 11 \(2к10\).*СЛ 15.*на 1 час/s);
  assert.match(get('trap-rolling-sphere').text, /от 20 фунтов.*бонус \+8.*60 футов.*СЛ 15.*55 \(10к10\).*Силы СЛ 20.*на 15 футов/s);
- assert.match(get('trap-sphere-of-annihilation').text, /Магия\) СЛ 20.*нельзя перемещать или контролировать.*СЛ 18 снимает эти чары/s);
+ assert.match(get('trap-sphere-of-annihilation').text, /диаметром 2 фута.*попавшая в этот проём.*Магия\) СЛ 20.*нельзя перемещать или контролировать.*СЛ 18 снимает эти чары/s);
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
   ["#page=195","#page=196","#page=196","#page=203","#page=203","#page=203","#page=196","#page=196","#page=197","#page=197","#page=197","#page=198","#page=198","#page=198"]);
 });
