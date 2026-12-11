@@ -21,7 +21,7 @@ test('the SRD attack rules distinguish an action, a roll, visibility and hostile
 
  const unseen = get('unseen-attackers-and-targets');
  assert.match(unseen.text, /не видишь цель.*с помехой/);
- assert.match(unseen.text, /цель оказалась в другом месте.*автоматически промахивается/);
+ assert.match(unseen.text, /цель оказалась в другом месте.*автоматически промахивается.*мастер сообщает о промахе, сохраняя в тайне точное местоположение цели/);
  assert.match(unseen.text, /цель не видит тебя.*с преимуществом/);
  assert.match(unseen.text, /скрыт от её зрения и слуха.*после попадания или промаха/);
 
