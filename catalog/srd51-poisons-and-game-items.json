@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:poisons",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Яды в приключениях",
+        "en": "Poisons"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204–205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В D&D у каждого яда указано игровое условие срабатывания: контакт, проглатывание, вдыхание или ранение. Для проглатываемого яда обычно учитывается целая доза, а результат неполной дозы может определить мастер. Для вдыхаемого задержка дыхания сама по себе не отменяет игрового эффекта. Яд от ранения срабатывает, когда существо получает колющий или рубящий урон, на который распространяется эффект яда.\n\nВ карточке конкретного яда указано, когда бросать спасбросок, как долго длится эффект и чем его можно завершить. Урон ядом и состояние «Отравленный» учитываются отдельно. Цена в карточках этого раздела указана за одну дозу.",
+      "links": [
+        "srd51:2014:item:assassins-blood",
+        "srd51:2014:item:basic-poison-vial",
+        "srd51:2014:item:burnt-othur-fumes",
+        "srd51:2014:item:crawler-mucus",
+        "srd51:2014:item:drow-poison",
+        "srd51:2014:item:essence-of-ether",
+        "srd51:2014:item:malice",
+        "srd51:2014:item:midnight-tears",
+        "srd51:2014:item:oil-of-taggit",
+        "srd51:2014:item:pale-tincture",
+        "srd51:2014:item:purple-worm-poison",
+        "srd51:2014:item:serpent-venom",
+        "srd51:2014:item:torpor",
+        "srd51:2014:item:truth-serum",
+        "srd51:2014:item:wyvern-poison",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:spell:protection-from-poison"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Четыре игровых типа: контакт, проглатывание, вдыхание и ранение",
+          "Цена за одну дозу"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:item:assassins-blood",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кровь убийцы",
+        "en": "Assassin's Blood"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд при проглатывании. Цена за одну дозу.\n\nСпасбросок Телосложения СЛ 10. При провале существо получает 6 (1к12) урона ядом и становится отравленным на 24 часа. При успехе получает половину урона и не становится отравленным.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 15000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:burnt-othur-fumes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Пары отура",
+        "en": "Burnt Othur Fumes"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Вдыхаемый яд. Цена за одну дозу.\n\nПервый спасбросок Телосложения СЛ 13. Провал даёт 10 (3к6) урона ядом. После этого в начале каждого своего хода существо повторяет спасбросок. Каждый повторный провал даёт 3 (1к6) урона ядом. После трёх успешных спасбросков действие заканчивается.",
+      "links": [
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crawler-mucus",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Слизь падальщика",
+        "en": "Crawler Mucus"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Контактный яд. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 13 существо становится отравленным на 1 минуту. Пока оно отравлено таким образом, оно также парализовано. В конце каждого своего хода существо может повторить спасбросок и завершить эффект при успехе.",
+      "links": [
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 20000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:drow-poison",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Яд дроу",
+        "en": "Drow Poison"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд, действующий при ранении. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 13 существо становится отравленным на 1 час. При провале на 5 или больше оно также теряет сознание, пока действует это отравление. Оно приходит в сознание, если получает урон или другое существо тратит действие, чтобы его разбудить.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 20000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:essence-of-ether",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Эссенция эфира",
+        "en": "Essence of Ether"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Вдыхаемый яд. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 15 существо становится отравленным на 8 часов и теряет сознание на время отравления. Оно приходит в сознание, если получает урон или другое существо тратит действие, чтобы его разбудить.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 30000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:malice",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Злоба",
+        "en": "Malice"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Вдыхаемый яд. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 15 существо становится отравленным на 1 час. Пока оно отравлено таким образом, оно также ослеплено.",
+      "links": [
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 25000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:midnight-tears",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Полуночные слёзы",
+        "en": "Midnight Tears"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд при проглатывании. Цена за одну дозу.\n\nДо полуночи эффекта нет. Если к полуночи яд не нейтрализован, существо делает спасбросок Телосложения СЛ 17. При провале оно получает 31 (9к6) урона ядом, при успехе половину.",
+      "links": [
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 150000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:oil-of-taggit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Масло таггита",
+        "en": "Oil of Taggit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=204",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 204",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Контактный яд. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 13 существо становится отравленным на 24 часа и теряет сознание на время отравления. Если оно получает урон, то приходит в сознание.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 40000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pale-tincture",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бледная настойка",
+        "en": "Pale Tincture"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=205",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд при проглатывании. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 16 существо получает 3 (1к6) урона ядом и становится отравленным. Пока действует этот яд, существо повторяет спасбросок каждые 24 часа и получает 3 (1к6) урона ядом при каждом провале. Урон от этого яда нельзя вылечить, пока он действует. После семи успехов отравление заканчивается и этот урон снова можно лечить.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 25000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:purple-worm-poison",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Яд пурпурного червя",
+        "en": "Purple Worm Poison"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=205",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд, действующий при ранении. Цена за одну дозу.\n\nСпасбросок Телосложения СЛ 19. При провале существо получает 42 (12к6) урона ядом, при успехе половину.",
+      "links": [
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:monster:purple-worm"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:serpent-venom",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Змеиный яд",
+        "en": "Serpent Venom"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=205",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд, действующий при ранении. Цена за одну дозу.\n\nСпасбросок Телосложения СЛ 11. При провале существо получает 10 (3к6) урона ядом, при успехе половину.",
+      "links": [
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:monster:giant-poisonous-snake"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 20000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:torpor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Оцепенение",
+        "en": "Torpor"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=205",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд при проглатывании. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 15 существо становится отравленным на 4к6 часов. Пока оно отравлено таким образом, оно недееспособно.",
+      "links": [
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 60000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:truth-serum",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сыворотка правды",
+        "en": "Truth Serum"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=205",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд при проглатывании. Цена за одну дозу.\n\nПри провале спасброска Телосложения СЛ 11 существо становится отравленным на 1 час. Пока оно отравлено таким образом, оно не может сознательно солгать, как под действием «Зоны истины». Оно может молчать или отвечать уклончиво.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:spell:zone-of-truth"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 15000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:wyvern-poison",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Яд виверны",
+        "en": "Wyvern Poison"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=205",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 205",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Яд, действующий при ранении. Цена за одну дозу.\n\nСпасбросок Телосложения СЛ 15. При провале существо получает 24 (7к6) урона ядом, при успехе половину.",
+      "links": [
+        "srd51:2014:mechanic:poisons",
+        "srd51:2014:monster:wyvern"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 120000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    }
+  ]
+}
