@@ -39,12 +39,12 @@ test('Spelljammer base-book units remain separate from the selected reviewed car
   assert.deepEqual(gadabout.monster, {size:'medium',type:'plant',armorClass:11,hitPoints:11,speed:{walk:10,fly:60},abilities:{str:12,dex:10,con:14,int:1,wis:6,cha:1},challenge:'1/8',xp:25});
   assert.deepEqual(lancer.monster, {size:'large',type:'celestial',armorClass:15,hitPoints:60,speed:{walk:0,fly:50},abilities:{str:18,dex:15,con:15,int:10,wis:13,cha:8},challenge:'2',xp:450});
   assert.match(horror.text, /«Рассеивание магии».*спасбросок Телосложения.*бессознательность на минуту или до получения любого урона/);
-  assert.match(horror.text, /мгновенная и прекращает прежнюю.*Бонусное действие отсоединяет/);
+  assert.match(horror.text, /мгновенно и прекращает настройку другого существа на этот руль.*Бонусное действие отсоединяет/);
   assert.match(gadabout.text, /11 \(2к8 \+ 2\), Телосложение 14/);
-  assert.match(gadabout.text, /в вакууме при наличии хотя бы 1 хита.*ещё одного существа/i);
+  assert.match(gadabout.text, /в вакууме при наличии хотя бы 1 хита может создать.*ещё одного существа/i);
   assert.match(gadabout.text, /согласной Маленькой или Средней цели.*СЛ высвобождения 0.*реакцией/);
   assert.match(lancer.text, /Сопротивляется урону излучением/);
-  assert.match(lancer.text, /Трижды в день.*одного выбранного всадника.*любой его всадник.*прекращении концентрации/);
+  assert.match(lancer.text, /Трижды в день.*действием магически.*одного выбранного всадника.*любой его всадник.*прекращении концентрации.*как при поддержании заклинания/);
 });
 
 test('the three creature cards combine language search, challenge, movement and internal relations', t => {
