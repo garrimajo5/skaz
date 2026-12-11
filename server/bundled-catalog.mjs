@@ -51,6 +51,7 @@ export function reviewedSupplementalReferences() {
     'srd51-ordinary-weapons.json',
     'srd51-ordinary-weapon-rules.json',
     'srd51-ordinary-tools.json',
+    'srd51-ordinary-adventuring-gear.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }

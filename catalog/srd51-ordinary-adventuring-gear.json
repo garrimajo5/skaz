@@ -1,0 +1,2816 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:abacus",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Абак",
+        "en": "Abacus"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Счётная доска для арифметики.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:alchemists-fire-flask",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Алхимический огонь (фляга)",
+        "en": "Alchemist’s fire (flask)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Липкая жидкость воспламеняется на воздухе. Действием флягу бросают до 20 футов; она разбивается. Дальнобойная атака по существу или предмету считается атакой импровизированным оружием. При попадании цель получает 1к4 урона огнём в начале каждого своего хода. Существо может потратить действие на проверку Ловкости Сл 10, чтобы погасить пламя и прекратить этот урон.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5000,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:block-and-tackle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Блок и лебёдка",
+        "en": "Block and tackle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Система блоков, троса и крюка позволяет поднимать груз до четырёх обычных пределов подъёма. Это относится к подъёму с помощью устройства, а не к постоянному увеличению переносимого веса.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crossbow-bolts-20",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Арбалетные болты (20)",
+        "en": "Crossbow bolts (20)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Двадцать боеприпасов для арбалета.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 1.5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:blowgun-needles-50",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Иглы для трубки (50)",
+        "en": "Blowgun needles (50)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Пятьдесят боеприпасов для духовой трубки.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sling-bullets-20",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Снаряды для пращи (20)",
+        "en": "Sling bullets (20)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Двадцать боеприпасов для пращи.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 4,
+          "weightLb": 1.5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arrows-20",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Стрелы (20)",
+        "en": "Arrows (20)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Двадцать боеприпасов для лука.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:barrel",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бочка",
+        "en": "Barrel"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ёмкость для жидкости или твёрдого груза.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 70,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "alternative-content",
+            "dimensions": [
+              {
+                "amount": 40,
+                "unit": "gallon",
+                "content": "liquid"
+              },
+              {
+                "amount": 4,
+                "unit": "cubic-foot",
+                "content": "solid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:paper-sheet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бумага (один лист)",
+        "en": "Paper (one sheet)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Один лист бумаги для записей.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 20,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:waterskin",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бурдюк",
+        "en": "Waterskin"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ёмкость для воды. Вес в таблице указан для полного бурдюка.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 20,
+          "weightLb": 5,
+          "fillState": "full",
+          "capacity": {
+            "relationship": "single",
+            "dimensions": [
+              {
+                "amount": 4,
+                "unit": "pint",
+                "content": "liquid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:glass-bottle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Бутылка, стеклянная",
+        "en": "Bottle, glass"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Стеклянная ёмкость для жидкостей.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 2,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "single",
+            "dimensions": [
+              {
+                "amount": 1.5,
+                "unit": "pint",
+                "content": "liquid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bucket",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ведро",
+        "en": "Bucket"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ёмкость для переноски жидкости или твёрдого груза.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5,
+          "weightLb": 2,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "alternative-content",
+            "dimensions": [
+              {
+                "amount": 3,
+                "unit": "gallon",
+                "content": "liquid"
+              },
+              {
+                "amount": 0.5,
+                "unit": "cubic-foot",
+                "content": "solid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hempen-rope-50-feet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Верёвка пеньковая (50 футов)",
+        "en": "Rope, hempen (50 feet)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "И пеньковая, и шёлковая верёвка имеют 2 хита и рвутся успешной проверкой Силы Сл 17.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 10,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:silk-rope-50-feet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Верёвка, шёлковая (50 футов)",
+        "en": "Rope, silk (50 feet)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "И пеньковая, и шёлковая верёвка имеют 2 хита и рвутся успешной проверкой Силы Сл 17.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:merchants-scale",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Весы, торговые",
+        "en": "Scale, merchant’s"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Торговые весы состоят из небольшого коромысла, чаш и набора гирь до 2 фунтов. Они позволяют точно взвешивать небольшие предметы, например сырьё драгоценных металлов или товары, помогая оценить их стоимость. Цена предмета автоматически из веса не выводится.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sealing-wax",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Воск",
+        "en": "Sealing wax"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воск для печатей и запечатывания писем.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:iron-pot",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Горшок, железный",
+        "en": "Pot, iron"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Железный горшок для приготовления пищи.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 10,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "single",
+            "dimensions": [
+              {
+                "amount": 1,
+                "unit": "gallon",
+                "content": "liquid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:perfume-vial",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Духи (флакон)",
+        "en": "Perfume (vial)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Один флакон духов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:lock",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Замок",
+        "en": "Lock"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "К замку прилагается ключ. Без ключа владеющее воровскими инструментами существо может вскрыть его успешной проверкой Ловкости Сл 15. Мастер может предусмотреть более хорошие замки по более высокой цене. Отклонение от владения в приложении предупреждает, но не блокирует ручное действие.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:steel-mirror",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Зеркало, стальное",
+        "en": "Mirror, steel"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Зеркало из полированной стали.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 0.5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:caltrops-bag-20",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Калтропы (20 штук в сумке)",
+        "en": "Caltrops (bag of 20)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием мешок шипов рассыпают на квадратном участке 5 на 5 футов. Вошедшее существо совершает спасбросок Ловкости Сл 15. Провал прекращает его движение в этот ход и наносит 1 колющего урона. Получение этого урона уменьшает скорость ходьбы на 10 футов, пока существо не восстановит хотя бы 1 хит. При движении с половинной скоростью спасбросок не нужен.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:manacles",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кандалы",
+        "en": "Manacles"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кандалы подходят Маленькому или Среднему существу. Высвобождение требует проверки Ловкости Сл 20, разрыв — Силы Сл 20. В комплекте один ключ. Без него владеющее воровскими инструментами существо может вскрыть замок проверкой Ловкости Сл 15. У кандалов 15 хитов. Личные исключения из требований доступны через предупреждение и ручное действие.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 6,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:miners-pick",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кирка, горняцкая",
+        "en": "Pick, miner’s"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кирка для горных работ.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 10,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:acid-vial",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кислота (флакон)",
+        "en": "Acid (vial)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием можно облить существо в пределах 5 футов или бросить пузырёк на расстояние до 20 футов, где он разбивается. В обоих случаях совершается дальнобойная атака по существу или предмету как импровизированным оружием. Попадание наносит 2к6 урона кислотой.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2500,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:book",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Книга",
+        "en": "Book"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Книга может содержать стихи, историю, сведения по определённой теме, схемы, заметки или другое текстовое и изобразительное содержание. Книга заклинаний — отдельный вид, описанный в своём разделе.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2500,
+          "weightLb": 5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:spellbook",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Книга заклинаний",
+        "en": "Spellbook"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Необходимая волшебнику книга в кожаном переплёте содержит 100 чистых пергаментных страниц, пригодных для записи заклинаний. Стоимость, время и условия переписывания определяются другими правилами.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5000,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bell",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Колокольчик",
+        "en": "Bell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Колокольчик для подачи звукового сигнала.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:quiver",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Колчан",
+        "en": "Quiver"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Колчан вмещает до двадцати стрел.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:signet-ring",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо-печатка",
+        "en": "Signet ring"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кольцо с печатью для оттиска.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:climbers-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Комплект для лазания",
+        "en": "Climber’s kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Набор включает специальные крюки, насадки для обуви, перчатки и страховочную систему. Действием можно закрепить страховку: падение от точки крепления не превышает 25 футов. Нельзя забраться дальше 25 футов от этой точки, не сняв крепление.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2500,
+          "weightLb": 12,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:fishing-tackle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Комплект для рыбалки",
+        "en": "Fishing tackle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рыболовные снасти включают деревянную удочку, шёлковую леску, пробковые поплавки, стальные крючки, свинцовые грузила, бархатные приманки и узкую сеть. Наличие набора само по себе не задаёт автоматического улова.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:healers-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Комплект целителя",
+        "en": "Healer’s kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кожаная сумка с бинтами, мазями и шинами рассчитана на десять применений. Действием расходуют одно применение, чтобы стабилизировать существо с 0 хитов без проверки Мудрости (Медицина). Само это действие не восстанавливает хиты.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crossbow-bolt-case",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Контейнер для арбалетных болтов",
+        "en": "Case, crossbow bolt"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Деревянный футляр вмещает до двадцати арбалетных болтов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:map-or-scroll-case",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Контейнер для карт и свитков",
+        "en": "Case, map or scroll"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Цилиндрический кожаный футляр вмещает до десяти свёрнутых листов бумаги либо пяти свёрнутых листов пергамента.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:basket",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Корзина",
+        "en": "Basket"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Корзина для переноски вещей.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 40,
+          "weightLb": 2,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "paired-volume-and-weight",
+            "dimensions": [
+              {
+                "amount": 2,
+                "unit": "cubic-foot",
+                "content": "gear"
+              },
+              {
+                "amount": 40,
+                "unit": "pound",
+                "content": "gear"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pouch",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кошель",
+        "en": "Pouch"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Тканевый или кожаный мешочек может вмещать до двадцати ядер для пращи либо пятидесяти игл для духовой трубки, а также другие подходящие вещи. Сумка с отделениями для компонентов заклинаний описана отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": 1,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "paired-volume-and-weight",
+            "dimensions": [
+              {
+                "amount": 0.2,
+                "unit": "cubic-foot",
+                "content": "gear"
+              },
+              {
+                "amount": 6,
+                "unit": "pound",
+                "content": "gear"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:grappling-hook",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Крюк-кошка",
+        "en": "Grappling hook"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Крюк для закрепления верёвки.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:jug-or-pitcher",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кувшин или графин",
+        "en": "Jug or pitcher"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ёмкость для хранения и разливания жидкости.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2,
+          "weightLb": 4,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "single",
+            "dimensions": [
+              {
+                "amount": 1,
+                "unit": "gallon",
+                "content": "liquid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:lamp",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лампа",
+        "en": "Lamp"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Лампа даёт яркий свет в радиусе 15 футов и тусклый ещё на 30 футов. После зажигания одна фляга масла (1 пинта) обеспечивает 6 часов горения.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ladder-10-feet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лестница (10 футов)",
+        "en": "Ladder (10-foot)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Лестница длиной 10 футов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 10,
+          "weightLb": 25,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:crowbar",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ломик",
+        "en": "Crowbar"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Использование лома даёт преимущество на проверки Силы, в которых можно применить его как рычаг.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shovel",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лопата",
+        "en": "Shovel"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Инструмент для копания.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arcane-focus-wand",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Волшебная палочка",
+        "en": "Wand"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая фокусировка — специально изготовленная сфера, кристалл, жезл, посох, палочка или похожий предмет для направления магии. Чародей, колдун или волшебник может использовать её как фокусировку заклинаний. Остальные условия материальных и соматических компонентов проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arcane-focus-rod",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Жезл",
+        "en": "Rod"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая фокусировка — специально изготовленная сфера, кристалл, жезл, посох, палочка или похожий предмет для направления магии. Чародей, колдун или волшебник может использовать её как фокусировку заклинаний. Остальные условия материальных и соматических компонентов проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arcane-focus-crystal",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кристалл",
+        "en": "Crystal"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая фокусировка — специально изготовленная сфера, кристалл, жезл, посох, палочка или похожий предмет для направления магии. Чародей, колдун или волшебник может использовать её как фокусировку заклинаний. Остальные условия материальных и соматических компонентов проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arcane-focus-staff",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Посох",
+        "en": "Staff"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая фокусировка — специально изготовленная сфера, кристалл, жезл, посох, палочка или похожий предмет для направления магии. Чародей, колдун или волшебник может использовать её как фокусировку заклинаний. Остальные условия материальных и соматических компонентов проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:arcane-focus-orb",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сфера",
+        "en": "Orb"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая фокусировка — специально изготовленная сфера, кристалл, жезл, посох, палочка или похожий предмет для направления магии. Чародей, колдун или волшебник может использовать её как фокусировку заклинаний. Остальные условия материальных и соматических компонентов проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2000,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:oil-flask",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Масло (фляга)",
+        "en": "Oil (flask)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Обычно масло продаётся в глиняной фляге объёмом 1 пинта. Действием можно облить существо в пределах 5 футов или бросить флягу до 20 футов, разбивая её. Дальнобойная атака по существу или предмету считается атакой импровизированным оружием; попадание покрывает цель маслом. Если цель получает урон огнём до высыхания масла через 1 минуту, она получает ещё 5 урона огнём. Флягу также можно вылить на ровную землю, покрыв квадрат 5 на 5 футов. Подожжённое масло горит 2 раунда, нанося 5 урона огнём существу при входе или окончании хода на участке, но не чаще одного раза за ход.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 10,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:chalk-piece",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мел (1 кусочек)",
+        "en": "Chalk (1 piece)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Один кусочек мела для надписей и отметок.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ball-bearings-bag-1000",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Металлические шарики ( 1 000 шт. в сумке)",
+        "en": "Ball bearings (bag of 1,000)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием шарики рассыпают на ровном квадратном участке 10 на 10 футов. Существо, пересекающее участок, совершает спасбросок Ловкости Сл 10; при провале падает ничком. При движении с половинной скоростью спасбросок не требуется.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мешок",
+        "en": "Sack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мешок для хранения и переноски вещей.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1,
+          "weightLb": 0.5,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "paired-volume-and-weight",
+            "dimensions": [
+              {
+                "amount": 1,
+                "unit": "cubic-foot",
+                "content": "gear"
+              },
+              {
+                "amount": 30,
+                "unit": "pound",
+                "content": "gear"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:component-pouch",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мешочек с компонентами",
+        "en": "Component pouch"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Небольшая непромокаемая кожаная сумка на поясе имеет отделения для материальных компонентов и особых предметов, нужных для заклинаний. Компоненты с явно указанной в описании заклинания стоимостью в это обеспечение не входят. Общие правила расходуемых компонентов и свободной руки проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2500,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sledge-hammer",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Молот, кузнечный",
+        "en": "Hammer, sledge"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Тяжёлый молот для кузнечных работ.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 10,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hammer",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Молоток",
+        "en": "Hammer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ручной молоток.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:soap",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Мыло",
+        "en": "Soap"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мыло для мытья.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:travelers-clothes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Одежда, дорожная",
+        "en": "Clothes, traveler’s"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Комплект дорожной одежды.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:costume-clothes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Одежда, костюм",
+        "en": "Clothes, costume"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Комплект одежды для костюма.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:common-clothes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Одежда, обычная",
+        "en": "Clothes, common"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Комплект повседневной одежды.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:fine-clothes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Одежда, отличная",
+        "en": "Clothes, fine"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Комплект нарядной одежды.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1500,
+          "weightLb": 6,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:blanket",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Одеяло",
+        "en": "Blanket"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Одеяло для сна или защиты от холода.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": 3,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hunting-trap",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Охотничий капкан",
+        "en": "Hunting trap"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием устанавливают стальное кольцо с зубцами и нажимной пластиной. Цепь крепит его к неподвижному объекту. Наступившее существо совершает спасбросок Ловкости Сл 13; провал наносит 1к4 колющего урона и останавливает движение. Пока существо не освободится, движение ограничено длиной цепи, обычно 3 фута. Действием существо может совершить проверку Силы Сл 13, освобождая при успехе себя или другого в пределах досягаемости. Каждый провал проверки наносит пойманному ещё 1 колющего урона. Отдельное состояние «опутан» этим описанием не задано.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 25,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:tent-two-person",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Палатка, двухместная",
+        "en": "Tent, two-person"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простая переносная палатка из холста рассчитана на ночлег двоих.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 20,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:parchment-sheet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Пергамент (один лист)",
+        "en": "Parchment (one sheet)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Один лист пергамента для записей.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 10,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hourglass",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Песочные часы",
+        "en": "Hourglass"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Прибор для отсчёта времени с помощью песка.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2500,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ink-pen",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Писчее перо",
+        "en": "Ink pen"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Перо для письма чернилами.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:spyglass",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Подзорная труба",
+        "en": "Spyglass"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Подзорная труба увеличивает видимый размер предметов вдвое.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100000,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:antitoxin-vial",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Противоядие (флакон)",
+        "en": "Antitoxin (vial)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выпивший содержимое пузырька получает преимущество на спасброски от яда на 1 час. Нежити и конструктам противоядие не помогает. Это не иммунитет и не автоматическое снятие уже действующего состояния.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rations-one-day",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рационы (1 день)",
+        "en": "Rations (1 day)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рацион состоит из сухой пищи, пригодной для длительного путешествия: например вяленого мяса, сушёных фруктов, сухарей и орехов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:backpack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рюкзак",
+        "en": "Backpack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Снаружи рюкзака можно закреплять вещи, например спальник или свёрнутую верёвку.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 5,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "paired-volume-and-weight",
+            "dimensions": [
+              {
+                "amount": 1,
+                "unit": "cubic-foot",
+                "content": "gear"
+              },
+              {
+                "amount": 30,
+                "unit": "pound",
+                "content": "gear"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:robes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ряса",
+        "en": "Robes"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Длинное свободное одеяние.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:candle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Свеча",
+        "en": "Candle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Свеча горит 1 час: яркий свет в радиусе 5 футов и тусклый ещё на 5 футов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:holy-water-flask",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Святая вода (фляга)",
+        "en": "Holy water (flask)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием можно облить существо в пределах 5 футов или бросить флягу до 20 футов, разбивая её. В обоих случаях нужна дальнобойная атака по существу как импровизированным оружием; попадание по исчадию или нежити наносит 2к6 излучением. Жрец или паладин может создать святую воду особым часовым ритуалом: нужны серебряный порошок стоимостью 25 зм и расход ячейки 1-го круга.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2500,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:holy-symbol-amulet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Амулет",
+        "en": "Amulet"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Священный символ представляет божество или пантеон: например амулет, изображение на щите или маленький реликварий. Жрец или паладин может использовать его как фокусировку, если держит в руке, носит открыто либо несёт на щите. Справочник пантеонов перечисляет распространённые символы; остальные условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:holy-symbol-reliquary",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Реликварий",
+        "en": "Reliquary"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Священный символ представляет божество или пантеон: например амулет, изображение на щите или маленький реликварий. Жрец или паладин может использовать его как фокусировку, если держит в руке, носит открыто либо несёт на щите. Справочник пантеонов перечисляет распространённые символы; остальные условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:holy-symbol-emblem",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Эмблема",
+        "en": "Emblem"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Священный символ представляет божество или пантеон: например амулет, изображение на щите или маленький реликварий. Жрец или паладин может использовать его как фокусировку, если держит в руке, носит открыто либо несёт на щите. Справочник пантеонов перечисляет распространённые символы; остальные условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:signal-whistle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сигнальный свисток",
+        "en": "Signal whistle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Свисток для подачи звукового сигнала.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bedroll",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Спальник",
+        "en": "Bedroll"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сворачиваемая подстилка для сна в походе.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 7,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:mess-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Столовый набор",
+        "en": "Mess kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Жестяная коробка содержит чашку и простые столовые приборы. Одна из соединяющихся половин может служить сковородой, другая — тарелкой или неглубокой миской.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 20,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:chest",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сундук",
+        "en": "Chest"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сундук для хранения и перевозки вещей.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 25,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "paired-volume-and-weight",
+            "dimensions": [
+              {
+                "amount": 12,
+                "unit": "cubic-foot",
+                "content": "gear"
+              },
+              {
+                "amount": 300,
+                "unit": "pound",
+                "content": "gear"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:portable-ram",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Таран, портативный",
+        "en": "Ram, portable"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Переносной таран даёт бонус +4 к проверке Силы при выбивании двери. Один другой персонаж может помогать с тараном, предоставляя преимущество на эту проверку.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 400,
+          "weightLb": 35,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:whetstone",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Точильный камень",
+        "en": "Whetstone"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Камень для заточки лезвий.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:tinderbox",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Трутница",
+        "en": "Tinderbox"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В коробочке находятся кремень, огниво и трут (обычно сухая ткань, пропитанная лёгким маслом). Поджечь факел или другое топливо, доступное в достаточном количестве и открытое для поджигания, можно действием; разжигание любого другого огня занимает 1 минуту.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 50,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:magnifying-glass",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Увеличительное стекло",
+        "en": "Magnifying glass"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Лупа позволяет рассматривать мелкие предметы и даёт преимущество на проверки характеристики для оценки или осмотра маленького либо очень детализированного предмета. Для разведения огня нужны свет не слабее солнечного, трут и около 5 минут.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 10000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:torch",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Факел",
+        "en": "Torch"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Факел горит 1 час: яркий свет в радиусе 20 футов и тусклый ещё на 20 футов. Попадание горящим факелом в ближнем бою наносит 1 урона огнём.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:vial",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Флакон",
+        "en": "Vial"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Небольшой флакон для жидкости.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": null,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "single",
+            "dimensions": [
+              {
+                "amount": 4,
+                "unit": "fluid-ounce",
+                "content": "liquid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:flask-or-tankard",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Фляга или большая кружка",
+        "en": "Flask or tankard"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фляга или большая кружка для питья.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2,
+          "weightLb": 1,
+          "fillState": "not-specified",
+          "capacity": {
+            "relationship": "single",
+            "dimensions": [
+              {
+                "amount": 1,
+                "unit": "pint",
+                "content": "liquid"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:druidic-focus-mistletoe",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Веточка омелы",
+        "en": "Sprig of mistletoe"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Друидическая фокусировка может быть веточкой омелы или падуба, палочкой или скипетром из тиса либо особого дерева, цельным посохом из живого дерева, тотемом с частями священных животных. Друид может использовать её как фокусировку заклинаний. Прочие условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:druidic-focus-wooden-staff",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Деревянный посох",
+        "en": "Wooden staff"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Друидическая фокусировка может быть веточкой омелы или падуба, палочкой или скипетром из тиса либо особого дерева, цельным посохом из живого дерева, тотемом с частями священных животных. Друид может использовать её как фокусировку заклинаний. Прочие условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 4,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:druidic-focus-yew-wand",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Тисовая палочка",
+        "en": "Yew wand"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Друидическая фокусировка может быть веточкой омелы или падуба, палочкой или скипетром из тиса либо особого дерева, цельным посохом из живого дерева, тотемом с частями священных животных. Друид может использовать её как фокусировку заклинаний. Прочие условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:druidic-focus-totem",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Тотем",
+        "en": "Totem"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Друидическая фокусировка может быть веточкой омелы или падуба, палочкой или скипетром из тиса либо особого дерева, цельным посохом из живого дерева, тотемом с частями священных животных. Друид может использовать её как фокусировку заклинаний. Прочие условия колдовства проверяются отдельно.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hooded-lantern",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Фонарь, закрытый",
+        "en": "Lantern, hooded"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Закрытый фонарь даёт яркий свет в радиусе 30 футов и тусклый ещё на 30 футов. После зажигания одна фляга масла (1 пинта) обеспечивает 6 часов горения. Действием можно опустить заслонку: остаётся только тусклый свет в радиусе 5 футов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bullseye-lantern",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Фонарь, направленный",
+        "en": "Lantern, bullseye"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Направленный фонарь даёт яркий свет в конусе длиной 60 футов и тусклый ещё на 60 футов. После зажигания одна фляга масла (1 пинта) обеспечивает 6 часов горения.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 2,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:chain-10-feet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Цепь (10 футов)",
+        "en": "Chain (10 feet)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=67",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "У цепи 10 хитов. Её можно разорвать успешной проверкой Силы Сл 20.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 10,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ink-one-ounce-bottle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Чернила (бутылочка 30 грамм)",
+        "en": "Ink (1 ounce bottle)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бутылочка чернил. В таблице SRD количество указано в унциях.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pole-10-feet",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шест (10 футов)",
+        "en": "Pole (10-foot)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Шест длиной 10 футов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5,
+          "weightLb": 7,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:iron-spikes-10",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шипы, железные (10)",
+        "en": "Spikes, iron (10)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Десять железных шипов.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 100,
+          "weightLb": 5,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:piton",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шлямбур",
+        "en": "Piton"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Крюк для закрепления при лазании.",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 5,
+          "weightLb": 0.25,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:basic-poison-vial",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Яд, простой (флакон)",
+        "en": "Poison, basic (vial)"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 66–70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Одним пузырьком покрывают одно рубящее или колющее оружие либо до трёх боеприпасов; нанесение требует действия. Существо, по которому попало отравленное оружие или боеприпас, совершает спасбросок Телосложения Сл 10; провал наносит 1к4 урона ядом. Нанесённый яд действует 1 минуту до высыхания. Это описание не добавляет состояние «отравлен».",
+      "links": [],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 10000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    }
+  ]
+}
