@@ -41,6 +41,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-wizard-conjuration.json',
     'legacy-2014-tasha-artillerist.json',
     'legacy-2014-tasha-artificer-basics.json',
+    'legacy-2014-spelljammer-compendium-low.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
