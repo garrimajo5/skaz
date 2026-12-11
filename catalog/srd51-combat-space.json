@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:flying-movement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Полёт в бою",
+        "en": "Flying Movement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=92",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 92",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Летящее существо падает, если его сбили с ног, его скорость стала равна 0 или оно лишилось возможности двигаться по другой причине.\n\nСущество остаётся в воздухе, если умеет парить на месте или его удерживает в воздухе магия, например заклинание «Полёт».",
+      "links": [
+        "srd51:2014:mechanic:falling",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:using-different-speeds",
+        "srd51:2014:spell:fly"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Потеря возможности двигаться в полёте приводит к падению.",
+          "Парение или удерживающая в воздухе магия служат исключениями."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:creature-size-and-space",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Размер и пространство существа",
+        "en": "Creature Size and Space"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=92",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 92",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Размер задаёт пространство, которое существо контролирует в бою. Физические габариты существа могут отличаться. Контролируемое пространство определяет, сколько места нужно для прохода и сколько существ могут окружить цель.\n\nКрошечное — 2½ × 2½ фута. Маленькое и Среднее — 5 × 5 футов. Большое — 10 × 10 футов. Огромное — 15 × 15 футов. Громадное — 20 × 20 футов или больше.\n\nПример: Среднее существо контролирует проход шириной 5 футов. Чтобы пройти через его пространство, учитывай отношение существа и правило перемещения через занятое место. Вокруг Среднего могут разместиться восемь Средних существ. Если его окружают пять Больших существ, свободного места почти не остаётся. Вокруг Громадного помещаются до двадцати Средних.",
+      "links": [
+        "srd51:2014:mechanic:moving-around-other-creatures",
+        "srd51:2014:mechanic:squeezing-into-smaller-space",
+        "srd51:2014:mechanic:carrying-capacity"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Размер задаёт пространство, контролируемое в бою.",
+          "Громадное существо может контролировать пространство больше 20 × 20 футов."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:squeezing-into-smaller-space",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Протискивание в узком проходе",
+        "en": "Squeezing into a Smaller Space"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=92",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 92",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Существо может протиснуться там, где помещается существо на одну категорию размера меньше. Например, Большое существо может пройти через проход шириной 5 футов.\n\nПри движении через узкое пространство каждый фут перемещения расходует один дополнительный фут. Пока существо находится в этом пространстве, его броски атаки и спасброски Ловкости идут с помехой, а атаки по нему — с преимуществом.",
+      "links": [
+        "srd51:2014:mechanic:creature-size-and-space",
+        "srd51:2014:mechanic:moving-around-other-creatures",
+        "srd51:2014:mechanic:difficult-terrain"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Достаточно пространства для существа на одну категорию меньше.",
+          "Пока существо находится в узком месте, у него помеха к атакам и спасброскам Ловкости, а у атакующих его преимущество."
+        ]
+      }
+    }
+  ]
+}
