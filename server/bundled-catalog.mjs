@@ -56,6 +56,7 @@ export function reviewedSupplementalReferences() {
     'srd51-transport-rules.json',
     'srd51-trade-and-services-rules.json',
     'srd51-ordinary-tack.json',
+    'srd51-ordinary-vehicles.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
