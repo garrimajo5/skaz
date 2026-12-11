@@ -14,7 +14,7 @@ const query = values => new URLSearchParams(values);
 test('monster features preserve timing, grappling, resource recovery and lair boundaries', () => {
  const innate = get('monster-innate-spellcasting').text;
  assert.match(innate, /1-го круга и выше обычно накладывается на самом низком.*показатель опасности, если уровень не указан/s);
- assert.match(innate, /псионика.*обычно не требуют компонентов/s);
+ assert.match(innate, /псионика.*«Использованию заклинаний» и к врождённому.*сама по себе не вводит правил.*обычно не требуют компонентов/s);
  const slots = get('monster-spellcasting').text;
  assert.match(slots, /Уровень заклинателя используется и для заговоров/);
  assert.match(slots, /на более высоком круге, если есть подходящая ячейка.*другим того же круга из списка того же класса/s);
@@ -34,7 +34,7 @@ test('monster features preserve timing, grappling, resource recovery and lair bo
  assert.match(legendary, /один вариант за раз, только в конце хода другого существа.*в начале хода самого чудовища/);
  assert.match(legendary, /недееспособности.*после завершения своего первого хода.*не получает.*региональные эффекты/s);
  const lair = get('monster-lair-and-regional-effects').text;
- assert.match(lair, /инициативе 20.*При равной инициативе оно уступает другим/);
+ assert.match(lair, /отметке инициативы 20.*Участники с инициативой 20 ходят раньше действия логова.*не зависит от того, когда ходит само чудовище/);
  assert.match(lair, /недееспособности.*после первого своего хода.*прекращаются сразу или постепенно исчезают/s);
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
   ["#page=258","#page=258","#page=259","#page=259","#page=259","#page=259","#page=259","#page=260","#page=260"]);
