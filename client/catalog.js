@@ -421,7 +421,8 @@ const SkazCatalog = (() => {
         results.innerHTML=entries.map((entry,index)=>{
           const name=escape(entry.name.ru),info=entry.item;
           const art=typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'thumbnail');
-          const facts=info?[equipmentTypeLabel(info.type),rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
+          const armor=info?.ordinaryArmor?SkazUI.ordinaryArmorFacts(info.ordinaryArmor):null;
+          const facts=armor?[armor.category,armor.armorClassSummary].join(' · '):info?[equipmentTypeLabel(info.type),rarityLabels[info.rarity]].filter(Boolean).join(' · '):'Артефакт';
           return `<article class="inventory-picker-row">
             <button type="button" class="inventory-item-main" data-pick-entry="${index}" aria-label="Описание: ${name}" aria-describedby="inventory-picker-facts-${index}">
               ${art}<span class="inventory-item-copy"><strong>${name}</strong><small id="inventory-picker-facts-${index}">${escape([entry.name.en,facts].filter(Boolean).join(' · '))}</small></span>
@@ -619,6 +620,10 @@ const SkazCatalog = (() => {
       subtitle=[monsterSizes[m.size]||m.size,monsterTypes[m.type]||m.type].filter(present).join(' · ')||'Существо';
       add('Опасность',m.challenge);add('Класс доспеха',m.armorClass);add('Хиты (базовые)',m.hitPoints);
       add('Скорость',Object.entries(movementLabels).filter(([key])=>present(m.speed?.[key])).map(([key,label])=>label+' '+m.speed[key]+' фт').join(' · '));
+    }else if(entry.item?.ordinaryArmor){
+      const armor=SkazUI.ordinaryArmorFacts(entry.item.ordinaryArmor);
+      subtitle=armor.category;
+      for(const [label,value] of armor.summaryFacts)add(label,value);
     }else if(entry.item||entry.artifact){const i=entry.item||entry.artifact;
       subtitle=(entry.kind==='artifact'?'Артефакт · ':'')+(equipmentTypeLabel(i.type)||'Предмет');
       if(entry.kind!=='artifact')add('Редкость',rarityLabels[i.rarity]||i.rarity);
@@ -662,7 +667,10 @@ const SkazCatalog = (() => {
     if(entry.spell){const s=entry.spell;parts.push(s.level===0?'Заговор':`${s.level} ур`,String(s.castingTime||'').split(',')[0],s.range?.type==='feet'?s.range.feet+' фт':({self:'На себя',touch:'Касание',sight:'Видимость',unlimited:'Не ограничена',special:'Особая'}[s.range?.type]||''));if(s.ritual)parts.push('Ритуал');if(s.concentration)parts.push('Концентрация');}
     if(entry.monster){const m=entry.monster;parts.push(monsterTypes[m.type]||m.type,`Опасность ${m.challenge}`,`КД ${m.armorClass}`,`Хиты ${m.hitPoints}`);}
     const item=entry.item||entry.artifact;
-    if(item){parts.push(equipmentTypeLabel(item.type));if(item.rarity)parts.push(rarityLabels[item.rarity]||item.rarity);parts.push(item.attunement?'Требует настройки':'Без настройки');}
+    if(item?.ordinaryArmor){
+      const armor=SkazUI.ordinaryArmorFacts(item.ordinaryArmor);
+      parts.push(armor.category,armor.armorClassSummary,armor.price);
+    }else if(item){parts.push(equipmentTypeLabel(item.type));if(item.rarity)parts.push(rarityLabels[item.rarity]||item.rarity);parts.push(item.attunement?'Требует настройки':'Без настройки');}
     if(entry.mechanic)parts.push(mechanicCategories[entry.mechanic.category]||entry.mechanic.category);
     return parts.length?`<ul class="catalog-card-summary" aria-label="Краткие характеристики">${parts.filter(Boolean).map(value=>`<li>${escape(value)}</li>`).join('')}</ul>`:'';
   }
@@ -909,7 +917,11 @@ const SkazCatalog = (() => {
     if(entry.spell){const x=entry.spell;add('Уровень',x.level===0?'Заговор':x.level);add('Школа',school[x.school]||x.school);add('Накладывание',x.castingTime,'primary');add('Дистанция',SkazUI.spellRange(x.range,{unit:'футов'}),'primary');add('Компоненты',x.components.join(', '));add('Длительность',x.duration);add('Концентрация',x.concentration?'Нужна':'Не нужна','primary');add('Ритуал',x.ritual?'Да':'Нет');}
     if(entry.monster){const x=entry.monster;add('Размер',monsterSizes[x.size]||x.size);add('Тип',monsterTypes[x.type]||x.type);add('Класс доспеха',x.armorClass,'primary');add('Хиты (базовые)',x.hitPoints,'primary');add('Опасность',x.challenge,'primary');add('Опыт',x.xp);for(const [key,n] of Object.entries(x.speed))add({walk:'Скорость',climb:'Лазание',swim:'Плавание',fly:'Полёт',burrow:'Копание'}[key]||key,n+' футов');for(const [key,n] of Object.entries(x.abilities)){const mod=Math.floor((n-10)/2);add({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}[key]||key,`${n} (${mod>=0?'+':''}${mod})`);}}
     const x=entry.item||entry.artifact;
-    if(x){add('Тип предмета',({...itemTypes,other:'Другой'})[x.type]||x.type);if(x.rarity)add('Редкость',rarityLabels[x.rarity]||x.rarity);add('Настройка',x.attunement?(x.attunementRequirement||'Требуется'):'Не требуется','primary');if(x.healing)add('Лечение',`${x.healing.diceCount}d${x.healing.diceSides}${x.healing.bonus?' + '+x.healing.bonus:''}`,'primary');if(x.charges){add('Максимум зарядов',x.charges.max,'primary');add('Восстановление',x.charges.recharge,'recovery');}}
+    if(x?.ordinaryArmor){
+      const armor=SkazUI.ordinaryArmorFacts(x.ordinaryArmor);
+      add('Тип предмета',armor.category);
+      for(const [label,value] of armor.facts)add(label,value);
+    }else if(x){add('Тип предмета',({...itemTypes,other:'Другой'})[x.type]||x.type);if(x.rarity)add('Редкость',rarityLabels[x.rarity]||x.rarity);add('Настройка',x.attunement?(x.attunementRequirement||'Требуется'):'Не требуется','primary');if(x.healing)add('Лечение',`${x.healing.diceCount}d${x.healing.diceSides}${x.healing.bonus?' + '+x.healing.bonus:''}`,'primary');if(x.charges){add('Максимум зарядов',x.charges.max,'primary');add('Восстановление',x.charges.recharge,'recovery');}}
     return rows.length?`<section class="catalog-facts"><h3>Характеристики</h3><dl>${rows.join('')}</dl><p>Справочные данные. Эффекты автоматически не применяются.</p></section>`:'';
   }
   function details(index) {

@@ -38,6 +38,27 @@ const SkazUI = (()=>{
   if(range?.type==='feet'&&range.feet!=null)return range.feet+' '+unit;
   return {self:'На себя',touch:'Касание',sight,unlimited:'Не ограничена',special:'Особая'}[range?.type]||'';
  }
+ function ordinaryArmorFacts(armor){
+  const {kind,value,dexterityMode,dexterityCap}=armor.armorClass;
+  const modifier={
+   full:' + мод. ЛОВ',
+   capped:' + мод. ЛОВ (макс. +'+dexterityCap+')',
+  }[dexterityMode]||'';
+  const armorClass=(kind==='bonus'?'+':'')+value+modifier;
+  const category={
+   'light-armor':'Лёгкий доспех',
+   'medium-armor':'Средний доспех',
+   'heavy-armor':'Тяжёлый доспех',
+   shield:'Щит',
+  }[armor.category];
+  const price=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(armor.priceCp/100)+' зм';
+  const weight=new Intl.NumberFormat('ru-RU').format(armor.weightLb)+' фнт';
+  const summaryFacts=[['КД',armorClass],['Цена',price],['Вес',weight]];
+  const facts=[...summaryFacts];
+  if(armor.strengthForUnreducedSpeed!==null)facts.push(['Скорость','−10 фт при СИЛ ниже '+armor.strengthForUnreducedSpeed]);
+  facts.push(['Скрытность',armor.stealthDisadvantage?'С помехой':'Без помехи от доспеха']);
+  return {category,price,armorClassSummary:'КД '+armorClass,summaryFacts,facts};
+ }
  function entryRow({entry,name,metadata='',badge='',description='',extra='',actions='',className='',detailsClass='',primary=null,preview=''}){
   if(primary){
    if(!['data-personal-spell','data-catalog-entry'].includes(primary.attribute))throw new Error('Unsupported row action');
@@ -157,5 +178,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();
