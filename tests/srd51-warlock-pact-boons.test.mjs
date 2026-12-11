@@ -14,7 +14,7 @@ const text = slug => get(slug).text;
 const query = values => new URLSearchParams(values);
 
 test('SRD 5.1 Warlock references keep Pact Magic, Pact Boons and patron advancement distinct', () => {
- assert.equal(cards.length, 8);
+ assert.equal(cards.length, 9);
  for (const id of ['srd51:2014:mechanic:pact-of-the-chain', get('pact-of-the-blade').id, get('pact-of-the-tome').id]) {
   assert.ok(get('pact-boon').links.includes(id));
  }
@@ -22,6 +22,16 @@ test('SRD 5.1 Warlock references keep Pact Magic, Pact Boons and patron advancem
   assert.ok(get(name).links.includes('legacy:2014:mechanic:warlock-pact-magic'));
  }
  assert.deepEqual([2,5,7,9,12,15,18].map(level => classProgression('warlock',level).progression.invocationsKnown), [2,3,4,5,6,7,8]);
+ const rows = text('level-progression').split('\n').filter(line => /^\d+ \/ /.test(line))
+  .map(line => line.split(' / ').map(Number));
+ assert.deepEqual(rows, [
+  [1,2,2,2,1,1,0], [2,2,2,3,2,1,2], [3,2,2,4,2,2,2], [4,2,3,5,2,2,2],
+  [5,3,3,6,2,3,3], [6,3,3,7,2,3,3], [7,3,3,8,2,4,4], [8,3,3,9,2,4,4],
+  [9,4,3,10,2,5,5], [10,4,4,10,2,5,5], [11,4,4,11,3,5,5], [12,4,4,11,3,5,6],
+  [13,5,4,12,3,5,6], [14,5,4,12,3,5,6], [15,5,4,13,3,5,7], [16,5,4,13,3,5,7],
+  [17,6,4,14,4,5,7], [18,6,4,14,4,5,8], [19,6,4,15,4,5,8], [20,6,4,15,4,5,8],
+ ]);
+ assert.ok(get('class').links.includes(get('level-progression').id));
  assert.match(text('eldritch-invocations'), /3 на 5-м уровне, 4 на 7-м, 5 на 9-м, 6 на 12-м, 7 на 15-м и 8 на 18-м/);
  assert.match(text('eldritch-invocations'), /уровнем в требованиях имеется в виду уровень колдуна/);
  assert.match(text('mystic-arcanum'), /11-м уровне.+6-го круга.+13-м.+7-го круга.+15-м.+8-го.+17-м.+9-го/);
@@ -61,8 +71,8 @@ test('Reviewed Warlock references open their related entries without changing a 
  }
  store.catalog.importEntries({ schemaVersion: 1, entries: dependencies }, { apply: true });
  const before = store.read();
- assert.equal(store.catalog.importEntries(pack, { apply: true }).added, 8);
- assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 8);
+ assert.equal(store.catalog.importEntries(pack, { apply: true }).added, 9);
+ assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 9);
  for (const card of cards) {
   assert.ok(isReviewedCatalogEntry(card));
   for (const q of Object.values(card.name)) {
