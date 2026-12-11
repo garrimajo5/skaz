@@ -15,10 +15,11 @@ test('ability roll references preserve advantage cancellation, proficiency use a
  assert.match(advantage.text, /два к20 и используй больший результат.*два к20 и используй меньший/);
  assert.match(advantage.text, /хотя бы один источник преимущества и хотя бы один источник помехи.*Бросают один к20/);
  assert.match(advantage.text, /выбираешь один из двух кубиков для переброса/);
+ assert.match(advantage.text, /если преимущество или помеху даёт.*Вдохновение также может дать преимущество/);
 
  const bonus = get('proficiency-bonus');
  assert.match(bonus.text, /прибавляют не более одного раза/);
- assert.match(bonus.text, /удваивает или делит.*только один раз/);
+ assert.match(bonus.text, /умножает или делит.*только один раз/);
  assert.match(bonus.text, /обычно не применяется, оставляет нулевую прибавку/);
 
  const checks = get('ability-checks');
