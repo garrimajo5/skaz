@@ -77,6 +77,7 @@ export function reviewedSupplementalReferences() {
     'srd51-spellcasting-guide.json',
     'srd51-monster-stat-basics.json',
     'srd51-monster-actions-and-lairs.json',
+    'srd51-traps-and-objects.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }

@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Reading paths for Gill Sans Semibold headings in SRD 5.1 PDF pages 195–198 and 203",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-11",
+  "expectedSubsetCount": 14,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:trap-detection-and-disabling",
+      "nameEn": "Trap Detection and Disabling",
+      "pages": [
+        195
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-effects-and-danger",
+      "nameEn": "Trap Effects and Danger",
+      "pages": [
+        196
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:complex-traps",
+      "nameEn": "Complex Traps",
+      "pages": [
+        196
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:object-statistics",
+      "nameEn": "Statistics for Objects",
+      "pages": [
+        203
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:object-hit-points",
+      "nameEn": "Object Hit Points",
+      "pages": [
+        203
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:object-damage-threshold",
+      "nameEn": "Object Damage Threshold",
+      "pages": [
+        203
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-collapsing-roof",
+      "nameEn": "Collapsing Roof",
+      "pages": [
+        196
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-falling-net",
+      "nameEn": "Falling Net",
+      "pages": [
+        196,
+        197
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-fire-breathing-statue",
+      "nameEn": "Fire-Breathing Statue",
+      "pages": [
+        197
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-pits",
+      "nameEn": "Pits",
+      "pages": [
+        197
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-poison-darts",
+      "nameEn": "Poison Darts",
+      "pages": [
+        197,
+        198
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-poison-needle",
+      "nameEn": "Poison Needle",
+      "pages": [
+        198
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-rolling-sphere",
+      "nameEn": "Rolling Sphere",
+      "pages": [
+        198
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-sphere-of-annihilation",
+      "nameEn": "Sphere of Annihilation Trap",
+      "pages": [
+        198
+      ]
+    }
+  ],
+  "headingScopes": [
+    {
+      "name": "Traps",
+      "pages": [
+        195,
+        198
+      ],
+      "headings": [
+        {
+          "page": 195,
+          "title": "Traps",
+          "paths": [
+            "srd51:2014:mechanic:trap-detection-and-disabling"
+          ]
+        },
+        {
+          "page": 195,
+          "title": "Traps in Play",
+          "paths": [
+            "srd51:2014:mechanic:trap-detection-and-disabling",
+            "srd51:2014:mechanic:trap-effects-and-danger"
+          ]
+        },
+        {
+          "page": 195,
+          "title": "Triggering a Trap",
+          "paths": [
+            "srd51:2014:mechanic:trap-detection-and-disabling"
+          ]
+        },
+        {
+          "page": 195,
+          "title": "Detecting and Disabling a Trap",
+          "paths": [
+            "srd51:2014:mechanic:trap-detection-and-disabling"
+          ]
+        },
+        {
+          "page": 196,
+          "title": "Trap Effects",
+          "paths": [
+            "srd51:2014:mechanic:trap-effects-and-danger"
+          ]
+        },
+        {
+          "page": 196,
+          "title": "Complex Traps",
+          "paths": [
+            "srd51:2014:mechanic:complex-traps"
+          ]
+        },
+        {
+          "page": 196,
+          "title": "Sample Traps",
+          "section": true
+        },
+        {
+          "page": 196,
+          "title": "Collapsing Roof",
+          "paths": [
+            "srd51:2014:mechanic:trap-collapsing-roof"
+          ]
+        },
+        {
+          "page": 196,
+          "title": "Falling Net",
+          "paths": [
+            "srd51:2014:mechanic:trap-falling-net"
+          ]
+        },
+        {
+          "page": 197,
+          "title": "Fire-Breathing Statue",
+          "paths": [
+            "srd51:2014:mechanic:trap-fire-breathing-statue"
+          ]
+        },
+        {
+          "page": 197,
+          "title": "Pits",
+          "paths": [
+            "srd51:2014:mechanic:trap-pits"
+          ]
+        },
+        {
+          "page": 197,
+          "title": "Poison Darts",
+          "paths": [
+            "srd51:2014:mechanic:trap-poison-darts"
+          ]
+        },
+        {
+          "page": 198,
+          "title": "Poison Needle",
+          "paths": [
+            "srd51:2014:mechanic:trap-poison-needle"
+          ]
+        },
+        {
+          "page": 198,
+          "title": "Rolling Sphere",
+          "paths": [
+            "srd51:2014:mechanic:trap-rolling-sphere"
+          ]
+        },
+        {
+          "page": 198,
+          "title": "Sphere of Annihilation",
+          "paths": [
+            "srd51:2014:mechanic:trap-sphere-of-annihilation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Objects",
+      "pages": [
+        203,
+        203
+      ],
+      "headings": [
+        {
+          "page": 203,
+          "title": "Objects",
+          "paths": [
+            "srd51:2014:mechanic:object-statistics"
+          ]
+        },
+        {
+          "page": 203,
+          "title": "Statistics for Objects",
+          "paths": [
+            "srd51:2014:mechanic:object-statistics",
+            "srd51:2014:mechanic:object-hit-points",
+            "srd51:2014:mechanic:object-damage-threshold"
+          ]
+        }
+      ]
+    }
+  ]
+}

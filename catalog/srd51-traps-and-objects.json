@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:trap-detection-and-disabling",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Обнаружение и обезвреживание ловушек",
+        "en": "Trap Detection and Disabling"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=195",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 195",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ловушка может быть механической, магическим устройством или заклинанием, например «Охранной руной». В игровом описании указаны условие срабатывания, эффект и способы обнаружить или обезвредить ловушку. Ловушка может сработать при входе в охраняемую область или прикосновении к предмету. У некоторых магических ловушек есть дополнительные условия, например пароль.\n\nПри активном поиске мастер может попросить проверку Мудрости (Внимательность) против СЛ обнаружения. Если персонажи проходят мимо, используй пассивную Мудрость (Внимательность). Когда действие очевидно раскрывает ловушку, проверка не нужна.\n\nМастер может попросить Интеллект (Анализ), чтобы понять способ обезвреживания, затем Ловкость с воровскими инструментами. Для магической ловушки также можно использовать Интеллект (Магия) с той же СЛ, что у соответствующей проверки. Для «Рассеивания магии» смотри СЛ в описании ловушки. Игрок может предложить способ обойти ловушку или обезопасить проход.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:passive-checks",
+        "srd51:2014:mechanic:trap-effects-and-danger",
+        "srd51:2014:item:thieves-tools",
+        "srd51:2014:spell:dispel-magic",
+        "srd51:2014:spell:glyph-of-warding"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Активный или пассивный поиск",
+          "СЛ по описанию ловушки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-effects-and-danger",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Опасность и урон ловушек",
+        "en": "Trap Effects and Danger"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=196",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 196",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Описание ловушки определяет эффект, СЛ спасброска, бонус атаки и урон. Для разных уровней группы SRD предлагает три степени опасности: затруднение, опасная и смертельная. Ориентиры относятся к преодолению эффекта ловушки. СЛ её обнаружения и обезвреживания указываются отдельно. Затруднение редко причиняет серьёзный вред. Опасная ловушка может тяжело ранить или убить, смертельная с высокой вероятностью убивает персонажа указанного уровня.\n\nСЛ спасброска и бонус атаки: затруднение — 10–11 и +3…+5, опасная — 12–15 и +6…+8, смертельная — 16–20 и +9…+12.\n\nУрон в порядке «затруднение / опасная / смертельная»: для уровней 1–4 — 1к10 / 2к10 / 4к10; для 5–10 — 2к10 / 4к10 / 10к10; для 11–16 — 4к10 / 10к10 / 18к10; для 17–20 — 10к10 / 18к10 / 24к10.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:complex-traps"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Три степени опасности",
+          "СЛ, бонус атаки и урон задаёт описание"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:complex-traps",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Сложные ловушки",
+        "en": "Complex Traps"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=196",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 196",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сложная ловушка после срабатывания продолжает действовать по раундам. При активации брось её инициативу с указанным в описании бонусом. В свой ход она снова применяет описанный эффект. Например, на её ходу может накапливаться вода в затопляемой комнате.\n\nОбнаружение, обезвреживание и обход работают по общим правилам ловушек. Порядок действий и условия остановки смотри в описании конкретной ловушки.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:order-of-combat",
+        "srd51:2014:mechanic:trap-rolling-sphere"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Бросок инициативы при активации",
+          "Эффект повторяется на ходу ловушки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:object-statistics",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "КД и материал объекта",
+        "en": "Statistics for Objects"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=203",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 203",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Для этих правил объект — отдельный неодушевлённый предмет, например книга, дверь или камень. Здание и транспорт состоят из нескольких объектов. Когда важно время, мастер может назначить разрушаемому объекту КД, хиты и защиту от отдельных видов урона.\n\nКД отражает, насколько материалу трудно нанести урон. Ориентиры SRD: ткань, бумага, верёвка — 11; кристалл, стекло, лёд — 13; дерево, кость — 15; камень — 17; железо, сталь — 19; мифрил — 21; адамантин — 23.\n\nПри выборе действия учитывай, способен ли инструмент повредить материал и сколько времени есть у персонажей.",
+      "links": [
+        "srd51:2014:mechanic:object-hit-points",
+        "srd51:2014:mechanic:object-damage-threshold",
+        "srd51:2014:mechanic:interacting-with-objects-in-the-environment",
+        "srd51:2014:mechanic:attack-rolls"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "КД зависит от материала",
+          "Когда важно время, объекту можно назначить хиты"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:object-hit-points",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Хиты и размеры объектов",
+        "en": "Object Hit Points"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=203",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 203",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Хиты объекта показывают, сколько урона он выдерживает до потери целостности. Ориентиры для хрупкого и прочного объекта соответственно: Крошечный — 2 (1к4) и 5 (2к4); Маленький — 3 (1к6) и 10 (3к6); Средний — 4 (1к8) и 18 (4к8); Большой — 5 (1к10) и 27 (5к10).\n\nДля Огромного или Громадного объекта мастер может определить время, необходимое для разрушения. Если нужны хиты, раздели объект на части размером не крупнее Большого и учитывай хиты каждой части. Разрушение значимой части может вывести из строя весь объект.",
+      "links": [
+        "srd51:2014:mechanic:object-statistics",
+        "srd51:2014:mechanic:object-damage-threshold",
+        "srd51:2014:mechanic:creature-size-and-space",
+        "srd51:2014:mechanic:interacting-with-objects-in-the-environment"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Значения зависят от размера и прочности",
+          "Хиты огромных объектов удобно считать по частям"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:object-damage-threshold",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Урон и порог урона объекта",
+        "en": "Object Damage Threshold"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=203",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 203",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Объекты иммунны к урону ядом и психической энергией. Мастер может учитывать, какой вид урона подходит для материала, и назначать уязвимости, сопротивление или иммунитет. Например, для бумаги или ткани может быть особенно опасен огонь.\n\nЕсли у объекта есть порог урона, сравни с ним урон одной атаки или одного эффекта. Урон ниже порога поверхностный, хиты не уменьшаются. Если урон равен порогу или превышает его, весь урон применяется по обычным правилам. Несколько отдельных попаданий ниже порога не складываются для этой проверки.",
+      "links": [
+        "srd51:2014:mechanic:object-statistics",
+        "srd51:2014:mechanic:object-hit-points",
+        "srd51:2014:mechanic:damage-types",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Порог проверяется для одной атаки или эффекта",
+          "При равенстве порогу урон применяется целиком"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-collapsing-roof",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Обрушение потолка",
+        "en": "Collapsing Roof"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=196",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 196",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Механическая ловушка. Потолок обрушивается, если задеть растяжку. Внимательность СЛ 10 позволяет заметить её. Для безопасного обезвреживания нужна проверка Ловкости СЛ 15 с воровскими инструментами. Если персонаж использует подходящий режущий инструмент или оружие вместо них, проверка идёт с помехой. При провале ловушка срабатывает. Осмотр показывает, что потолок и опоры неустойчивы. Персонаж может действием опрокинуть опору и вызвать обрушение.\n\nПри обрушении существа под повреждённой секцией делают спасбросок Ловкости СЛ 15. При провале они получают 22 (4к10) дробящего урона, при успехе — половину. Обломки делают место обрушения труднопроходимой местностью.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:item:thieves-tools"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Ловкость СЛ 15",
+          "22 (4к10) дробящего урона и обломки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-falling-net",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Падающая сеть",
+        "en": "Falling Net"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=196",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 196–197",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Механическая ловушка. Сеть падает, если задеть растяжку. СЛ обнаружения сети и растяжки — 10. Для обезвреживания нужна проверка Ловкости СЛ 15 с воровскими инструментами. Если персонаж использует подходящий режущий инструмент или оружие вместо них, проверка идёт с помехой. При провале ловушка срабатывает.\n\nПри срабатывании сеть накрывает квадрат со стороной 10 футов. Существа под ней опутаны. Те, кто провалил спасбросок Силы СЛ 10, ещё и падают ничком. Действием можно пройти проверку Силы СЛ 10, чтобы освободить себя или существо в пределах досягаемости.\n\nКД сети 10, хиты 20. Если нанести 5 рубящего урона, уничтожается участок сети со стороной 5 футов, и существа в нём освобождаются.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:object-hit-points"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Квадрат 10 футов и опутывание",
+          "Проверка Силы или рубящий урон освобождают"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-fire-breathing-statue",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Огнедышащая статуя",
+        "en": "Fire-Breathing Statue"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=197",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 197",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая ловушка. Скрытую плиту и следы огня можно заметить с СЛ 15. Обнаружение магии показывает ауру Воплощения вокруг статуи. Ловушка срабатывает при нагрузке на плиту свыше 20 фунтов. Если плита заблокирована, огонь не вырывается.\n\nСтатуя выпускает огненный конус длиной 30 футов. Существа в нём делают спасбросок Ловкости СЛ 13. Провал даёт 22 (4к10) урона огнём, успех — половину. Успешное «Рассеивание магии» со СЛ 13 на статую уничтожает ловушку.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:saving-throws",
+        "legacy:2014:mechanic:spell-areas-of-effect",
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:dispel-magic"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Огненный конус 30 футов",
+          "Ловкость СЛ 13, 22 (4к10) огня"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-pits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ямы-ловушки",
+        "en": "Pits"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=197",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 197",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Механические ловушки. Простую яму можно заметить со СЛ 10. Существо падает, если наступает на маскировку. Урон зависит от глубины, обычно 10 футов.\n\nУ скрытой ямы проверка Мудрости (Внимательность) СЛ 15 показывает отсутствие следов. Проверка Интеллекта (Анализ) СЛ 15 подтверждает, что участок пола служит крышкой. Крышка открывается, когда на неё наступают. Яма обычно глубиной 10 или 20 футов. После обнаружения крышку можно заблокировать или запереть магией.\n\nУ запирающейся ямы крышка захлопывается после падения. Её можно открыть проверкой Силы СЛ 20 либо разбить. Изнутри доступный и видимый механизм можно обезвредить проверкой Ловкости СЛ 15 с воровскими инструментами.\n\nКолья наносят 11 (2к10) колющего урона сверх урона от падения. Если колья ядовиты, существо, получившее этот колющий урон, делает спасбросок Телосложения СЛ 13. Провал даёт 22 (4к10) урона ядом, успех — половину.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:falling",
+        "srd51:2014:mechanic:object-statistics",
+        "srd51:2014:spell:arcane-lock"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Простая, скрытая, запирающаяся и с кольями",
+          "Падение и колья наносят урон отдельно"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-poison-darts",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ядовитые дротики",
+        "en": "Poison Darts"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=197",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 197–198",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Механическая ловушка. СЛ обнаружения отверстий — 15. Проверка Интеллекта (Анализ) СЛ 15 позволяет обнаружить скрытую плиту. Блокировка плиты предотвращает срабатывание. Если перекрыто только одно отверстие, из него дротики не вылетают. Остальные отверстия продолжают действовать.\n\nПри нагрузке на плиту свыше 20 фунтов ловушка срабатывает. Если все отверстия открыты, вылетают четыре дротика. Для каждого сделай дальнобойную атаку с бонусом +8 против случайной цели в пределах 10 футов от плиты. Видимость не влияет. При отсутствии целей попаданий нет.\n\nПри попадании цель получает 2 (1к4) колющего урона. Затем она делает спасбросок Телосложения СЛ 15. Провал даёт 11 (2к10) урона ядом, успех — половину.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:ranged-attacks-and-range",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:damage-types"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Четыре отдельные атаки +8",
+          "Телосложение СЛ 15 снижает урон ядом"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-poison-needle",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ядовитая игла",
+        "en": "Poison Needle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=198",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 198",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Механическая ловушка. Срабатывает при открытии без нужного ключа или неудачной попытке вскрыть замок. Интеллект (Анализ) СЛ 20 позволяет распознать ловушку. Проверка Ловкости СЛ 15 с воровскими инструментами обезвреживает её.\n\nСущество в пределах 3 дюймов перед замком получает 1 колющий урон и 11 (2к10) урона ядом. Оно делает спасбросок Телосложения СЛ 15. При провале получает состояние «Отравление» на 1 час. Спасбросок определяет состояние.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:item:thieves-tools"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "1 колющий и 11 (2к10) урона ядом",
+          "Телосложение СЛ 15 против отравления"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-rolling-sphere",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Катящийся каменный шар",
+        "en": "Rolling Sphere"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=198",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 198",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Механическая сложная ловушка. Внимательность СЛ 15 позволяет заметить люк и плиту. Анализ СЛ 15 при осмотре пола или потолка раскрывает соответствующую часть. Заблокированная плита не срабатывает. Нагрузка от 20 фунтов запускает шар диаметром 10 футов.\n\nВсе присутствующие бросают инициативу, у шара бонус +8. В свой ход он движется на 60 футов прямо и проходит через занятые пространства. Его место считается труднопроходимой местностью для существ. При пересечении с катящимся шаром сделай спасбросок Ловкости СЛ 15. При провале получаешь 55 (10к10) дробящего урона и падаешь ничком.\n\nСтена или преграда останавливает шар. Существо в пределах 5 футов может действием пройти проверку Силы СЛ 20 и уменьшить его скорость на 15 футов. При скорости 0 шар останавливается.",
+      "links": [
+        "srd51:2014:mechanic:complex-traps",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:prone"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Инициатива +8, скорость 60 футов",
+          "Ловкость СЛ 15 против удара"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:trap-sphere-of-annihilation",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ловушка со сферой аннигиляции",
+        "en": "Sphere of Annihilation Trap"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=198",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 198",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магическая ловушка. В раскрытом рту каменного изваяния находится непроницаемая тьма. Диаметр проёма — 2 фута. Материя, попавшая в этот проём, мгновенно уничтожается. Интеллект (Магия) СЛ 20 позволяет определить, что там сфера аннигиляции, которую нельзя перемещать или контролировать. Остальные свойства описаны в карточке предмета.\n\nВ некоторых вариантах на изваянии лежат чары, притягивающие указанных существ. Они действуют как «Симпатия» заклинания «Антипатия/симпатия». Успешное «Рассеивание магии» со СЛ 18 снимает эти чары.",
+      "links": [
+        "srd51:2014:mechanic:trap-detection-and-disabling",
+        "srd51:2014:item:sphere-of-annihilation",
+        "srd51:2014:spell:antipathy-sympathy",
+        "srd51:2014:spell:dispel-magic"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Магия СЛ 20 раскрывает природу сферы",
+          "Рассеивание СЛ 18 снимает притягивающие чары"
+        ]
+      }
+    }
+  ]
+}
