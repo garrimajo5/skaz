@@ -18,6 +18,7 @@ test('the two Basic Rules 2014 sets retain the existing observed identities, pri
   ['basic-rules:2014:item:three-dragon-ante-set','https://www.dndbeyond.com/equipment/189-three-dragon-ante-set',{category:'gaming',priceCp:100,weightLb:null}],
  ]);
  assert.ok(cards.every(card=>card.source.usage==='original-summary'&&isReviewedCatalogEntry(card)));
+ for(const card of cards)assert.match(card.text,/к проверкам характеристик во время игры этим набором/);
 });
 
 test('both games can be found and transferred as tools without granting proficiency',t=>{
