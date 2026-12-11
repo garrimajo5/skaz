@@ -44,6 +44,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-spelljammer-compendium-low.json',
     'legacy-2014-spelljammer-compendium-remaining.json',
     'legacy-2014-minecraft-creatures-first.json',
+    'legacy-2014-minecraft-creatures-battle.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
