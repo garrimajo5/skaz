@@ -39,7 +39,7 @@ test('the revised Creeper keeps its lightning charge but deals force damage, and
     field: 'destruction.damage.type', original: 'lightning', revised: 'force', selected: 'revised',
   });
   assert.match(creeper.text, /Электрический урон заряжает Крипера на минуту/);
-  assert.match(creeper.text, /в начале следующего хода.*20 футов огибает углы.*СЛ 12.*14 \(4к6\) урона силовым полем.*7 \(2к6\).*21 \(6к6\)/);
+  assert.match(creeper.text, /в начале следующего хода.*20 футов огибает углы.*СЛ 12.*Урон силовым полем.*14 \(4к6\) плюс 7 \(2к6\).*половину от общей суммы.*21 \(6к6\)/);
   assert.match(creeper.text, /0 хитов именно от взрыва заряженного Крипера/);
   assert.match(creeper.text, /в пределах 60 футов от видимого существа семейства кошачьих.*своего следующего хода/);
   assert.match(blaze.text, /20 футов только вертикально и может зависать/);
