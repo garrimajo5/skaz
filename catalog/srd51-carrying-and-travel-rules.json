@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:carrying-capacity",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Грузоподъёмность и перемещение груза",
+        "en": "Lifting and Carrying"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=80",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 80",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Существо может переносить до 15 фунтов за каждый пункт Силы. Максимальный вес для толкания, волочения или подъёма вдвое больше: 30 фунтов за пункт Силы.\n\nПри толкании или волочении груза тяжелее переносимого предела скорость снижается до 5 футов.\n\nКаждая категория размера выше Среднего удваивает оба предела. У Крошечного существа оба предела вдвое меньше.",
+      "links": [
+        "srd51:2014:mechanic:encumbrance-variant",
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Переносимый предел и предел толкания, волочения или подъёма различаются.",
+          "Размер существа меняет оба предела."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:encumbrance-variant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Перегрузка (вариант правила)",
+        "en": "Variant: Encumbrance"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=80",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 80",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Этот вариант применяется по договорённости за столом. При нём колонку «Сила» в таблице доспехов игнорируют.\n\nГруз тяжелее 5 × Сила снижает скорость на 10 футов. При грузе тяжелее 10 × Сила до предела грузоподъёмности включительно скорость вместо этого уменьшается на 20 футов.\n\nПри тяжёлой перегрузке проверки характеристик, броски атаки и спасброски с использованием Силы, Ловкости или Телосложения совершаются с помехой.",
+      "links": [
+        "srd51:2014:mechanic:carrying-capacity"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Вариант перегрузки использует два порога.",
+          "Помеха при тяжёлой перегрузке относится к физическим характеристикам."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:mount-and-vehicle-travel",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Путешествие верхом и на транспорте",
+        "en": "Mounts and Vehicles"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=84",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 84",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Всадник может скакать галопом около часа, проходя вдвое больше, чем за то же время при быстром темпе. Если каждые 8–10 миль можно брать свежего скакуна, такой темп удаётся дольше поддерживать. Обычно сменные животные доступны лишь в густонаселённых районах.\n\nДля повозки, кареты и другого наземного транспорта темп выбирают по обычной таблице путешествия.\n\nНа воде темп определяется скоростью судна. Штрафы быстрого темпа и преимущества медленного темпа не применяются. Некоторые суда могут идти до 24 часов в сутки в зависимости от типа судна и размера экипажа.\n\nОсобые скакуны, например пегас или грифон, и необычные средства передвижения, например ковёр-самолёт, могут двигаться быстрее.",
+      "links": [
+        "srd51:2014:mechanic:mounts-and-other-animals",
+        "srd51:2014:mechanic:travel-pace",
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Наземный транспорт использует обычный выбор темпа.",
+          "Водное путешествие ограничено скоростью судна."
+        ]
+      }
+    }
+  ]
+}
