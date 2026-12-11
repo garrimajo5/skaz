@@ -17,6 +17,9 @@ test('SRD 5.1 character origins preserve alignment, inspiration and background d
  assert.deepEqual(text('alignment').match(/\((LG|NG|CG|LN|N|CN|LE|NE|CE)\)/g), ['(LG)', '(NG)', '(CG)', '(LN)', '(N)', '(CN)', '(LE)', '(NE)', '(CE)']);
  assert.match(text('alignment'), /Без мировоззрения.+отличается от нейтрального/);
  assert.match(text('character-languages'), /Глубинная речь.*письменность в таблице не указана/);
+ const lists = text('character-languages').split(/\n(?:Стандартные|Экзотические) языки · типичные носители · письменность\n/).slice(1);
+ assert.deepEqual(lists.map(list => (list.match(/^• /gm) ?? []).length), [8, 8]);
+ assert.match(text('character-languages'), /Подземный общий · торговцы Подземья · эльфийская/);
  assert.match(text('character-languages'), /диалектах одного языка понимают друг друга/);
  assert.match(text('inspiration'), /либо есть Вдохновение, либо его нет/);
  assert.match(text('inspiration'), /бросок атаки, спасбросок или проверку характеристики.*преимущество/);
@@ -26,6 +29,8 @@ test('SRD 5.1 character origins preserve alignment, inspiration and background d
  assert.match(text('customizing-a-background'), /деньги, не бери также предложенный комплект класса/);
  assert.match(text('acolyte-background'), /Проницательность и Религия.+два на выбор.+15 зм/);
  assert.match(text('acolyte-background'), /скромную жизнь самому послушнику/);
+ assert.match(text('acolyte-background'), /Единоверцы уважают послушника.*проводить религиозные обряды своего божества/);
+ assert.match(text('acolyte-roleplay-tables'), /так долго жил при храме/);
  assert.match(text('acolyte-background'), /материальные компоненты заклинаний/);
  const suggestions = text('acolyte-roleplay-tables').split(/\n(?:Черты характера|Идеалы|Привязанности|Слабости) · к[68]\n/).slice(1);
  assert.deepEqual(suggestions.map(section => [...section.matchAll(/^(\d+)\. /gm)].map(([,number]) => Number(number))),
