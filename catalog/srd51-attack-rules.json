@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:attack-action",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Действие «Атака»",
+        "en": "Attack Action"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=93",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 93",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием «Атака» обычно совершают одну рукопашную или дистанционную атаку. Особенности вроде «Дополнительной атаки» воина позволяют совершить несколько атак в рамках того же действия.\n\nЗахват и толчок используют особые проверки. Их можно выбрать вместо одной из атак в рамках этого действия.",
+      "links": [
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:grappling",
+        "srd51:2014:mechanic:shoving"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Обычно это действие даёт одну атаку.",
+          "Особенности могут увеличить число атак в рамках того же действия."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:attack-rolls",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бросок атаки",
+        "en": "Attack Rolls"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=94",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 94",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Брось к20 и прибавь подходящие модификаторы. Если итог не меньше КД цели, атака попадает.\n\nРукопашная атака оружием обычно использует Силу, дистанционная — Ловкость. Свойства «фехтовальное» и «метательное» могут менять выбор. При атаке оружием, которым ты владеешь, прибавь бонус мастерства. При атаке заклинанием учитываются заклинательная характеристика и бонус мастерства. Для монстра используй бонус атаки из его статблока.\n\nНатуральная 1 означает промах, а натуральная 20 даёт критическое попадание независимо от КД и модификаторов.",
+      "links": [
+        "srd51:2014:mechanic:critical-hits",
+        "srd51:2014:mechanic:cover",
+        "srd51:2014:spell:fire-bolt"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Равенства с КД достаточно для попадания.",
+          "Натуральные 1 и 20 определяют попадание независимо от итоговой суммы."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:unseen-attackers-and-targets",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Невидимые атакующие и цели",
+        "en": "Unseen Attackers and Targets"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=94",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 94",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если ты не видишь цель, бросок атаки совершается с помехой. Это действует и когда ты слышишь цель, и когда угадываешь её положение. Если цель оказалась в другом месте, атака автоматически промахивается.\n\nЕсли цель не видит тебя, броски атаки по ней совершаются с преимуществом. Если ты скрыт от её зрения и слуха, сама атака выдаёт твоё местоположение после попадания или промаха.",
+      "links": [
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:mechanic:vision-light",
+        "srd51:2014:mechanic:attack-rolls"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Видимость оценивается отдельно для атакующего и цели.",
+          "Скрытый атакующий раскрывает своё положение при атаке."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranged-attacks-in-close-combat",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дистанционная атака рядом с противником",
+        "en": "Ranged Attacks in Close Combat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=95",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 95",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бросок дистанционной атаки совершается с помехой, если в пределах 5 футов от тебя есть враждебное существо, которое видит тебя и не является недееспособным. Это существо может быть любым противником рядом, даже если ты целишься в другого.\n\nПравило применяется к дистанционным атакам оружием, заклинанием или другим способом.",
+      "links": [
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:spell:fire-bolt"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Важно положение противника относительно атакующего.",
+          "Помеха применяется к дистанционному броску атаки любым способом."
+        ]
+      }
+    }
+  ]
+}
