@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:warlock-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Колдун",
+        "en": "Warlock"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=46",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 46–48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень колдуна. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях прибавляешь к максимуму 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие доспехи, простое оружие, спасброски Мудрости и Харизмы. Инструментов нет. Выбери два навыка из списка: Магия, Обман, История, Запугивание, Анализ, Природа и Религия.\n\nЕсли колдун — твой начальный класс, получаешь кожаный доспех, простое оружие и два кинжала. Дополнительно выбери лёгкий арбалет с 20 болтами или простое оружие, мешочек с компонентами или магическую фокусировку, набор учёного или подземельщика. Комплект предыстории учитывается отдельно.\n\nНа 1-м уровне выбираешь покровителя и получаешь «Магию договора». Умения покровителя открываются на 1-м, 6-м, 10-м и 14-м. Воззвания доступны со 2-го уровня, Дар договора — с 3-го. Улучшения характеристик доступны на 4-м, 8-м, 12-м, 16-м и 19-м. «Таинственный арканум» открывается на 11-м, 13-м, 15-м и 17-м, «Мастер тайн» — на 20-м.\n\nЗаклинательная характеристика — Харизма. СЛ спасброска равна 8 + бонус мастерства + модификатор Харизмы. Этот модификатор и бонус мастерства прибавляй к атаке заклинанием. Для заклинаний колдуна можно использовать магическую фокусировку по обычным правилам компонентов.\n\nНа 1-м уровне выбери два заговора и два заклинания 1-го круга из списка колдуна. Число заговоров растёт до трёх на 4-м и четырёх на 10-м уровне. Новое известное заклинание должно быть доступно по кругу ячейки из таблицы колдуна. Получая уровень колдуна, можешь заменить одно известное заклинание колдуна на другое из списка класса, подходящее по кругу.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:spell-components",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-eldritch-master",
+        "srd51:2014:mechanic:warlock-level-progression",
+        "srd51:2014:mechanic:warlock-mystic-arcanum",
+        "srd51:2014:mechanic:warlock-pact-boon"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кость хитов к8 · Харизма для заклинаний",
+          "Воззвания на 2-м уровне, Дар договора на 3-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-pact-boon",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дар договора",
+        "en": "Pact Boon"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=47",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 47–48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне колдун выбирает один из трёх Даров договора, описанных в SRD 5.1. Договор цепи даёт ритуальный «Поиск фамильяра», Договор клинка — договорное оружие, Договор гримуара — Книгу теней с заговорами. Открой карточку выбранного дара для полных условий. Некоторые воззвания требуют конкретного дара.",
+      "links": [
+        "srd51:2014:mechanic:pact-of-the-chain",
+        "srd51:2014:mechanic:warlock-class",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-pact-of-the-blade",
+        "srd51:2014:mechanic:warlock-pact-of-the-tome"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "3-й уровень колдуна · один из трёх даров"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-pact-of-the-blade",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Договор клинка",
+        "en": "Pact of the Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=47",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 47–48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием можешь создать оружие договора в свободной руке. При каждом таком создании выбирай форму рукопашного оружия. Пока держишь это оружие, владеешь им. Для преодоления сопротивления и иммунитета к немагическим атакам и урону оно считается магическим.\n\nОружие исчезает, если не менее 1 минуты находится дальше 5 футов от тебя. Оно также исчезает при повторном применении особенности, при твоей смерти или если ты его убираешь. Убирать оружие можно без действия.\n\nЗа 1 час можешь провести ритуал связи, держа одно магическое оружие. Ритуал допустим во время короткого отдыха. Артефакт или разумное оружие так связать нельзя. Связанное оружие при убирании переносится во внепространственное место и затем появляется при создании оружия договора.\n\nСвязь прекращается при смерти, часовом ритуале над другим оружием или часовом ритуале разрыва. Если в это время оружие находилось во внепространственном месте, оно появляется у твоих ног.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:warlock-pact-boon",
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Создание действием в свободной руке",
+          "Связь с одним магическим оружием за 1 час"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-pact-of-the-tome",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Договор гримуара",
+        "en": "Pact of the Tome"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Получаешь от покровителя Книгу теней. Выбери три заговора из любых классовых списков. Их можно взять из разных списков. Пока книга при тебе, эти заговоры доступны по желанию и не занимают места среди известных заговоров. Даже взятые из другого списка считаются для тебя заклинаниями колдуна.\n\nЕсли книга потеряна, за 1 час можно провести церемонию, чтобы покровитель выдал замену. Это можно сделать во время короткого или продолжительного отдыха. Церемония уничтожает прежнюю книгу. Когда ты умираешь, Книга теней обращается в пепел.\n\nЧтобы добавлять в Книгу теней ритуалы по отдельному правилу, смотри воззвание «Книга древних тайн».",
+      "links": [
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:warlock-book-of-ancient-secrets",
+        "srd51:2014:mechanic:warlock-pact-boon"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Три заговора из любых классовых списков",
+          "Часовая церемония заменяет утраченную книгу"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-eldritch-invocations",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Таинственные воззвания колдуна",
+        "en": "Eldritch Invocations"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=47",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 47–48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 2-м уровне колдуна выбери два воззвания. Общее число известных воззваний становится 3 на 5-м уровне, 4 на 7-м, 5 на 9-м, 6 на 12-м, 7 на 15-м и 8 на 18-м. Получая уровень колдуна, можешь заменить одно известное воззвание на другое, которое доступно на новом уровне.\n\nЕсли у воззвания есть требование, его можно выбрать начиная с того же уровня, на котором ты выполняешь требование. Под уровнем в требованиях имеется в виду уровень колдуна. Некоторые варианты требуют известный заговор или определённый Дар договора. Проверь описание выбранного воззвания.",
+      "links": [
+        "srd51:2014:mechanic:warlock-book-of-ancient-secrets",
+        "srd51:2014:mechanic:warlock-class",
+        "srd51:2014:mechanic:warlock-pact-boon"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Два воззвания на 2-м уровне",
+          "Требуемый уровень — уровень колдуна"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-book-of-ancient-secrets",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Книга древних тайн",
+        "en": "Book of Ancient Secrets"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48–49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: Договор гримуара. Выбери два заклинания 1-го круга с отметкой «ритуал» из любых классовых списков. Они появляются в Книге теней и не занимают места среди известных заклинаний. Держа книгу, можешь сотворять их ритуалом. Обычным способом они доступны только если выучены отдельно. Известное заклинание самого колдуна с отметкой «ритуал» тоже можно сотворить ритуалом.\n\nНайденное ритуальное заклинание можно вписать, если его круг не выше половины уровня колдуна с округлением вверх. Каждый круг переписываемого заклинания требует 2 часа времени и 50 зм на редкие чернила.",
+      "links": [
+        "srd51:2014:mechanic:ritual-casting",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-pact-of-the-tome"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Договор гримуара · два ритуала 1-го круга",
+          "Найденный ритуал: 2 часа и 50 зм за круг"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-mystic-arcanum",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Таинственный арканум",
+        "en": "Mystic Arcanum"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 11-м уровне выбери заклинание колдуна 6-го круга. На 13-м выбираешь ещё одно 7-го круга, на 15-м — 8-го, на 17-м — 9-го. Это отдельные заклинания из списка колдуна.\n\nКаждое выбранное заклинание можно один раз сотворить этой особенностью без траты ячейки. Все применения арканумов восстанавливаются после продолжительного отдыха.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-class"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Выборы на уровнях колдуна 11, 13, 15 и 17",
+          "По одному применению до продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-eldritch-master",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мастер тайн колдуна",
+        "en": "Eldritch Master"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне можешь потратить 1 минуту на обращение к покровителю, чтобы восстановить все потраченные ячейки Магии договора. После такого восстановления эта особенность снова доступна после продолжительного отдыха.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-class"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "20-й уровень · 1 минута на восстановление ячеек Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Таблица уровней колдуна",
+        "en": "Warlock Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=46",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 46",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Уровень в первой колонке — уровень колдуна. Бонус мастерства в таблице рассчитан для одноклассового колдуна. При мультиклассе его определяет общий уровень персонажа. Число известных заклинаний не включает заговоры. Все ячейки Магии договора в одной строке имеют указанный круг и восстанавливаются по отдельному правилу. Ячейки другого класса и применения «Таинственного арканума» в эту таблицу не входят.\n\nУровень / мастерство / заговоры / известные заклинания / ячейки договора / круг ячеек / воззвания\n1 / +2 / 2 / 2 / 1 / 1 / 0\n2 / +2 / 2 / 3 / 2 / 1 / 2\n3 / +2 / 2 / 4 / 2 / 2 / 2\n4 / +2 / 3 / 5 / 2 / 2 / 2\n5 / +3 / 3 / 6 / 2 / 3 / 3\n6 / +3 / 3 / 7 / 2 / 3 / 3\n7 / +3 / 3 / 8 / 2 / 4 / 4\n8 / +3 / 3 / 9 / 2 / 4 / 4\n9 / +4 / 3 / 10 / 2 / 5 / 5\n10 / +4 / 4 / 10 / 2 / 5 / 5\n11 / +4 / 4 / 11 / 3 / 5 / 5\n12 / +4 / 4 / 11 / 3 / 5 / 6\n13 / +5 / 4 / 12 / 3 / 5 / 6\n14 / +5 / 4 / 12 / 3 / 5 / 6\n15 / +5 / 4 / 13 / 3 / 5 / 7\n16 / +5 / 4 / 13 / 3 / 5 / 7\n17 / +6 / 4 / 14 / 4 / 5 / 7\n18 / +6 / 4 / 14 / 4 / 5 / 8\n19 / +6 / 4 / 15 / 4 / 5 / 8\n20 / +6 / 4 / 15 / 4 / 5 / 8",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:warlock-class",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-mystic-arcanum"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "20 уровней колдуна",
+          "Все ячейки Магии договора в строке одного круга"
+        ]
+      }
+    }
+  ]
+}
