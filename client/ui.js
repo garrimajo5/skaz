@@ -39,7 +39,8 @@ const SkazUI = (()=>{
   return {self:'На себя',touch:'Касание',sight,unlimited:'Не ограничена',special:'Особая'}[range?.type]||'';
  }
  const equipmentPrice=copper=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(copper/100)+' зм';
- const equipmentWeight=pounds=>new Intl.NumberFormat('ru-RU').format(pounds)+' фнт';
+ const equipmentNumber=new Intl.NumberFormat('ru-RU');
+ const equipmentWeight=pounds=>equipmentNumber.format(pounds)+' фнт';
  function ordinaryArmorFacts(armor){
   const {kind,value,dexterityMode,dexterityCap}=armor.armorClass;
   const modifier={
@@ -98,7 +99,24 @@ const SkazUI = (()=>{
   const facts=[['Цена',price],['Вес',weight]];
   return {category,price,primary:tool.weightLb===null?'Вес не указан':weight,summaryFacts:facts,facts};
  }
+ function ordinaryGearFacts(gear){
+  const price=equipmentPrice(gear.priceCp);
+  const knownWeight=gear.weightLb!==null;
+  const weight=knownWeight?equipmentWeight(gear.weightLb)+(gear.fillState==='full'?' (в полном виде)':''):'Не указан';
+  const summaryFacts=[['Цена',price],['Вес',weight]];
+  const facts=[...summaryFacts];
+  if(gear.capacity){
+   const {relationship,dimensions}=gear.capacity;
+   const units={'cubic-foot':'куб. фт',pound:'фнт',gallon:'гал.',pint:'пинт.','fluid-ounce':'жидк. унц.'};
+   const contents={liquid:' жидкости',solid:' твёрдого груза'};
+   const measurements=dimensions.map(({amount,unit,content})=>equipmentNumber.format(amount)+' '+units[unit]
+    +(relationship==='alternative-content'?contents[content]:''));
+   facts.push(['Вместимость',measurements.join(relationship==='alternative-content'?' или ':' / ')]);
+  }
+  return {category:'Походное снаряжение',price,primary:knownWeight?weight:'Вес не указан',summaryFacts,facts};
+ }
  function ordinaryEquipmentFacts(item){
+  if(item?.ordinaryGear)return ordinaryGearFacts(item.ordinaryGear);
   if(item?.ordinaryArmor)return ordinaryArmorFacts(item.ordinaryArmor);
   if(item?.ordinaryWeapon)return ordinaryWeaponFacts(item.ordinaryWeapon);
   if(item?.ordinaryTool)return ordinaryToolFacts(item.ordinaryTool);

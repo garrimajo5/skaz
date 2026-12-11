@@ -58,3 +58,29 @@ test('inventory reads ordinary tool estimates and retains an unlisted weight',()
   assert.doesNotMatch(html,/Редкость|Настройка:/,key);
  }
 });
+
+test('gear uses the same price and weight in catalog previews and inventory, with distinct capacity formats',()=>{
+ const pack=JSON.parse(readFileSync(new URL('../catalog/srd51-ordinary-adventuring-gear.json',import.meta.url),'utf8'));
+ const cases=[
+  ['paper-sheet','0,2 зм','Не указан',null],
+  ['waterskin','0,2 зм','5 фнт (в полном виде)','4 пинт.'],
+  ['backpack','2 зм','5 фнт','1 куб. фт / 30 фнт'],
+  ['barrel','2 зм','70 фнт','40 гал. жидкости или 4 куб. фт твёрдого груза'],
+ ];
+ let html='';
+ const context=vm.createContext({URL,esc:String,page:'play',contextKey:()=>'hero',snapshotKey:()=>'hero:0',
+  state:{profile:{name:'Hero'}},modal:value=>{html=value;},$:()=>({})});
+ vm.runInContext(ui+'\n'+reader,context);
+ for(const [key,price,weight,capacity] of cases){
+  context.item={quantity:1,entry:pack.entries.find(({id})=>id==='srd51:2014:item:'+key)};
+  const summary=vm.runInContext('SkazUI.ordinaryEquipmentFacts(item.entry.item)',context);
+  assert.deepEqual(JSON.parse(JSON.stringify(summary.summaryFacts)),[['Цена',price],['Вес',weight]],key);
+  vm.runInContext('readInventoryItem(item)',context);
+  assert.ok(html.includes('<h3>Походное снаряжение</h3>'),key);
+  assert.ok(html.includes('<dt>Цена</dt><dd>'+price+'</dd>'),key);
+  assert.ok(html.includes('<dt>Вес</dt><dd>'+weight+'</dd>'),key);
+  if(capacity)assert.ok(html.includes('<dt>Вместимость</dt><dd>'+capacity+'</dd>'),key);
+  else assert.doesNotMatch(html,/Вместимость/,key);
+  assert.doesNotMatch(html,/Редкость|Настройка:/,key);
+ }
+});
