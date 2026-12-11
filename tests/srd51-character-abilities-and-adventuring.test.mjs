@@ -18,11 +18,12 @@ test('ability and adventuring rules preserve score, hiding, object and downtime 
  }
  assert.match(modifiers, /10 и 11 → 0, 12 и 13 → \+1/);
  assert.match(modifiers, /−0,5 округляется до −1/);
+ assert.match(modifiers, /18 — обычный верхний предел.*до 20.*до 30/);
  assert.match(get('strength-checks').text, /Сила \(Атлетика\).*лазании, прыжке или плавании/);
- assert.match(get('dexterity-checks').text, /фехтовальное.*для обоих бросков.*Инициатива.*проверка Ловкости/s);
- const hiding = get('hiding-and-detection').text;
- assert.match(hiding, /активно ищет.*пассивную Мудрость \(Внимательность\)/);
- assert.match(hiding, /Шум выдаёт.*Невидимость позволяет попытаться.*следы и звуки/s);
+ const dexterity = get('dexterity-checks');
+ assert.match(dexterity.text, /обычно прибавляют модификатор Ловкости.*фехтовальное.*Силу или Ловкость для обоих бросков.*дротика.*Инициатива.*проверка Ловкости/s);
+ assert.ok(dexterity.links.includes('srd51:2014:mechanic:hide-action'));
+ assert.ok(dexterity.links.includes('srd51:2014:item:dart'));
  assert.match(get('constitution-checks').text, /с первого уровня.*прибавь 3 хита.*максимум снижается на 7/s);
  for (const [slug, skills] of Object.entries({
   'intelligence-checks':['Магия','История','Анализ','Природа','Религия'],
@@ -43,14 +44,14 @@ test('ability and adventuring rules preserve score, hiding, object and downtime 
  assert.match(get('downtime-researching').text, /Мастер определяет, доступны ли сведения.*1 зм сверх обычных расходов/s);
  assert.match(get('downtime-training').text, /язык или получить владение.*наставника.*250 дней и стоит 1 зм в день/s);
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
-  ["#page=76","#page=79","#page=80","#page=80","#page=81","#page=81","#page=82","#page=82","#page=84","#page=84","#page=87","#page=88","#page=88","#page=88","#page=88","#page=89","#page=89"]);
+  ["#page=76","#page=79","#page=80","#page=81","#page=81","#page=82","#page=82","#page=84","#page=84","#page=87","#page=88","#page=88","#page=88","#page=88","#page=89","#page=89"]);
 });
 
 test('pinned SRD chapters map headings to existing reading paths without claiming wider coverage', () => {
  const audit = read('srd51-character-abilities-and-adventuring.coverage.json');
  assert.equal(audit.ruleset, '5e-2014');
  assert.equal(audit.sourceSha256, '2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0');
- assert.equal(audit.expectedSubsetCount, 17);
+ assert.equal(audit.expectedSubsetCount, 16);
  assert.deepEqual(audit.entries.map(({ id, nameEn, pages }) => [id, nameEn, pages[0]]),
   cards.map(({ id, name, source }) => [id, name.en, Number(new URL(source.url).hash.slice(6))]));
  const published = new Map([...bundledCatalog().bundle.entries, ...reviewedSupplementalReferences()]
@@ -79,6 +80,11 @@ test('pinned SRD chapters map headings to existing reading paths without claimin
   ['Using Ability Scores', 76, 83, 40, 1],
   ['Adventuring', 84, 89, 28, 2],
  ]);
+ const abilityHeadings = audit.headingScopes[0].headings;
+ assert.deepEqual(abilityHeadings.find(({ title }) => title === 'Hiding').paths, [
+  'srd51:2014:mechanic:hide-action',
+  'srd51:2014:mechanic:passive-checks',
+ ]);
  for (const { id } of cards) assert.ok(cited.has(id), id);
 });
 
@@ -102,8 +108,8 @@ test('ability and adventuring references have bilingual search and readable link
  }
  store.catalog.importEntries({ schemaVersion: 1, entries: dependencies }, { apply: true });
  const before = store.read();
- assert.equal(store.catalog.importEntries(pack, { apply: true }).added, 17);
- assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 17);
+ assert.equal(store.catalog.importEntries(pack, { apply: true }).added, 16);
+ assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 16);
  for (const card of cards) {
   assert.ok(isReviewedCatalogEntry(card));
   for (const q of Object.values(card.name)) {
