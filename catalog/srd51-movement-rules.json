@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:breaking-up-your-move",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Разделение перемещения",
+        "en": "Breaking Up Your Move"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=91",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 91",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В свой ход можешь использовать часть скорости до действия, а остаток после него. При скорости 30 футов можно пройти 10 футов, совершить действие, затем пройти ещё 20 футов.\n\nЕсли одно действие включает несколько атак оружием, можно перемещаться между этими атаками. Движение перед действием, между атаками и после действия расходует одно и то же перемещение.",
+      "links": [
+        "srd51:2014:mechanic:your-turn",
+        "srd51:2014:mechanic:using-different-speeds",
+        "srd51:2014:mechanic:difficult-terrain"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Движение можно делить на части до и после действия.",
+          "Перемещение возможно между атаками оружием в одном действии."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:using-different-speeds",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование разных скоростей",
+        "en": "Using Different Speeds"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=91",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 91",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если у тебя несколько скоростей, например ходьбы и полёта, можешь переключаться между ними во время перемещения. При каждой смене вычти из новой скорости всё расстояние, которое уже прошёл в этот ход. Остаток показывает, сколько ещё можешь переместиться с этой скоростью. Если он равен 0 или меньше, в этом перемещении воспользоваться этой скоростью не получится.\n\nПри скорости ходьбы 30 и полёта 60 футов можно пролететь 20, пройти 10 и пролететь ещё 30 футов.",
+      "links": [
+        "srd51:2014:mechanic:breaking-up-your-move",
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:spell:fly"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "При смене скорости учитывается всё уже пройденное расстояние.",
+          "Смена скорости не даёт нового запаса перемещения."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:prone-movement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Движение лёжа и подъём",
+        "en": "Being Prone"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=91",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 91–92",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Упасть ничком можно без расхода перемещения. Встать стоит половину скорости. Если скорость равна 0 или оставшегося перемещения недостаточно, встать не получится.\n\nПока лежишь ничком, для движения можно ползти или использовать магию, например телепортацию. Каждый фут ползком стоит один дополнительный фут перемещения. В труднопроходимой местности один фут ползком обходится в три фута перемещения.",
+      "links": [
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:climbing-swimming"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Подъём расходует половину скорости.",
+          "Ползание в труднопроходимой местности расходует три фута движения за фут."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:moving-around-other-creatures",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Перемещение через пространство существ",
+        "en": "Moving Around Other Creatures"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=92",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 92",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Через пространство невраждебного существа можно пройти. Через пространство враждебного существа можно пройти, только если оно на две или больше категории размера крупнее либо мельче тебя.\n\nПространство другого существа считается для тебя труднопроходимой местностью. Добровольно закончить перемещение в чужом пространстве нельзя, независимо от отношения существа. Выход из досягаемости противника при перемещении подчиняется правилу провоцированной атаки.",
+      "links": [
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:opportunity-attacks",
+        "srd51:2014:mechanic:your-turn"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Через пространство противника проходят при разнице минимум двух категорий размера.",
+          "Пройти через чужое пространство и добровольно закончить в нём движение — разные случаи."
+        ]
+      }
+    }
+  ]
+}
