@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:burglars-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор взломщика",
+        "en": "Burglar’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рюкзак, мешочек с 1000 металлических шариков, 10 футов бечёвки, колокольчик, 5 свечей, ломик, молоток, 10 шлямбуров, закрытый фонарь, 2 фляги масла, рацион на 5 дней, трутница и бурдюк. Снаружи закреплены 50 футов пеньковой верёвки.",
+      "links": [
+        "srd51:2014:item:backpack",
+        "srd51:2014:item:ball-bearings-bag-1000",
+        "srd51:2014:item:bell",
+        "srd51:2014:item:candle",
+        "srd51:2014:item:crowbar",
+        "srd51:2014:item:hammer",
+        "srd51:2014:item:hempen-rope-50-feet",
+        "srd51:2014:item:hooded-lantern",
+        "srd51:2014:item:oil-flask",
+        "srd51:2014:item:piton",
+        "srd51:2014:item:rations-one-day",
+        "srd51:2014:item:tinderbox",
+        "srd51:2014:item:waterskin"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1600,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:diplomats-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор дипломата",
+        "en": "Diplomat’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сундук, 2 тубуса для карт и свитков, комплект нарядной одежды, бутылочка чернил, писчее перо, лампа, 2 фляги масла, 5 листов бумаги, флакон духов, воск для печатей и мыло.",
+      "links": [
+        "srd51:2014:item:chest",
+        "srd51:2014:item:fine-clothes",
+        "srd51:2014:item:ink-pen",
+        "srd51:2014:item:lamp",
+        "srd51:2014:item:map-or-scroll-case",
+        "srd51:2014:item:oil-flask",
+        "srd51:2014:item:paper-sheet",
+        "srd51:2014:item:perfume-vial",
+        "srd51:2014:item:sealing-wax",
+        "srd51:2014:item:soap"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 3900,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dungeoneers-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор исследователя подземелий",
+        "en": "Dungeoneer’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рюкзак, ломик, молоток, 10 шлямбуров, 10 факелов, трутница, рацион на 10 дней и бурдюк. Снаружи закреплены 50 футов пеньковой верёвки.",
+      "links": [
+        "srd51:2014:item:backpack",
+        "srd51:2014:item:crowbar",
+        "srd51:2014:item:hammer",
+        "srd51:2014:item:hempen-rope-50-feet",
+        "srd51:2014:item:piton",
+        "srd51:2014:item:rations-one-day",
+        "srd51:2014:item:tinderbox",
+        "srd51:2014:item:torch",
+        "srd51:2014:item:waterskin"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1200,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:entertainers-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор артиста",
+        "en": "Entertainer’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рюкзак, спальник, 2 костюма, 5 свечей, рацион на 5 дней, бурдюк и набор для грима.",
+      "links": [
+        "srd51:2014:item:backpack",
+        "srd51:2014:item:bedroll",
+        "srd51:2014:item:candle",
+        "srd51:2014:item:costume-clothes",
+        "srd51:2014:item:disguise-kit",
+        "srd51:2014:item:rations-one-day",
+        "srd51:2014:item:waterskin"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 4000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:explorers-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор путешественника",
+        "en": "Explorer’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рюкзак, спальник, столовый набор, трутница, 10 факелов, рацион на 10 дней и бурдюк. Снаружи закреплены 50 футов пеньковой верёвки.",
+      "links": [
+        "srd51:2014:item:backpack",
+        "srd51:2014:item:bedroll",
+        "srd51:2014:item:hempen-rope-50-feet",
+        "srd51:2014:item:mess-kit",
+        "srd51:2014:item:rations-one-day",
+        "srd51:2014:item:tinderbox",
+        "srd51:2014:item:torch",
+        "srd51:2014:item:waterskin"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:priests-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор священника",
+        "en": "Priest’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рюкзак, одеяло, 10 свечей, трутница, ящик для пожертвований, 2 бруска благовоний, кадило, облачение, рацион на 2 дня и бурдюк.",
+      "links": [
+        "srd51:2014:item:backpack",
+        "srd51:2014:item:blanket",
+        "srd51:2014:item:candle",
+        "srd51:2014:item:rations-one-day",
+        "srd51:2014:item:tinderbox",
+        "srd51:2014:item:waterskin"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1900,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:scholars-pack",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор учёного",
+        "en": "Scholar’s Pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рюкзак, книга знаний, бутылочка чернил, писчее перо, 10 листов пергамента, небольшой мешочек песка и маленький нож.",
+      "links": [
+        "srd51:2014:item:backpack",
+        "srd51:2014:item:ink-pen",
+        "srd51:2014:item:parchment-sheet"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 4000,
+          "weightLb": null,
+          "fillState": "not-specified"
+        }
+      }
+    }
+  ]
+}
