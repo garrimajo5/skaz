@@ -10,6 +10,14 @@ import {gunzipSync} from 'node:zlib';
 import {setTimeout as delay} from 'node:timers/promises';
 const nginx=process.env.SKAZ_NGINX||'nginx';let available=process.platform!=='win32';
 if(available)try{execFileSync(nginx,['-v'],{stdio:'ignore'});}catch{available=false;}
+function useFixtureUpstream(routes, port){
+ return routes.replaceAll(/127\.0\.0\.1:417[37]\b/g, '127.0.0.1:'+port);
+}
+test('loopback fixture substitutes each upstream once even when the new port shares a prefix',()=>{
+ const routes='http://127.0.0.1:4177; http://127.0.0.1:4173; http://127.0.0.1:41739;';
+ const expected='http://127.0.0.1:41731; http://127.0.0.1:41731; http://127.0.0.1:41739;';
+ assert.equal(useFixtureUpstream(routes,41731),expected);
+});
 for(const file of ['nginx-auth-check.conf.example','nginx.conf.example'])test(file+' cold static burst runs concurrently without consuming the API budget',{skip:!available},async t=>{
  const root=mkdtempSync(join(tmpdir(),'skaz-static-parallel-')),seen=[];let active=0,peak=0;
  const body='synthetic shared response\n'.repeat(96);
@@ -28,7 +36,7 @@ for(const file of ['nginx-auth-check.conf.example','nginx.conf.example'])test(fi
  const staticBlock=template.slice(template.indexOf('    location ~'),template.lastIndexOf('    location / {'));
  assert.match(staticBlock,/zone=skaz_static burst=160 nodelay;/);
  const ordinary=template.slice(template.lastIndexOf('    location / {'),template.lastIndexOf('}'));
- const routes=(staticBlock+ordinary).replaceAll('127.0.0.1:4177','127.0.0.1:'+backend.address().port).replaceAll('127.0.0.1:4173','127.0.0.1:'+backend.address().port);
+ const routes=useFixtureUpstream(staticBlock+ordinary,backend.address().port);
  const config=`pid ${root}/nginx.pid; error_log ${root}/error.log; events {} http { access_log off; client_body_temp_path ${root}/body; proxy_temp_path ${root}/proxy; limit_req_zone $binary_remote_addr zone=skaz_requests:10m rate=10r/s; limit_req_zone $binary_remote_addr zone=skaz_static:10m rate=100r/s; server { listen 127.0.0.1:${port}; auth_basic "fixture"; auth_basic_user_file ${root}/passwords; ${routes} } }`;
  writeFileSync(join(root,'nginx.conf'),config);execFileSync(nginx,['-t','-p',root,'-c',join(root,'nginx.conf')],{stdio:'pipe'});
  const child=spawn(nginx,['-p',root,'-c',join(root,'nginx.conf'),'-g','daemon off; master_process off;'],{stdio:'ignore'});
