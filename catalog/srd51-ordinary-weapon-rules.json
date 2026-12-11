@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:weapon-proficiency",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Владение оружием",
+        "en": "Weapon Proficiency"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–65",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение оружием позволяет добавить бонус мастерства к броску атаки этим оружием. Применяется владение конкретным оружием или группой, в которую оно входит.\n\nПерсонаж может атаковать оружием, которым не владеет. В таком случае бросок атаки выполняется без бонуса мастерства. Само владение не прибавляет бонус мастерства к урону.",
+      "links": [
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:ranged-weapon-properties"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Владение даёт бонус мастерства к атаке оружием.",
+          "Бросок урона не получает бонуса от владения."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:melee-weapon-properties",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Свойства рукопашного оружия",
+        "en": "Melee Weapon Properties"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–65",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Фехтовальное оружие позволяет выбрать Силу или Ловкость. Для атаки и урона используй одну и ту же выбранную характеристику.\n\nЛёгкое оружие подходит для боя двумя оружиями. Возможность дополнительной атаки определяется правилами боя двумя оружиями.\n\nТяжёлое оружие по SRD 5.1 даёт Маленькому существу помеху при атаке. Досягаемость увеличивается на 5 футов для атак этим оружием и определения досягаемости провоцированных атак им.\n\nДвуручное оружие требует обеих рук при атаке. Универсальное можно использовать одной или двумя руками. Формула в скобках относится к рукопашной атаке двумя руками.\n\nОсобые условия длинного копья смотри в его карточке. Правила метания описаны отдельно.",
+      "links": [
+        "srd51:2014:item:dagger",
+        "srd51:2014:item:greatsword",
+        "srd51:2014:item:lance",
+        "srd51:2014:item:longsword",
+        "srd51:2014:mechanic:ranged-weapon-properties"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Фехтовальное оружие использует одну характеристику для атаки и урона.",
+          "Досягаемость оружия увеличивается на 5 футов для его атак.",
+          "Двуручная формула универсального оружия применяется к рукопашной атаке."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranged-weapon-properties",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дальность и боеприпасы",
+        "en": "Range and Ammunition"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–65",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "У дальности два значения в футах. Первое задаёт нормальную дальность, второе — предельную. Дальше нормальной дальности атака получает помеху. За предельной дальностью атака выходит за рамки обычного правила.\n\nДистанционная атака оружием со свойством «Боеприпасы» расходует один боеприпас. Его доставание входит в атаку. При зарядке одноручного оружия нужна свободная рука. Минута поиска после боя позволяет вернуть половину потраченных боеприпасов.\n\nТакое оружие при атаке в ближнем бою считается импровизированным. Чтобы нанести урон пращой в ближнем бою, её нужно зарядить.\n\nОружие со свойством «Перезарядка» выпускает один боеприпас, когда для стрельбы используется действие, бонусное действие или реакция, независимо от числа доступных атак.\n\nМетательное оружие позволяет атаковать на расстоянии. Если оно относится к рукопашному, для атаки и урона выбирается та же характеристика, которая подходит этому оружию в ближнем бою. У ручного топора это Сила, у фехтовального кинжала можно выбрать Силу или Ловкость. Особые условия сети описаны в её карточке.",
+      "links": [
+        "legacy:2014:mechanic:ammunition-one-handed-loading",
+        "srd51:2014:item:light-crossbow",
+        "srd51:2014:item:net",
+        "srd51:2014:item:sling",
+        "srd51:2014:mechanic:improvised-weapons"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "За нормальной дальностью действует помеха до предельной дальности.",
+          "Перезарядка ограничивает один выстрел за действие, бонусное действие или реакцию.",
+          "Рукопашное метательное оружие сохраняет свои правила выбора характеристики."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:improvised-weapons",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Импровизированное оружие",
+        "en": "Improvised Weapons"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=65",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–65",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Предмет, который можно держать одной или двумя руками, может служить импровизированным оружием. Если он похож на обычное оружие, мастер может использовать параметры похожего оружия и соответствующее владение.\n\nДля предмета без близкого аналога мастер выбирает тип урона, а урон составляет 1к4. Дистанционное оружие в ближнем бою и метание рукопашного оружия без метательного свойства также используют 1к4. Нормальная и предельная дальность импровизированного метания составляют 20 и 60 футов.",
+      "links": [
+        "srd51:2014:item:club",
+        "srd51:2014:mechanic:ranged-weapon-properties"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Для импровизированного оружия без близкого аналога используется 1к4.",
+          "Импровизированное метание имеет дальность 20/60 футов."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:silvered-weapons",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Посеребрённое оружие",
+        "en": "Silvered Weapons"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=65",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–65",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Посеребрить одно оружие или десять боеприпасов можно за 100 зм. Цена покрывает серебро и работу.\n\nПри попадании учитывай описание защиты существа. Некоторые защиты от немагического оружия предусматривают исключение для серебра. Само посеребрение оставляет оружие немагическим.",
+      "links": [
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Посеребрение одного оружия или десяти боеприпасов стоит 100 зм.",
+          "Эффект серебра зависит от защиты цели."
+        ]
+      }
+    }
+  ]
+}
