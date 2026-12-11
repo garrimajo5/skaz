@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:bit-and-bridle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Удила и уздечка",
+        "en": "Bit and bridle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Упряжь для управления скакуном.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 200,
+          "weightLb": 1,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:exotic-saddle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Экзотическое седло",
+        "en": "Saddle, exotic"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "По обычному правилу для водного или летающего скакуна требуется экзотическое седло.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 6000,
+          "weightLb": 40,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:military-saddle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Военное седло",
+        "en": "Saddle, military"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Даёт преимущество на проверку, когда всадник пытается остаться в седле.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 2000,
+          "weightLb": 30,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pack-saddle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Вьючное седло",
+        "en": "Saddle, pack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Седло для крепления груза на вьючном животном.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 500,
+          "weightLb": 15,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:riding-saddle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Верховое седло",
+        "en": "Saddle, riding"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Седло для верховой езды.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 1000,
+          "weightLb": 25,
+          "fillState": "not-specified"
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:saddlebags",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Седельные сумки",
+        "en": "Saddlebags"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сумки для груза, которые крепятся к седлу.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "gear",
+        "attunement": false,
+        "ordinaryGear": {
+          "priceCp": 400,
+          "weightLb": 8,
+          "fillState": "not-specified"
+        }
+      }
+    }
+  ]
+}
