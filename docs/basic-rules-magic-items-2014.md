@@ -1,6 +1,6 @@
 # Предметы открытой главы Basic Rules 2014 · #77
 
-В [Magic Item Descriptions](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MagicItemDescriptions) зафиксировано 240 заголовков. [Реестр](../catalog/basic-rules-2014-magic-items.json) связывает их с 286 карточками СКАЗ. Одиннадцать заголовков объединяют варианты, например варианты боеприпасов и Камня Йоун. Keoghtom’s Ointment соответствует Restorative Ointment из SRD. Числа описывают эту главу, общий знаменатель каталога 2014 ещё сверяется.
+В [Magic Item Descriptions](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/magic-items#MagicItemDescriptions) зафиксировано 240 заголовков. [Реестр](../catalog/basic-rules-2014-magic-items.json) связывает их с 286 карточками СКАЗ. Одиннадцать заголовков объединяют варианты, например варианты боеприпасов и Камня Йоун. Keoghtom’s Ointment соответствует Restorative Ointment из SRD. Счётчики относятся к заголовкам и вариантам в установленных карточках. Подробный текст в этой партии сверялся для фигурок. Общий знаменатель каталога 2014 ещё сверяется. [Проверка рабочего выпуска](https://github.com/garrimajo5/skaz/issues/77#issuecomment-7606367893).
 
 ## Фигурки чудесной силы
 
