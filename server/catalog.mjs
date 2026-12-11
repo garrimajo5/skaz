@@ -107,7 +107,7 @@ function matchesDamageType(entry, candidates) {
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
 const artifactTypes = ['armor', 'ring', 'rod', 'staff', 'wand', 'weapon', 'wondrous', 'other'];
-const equipmentTypes = {item: itemTypes, artifact: artifactTypes};
+const equipmentTypes = {item: [...itemTypes, 'tool'], artifact: artifactTypes};
 const equipmentDetails = entry => entry.item ?? entry.artifact;
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
@@ -316,8 +316,23 @@ function ordinaryWeapon(weapon) {
   }
   return {category, priceCp, weightLb, damage, properties};
 }
+function ordinaryTool(tool) {
+  object(tool, ['category', 'priceCp', 'weightLb']);
+  const {category, priceCp, weightLb} = tool;
+  if (!['artisan', 'gaming', 'musical', 'kit'].includes(category)) fail('Неизвестная категория инструментов');
+  if (!Number.isSafeInteger(priceCp) || priceCp < 0 ||
+      (weightLb !== null && (!Number.isFinite(weightLb) || weightLb < 0))) fail('Неверные цена или вес инструментов');
+  return {category, priceCp, weightLb};
+}
 function item(value) {
-  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon']);
+  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool']);
+  if (value.ordinaryTool !== undefined) {
+    if (value.type !== 'tool' || value.attunement !== false ||
+        ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon'].some(key => value[key] !== undefined)) {
+      fail('Обычные инструменты должны иметь тип tool и собственные свойства');
+    }
+    return {type: 'tool', attunement: false, ordinaryTool: ordinaryTool(value.ordinaryTool)};
+  }
   if (value.ordinaryWeapon !== undefined) {
     if (value.type !== 'weapon' || value.attunement !== false ||
         ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor'].some(key => value[key] !== undefined)) {

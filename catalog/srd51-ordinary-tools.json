@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:thieves-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Воровские инструменты",
+        "en": "Thieves’ tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментами позволяет применять бонус мастерства к игровым проверкам открытия замков и обезвреживания ловушек.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "kit",
+          "priceCp": 2500,
+          "weightLb": 1
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:alchemists-supplies",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты алхимика",
+        "en": "Alchemist’s supplies"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 5000,
+          "weightLb": 8
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:potters-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты гончара",
+        "en": "Potter’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 1000,
+          "weightLb": 3
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:playing-card-set",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Карты",
+        "en": "Playing card set"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение этим набором позволяет применять бонус мастерства к проверкам игры с ним. У разных наборов отдельные владения.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "gaming",
+          "priceCp": 50,
+          "weightLb": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:calligraphers-supplies",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты каллиграфа",
+        "en": "Calligrapher’s supplies"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 1000,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dice-set",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кости",
+        "en": "Dice set"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение этим набором позволяет применять бонус мастерства к проверкам игры с ним. У разных наборов отдельные владения.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "gaming",
+          "priceCp": 10,
+          "weightLb": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:masons-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты каменщика",
+        "en": "Mason’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 1000,
+          "weightLb": 8
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cartographers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты картографа",
+        "en": "Cartographer’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 1500,
+          "weightLb": 6
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:navigators-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты навигатора",
+        "en": "Navigator’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Набор помогает проложить морской курс и читать навигационные карты. Владение применяется к проверкам, чтобы не потерять ориентир в море.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "kit",
+          "priceCp": 2500,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:leatherworkers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты кожевника",
+        "en": "Leatherworker’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 500,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:poisoners-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты отравителя",
+        "en": "Poisoner’s kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение набором позволяет применять бонус мастерства к игровым проверкам изготовления и использования ядов.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "kit",
+          "priceCp": 5000,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:smiths-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты кузнеца",
+        "en": "Smith’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 2000,
+          "weightLb": 8
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:brewers-supplies",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты пивовара",
+        "en": "Brewer’s supplies"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 2000,
+          "weightLb": 9
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:drum",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Барабан",
+        "en": "Drum"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 600,
+          "weightLb": 3
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:carpenters-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты плотника",
+        "en": "Carpenter’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 800,
+          "weightLb": 6
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:viol",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Виола",
+        "en": "Viol"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 3000,
+          "weightLb": 1
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cooks-utensils",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты повара",
+        "en": "Cook’s utensils"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 100,
+          "weightLb": 8
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:bagpipes",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Волынка",
+        "en": "Bagpipes"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 3000,
+          "weightLb": 6
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:woodcarvers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты резчика по дереву",
+        "en": "Woodcarver’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 100,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:lyre",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лира",
+        "en": "Lyre"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 3000,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:tinkers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты ремонтника",
+        "en": "Tinker’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 5000,
+          "weightLb": 10
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:lute",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лютня",
+        "en": "Lute"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 3500,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:cobblers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты сапожника",
+        "en": "Cobbler’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 500,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:horn",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рожок",
+        "en": "Horn"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 300,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:glassblowers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты стеклодува",
+        "en": "Glassblower’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 3000,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pan-flute",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Свирель",
+        "en": "Pan flute"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 1200,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:weavers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты ткача",
+        "en": "Weaver’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 100,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:flute",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Флейта",
+        "en": "Flute"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 200,
+          "weightLb": 1
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:painters-supplies",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты художника",
+        "en": "Painter’s supplies"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 1000,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dulcimer",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Цимбалы",
+        "en": "Dulcimer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 2500,
+          "weightLb": 10
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:jewelers-tools",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Инструменты ювелира",
+        "en": "Jeweler’s tools"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ремесленные инструменты помогают при проверках соответствующего ремесла. Для каждого их вида требуется своё владение.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "artisan",
+          "priceCp": 2500,
+          "weightLb": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shawm",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шалмей",
+        "en": "Shawm"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение инструментом применяется к проверкам исполнения на нём. Бард может использовать музыкальный инструмент как заклинательную фокусировку.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "musical",
+          "priceCp": 200,
+          "weightLb": 1
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:disguise-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор для грима",
+        "en": "Disguise kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение набором позволяет применять бонус мастерства к проверкам создания визуальной маскировки.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "kit",
+          "priceCp": 2500,
+          "weightLb": 3
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:forgery-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор для фальсификации",
+        "en": "Forgery kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение набором применяется к игровым проверкам создания поддельного документа.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "kit",
+          "priceCp": 1500,
+          "weightLb": 5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:herbalism-kit",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Набор травника",
+        "en": "Herbalism kit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 70–71",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение набором помогает при проверках распознавания и применения трав. Оно также требуется по обычному правилу для изготовления противоядия и зелий лечения.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "kit",
+          "priceCp": 500,
+          "weightLb": 3
+        }
+      }
+    }
+  ]
+}
