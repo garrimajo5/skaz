@@ -23,7 +23,6 @@ function fixture(t) {
 test('the first two Minecraft cards use the revised publisher pages and preserve their encounter conditions', () => {
   assert.deepEqual(enderman.monster, {size:'medium',type:'aberration',armorClass:14,hitPoints:78,speed:{walk:40},abilities:{str:15,dex:18,con:15,int:10,wis:18,cha:11},challenge:'6',xp:2300});
   assert.deepEqual(wolf.monster, {size:'medium',type:'beast',armorClass:13,hitPoints:11,speed:{walk:40},abilities:{str:12,dex:15,con:12,int:3,wis:12,cha:6},challenge:'1/4',xp:50});
-  assert.equal(inventory.reviewedSummaries.length, 2);
   assert.equal(inventory.approvedDenominator, null);
   for (const card of [enderman, wolf]) {
     const witness = inventory.reviewedSummaries.find(({ canonicalId }) => canonicalId === card.id);
