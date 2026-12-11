@@ -13,7 +13,7 @@ const query = values => new URLSearchParams(values);
 test('turn rules preserve the action options, bonus limit and object interaction conditions', () => {
  const turn = get('your-turn');
  assert.match(turn.text, /до своей скорости и совершить одно действие/);
- assert.match(turn.text, /до действия или после него.*Любую часть хода можно пропустить/);
+ assert.match(turn.text, /часть перемещения до действия, а остаток после.*Любую часть хода можно пропустить/);
 
  const bonus = get('bonus-actions');
  assert.match(bonus.text, /правило прямо позволяет сделать что-то бонусным действием/);
@@ -26,6 +26,7 @@ test('turn rules preserve the action options, bonus limit and object interaction
  assert.match(objects.text, /Во время движения или действия.*с одним предметом или частью окружения/);
  assert.match(objects.text, /со вторым предметом в тот же ход нужно действие «Использование предмета»/);
  assert.match(objects.text, /Если описание предмета требует действия.*Мастер может потребовать действие/);
+ assert.ok(objects.mechanic.effects.includes('Для второго предмета нужно действие. При сложном применении действие может потребовать мастер.'));
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
   ["#page=90","#page=90","#page=91"]);
 });
