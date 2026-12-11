@@ -1,0 +1,1516 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:club",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Дубинка",
+        "en": "Club"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 10,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "light"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dagger",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кинжал",
+        "en": "Dagger"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 200,
+          "weightLb": 1,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "finesse"
+            },
+            {
+              "key": "light"
+            },
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 20,
+                "long": 60
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:greatclub",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Палица",
+        "en": "Greatclub"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 20,
+          "weightLb": 10,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:handaxe",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ручной топор",
+        "en": "Handaxe"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 500,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "light"
+            },
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 20,
+                "long": 60
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:javelin",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Метательное копьё",
+        "en": "Javelin"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 50,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 30,
+                "long": 120
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:light-hammer",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Лёгкий молот",
+        "en": "Light hammer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 200,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "light"
+            },
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 20,
+                "long": 60
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:mace",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Булава",
+        "en": "Mace"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 500,
+          "weightLb": 4,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "bludgeoning"
+          },
+          "properties": []
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:quarterstaff",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Боевой посох",
+        "en": "Quarterstaff"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 20,
+          "weightLb": 4,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "versatile",
+              "twoHandedMeleeDamage": "1d8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sickle",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Серп",
+        "en": "Sickle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 100,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "light"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:spear",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Копьё",
+        "en": "Spear"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-melee",
+          "priceCp": 100,
+          "weightLb": 3,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 20,
+                "long": 60
+              }
+            },
+            {
+              "key": "versatile",
+              "twoHandedMeleeDamage": "1d8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:light-crossbow",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Арбалет, лёгкий",
+        "en": "Crossbow, light"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-ranged",
+          "priceCp": 2500,
+          "weightLb": 5,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 80,
+                "long": 320
+              }
+            },
+            {
+              "key": "loading"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:dart",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Дротик",
+        "en": "Dart"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-ranged",
+          "priceCp": 5,
+          "weightLb": 0.25,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "finesse"
+            },
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 20,
+                "long": 60
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shortbow",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Короткий лук",
+        "en": "Shortbow"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-ranged",
+          "priceCp": 2500,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 80,
+                "long": 320
+              }
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:sling",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Праща",
+        "en": "Sling"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Простое дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "simple-ranged",
+          "priceCp": 10,
+          "weightLb": null,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 30,
+                "long": 120
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:battleaxe",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Боевой топор",
+        "en": "Battleaxe"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1000,
+          "weightLb": 4,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "versatile",
+              "twoHandedMeleeDamage": "1d10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:flail",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Цеп",
+        "en": "Flail"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1000,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "bludgeoning"
+          },
+          "properties": []
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:glaive",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Глефа",
+        "en": "Glaive"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 2000,
+          "weightLb": 6,
+          "damage": {
+            "kind": "dice",
+            "value": "1d10",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "reach"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:greataxe",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Секира",
+        "en": "Greataxe"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 3000,
+          "weightLb": 7,
+          "damage": {
+            "kind": "dice",
+            "value": "1d12",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:greatsword",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Двуручный меч",
+        "en": "Greatsword"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 5000,
+          "weightLb": 6,
+          "damage": {
+            "kind": "dice",
+            "value": "2d6",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:halberd",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Алебарда",
+        "en": "Halberd"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 2000,
+          "weightLb": 6,
+          "damage": {
+            "kind": "dice",
+            "value": "1d10",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "reach"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:lance",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Длинное копьё",
+        "en": "Lance"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В пределах 5 футов длинное копьё даёт помеху атаке. Вне верховой езды его держат двумя руками.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1000,
+          "weightLb": 6,
+          "damage": {
+            "kind": "dice",
+            "value": "1d12",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "reach"
+            },
+            {
+              "key": "special"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:longsword",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Длинный меч",
+        "en": "Longsword"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1500,
+          "weightLb": 3,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "versatile",
+              "twoHandedMeleeDamage": "1d10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:maul",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Молот",
+        "en": "Maul"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1000,
+          "weightLb": 10,
+          "damage": {
+            "kind": "dice",
+            "value": "2d6",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:morningstar",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Моргенштерн",
+        "en": "Morningstar"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1500,
+          "weightLb": 4,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "piercing"
+          },
+          "properties": []
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:pike",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Пика",
+        "en": "Pike"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 500,
+          "weightLb": 18,
+          "damage": {
+            "kind": "dice",
+            "value": "1d10",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "reach"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:rapier",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Рапира",
+        "en": "Rapier"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 2500,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "finesse"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:scimitar",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Скимитар",
+        "en": "Scimitar"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 2500,
+          "weightLb": 3,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "finesse"
+            },
+            {
+              "key": "light"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shortsword",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Короткий меч",
+        "en": "Shortsword"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1000,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "finesse"
+            },
+            {
+              "key": "light"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:trident",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Трезубец",
+        "en": "Trident"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 500,
+          "weightLb": 4,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 20,
+                "long": 60
+              }
+            },
+            {
+              "key": "versatile",
+              "twoHandedMeleeDamage": "1d8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:war-pick",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Боевая кирка",
+        "en": "War pick"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 500,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "piercing"
+          },
+          "properties": []
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:warhammer",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Боевой молот",
+        "en": "Warhammer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 1500,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "bludgeoning"
+          },
+          "properties": [
+            {
+              "key": "versatile",
+              "twoHandedMeleeDamage": "1d10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:whip",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кнут",
+        "en": "Whip"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское рукопашное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-melee",
+          "priceCp": 200,
+          "weightLb": 3,
+          "damage": {
+            "kind": "dice",
+            "value": "1d4",
+            "type": "slashing"
+          },
+          "properties": [
+            {
+              "key": "finesse"
+            },
+            {
+              "key": "reach"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:blowgun",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Духовая трубка",
+        "en": "Blowgun"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-ranged",
+          "priceCp": 1000,
+          "weightLb": 1,
+          "damage": {
+            "kind": "fixed",
+            "value": 1,
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 25,
+                "long": 100
+              }
+            },
+            {
+              "key": "loading"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hand-crossbow",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Арбалет, ручной",
+        "en": "Crossbow, hand"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-ranged",
+          "priceCp": 7500,
+          "weightLb": 3,
+          "damage": {
+            "kind": "dice",
+            "value": "1d6",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 30,
+                "long": 120
+              }
+            },
+            {
+              "key": "light"
+            },
+            {
+              "key": "loading"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:heavy-crossbow",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Арбалет, тяжёлый",
+        "en": "Crossbow, heavy"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-ranged",
+          "priceCp": 5000,
+          "weightLb": 18,
+          "damage": {
+            "kind": "dice",
+            "value": "1d10",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 100,
+                "long": 400
+              }
+            },
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "loading"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:longbow",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Длинный лук",
+        "en": "Longbow"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Воинское дальнобойное оружие.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-ranged",
+          "priceCp": 5000,
+          "weightLb": 2,
+          "damage": {
+            "kind": "dice",
+            "value": "1d8",
+            "type": "piercing"
+          },
+          "properties": [
+            {
+              "key": "ammunition",
+              "rangeFeet": {
+                "normal": 150,
+                "long": 600
+              }
+            },
+            {
+              "key": "heavy"
+            },
+            {
+              "key": "two-handed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:net",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сеть",
+        "en": "Net"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=66",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64–66",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При попадании сеть опутывает Большое или меньшее существо до освобождения. Бесформенные существа и существа Огромного размера или крупнее под правило не подпадают. Действием можно пройти проверку Силы Сл 10 и снять сеть с себя или с существа в досягаемости. У сети КД 10. Если нанести ей 5 рубящего урона, сеть уничтожается и существо освобождается. При использовании действия, бонусного действия или реакции для атаки сетью выполняется одна атака этим действием.",
+      "links": [],
+      "item": {
+        "type": "weapon",
+        "attunement": false,
+        "ordinaryWeapon": {
+          "category": "martial-ranged",
+          "priceCp": 100,
+          "weightLb": 3,
+          "damage": null,
+          "properties": [
+            {
+              "key": "special"
+            },
+            {
+              "key": "thrown",
+              "rangeFeet": {
+                "normal": 5,
+                "long": 15
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

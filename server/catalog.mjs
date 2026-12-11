@@ -282,8 +282,49 @@ function ordinaryArmor(armor) {
   if (typeof stealthDisadvantage !== 'boolean') fail('Помеха Скрытности должна быть boolean');
   return {category, priceCp, weightLb, armorClass: {kind, value, dexterityMode, dexterityCap}, strengthForUnreducedSpeed, stealthDisadvantage};
 }
+const weaponCategories = ['simple-melee', 'simple-ranged', 'martial-melee', 'martial-ranged'];
+const weaponProperties = ['ammunition', 'finesse', 'heavy', 'light', 'loading', 'reach', 'special', 'thrown', 'two-handed', 'versatile'];
+const weaponDice = /^[1-9][0-9]?d(?:4|6|8|10|12|20)$/;
+
+function ordinaryWeapon(weapon) {
+  object(weapon, ['category', 'priceCp', 'weightLb', 'damage', 'properties']);
+  const {category, priceCp, weightLb, damage, properties} = weapon;
+  if (!weaponCategories.includes(category)) fail('Неизвестная категория обычного оружия');
+  if (!Number.isSafeInteger(priceCp) || priceCp < 0 ||
+      (weightLb !== null && (!Number.isFinite(weightLb) || weightLb < 0))) fail('Неверные цена или вес оружия');
+  if (damage !== null) {
+    object(damage, ['kind', 'value', 'type']);
+    const {kind, value, type} = damage;
+    if (!['bludgeoning', 'piercing', 'slashing'].includes(type)) fail('Неизвестный тип урона оружия');
+    if (kind === 'dice' ? typeof value !== 'string' || !weaponDice.test(value)
+      : kind !== 'fixed' || !Number.isSafeInteger(value) || value < 0) fail('Неверный урон оружия');
+  }
+  if (!Array.isArray(properties) || properties.length > weaponProperties.length) fail('Неверный список свойств оружия');
+  const seen = new Set();
+  for (const property of properties) {
+    object(property, ['key', 'rangeFeet', 'twoHandedMeleeDamage']);
+    const {key, rangeFeet, twoHandedMeleeDamage} = property;
+    if (!weaponProperties.includes(key) || seen.has(key)) fail('Неизвестное или повторное свойство оружия');
+    seen.add(key);
+    if (key === 'ammunition' || key === 'thrown') {
+      object(rangeFeet, ['normal', 'long']);
+      const {normal, long} = rangeFeet;
+      if (!Number.isSafeInteger(normal) || !Number.isSafeInteger(long) || normal <= 0 || long < normal) fail('Неверная дальность оружия');
+    } else if (rangeFeet !== undefined) fail('Дальность допустима для боеприпасов и метательного оружия');
+    if (key === 'versatile' ? typeof twoHandedMeleeDamage !== 'string' || !weaponDice.test(twoHandedMeleeDamage)
+      : twoHandedMeleeDamage !== undefined) fail('Неверный двуручный урон универсального оружия');
+  }
+  return {category, priceCp, weightLb, damage, properties};
+}
 function item(value) {
-  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor']);
+  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon']);
+  if (value.ordinaryWeapon !== undefined) {
+    if (value.type !== 'weapon' || value.attunement !== false ||
+        ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor'].some(key => value[key] !== undefined)) {
+      fail('Обычное оружие должно иметь тип weapon и собственные свойства');
+    }
+    return {type: 'weapon', attunement: false, ordinaryWeapon: ordinaryWeapon(value.ordinaryWeapon)};
+  }
   if (value.ordinaryArmor !== undefined) {
     if (value.type !== 'armor' || value.attunement !== false || ['rarity', 'attunementRequirement', 'healing', 'charges'].some(key => value[key] !== undefined)) {
       fail('Обычный доспех должен иметь тип armor и не может содержать магические свойства');
