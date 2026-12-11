@@ -85,6 +85,7 @@ export function reviewedSupplementalReferences() {
     'srd51-races-and-subraces.json',
     'srd51-wizard-class-and-evocation.json',
     'srd51-warlock-pact-boons.json',
+    'srd51-warlock-fiend-patron.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }

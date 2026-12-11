@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:warlock-fiend-patron",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Исчадие — покровитель колдуна",
+        "en": "The Fiend Patron"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50–51",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Договор с Исчадием открывает подкласс колдуна с 1-го уровня. На 1-м уровне он даёт расширенный список заклинаний и «Благословение Тёмного». На 6-м доступна «Удача Тёмного», на 10-м — «Устойчивость исчадия», на 14-м — «Бросок сквозь ад».\n\nИсточник приводит примеры внешнего вида Даров договора. Бес или квазит может отражать природу покровителя у Договора цепи. У Договора клинка оружие может напоминать топор из чёрного металла с узором из пламени, а у Договора гримуара Книга теней — тяжёлый том с запретными знаниями. Это примеры оформления. Правила выбора формы и возможности дара описаны в карточках самих даров.",
+      "links": [
+        "srd51:2014:mechanic:warlock-class",
+        "srd51:2014:mechanic:warlock-dark-ones-blessing",
+        "srd51:2014:mechanic:warlock-dark-ones-own-luck",
+        "srd51:2014:mechanic:warlock-fiend-expanded-spells",
+        "srd51:2014:mechanic:warlock-fiendish-resilience",
+        "srd51:2014:mechanic:warlock-hurl-through-hell",
+        "srd51:2014:mechanic:warlock-pact-boon"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Умения на 1-м, 6-м, 10-м и 14-м уровне колдуна"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-fiend-expanded-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Расширенный список заклинаний Исчадия",
+        "en": "Fiend Expanded Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эти заклинания добавляются в доступный тебе список колдуна. Когда учишь новое заклинание колдуна, можешь выбрать подходящее из этого списка по обычным правилам. Они не становятся известными автоматически.\n\n1-й круг · Огненные ладони, Приказ.\n2-й круг · Слепота/Глухота, Палящий луч.\n3-й круг · Огненный шар, Зловонное облако.\n4-й круг · Огненный щит, Огненная стена.\n5-й круг · Небесный огонь, Святилище (Hallow).",
+      "links": [
+        "srd51:2014:mechanic:warlock-class",
+        "srd51:2014:mechanic:warlock-fiend-patron",
+        "srd51:2014:spell:blindness-deafness",
+        "srd51:2014:spell:burning-hands",
+        "srd51:2014:spell:command",
+        "srd51:2014:spell:fire-shield",
+        "srd51:2014:spell:fireball",
+        "srd51:2014:spell:flame-strike",
+        "srd51:2014:spell:hallow",
+        "srd51:2014:spell:scorching-ray",
+        "srd51:2014:spell:stinking-cloud",
+        "srd51:2014:spell:wall-of-fire"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Два варианта на каждый круг с 1-го по 5-й",
+          "Доступны для выбора при изучении"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-dark-ones-blessing",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Благословение Тёмного",
+        "en": "Dark One’s Blessing"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 1-го уровня, когда ты снижаешь хиты враждебного существа до 0, получаешь временные хиты. Их количество равно твоему модификатору Харизмы + уровню колдуна, минимум 1. Если у тебя уже есть временные хиты, выбери, какой запас оставить, по общему правилу временных хитов.",
+      "links": [
+        "srd51:2014:mechanic:temporary-hit-points",
+        "srd51:2014:mechanic:warlock-fiend-patron"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1-й уровень · при снижении хитов враждебного существа до 0"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-dark-ones-own-luck",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Удача Тёмного",
+        "en": "Dark One’s Own Luck"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50–51",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня можешь прибавить к10 к своей проверке характеристики или спасброску. Решение можно принять после того, как увидишь исходный бросок, пока его последствия ещё не наступили. После применения умение восстанавливается по завершении короткого или продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:warlock-fiend-patron"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "6-й уровень · к10 к проверке характеристики или спасброску",
+          "Решение после исходного броска, до последствий"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-fiendish-resilience",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Устойчивость исчадия",
+        "en": "Fiendish Resilience"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=51",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 51",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня после завершения короткого или продолжительного отдыха можешь выбрать один тип урона. Получаешь сопротивление этому типу до тех пор, пока не выберешь другой с помощью этой особенности. Урон от магического или посеребрённого оружия игнорирует это сопротивление.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:warlock-fiend-patron"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "10-й уровень · один тип урона до следующего выбора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-hurl-through-hell",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бросок сквозь ад",
+        "en": "Hurl Through Hell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=51",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 51",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня, когда попадаешь атакой по существу, можешь мгновенно отправить его через нижние планы. Существо исчезает. В конце твоего следующего хода оно возвращается в прежнее место, если оно свободно, или в ближайшее свободное место.\n\nПри возвращении существо получает 10к10 психического урона, если оно не исчадие. Исчадие перемещается и возвращается по тем же условиям. После применения нужно завершить продолжительный отдых, прежде чем использовать особенность снова.",
+      "links": [
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-fiend-patron"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "14-й уровень · срабатывает после попадания атакой",
+          "Возврат в конце следующего хода колдуна"
+        ]
+      }
+    }
+  ]
+}
