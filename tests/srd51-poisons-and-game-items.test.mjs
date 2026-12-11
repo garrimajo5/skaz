@@ -14,6 +14,7 @@ const query = values => new URLSearchParams(values);
 test('SRD 5.1 poison references preserve dose prices, distinct endings and in-game conditions', () => {
  assert.equal(cards.length, 15);
  const rule = get('poisons');
+ assert.match(rule.text, /в кубе со стороной 5 футов.*облако сразу рассеивается/);
  const items = cards.filter(({ kind }) => kind === 'item');
  assert.deepEqual(rule.links.filter(id => id.includes(':item:') && !id.endsWith(':basic-poison-vial')), items.map(({ id }) => id).sort());
  assert.deepEqual(items.map(({ item }) => item.ordinaryGear.priceCp), [15000, 50000, 20000, 20000, 30000, 25000, 150000, 40000, 25000, 200000, 20000, 60000, 15000, 120000]);
@@ -28,7 +29,7 @@ test('SRD 5.1 poison references preserve dose prices, distinct endings and in-ga
  const poison = slug => items.find(({ id }) => id === 'srd51:2014:item:' + slug);
  assert.match(poison('drow-poison').text, /провале на 5.*тратит действие/);
  assert.doesNotMatch(poison('oil-of-taggit').text, /тратит действие/);
- assert.match(poison('burnt-othur-fumes').text, /в начале каждого.*трёх успешных/);
+ assert.match(poison('burnt-othur-fumes').text, /Независимо от первого результата.*в начале каждого.*трёх успешных/);
  assert.match(poison('pale-tincture').text, /каждые 24 часа.*семи успехов/);
  assert.match(poison('midnight-tears').text, /До полуночи эффекта нет.*31 \(9к6\)/);
  assert.ok(poison('truth-serum').links.includes('srd51:2014:spell:zone-of-truth'));
