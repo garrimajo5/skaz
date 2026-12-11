@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:order-of-combat",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Порядок боя",
+        "en": "The Order of Combat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=90",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 90",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда начинается бой, мастер определяет, кого застали врасплох, и уточняет положение участников. Затем участники бросают инициативу, чтобы определить порядок ходов.\n\nРаунд занимает около 6 секунд игрового времени. Каждый участник совершает один ход в порядке инициативы. После последнего хода начинается следующий раунд, если бой продолжается.",
+      "links": [
+        "srd51:2014:mechanic:surprise",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Неожиданность и позиции определяются до инициативы.",
+          "У каждого участника один ход за раунд."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:surprise",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Неожиданность в бою",
+        "en": "Surprise"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=90",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 90",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер определяет, кого застали врасплох. Если ни одна сторона не скрывается, участники замечают друг друга. Если кто-то скрывается, мастер сопоставляет проверки Ловкости (Скрытность) с пассивным Восприятием каждого существа противной стороны. Существо, которое не заметило ни одной угрозы, застигнуто врасплох. В одной группе неожиданность может затронуть только некоторых участников.\n\nИнициативу бросают в обычном порядке. Застигнутое врасплох существо в свой первый ход не может двигаться, совершать действие или бонусное действие. Реакции становятся доступны после окончания этого хода. Тогда же заканчивается неожиданность.",
+      "links": [
+        "srd51:2014:mechanic:order-of-combat",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Неожиданность определяется отдельно для каждого существа.",
+          "Ограничение реакций прекращается в конце первого хода этого существа."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:initiative",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инициатива",
+        "en": "Initiative"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=90",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 90",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В начале боя каждый участник совершает проверку Ловкости. Для группы одинаковых существ мастер делает один бросок, и они действуют одновременно. Ходы идут от большего результата к меньшему. Порядок сохраняется в следующих раундах.\n\nПри равенстве результатов порядок между персонажами игроков выбирают игроки, между существами мастера — мастер. При равенстве между персонажем игрока и чудовищем порядок может выбрать мастер. Другой вариант по решению мастера: участники с равными результатами бросают к20, первым ходит тот, у кого выпало больше.",
+      "links": [
+        "srd51:2014:mechanic:order-of-combat",
+        "srd51:2014:mechanic:surprise"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Инициатива определяется проверкой Ловкости в начале боя.",
+          "Для равных результатов применяется выбранный столом порядок."
+        ]
+      }
+    }
+  ]
+}
