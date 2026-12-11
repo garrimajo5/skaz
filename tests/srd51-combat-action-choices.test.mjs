@@ -17,12 +17,14 @@ test('combat action choices distinguish hiding, active search and spell timing',
  assert.match(hide.text, /сравни результат Скрытности.*Мудрости \(Внимательность\).*активно ищет/);
  assert.match(hide.text, /пассивной Внимательностью.*10 плюс модификаторы.*\+5.*−5/);
  assert.match(hide.text, /Мастер может позволить подобраться скрытно к отвлечённой цели/);
+ assert.match(hide.text, /правила атаки по невидимой цели и атаки, когда тебя не видят/);
 
  const search = get('search-action');
  assert.match(search.text, /Мудрости \(Внимательность\) или Интеллекта \(Анализ\)/);
 
  const cast = get('cast-a-spell-action');
  assert.match(cast.text, /описание конкретного заклинания.*одному действию.*бонусного действия, реакции или более долгого/);
+ assert.ok(cast.mechanic.effects.includes('Время накладывания указано в описании заклинания.'));
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
   ["#page=93","#page=94","#page=93"]);
 });
