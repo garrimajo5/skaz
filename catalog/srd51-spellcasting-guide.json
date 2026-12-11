@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:spellcasting-overview",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Как накладывать заклинания",
+        "en": "Casting a Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=100",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 100–101",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинание создаёт отдельный магический эффект с указанными границами. Оно может причинять урон, лечить, защищать или накладывать состояние. Базовые правила применения общие. Возможности класса, чудовища или предмета определяют доступ и могут задавать особые условия.\n\nКруг показывает примерную силу заклинания. Всего есть круги от 0 до 9. Круг и уровень персонажа — разные числа. «Волшебная стрела» относится к 1-му кругу, «Желание» — к 9-му. Обычно заклинателю для магии 9-го круга нужен как минимум 17-й уровень персонажа.\n\nПеред применением проверь время, дистанцию и цели, компоненты и длительность. Затем прочитай эффект в карточке. В связанных правилах описаны ячейки, подготовка, особые условия накладывания и школы.",
+      "links": [
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:spell-casting-time",
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:schools-of-magic",
+        "srd51:2014:mechanic:spell-components",
+        "legacy:2014:mechanic:spell-targeting",
+        "legacy:2014:mechanic:spell-slots",
+        "legacy:2014:mechanic:spell-duration",
+        "srd51:2014:spell:magic-missile",
+        "srd51:2014:spell:wish"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Круги от 0 до 9",
+          "Проверить время, цель, компоненты и длительность"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:known-and-prepared-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Известные и подготовленные заклинания",
+        "en": "Known and Prepared Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=100",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 100",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Обычно для применения заклинание должно быть доступно заклинателю по его правилам. Барды и чародеи, например, знают ограниченный набор заклинаний и держат их в памяти. Жрецы и волшебники заранее подготавливают заклинания по правилам класса. Число доступных таким способом заклинаний зависит от уровня и особенностей класса.\n\nУ волшебника запись в книге и подготовка различаются. Сверь способ подготовки по карточке класса. Ритуалы подчиняются условиям ритуальной особенности. Доступ через магический предмет определяется его собственным описанием.",
+      "links": [
+        "srd51:2014:mechanic:spellcasting-overview",
+        "srd51:2014:mechanic:ritual-casting",
+        "srd51:2014:mechanic:spells-from-items",
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "legacy:2014:mechanic:artificer-tasha-multiclass-preparation"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Способ доступа зависит от класса",
+          "Отдельные правила для ритуала и предмета"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cantrips",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заговоры",
+        "en": "Cantrips"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=101",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 101",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заговор — заклинание 0-го круга. Если заговор тебе доступен, его можно накладывать повторно без расхода ячейки и предварительной подготовки. При каждом применении учитывай время накладывания, компоненты и ограничения самого эффекта.\n\nУ некоторых заговоров эффект усиливается с уровнем персонажа, когда это указано в описании. Например, урон «Огненного снаряда» меняется на 5-м, 11-м и 17-м уровнях.",
+      "links": [
+        "srd51:2014:mechanic:spellcasting-overview",
+        "srd51:2014:mechanic:spell-casting-time",
+        "srd51:2014:spell:fire-bolt",
+        "srd51:2014:spell:light"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "0-й круг",
+          "Без ячейки и предварительной подготовки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:spell-casting-time",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Время накладывания заклинаний",
+        "en": "Casting Time"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=101",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 101",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Время накладывания указано в карточке заклинания. Чаще всего нужно одно действие. Бонусное действие тратится в свой ход, а реакцию можно потратить при событии, которое указано в описании заклинания. Порядок применения других заклинаний в тот же ход описан в правиле бонусного действия.\n\nНекоторые заклинания накладываются несколько минут или часов. Во время длительного накладывания заклинатель тратит действие каждый ход и поддерживает концентрацию. Ритуал добавляет 10 минут к обычному времени накладывания. Правила расхода ячейки при ритуале и прерывании описаны в связанных справках.",
+      "links": [
+        "srd51:2014:mechanic:cast-a-spell-action",
+        "srd51:2014:mechanic:bonus-action-spell",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:longer-casting",
+        "srd51:2014:mechanic:ritual-casting",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:spell:shield"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие, бонусное действие или реакция",
+          "Для длительного накладывания нужна концентрация"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:schools-of-magic",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Школы магии",
+        "en": "The Schools of Magic"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=103",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 103–104",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Школа описывает характер заклинания. Сама по себе она не даёт нового эффекта, но особенности и правила могут ссылаться на школы.\n\nОграждение создаёт защиту, снимает вредные эффекты или изгоняет существа. Пример — «Щит».\nВызов переносит и призывает существ и предметы, создаёт объекты и эффекты. Пример — «Туманный шаг».\nПрорицание раскрывает сведения о мире, скрытых вещах и магии. Пример — «Обнаружение магии».\nОчарование влияет на мысли и поведение. Пример — «Очарование личности».\nВоплощение направляет магическую энергию для урона или лечения. Пример — «Огненный шар».\nИллюзия обманывает чувства или разум. Пример — «Малая иллюзия».\nНекромантия воздействует на жизнь и смерть. Пример — «Восставший труп».\nПреобразование меняет свойства существ, предметов или среды. Пример — «Увеличение/Уменьшение».",
+      "links": [
+        "srd51:2014:spell:shield",
+        "srd51:2014:spell:misty-step",
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:spell:charm-person",
+        "srd51:2014:spell:fireball",
+        "srd51:2014:spell:minor-illusion",
+        "srd51:2014:spell:animate-dead",
+        "srd51:2014:spell:enlarge-reduce"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Восемь школ",
+          "Школа помогает понять и найти заклинание"
+        ]
+      }
+    }
+  ]
+}

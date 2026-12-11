@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Reading paths for Gill Sans Semibold headings in SRD 5.1 PDF pages 100–104",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-11",
+  "expectedSubsetCount": 5,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:spellcasting-overview",
+      "nameEn": "Casting a Spell",
+      "pages": [
+        100,
+        101
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:known-and-prepared-spells",
+      "nameEn": "Known and Prepared Spells",
+      "pages": [
+        100
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:cantrips",
+      "nameEn": "Cantrips",
+      "pages": [
+        101
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:spell-casting-time",
+      "nameEn": "Casting Time",
+      "pages": [
+        101
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:schools-of-magic",
+      "nameEn": "The Schools of Magic",
+      "pages": [
+        103,
+        104
+      ]
+    }
+  ],
+  "headingScopes": [
+    {
+      "name": "Spellcasting",
+      "pages": [
+        100,
+        104
+      ],
+      "headings": [
+        {
+          "page": 100,
+          "title": "Spellcasting",
+          "paths": [
+            "srd51:2014:mechanic:spellcasting-overview"
+          ]
+        },
+        {
+          "page": 100,
+          "title": "What Is a Spell?",
+          "paths": [
+            "srd51:2014:mechanic:spellcasting-overview"
+          ]
+        },
+        {
+          "page": 100,
+          "title": "Spell Level",
+          "paths": [
+            "srd51:2014:mechanic:spellcasting-overview",
+            "legacy:2014:mechanic:spell-slots"
+          ]
+        },
+        {
+          "page": 100,
+          "title": "Known and Prepared Spells",
+          "paths": [
+            "srd51:2014:mechanic:known-and-prepared-spells"
+          ]
+        },
+        {
+          "page": 100,
+          "title": "Spell Slots",
+          "paths": [
+            "legacy:2014:mechanic:spell-slots"
+          ]
+        },
+        {
+          "page": 100,
+          "title": "Casting a Spell at a Higher Level",
+          "paths": [
+            "legacy:2014:mechanic:spell-slots"
+          ]
+        },
+        {
+          "page": 100,
+          "title": "Casting in Armor",
+          "paths": [
+            "srd51:2014:mechanic:armor-proficiency"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Cantrips",
+          "paths": [
+            "srd51:2014:mechanic:cantrips"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Rituals",
+          "paths": [
+            "srd51:2014:mechanic:ritual-casting"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Casting a Spell",
+          "paths": [
+            "srd51:2014:mechanic:spellcasting-overview"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Casting Time",
+          "paths": [
+            "srd51:2014:mechanic:spell-casting-time"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Bonus Action",
+          "paths": [
+            "srd51:2014:mechanic:bonus-action-spell"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Reactions",
+          "paths": [
+            "srd51:2014:mechanic:reactions"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Longer Casting Times",
+          "paths": [
+            "srd51:2014:mechanic:longer-casting"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Range",
+          "paths": [
+            "legacy:2014:mechanic:spell-range"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Components",
+          "paths": [
+            "srd51:2014:mechanic:spell-components"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Verbal (V)",
+          "paths": [
+            "srd51:2014:mechanic:spell-components"
+          ]
+        },
+        {
+          "page": 101,
+          "title": "Somatic (S)",
+          "paths": [
+            "srd51:2014:mechanic:spell-components"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Material (M)",
+          "paths": [
+            "srd51:2014:mechanic:spell-components"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Duration",
+          "paths": [
+            "legacy:2014:mechanic:spell-duration"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Instantaneous",
+          "paths": [
+            "legacy:2014:mechanic:spell-duration"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Concentration",
+          "paths": [
+            "srd51:2014:mechanic:concentration"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Targets",
+          "paths": [
+            "legacy:2014:mechanic:spell-targeting"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "A Clear Path to the Target",
+          "paths": [
+            "legacy:2014:mechanic:spell-targeting"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Targeting Yourself",
+          "paths": [
+            "legacy:2014:mechanic:spell-targeting"
+          ]
+        },
+        {
+          "page": 102,
+          "title": "Areas of Effect",
+          "paths": [
+            "legacy:2014:mechanic:spell-areas-of-effect"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Cone",
+          "paths": [
+            "legacy:2014:mechanic:spell-areas-of-effect"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Cube",
+          "paths": [
+            "legacy:2014:mechanic:spell-areas-of-effect"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Cylinder",
+          "paths": [
+            "legacy:2014:mechanic:spell-areas-of-effect"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Line",
+          "paths": [
+            "legacy:2014:mechanic:spell-areas-of-effect"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Sphere",
+          "paths": [
+            "legacy:2014:mechanic:spell-areas-of-effect"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Saving Throws",
+          "paths": [
+            "legacy:2014:mechanic:spell-saving-throws"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "Attack Rolls",
+          "paths": [
+            "legacy:2014:mechanic:spell-attack-rolls"
+          ]
+        },
+        {
+          "page": 103,
+          "title": "The Schools of Magic",
+          "paths": [
+            "srd51:2014:mechanic:schools-of-magic"
+          ]
+        },
+        {
+          "page": 104,
+          "title": "Combining Magical Effects",
+          "paths": [
+            "legacy:2014:mechanic:combining-magical-effects"
+          ]
+        }
+      ]
+    }
+  ]
+}
