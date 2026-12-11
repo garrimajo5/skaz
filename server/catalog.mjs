@@ -268,8 +268,28 @@ function spell(value) {
   if (typeof value.concentration !== 'boolean' || typeof value.ritual !== 'boolean') fail('Нужны логические признаки концентрации и ритуала');
   return { level: value.level, school: value.school, castingTime: text(value.castingTime), range: { type: value.range.type, ...(value.range.type === 'feet' ? { feet: value.range.feet } : {}) }, components: [...value.components].sort(), duration: text(value.duration), concentration: value.concentration, ritual: value.ritual };
 }
+function ordinaryArmor(armor) {
+  object(armor, ['category', 'priceCp', 'weightLb', 'armorClass', 'strengthForUnreducedSpeed', 'stealthDisadvantage']);
+  const {category, priceCp, weightLb, armorClass, strengthForUnreducedSpeed, stealthDisadvantage} = armor;
+  const modeByCategory = new Map([['light-armor', 'full'], ['medium-armor', 'capped'], ['heavy-armor', 'ignored'], ['shield', 'not-applicable']]);
+  if (!modeByCategory.has(category)) fail('Неизвестная категория обычного доспеха');
+  if (!Number.isSafeInteger(priceCp) || priceCp < 0 || !Number.isFinite(weightLb) || weightLb < 0) fail('Неверные цена или вес доспеха');
+  object(armorClass, ['kind', 'value', 'dexterityMode', 'dexterityCap']);
+  const {kind, value, dexterityMode, dexterityCap} = armorClass;
+  if (kind !== (category === 'shield' ? 'bonus' : 'base') || !Number.isSafeInteger(value) || value < 0 || dexterityMode !== modeByCategory.get(category)) fail('Неверная формула класса доспеха');
+  if (dexterityMode === 'capped' ? (!Number.isSafeInteger(dexterityCap) || dexterityCap < 0) : dexterityCap !== null) fail('Неверный предел модификатора Ловкости');
+  if (strengthForUnreducedSpeed !== null && (category !== 'heavy-armor' || !Number.isSafeInteger(strengthForUnreducedSpeed) || strengthForUnreducedSpeed < 1)) fail('Неверный порог Силы для доспеха');
+  if (typeof stealthDisadvantage !== 'boolean') fail('Помеха Скрытности должна быть boolean');
+  return {category, priceCp, weightLb, armorClass: {kind, value, dexterityMode, dexterityCap}, strengthForUnreducedSpeed, stealthDisadvantage};
+}
 function item(value) {
-  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges']);
+  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor']);
+  if (value.ordinaryArmor !== undefined) {
+    if (value.type !== 'armor' || value.attunement !== false || ['rarity', 'attunementRequirement', 'healing', 'charges'].some(key => value[key] !== undefined)) {
+      fail('Обычный доспех должен иметь тип armor и не может содержать магические свойства');
+    }
+    return {type: 'armor', attunement: false, ordinaryArmor: ordinaryArmor(value.ordinaryArmor)};
+  }
   if (!itemTypes.includes(value.type)) fail('Неизвестный тип магического предмета');
   if (!['common', 'uncommon', 'rare', 'very-rare', 'legendary', 'varies'].includes(value.rarity)) fail('Неизвестная редкость предмета');
   if (typeof value.attunement !== 'boolean') fail('Настройка предмета должна быть boolean');
