@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:two-weapon-fighting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бой двумя оружиями",
+        "en": "Two-Weapon Fighting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=95",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 95",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если в рамках действия «Атака» ты атакуешь лёгким рукопашным оружием в одной руке, можешь бонусным действием атаковать другим лёгким рукопашным оружием в другой руке.\n\nК урону бонусной атаки прибавляется модификатор характеристики, только если он отрицательный. Бросок атаки выполняется по обычным правилам.\n\nЕсли у оружия есть свойство «метательное», соответствующую атаку можно выполнить броском этого оружия.",
+      "links": [
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:item:dagger",
+        "srd51:2014:item:handaxe",
+        "srd51:2014:item:shortsword"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Дополнительная атака использует бонусное действие.",
+          "Отрицательный модификатор характеристики учитывается в уроне бонусной атаки."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:knocking-a-creature-out",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Нокаут",
+        "en": "Knocking a Creature Out"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=98",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 98",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если твоя рукопашная атака снижает хиты существа до 0, можешь оставить его в живых и лишить сознания. Решение принимается в момент нанесения урона.\n\nУ цели остаётся 0 хитов. Она без сознания и стабильна. Дальнейшие правила стабильности описаны в справке о спасбросках от смерти.",
+      "links": [
+        "srd51:2014:mechanic:unconscious",
+        "srd51:2014:mechanic:death-saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Нокаут при 0 хитов выбирается в момент нанесения урона рукопашной атакой.",
+          "Цель становится стабильной и теряет сознание."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:underwater-combat",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бой под водой",
+        "en": "Underwater Combat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=99",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 99",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рукопашная атака оружием. Без скорости плавания, природной или полученной магией, бросок совершается с помехой. Исключения: кинжал, метательное копьё, короткий меч, копьё и трезубец.\n\nДальнобойная атака оружием за пределами нормальной дистанции автоматически промахивается. В пределах нормальной дистанции бросок совершается с помехой. Исключения: арбалет, сеть и оружие, которое бросают тем же способом, что и метательное копьё. К последнему относятся, например, копьё, трезубец и дротик.\n\nСущества и предметы, полностью погружённые в воду, получают сопротивление урону огнём.",
+      "links": [
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:item:javelin",
+        "srd51:2014:item:trident"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Нормальная дистанция ограничивает все дальнобойные атаки оружием под водой.",
+          "Скорость плавания снимает помеху правила для рукопашного оружия."
+        ]
+      }
+    }
+  ]
+}

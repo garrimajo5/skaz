@@ -60,6 +60,7 @@ export function reviewedSupplementalReferences() {
     'basic-rules-2014-gaming-sets.json',
     'srd51-wealth-rules.json',
     'srd51-carrying-and-travel-rules.json',
+    'srd51-weapon-combat-rules.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
