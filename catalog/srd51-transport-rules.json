@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:mounts-and-other-animals",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скакуны и другие животные",
+        "en": "Mounts and Other Animals"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=71",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Справочные цены, скорость и базовая грузоподъёмность животных. Для тяги транспорта действует отдельное правило.\n\nВерблюд — 50 зм · 50 фт · груз 480 фнт.\nОсёл или мул — 8 зм · 40 фт · груз 420 фнт.\nСлон — 200 зм · 40 фт · груз 1320 фнт.\nТягловая лошадь — 50 зм · 40 фт · груз 540 фнт.\nВерховая лошадь — 75 зм · 60 фт · груз 480 фнт.\nМастиф — 25 зм · 40 фт · груз 195 фнт.\nПони — 30 зм · 40 фт · груз 225 фнт.\nБоевой конь — 400 зм · 60 фт · груз 540 фнт.\n\nЛетающие и водные скакуны существуют, но редки и обычно не продаются. Их получение может потребовать выращивания, сделки или переговоров; цены здесь не установлены.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles",
+        "srd51:2014:monster:camel",
+        "srd51:2014:monster:draft-horse",
+        "srd51:2014:monster:elephant",
+        "srd51:2014:monster:mastiff",
+        "srd51:2014:monster:mule",
+        "srd51:2014:monster:pony",
+        "srd51:2014:monster:riding-horse",
+        "srd51:2014:monster:warhorse"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Скорость животных указана в футах.",
+          "Грузоподъёмность относится к одному животному."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:tack-and-drawn-vehicles",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Сёдла, упряжь и наземный транспорт",
+        "en": "Tack, Harness, and Drawn Vehicles"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Справочные цены и вес упряжи, седел и транспорта из таблицы SRD.\n\nДоспех для животного — цена ×4, вес ×2 относительно такого же доспеха для гуманоида.\nУдила и уздечка — 2 зм · 1 фнт.\nКарета — 100 зм · 600 фнт.\nТелега — 15 зм · 200 фнт.\nКолесница — 250 зм · 100 фнт.\nКорм на день — 5 мм · 10 фнт.\nЭкзотическое седло — 60 зм · 40 фнт.\nВоенное седло — 20 зм · 30 фнт.\nВьючное седло — 5 зм · 15 фнт.\nВерховое седло — 10 зм · 25 фнт.\nСедельные сумки — 4 зм · 8 фнт.\nСани — 20 зм · 300 фнт.\nСтойло на день — 5 см · вес не указан.\nПовозка — 35 зм · 400 фнт.\n\nЖивотное, тянущее карету, телегу, колесницу, сани или повозку, перемещает до пятикратной базовой грузоподъёмности. В этот вес входит сам транспорт. Для нескольких животных, тянущих один транспорт, базовые грузоподъёмности складываются.\n\nДоспех для животного стоит вчетверо дороже аналогичного доспеха для гуманоида и весит вдвое больше.\n\nВоенное седло даёт преимущество на проверки, позволяющие оставаться верхом. Это не общее преимущество на атаки и проверки всадника.\n\nДля водного или летающего скакуна обычно требуется экзотическое седло.\n\nВладение соответствующим видом транспорта — наземным или водным — добавляет бонус мастерства к проверкам управления им в сложных обстоятельствах.",
+      "links": [
+        "srd51:2014:mechanic:mounts-and-other-animals",
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "В грузоподъёмность упряжки входит вес транспорта.",
+          "Военное седло помогает остаться верхом."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:waterborne-vehicles",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Водный транспорт",
+        "en": "Waterborne Vehicles"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Справочные цены судов и их скорость в милях в час.\n\nГалера — 30000 зм · 4 мили/ч.\nКилевая лодка — 3000 зм · 1 мили/ч.\nДраккар — 10000 зм · 3 мили/ч.\nГребная лодка — 50 зм · 1,5 мили/ч · 100 фнт.\nПарусное судно — 10000 зм · 2 мили/ч.\nВоенный корабль — 25000 зм · 2,5 мили/ч.\n\nВладение соответствующим видом транспорта — наземным или водным — добавляет бонус мастерства к проверкам управления им в сложных обстоятельствах.\n\nКилевые и гребные лодки используются на озёрах и реках. При движении вниз по течению его скорость добавляется к скорости лодки; типичный пример — 3 мили в час, не обязательная константа. Против значительного течения они не идут на вёслах, но их могут тянуть животные с берега. Гребная лодка весит 100 фунтов.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Скорость судов указана в милях в час.",
+          "Для гребной и килевой лодок учитывают течение."
+        ]
+      }
+    }
+  ]
+}
