@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:alignment",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мировоззрение",
+        "en": "Alignment"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=58",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 58–59",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мировоззрение описывает общие склонности персонажа. У него две оси: отношение к порядку (законопослушное, нейтральное или хаотичное) и отношение к добру и злу (доброе, нейтральное или злое). Это ориентир для отыгрыша, и персонаж может действовать вопреки типичным для него склонностям.\n\n• Законопослушное доброе (LG): стремится поступать правильно, следуя принятым нормам.\n• Нейтральное доброе (NG): помогает исходя из нужд других.\n• Хаотичное доброе (CG): полагается на совесть, даже если обычай велит иначе.\n• Законопослушное нейтральное (LN): руководствуется законом, традицией или собственным кодексом.\n• Нейтральное (N): склонно решать по обстоятельствам и избегать выбора стороны.\n• Хаотичное нейтральное (CN): особенно ценит личную свободу.\n• Законопослушное злое (LE): добивается своего, соблюдая рамки кодекса или иерархии.\n• Нейтральное злое (NE): ищет личную выгоду без сочувствия к тем, кого это затронет.\n• Хаотичное злое (CE): склонно к жестокости под влиянием прихоти, алчности или ненависти.\n\n«Без мировоззрения» отличается от нейтрального мировоззрения. Обычно так описывают существ, которые не способны сделать моральный или этический выбор. Для некоторых небожителей и исчадий мировоззрение считается частью их природы в мире игры.",
+      "links": [
+        "srd51:2014:mechanic:monster-stat-block",
+        "srd51:2014:mechanic:backgrounds"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Две оси дают девять сочетаний",
+          "Существо без мировоззрения отличается от нейтрального"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:character-languages",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Языки персонажа",
+        "en": "Languages"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=59",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 59",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В редакции 2014 исходные языки даёт раса, а предыстория может добавить другие. Обычно выбирают из стандартных языков или языков, распространённых в кампании. Экзотические и тайные языки, например воровской жаргон и язык друидов, могут быть доступны по согласованию с мастером.\n\nСтандартные языки · типичные носители · письменность\n• Общий · люди · общая письменность.\n• Дварфийский · дварфы · дварфийская письменность.\n• Эльфийский · эльфы · эльфийская письменность.\n• Великаний · огры и великаны · дварфийская письменность.\n• Гномий · гномы · дварфийская письменность.\n• Гоблинский · гоблиноиды · дварфийская письменность.\n• Язык полуросликов · полурослики · общая письменность.\n• Орочий · орки · дварфийская письменность.\n\nЭкзотические языки · типичные носители · письменность\n• Язык Бездны · демоны · инфернальная письменность.\n• Небесный · небожители · небесная письменность.\n• Драконий · драконы и драконорождённые · драконья письменность.\n• Глубинная речь · аболеты и плащевики · письменность в таблице не указана.\n• Инфернальный · дьяволы · инфернальная письменность.\n• Первичный · элементали · дварфийская письменность.\n• Сильван · феи · эльфийская письменность.\n• Подземный общий · торговцы Подземья · эльфийская письменность.\n\nГоворящие на разных диалектах одного языка понимают друг друга. Например, Первичный объединяет диалекты воздуха, воды, огня и земли.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:monster-languages-and-telepathy"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "8 стандартных и 8 экзотических языков SRD",
+          "Диалекты одного языка взаимопонятны"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:inspiration",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Вдохновение",
+        "en": "Inspiration"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=59",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 59–60",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер может дать Вдохновение за отыгрыш черты, идеала, привязанности или слабости. Как его получают в этой кампании, сообщает мастер. По исходному правилу 2014 у персонажа либо есть Вдохновение, либо его нет. Порядок учёта можно согласовать с мастером.\n\nПотрать Вдохновение, когда делаешь бросок атаки, спасбросок или проверку характеристики, чтобы получить преимущество на этот бросок. Ты также можешь отдать своё Вдохновение другому персонажу за интересный вклад в игру. У тебя отметка при этом снимается, а у него появляется. Бардовское вдохновение использует отдельное правило.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:backgrounds"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Преимущество на один бросок атаки, спасбросок или проверку",
+          "Отметку можно передать другому персонажу"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:backgrounds",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Предыстория персонажа",
+        "en": "Backgrounds"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=60",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 60",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Предыстория отвечает на вопросы, кем герой был до приключений и почему оставил прежнюю жизнь. В редакции 2014 каждая предыстория даёт владение двумя навыками. Многие дают инструменты, а некоторые позволяют дополнительно выбрать языки. Если два источника дают одно и то же владение, можно выбрать другое владение того же вида: навык вместо навыка или инструмент вместо инструмента.\n\nУ предыстории есть стартовое снаряжение. Если используется опциональная покупка снаряжения за стартовые деньги, комплект предыстории не выдаётся. Для отыгрыша можно выбрать подсказки из описания, получить их броском или придумать собственные.",
+      "links": [
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:customizing-a-background",
+        "srd51:2014:mechanic:acolyte-background",
+        "srd51:2014:mechanic:coinage"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Два владения навыками",
+          "Дублирующееся владение можно заменить владением того же вида"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:customizing-a-background",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Настройка предыстории",
+        "en": "Customizing a Background"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=60",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 60",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выбери два любых навыка. Из вариантов примерных предысторий выбери суммарно два владения инструментами или языка. Их можно сочетать. Умение предыстории можно заменить умением из другой предыстории. Если подходящего умения нет, согласуй его с мастером.\n\nВозьми стартовый комплект предыстории или используй опциональные стартовые деньги для покупки снаряжения. Выбрав деньги, не бери также предложенный комплект класса. Для отыгрыша выбери две черты характера, один идеал, одну привязанность и одну слабость.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:acolyte-background",
+        "srd51:2014:mechanic:coinage"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Два навыка и суммарно два языка или владения инструментами",
+          "2 черты, 1 идеал, 1 привязанность, 1 слабость"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:acolyte-background",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Послушник",
+        "en": "Acolyte"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=60",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 60–61",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Герой служил храму, божеству или пантеону и участвовал в обрядах. Вместе с мастером определите, кому он служил и почему стал путешествовать.\n\nВладения: Проницательность и Религия. Языки: два на выбор. Снаряжение: священный символ, молитвенник или молитвенное колесо, 5 палочек благовоний, церемониальное облачение, обычная одежда и кошель с 15 зм.\n\nПриют для верующих\nЕдиноверцы уважают послушника. Он может проводить религиозные обряды своего божества. В храме, святилище или другом учреждении своей веры послушник и его спутники могут получить бесплатное лечение и уход, предоставив необходимые материальные компоненты заклинаний. Единоверцы могут обеспечить скромную жизнь самому послушнику. У него может быть жильё при связанном с ним храме. Если послушник в хороших отношениях со своим храмом, поблизости он может обратиться к священникам за помощью, которая не подвергает их опасности.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:acolyte-roleplay-tables",
+        "srd51:2014:mechanic:wisdom-checks",
+        "srd51:2014:mechanic:intelligence-checks",
+        "srd51:2014:item:common-clothes",
+        "srd51:2014:item:pouch"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Владения: Проницательность и Религия",
+          "Два языка на выбор",
+          "Умение: Приют для верующих"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:acolyte-roleplay-tables",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Таблицы отыгрыша послушника",
+        "en": "Acolyte Suggested Characteristics"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=61",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 61",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выбери подходящие варианты или определи их бросками.\n\nЧерты характера · к8\n1. Сверяю свои поступки с примером героя моей веры.\n2. Умею услышать даже непримиримых противников и ищу путь к миру.\n3. Вижу знамения в повседневных событиях.\n4. Даже в беде сохраняю оптимизм.\n5. Постоянно припоминаю изречения из священных книг и могу перепутать цитату.\n6. Веротерпимость или нетерпимость определяет моё отношение к чужим культам.\n7. Привык к роскоши храмовой верхушки и тяжело переношу лишения.\n8. Я так долго жил при храме, что почти не знаю жизни за его стенами.\n\nИдеалы · к6\n1. Традиция. Сохраню обряды, доставшиеся от предшественников. (Законопослушное.)\n2. Милосердие. Помогаю нуждающимся, даже если это дорого обходится. (Доброе.)\n3. Перемены. Помогаю осуществить перемены, которые божества несут миру. (Хаотичное.)\n4. Власть. Стремлюсь занять высшее место в своей общине. (Законопослушное.)\n5. Вера. Доверяю божественному наставлению и верю в плод своих усилий. (Законопослушное.)\n6. Стремление. Сверяю дела с учением, чтобы заслужить благосклонность божества. (Любое.)\n\nПривязанности · к6\n1. Готов рискнуть жизнью ради утраченной реликвии.\n2. Хочу отомстить храмовой верхушке, обвинившей меня в ереси.\n3. В долгу перед священником, который приютил меня после смерти родителей.\n4. Посвящаю свои дела простым людям.\n5. Любой ценой защищу храм, где служил.\n6. Берегу священный текст, который мои враги объявили еретическим.\n\nСлабости · к6\n1. Строго сужу других, а себя ещё строже.\n2. Чрезмерно доверяю храмовому начальству.\n3. Могу слепо довериться тому, кто называет себя единоверцем.\n4. С трудом пересматриваю убеждения.\n5. От незнакомцев жду худшего.\n6. Выбранная цель вытесняет из моей жизни всё остальное.",
+      "links": [
+        "srd51:2014:mechanic:acolyte-background",
+        "srd51:2014:mechanic:alignment",
+        "srd51:2014:mechanic:inspiration"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "8 черт, 6 идеалов, 6 привязанностей и 6 слабостей"
+        ]
+      }
+    }
+  ]
+}
