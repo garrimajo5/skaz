@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "basic-rules:2014:item:dragonchess-set",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Драконьи шахматы",
+        "en": "Dragonchess Set"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/equipment/190-dragonchess-set",
+        "title": "Basic Rules (2014)",
+        "version": "D&D 5e 2014, сверено 11.12.2026",
+        "usage": "original-summary",
+        "terms": "Справочные параметры по карточке Basic Rules 2014. Краткое русское изложение подготовлено для СКАЗ."
+      },
+      "text": "При проверке, связанной с игрой, владение этим набором позволяет учесть бонус мастерства.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "gaming",
+          "priceCp": 100,
+          "weightLb": 0.5
+        }
+      }
+    },
+    {
+      "id": "basic-rules:2014:item:three-dragon-ante-set",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Ставка трёх драконов",
+        "en": "Three-Dragon Ante Set"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/equipment/189-three-dragon-ante-set",
+        "title": "Basic Rules (2014)",
+        "version": "D&D 5e 2014, сверено 11.12.2026",
+        "usage": "original-summary",
+        "terms": "Справочные параметры по карточке Basic Rules 2014. Краткое русское изложение подготовлено для СКАЗ."
+      },
+      "text": "При проверке, связанной с игрой, владение этим набором позволяет учесть бонус мастерства.",
+      "links": [],
+      "item": {
+        "type": "tool",
+        "attunement": false,
+        "ordinaryTool": {
+          "category": "gaming",
+          "priceCp": 100,
+          "weightLb": null
+        }
+      }
+    }
+  ]
+}
