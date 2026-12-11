@@ -107,7 +107,7 @@ function matchesDamageType(entry, candidates) {
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
 const artifactTypes = ['armor', 'ring', 'rod', 'staff', 'wand', 'weapon', 'wondrous', 'other'];
-const equipmentTypes = {item: [...itemTypes, 'tool'], artifact: artifactTypes};
+const equipmentTypes = {item: [...itemTypes, 'tool', 'gear'], artifact: artifactTypes};
 const equipmentDetails = entry => entry.item ?? entry.artifact;
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
@@ -324,8 +324,50 @@ function ordinaryTool(tool) {
       (weightLb !== null && (!Number.isFinite(weightLb) || weightLb < 0))) fail('Неверные цена или вес инструментов');
   return {category, priceCp, weightLb};
 }
+const containerDimensionKeys = {
+  single: ['gallon:liquid', 'pint:liquid', 'fluid-ounce:liquid'],
+  'paired-volume-and-weight': ['cubic-foot:gear', 'pound:gear'],
+  'alternative-content': ['gallon:liquid', 'cubic-foot:solid'],
+};
+
+function containerCapacity(capacity) {
+  object(capacity, ['relationship', 'dimensions']);
+  const {relationship, dimensions} = capacity;
+  const allowed = typeof relationship === 'string' && Object.hasOwn(containerDimensionKeys, relationship)
+    ? containerDimensionKeys[relationship] : [];
+  const count = relationship === 'single' ? 1 : 2;
+  if (!allowed.length || !Array.isArray(dimensions) || dimensions.length !== count) fail('Неверная вместимость снаряжения');
+  const seen = new Set();
+  for (const dimension of dimensions) {
+    object(dimension, ['amount', 'unit', 'content']);
+    const {amount, unit, content} = dimension;
+    if (typeof unit !== 'string' || typeof content !== 'string') fail('Неверная мера вместимости');
+    const key = unit + ':' + content;
+    if (!Number.isFinite(amount) || amount <= 0 || !allowed.includes(key) || seen.has(key)) fail('Неверная мера вместимости');
+    seen.add(key);
+  }
+  return {relationship, dimensions};
+}
+
+function ordinaryGear(gear) {
+  object(gear, ['priceCp', 'weightLb', 'fillState', 'capacity']);
+  const {priceCp, weightLb, fillState, capacity} = gear;
+  if (!Number.isSafeInteger(priceCp) || priceCp < 0 ||
+      (weightLb !== null && (!Number.isFinite(weightLb) || weightLb < 0))) fail('Неверные цена или вес снаряжения');
+  if (!['not-specified', 'full'].includes(fillState) ||
+      (fillState === 'full' && weightLb === null)) fail('Неверное состояние снаряжения при взвешивании');
+  return {priceCp, weightLb, fillState, ...(capacity === undefined ? {} : {capacity: containerCapacity(capacity)})};
+}
+
 function item(value) {
-  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool']);
+  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool', 'ordinaryGear']);
+  if (value.ordinaryGear !== undefined) {
+    if (value.type !== 'gear' || value.attunement !== false ||
+        ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool'].some(key => value[key] !== undefined)) {
+      fail('Обычное снаряжение должно иметь тип gear и собственные свойства');
+    }
+    return {type: 'gear', attunement: false, ordinaryGear: ordinaryGear(value.ordinaryGear)};
+  }
   if (value.ordinaryTool !== undefined) {
     if (value.type !== 'tool' || value.attunement !== false ||
         ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon'].some(key => value[key] !== undefined)) {
