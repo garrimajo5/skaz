@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:damage-rolls",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бросок урона",
+        "en": "Damage Rolls"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=96",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 96",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Оружие, заклинание или способность существа указывает кости урона. Брось их и прибавь предусмотренные модификаторы. Штраф может уменьшить урон до 0. Отрицательного урона не бывает.\n\nДля атаки оружием к урону обычно прибавляют тот же модификатор характеристики, что и к броску атаки. Особое правило может менять это условие. Для заклинания кости и дополнительные модификаторы указаны в его описании.\n\nЕсли один эффект одновременно наносит урон нескольким целям, урон бросают один раз для всех. Например, у «Огненного шара» один результат броска урона. Затем учитывают защиту каждой цели и результат её спасброска, если он предусмотрен эффектом.",
+      "links": [
+        "srd51:2014:mechanic:critical-hits",
+        "srd51:2014:mechanic:two-weapon-fighting",
+        "srd51:2014:spell:fireball"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Штраф уменьшает итоговый урон максимум до 0.",
+          "Для одновременно поражённых целей используется общий бросок урона."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:damage-types",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Виды урона",
+        "en": "Damage Types"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=97",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 97",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Тип урона определяется атакой, заклинанием или другим эффектом. Отдельные правила, например сопротивление и уязвимость, обращаются к типу урона.\n\nДробящий — удар молота или падение. Колющий — прокол копьём. Рубящий — удар клинком. Кислота — разъедающий эффект. Холод — мороз или ледяное дыхание. Огонь — пламя. Силовое поле — удар чистой магической энергией. Электричество — разряд молнии. Некротический — увядание от магии нежити. Яд — отрава или ядовитый укус. Психический — удар по разуму. Излучение — поражающее магическое сияние. Звук (гром) — ударная волна.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:spell:protection-from-energy"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Различай все 13 типов урона 2014.",
+          "Тип определяет, какая защита применима."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:healing",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Лечение",
+        "en": "Healing"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=97",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 97",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Восстановленные хиты прибавляются к текущим. Итог ограничен максимумом хитов, а избыток теряется. Например, при 14 текущих хитах и максимуме 20 лечение на 8 восстанавливает 6 хитов.\n\nХиты можно восстановить отдыхом, заклинанием «Лечение ран» или зельем лечения. Погибшее существо снова может восстанавливать хиты после возвращения к жизни, например заклинанием «Возрождение».",
+      "links": [
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:revivify"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Текущие хиты после лечения ограничены максимумом.",
+          "Восстановление хитов погибшего существа требует сначала вернуть его к жизни."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monsters-and-death",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Гибель чудовищ",
+        "en": "Monsters and Death"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=98",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 98",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда у чудовища остаётся 0 хитов, мастер обычно считает его погибшим сразу. Для значимого противника или особого неигрового персонажа мастер может использовать тот же порядок, что у персонажей игроков: потерю сознания и спасброски от смерти.",
+      "links": [
+        "srd51:2014:mechanic:death-saving-throws",
+        "srd51:2014:mechanic:knocking-a-creature-out"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Обычный порядок для чудовищ определяется мастером.",
+          "Значимому существу можно дать спасброски от смерти."
+        ]
+      }
+    }
+  ]
+}
