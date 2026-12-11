@@ -603,7 +603,7 @@ test('equipment mechanics filter is transmitted and labeled without changing ite
  const h=harness();h.changeKind('mechanic');assert.match(h.region.innerHTML,/value="equipment"/);
  h.submit('',{kind:'mechanic',mechanicCategory:'equipment'});assert.match(h.requests[0].url,/mechanicCategory=equipment/);
  respond(h.requests[0],{entries:[{...entry,mechanic:{category:'equipment',effects:['Rule']}}],total:1});respond(h.requests[1],coverage);await settle();
- assert.match(h.region.innerHTML,/Магические предметы/);h.detail();assert.match(h.dialog(),/Магические предметы/);
+ assert.match(h.region.innerHTML,/Снаряжение/);h.detail();assert.match(h.dialog(),/Снаряжение/);
 });
 
 
