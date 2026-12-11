@@ -2,19 +2,18 @@ import {readFileSync} from 'node:fs';
 import {readPinnedCatalogJson} from './catalog-evidence.mjs';
 
 // Conservative Russian word forms, with explicit alternating roots used in spell names.
-export const normalizeSearch=value=>String(value).toLocaleLowerCase('ru').replaceAll('ё','е').trim();
-const aliasKey=value=>normalizeSearch(value).replace(/[’‘]/g,"'");
+export const normalizeSearch=value=>String(value).toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[’‘]/g,"'").trim();
 const reviewedSpellAliases=new Map();
 const spellAliasIndex=readPinnedCatalogJson('reviewed-spell-search-aliases-2014',
  'ccd6240893adc74798ee9e87cb4efdcb60632d224a29a8108758bbdda322b092',readFileSync);
 for(const {spellId,names} of spellAliasIndex.records){
  for(const name of names){
-  const key=aliasKey(name);
+  const key=normalizeSearch(name);
   if(!reviewedSpellAliases.has(key))reviewedSpellAliases.set(key,new Set());
   reviewedSpellAliases.get(key).add(spellId);
  }
 }
-export const reviewedSpellSearchIds=query=>reviewedSpellAliases.get(aliasKey(query));
+export const reviewedSpellSearchIds=query=>reviewedSpellAliases.get(normalizeSearch(query));
 
 function stem(word){
  if(!/^[а-я]+$/.test(word)||word.length<4)return word;
