@@ -26,6 +26,8 @@ test('the 2014 Magic Items chapter lists distinct headings, variants and an expl
   assert.equal(inventory.wholeCatalogComplete, false);
   assert.match(inventory.evidence.htmlSha256, /^[a-f0-9]{64}$/);
   assert.equal(new Set(inventory.entries.map(({ anchor }) => anchor)).size, 240);
+  assert.deepEqual(inventory.entries.find(({ name }) => name === 'Javelin of Lightning').cards, ['srd51:2014:item:javelin-of-lightning']);
+  assert.ok(inventory.entries.every(({ anchor }) => anchor !== 'OrbofDragonkind'));
   assert.equal(new Set(inventory.entries.flatMap(({ cards }) => cards)).size, 286);
   assert.equal(inventory.entries.filter(({ mapping }) => mapping === 'variants').length, 11);
   const knownAlias = inventory.entries.filter(({ mapping }) => mapping === 'srd-alias');

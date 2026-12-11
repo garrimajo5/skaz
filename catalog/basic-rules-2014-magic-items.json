@@ -953,6 +953,15 @@
       "mapping": "direct"
     },
     {
+      "anchor": "BrMagicitemJavelinOfLightningMagicitem",
+      "name": "Javelin of Lightning",
+      "publisherPath": "/magic-items/4667-javelin-of-lightning",
+      "cards": [
+        "srd51:2014:item:javelin-of-lightning"
+      ],
+      "mapping": "direct"
+    },
+    {
       "anchor": "KeoghtomsOintment",
       "name": "Keoghtom’s Ointment",
       "publisherPath": "/magic-items/5355-keoghtoms-ointment",
@@ -2200,15 +2209,6 @@
       "publisherPath": "/magic-items/4805-wings-of-flying",
       "cards": [
         "srd51:2014:item:wings-of-flying"
-      ],
-      "mapping": "direct"
-    },
-    {
-      "anchor": "OrbofDragonkind",
-      "name": "Orb of Dragonkind",
-      "publisherPath": "/magic-items/4690-orb-of-dragonkind",
-      "cards": [
-        "srd51:2014:artifact:orb-of-dragonkind"
       ],
       "mapping": "direct"
     }
