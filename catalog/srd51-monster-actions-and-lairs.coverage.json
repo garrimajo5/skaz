@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Reading paths for Gill Sans Semibold headings in SRD 5.1 PDF pages 254–260",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-11",
+  "expectedSubsetCount": 9,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:monster-innate-spellcasting",
+      "nameEn": "Innate Spellcasting and Psionics",
+      "pages": [
+        258,
+        259
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-spellcasting",
+      "nameEn": "Monster Spellcasting",
+      "pages": [
+        258
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-actions",
+      "nameEn": "Monster Actions",
+      "pages": [
+        259
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-multiattack",
+      "nameEn": "Multiattack",
+      "pages": [
+        259
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-equipment-and-ammunition",
+      "nameEn": "Monster Equipment and Ammunition",
+      "pages": [
+        259,
+        260
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-limited-usage",
+      "nameEn": "Limited Usage",
+      "pages": [
+        259
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-grapple-on-hit",
+      "nameEn": "Grapple Rules for Monsters",
+      "pages": [
+        259
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-legendary-actions",
+      "nameEn": "Legendary Actions",
+      "pages": [
+        260
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:monster-lair-and-regional-effects",
+      "nameEn": "Lair Actions and Regional Effects",
+      "pages": [
+        260
+      ]
+    }
+  ],
+  "headingScopes": [
+    {
+      "name": "Monsters",
+      "pages": [
+        254,
+        260
+      ],
+      "headings": [
+        {
+          "page": 254,
+          "title": "Monsters",
+          "paths": [
+            "srd51:2014:mechanic:monster-stat-block"
+          ]
+        },
+        {
+          "page": 254,
+          "title": "Size",
+          "paths": [
+            "srd51:2014:mechanic:monster-stat-block",
+            "srd51:2014:mechanic:creature-size-and-space"
+          ]
+        },
+        {
+          "page": 254,
+          "title": "Modifying Creatures",
+          "paths": [
+            "srd51:2014:mechanic:monster-stat-block",
+            "srd51:2014:mechanic:monster-challenge-and-experience"
+          ]
+        },
+        {
+          "page": 254,
+          "title": "Type",
+          "paths": [
+            "srd51:2014:mechanic:monster-stat-block"
+          ]
+        },
+        {
+          "page": 255,
+          "title": "Tags",
+          "paths": [
+            "srd51:2014:mechanic:monster-stat-block"
+          ]
+        },
+        {
+          "page": 255,
+          "title": "Alignment",
+          "paths": [
+            "srd51:2014:mechanic:monster-stat-block"
+          ]
+        },
+        {
+          "page": 255,
+          "title": "Armor Class",
+          "paths": [
+            "srd51:2014:mechanic:monster-armor-class-and-hit-points"
+          ]
+        },
+        {
+          "page": 255,
+          "title": "Hit Points",
+          "paths": [
+            "srd51:2014:mechanic:monster-armor-class-and-hit-points"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Speed",
+          "paths": [
+            "srd51:2014:mechanic:monster-movement-modes"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Burrow",
+          "paths": [
+            "srd51:2014:mechanic:monster-movement-modes"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Climb",
+          "paths": [
+            "srd51:2014:mechanic:monster-movement-modes"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Fly",
+          "paths": [
+            "srd51:2014:mechanic:monster-movement-modes",
+            "srd51:2014:mechanic:flying-movement"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Swim",
+          "paths": [
+            "srd51:2014:mechanic:monster-movement-modes"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Ability Scores",
+          "paths": [
+            "srd51:2014:mechanic:monster-saves-skills-and-defenses",
+            "srd51:2014:mechanic:ability-scores-and-modifiers"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Saving Throws",
+          "paths": [
+            "srd51:2014:mechanic:monster-saves-skills-and-defenses"
+          ]
+        },
+        {
+          "page": 256,
+          "title": "Skills",
+          "paths": [
+            "srd51:2014:mechanic:monster-saves-skills-and-defenses"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Vulnerabilities, Resistances, and Immunities",
+          "paths": [
+            "srd51:2014:mechanic:monster-saves-skills-and-defenses"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Senses",
+          "paths": [
+            "srd51:2014:mechanic:monster-senses"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Blindsight",
+          "paths": [
+            "srd51:2014:mechanic:blindsight"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Darkvision",
+          "paths": [
+            "srd51:2014:mechanic:darkvision"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Armor, Weapon, and Tool Proficiencies",
+          "paths": [
+            "srd51:2014:mechanic:monster-saves-skills-and-defenses"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Tremorsense",
+          "paths": [
+            "srd51:2014:mechanic:monster-senses"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Truesight",
+          "paths": [
+            "srd51:2014:mechanic:truesight"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Languages",
+          "paths": [
+            "srd51:2014:mechanic:monster-languages-and-telepathy"
+          ]
+        },
+        {
+          "page": 257,
+          "title": "Telepathy",
+          "paths": [
+            "srd51:2014:mechanic:monster-languages-and-telepathy"
+          ]
+        },
+        {
+          "page": 258,
+          "title": "Challenge",
+          "paths": [
+            "srd51:2014:mechanic:monster-challenge-and-experience"
+          ]
+        },
+        {
+          "page": 258,
+          "title": "Experience Points",
+          "paths": [
+            "srd51:2014:mechanic:monster-challenge-and-experience"
+          ]
+        },
+        {
+          "page": 258,
+          "title": "Special Traits",
+          "paths": [
+            "srd51:2014:mechanic:monster-innate-spellcasting",
+            "srd51:2014:mechanic:monster-spellcasting"
+          ]
+        },
+        {
+          "page": 258,
+          "title": "Innate Spellcasting",
+          "paths": [
+            "srd51:2014:mechanic:monster-innate-spellcasting"
+          ]
+        },
+        {
+          "page": 258,
+          "title": "Spellcasting",
+          "paths": [
+            "srd51:2014:mechanic:monster-spellcasting"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Psionics",
+          "paths": [
+            "srd51:2014:mechanic:monster-innate-spellcasting"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Actions",
+          "paths": [
+            "srd51:2014:mechanic:monster-actions"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Melee and Ranged Attacks",
+          "paths": [
+            "srd51:2014:mechanic:monster-actions"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Multiattack",
+          "paths": [
+            "srd51:2014:mechanic:monster-multiattack"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Ammunition",
+          "paths": [
+            "srd51:2014:mechanic:monster-equipment-and-ammunition"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Reactions",
+          "paths": [
+            "srd51:2014:mechanic:monster-actions",
+            "srd51:2014:mechanic:reactions"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Limited Usage",
+          "paths": [
+            "srd51:2014:mechanic:monster-limited-usage"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Grapple Rules for Monsters",
+          "paths": [
+            "srd51:2014:mechanic:monster-grapple-on-hit"
+          ]
+        },
+        {
+          "page": 259,
+          "title": "Equipment",
+          "paths": [
+            "srd51:2014:mechanic:monster-equipment-and-ammunition"
+          ]
+        },
+        {
+          "page": 260,
+          "title": "Legendary Creatures",
+          "paths": [
+            "srd51:2014:mechanic:monster-legendary-actions"
+          ]
+        },
+        {
+          "page": 260,
+          "title": "Legendary Actions",
+          "paths": [
+            "srd51:2014:mechanic:monster-legendary-actions"
+          ]
+        },
+        {
+          "page": 260,
+          "title": "A Legendary Creature’s Lair",
+          "paths": [
+            "srd51:2014:mechanic:monster-lair-and-regional-effects"
+          ]
+        },
+        {
+          "page": 260,
+          "title": "Lair Actions",
+          "paths": [
+            "srd51:2014:mechanic:monster-lair-and-regional-effects"
+          ]
+        },
+        {
+          "page": 260,
+          "title": "Regional Effects",
+          "paths": [
+            "srd51:2014:mechanic:monster-lair-and-regional-effects"
+          ]
+        }
+      ]
+    }
+  ]
+}
