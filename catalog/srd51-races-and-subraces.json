@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Расовые особенности",
+        "en": "Racial Traits"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=3",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 3",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В SRD 5.1 редакции 2014 описание расы указывает изменения характеристик, обычный возраст, размеры, скорость, известные языки и особые умения. Возраст героя и его мировоззрение выбирает игрок. Приведённые в описании склонности помогают отыгрышу и не обязывают героя им следовать.\n\nРазмер определяет, какие правила применяются к герою, например ограничения малого персонажа при обращении с тяжёлым оружием. Скорость используют в путешествии и бою. Указанные языки герой знает в устной и письменной форме. Если выбрана подраса, её особенности добавляются к особенностям основной расы.\n\nЗдесь собраны девять рас и четыре подрасы из открытого SRD 5.1. Особенности из других книг могут использовать иные варианты.",
+      "links": [
+        "srd51:2014:mechanic:alignment",
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:dragonborn-racial-traits",
+        "srd51:2014:mechanic:dwarf-racial-traits",
+        "srd51:2014:mechanic:elf-racial-traits",
+        "srd51:2014:mechanic:gnome-racial-traits",
+        "srd51:2014:mechanic:half-elf-racial-traits",
+        "srd51:2014:mechanic:half-orc-racial-traits",
+        "srd51:2014:mechanic:halfling-racial-traits",
+        "srd51:2014:mechanic:human-racial-traits",
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:tiefling-racial-traits"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Особенности подрасы добавляются к основной расе"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:dwarf-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дварф",
+        "en": "Dwarf"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=3",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 3",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Телосложение +2. Средний размер, обычно 4–5 футов ростом и около 150 фунтов весом. Обычная скорость ходьбы 25 футов. Ношение тяжёлого доспеха не уменьшает твою скорость. Дварфы созревают примерно как люди, до 50 лет считаются молодыми и живут в среднем около 350 лет. В описании SRD многие склоняются к порядку и добру.\n\nТёмное зрение. В пределах 60 футов тусклый свет для тебя выглядит как яркий, а темнота — как тусклый свет. В темноте различаешь только оттенки серого.\n\nСтойкость дварфов. Получаешь преимущество на спасброски против яда и сопротивление урону ядом.\n\nБоевая подготовка. Владеешь боевым топором, ручным топором, лёгким молотом и боевым молотом.\n\nВладение инструментами. Выбери инструменты кузнеца, припасы пивовара или инструменты каменщика.\n\nЗнание камня. При проверке Интеллекта (История) о происхождении каменной кладки или изделия из камня считай, что владеешь Историей, и прибавляй удвоенный бонус мастерства вместо обычного.\n\nЯзыки: Общий и Дварфийский.",
+      "links": [
+        "srd51:2014:item:brewers-supplies",
+        "srd51:2014:item:masons-tools",
+        "srd51:2014:item:smiths-tools",
+        "srd51:2014:mechanic:armor-proficiency",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:hill-dwarf-racial-traits",
+        "srd51:2014:mechanic:intelligence-checks",
+        "srd51:2014:mechanic:racial-traits"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Телосложение · 25 футов · Средний",
+          "Тёмное зрение 60 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:hill-dwarf-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Холмовой дварф",
+        "en": "Hill Dwarf"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=4",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 4",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Возьми все особенности дварфа и добавь следующие.\n\nМудрость +1. Дварфская живучесть повышает максимум хитов на 1 сразу и ещё на 1 каждый раз, когда получаешь уровень.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:dwarf-racial-traits",
+        "srd51:2014:mechanic:hit-points"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Мудрость",
+          "Максимум хитов +1 сразу и +1 за каждое последующее повышение"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:elf-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Эльф",
+        "en": "Elf"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=4",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 4",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ловкость +2. Средний размер, обычно от чуть менее 5 до более 6 футов ростом. Скорость ходьбы 30 футов. Эльфы физически взрослеют примерно как люди, обычно принимают взрослое имя около 100 лет и могут прожить до 750 лет. В описании SRD многие ценят личную свободу и склоняются к добру.\n\nТёмное зрение. В пределах 60 футов тусклый свет виден как яркий, а темнота — как тусклый свет. В темноте различаешь только оттенки серого.\n\nОбострённые чувства. Владеешь Внимательностью.\n\nНаследие фей. Получаешь преимущество на спасброски против очарования, и магия не может усыпить тебя.\n\nТранс. Вместо сна ты можешь медитировать в полусознательном состоянии 4 часа в день. Такой отдых даёт ту же пользу, что человеку 8 часов сна.\n\nЯзыки: Общий и Эльфийский.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:high-elf-racial-traits",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:mechanic:wisdom-checks",
+        "srd51:2014:spell:sleep"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Ловкость · 30 футов · Средний",
+          "Тёмное зрение 60 футов · Транс 4 часа"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:high-elf-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Высший эльф",
+        "en": "High Elf"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=4",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 4",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Возьми все особенности эльфа и добавь следующие.\n\nИнтеллект +1. Владеешь длинным и коротким мечами, коротким и длинным луками. Выбери один заговор из списка волшебника. Для него твоя заклинательная характеристика — Интеллект. Также выбери ещё один язык, на котором можешь говорить, читать и писать.",
+      "links": [
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:elf-racial-traits",
+        "srd51:2014:mechanic:spellcasting-overview",
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Интеллект",
+          "Один заговор волшебника и один язык на выбор"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:halfling-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Полурослик",
+        "en": "Halfling"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=4",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 4–5",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ловкость +2. Малый размер, обычно около 3 футов ростом и 40 фунтов весом. Скорость ходьбы 25 футов. Полурослики взрослеют около 20 лет и обычно доживают до середины второго века жизни. В описании SRD большинство склоняется к законопослушному добру.\n\nВезучий. Когда на к20 выпадает 1 при броске атаки, проверке характеристики или спасброске, можешь перебросить эту кость. Если перебрасываешь, используй новый результат.\n\nХрабрый. Получаешь преимущество на спасброски против испуга.\n\nПроворство полурослика. Можешь пройти через пространство существа крупнее тебя.\n\nЯзыки: Общий и язык полуросликов.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:lightfoot-halfling-racial-traits",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Ловкость · 25 футов · Малый",
+          "Переброс натуральной 1 на к20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:lightfoot-halfling-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Легконогий полурослик",
+        "en": "Lightfoot Halfling"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=5",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 5",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Возьми все особенности полурослика и добавь следующие.\n\nХаризма +1. Природная скрытность позволяет попытаться спрятаться, даже если ты заслонён только одним существом, которое хотя бы на одну категорию размера крупнее тебя. Это даёт возможность сделать попытку, исход определяется правилами скрытности.",
+      "links": [
+        "srd51:2014:mechanic:dexterity-checks",
+        "srd51:2014:mechanic:halfling-racial-traits"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Харизма",
+          "Попытка спрятаться за существом хотя бы на одну категорию крупнее"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:human-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Человек",
+        "en": "Human"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=5",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 5",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Все шесть характеристик увеличиваются на 1. Средний размер независимо от роста. Обычно люди ростом примерно от 5 до значительно более 6 футов. Скорость ходьбы 30 футов.\n\nЛюди взрослеют к концу подросткового возраста и обычно живут меньше века. У людей нет типичного мировоззрения. Языки: Общий и ещё один на выбор.",
+      "links": [
+        "srd51:2014:mechanic:alignment",
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:racial-traits"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 ко всем шести характеристикам · 30 футов · Средний",
+          "Общий и один язык на выбор"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:dragonborn-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Драконорождённый",
+        "en": "Dragonborn"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=5",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 5–6",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сила +2, Харизма +1. Средний размер, обычно заметно выше 6 футов, средний вес около 250 фунтов. Скорость ходьбы 30 футов. Драконорождённые взрослеют около 15 лет и живут около 80 лет. В SRD многие склоняются к добру, хотя описание допускает разные мировоззрения. Языки: Общий и Драконий.\n\nДраконье наследие. Выбери один цвет дракона из таблицы. Тип урона в его строке определяет и твоё сопротивление урону.\n\nДракон / урон / область дыхания / спасбросок\nЧёрный / кислота / линия 5 × 30 футов / Ловкость\nСиний / электричество / линия 5 × 30 футов / Ловкость\nЛатунный / огонь / линия 5 × 30 футов / Ловкость\nБронзовый / электричество / линия 5 × 30 футов / Ловкость\nМедный / кислота / линия 5 × 30 футов / Ловкость\nЗолотой / огонь / конус 15 футов / Ловкость\nЗелёный / яд / конус 15 футов / Телосложение\nКрасный / огонь / конус 15 футов / Ловкость\nСеребряный / холод / конус 15 футов / Телосложение\nБелый / холод / конус 15 футов / Телосложение\n\nОружие дыхания. Действием применяешь дыхание. Каждое существо в области делает спасбросок из таблицы. СЛ равна 8 + модификатор твоего Телосложения + бонус мастерства. При провале существо получает 2к6 урона указанного типа, при успехе — половину. Урон растёт до 3к6 на 6-м уровне, 4к6 на 11-м и 5к6 на 16-м. Повторно использовать дыхание можно после короткого или продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Сила и +1 Харизма · 30 футов · Средний",
+          "10 вариантов дыхания и сопротивления",
+          "Действие · восстановление после короткого или продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:gnome-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Гном",
+        "en": "Gnome"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=6",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 6",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Интеллект +2. Малый размер, обычно 3–4 фута ростом и около 40 фунтов весом. Скорость ходьбы 25 футов. Гномы созревают примерно как люди, взрослую жизнь обычно начинают около 40 лет и живут от 350 до почти 500 лет. В описании SRD большинство склоняется к добру.\n\nТёмное зрение. В пределах 60 футов тусклый свет виден как яркий, а темнота — как тусклый свет. В темноте различаешь только оттенки серого.\n\nГномья хитрость. Получаешь преимущество на спасброски Интеллекта, Мудрости и Харизмы против магии.\n\nЯзыки: Общий и Гномий.",
+      "links": [
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:mechanic:rock-gnome-racial-traits",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Интеллект · 25 футов · Малый",
+          "Тёмное зрение 60 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rock-gnome-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скальный гном",
+        "en": "Rock Gnome"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=6",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 6",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Возьми все особенности гнома и добавь следующие.\n\nТелосложение +1. Познания изобретателя позволяют при проверке Интеллекта (История) о магических предметах, алхимических объектах или технических устройствах добавить удвоенный бонус мастерства вместо обычного.\n\nМеханик. Владеешь инструментами ремонтника. С ними за 1 час и материалы на 10 зм можно собрать одно Крошечное заводное устройство с КД 5 и 1 хитом. Оно перестаёт работать через 24 часа, если не потратить 1 час на ремонт, или сразу, если разобрать его действием. При разборке можно вернуть материалы. Одновременно у тебя может быть до трёх работающих устройств.\n\nВарианты устройств\n• Заводная игрушка. На земле в каждый твой ход перемещается на 5 футов в случайном направлении и издаёт подходящие звуки.\n• Огниво. Действием можешь использовать маленькое пламя устройства, чтобы зажечь в игре свечу, факел или костёр.\n• Музыкальная шкатулка. При открытии играет одну мелодию умеренной громкости. Замолкает в конце мелодии или при закрытии.",
+      "links": [
+        "srd51:2014:item:tinkers-tools",
+        "srd51:2014:mechanic:gnome-racial-traits",
+        "srd51:2014:mechanic:intelligence-checks"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Телосложение",
+          "До трёх работающих заводных устройств одновременно"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:half-elf-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Полуэльф",
+        "en": "Half-Elf"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=6",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 6–7",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Харизма +2. Ещё две разные характеристики на выбор, кроме Харизмы, увеличиваются на 1. Средний размер, обычно 5–6 футов ростом. Скорость ходьбы 30 футов. Полуэльфы взрослеют около 20 лет и нередко живут дольше 180 лет. В описании SRD многие ценят независимость и творческую свободу.\n\nТёмное зрение. В пределах 60 футов тусклый свет виден как яркий, а темнота — как тусклый свет. В темноте различаешь только оттенки серого.\n\nНаследие фей. Получаешь преимущество на спасброски против очарования, и магия не может усыпить тебя.\n\nРазносторонность. Выбери владение двумя навыками. Языки: Общий, Эльфийский и ещё один на выбор.",
+      "links": [
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:spell:sleep"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Харизма · +1 к двум другим характеристикам",
+          "Тёмное зрение 60 футов · два навыка на выбор"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:half-orc-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Полуорк",
+        "en": "Half-Orc"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=7",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 7",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сила +2, Телосложение +1. Средний размер, обычно от 5 до значительно более 6 футов ростом. Скорость ходьбы 30 футов. Полуорки взрослеют около 14 лет и редко живут дольше 75 лет. В описании SRD для них типична склонность к хаосу.\n\nТёмное зрение. В пределах 60 футов тусклый свет виден как яркий, а темнота — как тусклый свет. В темноте различаешь только оттенки серого.\n\nУгрожающий вид. Владеешь Запугиванием.\n\nНеукротимая стойкость. Если хиты должны снизиться до 0 и ты не погибаешь сразу, можешь вместо этого остаться с 1 хитом. После этого умение восстановится по завершении продолжительного отдыха.\n\nСвирепые атаки. При критическом попадании рукопашной атакой оружием можешь дополнительно бросить одну кость урона этого оружия и прибавить её к урону критического попадания.\n\nЯзыки: Общий и Орочий.",
+      "links": [
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:critical-hits",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:racial-traits"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Сила и +1 Телосложение · 30 футов · Средний",
+          "Тёмное зрение 60 футов · владение Запугиванием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:tiefling-racial-traits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Тифлинг",
+        "en": "Tiefling"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=7",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 7",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Интеллект +1, Харизма +2. Средний размер, рост и сложение примерно как у людей. Скорость ходьбы 30 футов. Тифлинги взрослеют примерно в том же возрасте, что люди, и могут прожить на несколько лет дольше. В описании SRD многие ценят независимость. Мировоззрение выбирает игрок.\n\nТёмное зрение. В пределах 60 футов тусклый свет виден как яркий, а темнота — как тусклый свет. В темноте различаешь только оттенки серого.\n\nАдское сопротивление. У тебя сопротивление урону огнём.\n\nИнфернальное наследие. Знаешь заговор «Чудотворство». С 3-го уровня можешь один раз сотворить этой особенностью «Адское возмездие» как заклинание 2-го круга. С 5-го уровня можешь один раз сотворить этой особенностью «Тьму». Каждое из этих двух применений восстанавливается после продолжительного отдыха. Для этих заклинаний заклинательная характеристика — Харизма.\n\nЯзыки: Общий и Инфернальный.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:spell:darkness",
+        "srd51:2014:spell:hellish-rebuke",
+        "srd51:2014:spell:thaumaturgy"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Интеллект и +2 Харизма · 30 футов · Средний",
+          "Тёмное зрение 60 футов и сопротивление огню"
+        ]
+      }
+    }
+  ]
+}
