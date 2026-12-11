@@ -333,7 +333,8 @@ const containerDimensionKeys = {
 function containerCapacity(capacity) {
   object(capacity, ['relationship', 'dimensions']);
   const {relationship, dimensions} = capacity;
-  const allowed = Object.hasOwn(containerDimensionKeys, relationship) ? containerDimensionKeys[relationship] : [];
+  const allowed = typeof relationship === 'string' && Object.hasOwn(containerDimensionKeys, relationship)
+    ? containerDimensionKeys[relationship] : [];
   const count = relationship === 'single' ? 1 : 2;
   if (!allowed.length || !Array.isArray(dimensions) || dimensions.length !== count) fail('Неверная вместимость снаряжения');
   const seen = new Set();

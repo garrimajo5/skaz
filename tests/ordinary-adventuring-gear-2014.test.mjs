@@ -55,6 +55,8 @@ test('gear validation preserves unknown and zero weights and rejects invalid or 
     item => { item.ordinaryGear.weightLb = null; },
     item => { item.ordinaryGear.fillState = 'empty'; },
     item => { item.ordinaryGear.capacity.relationship = 'paired-volume-and-weight'; },
+    item => { item.ordinaryGear.capacity.relationship = ['single']; },
+    item => { item.ordinaryGear.capacity.relationship = {toString:null}; },
     item => { item.ordinaryGear.capacity.dimensions[0].unit = 'litre'; },
     item => { item.ordinaryGear.capacity.dimensions[0].amount = 0; },
     item => { item.ordinaryGear.capacity.dimensions[0].content = {}; },
