@@ -30,6 +30,7 @@ test('SRD 5.1 advancement and multiclass references distinguish character level,
  assert.deepEqual(slots, read('wizard-multiclass-2014.json').slotTableWitness.rows);
  assert.match(get('multiclass-prerequisites').text, /Воин — Сила 13 или Ловкость 13/);
  assert.match(get('multiclass-prerequisites').text, /Паладин — Сила 13 и Харизма 13/);
+ assert.match(get('multiclass-proficiencies').text, /класса, отличного от начального класса персонажа.*вступает в кампанию уже с уровнями нескольких классов/);
  assert.match(get('multiclass-proficiencies').text, /Чародей — дополнительных владений нет/);
  assert.match(get('multiclassing').text, /пять к10 и пять к8/);
  assert.match(get('multiclass-spellcasting').text, /заклинателя 5 и ячейки 4\/3\/2.+не выше 2-го круга/);
