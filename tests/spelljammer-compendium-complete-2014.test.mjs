@@ -58,7 +58,7 @@ test('the ten Spelljammer entries match the publisher inventory and preserve enc
 
   const fractine = byName('Fractine');
   assert.equal(fractine.monster.size, 'large');
-  assert.match(fractine.text, /Пленник может быть только один.*При 0 хитов или разделении освобождение происходит сразу/);
+  assert.match(fractine.text, /Пленник может быть только один.*При 0 хитов, гибели или разделении освобождение происходит сразу/);
   assert.match(fractine.text, /Реакция Большого фрактина.*хотя бы 10 хитов.*два Средних фрактина.*с округлением вниз/);
 
   const beast = byName('Nightmare Beast');
