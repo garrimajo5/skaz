@@ -81,6 +81,7 @@ export function reviewedSupplementalReferences() {
     'srd51-fantasy-afflictions.json',
     'srd51-poisons-and-game-items.json',
     'srd51-character-backgrounds.json',
+    'srd51-levels-and-multiclass.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }

@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:character-advancement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Повышение уровня персонажа",
+        "en": "Character Advancement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=56",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 56",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда суммарный опыт достигает порога, персонаж получает уровень. Бонус мастерства зависит от общего уровня. Новые классовые умения зависят от полученного уровня выбранного класса. Умение «Увеличение характеристик» по общему правилу позволяет повысить одну характеристику на 2 или две на 1, до значения 20.\n\nЗа новый уровень после первого получаешь ещё одну Кость Хитов выбранного класса. Для роста максимума хитов используй её бросок или фиксированное значение класса и добавь модификатор Телосложения. При росте этого модификатора также пересчитай максимум за все ранее полученные уровни: повышение модификатора на 1 увеличивает максимум на 1 за каждый уже полученный уровень. Вклад Телосложения за новый уровень уже учтён в его прибавке.\n\nУровень / суммарный опыт / бонус мастерства\n1 / 0 / +2\n2 / 300 / +2\n3 / 900 / +2\n4 / 2700 / +2\n5 / 6500 / +3\n6 / 14000 / +3\n7 / 23000 / +3\n8 / 34000 / +3\n9 / 48000 / +4\n10 / 64000 / +4\n11 / 85000 / +4\n12 / 100000 / +4\n13 / 120000 / +5\n14 / 140000 / +5\n15 / 165000 / +5\n16 / 195000 / +5\n17 / 225000 / +6\n18 / 265000 / +6\n19 / 305000 / +6\n20 / 355000 / +6",
+      "links": [
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней и пороги опыта",
+          "Классовые умения зависят от уровня выбранного класса"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:multiclassing",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мультикласс",
+        "en": "Multiclassing"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=56",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 56–57",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если в кампании разрешён мультикласс, при повышении можно взять уровень нового класса или продолжить один из уже имеющихся. Общий уровень равен сумме всех классовых уровней. Порог опыта и бонус мастерства относятся к общему уровню: у воина 3 / плута 2 бонус мастерства +3, как у персонажа 5-го уровня.\n\nМаксимум хитов, который класс даёт на 1-м уровне персонажа, применяется только при создании героя. При присоединении нового класса уже созданный герой получает прибавку хитов по правилу уровней после первого. Кости Хитов одинакового размера складываются. Если размеры различаются, веди их отдельно. Например, у паладина 5 / жреца 5 пять к10 и пять к8.\n\nНовый классовый уровень даёт предусмотренные для него умения. При первом уровне нового класса применяй отдельный список владений. Стартовый комплект этого класса не выдаётся. Для некоторых умений и магии действуют дополнительные правила. Если мастер согласовал исключение, учти его при ручном повышении.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-feature-exceptions",
+        "srd51:2014:mechanic:multiclass-prerequisites",
+        "srd51:2014:mechanic:multiclass-proficiencies",
+        "srd51:2014:mechanic:multiclass-spellcasting"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Опыт и бонус мастерства зависят от общего уровня",
+          "Кости Хитов разных размеров учитываются раздельно"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:multiclass-prerequisites",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Требования к мультиклассу",
+        "en": "Multiclassing Prerequisites"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=56",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 56",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Проверь минимумы характеристик и для текущего, и для нового класса. Например, варвару при взятии уровня друида нужны Сила 13 и Мудрость 13. Исключения можно согласовать с мастером.\n\n• Варвар — Сила 13.\n• Бард — Харизма 13.\n• Жрец — Мудрость 13.\n• Друид — Мудрость 13.\n• Воин — Сила 13 или Ловкость 13.\n• Монах — Ловкость 13 и Мудрость 13.\n• Паладин — Сила 13 и Харизма 13.\n• Следопыт — Ловкость 13 и Мудрость 13.\n• Плут — Ловкость 13.\n• Чародей — Харизма 13.\n• Колдун — Харизма 13.\n• Волшебник — Интеллект 13.\n\nВ таблице приведены классы SRD 5.1. Для классов из других книг смотри правила соответствующего источника.",
+      "links": [
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Минимумы проверяются для обоих классов",
+          "12 классов из таблицы SRD 5.1"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:multiclass-proficiencies",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Владения при мультиклассе",
+        "en": "Multiclassing Proficiencies"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=57",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 57",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При первом уровне класса, добавленного после начала игры, применяй этот список получаемых владений.\n\n• Варвар — щиты, простое и воинское оружие.\n• Бард — лёгкие доспехи, один навык и один музыкальный инструмент на выбор.\n• Жрец — лёгкие и средние доспехи, щиты.\n• Друид — лёгкие и средние доспехи, щиты. По правилу класса друиды не носят металлические доспехи и не пользуются щитами из металла.\n• Воин — лёгкие и средние доспехи, щиты, простое и воинское оружие.\n• Монах — простое оружие и короткие мечи.\n• Паладин — лёгкие и средние доспехи, щиты, простое и воинское оружие.\n• Следопыт — лёгкие и средние доспехи, щиты, простое и воинское оружие, один навык из списка класса.\n• Плут — лёгкие доспехи, один навык из списка класса, воровские инструменты.\n• Чародей — дополнительных владений нет.\n• Колдун — лёгкие доспехи и простое оружие.\n• Волшебник — дополнительных владений нет.",
+      "links": [
+        "srd51:2014:mechanic:armor-proficiency",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Список применяется к первому уровню добавленного класса"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:multiclass-feature-exceptions",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Совмещение классовых умений",
+        "en": "Multiclass Class Features"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=57",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 57",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Божественный канал. Если другой класс тоже даёт это умение, получаешь новые варианты его использования. Само повторное получение умения не добавляет применение. Число применений увеличивается, когда достигнутый уровень класса прямо даёт такое увеличение. При каждом применении можно выбрать любой доступный вариант этого умения из соответствующих классов.\n\nДополнительная атака. Экземпляры этого умения от разных классов не складываются. Больше двух атак оно даёт только если это прямо предусмотрено его версией, как у воина на соответствующем уровне. «Жаждущий клинок» колдуна также не добавляет атак поверх «Дополнительной атаки».\n\nЗащита без доспехов. Если такое умение уже получено, второе одноимённое умение от другого класса по этому правилу не приобретается.",
+      "links": [
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:multiclassing"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Особые правила Божественного канала, Дополнительной атаки и Защиты без доспехов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:multiclass-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания и ячейки при мультиклассе",
+        "en": "Multiclass Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=57",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 57–58",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если умение «Использование заклинаний» даёт только один класс, используй правила ячеек этого класса. Если его дают несколько классов, сначала определи известные и подготовленные заклинания отдельно по уровню каждого класса. При сотворении используй заклинательную характеристику того класса, к которому относится заклинание. Фокусировку класса применяй к связанным с ней заклинаниям этого класса.\n\nПо таблице SRD 5.1 в общий уровень заклинателя входят все уровни барда, жреца, друида, чародея и волшебника, а также половина уровней паладина и следопыта с округлением вниз. У отдельных классов и подклассов за пределами этого раздела могут быть собственные правила. Затем по общему уровню заклинателя найди ячейки в отдельной таблице.\n\nНаличие ячейки высокого круга позволяет сотворить известное или подготовленное заклинание более низкого круга. Оно усиливается только там, где это предусмотрено его описанием. Например, следопыт 4 / волшебник 3 имеет общий уровень заклинателя 5 и ячейки 4/3/2. У него доступны заклинания волшебника не выше 2-го круга и следопыта не выше 1-го.\n\nЕсли герой одновременно владеет «Магией договора» и «Использованием заклинаний», его ячейки договора подходят для известных или подготовленных заклинаний второго умения, а обычные ячейки подходят для известных заклинаний колдуна. Два набора ячеек считаются и восстанавливаются по своим правилам.",
+      "links": [
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:multiclass-spell-slot-table",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:spellcasting-overview"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Круг известных и подготовленных зависит от уровня каждого класса",
+          "Общие ячейки считают отдельно",
+          "Ячейки договора и обычные ячейки можно использовать для заклинаний другого источника"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:multiclass-spell-slot-table",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Таблица ячеек мультикласса",
+        "en": "Multiclass Spellcaster Spell Slots"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=58",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 58",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Найди строку по общему уровню заклинателя, рассчитанному по правилу «Заклинания и ячейки при мультиклассе». Столбцы идут от 1-го до 9-го круга. Прочерк означает отсутствие ячеек этого круга.\n\nУровень заклинателя / ячейки с 1-го по 9-й круг\n1 / 2 / — / — / — / — / — / — / — / —\n2 / 3 / — / — / — / — / — / — / — / —\n3 / 4 / 2 / — / — / — / — / — / — / —\n4 / 4 / 3 / — / — / — / — / — / — / —\n5 / 4 / 3 / 2 / — / — / — / — / — / —\n6 / 4 / 3 / 3 / — / — / — / — / — / —\n7 / 4 / 3 / 3 / 1 / — / — / — / — / —\n8 / 4 / 3 / 3 / 2 / — / — / — / — / —\n9 / 4 / 3 / 3 / 3 / 1 / — / — / — / —\n10 / 4 / 3 / 3 / 3 / 2 / — / — / — / —\n11 / 4 / 3 / 3 / 3 / 2 / 1 / — / — / —\n12 / 4 / 3 / 3 / 3 / 2 / 1 / — / — / —\n13 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / — / —\n14 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / — / —\n15 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 1 / —\n16 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 1 / —\n17 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 1 / 1\n18 / 4 / 3 / 3 / 3 / 3 / 1 / 1 / 1 / 1\n19 / 4 / 3 / 3 / 3 / 3 / 2 / 1 / 1 / 1\n20 / 4 / 3 / 3 / 3 / 3 / 2 / 2 / 1 / 1",
+      "links": [
+        "srd51:2014:mechanic:multiclass-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "20 уровней заклинателя, 9 кругов"
+        ]
+      }
+    }
+  ]
+}
