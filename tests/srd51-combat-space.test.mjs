@@ -22,7 +22,7 @@ test('space and flight rules preserve the six sizes, airborne exceptions and squ
  const squeeze = get('squeezing-into-smaller-space');
  assert.match(squeeze.text, /на одну категорию размера меньше/);
  assert.match(squeeze.text, /каждый фут перемещения расходует один дополнительный фут/);
- assert.match(squeeze.text, /броски атаки и спасброски Ловкости идут с помехой.*атаки по нему — с преимуществом/);
+ assert.match(squeeze.text, /Пока существо находится в этом пространстве, его броски атаки и спасброски Ловкости идут с помехой.*атаки по нему — с преимуществом/);
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
   ["#page=92","#page=92","#page=92"]);
 });
