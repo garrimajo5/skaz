@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:wizard-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Волшебник",
+        "en": "Wizard"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=52",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 52–54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к6 за уровень волшебника. На первом общем уровне максимум равен 6 + модификатор Телосложения. На последующих уровнях волшебника прибавляешь к максимуму 1к6 или фиксированные 4 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения. Доспехов и инструментов нет. Оружие: кинжалы, дротики, пращи, боевые посохи и лёгкие арбалеты. Спасброски Интеллекта и Мудрости. Выбери два навыка из списка: Магия, История, Проницательность, Анализ, Медицина и Религия.\n\nЕсли волшебник — твой начальный класс, его стартовый комплект добавляется к комплекту предыстории. Выбери боевой посох или кинжал, мешочек с компонентами или магическую фокусировку, набор учёного или путешественника. Также получаешь книгу заклинаний.\n\nНа 1-м уровне открываются «Использование заклинаний» и «Магическое восстановление». Традицию выбираешь на 2-м. Её умения доступны на 2-м, 6-м, 10-м и 14-м. Характеристики можно улучшить на 4-м, 8-м, 12-м, 16-м и 19-м. «Мастерство заклинаний» доступно на 18-м, «Фирменные заклинания» — на 20-м.",
+      "links": [
+        "legacy:2014:mechanic:wizard-arcane-recovery",
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "srd51:2014:item:component-pouch",
+        "srd51:2014:item:spellbook",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:wizard-copying-spellbook",
+        "srd51:2014:mechanic:wizard-school-of-evocation",
+        "srd51:2014:mechanic:wizard-signature-spells",
+        "srd51:2014:mechanic:wizard-spell-mastery",
+        "srd51:2014:mechanic:wizard-spellcasting-ability-and-focus"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кость хитов к6",
+          "Традиция на 2-м уровне, её умения также на 6-м, 10-м и 14-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-spellcasting-ability-and-focus",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заговоры и заклинательная характеристика волшебника",
+        "en": "Wizard Cantrips, Spellcasting Ability and Focus"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=52",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 52–53",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинательная характеристика волшебника — Интеллект. СЛ спасброска против твоего заклинания равна 8 + бонус мастерства + модификатор Интеллекта. При броске атаки заклинанием прибавляй бонус мастерства и модификатор Интеллекта.\n\nМагическая фокусировка может заменить подходящий материальный компонент твоего заклинания волшебника. Если указан расход компонента или его стоимость, применяй общее правило компонентов. В мультиклассе фокусировка и заклинательная характеристика связаны с классом заклинания.\n\nНа 1-м уровне выбери три заговора из списка волшебника. На 4-м уровне у тебя четыре заговора, на 10-м — пять. Заговоры не хранятся в книге и не расходуют ячейки. Правила выбора заклинаний остальных кругов и подготовки описаны в отдельной карточке.",
+      "links": [
+        "legacy:2014:mechanic:spell-attack-rolls",
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "srd51:2014:item:arcane-focus-crystal",
+        "srd51:2014:item:component-pouch",
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:spell-components",
+        "srd51:2014:mechanic:wizard-class"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "СЛ 8 + бонус мастерства + модификатор Интеллекта",
+          "Заговоры: 3 на 1-м уровне, 4 на 4-м, 5 на 10-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-copying-spellbook",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Переписывание и восстановление книги заклинаний",
+        "en": "Copying and Replacing the Wizard Spellbook"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54–55",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Найденное заклинание волшебника 1-го круга или выше можно вписать, если волшебник способен подготовить заклинание этого круга. За круг заклинания нужно 2 часа и 50 зм. После записи заклинание можно подготовить по обычным правилам. Если источник — свиток, его описание указывает отдельную проверку и условия расходования.\n\nРезервная копия. Если переносишь заклинание из собственной книги, за круг нужно 1 час и 10 зм. Волшебник уже знает свои обозначения и способ сотворения.\n\nУтраченная книга. С теми же затратами можешь перенести в новую книгу те заклинания, которые у тебя в данный момент подготовлены. Чтобы вернуть остальные, найди их снова или используй сохранившуюся копию.",
+      "links": [
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "srd51:2014:item:spell-scroll",
+        "srd51:2014:item:spellbook",
+        "srd51:2014:mechanic:wizard-class"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Найденное заклинание: 2 часа и 50 зм за круг",
+          "Копия своей книги: 1 час и 10 зм за круг"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-spell-mastery",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мастерство заклинаний волшебника",
+        "en": "Spell Mastery"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=53",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 53",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня выбери из своей книги одно заклинание волшебника 1-го и одно 2-го круга. Пока выбранное заклинание подготовлено, можешь сотворять его на исходном круге без расхода ячейки. Если хочешь сотворить его на более высоком круге, расходуй ячейку как обычно.\n\nПосле 8 часов изучения можешь заменить одно или оба выбранных заклинания. Сохраняй соответствие кругам: заклинание 1-го круга меняется на другое 1-го, а заклинание 2-го — на другое 2-го.",
+      "links": [
+        "legacy:2014:mechanic:spell-slots",
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "srd51:2014:mechanic:wizard-class"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "18-й уровень · одно заклинание 1-го и одно 2-го круга",
+          "Без ячейки на исходном круге, пока заклинание подготовлено"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-signature-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Фирменные заклинания волшебника",
+        "en": "Signature Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне выбери два заклинания волшебника 3-го круга, записанные в твоей книге. Они всегда подготовлены и не занимают места в обычном списке подготовки.\n\nКаждое можно один раз сотворить на 3-м круге без расхода ячейки. Использованное применение соответствующего заклинания восстанавливается после короткого или продолжительного отдыха. Для сотворения на более высоком круге расходуй ячейку как обычно.",
+      "links": [
+        "legacy:2014:mechanic:spell-slots",
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:wizard-class"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "20-й уровень · два заклинания 3-го круга",
+          "По одному применению каждого без ячейки до короткого или продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-school-of-evocation",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Школа Воплощения",
+        "en": "School of Evocation"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эта традиция волшебника посвящена заклинаниям Воплощения. На 2-м уровне она даёт «Мастера Воплощения» и «Формирование заклинаний». На 6-м появляется «Мощный заговор», на 10-м — «Усиленное Воплощение», на 14-м — «Перегрузка».\n\nДля каждого умения отдельно проверь требования к школе, кругу, источнику заклинания, типу броска и целям. Одно умение школы не меняет условия остальных.",
+      "links": [
+        "srd51:2014:mechanic:schools-of-magic",
+        "srd51:2014:mechanic:wizard-class",
+        "srd51:2014:mechanic:wizard-empowered-evocation",
+        "srd51:2014:mechanic:wizard-evocation-savant",
+        "srd51:2014:mechanic:wizard-overchannel",
+        "srd51:2014:mechanic:wizard-potent-cantrip",
+        "srd51:2014:mechanic:wizard-sculpt-spells"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Умения на 2-м, 6-м, 10-м и 14-м уровнях волшебника"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-evocation-savant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мастер Воплощения",
+        "en": "Evocation Savant"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 2-го уровня этой традиции, переписывая заклинание школы Воплощения в свою книгу, тратишь вдвое меньше золота и времени. Например, перенос найденного заклинания Воплощения 2-го круга обычно стоил бы 4 часа и 100 зм. С этой особенностью он требует 2 часа и 50 зм.",
+      "links": [
+        "srd51:2014:mechanic:schools-of-magic",
+        "srd51:2014:mechanic:wizard-copying-spellbook",
+        "srd51:2014:mechanic:wizard-school-of-evocation"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "2-й уровень · половина времени и золота на переписывание"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-sculpt-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Формирование заклинаний",
+        "en": "Sculpt Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 2-го уровня, когда сотворяешь заклинание Воплощения, затрагивающее других видимых тебе существ, можешь выбрать до 1 + круг заклинания из числа этих существ.\n\nВыбранные существа автоматически преуспевают в спасброске против этого заклинания. Если обычный успех дал бы половину урона, они вместо этого не получают урон. Например, «Огненный шар» 3-го круга позволяет выбрать до четырёх затронутых видимых существ.",
+      "links": [
+        "legacy:2014:mechanic:spell-targeting",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:wizard-school-of-evocation",
+        "srd51:2014:spell:fireball"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "2-й уровень · до 1 + круг заклинания видимых существ",
+          "Автоматический успех и 0 урона вместо половины"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-potent-cantrip",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мощный заговор",
+        "en": "Potent Cantrip"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня, если существо преуспевает в спасброске против твоего заговора, оно получает половину урона заговора, если у него есть урон. Другие эффекты заговора при таком успехе на существо не действуют. Это свойство описывает успешный спасбросок. Промах броском атаки он не превращает в урон.",
+      "links": [
+        "srd51:2014:mechanic:cantrips",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:wizard-school-of-evocation"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "6-й уровень · половина урона при успешном спасброске против заговора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-empowered-evocation",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Усиленное Воплощение",
+        "en": "Empowered Evocation"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня можешь добавить модификатор Интеллекта к одному броску урона сотворённого тобой заклинания волшебника школы Воплощения. Если у заклинания несколько отдельных бросков урона, выбери один бросок. Если один бросок определяет урон для нескольких целей, правило общего броска сохраняется.",
+      "links": [
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:wizard-school-of-evocation",
+        "srd51:2014:mechanic:wizard-spellcasting-ability-and-focus"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "10-й уровень · модификатор Интеллекта к одному броску урона"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-overchannel",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Перегрузка",
+        "en": "Overchannel"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=54",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня, сотворяя наносящее урон заклинание волшебника 1–5-го круга, можешь вместо броска нанести максимальный урон.\n\nВ первый раз после продолжительного отдыха нежелательного эффекта нет. При втором применении до продолжительного отдыха сразу после сотворения сам получаешь 2к12 некротического урона за круг заклинания. При каждом следующем применении до продолжительного отдыха добавь ещё 1к12 за каждый круг. Этот некротический урон игнорирует сопротивление и иммунитет.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:wizard-school-of-evocation"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "14-й уровень · максимум урона для заклинания волшебника 1–5-го круга",
+          "Повтор до продолжительного отдыха наносит урон волшебнику"
+        ]
+      }
+    }
+  ]
+}
