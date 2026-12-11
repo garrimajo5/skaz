@@ -38,6 +38,8 @@ const SkazUI = (()=>{
   if(range?.type==='feet'&&range.feet!=null)return range.feet+' '+unit;
   return {self:'На себя',touch:'Касание',sight,unlimited:'Не ограничена',special:'Особая'}[range?.type]||'';
  }
+ const equipmentPrice=copper=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(copper/100)+' зм';
+ const equipmentWeight=pounds=>new Intl.NumberFormat('ru-RU').format(pounds)+' фнт';
  function ordinaryArmorFacts(armor){
   const {kind,value,dexterityMode,dexterityCap}=armor.armorClass;
   const modifier={
@@ -51,13 +53,48 @@ const SkazUI = (()=>{
    'heavy-armor':'Тяжёлый доспех',
    shield:'Щит',
   }[armor.category];
-  const price=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(armor.priceCp/100)+' зм';
-  const weight=new Intl.NumberFormat('ru-RU').format(armor.weightLb)+' фнт';
+  const price=equipmentPrice(armor.priceCp);
+  const weight=equipmentWeight(armor.weightLb);
   const summaryFacts=[['КД',armorClass],['Цена',price],['Вес',weight]];
   const facts=[...summaryFacts];
   if(armor.strengthForUnreducedSpeed!==null)facts.push(['Скорость','−10 фт при СИЛ ниже '+armor.strengthForUnreducedSpeed]);
   facts.push(['Скрытность',armor.stealthDisadvantage?'С помехой':'Без помехи от доспеха']);
-  return {category,price,armorClassSummary:'КД '+armorClass,summaryFacts,facts};
+  return {category,price,primary:'КД '+armorClass,summaryFacts,facts};
+ }
+ function ordinaryWeaponFacts(weapon){
+  const category={
+   'simple-melee':'Простое рукопашное оружие',
+   'simple-ranged':'Простое дальнобойное оружие',
+   'martial-melee':'Воинское рукопашное оружие',
+   'martial-ranged':'Воинское дальнобойное оружие',
+  }[weapon.category];
+  const damageType={bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
+  const weaponDamage=weapon.damage;
+  const damage=weaponDamage
+   ? String(weaponDamage.value).replace('d','к')+' '+damageType[weaponDamage.type]
+   : 'Не указан';
+  const price=equipmentPrice(weapon.priceCp);
+  const weight=weapon.weightLb===null?'Не указан':equipmentWeight(weapon.weightLb);
+  const summaryFacts=[['Урон',damage],['Цена',price],['Вес',weight]];
+  const propertyLabels={
+   ammunition:'Боеприпасы',finesse:'Фехтовальное',heavy:'Тяжёлое',light:'Лёгкое',
+   loading:'Перезарядка',reach:'Досягаемость',special:'Особое',thrown:'Метательное',
+   'two-handed':'Двуручное',versatile:'Универсальное',
+  };
+  const labels=weapon.properties.map(({key,rangeFeet,twoHandedMeleeDamage})=>{
+   const label=propertyLabels[key];
+   if(rangeFeet)return label+' '+rangeFeet.normal+'/'+rangeFeet.long+' фт';
+   if(twoHandedMeleeDamage)return label+' ('+twoHandedMeleeDamage.replace('d','к')+' двумя руками в ближнем бою)';
+   return label;
+  });
+  const facts=[...summaryFacts];
+  if(labels.length)facts.push(['Свойства',labels.join(' · ')]);
+  return {category,price,primary:weaponDamage?'Урон '+damage:'Урон не указан',summaryFacts,facts};
+ }
+ function ordinaryEquipmentFacts(item){
+  if(item?.ordinaryArmor)return ordinaryArmorFacts(item.ordinaryArmor);
+  if(item?.ordinaryWeapon)return ordinaryWeaponFacts(item.ordinaryWeapon);
+  return null;
  }
  function entryRow({entry,name,metadata='',badge='',description='',extra='',actions='',className='',detailsClass='',primary=null,preview=''}){
   if(primary){
@@ -178,5 +215,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=target.left-left;
   else if(target.right>right)container.scrollLeft+=target.right-right;
  }
- return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();

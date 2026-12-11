@@ -1004,10 +1004,8 @@ const SkazStorage = (() => {
   }
   function inventoryRowMetadata(item){
     const info=item.entry.item||item.entry.artifact;
-    if(info?.ordinaryArmor){
-      const armor=SkazUI.ordinaryArmorFacts(info.ordinaryArmor);
-      return esc(armor.category+' · '+armor.armorClassSummary);
-    }
+    const equipment=SkazUI.ordinaryEquipmentFacts(info);
+    if(equipment)return esc(equipment.category+' · '+equipment.primary);
     const parts=[info?.attunement===true?'Требует настройки':info?.attunement===false?'Без настройки':'Требование настройки не указано'];
     if(info?.charges)parts.push('Заряды: '+Array.from({length:Math.min(item.quantity,3)},(_,i)=>(item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+info.charges.max)).join(' · ')+(item.quantity>3?' · ещё '+(item.quantity-3):''));
     return esc(parts.join(' · '));
@@ -1266,14 +1264,14 @@ const SkazStorage = (() => {
   function readInventoryItem(item, returnToRead) {
     if(!item?.entry)return;
     const entry=item.entry,info=entry.item||entry.artifact;
-    const armor=info?.ordinaryArmor?SkazUI.ordinaryArmorFacts(info.ordinaryArmor):null;
+    const equipment=SkazUI.ordinaryEquipmentFacts(info);
     const key=snapshotKey(),openedContext=contextKey();
     const inInventory=()=>typeof page!=='undefined'&&page==='inventory';
     const openedInInventory=inInventory();
     const origin=openedInInventory?document.activeElement?.closest?.('[data-inventory-read]'):null;
     let sourceLink='';
     try{const source=new URL(entry.source.url);if(['https:','http:'].includes(source.protocol)&&!source.username&&!source.password)sourceLink=`<p><a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Открыть первоисточник <span class="ui-inline-icon" data-ui-icon="external"></span></a></p>`;}catch{}
-    modal(`<button id="inventory-read-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К инвентарю</button><div class="overline">${esc(state.profile.name)} · В наличии: ${item.quantity}</div><h2>${esc(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p>${esc(entry.name.en)}</p>${armor?`<section class="catalog-facts"><h3>${esc(armor.category)}</h3><dl>${armor.facts.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>`:info?`<p>Настройка: ${info.attunement?'требуется':'не требуется'}${info.attunementRequirement?' · '+esc(info.attunementRequirement):''}.</p>`:''}<p>Сохранённая карточка предмета. Чтение не меняет количество и не применяет эффекты.</p>${info?.charges?`<p>Максимум зарядов: ${esc(info.charges.max)}. Восстановление: ${esc(info.charges.recharge)} Это справочные значения, не текущий остаток.</p><button id="inventory-charges" class="primary">Учёт зарядов · ${item.chargeCounts?.filter(n=>n!==null).length||0} из ${item.quantity} указано</button>`:''}${entry.id&&typeof SkazCatalog!=='undefined'?'<button id="inventory-reference">Правила и связи в справочнике <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>':''}<div class="catalog-text">${esc(entry.text||'Текст не импортирован; используй ссылку на источник.')}</div><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p>`:''}${entry.source.changes?`<p>${esc(entry.source.changes)}</p>`:''}`,{revealFocusOnResize:'when-visible'});
+    modal(`<button id="inventory-read-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К инвентарю</button><div class="overline">${esc(state.profile.name)} · В наличии: ${item.quantity}</div><h2>${esc(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p>${esc(entry.name.en)}</p>${equipment?`<section class="catalog-facts"><h3>${esc(equipment.category)}</h3><dl>${equipment.facts.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>`:info?`<p>Настройка: ${info.attunement?'требуется':'не требуется'}${info.attunementRequirement?' · '+esc(info.attunementRequirement):''}.</p>`:''}<p>Сохранённая карточка предмета. Чтение не меняет количество и не применяет эффекты.</p>${info?.charges?`<p>Максимум зарядов: ${esc(info.charges.max)}. Восстановление: ${esc(info.charges.recharge)} Это справочные значения, не текущий остаток.</p><button id="inventory-charges" class="primary">Учёт зарядов · ${item.chargeCounts?.filter(n=>n!==null).length||0} из ${item.quantity} указано</button>`:''}${entry.id&&typeof SkazCatalog!=='undefined'?'<button id="inventory-reference">Правила и связи в справочнике <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>':''}<div class="catalog-text">${esc(entry.text||'Текст не импортирован; используй ссылку на источник.')}</div><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p>`:''}${entry.source.changes?`<p>${esc(entry.source.changes)}</p>`:''}`,{revealFocusOnResize:'when-visible'});
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount($('#dialog-content'),entry);
     $('#inventory-read-back').onclick=()=>{
       if(openedInInventory&&inInventory()&&openedContext===contextKey()){
