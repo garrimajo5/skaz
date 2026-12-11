@@ -49,5 +49,7 @@ test('both wealth references keep conditional sale rules and resolve internal ma
  assert.match(sale,/в хорошем состоянии на рынке обычно продают за половину цены/);
  assert.match(sale,/торговые товары сохраняют полную стоимость/);
  assert.match(sale,/если найдётся покупатель/);
+ assert.match(sale,/Оружие и доспехи, которыми пользовались чудовища, редко годятся для продажи/);
+ assert.match(sale,/магические предметы и заклинания обычно отсутствуют, за исключением нескольких распространённых магических предметов/);
  assert.deepEqual(store.read(),before);
 });
