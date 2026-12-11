@@ -115,7 +115,20 @@ const SkazUI = (()=>{
   }
   return {category:'Походное снаряжение',price,primary:knownWeight?weight:'Вес не указан',summaryFacts,facts};
  }
+ function ordinaryVehicleFacts(vehicle){
+  const water=vehicle.category==='water';
+  const category=water?'Водный транспорт':'Наземный транспорт';
+  const price=equipmentPrice(vehicle.priceCp);
+  const knownSpeed=vehicle.speedMph!==null;
+  const knownWeight=vehicle.weightLb!==null;
+  const speed=knownSpeed?equipmentNumber.format(vehicle.speedMph)+' мили/ч':'Не указана';
+  const weight=knownWeight?equipmentWeight(vehicle.weightLb):'Не указан';
+  const primary=water?(knownSpeed?speed:'Скорость не указана'):(knownWeight?weight:'Вес не указан');
+  const facts=[['Цена',price],['Скорость',speed],['Вес',weight]];
+  return {category,price,primary,summaryFacts:facts,facts};
+ }
  function ordinaryEquipmentFacts(item){
+  if(item?.ordinaryVehicle)return ordinaryVehicleFacts(item.ordinaryVehicle);
   if(item?.ordinaryGear)return ordinaryGearFacts(item.ordinaryGear);
   if(item?.ordinaryArmor)return ordinaryArmorFacts(item.ordinaryArmor);
   if(item?.ordinaryWeapon)return ordinaryWeaponFacts(item.ordinaryWeapon);
