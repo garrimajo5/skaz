@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:passive-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Пассивные проверки",
+        "en": "Passive Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=78",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 78–79",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Пассивная проверка не требует броска. Мастер может использовать её как средний результат повторяющейся задачи или тайно определить, заметит ли персонаж скрытую угрозу.\n\nЗначение равно 10 плюс все модификаторы обычной проверки. Преимущество даёт +5, помеха — −5. Если они отменяют друг друга, дополнительной поправки нет.\n\nУ персонажа с модификатором Мудрости +2 и бонусом мастерства +2, владеющего Внимательностью, пассивная Мудрость (Внимательность) равна 14. Без других изменений при преимуществе она равна 19, при помехе — 9.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:hide-action"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Без броска",
+          "10 + модификаторы",
+          "Преимущество +5, помеха −5"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:working-together",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Совместная работа",
+        "en": "Working Together"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=79",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 79",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Двое или больше персонажей могут вместе взяться за одну задачу. Ведущий или персонаж с наибольшим подходящим модификатором характеристики делает проверку с преимуществом благодаря помощи остальных. В бою для этого используется действие «Помощь».\n\nПомочь может персонаж, который мог бы взяться за задачу сам. Совместная работа должна действительно упрощать задачу. Например, чтобы помочь вскрыть замок, для которого требуется владение воровскими инструментами, помощнику тоже нужно это владение.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:help",
+        "srd51:2014:mechanic:group-checks"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Ведущий делает проверку с преимуществом",
+          "В бою — действие «Помощь»"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:group-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Групповые проверки",
+        "en": "Group Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=79",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 79",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер может назначить групповую проверку, когда участники пытаются добиться общего результата и более умелые могут помочь остальным. Каждый участник делает свою проверку характеристики.\n\nЕсли проверку прошла хотя бы половина участников, преуспевает вся группа. Иначе вся группа терпит неудачу. Например, группе из пяти нужно не менее трёх успешных проверок.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:working-together",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Каждый участник делает проверку",
+          "Достаточно успеха хотя бы половины"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:saving-throws",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Спасброски",
+        "en": "Saving Throws"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=83",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 83",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Спасбросок — попытка противостоять заклинанию, ловушке, яду, болезни или другой угрозе. Обычно его требует угрожающий эффект.\n\nБрось к20 и прибавь модификатор указанной характеристики. При владении спасброском этой характеристики добавь бонус мастерства. Мастер учитывает ситуационные бонусы и штрафы, преимущество и помеху.\n\nСложность спасброска и последствия успеха или неудачи задаёт вызвавший его эффект. Успех обычно позволяет избежать вреда или уменьшить его.",
+      "links": [
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:death-saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "к20 + модификатор характеристики",
+          "При владении добавляется бонус мастерства",
+          "СЛ и результат задаёт эффект"
+        ]
+      }
+    }
+  ]
+}
