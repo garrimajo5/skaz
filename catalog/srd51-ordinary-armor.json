@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:item:padded-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Стёганый доспех",
+        "en": "Padded"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=63",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Несколько слоёв ткани с подкладкой.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "light-armor",
+          "priceCp": 500,
+          "weightLb": 8,
+          "armorClass": {
+            "kind": "base",
+            "value": 11,
+            "dexterityMode": "full",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:leather-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кожаный доспех",
+        "en": "Leather"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Нагрудник и наплечники из твёрдой кожи, остальные части из более мягкой.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "light-armor",
+          "priceCp": 1000,
+          "weightLb": 10,
+          "armorClass": {
+            "kind": "base",
+            "value": 11,
+            "dexterityMode": "full",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": false
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:studded-leather-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Проклёпанный кожаный доспех",
+        "en": "Studded leather"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Гибкая кожа, усиленная металлическими заклёпками.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "light-armor",
+          "priceCp": 4500,
+          "weightLb": 13,
+          "armorClass": {
+            "kind": "base",
+            "value": 12,
+            "dexterityMode": "full",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": false
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:hide-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шкурный доспех",
+        "en": "Hide"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Плотные шкуры и мех образуют защиту тела.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "medium-armor",
+          "priceCp": 1000,
+          "weightLb": 12,
+          "armorClass": {
+            "kind": "base",
+            "value": 12,
+            "dexterityMode": "capped",
+            "dexterityCap": 2
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": false
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:chain-shirt",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольчужная рубаха",
+        "en": "Chain shirt"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Металлические кольца прикрывают туловище и скрыты между слоями одежды или кожи.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "medium-armor",
+          "priceCp": 5000,
+          "weightLb": 20,
+          "armorClass": {
+            "kind": "base",
+            "value": 13,
+            "dexterityMode": "capped",
+            "dexterityCap": 2
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": false
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:scale-mail",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Чешуйчатый доспех",
+        "en": "Scale mail"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кожаная основа с перекрывающимися металлическими пластинами. В комплект входят латные рукавицы.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "medium-armor",
+          "priceCp": 5000,
+          "weightLb": 45,
+          "armorClass": {
+            "kind": "base",
+            "value": 14,
+            "dexterityMode": "capped",
+            "dexterityCap": 2
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:breastplate",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кираса",
+        "en": "Breastplate"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Металлический нагрудник с подкладкой защищает туловище, оставляя конечности открытыми.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "medium-armor",
+          "priceCp": 40000,
+          "weightLb": 20,
+          "armorClass": {
+            "kind": "base",
+            "value": 14,
+            "dexterityMode": "capped",
+            "dexterityCap": 2
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": false
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:half-plate-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Полулаты",
+        "en": "Half plate"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Металлические пластины защищают большую часть тела. Ноги прикрывают простые поножи на ремнях.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "medium-armor",
+          "priceCp": 75000,
+          "weightLb": 40,
+          "armorClass": {
+            "kind": "base",
+            "value": 15,
+            "dexterityMode": "capped",
+            "dexterityCap": 2
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:ring-mail",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Колечный доспех",
+        "en": "Ring mail"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Металлические кольца нашиты на кожаную основу.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "heavy-armor",
+          "priceCp": 3000,
+          "weightLb": 40,
+          "armorClass": {
+            "kind": "base",
+            "value": 14,
+            "dexterityMode": "ignored",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:chain-mail",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольчуга",
+        "en": "Chain mail"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Переплетённые металлические кольца поверх мягкой подкладки. В комплект входят латные рукавицы.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "heavy-armor",
+          "priceCp": 7500,
+          "weightLb": 55,
+          "armorClass": {
+            "kind": "base",
+            "value": 16,
+            "dexterityMode": "ignored",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": 13,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:splint-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Наборный доспех",
+        "en": "Splint"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Узкие металлические полосы закреплены на основе. Суставы защищены кольчужными вставками.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "heavy-armor",
+          "priceCp": 20000,
+          "weightLb": 60,
+          "armorClass": {
+            "kind": "base",
+            "value": 17,
+            "dexterityMode": "ignored",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": 15,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:plate-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Латы",
+        "en": "Plate"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Соединённые ремнями металлические пластины закрывают тело. В комплект входят шлем, рукавицы и тяжёлая обувь.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "heavy-armor",
+          "priceCp": 150000,
+          "weightLb": 65,
+          "armorClass": {
+            "kind": "base",
+            "value": 18,
+            "dexterityMode": "ignored",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": 15,
+          "stealthDisadvantage": true
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:item:shield",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Щит",
+        "en": "Shield"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62–64",
+        "usage": "original-summary",
+        "terms": "Русское изложение и структурирование игровых правил подготовлены для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Щит из дерева или металла занимает одну руку. Одновременно можно получать бонус КД только от одного щита.",
+      "links": [],
+      "item": {
+        "type": "armor",
+        "attunement": false,
+        "ordinaryArmor": {
+          "category": "shield",
+          "priceCp": 1000,
+          "weightLb": 6,
+          "armorClass": {
+            "kind": "bonus",
+            "value": 2,
+            "dexterityMode": "not-applicable",
+            "dexterityCap": null
+          },
+          "strengthForUnreducedSpeed": null,
+          "stealthDisadvantage": false
+        }
+      }
+    }
+  ]
+}
