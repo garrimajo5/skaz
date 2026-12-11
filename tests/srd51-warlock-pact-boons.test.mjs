@@ -32,6 +32,8 @@ test('SRD 5.1 Warlock references keep Pact Magic, Pact Boons and patron advancem
   [17,6,4,14,4,5,7], [18,6,4,14,4,5,8], [19,6,4,15,4,5,8], [20,6,4,15,4,5,8],
  ]);
  assert.ok(get('class').links.includes(get('level-progression').id));
+ assert.match(text('level-progression'), /для одноклассового колдуна.*При мультиклассе его определяет общий уровень персонажа/);
+ assert.ok(get('level-progression').links.includes('srd51:2014:mechanic:multiclassing'));
  assert.match(text('eldritch-invocations'), /3 на 5-м уровне, 4 на 7-м, 5 на 9-м, 6 на 12-м, 7 на 15-м и 8 на 18-м/);
  assert.match(text('eldritch-invocations'), /уровнем в требованиях имеется в виду уровень колдуна/);
  assert.match(text('mystic-arcanum'), /11-м уровне.+6-го круга.+13-м.+7-го круга.+15-м.+8-го.+17-м.+9-го/);
