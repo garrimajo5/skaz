@@ -26,6 +26,7 @@ test('attack modes preserve the sequence, range limits and unarmed strike condit
  const melee = get('melee-attacks');
  assert.match(melee.text, /у большинства существ она равна 5 футам/i);
  assert.match(melee.text, /большую досягаемость, если это указано в описании/);
+ assert.match(melee.text, /Безоружный удар относится к рукопашным атакам оружием/);
  assert.match(melee.text, /дробящий урон, равный 1 \+ модификатор Силы/);
  assert.match(melee.text, /Ты владеешь своими безоружными ударами.*не считаются оружием/);
  assert.deepEqual(cards.map(card => new URL(card.source.url).hash),
