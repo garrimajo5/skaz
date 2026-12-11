@@ -114,7 +114,7 @@ const SkazCatalog = (() => {
   const itemTypes={armor:'Доспех',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const artifactTypes={armor:itemTypes.armor,ring:itemTypes.ring,rod:itemTypes.rod,staff:itemTypes.staff,wand:itemTypes.wand,weapon:itemTypes.weapon,wondrous:itemTypes.wondrous,other:'Другое'};
   const equipmentTypeLabel=type=>itemTypes[type]||artifactTypes[type]||type;
-  const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Магические предметы',exploration:'Исследование и среда'};
+  const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Снаряжение',exploration:'Исследование и среда'};
   const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};

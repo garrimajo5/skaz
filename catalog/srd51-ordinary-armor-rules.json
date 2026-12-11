@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:armor-proficiency",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Владение доспехами",
+        "en": "Armor Proficiency"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=62",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение типами доспехов определяется возможностями персонажа. Надеть доспех или взять щит можно даже без владения.\n\nКогда на тебе доспех, которым ты не владеешь, проверки характеристик, спасброски и броски атаки с использованием Силы или Ловкости получают помеху. Пока ты носишь такой доспех, по обычному правилу нельзя накладывать заклинания.\n\nИсточник говорит о щите при описании того, что можно надеть, а последствия формулирует для доспехов. Как применять их к щиту, уточни у мастера. Игра хранит выставленные вручную значения и согласованные исключения.",
+      "links": [
+        "srd51:2014:item:shield",
+        "srd51:2014:mechanic:donning-and-doffing-armor"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Отсутствие владения не мешает надеть доспех.",
+          "Без владения доспехом обычное правило даёт помеху на броски с Силой или Ловкостью и ограничивает заклинания."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:donning-and-doffing-armor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Надевание и снятие доспехов",
+        "en": "Donning and Doffing Armor"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=64",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 64",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "КД доспеха или бонус щита учитывай после полного времени надевания.\n\nЛёгкий доспех: надеть 1 мин, снять 1 мин.\nСредний доспех: надеть 5 мин, снять 1 мин.\nТяжёлый доспех: надеть 10 мин, снять 5 мин.\nЩит: надеть 1 действие, снять 1 действие.\n\nПри помощи со снятием доспеха сократи время снятия вдвое. Например, тяжёлый доспех снимается за 2 минуты 30 секунд. Для надевания помощь такого сокращения не даёт.",
+      "links": [
+        "srd51:2014:item:chain-mail",
+        "srd51:2014:item:chain-shirt",
+        "srd51:2014:item:padded-armor",
+        "srd51:2014:item:shield",
+        "srd51:2014:mechanic:armor-proficiency"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "КД учитывается после завершения надевания.",
+          "С помощником доспех снимается за половину указанного времени."
+        ]
+      }
+    }
+  ]
+}
