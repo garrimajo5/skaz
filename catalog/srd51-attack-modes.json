@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:making-an-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Как совершить атаку",
+        "en": "Making an Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=94",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 94",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выбери цель в пределах дальности или досягаемости. Целью может быть существо, предмет или точка, если это разрешено правилами конкретной атаки.\n\nМастер определяет укрытие цели, преимущество и помеху. Заклинания, способности и другие эффекты могут дать бонус или штраф к броску.\n\nВыполни бросок атаки. При попадании брось урон, если описание атаки не задаёт другой исход. Некоторые атаки дают особый эффект вместе с уроном или вместо него. Бросок атаки означает, что ты совершаешь атаку.",
+      "links": [
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:cover",
+        "srd51:2014:mechanic:damage-rolls"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "В атаке последовательно выбирают цель, определяют модификаторы и проверяют попадание.",
+          "Описание атаки определяет особые эффекты и исключения из обычного урона."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranged-attacks-and-range",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дистанционные атаки и дальность",
+        "en": "Ranged Attacks and Range"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=95",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 95",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Дистанционную атаку можно выполнить оружием, заклинанием или другим эффектом, если это указано в его описании. Если у атаки одна указанная дальность, за её пределами атаковать цель нельзя.\n\nЕсли указаны две дальности, меньшее значение — нормальная дальность, большее — максимальная. Дальше нормальной дальности до максимальной включительно бросок атаки совершается с помехой. За максимальной дальностью цель атаковать нельзя.\n\nВ ближнем бою дополнительно проверь условия помехи от находящегося рядом противника.",
+      "links": [
+        "srd51:2014:mechanic:ranged-attacks-in-close-combat",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:making-an-attack"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Одна дальность задаёт предел дистанционной атаки.",
+          "При двух дальностях атака между пределами получает помеху."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:melee-attacks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Рукопашные атаки и безоружный удар",
+        "en": "Melee Attacks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=95",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 95",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Рукопашная атака позволяет атаковать цель в пределах досягаемости. У большинства существ она равна 5 футам. Отдельная атака может иметь большую досягаемость, если это указано в описании. Рукопашными бывают атаки оружием, атаки частями тела существа и некоторые заклинания.\n\nБезоружный удар относится к рукопашным атакам оружием. Для него можно ударить кулаком, ногой или головой. При попадании он наносит дробящий урон, равный 1 + модификатор Силы. Ты владеешь своими безоружными ударами. Части тела, которыми наносится удар, не считаются оружием.",
+      "links": [
+        "srd51:2014:mechanic:making-an-attack",
+        "srd51:2014:mechanic:opportunity-attacks",
+        "srd51:2014:mechanic:melee-weapon-properties"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Большинство рукопашных атак имеют досягаемость 5 футов.",
+          "Базовый урон безоружного удара использует Силу."
+        ]
+      }
+    }
+  ]
+}
