@@ -20,6 +20,7 @@ test('SRD 5.1 Wizard references reuse the existing spellbook and align with clas
   assert.ok(wizard.links.includes(id));
  }
  assert.deepEqual([1,3,4,9,10].map(level => classProgression('wizard',level).progression.cantrips), [3,3,4,4,5]);
+ assert.ok(get('wizard-spellcasting-ability-and-focus').links.includes('legacy:2014:mechanic:wizard-spellbook-preparation'));
  assert.match(text('wizard-spellcasting-ability-and-focus'), /На 1-м уровне выбери три заговора.*На 4-м уровне у тебя четыре заговора, на 10-м — пять/);
  assert.match(text('wizard-copying-spellbook'), /за круг заклинания нужно 2 часа и 50 зм/i);
  assert.match(text('wizard-copying-spellbook'), /1 час и 10 зм/);
@@ -37,11 +38,13 @@ test('Wizard evocation references preserve distinct scope, saves, damage rolls a
   assert.ok(get(id).links.includes(school.id));
  }
  assert.match(text('wizard-evocation-savant'), /Воплощения 2-го круга.*4 часа и 100 зм.*2 часа и 50 зм/);
+ assert.equal(get('wizard-sculpt-spells').name.ru, 'Формирование заклинаний');
  assert.match(text('wizard-sculpt-spells'), /Воплощения, затрагивающее других видимых тебе существ.*1 \+ круг/);
  assert.match(text('wizard-sculpt-spells'), /обычный успех дал бы половину урона.*не получают урон/);
  assert.match(text('wizard-potent-cantrip'), /преуспевает в спасброске.*половину.*Промах броском атаки он не превращает в урон/);
  assert.match(text('wizard-empowered-evocation'), /к одному броску.*волшебника школы Воплощения/);
  assert.match(text('wizard-overchannel'), /урон заклинание волшебника 1–5-го круга.*максимальный урон/);
+ assert.match(text('wizard-overchannel'), /При каждом следующем применении до продолжительного отдыха/);
  assert.match(text('wizard-overchannel'), /2к12 некротического урона за круг.*ещё 1к12.*сопротивление и иммунитет/);
 });
 
@@ -77,5 +80,11 @@ test('Reviewed Wizard references open their related entries without changing a g
   assert.deepEqual(entry, card);
   assert.deepEqual(related.map(({ id }) => id).sort(), card.links);
  }
+ const preparation = store.catalog.lookup(query({ id: 'legacy:2014:mechanic:wizard-spellbook-preparation' }));
+ const scrollId = 'srd51:2014:item:spell-scroll';
+ assert.ok(preparation.related.some(({ id }) => id === scrollId));
+ const scroll = store.catalog.lookup(query({ id: scrollId })).entry;
+ assert.match(scroll.text, /2 часа и 50 зм/);
+ assert.match(scroll.text, /Если книга потеряна.*подготовленные заклинания/);
  assert.deepEqual(store.read(), before);
 });
