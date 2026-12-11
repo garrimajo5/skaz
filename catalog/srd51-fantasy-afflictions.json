@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:fantasy-diseases",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Болезни в приключениях",
+        "en": "Diseases"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=199",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 199",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В D&D болезнь может быть последствием приключения или поводом для поисков лекарства. Для каждой болезни мастер определяет, кого она затрагивает, как появляются симптомы, что происходит при провале спасброска и как наступает выздоровление. У разных болезней могут быть свои сроки и исключения.\n\nСложность, начало симптомов и лечение смотри в описании конкретной болезни. Например, некоторые из них снимает «Малое восстановление», а у других указано особое средство. Мастер может адаптировать игровые примеры к своей кампании.",
+      "links": [
+        "srd51:2014:mechanic:cackle-fever",
+        "srd51:2014:mechanic:sewer-plague",
+        "srd51:2014:mechanic:sight-rot",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:spell:lesser-restoration"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "У каждой болезни свои сроки, СЛ и способ лечения"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cackle-fever",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Лихорадка хохота",
+        "en": "Cackle Fever"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=199",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 199",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эта игровая болезнь поражает гуманоидов, кроме гномов. Симптомы появляются через 1к4 часа. Существо получает уровень истощения, который сохраняется до излечения.\n\nСильный стресс, например начало боя, урон, испуг или кошмар, требует спасброска Телосложения с начальной СЛ 13. Провал даёт 5 (1к10) психического урона и недееспособность от смеха на 1 минуту. В конце каждого своего хода можно повторить спасбросок и завершить приступ при успехе.\n\nГуманоид, начинающий ход в пределах 10 футов от существа в таком приступе, делает спасбросок Телосложения СЛ 10. При провале он заражается. Успех защищает на 24 часа от приступов именно этого существа.\n\nВ конце продолжительного отдыха заболевший может сделать спасбросок Телосложения с текущей СЛ выздоровления, изначально 13. Успех снижает на 1к6 СЛ выздоровления и СЛ против начала приступа. При СЛ 0 болезнь проходит. Три провала спасброска выздоровления дают случайный бессрочный эффект игрового безумия.",
+      "links": [
+        "srd51:2014:mechanic:fantasy-diseases",
+        "srd51:2014:mechanic:exhaustion",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:indefinite-madness"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Телосложение СЛ 13 против приступа",
+          "При выздоровлении СЛ снижается на 1к6"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sewer-plague",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Канализационная чума",
+        "en": "Sewer Plague"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=199",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 199",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При укусе игрового носителя или контакте с заражённой грязью гуманоид делает спасбросок Телосложения СЛ 11. При провале он заражается. Через 1к4 дня появляются симптомы и один уровень истощения.\n\nПотраченные кости хитов восстанавливают половину обычных хитов. Продолжительный отдых не восстанавливает хиты, пока болезнь действует.\n\nВ конце каждого продолжительного отдыха требуется спасбросок Телосложения СЛ 11. При провале добавляется уровень истощения, при успехе уровень снижается на один. Если успешный спасбросок опускает истощение ниже 1, болезнь проходит.",
+      "links": [
+        "srd51:2014:mechanic:fantasy-diseases",
+        "srd51:2014:mechanic:exhaustion",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "СЛ 11, симптомы через 1к4 дня",
+          "Излечение при успешном снижении истощения до 0"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sight-rot",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Глазная гниль",
+        "en": "Sight Rot"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=199",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 199–200",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если зверь или гуманоид пьёт заражённую воду в игре, он делает спасбросок Телосложения СЛ 15. При провале наступает заражение.\n\nЧерез день после заражения появляется штраф −1 к броскам атаки и проверкам характеристик, которые зависят от зрения. После каждого продолжительного отдыха с симптомами штраф ухудшается на 1. При −5 существо ослеплено, пока зрение не восстановит магия, например «Малое восстановление» или «Полное исцеление».\n\nВ SRD описана игровая мазь из редкого болотного цветка очанки. Владение набором травника позволяет подготовить дозу за час. Доза, которую в игре наносят на глаза перед продолжительным отдыхом, предотвращает ухудшение после этого отдыха. Три дозы полностью снимают болезнь.",
+      "links": [
+        "srd51:2014:mechanic:fantasy-diseases",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:spell:heal",
+        "srd51:2014:item:herbalism-kit"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "При −5 существо ослеплено",
+          "Три дозы игровой мази снимают болезнь"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:madness-overview",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Игровое безумие",
+        "en": "Madness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=201",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 201",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эти игровые эффекты мастер может использовать в приключении с элементами ужаса. Их вызывают отдельные заклинания, проклятые или необычные артефакты, вымышленные болезни либо воздействие других планов. Как правило, эффекту сопротивляются спасброском Мудрости или Харизмы. СЛ и подходящую характеристику определяет источник эффекта. Мастер может использовать эти таблицы вместо эффекта безумия, указанного в заклинании «Связь с иным планом» или «Символ».\n\nКратковременный эффект длится 1к10 минут. Длительный эффект длится 1к10 × 10 часов. Бессрочный эффект даёт персонажу игровой изъян, который сохраняется до снятия. У каждого варианта собственная таблица к100.",
+      "links": [
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:short-term-madness",
+        "srd51:2014:mechanic:long-term-madness",
+        "srd51:2014:mechanic:indefinite-madness",
+        "srd51:2014:mechanic:curing-madness",
+        "srd51:2014:spell:contact-other-plane",
+        "srd51:2014:spell:symbol"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Краткий, длительный или бессрочный эффект",
+          "Обычно спасбросок Мудрости или Харизмы"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:curing-madness",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Снятие игрового безумия",
+        "en": "Curing Madness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=202",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 202",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "«Умиротворение» может подавить эффекты игрового безумия. «Малое восстановление» снимает кратковременный или длительный эффект. В зависимости от причины может помочь «Снятие проклятия» или «Рассеивание зла и добра».\n\nДля снятия бессрочного эффекта нужно «Высшее восстановление» или более сильная магия.",
+      "links": [
+        "srd51:2014:mechanic:madness-overview",
+        "srd51:2014:mechanic:indefinite-madness",
+        "srd51:2014:spell:calm-emotions",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:spell:greater-restoration",
+        "srd51:2014:spell:remove-curse",
+        "srd51:2014:spell:dispel-evil-and-good"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Умиротворение подавляет эффект",
+          "Высшее восстановление снимает бессрочный"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:short-term-madness",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Кратковременное игровое безумие",
+        "en": "Short-Term Madness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=201",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 201",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Брось к100. Эффект длится 1к10 минут, если у выбранного результата нет своего условия завершения.\n\n01–20. Персонаж парализован. Любой полученный урон прекращает эффект.\n21–30. Персонаж недееспособен и кричит, смеётся или плачет.\n31–40. Персонаж испуган и каждый раунд использует действие и перемещение, чтобы бежать от источника страха.\n41–50. Персонаж бормочет, не может нормально говорить или накладывать заклинания.\n51–60. Каждый раунд персонаж тратит действие на атаку ближайшего существа.\n61–70. Яркие галлюцинации дают помеху проверкам характеристик.\n71–75. Персонаж выполняет указания окружающих, если они не приводят к очевидному вреду самому персонажу.\n76–80. У персонажа появляется непреодолимое желание съесть что-то необычное, например землю или слизь.\n81–90. Персонаж ошеломлён.\n91–100. Персонаж без сознания.",
+      "links": [
+        "srd51:2014:mechanic:madness-overview",
+        "srd51:2014:mechanic:curing-madness",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:stunned",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "К100 определяет эффект",
+          "Длительность 1к10 минут"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:long-term-madness",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Длительное игровое безумие",
+        "en": "Long-Term Madness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=201",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 201",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Брось к100. Эффект длится 1к10 × 10 часов. Некоторые результаты запускают дополнительный эффект с отдельной длительностью.\n\n01–10. Персонаж снова и снова повторяет одно действие, например считает монеты.\n11–20. Яркие галлюцинации дают помеху проверкам характеристик.\n21–30. Сильная подозрительность даёт помеху проверкам Мудрости и Харизмы.\n31–40. Персонаж испытывает сильное отвращение, обычно к источнику эффекта, как при «Антипатии».\n41–45. Персонаж воображает, что на него действует выбранное мастером зелье.\n46–55. Персонаж привязывается к человеку или предмету. Дальше 30 футов от него у персонажа помеха атакам, проверкам и спасброскам.\n56–65. Персонаж получает ослепление с вероятностью 25% или глухоту с вероятностью 75%.\n66–75. Дрожь и тики дают помеху атакам, проверкам и спасброскам, использующим Силу или Ловкость.\n76–85. Персонаж знает, кто он, и сохраняет расовые черты и классовые особенности. Он не узнаёт других людей и не помнит событий до начала эффекта.\n86–90. При получении урона персонаж делает спасбросок Мудрости СЛ 15. При провале на него действует эффект «Смятения» как при провале спасброска от этого заклинания, на 1 минуту.\n91–95. Персонаж теряет способность говорить.\n96–100. Персонаж без сознания. Его нельзя разбудить толчком или уроном.",
+      "links": [
+        "srd51:2014:mechanic:madness-overview",
+        "srd51:2014:mechanic:curing-madness",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:unconscious",
+        "srd51:2014:spell:antipathy-sympathy",
+        "srd51:2014:spell:confusion"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Длительность 1к10 × 10 часов",
+          "Отдельные эффекты имеют свои условия"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:indefinite-madness",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бессрочное игровое безумие",
+        "en": "Indefinite Madness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=202",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 202",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Брось к100. Персонаж получает игровой изъян до снятия эффекта.\n\n01–15. Считает, что опьянение помогает сохранять ясность.\n16–25. Оставляет у себя всё, что находит.\n26–30. Перенимает одежду, привычки и имя знакомого.\n31–35. Преувеличивает и лжёт, чтобы казаться интереснее.\n36–45. Сосредоточен на цели и игнорирует остальное.\n46–50. Утратил интерес к происходящему.\n51–55. Тяжело воспринимает постоянную оценку окружающих.\n56–70. Считает себя лучше всех знакомых.\n71–80. Полагает, что повсюду за ним следят могущественные враги.\n81–85. Доверяет только одному другу, которого никто больше не видит.\n86–95. Воспринимает серьёзные события как смешные.\n96–100. Персонаж замечает, что его привлекает возможность убивать.",
+      "links": [
+        "srd51:2014:mechanic:madness-overview",
+        "srd51:2014:mechanic:curing-madness",
+        "srd51:2014:spell:greater-restoration"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "К100 определяет изъян",
+          "Изъян сохраняется до снятия"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Reading paths for Gill Sans Semibold headings and three percentile tables in SRD 5.1 PDF pages 199–202",
+  "sourceUrl": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+  "sourceSha256": "2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0",
+  "checkedOn": "2026-12-11",
+  "expectedSubsetCount": 9,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:fantasy-diseases",
+      "nameEn": "Diseases",
+      "pages": [
+        199
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:cackle-fever",
+      "nameEn": "Cackle Fever",
+      "pages": [
+        199
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:sewer-plague",
+      "nameEn": "Sewer Plague",
+      "pages": [
+        199
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:sight-rot",
+      "nameEn": "Sight Rot",
+      "pages": [
+        199,
+        200
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:madness-overview",
+      "nameEn": "Madness",
+      "pages": [
+        201
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:curing-madness",
+      "nameEn": "Curing Madness",
+      "pages": [
+        202
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:short-term-madness",
+      "nameEn": "Short-Term Madness",
+      "pages": [
+        201
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:long-term-madness",
+      "nameEn": "Long-Term Madness",
+      "pages": [
+        201
+      ]
+    },
+    {
+      "id": "srd51:2014:mechanic:indefinite-madness",
+      "nameEn": "Indefinite Madness",
+      "pages": [
+        202
+      ]
+    }
+  ],
+  "headingScopes": [
+    {
+      "name": "Diseases",
+      "pages": [
+        199,
+        200
+      ],
+      "headings": [
+        {
+          "page": 199,
+          "title": "Diseases",
+          "paths": [
+            "srd51:2014:mechanic:fantasy-diseases"
+          ]
+        },
+        {
+          "page": 199,
+          "title": "Sample Diseases",
+          "section": true
+        },
+        {
+          "page": 199,
+          "title": "Cackle Fever",
+          "paths": [
+            "srd51:2014:mechanic:cackle-fever"
+          ]
+        },
+        {
+          "page": 199,
+          "title": "Sewer Plague",
+          "paths": [
+            "srd51:2014:mechanic:sewer-plague"
+          ]
+        },
+        {
+          "page": 199,
+          "title": "Sight Rot",
+          "paths": [
+            "srd51:2014:mechanic:sight-rot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Madness",
+      "pages": [
+        201,
+        202
+      ],
+      "headings": [
+        {
+          "page": 201,
+          "title": "Madness",
+          "paths": [
+            "srd51:2014:mechanic:madness-overview"
+          ]
+        },
+        {
+          "page": 201,
+          "title": "Going Mad",
+          "paths": [
+            "srd51:2014:mechanic:madness-overview"
+          ]
+        },
+        {
+          "page": 201,
+          "title": "Madness Effects",
+          "paths": [
+            "srd51:2014:mechanic:madness-overview",
+            "srd51:2014:mechanic:short-term-madness",
+            "srd51:2014:mechanic:long-term-madness",
+            "srd51:2014:mechanic:indefinite-madness"
+          ]
+        },
+        {
+          "page": 202,
+          "title": "Curing Madness",
+          "paths": [
+            "srd51:2014:mechanic:curing-madness"
+          ]
+        }
+      ]
+    }
+  ]
+}
