@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:critical-hits",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Критическое попадание",
+        "en": "Critical Hits"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=96",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 96–97",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При критическом попадании брось вдвое больше костей урона этой атаки. Это относится и к дополнительным костям этой атаки, например от «Скрытой атаки» плута. Сложи результаты и прибавь положенные числовые модификаторы как обычно.\n\nПример: если кинжал наносит 1к4 + 3, при критическом попадании получится 2к4 + 3.",
+      "links": [
+        "srd51:2014:mechanic:death-saving-throws",
+        "srd51:2014:item:dagger"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Удваивается число костей, включая дополнительные кости урона этой атаки.",
+          "Числовые модификаторы учитываются в обычном размере."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Сопротивление и уязвимость к урону",
+        "en": "Damage Resistance and Vulnerability"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=97",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 97",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сопротивление уменьшает урон соответствующего типа вдвое. Уязвимость удваивает урон соответствующего типа. Эти правила действуют для существ и предметов.\n\nПосле остальных модификаторов примени сначала сопротивление, затем уязвимость. Несколько сопротивлений к одному и тому же урону учитываются как одно. Так же учитываются совпадающие уязвимости.\n\nНапример, защита уменьшает дробящий урон с 25 до 20. После сопротивления цель получает 10 урона.",
+      "links": [
+        "srd51:2014:mechanic:underwater-combat",
+        "srd51:2014:spell:protection-from-energy"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Порядок такой: остальные модификаторы, сопротивление, уязвимость.",
+          "Совпадающие сопротивления или уязвимости не складываются."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:instant-death",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мгновенная смерть при 0 хитов",
+        "en": "Instant Death"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=98",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 98",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда урон снижает текущие хиты до 0, сравни оставшийся урон с максимумом хитов существа. Если остаток равен максимуму хитов или больше него, существо погибает сразу.\n\nНапример, при 6 текущих и 12 максимальных хитах удар на 18 урона оставляет 12 после снижения до 0. Этого достаточно для мгновенной смерти.\n\nЕсли урон снизил хиты до 0 и не убил, существо теряет сознание. В обычном случае это заканчивается, как только оно восстанавливает хотя бы 1 хит. Дальнейшие правила приведены в справке о спасбросках от смерти.",
+      "links": [
+        "srd51:2014:mechanic:death-saving-throws",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "С максимумом сравнивается только остаток урона после снижения до 0.",
+          "Равенства максимуму достаточно для мгновенной смерти."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:temporary-hit-points",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Временные хиты",
+        "en": "Temporary Hit Points"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=98",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 98–99",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Временные хиты поглощают урон первыми. Только остаток уменьшает текущие хиты. Временные хиты доступны даже при полном запасе обычных хитов и могут превышать максимум обычных хитов.\n\nЛечение восстанавливает обычные хиты. Когда получаешь новые временные хиты, выбери прежнее или новое значение целиком. Например, при 10 временных хитах и получении 12 можно оставить 10 или взять 12.\n\nПри 0 обычных хитов временные хиты продолжают поглощать урон, но сами по себе не стабилизируют и не возвращают сознание. Если источник задаёт длительность, учитывай её. Без указанной длительности временные хиты сохраняются до исчерпания или окончания продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:death-saving-throws",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:instant-death",
+        "srd51:2014:spell:false-life"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Урон сначала расходует временные хиты.",
+          "При получении нового значения игрок выбирает один из двух запасов целиком."
+        ]
+      }
+    }
+  ]
+}
