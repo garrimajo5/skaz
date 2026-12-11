@@ -38,3 +38,23 @@ test('inventory reads the ordinary weapon snapshot including exceptional measure
   assert.doesNotMatch(html,/Редкость|Настройка:/,key);
  }
 });
+
+test('inventory reads ordinary tool estimates and retains an unlisted weight',()=>{
+ const pack=JSON.parse(readFileSync(new URL('../catalog/srd51-ordinary-tools.json',import.meta.url),'utf8'));
+ const cases=[
+  ['dice-set','Игровой набор','0,1 зм','Не указан'],
+  ['alchemists-supplies','Ремесленные инструменты','50 зм','8 фнт'],
+ ];
+ let html='';
+ const context=vm.createContext({URL,esc:String,page:'play',contextKey:()=>'hero',snapshotKey:()=>'hero:0',
+  state:{profile:{name:'Hero'}},modal:value=>{html=value;},$:()=>({})});
+ vm.runInContext(ui+'\n'+reader,context);
+ for(const [key,category,price,weight] of cases){
+  context.item={quantity:1,entry:pack.entries.find(({id})=>id==='srd51:2014:item:'+key)};
+  vm.runInContext('readInventoryItem(item)',context);
+  assert.ok(html.includes('<h3>'+category+'</h3>'),key);
+  assert.ok(html.includes('<dt>Цена</dt><dd>'+price+'</dd>'),key);
+  assert.ok(html.includes('<dt>Вес</dt><dd>'+weight+'</dd>'),key);
+  assert.doesNotMatch(html,/Редкость|Настройка:/,key);
+ }
+});

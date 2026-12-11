@@ -91,9 +91,17 @@ const SkazUI = (()=>{
   if(labels.length)facts.push(['Свойства',labels.join(' · ')]);
   return {category,price,primary:weaponDamage?'Урон '+damage:'Урон не указан',summaryFacts,facts};
  }
+ function ordinaryToolFacts(tool){
+  const category={artisan:'Ремесленные инструменты',gaming:'Игровой набор',musical:'Музыкальный инструмент',kit:'Инструменты и наборы'}[tool.category];
+  const price=equipmentPrice(tool.priceCp);
+  const weight=tool.weightLb===null?'Не указан':equipmentWeight(tool.weightLb);
+  const facts=[['Цена',price],['Вес',weight]];
+  return {category,price,primary:tool.weightLb===null?'Вес не указан':weight,summaryFacts:facts,facts};
+ }
  function ordinaryEquipmentFacts(item){
   if(item?.ordinaryArmor)return ordinaryArmorFacts(item.ordinaryArmor);
   if(item?.ordinaryWeapon)return ordinaryWeaponFacts(item.ordinaryWeapon);
+  if(item?.ordinaryTool)return ordinaryToolFacts(item.ordinaryTool);
   return null;
  }
  function entryRow({entry,name,metadata='',badge='',description='',extra='',actions='',className='',detailsClass='',primary=null,preview=''}){
