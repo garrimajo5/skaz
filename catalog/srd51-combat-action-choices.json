@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:hide-action",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Действие «Спрятаться»",
+        "en": "Hide"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=93",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 80–81, 93",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Чтобы спрятаться, соверши проверку Ловкости (Скрытность). Мастер определяет, подходят ли обстоятельства. От существа, которое ясно тебя видит, спрятаться нельзя. Шум выдаёт твоё местоположение. Невидимость позволяет попытаться спрятаться, но следы и звуки всё ещё могут тебя выдать.\n\nПока тебя не обнаружили или ты не перестал прятаться, сравни результат Скрытности с проверкой Мудрости (Внимательность) того, кто активно ищет тебя. Даже без поиска наблюдатель может заметить тебя: мастер сравнивает результат с его пассивной Внимательностью (Восприятием). Это 10 плюс модификаторы обычной проверки Внимательности. Преимущество даёт +5, помеха — −5.\n\nЕсли в бою ты перестаёшь прятаться и приближаешься к существу, оно обычно замечает тебя. Мастер может позволить подобраться скрытно к отвлечённой цели. Это может дать преимущество при атаке, пока она тебя не заметила. По ссылке доступны правила атаки по невидимой цели и атаки, когда тебя не видят.",
+      "links": [
+        "srd51:2014:mechanic:search-action",
+        "srd51:2014:mechanic:unseen-attackers-and-targets",
+        "srd51:2014:mechanic:vision-light",
+        "srd51:2014:mechanic:invisible"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Активный поиск и пассивное Восприятие проверяются отдельно.",
+          "Невидимое существо может попытаться спрятаться. Шум и следы всё ещё заметны."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:search-action",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Действие «Поиск»",
+        "en": "Search"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=94",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 94",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда предпринимаешь действие «Поиск», ты сосредотачиваешься на том, чтобы что-то найти. Мастер может назначить проверку Мудрости (Внимательность) или Интеллекта (Анализ) в зависимости от того, что и как ты ищешь.\n\nДля попытки заметить спрятавшееся существо смотри условия активного поиска и пассивной Внимательности в справке «Спрятаться».",
+      "links": [
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:vision-light"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Мастер выбирает проверку по характеру поиска."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cast-a-spell-action",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Наложение заклинания в бою",
+        "en": "Cast a Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=93",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 93",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Время накладывания определяет описание конкретного заклинания. В бою оно часто равно одному действию. Заклинание также может требовать бонусного действия, реакции или более долгого накладывания в минутах или часах.\n\nУточни условия нужного способа по справкам о бонусном действии, реакциях и длительном накладывании.",
+      "links": [
+        "srd51:2014:mechanic:bonus-action-spell",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:longer-casting"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Время накладывания указано в описании заклинания."
+        ]
+      }
+    }
+  ]
+}
