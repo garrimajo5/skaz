@@ -38,7 +38,7 @@ test('the nine figurines retain edition, rarity, and their different use conditi
   assert.ok([common, ...variants].every(isReviewedCatalogEntry));
   assert.match(common.text, /в пределах 60 футов.*место свободно.*пространства достаточно/);
   assert.match(common.text, /только защищается/);
-  assert.match(common.text, /0 хитов.*прикоснись.*действием снова/);
+  assert.match(common.text, /0 хитов.*прикоснись.*действием снова.*После обратного превращения отсчитай срок/);
   assert.deepEqual(variants.map(({ item }) => item.rarity), [
     'rare','rare','rare','rare','rare','very-rare','rare','rare','uncommon',
   ]);
@@ -51,7 +51,7 @@ test('the nine figurines retain edition, rarity, and their different use conditi
   assert.equal(goats.item.charges, undefined);
   assert.match(goats.text, /24 заряда.*каждый час или его часть.*7 дней.*все заряды/);
   assert.match(goats.text, /Рабочий козёл.*3 часов.*30 дней/);
-  assert.match(goats.text, /Козёл ужаса.*длинное копьё \+1.*длинный меч \+2/);
+  assert.match(goats.text, /Козёл ужаса.*Козёл не может атаковать.*длинное копьё \+1.*длинный меч \+2/);
   assert.match(goats.text, /СЛ 15.*минуту.*своего хода.*24 часа.*15 дней/);
   assert.match(member('figurine-marble-elephant').text, /24 часов.*7 дней/);
   assert.match(member('figurine-obsidian-steed').text, /доброе мировоззрение.*10%.*игнорирует приказы.*Аида/);
