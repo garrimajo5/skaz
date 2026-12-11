@@ -40,7 +40,7 @@ test('the three transport references keep 28 source prices and measurements and 
  }
  for(const rule of source.rules){
   if(rule.id==='exotic-saddle'){
-   assert.match(cards[1].text,/водного или летающего скакуна обычно требуется экзотическое седло/);
+   assert.match(cards[1].text,/По обычному правилу для водного или летающего скакуна требуется экзотическое седло/);
    continue;
   }
   assert.ok(cards.some(card=>card.text.includes(rule.summaryRu)),rule.id);
