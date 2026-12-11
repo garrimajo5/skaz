@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:coinage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Монеты и обменный курс",
+        "en": "Coinage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=62",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Базовые номиналы — медная, серебряная и золотая монеты. В сокровищах встречаются также электрум и платина. В некоторых поселениях эти номиналы вызывают недоверие.\n\n1 серебряная монета равна 10 медным. 1 электрумовая равна 5 серебряным. 1 золотая равна 10 серебряным или 2 электрумовым. 1 платиновая равна 10 золотым.\n\nОколо 50 монет весят 1 фунт независимо от номинала.",
+      "links": [
+        "srd51:2014:mechanic:selling-treasure"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Номиналы отсчитываются от одной медной монеты.",
+          "Примерный вес 50 монет — 1 фунт."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:selling-treasure",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Продажа сокровищ и снаряжения",
+        "en": "Selling Treasure"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=62",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 62",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Продажа возможна в поселении, если найдётся покупатель.\n\nОбычное оружие, доспехи и другое снаряжение в хорошем состоянии на рынке обычно продают за половину цены. Снаряжение, снятое с чудовищ, редко годится для продажи.\n\nДрагоценные камни, украшения, произведения искусства и торговые товары сохраняют полную стоимость на рынке. Ими можно расплачиваться. Для особенно ценной находки мастер может потребовать, чтобы покупателя нашли в крупном поселении.\n\nДля зелий и свитков обычно проще найти покупателя, чем для других магических вещей. Возможность покупки или продажи зависит от наличия подходящего торговца. Правило о половине цены относится к обычному снаряжению.",
+      "links": [
+        "srd51:2014:mechanic:coinage",
+        "srd51:2014:mechanic:trade-goods"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Исправное обычное снаряжение обычно продают за половину цены.",
+          "Драгоценности, произведения искусства и торговые товары сохраняют полную стоимость."
+        ]
+      }
+    }
+  ]
+}
