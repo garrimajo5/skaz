@@ -17,13 +17,13 @@ test('the three guides retain the scoped rule conditions and separate the option
  assert.match(carrying.text,/При толкании или волочении груза тяжелее переносимого предела скорость снижается до 5 футов/);
  assert.match(carrying.text,/выше Среднего удваивает оба предела.*Крошечного существа оба предела вдвое меньше/);
  assert.match(variant.text,/вариант применяется по договорённости.*колонку «Сила» в таблице доспехов игнорируют/);
- assert.match(variant.text,/тяжелее 5 × Сила снижает скорость на 10 футов/);
+ assert.match(variant.text,/в фунтах превышает 5 × Сила, это снижает скорость на 10 футов/);
  assert.match(variant.text,/тяжелее 10 × Сила до предела грузоподъёмности включительно скорость вместо этого уменьшается на 20 футов/);
  assert.match(variant.text,/проверки характеристик, броски атаки и спасброски.*Силы, Ловкости или Телосложения.*с помехой/);
  assert.match(travel.text,/около часа.*вдвое больше.*8–10 миль/);
  assert.match(travel.text,/наземного транспорта темп выбирают по обычной таблице/);
  assert.match(travel.text,/определяется скоростью судна.*Штрафы быстрого темпа и преимущества медленного темпа не применяются.*до 24 часов в сутки/);
- assert.deepEqual(cards.map(card=>card.source.url.split('#').at(-1)),['page=80','page=80','page=84']);
+ assert.deepEqual(cards.map(card=>card.source.url.split('#').at(-1)),['page=79','page=80','page=84']);
 });
 
 test('both transport guides and the variant resolve as read-only internal references in v2014',t=>{
