@@ -65,6 +65,7 @@ export function reviewedSupplementalReferences() {
     'srd51-attack-rules.json',
     'srd51-combat-order.json',
     'srd51-turn-rules.json',
+    'srd51-movement-rules.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
