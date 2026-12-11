@@ -25,6 +25,7 @@ test('spellcasting guide covers level, access, time and the eight SRD school exa
  assert.match(timing.text, /одно действие.*Бонусное действие.*реакцию/s);
  assert.match(timing.text, /действие каждый ход и поддерживает концентрацию.*Ритуал добавляет 10 минут/);
  const schools = get('schools-of-magic');
+ assert.match(schools.text, /Воплощение.*для разных эффектов, например для урона или лечения/);
  const spellExamples = new Map(bundledCatalog().bundle.entries
   .filter(({ kind }) => kind === 'spell')
   .map(entry => [entry.id, entry]));
