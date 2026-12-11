@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:vehicle:carriage",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Карета",
+        "en": "Carriage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Закрытый экипаж для перевозки пассажиров.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "land",
+          "priceCp": 10000,
+          "weightLb": 600,
+          "speedMph": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:cart",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Телега",
+        "en": "Cart"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Тягловый транспорт для перевозки груза.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "land",
+          "priceCp": 1500,
+          "weightLb": 200,
+          "speedMph": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:chariot",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Колесница",
+        "en": "Chariot"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Лёгкий экипаж, который тянет упряжка.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "land",
+          "priceCp": 25000,
+          "weightLb": 100,
+          "speedMph": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:sled",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Сани",
+        "en": "Sled"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Наземный транспорт на полозьях.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "land",
+          "priceCp": 2000,
+          "weightLb": 300,
+          "speedMph": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:wagon",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Повозка",
+        "en": "Wagon"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Тягловый транспорт для перевозки груза или пассажиров.",
+      "links": [
+        "srd51:2014:mechanic:tack-and-drawn-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "land",
+          "priceCp": 3500,
+          "weightLb": 400,
+          "speedMph": null
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:galley",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Галера",
+        "en": "Galley"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Судно с гребной командой.",
+      "links": [
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "water",
+          "priceCp": 3000000,
+          "weightLb": null,
+          "speedMph": 4
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:keelboat",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Килевая лодка",
+        "en": "Keelboat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Лодка для озёр и рек. При движении вниз по течению к скорости лодки прибавляется скорость течения.",
+      "links": [
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "water",
+          "priceCp": 300000,
+          "weightLb": null,
+          "speedMph": 1
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:longship",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Драккар",
+        "en": "Longship"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Длинное судно с вёслами и парусом.",
+      "links": [
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "water",
+          "priceCp": 1000000,
+          "weightLb": null,
+          "speedMph": 3
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:rowboat",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Гребная лодка",
+        "en": "Rowboat"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Лодка для озёр и рек. При движении вниз по течению к скорости лодки прибавляется скорость течения.",
+      "links": [
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "water",
+          "priceCp": 5000,
+          "weightLb": 100,
+          "speedMph": 1.5
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:sailing-ship",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Парусное судно",
+        "en": "Sailing ship"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Судно, движущееся под парусами.",
+      "links": [
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "water",
+          "priceCp": 1000000,
+          "weightLb": null,
+          "speedMph": 2
+        }
+      }
+    },
+    {
+      "id": "srd51:2014:vehicle:warship",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Военный корабль",
+        "en": "Warship"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=72",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 71–72",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Судно, предназначенное для морского боя.",
+      "links": [
+        "srd51:2014:mechanic:waterborne-vehicles"
+      ],
+      "item": {
+        "type": "vehicle",
+        "attunement": false,
+        "ordinaryVehicle": {
+          "category": "water",
+          "priceCp": 2500000,
+          "weightLb": null,
+          "speedMph": 2.5
+        }
+      }
+    }
+  ]
+}

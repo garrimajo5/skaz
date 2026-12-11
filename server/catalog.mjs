@@ -107,7 +107,7 @@ function matchesDamageType(entry, candidates) {
 const monsterSizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'wondrous'];
 const artifactTypes = ['armor', 'ring', 'rod', 'staff', 'wand', 'weapon', 'wondrous', 'other'];
-const equipmentTypes = {item: [...itemTypes, 'tool', 'gear'], artifact: artifactTypes};
+const equipmentTypes = {item: [...itemTypes, 'tool', 'gear', 'vehicle'], artifact: artifactTypes};
 const equipmentDetails = entry => entry.item ?? entry.artifact;
 const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
@@ -359,8 +359,25 @@ function ordinaryGear(gear) {
   return {priceCp, weightLb, fillState, ...(capacity === undefined ? {} : {capacity: containerCapacity(capacity)})};
 }
 
+function ordinaryVehicle(vehicle) {
+  object(vehicle, ['category', 'priceCp', 'weightLb', 'speedMph']);
+  const {category, priceCp, weightLb, speedMph} = vehicle;
+  if (!['land', 'water'].includes(category)) fail('Неизвестный вид транспорта');
+  if (!Number.isSafeInteger(priceCp) || priceCp < 0 ||
+      (weightLb !== null && (!Number.isFinite(weightLb) || weightLb < 0)) ||
+      (speedMph !== null && (!Number.isFinite(speedMph) || speedMph < 0))) fail('Неверные цена, вес или скорость транспорта');
+  return {category, priceCp, weightLb, speedMph};
+}
+
 function item(value) {
-  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool', 'ordinaryGear']);
+  object(value, ['type', 'rarity', 'attunement', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool', 'ordinaryGear', 'ordinaryVehicle']);
+  if (value.ordinaryVehicle !== undefined) {
+    if (value.type !== 'vehicle' || value.attunement !== false ||
+        ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool', 'ordinaryGear'].some(key => value[key] !== undefined)) {
+      fail('Обычный транспорт должен иметь тип vehicle и собственные свойства');
+    }
+    return {type: 'vehicle', attunement: false, ordinaryVehicle: ordinaryVehicle(value.ordinaryVehicle)};
+  }
   if (value.ordinaryGear !== undefined) {
     if (value.type !== 'gear' || value.attunement !== false ||
         ['rarity', 'attunementRequirement', 'healing', 'charges', 'ordinaryArmor', 'ordinaryWeapon', 'ordinaryTool'].some(key => value[key] !== undefined)) {
