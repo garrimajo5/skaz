@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-11",
+  "ruleset": "5e-2014",
+  "edition": "2022-04-21",
+  "publisherChapter": "https://www.dndbeyond.com/sources/dnd/mcv1/spelljammer-creatures",
+  "publisherPdf": {
+    "url": "https://media.wizards.com/2022/dnd/downloads/8qBc8u3h_mcvol1_04212022_dnddirect2022.pdf",
+    "sha256": "a00c5ca195a1a8c6e1b1265793d7484343d1b2ef69a80ef47d8c33581d0866ac",
+    "bytes": 17218748,
+    "pages": 14,
+    "indexPage": 2
+  },
+  "secondarySourceId": "187",
+  "units": [
+    {
+      "name": "Asteroid Spider",
+      "publisherId": 2506147,
+      "url": "https://www.dndbeyond.com/monsters/2506147-asteroid-spider",
+      "challenge": "15",
+      "pages": [
+        3
+      ]
+    },
+    {
+      "name": "Clockwork Horror",
+      "publisherId": 2506149,
+      "url": "https://www.dndbeyond.com/monsters/2506149-clockwork-horror",
+      "challenge": "2",
+      "pages": [
+        4
+      ]
+    },
+    {
+      "name": "Eldritch Lich",
+      "publisherId": 2506152,
+      "url": "https://www.dndbeyond.com/monsters/2506152-eldritch-lich",
+      "challenge": "15",
+      "pages": [
+        5,
+        6
+      ]
+    },
+    {
+      "name": "Fractine",
+      "publisherId": 2506153,
+      "url": "https://www.dndbeyond.com/monsters/2506153-fractine",
+      "challenge": "9",
+      "pages": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "Gadabout",
+      "publisherId": 2506154,
+      "url": "https://www.dndbeyond.com/monsters/2506154-gadabout",
+      "challenge": "1/8",
+      "pages": [
+        8
+      ]
+    },
+    {
+      "name": "Goon Balloon",
+      "publisherId": 2506155,
+      "url": "https://www.dndbeyond.com/monsters/2506155-goon-balloon",
+      "challenge": "1/8",
+      "pages": [
+        9
+      ]
+    },
+    {
+      "name": "Nightmare Beast",
+      "publisherId": 2506156,
+      "url": "https://www.dndbeyond.com/monsters/2506156-nightmare-beast",
+      "challenge": "16",
+      "pages": [
+        10
+      ]
+    },
+    {
+      "name": "Puppeteer Parasite",
+      "publisherId": 2506151,
+      "url": "https://www.dndbeyond.com/monsters/2506151-puppeteer-parasite",
+      "challenge": "3",
+      "pages": [
+        11
+      ]
+    },
+    {
+      "name": "Star Lancer",
+      "publisherId": 2506150,
+      "url": "https://www.dndbeyond.com/monsters/2506150-star-lancer",
+      "challenge": "2",
+      "pages": [
+        12
+      ]
+    },
+    {
+      "name": "Yggdrasti",
+      "publisherId": 2506148,
+      "url": "https://www.dndbeyond.com/monsters/2506148-yggdrasti",
+      "challenge": "7",
+      "pages": [
+        13
+      ]
+    }
+  ],
+  "publication": {
+    "usage": "original-summary",
+    "publisherText": "reference-only",
+    "publisherArtwork": "not-reused",
+    "libraryComplete": false
+  }
+}
