@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:advantage-and-disadvantage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Преимущество и помеха",
+        "en": "Advantage and Disadvantage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=76",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 76–77",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При преимуществе брось два к20 и используй больший результат. При помехе брось два к20 и используй меньший. Это правило применяется к проверкам характеристик, спасброскам и броскам атаки, если преимущество или помеху даёт особенность, действие, заклинание или решение мастера. Вдохновение также может дать преимущество.\n\nНесколько источников преимущества или несколько источников помехи по-прежнему дают только два к20. Если одновременно есть хотя бы один источник преимущества и хотя бы один источник помехи, они взаимно отменяются. Бросают один к20 независимо от числа источников каждой стороны.\n\nКогда правило разрешает перебросить к20 при преимуществе или помехе, выбираешь один из двух кубиков для переброса.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:dodge",
+        "srd51:2014:mechanic:ready"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "При преимуществе берётся больший, при помехе меньший результат двух к20.",
+          "Преимущество и помеха взаимно отменяются независимо от числа источников."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:proficiency-bonus",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бонус мастерства",
+        "en": "Proficiency Bonus"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=77",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 77",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бонус мастерства персонажа зависит от уровня. У чудовища он учтён в статблоке. Правила указывают, когда добавлять бонус к проверке характеристики, спасброску или броску атаки.\n\nК одному броску или другому числу бонус мастерства прибавляют не более одного раза. Если правило умножает или делит его, это изменение тоже выполняется только один раз. Удвоение бонуса для проверки, к которой он обычно не применяется, оставляет нулевую прибавку.\n\nПри атаках и спасбросках бонус обычно не умножают. Если особое правило разрешает это, сохраняются те же ограничения на число применений.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Бонус мастерства применяют к одной проверке, атаке или спасброску не более одного раза.",
+          "Множитель не создаёт бонус мастерства там, где он не применяется."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ability-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки характеристик",
+        "en": "Ability Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=77",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 77",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер может попросить проверку характеристики, если исход попытки неясен и есть риск неудачи. Проверка характеристики применяется к попытке, отличной от броска атаки. Мастер выбирает подходящую характеристику и сложность (СЛ).\n\nБрось к20, прибавь модификатор характеристики и применимые бонусы или штрафы. Итог не меньше СЛ означает успех. При меньшем результате мастер определяет исход: отсутствие продвижения или продвижение с осложнением.\n\nОриентиры СЛ: 5 — очень легко, 10 — легко, 15 — средне, 20 — трудно, 25 — очень трудно, 30 — почти невозможно.",
+      "links": [
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:contests"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Итог к20 с модификаторами сравнивается со сложностью.",
+          "При равенстве со сложностью проверка успешна."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:skills-and-abilities",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Навыки и характеристики",
+        "en": "Skills and Abilities"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=78",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 78",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Владение навыком позволяет добавить бонус мастерства к проверке характеристики, в которой применяется этот навык. Без владения можно сделать обычную проверку характеристики.\n\nСила: Атлетика. Ловкость: Акробатика, Ловкость рук, Скрытность. Интеллект: Магия, История, Анализ, Природа, Религия. Мудрость: Уход за животными, Проницательность, Медицина, Внимательность, Выживание. Харизма: Обман, Запугивание, Выступление, Убеждение. У Телосложения нет навыков в обычном перечне.\n\nВариант «Навыки с другими характеристиками». Если случай подходит, мастер может связать навык с другой характеристикой. Например, для долгого плавания можно использовать Телосложение (Атлетика), а для запугивания демонстрацией силы — Силу (Запугивание). При владении названным навыком бонус мастерства добавляется и в такой проверке.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:climbing-swimming"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Навык даёт бонус мастерства к подходящей проверке при владении.",
+          "По правилам варианта мастер может выбрать другую характеристику для этого навыка."
+        ]
+      }
+    }
+  ]
+}
