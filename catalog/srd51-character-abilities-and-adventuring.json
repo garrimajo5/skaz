@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:ability-scores-and-modifiers",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Значения и модификаторы характеристик",
+        "en": "Ability Scores and Modifiers"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=76",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 76",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Шесть характеристик описывают существо. Сила показывает физическую мощь, Ловкость — проворство, Телосложение — выносливость, Интеллект — рассуждение и память, Мудрость — восприятие и интуицию, Харизма — силу личности. Значение учитывает природные способности и подготовку. Для человека 10–11 — обычное значение. В таблице SRD значения идут от 1 до 30.\n\nЧтобы получить модификатор, вычти 10 из значения, раздели на 2 и округли вниз. Примеры: 1 → −5, 9 → −1, 10 и 11 → 0, 12 и 13 → +1, 20 → +5, 30 → +10. При значении 9 промежуточный результат −0,5 округляется до −1.\n\nДля проверки характеристики, спасброска или атаки правила указывают, какой модификатор прибавить к к20.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:attack-rolls"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Шесть характеристик",
+          "(значение − 10) ÷ 2",
+          "Округление вниз"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:strength-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки Силы",
+        "en": "Strength Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=79",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 79",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер может попросить проверку Силы, когда нужно поднять, сдвинуть, разломать или удержать что-то, протиснуться через узкое место либо вырваться из пут. Пример — открыть заклинившую дверь одним рывком.\n\nСила (Атлетика) применяется при трудном лазании, прыжке или плавании. Примеры — забраться по скользкой стене, выполнить сложный прыжок или удержаться на поверхности в бурном потоке. Мастер определяет, требуется ли проверка и применим ли навык.\n\nМодификатор Силы обычно прибавляют к атакам и урону рукопашным оружием. Для отдельных свойств оружия есть исключения. Вес, который можно нести, зависит от значения Силы.",
+      "links": [
+        "srd51:2014:mechanic:ability-scores-and-modifiers",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:mechanic:jumping",
+        "srd51:2014:mechanic:carrying-capacity",
+        "srd51:2014:mechanic:melee-weapon-properties"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Физическое усилие",
+          "Атлетика для трудного движения"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:dexterity-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки Ловкости",
+        "en": "Dexterity Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=80",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 80",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ловкость нужна, когда важны скорость, точность, равновесие или тишина. Акробатика помогает удержаться на канате или выполнить сальто. Ловкость рук подходит для незаметных манипуляций с предметом. Скрытность помогает пройти мимо дозора или незаметно приблизиться к цели. Мастер может попросить и обычную проверку Ловкости, например чтобы обезвредить ловушку.\n\nПри атаке дальнобойным оружием модификатор Ловкости прибавляют к броску атаки и к урону. У рукопашного оружия со свойством «фехтовальное» его можно выбрать для обоих бросков. Доспех определяет, какая часть модификатора входит в КД. Инициатива в начале боя — проверка Ловкости.",
+      "links": [
+        "srd51:2014:mechanic:ability-scores-and-modifiers",
+        "srd51:2014:mechanic:hiding-and-detection",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:item:chain-shirt"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Акробатика, Ловкость рук, Скрытность",
+          "Инициатива и дальнобойное оружие"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:hiding-and-detection",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скрытность и обнаружение",
+        "en": "Hiding"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=80",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 80–81",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер решает, позволяют ли обстоятельства спрятаться. Сделай проверку Ловкости (Скрытность). Её результат действует, пока тебя не обнаружат или ты сам не прекратишь скрываться. Его сравнивают с проверкой Мудрости (Внимательность) того, кто активно ищет. Для наблюдателя, который не ищет активно, используют его пассивную Мудрость (Внимательность). В других справках СКАЗ этот же навык может называться «Восприятие».\n\nОт существа, которое ясно тебя видит, спрятаться нельзя. Шум выдаёт твоё местоположение. Невидимость позволяет попытаться спрятаться, но следы и звуки всё ещё могут выдать тебя. Освещение и видимость влияют на обнаружение.\n\nВ бою выход из укрытия при сближении обычно выдаёт тебя. Мастер может разрешить незаметное сближение с отвлечённой целью, чтобы получить преимущество на атаку до обнаружения.",
+      "links": [
+        "srd51:2014:mechanic:dexterity-checks",
+        "srd51:2014:mechanic:passive-checks",
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:vision-light",
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:mechanic:unseen-attackers-and-targets"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Активный поиск — проверка Внимательности",
+          "Пассивная Внимательность без активного поиска"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:constitution-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки Телосложения",
+        "en": "Constitution Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=81",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 81",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Телосложение отражает здоровье и выносливость. С ним обычно не связан ни один навык. Мастер может попросить проверку, когда нужно задержать дыхание, выдержать долгий марш или перенести нехватку сна, еды или воды.\n\nКак правило, модификатор Телосложения прибавляют к каждой кости хитов, которую бросают при определении максимума хитов. Когда модификатор меняется, пересчитай максимум так, как если бы он действовал с первого уровня. Например, при росте с +1 до +2 на 4-м уровне прибавь 3 хита за прошлые уровни и используй +2 для нового уровня. Если на 7-м уровне модификатор снизился на 1, максимум снижается на 7.",
+      "links": [
+        "srd51:2014:mechanic:ability-scores-and-modifiers",
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:forced-march",
+        "srd51:2014:mechanic:suffocating"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обычные проверки без навыка",
+          "Изменение модификатора учитывает предыдущие уровни"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:intelligence-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки Интеллекта",
+        "en": "Intelligence Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=81",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 81–82",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Интеллект применяют, когда нужны память, знания, логика или выводы по уликам. Магия охватывает знания о заклинаниях, символах и планах бытия. История — сведения о событиях, народах и цивилизациях. Анализ помогает сделать вывод из улик или найти слабое место конструкции. Природа охватывает местность, животных, растения и погоду. Религия — божеств, обряды, символы и культы.\n\nМастер может попросить проверку Интеллекта без навыка, когда нужно оценить вещь, передать сообщение без слов или вспомнить сведения о ремесле. Для волшебника Интеллект также определяет СЛ спасброска от его заклинаний.",
+      "links": [
+        "srd51:2014:mechanic:ability-scores-and-modifiers",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:search-action",
+        "legacy:2014:mechanic:spell-saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Магия, История, Анализ, Природа, Религия",
+          "Заклинания волшебника"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wisdom-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки Мудрости",
+        "en": "Wisdom Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=82",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 82",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мудрость применяют, когда важны восприятие, интуиция и понимание окружающих. Уход за животными помогает успокоить зверя или управлять ездовым животным при рискованном манёвре. Проницательность помогает понять намерения по поведению. Медицина позволяет диагностировать болезнь или попытаться стабилизировать умирающего. Внимательность помогает заметить звук, движение или укрытую деталь. Выживание применяют к следам, добыче пищи и обходу природных опасностей.\n\nЖрецы, друиды и следопыты используют Мудрость как базовую характеристику заклинаний.",
+      "links": [
+        "srd51:2014:mechanic:ability-scores-and-modifiers",
+        "srd51:2014:mechanic:passive-checks",
+        "srd51:2014:mechanic:death-saving-throws",
+        "srd51:2014:mechanic:group-checks",
+        "legacy:2014:mechanic:spell-saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Уход за животными, Проницательность, Медицина, Внимательность, Выживание"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:charisma-checks",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Проверки Харизмы",
+        "en": "Charisma Checks"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=82",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 82–83",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Харизма помогает влиять на других и ориентироваться в общении. Обман применяют, когда нужно скрыть правду или правдоподобно солгать. Запугивание — когда нужно повлиять открытой угрозой. Выступление оценивает, удалось ли развлечь публику, например песней или рассказом. Убеждение помогает добиться согласия, используя такт и добросовестные доводы.\n\nМастер может попросить проверку Харизмы без навыка, когда нужно понять, с кем поговорить о слухах или как затеряться в компании, чтобы узнать темы разговоров. Барды, паладины, чародеи и колдуны используют Харизму как базовую характеристику заклинаний.",
+      "links": [
+        "srd51:2014:mechanic:ability-scores-and-modifiers",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "legacy:2014:mechanic:spell-saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обман, Запугивание, Выступление, Убеждение"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:adventuring-time",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Время в приключениях",
+        "en": "Time"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=84",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 84",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Мастер определяет, сколько занимает задача и в каких единицах отсчитывать время. В подземелье обычно удобны минуты, в городе и на природе — часы, в дальнем пути — дни. Например, короткий переход и осмотр комнаты можно учесть по отдельности, а спокойный переход через лес — описать целиком.\n\nВ бою и других быстрых событиях используют раунды по 6 секунд. Когда время пути существенно, учитывают скорость и темп путешествия существ, а также местность.",
+      "links": [
+        "srd51:2014:mechanic:order-of-combat",
+        "srd51:2014:mechanic:travel-pace",
+        "srd51:2014:mechanic:adventuring-speed"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Время задачи определяет мастер",
+          "Раунд — 6 секунд"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:adventuring-speed",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скорость перемещения",
+        "en": "Speed"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=84",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 84",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Скорость существа показывает, сколько футов оно может пройти за один раунд. Это показатель короткого интенсивного движения. Например, скорость 30 футов означает, что при обычном движении за раунд существо может пройти до 30 футов.\n\nПри расчёте расстояния за минуты, часы или дни используй правила темпа путешествия. Труднопроходимая местность и способы движения, такие как плавание и лазание, меняют расход перемещения. Правила разделения движения в бою приведены отдельно.",
+      "links": [
+        "srd51:2014:mechanic:travel-pace",
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:mechanic:breaking-up-your-move"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Футы за один раунд",
+          "Для пути учитывается темп"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:interacting-with-objects-in-the-environment",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Взаимодействие с объектами",
+        "en": "Interacting with Objects"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=87",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 87",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Игрок описывает взаимодействие с объектом, а мастер сообщает результат. Например, рычаг может открыть потайную дверь. Если объект сопротивляется, мастер может назначить проверку Силы и выбрать СЛ. Такая проверка подходит и для попытки сломать объект.\n\nПо объекту можно нанести урон оружием или подходящим заклинанием. Мастер определяет КД и хиты объекта и может назначить сопротивление или иммунитет к отдельным атакам. Объекты иммунны к урону ядом и психической энергией. Они всегда проваливают спасброски Силы и Ловкости и иммунны к эффектам, которые требуют спасброска другой характеристики. При 0 хитов объект ломается.",
+      "links": [
+        "srd51:2014:mechanic:strength-checks",
+        "srd51:2014:mechanic:interacting-with-objects",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:damage-types"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "КД и хиты задаёт мастер",
+          "При 0 хитов объект ломается"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:downtime-activities",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Занятия между приключениями",
+        "en": "Downtime Activities"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=88",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 88",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Между приключениями персонаж может отдыхать, готовиться к следующему выходу или выбрать занятие. Для пользы от занятия требуется набрать положенное число дней. День засчитывается, если персонаж уделил этому занятию хотя бы 8 часов. Эти дни могут идти с перерывами.\n\nКогда нужное время набрано, можно продолжить занятие или переключиться на другое. Согласуй с мастером занятия, для которых в справочнике нет отдельного правила. Расходы на образ жизни и стоимость конкретного занятия учитываются по применимым правилам.",
+      "links": [
+        "srd51:2014:mechanic:lifestyle-expenses",
+        "srd51:2014:mechanic:downtime-crafting",
+        "srd51:2014:mechanic:practicing-a-profession",
+        "srd51:2014:mechanic:recuperating",
+        "srd51:2014:mechanic:downtime-researching",
+        "srd51:2014:mechanic:downtime-training"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "От 8 часов для зачёта дня",
+          "Дни могут идти с перерывами"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:downtime-crafting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ремесло между приключениями",
+        "en": "Crafting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=88",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 88",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В свободное время можно изготовить немагический предмет, если персонаж владеет нужными инструментами. Мастер может потребовать особые материалы или место работы, например кузницу для изготовления меча.\n\nЗа день персонаж изготавливает один или несколько предметов общей рыночной стоимостью до 5 зм либо прибавляет 5 зм к прогрессу дорогого предмета. Сырьё стоит половину общей рыночной цены. Несколько мастеров в одном месте могут работать вместе, если каждый владеет нужными инструментами. Каждый добавляет по 5 зм прогресса за рабочий день. Например, латы за 1500 зм дают 300 рабочих дней для одного мастера или 100 дней для троих при совместной работе. Сырьё в обоих случаях стоит 750 зм.\n\nПока персонаж занимается ремеслом, скромный образ жизни можно поддерживать бесплатно, а комфортный — за половину обычной цены.",
+      "links": [
+        "srd51:2014:mechanic:downtime-activities",
+        "srd51:2014:mechanic:lifestyle-expenses",
+        "srd51:2014:item:smiths-tools",
+        "srd51:2014:item:plate-armor"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "До 5 зм прогресса в день на мастера",
+          "Сырьё — половина рыночной цены"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:practicing-a-profession",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Работа по профессии",
+        "en": "Practicing a Profession"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=88",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 88",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Работая по профессии между приключениями, персонаж может поддерживать скромный образ жизни без уплаты 1 зм в день. Польза действует, пока персонаж продолжает работать.\n\nЕсли организация, членом которой является персонаж, предоставляет оплачиваемую работу, заработка хватает на комфортный образ жизни. Владение Выступлением позволяет поддерживать богатый образ жизни, если персонаж в это время работает именно выступая.",
+      "links": [
+        "srd51:2014:mechanic:downtime-activities",
+        "srd51:2014:mechanic:lifestyle-expenses",
+        "srd51:2014:mechanic:charisma-checks"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Работа покрывает скромный образ жизни",
+          "Выступления при владении покрывают богатый"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:recuperating",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Восстановление между приключениями",
+        "en": "Recuperating"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=88",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 88",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Персонаж может посвятить время восстановлению после тяжёлой травмы, болезни или яда. После трёх дней такого занятия он может сделать спасбросок Телосложения со СЛ 15.\n\nПри успехе выбери один результат. Первый — прекратить один эффект, мешающий восстанавливать хиты. Второй — на следующие 24 часа получить преимущество на спасброски против одной болезни или одного яда, которые уже действуют на персонажа.",
+      "links": [
+        "srd51:2014:mechanic:downtime-activities",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:healing"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Три дня и спасбросок Телосложения СЛ 15",
+          "Выбрать один эффект при успехе"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:downtime-researching",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Исследование между приключениями",
+        "en": "Researching"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=89",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 89",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Исследовать вопрос можно в библиотеке, разговорах с местными жителями и других подходящих местах. Мастер определяет, доступны ли сведения, сколько дней нужно и какие условия выполнить. Может понадобиться конкретная книга, человек, место или проверка, например Интеллекта (Анализ) либо Харизмы (Убеждение).\n\nПосле выполнения условий персонаж узнаёт сведения, если они доступны. Каждый день исследования обходится в 1 зм сверх обычных расходов на образ жизни.",
+      "links": [
+        "srd51:2014:mechanic:downtime-activities",
+        "srd51:2014:mechanic:intelligence-checks",
+        "srd51:2014:mechanic:charisma-checks",
+        "srd51:2014:mechanic:lifestyle-expenses"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Доступность сведений определяет мастер",
+          "1 зм в день сверх расходов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:downtime-training",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Обучение между приключениями",
+        "en": "Training"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=89",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 89",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Между приключениями можно выучить язык или получить владение набором инструментов. Сначала найди наставника, готового обучать. Мастер определяет длительность и необходимость проверок, а также может разрешить другие варианты обучения.\n\nПо обычному правилу обучение длится 250 дней и стоит 1 зм в день. Когда потрачены нужное время и деньги, персонаж изучает язык или получает владение инструментами.",
+      "links": [
+        "srd51:2014:mechanic:downtime-activities",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:item:smiths-tools"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Язык или владение инструментами",
+          "По обычному правилу 250 дней по 1 зм"
+        ]
+      }
+    }
+  ]
+}
