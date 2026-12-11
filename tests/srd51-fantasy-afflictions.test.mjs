@@ -14,7 +14,7 @@ const query = values => new URLSearchParams(values);
 test('fantasy afflictions preserve in-game timing, saves, percentile tables and cures', () => {
  const cackle = get('cackle-fever').text;
  assert.match(cackle, /кроме гномов.*1к4 часа.*уровень истощения/);
- assert.match(cackle, /Телосложения с начальной СЛ 13.*5 \(1к10\).*1 минуту.*в конце каждого своего хода/i);
+ assert.match(cackle, /Сильный стресс.*Телосложения с начальной СЛ 13.*5 \(1к10\).*1 минуту.*в конце каждого своего хода/i);
  assert.match(cackle, /10 футов.*Телосложения СЛ 10.*24 часа/);
  assert.match(cackle, /текущей СЛ выздоровления, изначально 13.*на 1к6 СЛ выздоровления и СЛ против начала приступа.*СЛ 0 болезнь проходит.*Три провала/);
  const sewer = get('sewer-plague').text;
@@ -23,10 +23,11 @@ test('fantasy afflictions preserve in-game timing, saves, percentile tables and 
  assert.match(sewer, /провале добавляется уровень истощения.*при успехе уровень снижается на один.*ниже 1, болезнь проходит/);
  const sight = get('sight-rot').text;
  assert.match(sight, /Телосложения СЛ 15.*Через день после заражения появляется штраф −1.*При −5 существо ослеплено/s);
- assert.match(sight, /перед продолжительным отдыхом предотвращает ухудшение.*Три дозы полностью снимают болезнь/);
+ assert.match(sight, /наносят на глаза перед продолжительным отдыхом, предотвращает ухудшение.*Три дозы полностью снимают болезнь/);
  const overview = get('madness-overview').text;
  assert.match(overview, /спасброском Мудрости или Харизмы/);
- assert.match(overview, /1к10 минут.*1к10 × 10 часов.*до снятия/);
+ assert.match(overview, /вместо эффекта безумия.*«Связь с иным планом» или «Символ»/);
+ assert.match(overview, /1к10 минут.*1к10 × 10 часов.*игровой изъян.*до снятия/);
  const shortTerm = get('short-term-madness').text;
  const longTerm = get('long-term-madness').text;
  const indefinite = get('indefinite-madness').text;
@@ -42,6 +43,8 @@ test('fantasy afflictions preserve in-game timing, saves, percentile tables and 
   assert.equal(current, 101);
  }
  assert.match(shortTerm, /Любой полученный урон прекращает эффект/);
+ assert.match(shortTerm, /непреодолимое желание съесть/);
+ assert.match(indefinite, /игровой изъян до снятия/);
  assert.match(longTerm, /ослепление с вероятностью 25% или глухоту с вероятностью 75%/);
  assert.match(longTerm, /Мудрости СЛ 15.*«Смятения».*1 минуту/);
  assert.match(get('curing-madness').text, /«Умиротворение» может подавить.*«Малое восстановление» снимает кратковременный или длительный.*бессрочного.*«Высшее восстановление»/s);
