@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:your-turn",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ход в бою",
+        "en": "Your Turn"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=90",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 90",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В свой ход можешь переместиться на расстояние до своей скорости и совершить одно действие. Ты выбираешь порядок и можешь использовать часть перемещения до действия, а остаток после. Любую часть хода можно пропустить.\n\nНекоторые особенности дают дополнительные варианты действия. Если нужен пример выбора, можно уклоняться или подготовить действие. Для бонусных действий, реакций и взаимодействия с предметами действуют свои условия.",
+      "links": [
+        "srd51:2014:mechanic:order-of-combat",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:interacting-with-objects",
+        "srd51:2014:mechanic:dodge",
+        "srd51:2014:mechanic:ready"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Движение в пределах скорости и действие доступны в одном ходу.",
+          "Порядок движения и действия выбирает игрок."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bonus-actions",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бонусные действия",
+        "en": "Bonus Actions"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=90",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 90–91",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бонусное действие доступно, когда заклинание, особенность или другое правило прямо позволяет сделать что-то бонусным действием. За свой ход можно совершить только одно бонусное действие. Если доступны несколько вариантов, выбери один.\n\nМомент в своём ходу выбираешь ты, если правило не задаёт точное время. Если ты лишён возможности совершать действия, бонусные действия тоже недоступны.",
+      "links": [
+        "srd51:2014:mechanic:your-turn",
+        "srd51:2014:mechanic:surprise",
+        "srd51:2014:mechanic:bonus-action-spell"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Бонусное действие требует отдельного разрешающего правила.",
+          "За ход доступно не более одного бонусного действия."
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:interacting-with-objects",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Общение и взаимодействие с предметами",
+        "en": "Other Activity on Your Turn"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=91",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-11; с. 91, 94",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В свой ход можешь общаться короткими фразами или жестами, если способен на это. Само общение не расходует действие или перемещение.\n\nВо время движения или действия можно без отдельной траты взаимодействовать с одним предметом или частью окружения. Например, открыть дверь на ходу или вынуть оружие во время атаки. Для взаимодействия со вторым предметом в тот же ход нужно действие «Использование предмета».\n\nЕсли описание предмета требует действия, следуй описанию. Мастер может потребовать действие при особой осторожности или препятствии, например чтобы открыть заевшую дверь.",
+      "links": [
+        "srd51:2014:mechanic:your-turn",
+        "srd51:2014:mechanic:bonus-actions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Одно взаимодействие возможно в ходе движения или действия.",
+          "Для второго предмета нужно действие. При сложном применении действие может потребовать мастер."
+        ]
+      }
+    }
+  ]
+}
