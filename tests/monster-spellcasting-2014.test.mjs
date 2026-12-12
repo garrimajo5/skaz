@@ -13,7 +13,7 @@ test('the 2021 clarification separates the Spellcasting action from SRD slot-bas
   assert.match(reference.source.url, /20240229074356\/https:\/\/dnd\.wizards\.com\/sage-advice\/creature-evolutions$/);
   assert.match(reference.source.version, /04\.10\.2021/);
   assert.match(reference.text, /Мага из SRD 5\.1.*ячейки по кругам/);
-  assert.match(reference.text, /одно действие.*ячейки для этого действия не расходуются/);
+  assert.match(reference.text, /одно действие.*число применений в день.*Ячейки для этого действия не расходуются/);
   assert.match(reference.text, /«Туманный шаг» как бонусное действие и «Щит» как реакцию.*от одной минуты/);
   assert.match(reference.text, /«Контрзаклинание».*указывает ли статблок на накладывание заклинания/);
   assert.ok(isReviewedCatalogEntry(reference));
