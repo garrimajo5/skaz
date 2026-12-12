@@ -24,6 +24,8 @@ test('MotM centaur and minotaur keep different charge triggers, targets and dama
   assert.match(minotaur.text, /действие «Рывок».*не меньше чем на 20 футов.*бонусным действием сделать одну рукопашную атаку рогами/);
   assert.match(minotaur.text, /после попадания.*действия «Атака» в свой ход.*Цель должна быть в пределах 5 футов.*не больше тебя более чем на одну ступень.*спасброска Силы со СЛ 8 \+ бонус мастерства \+ модификатор Силы.*максимум на 10 футов/);
   assert.match(minotaur.text, /направление на север.*Мудрости \(Выживание\) для ориентирования или выслеживания/);
+  assert.match(centaur.mechanic.effects.join(" "), /попадание рукопашной атакой оружием в тот же ход.*Сразу затем бонусная атака/);
+  assert.match(minotaur.mechanic.effects.join(" "), /не меньше 20 футов в свой ход.*Сразу затем.*сразу после попадания рукопашной атакой в составе действия «Атака»/);
 });
 
 test('both creature rules resolve common links while leaving the bestiary and game separate', t => {
