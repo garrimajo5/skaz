@@ -1555,3 +1555,17 @@ test('artifact type labels agree in filters, cards and list results',async()=>{
  h.click('',{catalogLayout:'list'});
  assert.match(h.region.innerHTML,/>Другое</);
 });
+
+
+test('the Feats tab keeps the feat restriction for a bilingual search and removes it when leaving', async () => {
+  const h = harness();
+  if (!h.view().includes('data-catalog-kind="feat"')) assert.fail('Missing Feats tab');
+  h.click('', { catalogKind: 'feat' });
+  assert.match(h.requests[0].url, /kind=mechanic&mechanicCategory=feat/);
+  h.submit('Grappler', { kind: 'feat' });
+  assert.match(h.requests.find(request => request.url.includes('q=Grappler')).url, /kind=mechanic&mechanicCategory=feat/);
+  h.click('', { catalogKind: 'spell' });
+  const spellRequest = h.requests.findLast(request => request.url.includes('kind=spell'));
+  assert.ok(spellRequest);
+  assert.doesNotMatch(spellRequest.url, /mechanicCategory/);
+});
