@@ -98,6 +98,94 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
+ function renderAbilityChoice(parent,choice,data){
+  const options=data.featOptions;
+  let mode=null,featPanel=null,manualPanel=null,agreement=null,feat=null,manual=null;
+  if(Array.isArray(options)){
+   const modeLabel=el('label','Что получить',parent);
+   modeLabel.className='advancement-field';
+   mode=el('select',undefined,modeLabel);
+   mode.name=choice.id+':mode';
+   const modes=[['ability','Повысить характеристики'],...(options.length?[['catalog','Выбрать черту']]:[]),['manual','Ввести название черты']];
+   for(const [id,title] of modes)el('option',title,mode).value=id;
+   mode.value='ability';
+  }
+  const abilityPanel=el('div',undefined,parent),fields={};
+  el('p','Распредели 2 пункта. Максимальное значение после прибавки — 20.',abilityPanel);
+  for(const [key,name] of Object.entries(abilityNames)){
+   const label=el('label',name+' ('+data.abilities[key]+')',abilityPanel);
+   const input=el('input',undefined,label);
+   input.type='number';input.min='0';input.max=String(Math.max(0,Math.min(2,20-data.abilities[key])));input.value='0';
+   input.setAttribute('aria-label',name+': прибавка');fields[key]=input;
+  }
+  const increases=()=>({increases:Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value===''?null:Number(input.value)]))});
+  if(!mode)return increases;
+  if(options.length){
+   featPanel=el('div',undefined,parent);
+   const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
+   searchLabel.className='advancement-field';
+   const search=el('input',undefined,searchLabel);search.type='search';search.maxLength=120;
+   const selectLabel=el('label','Черта из справочника',featPanel);selectLabel.className='advancement-field';
+   feat=el('select',undefined,selectLabel);feat.name=choice.id+':feat';
+   const help=el('div',undefined,featPanel);
+   const updateList=()=>{
+    const active=feat.value,query=search.value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
+    const filtered=options.filter(option=>option.id===active||
+     (option.name.ru+' '+option.name.en).toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
+    feat.replaceChildren();
+    el('option',filtered.length?'Выбери черту…':'По этому запросу черт нет',feat).value='';
+    for(const option of filtered)el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
+    feat.value=active;
+   };
+   const updateDetails=()=>{
+    help.replaceChildren();
+    const reference=options.find(option=>option.id===feat.value);
+    if(!reference)return;
+    for(const warning of reference.warnings||[])el('p',warning,help).className='notice';
+    const details=el('details',undefined,help);details.open=true;
+    el('summary','Описание и условия',details);
+    for(const paragraph of reference.text.split(/\n\s*\n/))el('p',paragraph,details);
+    el('p',reference.source.title+' · '+reference.source.version,details).className='small';
+   };
+   search.addEventListener('input',updateList);
+   feat.addEventListener('change',()=>{agreement.checked=false;updateDetails();});
+   updateList();
+  }
+  manualPanel=el('div',undefined,parent);
+  const manualLabel=el('label','Название черты',manualPanel);manualLabel.className='advancement-field';
+  manual=el('input',undefined,manualLabel);manual.type='text';manual.name=choice.id+':manual';manual.maxLength=120;
+  const agreementPanel=el('div',undefined,parent),agreementLabel=el('label',undefined,agreementPanel);
+  agreement=el('input',undefined,agreementLabel);agreement.type='checkbox';agreement.name=choice.id+':agreement';
+  el('span','Согласовано с мастером (необязательно)',agreementLabel);
+  el('p','Черта появится на листе. Её эффекты учитывай вручную.',agreementPanel);
+  const syncMode=()=>{
+   abilityPanel.hidden=mode.value!=='ability';
+   if(featPanel)featPanel.hidden=mode.value!=='catalog';
+   manualPanel.hidden=mode.value!=='manual';
+   agreementPanel.hidden=mode.value==='ability';
+  };
+  mode.addEventListener('change',()=>{agreement.checked=false;syncMode();});
+  manual.addEventListener('input',()=>{agreement.checked=false;});
+  syncMode();
+  return ()=>{
+   const agreedWithGm=agreement.checked===true;
+   if(mode.value==='catalog')return {feat:{catalogId:feat.value,agreedWithGm}};
+   if(mode.value==='manual')return {feat:{name:manual.value.trim(),agreedWithGm}};
+   return increases();
+  };
+ }
+ function verifiedPreviewFeat(result, data, command){
+  const choice=data.plan.choices.find(item=>item.kind==='ability-score-improvement-or-feat');
+  const requested=choice&&command.choices[choice.id]?.feat;
+  if(!requested)return result.feat===undefined?null:false;
+  if(result.feat?.agreedWithGm!==requested.agreedWithGm)return false;
+  if(requested.catalogId){
+   const reference=data.featOptions?.find(option=>option.id===requested.catalogId);
+   if(!reference||result.feat.catalogId!==requested.catalogId)return false;
+   return {name:reference.name.ru, warnings:reference.warnings||[], agreement:requested.agreedWithGm};
+  }
+  return result.feat.name===requested.name?{name:requested.name,warnings:[],agreement:requested.agreedWithGm}:false;
+ }
  function hasPreviewFacts(result,fromLevel){
   const {hitPoints,abilityChanges,proficiency,newResources,unmanagedResources,preparedSpells,primalChampion,classSaveBenefits,classCheckBenefits}=result||{};
   const integers=(...values)=>values.every(Number.isSafeInteger);
@@ -342,7 +430,9 @@ el('p','Подтверждается прежний покровитель Ис�
    function skillPicker(parent,title,name,count,options=data.loreSkills){const group=el('fieldset',undefined,parent);el('legend',title,group);const counter=el('p','',group);counter.setAttribute('aria-live','polite');const list=el('div',undefined,group);list.className='advancement-spells';const rows=[];const read=()=>rows.filter(r=>r.checked).map(r=>r.value),update=()=>counter.textContent='Выбрано '+read().length+(count?' из '+count:'');for(const option of options){const label=el('label',undefined,list),box=el('input',undefined,label);box.skillLabel=label;box.type='checkbox';box.name=name;box.value=option.id;el('span',option.name,label);rows.push(box);box.addEventListener('change',update);}update();return {rows,read,update,group};}
    for(const choice of data.plan.choices){
     if(!choice.required&&choice.kind!=='confirm-fiend'&&!titles[choice.kind]&&!(choice.kind==='replace-invocation'&&data.invocationOptions?.[choice.id]&&data.selectedInvocations?.length)){if(optionalNotices[choice.kind])el('p',optionalNotices[choice.kind],form);continue;}
-    const fs=el('fieldset',undefined,form);el('legend',(titles[choice.kind]||choiceNames[choice.kind]||choice.kind)+(choice.required?' — выбрать '+choice.count:' — необязательно'),fs);
+    const fs=el('fieldset',undefined,form);
+    const title=choice.kind==='ability-score-improvement-or-feat'&&Array.isArray(data.featOptions)?'Характеристики или черта':titles[choice.kind]||choiceNames[choice.kind]||choice.kind;
+    el('legend',title+(choice.required?' — выбрать '+choice.count:' — необязательно'),fs);
     if(choice.kind==='expertise'&&data.classId==='rogue'){
      el('p','Сверь прежние владения и два старых удвоения с листом, затем выбери два новых. Старые владения не выдаются повторно.',fs);
      const baseline=skillPicker(fs,'Прежние навыки',choice.id+':baseline',null,data.rogueSkills),toolLabel=el('label',undefined,fs),tools=el('input',undefined,toolLabel);tools.type='checkbox';tools.name=choice.id+':tools';el('span','Владею воровскими инструментами',toolLabel);
@@ -386,9 +476,7 @@ el('p','Подтверждается прежний покровитель Ис�
     }else if(choice.kind==='hunter-option'&&data.hunterOptions?.[choice.id]){
      const group=data.hunterOptions[choice.id],label=el('label',group.name,fs),select=el('select',undefined,label);select.name=choice.id;const blank=el('option','Выбери умение…',select);blank.value='';select.value='';for(const o of group.options){const row=el('option',o.name,select);row.value=o.id;el('p',o.name+' — '+o.text,fs);}el('p','Сохраняется выбранное умение. Его применение и эффекты учитываются вручную.',fs);controls.set(choice.id,()=>({id:select.value}));
     }else if(choice.kind==='ability-score-improvement-or-feat'){
-     el('p','Распредели 2 пункта. Не выше 20. Выбор черты ещё не подключён.',fs);const fields={};
-     for(const [key,name]of Object.entries(abilityNames)){const l=el('label',name+' ('+data.abilities[key]+')',fs),n=el('input',undefined,l);n.type='number';n.min='0';n.max=String(Math.max(0,Math.min(2,20-data.abilities[key])));n.value='0';n.setAttribute('aria-label',name+': прибавка');fields[key]=n;}
-     controls.set(choice.id,()=>({increases:Object.fromEntries(Object.entries(fields).map(([k,n])=>[k,n.value===''?null:Number(n.value)]))}));
+     controls.set(choice.id,renderAbilityChoice(fs,choice,data));
     }else if(choice.kind==='pact-boon'&&data.pactOptions?.length){
      const label=el('label','Дар договора',fs),select=el('select',undefined,label);select.name=choice.id;
      const blank=el('option','Выбери дар…',select);blank.value='';select.value='';
@@ -544,6 +632,8 @@ el('p','Подтверждается прежний покровитель Ис�
      if(closed)return;
      presenting=true;
      if(!hasPreviewFacts(result,data.fromLevel))throw Error('Incomplete advancement preview');
+     const feat=verifiedPreviewFeat(result,data,command);
+     if(feat===false)throw Error('Unconfirmed feat choice');
      const {hitPoints,abilityChanges}=result;
      nextFocus=el('h3','Итог повышения · '+data.className+' '+result.fromLevel+' → '+result.toLevel,summary);
      nextFocus.tabIndex=-1;
@@ -565,6 +655,10 @@ el('p','Подтверждается прежний покровитель Ис�
      if(result.classCheckBenefits){
       const {origin,bonus}=result.classCheckBenefits;
       el('p',origin.name+': панель проверок покажет бонус +'+bonus+' к проверкам СИЛ, ЛОВ и ТЕЛ без владения. Он не складывается с владением; спасброски и ручная инициатива не меняются.',summary);
+     }
+     if(feat){
+      el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
+      for(const warning of feat.warnings)el('p',warning,summary).className='notice';
      }
      renderChosenChanges(summary,data,command);
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);

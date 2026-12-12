@@ -72,7 +72,9 @@ function heroView(){
  const statsNote=SkazStorage.manualStats?.()?'Ручные характеристики · КД, инициатива и скорость заданы итоговыми значениями':
   sheet?'Статистики шаблона: настрой их под свой класс':'Характеристики шаблона барда 5 уровня';
  const overview=SkazCharacterSheet.overview(stats,sheet,SkazStorage.classSaveBenefits?.(),statsNote);
+ const feats=SkazStorage.classFeats?.()||[];
  const lower=`<div class="hero-collection">
+  ${feats.length?`<section class="panel hero-feats"><h2>Черты</h2><ul>${feats.map(feat=>`<li><strong>${esc(feat.name)}</strong> · уровень класса ${Number(feat.classLevel)}${feat.agreedWithGm?' · согласовано с мастером':''}</li>`).join('')}</ul></section>`:''}
   ${sheet?SkazCharacterSheet.view(sheet):''}
   <section class="panel hero-inventory">
    <div class="panel-title"><h2>Инвентарь и кошелёк</h2><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
