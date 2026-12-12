@@ -21,7 +21,7 @@ function installOrigins(catalog) {
 
 test('the 2014 examples separate choosing a target, an excluded effect, and protection from a type', () => {
   assert.equal(reference.ruleset,'5e-2014');
-  assert.match(reference.source.version, /с\. 132, 155, 173 и 254/);
+  assert.match(reference.source.version, /с\. 133, 155, 173 и 254/);
   assert.match(reference.text, /«Удержание личности» требует видимого гуманоида.*тип «фея»/);
   assert.match(reference.text, /«Лечение ран» не действует на нежить и конструктов\. Тип «фея» этому лечению не препятствует/);
   assert.match(reference.text, /«Защиту от добра и зла» накладывают касанием на согласное существо.*Феи и нежить входят в список.*Мировоззрение/);

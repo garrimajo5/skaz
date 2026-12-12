@@ -7,7 +7,7 @@
 | Проверка | Источник |
 | --- | --- |
 | Тип, размер и пометки в статблоке | [SRD 5.1, с. 254](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=254) |
-| Нежить и конструкты в «Лечении ран» | [SRD 5.1, с. 132](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=132) |
+| Нежить и конструкты в «Лечении ран» | [SRD 5.1, с. 133](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=133) |
 | Выбор гуманоида в «Удержании личности» | [SRD 5.1, с. 155](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=155) |
 | Согласная цель и типы под «Защитой от добра и зла» | [SRD 5.1, с. 173](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=173) |
 | Тип феи, статья 4 октября 2021 года | [Архив Wizards](https://web.archive.org/web/20240229074356/https://dnd.wizards.com/sage-advice/creature-evolutions) |
