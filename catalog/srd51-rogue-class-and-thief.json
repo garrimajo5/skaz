@@ -16,7 +16,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "Кость хитов — к8 за уровень плута. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях плута прибавляешь к максимуму 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие доспехи, простое оружие, ручные арбалеты, длинные мечи, рапиры, короткие мечи и воровские инструменты. Спасброски Ловкости и Интеллекта. Выбери четыре навыка: Акробатика, Атлетика, Обман, Проницательность, Запугивание, Расследование, Восприятие, Выступление, Убеждение, Ловкость рук или Скрытность.\n\nПри старте плутом получаешь кожаный доспех, два кинжала и воровские инструменты. Выбери рапиру или короткий меч, затем короткий лук с колчаном и 20 стрелами или ещё один короткий меч. Выбери набор взломщика, подземельщика или путешественника. Снаряжение предыстории учитывается отдельно. При мультиклассе применяются отдельные правила владений.",
+      "text": "Кость хитов — к8 за уровень плута. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях плута прибавляешь к максимуму 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие доспехи, простое оружие, ручные арбалеты, длинные мечи, рапиры, короткие мечи и воровские инструменты. Спасброски Ловкости и Интеллекта. Выбери четыре навыка: Акробатика, Атлетика, Обман, Проницательность, Запугивание, Анализ, Внимательность, Выступление, Убеждение, Ловкость рук или Скрытность.\n\nПри старте плутом получаешь кожаный доспех, два кинжала и воровские инструменты. Выбери рапиру или короткий меч, затем короткий лук с колчаном и 20 стрелами или ещё один короткий меч. Выбери набор взломщика, подземельщика или путешественника. Снаряжение предыстории учитывается отдельно. При мультиклассе применяются отдельные правила владений.",
       "links": [
         "srd51:2014:item:thieves-tools",
         "srd51:2014:mechanic:backgrounds",
@@ -178,7 +178,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "Со 2-го уровня в каждый свой ход боя можешь потратить бонусное действие на Рывок, Отход или Засаду. Все три варианта используют твоё обычное бонусное действие. «Быстрые руки» Вора добавляют к этому выбору свои варианты.",
+      "text": "Со 2-го уровня в каждый свой ход боя можешь потратить бонусное действие на Рывок, Отход или действие «Спрятаться». Все три варианта используют твоё обычное бонусное действие. «Быстрые руки» Вора добавляют к этому выбору свои варианты.",
       "links": [
         "srd51:2014:mechanic:bonus-actions",
         "srd51:2014:mechanic:hide-action",
@@ -188,7 +188,7 @@
       "mechanic": {
         "category": "combat",
         "effects": [
-          "Рывок, Отход или Засада бонусным действием"
+          "Рывок, Отход или «Спрятаться» бонусным действием"
         ]
       }
     },
@@ -488,7 +488,7 @@
       "source": {
         "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
         "title": "System Reference Document 5.1",
-        "version": "5.1; checked 2026-12-12; с. 40–41",
+        "version": "5.1; checked 2026-12-12; с. 40–41, 207",
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },

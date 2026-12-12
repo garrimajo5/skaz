@@ -25,11 +25,12 @@ test('the 2014 Rogue table preserves every level, proficiency, Sneak Attack die 
  ]));
  assert.match(text('level-progression'), /бонус мастерства определяется общим уровнем.*кости — уровнем плута/);
  assert.match(text('class'), /первом общем уровне максимум равен 8.*Телосложения/);
- assert.match(text('class'), /Выбери четыре навыка/);
+ assert.match(text('class'), /Выбери четыре навыка.*Анализ, Внимательность/);
  assert.match(text('class'), /выбери рапиру или короткий меч.*20 стрелами/i);
 });
 
 test('the 2014 Rogue cards keep distinct requirements for damage and ability checks', () => {
+ assert.match(text('cunning-action'), /Рывок, Отход или действие «Спрятаться»/);
  assert.match(text('expertise'), /На 1-м уровне выбери два навыка.*один такой навык.*воровскими инструментами.*удвой.*На 6-м уровне выбери ещё два/);
  assert.match(text('sneak-attack'), /один раз за ход при попадании.*фехтовальным или дальнобойным оружием.*преимущество/);
  assert.match(text('sneak-attack'), /5 футов от цели есть другой её враг, он не недееспособен.*нет помехи/);
