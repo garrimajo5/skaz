@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:sorcerer-draconic-bloodline",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Наследие драконьей крови",
+        "en": "Draconic Bloodline"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44–45",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Магия чародея связана с драконом, от которого произошло наследие. На 1-м уровне выбери драконьего предка и получи «Драконью стойкость». «Стихийное родство» доступно на 6-м уровне чародея, «Драконьи крылья» на 14-м и «Драконье присутствие» на 18-м.",
+      "links": [
+        "srd51:2014:mechanic:sorcerer-class",
+        "srd51:2014:mechanic:sorcerer-draconic-presence",
+        "srd51:2014:mechanic:sorcerer-draconic-resilience",
+        "srd51:2014:mechanic:sorcerer-dragon-ancestor",
+        "srd51:2014:mechanic:sorcerer-dragon-wings",
+        "srd51:2014:mechanic:sorcerer-elemental-affinity"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Умения на 1-м, 6-м, 14-м и 18-м уровнях чародея"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-dragon-ancestor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Драконий предок",
+        "en": "Dragon Ancestor"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44–45",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне чародея выбери один вид дракона. Связанный с ним тип урона используется дальнейшими особенностями происхождения.\n\nЧёрный / кислота\nСиний / электричество\nЛатунный / огонь\nБронзовый / электричество\nМедный / кислота\nЗолотой / огонь\nЗелёный / яд\nКрасный / огонь\nСеребряный / холод\nБелый / холод\n\nТы можешь говорить, читать и писать по-драконьи. При проверке Харизмы при взаимодействии с драконами удваивай бонус мастерства, если он применяется к этой проверке.",
+      "links": [
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:charisma-checks",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:sorcerer-draconic-bloodline",
+        "srd51:2014:mechanic:sorcerer-elemental-affinity"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1-й уровень · один из 10 предков",
+          "Удвоение применяемого мастерства при проверках Харизмы с драконами"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-draconic-resilience",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Драконья стойкость",
+        "en": "Draconic Resilience"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=45",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 45",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне чародея максимум хитов увеличивается на 1. Каждый последующий уровень чародея снова увеличивает его на 1. Когда ты без доспеха, твой КД равен 13 + модификатор Ловкости.",
+      "links": [
+        "srd51:2014:mechanic:armor-proficiency",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:sorcerer-draconic-bloodline"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "+1 к максимуму хитов за каждый уровень чародея",
+          "КД без доспеха 13 + модификатор Ловкости"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-elemental-affinity",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Стихийное родство",
+        "en": "Elemental Affinity"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=45",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 45",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня, когда сотворяешь заклинание с уроном типа, связанного с твоим драконьим предком, можешь добавить модификатор Харизмы к одному броску урона этого заклинания. При том же сотворении можешь потратить 1 единицу чародейства, чтобы получить сопротивление этому типу урона на 1 час.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:sorcerer-draconic-bloodline",
+        "srd51:2014:mechanic:sorcerer-dragon-ancestor",
+        "srd51:2014:mechanic:sorcerer-font-of-magic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "6-й уровень · модификатор Харизмы к одному броску",
+          "1 единица чародейства · сопротивление на час"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-dragon-wings",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Драконьи крылья",
+        "en": "Dragon Wings"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=45",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 45",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня бонусным действием на своём ходу можешь выпустить драконьи крылья. Они дают скорость полёта, равную твоей текущей скорости. Крылья сохраняются, пока ты не уберёшь их бонусным действием на своём ходу.\n\nВ доспехе можно выпустить крылья, только если он сделан с учётом крыльев. Одежда, которая для них не приспособлена, может порваться.",
+      "links": [
+        "srd51:2014:mechanic:armor-proficiency",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:sorcerer-draconic-bloodline"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "14-й уровень · бонусное действие · полёт со скоростью, равной текущей"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-draconic-presence",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Драконье присутствие",
+        "en": "Draconic Presence"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=45",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 45",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня можешь действием потратить 5 единиц чародейства и выбрать ауру благоговения или страха радиусом 60 футов. Аура длится до 1 минуты и заканчивается раньше, если потеряешь концентрацию, как при концентрации на заклинании.\n\nВраждебное существо, начинающее свой ход в ауре, делает спасбросок Мудрости. При провале оно очаровано в ауре благоговения или испугано в ауре страха до окончания ауры. При успехе получает иммунитет к твоей ауре на 24 часа.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:sorcerer-draconic-bloodline",
+        "srd51:2014:mechanic:sorcerer-font-of-magic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "18-й уровень · действие · 5 единиц · 60 футов",
+          "До минуты при концентрации · успех даёт иммунитет на 24 часа"
+        ]
+      }
+    }
+  ]
+}
