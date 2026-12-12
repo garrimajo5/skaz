@@ -18,6 +18,7 @@ test('the 2014 Druid table agrees with all level, cantrip, proficiency and slot 
  const names = new Map(read('srd51-class-features.json').features.filter(({ classId }) => classId === 'druid')
   .flatMap(feature => feature.keys.map(key => [key, feature.name])));
  names.set('Druid Circle feature', 'Умение круга');
+ names.set('Wild Shape improvement', 'Улучшение Дикого облика');
  const rows = text('level-progression').split('\n').filter(line => /^\d+ \/ /.test(line));
  assert.equal(rows.length, 20);
  assert.deepEqual(rows.map(row => row.split(' / ')), advancement.levels.map(({ level, proficiency, cantrips, spellSlots, featuresEn }) => [
@@ -45,6 +46,7 @@ test('Wild Shape preserves form eligibility, time, hit-point transfer, statistic
  assert.match(text('wild-shape-hit-points'), /1 хит.*10 урона.*обычная форма получает 9/);
  assert.match(text('wild-shape-statistics'), /Интеллект, Мудрость и Харизму.*навыками и спасбросками.*бонус выше.*Легендарные действия и действия логова зверя недоступны/);
  assert.match(text('wild-shape-statistics'), /не прерывает концентрацию.*слившееся не действует/is);
+ assert.match(text('wild-shape-statistics'), /для каждого предмета.*не может, остаётся на земле или сливается с формой/s);
  for (const id of ['wolf','crocodile','giant-eagle']) {
   assert.ok(get('wild-shape').links.includes('srd51:2014:monster:' + id));
  }
