@@ -21,10 +21,10 @@ test('stale revision, wrong hero, wrong level and changed class cannot create a 
  s2.characterSheet.level=2;assert.throws(()=>buildAdvancementChange(s2,command(s2,'barbarian')),{status:409});
 });
 
-test('missing choices or feature review fail closed, including subclass, feat and optional unsupported replacement',()=>{
+test('missing choices or feature review fail closed, including subclass, malformed feat and optional unsupported replacement',()=>{
  const s=hero(),q=command(s);assert.throws(()=>buildAdvancementChange(s,{...q,reviewedFeatures:[]}),{status:422});assert.throws(()=>buildAdvancementChange(s,{...q,choices:{forged:[]}}),{status:422});
  const level2=hero('fighter',2);assert.throws(()=>buildAdvancementChange(level2,command(level2)),/subclass/);
- const level3=hero('fighter',3),asi=command(level3);assert.throws(()=>buildAdvancementChange(level3,asi),/Не завершён/);asi.choices['fighter:4:ability-score-improvement-or-feat']={feat:'anything'};assert.throws(()=>buildAdvancementChange(level3,asi),/Черты/);
+ const level3=hero('fighter',3),asi=command(level3);assert.throws(()=>buildAdvancementChange(level3,asi),/Не завершён/);asi.choices['fighter:4:ability-score-improvement-or-feat']={feat:'anything'};assert.throws(()=>buildAdvancementChange({...level3,advancementFeatsEnabled:true},asi),{status:422});
 });
 
 test('ASI applies constitution retroactively without healing and preserves unrelated statistics',()=>{

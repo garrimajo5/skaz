@@ -1,3 +1,4 @@
+import {advancementFeats} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -65,9 +66,10 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
+  if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if (![14, 15].includes(profileWriteFormat)) throw new AppError(422, 'Формат записи профилей: 14 или 15');
   if (campaignPeople && profileWriteFormat!==15) throw new AppError(422,'Перенос картотеки требует формат v15');
@@ -139,6 +141,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const characterSheet = readCharacterSheet(db, context.character.id);
     const characterStats=readCharacterStats(db,context.character.id);
     const advancement = classAdvancement ? readAdvancement(db, context.character.id) : null;
+    const classFeats = advancementFeats(advancement);
     const spellLearning = advancement ? spellLearningMode({classId:advancement.classId}) : characterSheet ? spellLearningMode({manual:true,selectedMode:characterSheet.spellLearning}) : spellLearningMode({classId:"bard"});
     return { schemaVersion: 1, revision: context.revision, updatedAt: context.updatedAt, context: contextIds(context),
       session: { name: session.name, playedOn: session.playedOn }, sessionNumber: session.number,
@@ -146,6 +149,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       characterStats,
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
+      ...(classFeats.length?{classFeats}:{}),
+      ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
   }
@@ -430,7 +435,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const payload=validateAdvancementCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'class-advancement',payload})).digest('hex');
       return mutate(request,hash,'Повышение уровня персонажа',()=>{
-        const change=buildAdvancementChange(read(),payload);
+        const change=buildAdvancementChange(read(),payload,id=>catalog.lookup(new URLSearchParams({id})).entry);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
         writeEntities(db,change.state,viewId);
         return change.state;
@@ -531,6 +536,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const memory=parsed?.memory;
       const payload = parsed?.game??validateTransfer(request.file);
       if(payload.advancement&&!classAdvancement)throw new AppError(403,'Перенос повышения уровня ещё не включён');
+      if(!featWrites&&payload.advancement?.events.some(event=>event.feat))throw new AppError(403,'Перенос черт пока не включён');
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         const transferVersion = (withArt || withMemory ? request.file.game : request.file).schemaVersion;
