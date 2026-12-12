@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-infusion-index",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: список инфузий по уровням",
+        "en": "Tasha Artificer Infusion Index by Level"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Инфузии изобретателя",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything (2020), с. 20–23, Artificer Infusions; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторский указатель СКАЗ по перечню Таши. В связанных карточках указаны подходящие предметы, условия настройки и эффекты."
+      },
+      "text": "Указан минимальный уровень Изобретателя для изучения. С 2-го уровня открывается умение инфузий. Доступные варианты, изученные инфузии и предметы с действующими инфузиями учитываются раздельно.\n\nМинимальный уровень / инфузии\n2 / Возвращающееся оружие, Доспех магической силы, Копия магического предмета, Повторный выстрел, Слуга-гомункул, Улучшенная защита, Улучшенная магическая фокусировка, Улучшенное оружие, Усилитель разума\n6 / Доспех сопротивления, Излучающее свет оружие, Кольцо восстановления заклинаний, Отталкивающий щит, Сапоги извилистого пути\n10 / Шлем осведомлённости\n14 / Движимый магией доспех\n\n«Копия магического предмета» — одна именная инфузия, которую можно изучить несколько раз для разных предметов. Её четыре таблицы открывают варианты на 2-м, 6-м, 10-м и 14-м уровнях. У предмета могут быть отдельные условия. Для трёх новых ступеней добавляются варианты из соответствующих таблиц.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-arcane-propulsion-armor",
+        "legacy:2014:mechanic:artificer-tasha-armor-of-magical-strength",
+        "legacy:2014:mechanic:artificer-tasha-boots-of-the-winding-path",
+        "legacy:2014:mechanic:artificer-tasha-enhanced-arcane-focus",
+        "legacy:2014:mechanic:artificer-tasha-enhanced-defense",
+        "legacy:2014:mechanic:artificer-tasha-enhanced-weapon",
+        "legacy:2014:mechanic:artificer-tasha-helm-of-awareness",
+        "legacy:2014:mechanic:artificer-tasha-homunculus-servant",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-mind-sharpener",
+        "legacy:2014:mechanic:artificer-tasha-radiant-weapon",
+        "legacy:2014:mechanic:artificer-tasha-repeating-shot",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-fourteen",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-six",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-ten",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+        "legacy:2014:mechanic:artificer-tasha-repulsion-shield",
+        "legacy:2014:mechanic:artificer-tasha-resistant-armor",
+        "legacy:2014:mechanic:artificer-tasha-returning-weapon",
+        "legacy:2014:mechanic:artificer-tasha-spell-refueling-ring"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "16 именных инфузий · пороги 2 / 6 / 10 / 14 по уровню Изобретателя",
+          "Копия магического предмета · четыре отдельные таблицы"
+        ]
+      }
+    }
+  ]
+}

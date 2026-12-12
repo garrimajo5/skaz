@@ -154,5 +154,11 @@
     "fromSha256": "faafa935919963fb0fdaff096b5d3de9e5935431ca2955a41e4970975a817e7c",
     "toSha256": "c5b2fe1a24e82367e732983f90ec580c9fc982b4167ce7099a0902b6cf9345ca",
     "reason": "Use one Boldness roll in the 2014 Alchemist elixir table"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+    "fromSha256": "a5a172ceded38b29245df2f035b424c450b29af522c42c40927c0d8850157913",
+    "toSha256": "ebcdac33267f6bca8b43aa25bf4fe38dfe7b8502b44add1739e922e642a2a5f1",
+    "reason": "Open the complete reviewed infusion index from the 2014 Artificer infusion rules"
   }
 ]
