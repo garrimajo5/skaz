@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши",
+        "en": "Tasha Artificer"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, с. 10–13, хиты, владение и снаряжение; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по данным 5e14. Издательский Artificer 101 подтверждает общие правила первых уровней, эррата Эберрона уточняет отдельные умения в своей публикации. Полная цифровая глава Таши пока недоступна."
+      },
+      "text": "Кость хитов — к8 за уровень изобретателя. Если этот класс первый, максимум хитов равен 8 + модификатор Телосложения. На последующих уровнях изобретателя прибавляй 1к8 или фиксированные 5 и модификатор Телосложения. Прирост составляет минимум 1 хит.\n\nВладеешь лёгкими и средними доспехами, щитами, простым оружием, воровскими инструментами и инструментами ремонтника. Выбери ещё один вид ремесленных инструментов, которыми владеешь. Спасброски класса — Телосложение и Интеллект. Выбери два навыка из списка: Внимательность, История, Ловкость рук, Магия, Медицина, Природа и Анализ. Если мастер применяет правила огнестрельного оружия и изобретатель умеет обращаться с ним в мире кампании, он получает соответствующее владение.\n\nЕсли начинаешь изобретателем, возьми два простых оружия по выбору, лёгкий арбалет с 20 болтами, воровские инструменты и набор исследователя подземелий. Из доспехов выбери проклёпанный кожаный или чешуйчатый. Снаряжение предыстории добавляется к комплекту. Если отказываешься и от классового снаряжения, и от предметов предыстории, для закупки получаешь 5к4 × 10 зм. При мультиклассе применяются отдельные правила начальных владений.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-artillerist-third-level",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-magical-tinkering",
+        "legacy:2014:mechanic:artificer-tasha-multiclass-preparation",
+        "legacy:2014:mechanic:artificer-tasha-right-tool-for-the-job",
+        "legacy:2014:mechanic:artificer-tasha-spellcasting-tools",
+        "srd51:2014:item:crossbow-bolts-20",
+        "srd51:2014:item:dungeoneers-pack",
+        "srd51:2014:item:light-crossbow",
+        "srd51:2014:item:scale-mail",
+        "srd51:2014:item:studded-leather-armor",
+        "srd51:2014:item:thieves-tools",
+        "srd51:2014:item:tinkers-tools",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Телосложение и Интеллект · стартовые владения и комплект"
+        ]
+      }
+    }
+  ]
+}

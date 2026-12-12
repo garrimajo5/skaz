@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { bundledCatalog, reviewedSupplementalReferences } from '../server/bundled-catalog.mjs';
+import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { openStore } from '../server/store.mjs';
 
@@ -66,23 +66,11 @@ test('Artillerist always-prepared spells resolve for all five thresholds and ret
 test('all five reviewed Tasha Artificer references open by name and ID while preserving the game', t => {
  const store = openStore(':memory:');
  t.after(() => store.close());
- const { bundle, version } = bundledCatalog();
+ const { version } = bundledCatalog();
  store.catalog.installBundled({ version });
- const supplied = new Set([...bundle.entries, ...cards].map(({ id }) => id));
- const supplements = new Map(reviewedSupplementalReferences().map(entry => [entry.id, entry]));
- const dependencies = [];
- const pending = cards.flatMap(({ links }) => links);
- while (pending.length) {
-  const id = pending.pop();
-  if (supplied.has(id)) continue;
-  const entry = supplements.get(id);
-  assert.ok(entry, 'No reviewed dependency ' + id);
-  supplied.add(id);
-  dependencies.push(entry);
-  pending.push(...entry.links);
- }
  const before = store.read();
- assert.equal(store.catalog.importEntries({schemaVersion: 1, entries:[...dependencies,...cards]}, { apply: true }).added, dependencies.length + 5);
+ const applied = store.catalog.importEntries(pack, { apply: true, withBundledLinks: true });
+ assert.equal(applied.added, 5 + applied.bundledLinks.length);
  assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 5);
  for (const card of cards) {
   assert.ok(isReviewedCatalogEntry(card));

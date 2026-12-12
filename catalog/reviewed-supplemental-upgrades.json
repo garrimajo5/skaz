@@ -112,5 +112,11 @@
     "fromSha256": "e352a24e1fea31f85050c8daff1a412335089960878bb90920f64325262901ac",
     "toSha256": "f0ba0fdeb9550e1b9795db5aa458a54050747610d478fc4e17c823d799a8f4f0",
     "reason": "Open the seven reviewed Tasha Artificer features directly from the 2014 progression"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-class",
+    "fromSha256": "d30150d548cca121ff950f72fe7edd56988bc90c75e74067876af6bf7948fb0f",
+    "toSha256": "1e4e90dcaa0a9dd15957d345c1272440e54efe056561ababdabf4c5665bd187c",
+    "reason": "Open the reviewed Alchemist specialty from the Tasha Artificer class"
   }
 ]

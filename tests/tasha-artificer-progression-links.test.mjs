@@ -18,6 +18,8 @@ const links = [
   'magic-item-savant', 'magic-item-master', 'soul-of-artifice',
 ].map(suffix => prefix + suffix);
 const starter = read('legacy-2014-tasha-artificer-start-and-progression.json');
+const [previousClass] = validateCatalog(read('history/2026-12-12/tasha-alchemist-class-link-prior.json'));
+const previousRows = new Map([before, previousClass].map(card => [card.id, card]));
 
 test('the exact progression keeps all old fields and opens seven reviewed class features', () => {
   assert.deepEqual(after, { ...before, links: [...before.links, ...links].sort() });
@@ -31,7 +33,7 @@ function installedPrevious(t) {
   t.after(() => db.close());
   const writer = createCatalog(db);
   writer.installBundled({ version: bundledCatalog().version });
-  writer.importEntries({ ...starter, entries: starter.entries.map(entry => entry.id === id ? before : entry) }, {
+  writer.importEntries({ ...starter, entries: starter.entries.map(entry => previousRows.get(entry.id) ?? entry) }, {
     apply: true, withBundledLinks: true,
   });
   return { db, writer };
