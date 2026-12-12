@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:sorcerer-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чародей",
+        "en": "Sorcerer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=42",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 42–44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к6 за уровень чародея. На первом общем уровне максимум равен 6 + модификатор Телосложения. На последующих уровнях чародея прибавляешь к максимуму 1к6 или фиксированные 4 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения. Доспехов и инструментов нет. Оружие: кинжалы, дротики, пращи, боевые посохи и лёгкие арбалеты. Спасброски Телосложения и Харизмы. Выбери два навыка из списка: Магия, Обман, Проницательность, Запугивание, Убеждение и Религия.\n\nЕсли чародей — твой начальный класс, получаешь два кинжала. Дополнительно выбери лёгкий арбалет с 20 болтами или простое оружие, мешочек с компонентами или магическую фокусировку, набор подземельщика или путешественника. Комплект предыстории учитывается отдельно.\n\n«Использование заклинаний» и происхождение чародея открываются на 1-м уровне. Умения происхождения появляются на 1-м, 6-м, 14-м и 18-м уровнях. «Источник магии» доступен со 2-го, Метамагия — с 3-го. Улучшение характеристик доступно на 4-м, 8-м, 12-м, 16-м и 19-м. «Чародейское восстановление» открывается на 20-м.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:sorcerer-font-of-magic",
+        "srd51:2014:mechanic:sorcerer-level-progression",
+        "srd51:2014:mechanic:sorcerer-metamagic",
+        "srd51:2014:mechanic:sorcerer-restoration",
+        "srd51:2014:mechanic:sorcerer-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кость хитов к6 · Харизма для заклинаний",
+          "Источник магии на 2-м уровне, Метамагия на 3-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование заклинаний чародея",
+        "en": "Sorcerer Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=43",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 43",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери четыре заговора и два заклинания 1-го круга из списка чародея. По таблице уровней число заговоров растёт до пяти на 4-м уровне и шести на 10-м. Новое известное заклинание должно быть доступно для твоего уровня чародея. Получая уровень чародея, можешь заменить одно известное заклинание чародея на другое из списка класса, подходящее по кругу.\n\nПри сотворении заклинания 1-го круга или выше потрать ячейку его круга или выше. Потраченные ячейки восстанавливаются после продолжительного отдыха. При мультиклассе круг известных заклинаний определяется уровнем чародея, а общие ячейки — правилом мультикласса.\n\nЗаклинательная характеристика — Харизма. СЛ спасброска равна 8 + бонус мастерства + модификатор Харизмы. К атаке заклинанием прибавляешь бонус мастерства и модификатор Харизмы. Для заклинаний чародея можно использовать магическую фокусировку по обычным правилам компонентов.",
+      "links": [
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:sorcerer-class",
+        "srd51:2014:mechanic:sorcerer-level-progression",
+        "srd51:2014:mechanic:spell-components"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Четыре заговора и два заклинания на 1-м уровне",
+          "Ячейки восстанавливаются после продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Таблица уровней чародея",
+        "en": "Sorcerer Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=42",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 42",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Уровень в первой колонке — уровень чародея. Бонус мастерства в таблице рассчитан для одноклассового чародея. При мультиклассе его определяет общий уровень персонажа. Число известных заклинаний не включает заговоры. Ячейки приведены по порядку от 1-го до 9-го круга. При мультиклассе используй отдельное правило общих ячеек.\n\nУровень / мастерство / единицы чародейства / заговоры / известные заклинания / ячейки 1–9-го кругов\n1 / +2 / 0 / 4 / 2 / 2 / 0 / 0 / 0 / 0 / 0 / 0 / 0 / 0\n2 / +2 / 2 / 4 / 3 / 3 / 0 / 0 / 0 / 0 / 0 / 0 / 0 / 0\n3 / +2 / 3 / 4 / 4 / 4 / 2 / 0 / 0 / 0 / 0 / 0 / 0 / 0\n4 / +2 / 4 / 5 / 5 / 4 / 3 / 0 / 0 / 0 / 0 / 0 / 0 / 0\n5 / +3 / 5 / 5 / 6 / 4 / 3 / 2 / 0 / 0 / 0 / 0 / 0 / 0\n6 / +3 / 6 / 5 / 7 / 4 / 3 / 3 / 0 / 0 / 0 / 0 / 0 / 0\n7 / +3 / 7 / 5 / 8 / 4 / 3 / 3 / 1 / 0 / 0 / 0 / 0 / 0\n8 / +3 / 8 / 5 / 9 / 4 / 3 / 3 / 2 / 0 / 0 / 0 / 0 / 0\n9 / +4 / 9 / 5 / 10 / 4 / 3 / 3 / 3 / 1 / 0 / 0 / 0 / 0\n10 / +4 / 10 / 6 / 11 / 4 / 3 / 3 / 3 / 2 / 0 / 0 / 0 / 0\n11 / +4 / 11 / 6 / 12 / 4 / 3 / 3 / 3 / 2 / 1 / 0 / 0 / 0\n12 / +4 / 12 / 6 / 12 / 4 / 3 / 3 / 3 / 2 / 1 / 0 / 0 / 0\n13 / +5 / 13 / 6 / 13 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 0 / 0\n14 / +5 / 14 / 6 / 13 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 0 / 0\n15 / +5 / 15 / 6 / 14 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 1 / 0\n16 / +5 / 16 / 6 / 14 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 1 / 0\n17 / +6 / 17 / 6 / 15 / 4 / 3 / 3 / 3 / 2 / 1 / 1 / 1 / 1\n18 / +6 / 18 / 6 / 15 / 4 / 3 / 3 / 3 / 3 / 1 / 1 / 1 / 1\n19 / +6 / 19 / 6 / 15 / 4 / 3 / 3 / 3 / 3 / 2 / 1 / 1 / 1\n20 / +6 / 20 / 6 / 15 / 4 / 3 / 3 / 3 / 3 / 2 / 2 / 1 / 1",
+      "links": [
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:sorcerer-class",
+        "srd51:2014:mechanic:sorcerer-font-of-magic",
+        "srd51:2014:mechanic:sorcerer-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "20 уровней чародея · ячейки по 9 кругам"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-font-of-magic",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Источник магии",
+        "en": "Sorcerer Font of Magic"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=43",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 43–44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 2-м уровне у тебя две единицы чародейства. Максимум повышается с уровнем чародея, как указано в его таблице. Число единиц не может превышать этот максимум. Все потраченные единицы восстанавливаются после продолжительного отдыха.\n\nЕдиницы можно обменивать на ячейки и пополнять за счёт ячеек по отдельному правилу «Гибкое сотворение». С приобретением Метамагии они также служат для оплаты её вариантов.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:sorcerer-class",
+        "srd51:2014:mechanic:sorcerer-flexible-casting",
+        "srd51:2014:mechanic:sorcerer-level-progression",
+        "srd51:2014:mechanic:sorcerer-metamagic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Со 2-го уровня · две единицы чародейства",
+          "Предел по уровню чародея, восстановление после продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-flexible-casting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Гибкое сотворение чародея",
+        "en": "Flexible Casting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=43",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 43–44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бонусным действием на своём ходу можешь создать одну ячейку, потратив единицы чародейства. За ячейку 1-го, 2-го, 3-го, 4-го и 5-го круга нужны соответственно 2, 3, 5, 6 и 7 единиц. Создавать ячейки выше 5-го круга с помощью этой особенности нельзя. Созданные так ячейки исчезают при завершении продолжительного отдыха.\n\nБонусным действием на своём ходу можешь вместо этого потратить одну ячейку и получить число единиц чародейства, равное её кругу. Обычный максимум единиц для твоего уровня сохраняется. Например, ячейка 3-го круга даёт три единицы, а на создание такой ячейки нужны пять.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:sorcerer-font-of-magic",
+        "srd51:2014:mechanic:sorcerer-level-progression"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Бонусное действие · на своём ходу",
+          "Создание ячеек 1–5-го круга стоит 2, 3, 5, 6, 7 единиц"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-restoration",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чародейское восстановление",
+        "en": "Sorcerous Restoration"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне каждый раз после завершения короткого отдыха восстанавливаешь до четырёх потраченных единиц чародейства. Максимум запаса остаётся прежним.",
+      "links": [
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:mechanic:sorcerer-class",
+        "srd51:2014:mechanic:sorcerer-font-of-magic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "20-й уровень · четыре потраченные единицы после короткого отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Метамагия",
+        "en": "Metamagic"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери два варианта Метамагии, на 10-м и 17-м — ещё по одному. Обычно при сотворении заклинания можно использовать только один вариант. «Усиленное заклинание» прямо разрешает сочетание с другим вариантом. Стоимость и условия указаны у каждого из восьми вариантов SRD 5.1.",
+      "links": [
+        "srd51:2014:mechanic:sorcerer-class",
+        "srd51:2014:mechanic:sorcerer-font-of-magic",
+        "srd51:2014:mechanic:sorcerer-metamagic-careful",
+        "srd51:2014:mechanic:sorcerer-metamagic-distant",
+        "srd51:2014:mechanic:sorcerer-metamagic-empowered",
+        "srd51:2014:mechanic:sorcerer-metamagic-extended",
+        "srd51:2014:mechanic:sorcerer-metamagic-heightened",
+        "srd51:2014:mechanic:sorcerer-metamagic-quickened",
+        "srd51:2014:mechanic:sorcerer-metamagic-subtle",
+        "srd51:2014:mechanic:sorcerer-metamagic-twinned"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "2 варианта на 3-м уровне · по 1 на 10-м и 17-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-careful",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Осторожное заклинание",
+        "en": "Careful Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда сотворяешь заклинание, заставляющее других существ делать спасбросок, можешь потратить 1 единицу чародейства и выбрать некоторых из этих существ. Максимальное число выбранных равно модификатору Харизмы, но можно выбрать хотя бы одно существо. Выбранные автоматически преуспевают в спасброске против этого заклинания. Что происходит при успехе, указано в описании самого заклинания.",
+      "links": [
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:sorcerer-metamagic",
+        "srd51:2014:spell:fireball"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1 единица · автоматический успех выбранных существ"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-distant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Далёкое заклинание",
+        "en": "Distant Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При сотворении заклинания с дистанцией 5 футов или больше можешь потратить 1 единицу чародейства, чтобы удвоить дистанцию. Для заклинания с дистанцией «Касание» за ту же цену дистанция становится 30 футов.",
+      "links": [
+        "legacy:2014:mechanic:spell-range",
+        "srd51:2014:mechanic:sorcerer-metamagic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1 единица · удвоение дистанции от 5 футов",
+          "Касание становится 30 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-empowered",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Усиленное заклинание",
+        "en": "Empowered Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда бросаешь урон заклинания, можешь потратить 1 единицу чародейства и перебросить несколько его костей урона, до модификатора Харизмы, но хотя бы одну. Используй новые результаты. Этот вариант можно применить даже после другого варианта Метамагии при том же сотворении.",
+      "links": [
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:sorcerer-metamagic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1 единица · переброс костей урона",
+          "Можно сочетать с другой Метамагией того же сотворения"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-extended",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Продлённое заклинание",
+        "en": "Extended Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда сотворяешь заклинание с длительностью от 1 минуты, можешь потратить 1 единицу чародейства, чтобы удвоить длительность. Полученная длительность не может превышать 24 часа.",
+      "links": [
+        "legacy:2014:mechanic:spell-duration",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:sorcerer-metamagic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1 единица · удвоение длительности от 1 минуты · предел 24 часа"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-heightened",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Непреодолимое заклинание",
+        "en": "Heightened Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда сотворяешь заклинание, требующее спасброска для сопротивления эффекту, можешь потратить 3 единицы чародейства. Одна выбранная цель заклинания делает свой первый спасбросок против него с помехой. На последующие спасброски эта помеха не распространяется.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:sorcerer-metamagic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "3 единицы · помеха первому спасброску одной цели"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-quickened",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ускоренное заклинание",
+        "en": "Quickened Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При сотворении заклинания со временем «1 действие» можешь потратить 2 единицы чародейства, чтобы для этого сотворения применить «1 бонусное действие» вместо него. Обычное правило заклинания бонусным действием продолжает действовать.",
+      "links": [
+        "srd51:2014:mechanic:bonus-action-spell",
+        "srd51:2014:mechanic:sorcerer-metamagic",
+        "srd51:2014:mechanic:spell-casting-time"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "2 единицы · 1 действие становится 1 бонусным действием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-subtle",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Неуловимое заклинание",
+        "en": "Subtle Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда сотворяешь заклинание, можешь потратить 1 единицу чародейства, чтобы обойтись без вербальных и соматических компонентов. Требования к материальным компонентам сохраняются.",
+      "links": [
+        "srd51:2014:mechanic:sorcerer-metamagic",
+        "srd51:2014:mechanic:spell-components"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "1 единица · без вербальных и соматических компонентов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:sorcerer-metamagic-twinned",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Удвоенное заклинание",
+        "en": "Twinned Spell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=44",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Когда сотворяешь заклинание, которое на используемом круге может выбрать только одно существо и у которого дистанция не «На себя», можешь выбрать второе существо в пределах дистанции. Стоимость равна кругу заклинания, для заговора — 1 единица чародейства.\n\nСамо заклинание должно быть неспособно выбрать несколько существ на используемом круге. Например, «Луч холода» подходит. «Волшебная стрела» и «Палящий луч» могут выбрать несколько целей, поэтому не подходят.",
+      "links": [
+        "legacy:2014:mechanic:spell-targeting",
+        "srd51:2014:mechanic:sorcerer-metamagic",
+        "srd51:2014:spell:magic-missile",
+        "srd51:2014:spell:ray-of-frost",
+        "srd51:2014:spell:scorching-ray"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Стоимость равна кругу, для заговора — 1",
+          "Второе существо · исходно возможна только одна цель"
+        ]
+      }
+    }
+  ]
+}
