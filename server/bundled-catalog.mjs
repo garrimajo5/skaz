@@ -85,6 +85,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-motm-elves.json',
     'legacy-2014-motm-remaining-four.json',
     'legacy-2014-volo-yuan-ti.json',
+    'legacy-2014-witchlight-rabbit-hop.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
