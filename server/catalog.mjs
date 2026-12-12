@@ -260,7 +260,13 @@ export function isReviewedCatalogEntry(entry) {
 }
 
 const rabbitHopClarificationId = 'legacy:2014:mechanic:witchlight-rabbit-hop-sage-advice';
-const rabbitHopCardIds = new Set(['legacy:2014:mechanic:motm-harengon','srd51:2014:spell:jump']);
+const creatureTypeClarificationId = 'legacy:2014:mechanic:creature-type-and-spell-targets';
+const reviewedBacklinks = new Map([
+  ['legacy:2014:mechanic:motm-harengon', rabbitHopClarificationId],
+  ['srd51:2014:spell:jump', rabbitHopClarificationId],
+  ['srd51:2014:mechanic:monster-stat-block', creatureTypeClarificationId],
+  ['legacy:2014:mechanic:spell-targeting', creatureTypeClarificationId]
+]);
 
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
 const reviewedWhelmEntrySha256 = '3b4cba2b1fef1afc0b87c0c594fe1b4acab465c8222eb667d4bb79a5b7a49212';
@@ -753,15 +759,16 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const {bundle,version,upgrades}=bundledCatalog();validateBundledInstall(request,version);
     return {...importRecords(bundle,{apply:true,upgrades}),version};
   }
-  function rabbitHopRelated(entry) {
-    if (!rabbitHopCardIds.has(entry.id) || entry.links.includes(rabbitHopClarificationId) || !isReviewedCatalogEntry(entry)) return null;
-    const row=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(rabbitHopClarificationId);
+  function reviewedRelated(entry) {
+    const referenceId=reviewedBacklinks.get(entry.id);
+    if (!referenceId || entry.links.includes(referenceId) || !isReviewedCatalogEntry(entry)) return null;
+    const row=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(referenceId);
     if (!row) return null;
     const clarification=JSON.parse(row.entry_json);
     return canRead(clarification) && isReviewedCatalogEntry(clarification) && clarification.links.includes(entry.id) ? clarification : null;
   }
   function withRelatedHints(result) {
-    const relatedHints=result.entries.filter(rabbitHopRelated).map(({id})=>id);
+    const relatedHints=result.entries.filter(reviewedRelated).map(({id})=>id);
     return relatedHints.length ? {...result,relatedHints} : result;
   }
   function lookup(params) {
@@ -779,7 +786,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       if (!canRead(item)) throw new AppError(404,'Материал не найден');
       return {id:item.id,kind:item.kind,name:item.name};
     });
-    const clarification=rabbitHopRelated(entry);
+    const clarification=reviewedRelated(entry);
     if (clarification) related.push({id:clarification.id,kind:clarification.kind,name:clarification.name});
     return {entry,related};
   }
