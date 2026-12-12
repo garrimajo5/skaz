@@ -81,6 +81,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-volo-second-five.json',
     'legacy-2014-motm-fairy-harengon-tortle.json',
     'legacy-2014-motm-centaur-minotaur.json',
+    'legacy-2014-motm-changeling-satyr-shifter.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
