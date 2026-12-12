@@ -82,5 +82,29 @@
     "fromSha256": "114698af4689c0d379418d16e2cf6c6fec8492f319314490adff1903ce5238b6",
     "toSha256": "cc2c213464558d11a1b1a6382acf511d9259d969313ef02460f6f489ca4ea475",
     "reason": "Link the Six Faces Censer of Blood to its specific MToF 2018 Vampiric Mist"
+  },
+  {
+    "id": "srd51:2014:mechanic:sorcerer-class",
+    "fromSha256": "bba9ca24ec62c2919fb6a6021dd2ede978f141735df2f2851e3b4e52be76d0b5",
+    "toSha256": "dbf0bbbe476df9acfc2af1e302675e53fc8220021dabc2cc9deede448de372ec",
+    "reason": "Open the checked 2014 class reference from its parent card"
+  },
+  {
+    "id": "srd51:2014:mechanic:warlock-class",
+    "fromSha256": "e1bd450d9a94640bdd729a333e192dac40569b1526de10a3ddb98b6629b60724",
+    "toSha256": "7d60142884d25590b33781220b6edd58c9bbc7800c622764766bde8fcb6ef1e7",
+    "reason": "Open the checked 2014 class reference from its parent card"
+  },
+  {
+    "id": "srd51:2014:mechanic:druid-class",
+    "fromSha256": "7f0cf774b3da05eec843dffba010ffd3357a6530f3696fa0fcd95244687fe381",
+    "toSha256": "5544bbb3cb5f24ce611d9e738228782faab14540b934b23e1c5a848bc708d1a0",
+    "reason": "Open the checked 2014 class reference from its parent card"
+  },
+  {
+    "id": "srd51:2014:mechanic:wizard-class",
+    "fromSha256": "7d8c0fb5271435c98f1e11213684d708b7e650103e1205580768b8ce9ed3bb49",
+    "toSha256": "8f12d0b6952f12edb0389410421548609303ef3fb2277bd5d307ca1db38715f8",
+    "reason": "Open the checked 2014 class reference from its parent card"
   }
 ]
