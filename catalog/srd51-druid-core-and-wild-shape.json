@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:druid-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Друид",
+        "en": "Druid"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=19",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 19",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень друида. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях друида к максимуму прибавляется 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие и средние доспехи, щиты, дубинки, кинжалы, дротики, метательные копья, булавы, боевые посохи, скимитары, серпы, пращи, копья и набор травника. По обычному правилу 2014 друиды не носят металлические доспехи и не пользуются металлическими щитами. Спасброски Интеллекта и Мудрости. Выбери два навыка: Магия, Уход за животными, Проницательность, Медицина, Природа, Внимательность, Религия или Выживание.\n\nПри старте друидом получаешь кожаный доспех, набор путешественника и друидическую фокусировку. Выбери деревянный щит или простое оружие, затем скимитар или простое рукопашное оружие. Снаряжение предыстории учитывается отдельно. При мультиклассе применяются отдельные правила владений.",
+      "links": [
+        "srd51:2014:item:herbalism-kit",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:druid-circle",
+        "srd51:2014:mechanic:druid-level-progression",
+        "srd51:2014:mechanic:druid-spellcasting",
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Интеллект и Мудрость для спасбросков",
+          "Два начальных навыка · круг на 2-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие друида по уровням",
+        "en": "Druid Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=19",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 19",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень друида / бонус мастерства одноклассового персонажа / известные заговоры / ячейки кругов 1–9 / новые умения. В мультиклассе используй общий уровень для бонуса мастерства и общие правила для ячеек.\n\n1 / +2 / 2 / 2, 0, 0, 0, 0, 0, 0, 0, 0 / Друидический язык, Использование заклинаний\n2 / +2 / 2 / 3, 0, 0, 0, 0, 0, 0, 0, 0 / Дикий облик, Круг друидов\n3 / +2 / 2 / 4, 2, 0, 0, 0, 0, 0, 0, 0 / —\n4 / +2 / 3 / 4, 3, 0, 0, 0, 0, 0, 0, 0 / Дикий облик, Увеличение характеристик\n5 / +3 / 3 / 4, 3, 2, 0, 0, 0, 0, 0, 0 / —\n6 / +3 / 3 / 4, 3, 3, 0, 0, 0, 0, 0, 0 / Умение круга\n7 / +3 / 3 / 4, 3, 3, 1, 0, 0, 0, 0, 0 / —\n8 / +3 / 3 / 4, 3, 3, 2, 0, 0, 0, 0, 0 / Дикий облик, Увеличение характеристик\n9 / +4 / 3 / 4, 3, 3, 3, 1, 0, 0, 0, 0 / —\n10 / +4 / 4 / 4, 3, 3, 3, 2, 0, 0, 0, 0 / Умение круга\n11 / +4 / 4 / 4, 3, 3, 3, 2, 1, 0, 0, 0 / —\n12 / +4 / 4 / 4, 3, 3, 3, 2, 1, 0, 0, 0 / Увеличение характеристик\n13 / +5 / 4 / 4, 3, 3, 3, 2, 1, 1, 0, 0 / —\n14 / +5 / 4 / 4, 3, 3, 3, 2, 1, 1, 0, 0 / Умение круга\n15 / +5 / 4 / 4, 3, 3, 3, 2, 1, 1, 1, 0 / —\n16 / +5 / 4 / 4, 3, 3, 3, 2, 1, 1, 1, 0 / Увеличение характеристик\n17 / +6 / 4 / 4, 3, 3, 3, 2, 1, 1, 1, 1 / —\n18 / +6 / 4 / 4, 3, 3, 3, 3, 1, 1, 1, 1 / Безвременное тело, Заклинания зверя\n19 / +6 / 4 / 4, 3, 3, 3, 3, 2, 1, 1, 1 / Увеличение характеристик\n20 / +6 / 4 / 4, 3, 3, 3, 3, 2, 2, 1, 1 / Верховный друид",
+      "links": [
+        "srd51:2014:mechanic:druid-ability-score-improvement",
+        "srd51:2014:mechanic:druid-archdruid",
+        "srd51:2014:mechanic:druid-beast-spells",
+        "srd51:2014:mechanic:druid-circle",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-druidic",
+        "srd51:2014:mechanic:druid-spellcasting",
+        "srd51:2014:mechanic:druid-timeless-body",
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · заговоры и ячейки 1–9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-druidic",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Друидический язык",
+        "en": "Druidic"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=19",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 19–20",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Друид с 1-го уровня говорит на тайном языке друидов и может оставлять на нём скрытые сообщения. Знающие язык автоматически замечают сообщение. Остальные замечают его при успешной проверке Мудрости (Внимательность) СЛ 15, а расшифровать без магии не могут.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Тайный язык · заметить сообщение без знания языка можно при СЛ 15"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование заклинаний друида",
+        "en": "Druid Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=20",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 20",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери два заговора из списка друида. На 4-м уровне изучи третий, на 10-м — четвёртый. Заговоры не входят в подготовку заклинаний.\n\nИз списка друида можно подготовить число заклинаний, равное уровню друида плюс модификатор Мудрости, минимум одно. Круг должен быть доступен друиду. Список можно менять после продолжительного отдыха. Подготовка требует молитвы и медитации не менее 1 минуты за круг каждого заклинания в новом списке.\n\nСотворение заклинания 1-го круга или выше тратит ячейку его круга или выше. Заклинание остаётся подготовленным. Все израсходованные ячейки возвращаются после продолжительного отдыха. При мультиклассе запас ячеек определяется общими правилами, подготовка — уровнем друида. Ритуал требует подготовленного заклинания друида с меткой ритуала. Друидическая фокусировка подходит для заклинаний друида. СЛ = 8 + бонус мастерства + модификатор Мудрости. Бонус к атаке заклинанием = бонус мастерства + модификатор Мудрости.",
+      "links": [
+        "srd51:2014:item:druidic-focus-mistletoe",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-level-progression",
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:multiclass-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Подготовка: уровень друида + модификатор Мудрости, минимум одно",
+          "Ритуал — только подготовленное заклинание друида"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-wild-shape",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дикий облик",
+        "en": "Wild Shape"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=20",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 20–21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня действием можешь принять облик зверя, которого видел. Два использования восстанавливаются после короткого или продолжительного отдыха.\n\nНа 2-м уровне доступен зверь с ПО до 1/4 без скорости плавания и полёта, например волк. На 4-м — ПО до 1/2 без скорости полёта, например крокодил. На 8-м — ПО до 1 без ограничения скорости плавания и полёта, например гигантский орёл.\n\nДлительность в часах — половина уровня друида с округлением вниз. По окончании вернись в обычную форму или потрать ещё одно использование. На своём ходу можно вернуться раньше бонусным действием. Потеря сознания, падение до 0 хитов или смерть автоматически возвращают обычный облик.",
+      "links": [
+        "srd51:2014:mechanic:druid-archdruid",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-wild-shape-hit-points",
+        "srd51:2014:mechanic:druid-wild-shape-statistics",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest",
+        "srd51:2014:monster:crocodile",
+        "srd51:2014:monster:giant-eagle",
+        "srd51:2014:monster:wolf"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Действие · виденный зверь · два использования до отдыха",
+          "ПО 1/4, 1/2 и 1 на уровнях друида 2, 4 и 8"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-wild-shape-statistics",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Характеристики и снаряжение в Диком облике",
+        "en": "Wild Shape Statistics and Equipment"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=20",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 20–21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Используй параметры зверя, сохранив своё мировоззрение, личность, Интеллект, Мудрость и Харизму. Сохрани свои владения навыками и спасбросками и добавь владения зверя. Если владение совпало и в статблоке зверя бонус выше, используй бонус зверя. Легендарные действия и действия логова зверя недоступны.\n\nРечь и действия, требующие рук, ограничены возможностями формы. Свои умения можно применять, если форма физически способна ими пользоваться. Особое чувство, например тёмное зрение, действует, если оно есть у новой формы. Обычно в облике нельзя сотворять заклинания, но смена формы не прерывает концентрацию и не лишает действий, которые даёт уже сотворённое заклинание, например «Призыв молнии».\n\nПри превращении выбери для снаряжения: оставить на земле в своём пространстве, слить с формой или носить. Носить можно то, что по решению мастера подходит зверю по форме и размеру. Носимое действует обычно. Снаряжение не меняет форму или размер. Слившееся не действует до возврата в обычный облик.",
+      "links": [
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:druid-beast-spells",
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:spell:call-lightning"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Сохраняются ИНТ, МДР, ХАР, личность и владения",
+          "Концентрация сохраняется, слившееся снаряжение не действует"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-wild-shape-hit-points",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Хиты Дикого облика и возврат",
+        "en": "Wild Shape Hit Points"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=20",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 20–21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В Диком облике используй хиты и Кости Хитов зверя. При возврате получаешь столько хитов обычной формы, сколько было перед превращением. Если форма вернулась из-за падения хитов зверя до 0, остаток урона переносится на обычную форму. Например, если у зверя 1 хит и он получил 10 урона, обычная форма получает 9. Если у обычной формы остаются хиты, этот избыток не лишает сознания.",
+      "links": [
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:mechanic:druid-wild-shape-statistics",
+        "srd51:2014:mechanic:hit-points"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Хиты и Кости Хитов зверя · избыток урона переносится при 0 хитов формы"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-circle",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Круг друидов",
+        "en": "Druid Circle"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 2-м уровне выбери круг друида. Он даёт умения на 2-м, 6-м, 10-м и 14-м уровнях. Умения выбранного круга дополняют базовые умения класса.",
+      "links": [
+        "legacy:2014:mechanic:druid-natural-recovery",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Уровни круга 2, 6, 10 и 14"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик друида",
+        "en": "Druid Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях друида подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-timeless-body",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Безвременное тело",
+        "en": "Timeless Body"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня друида за каждые 10 прошедших лет твоё тело стареет на 1 год.",
+      "links": [
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Один год старения за десять прошедших лет"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-beast-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания зверя",
+        "en": "Beast Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня друида в любом облике, принятом через Дикий облик, можешь выполнять вербальные и соматические компоненты заклинаний друида. Материальные компоненты предоставить в звериной форме этим умением нельзя. На 20-м уровне Верховный друид позволяет игнорировать часть материальных компонентов.",
+      "links": [
+        "srd51:2014:mechanic:druid-archdruid",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:mechanic:spell-components"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "В и С для заклинаний друида доступны в Диком облике"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-archdruid",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Верховный друид",
+        "en": "Archdruid"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне друида используй Дикий облик без ограничения по числу применений. Для заклинаний друида можешь игнорировать вербальные и соматические компоненты. Из материальных можно игнорировать только те, у которых нет указанной стоимости и которые не расходуются. Это действует и в обычном, и в зверином облике.",
+      "links": [
+        "srd51:2014:mechanic:druid-beast-spells",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:mechanic:spell-components"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Неограниченный Дикий облик · В, С и часть М можно игнорировать"
+        ]
+      }
+    }
+  ]
+}
