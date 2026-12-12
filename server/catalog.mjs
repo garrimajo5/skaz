@@ -109,7 +109,7 @@ const itemTypes = ['armor', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 
 const artifactTypes = ['armor', 'ring', 'rod', 'staff', 'wand', 'weapon', 'wondrous', 'other'];
 const equipmentTypes = {item: [...itemTypes, 'tool', 'gear', 'vehicle'], artifact: artifactTypes};
 const equipmentDetails = entry => entry.item ?? entry.artifact;
-const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration'];
+const mechanicCategories = ['condition', 'spellcasting', 'combat', 'rest', 'equipment', 'exploration', 'feat'];
 const kinds = ['mechanic', 'spell', 'monster', 'item', 'artifact'];
 const classListFiles = [
   'srd51-class-spells.json',

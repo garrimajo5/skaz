@@ -1,5 +1,5 @@
 const SkazCatalog = (() => {
-  const names = { mechanic: 'Механики', spell: 'Заклинания', monster: 'Бестиарий', item: 'Предметы', artifact: 'Артефакты' };
+  const names = { mechanic: 'Механики', spell: 'Заклинания', feat: 'Черты', monster: 'Бестиарий', item: 'Предметы', artifact: 'Артефакты' };
   let query = '', searchScope='name', kind = '', offset = 0, result = null, coverage = null, status = 'idle', serial = 0;
   const limit = 20;
   const retainedSearchLabel = 'Поиск…';
@@ -114,7 +114,7 @@ const SkazCatalog = (() => {
   const itemTypes={armor:'Доспех',tool:'Инструменты и наборы',gear:'Походное снаряжение',vehicle:'Транспорт',potion:'Зелье',ring:'Кольцо',rod:'Жезл',scroll:'Свиток',staff:'Посох',wand:'Волшебная палочка',weapon:'Оружие',wondrous:'Чудесный предмет'};
   const artifactTypes={armor:itemTypes.armor,ring:itemTypes.ring,rod:itemTypes.rod,staff:itemTypes.staff,wand:itemTypes.wand,weapon:itemTypes.weapon,wondrous:itemTypes.wondrous,other:'Другое'};
   const equipmentTypeLabel=type=>itemTypes[type]||artifactTypes[type]||type;
-  const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Снаряжение',exploration:'Исследование и среда'};
+  const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Снаряжение',exploration:'Исследование и среда',feat:'Черты'};
   const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
@@ -715,7 +715,12 @@ const SkazCatalog = (() => {
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
     const account=owner();
     const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset), includeMaterials:'1' });
-    if (kind) params.set('kind', kind);
+    if (kind === 'feat') {
+      params.set('kind', 'mechanic');
+      params.set('mechanicCategory', 'feat');
+    } else if (kind) {
+      params.set('kind', kind);
+    }
     if(searchScope==='text')params.set('scope','text');
     if(sort)params.set('sort',sort);
     if(detailFilter && filterKeys[kind])params.set(filterKeys[kind],detailFilter);
