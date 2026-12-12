@@ -59,24 +59,11 @@ test('the Land circle abilities retain their combat, spell and still-existing re
 test('all reviewed Land circle references open by name and ID while preserving the game', t => {
  const store = openStore(':memory:');
  t.after(() => store.close());
- const { bundle, version } = bundledCatalog();
+ const { version } = bundledCatalog();
  store.catalog.installBundled({ version });
- const supplied = new Set([...bundle.entries, ...cards].map(({ id }) => id));
- const supplements = new Map(reviewedSupplementalReferences().map(entry => [entry.id, entry]));
- const dependencies = [];
- const pending = cards.flatMap(({ links }) => links);
- while (pending.length) {
-  const id = pending.pop();
-  if (supplied.has(id)) continue;
-  const entry = supplements.get(id);
-  assert.ok(entry, 'No reviewed dependency ' + id);
-  supplied.add(id);
-  dependencies.push(entry);
-  pending.push(...entry.links);
- }
- store.catalog.importEntries({ schemaVersion: 1, entries: dependencies }, { apply: true });
  const before = store.read();
- assert.equal(store.catalog.importEntries(pack, { apply: true }).added, 14);
+ const { added, bundledLinks } = store.catalog.importEntries(pack, { apply: true, withBundledLinks: true });
+ assert.equal(added, 14 + bundledLinks.length);
  assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 14);
  for (const card of cards) {
   assert.ok(isReviewedCatalogEntry(card));
