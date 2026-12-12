@@ -157,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  "tasha-alchemist-class-link": ["legacy-2014-tasha-artificer-start-and-progression.json"],
   "tasha-artificer-progression-links": ["legacy-2014-tasha-artificer-start-and-progression.json"],
   'srd51-class-reference-links': ['srd51-sorcerer-core-and-metamagic.json','srd51-warlock-pact-boons.json','srd51-druid-core-and-wild-shape.json','srd51-wizard-class-and-evocation.json'],
   'six-faces-censer': ['legacy-2014-six-faces-utility-items.json'],
@@ -170,6 +171,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  "tasha-alchemist-class-link": "history/2026-12-12/tasha-alchemist-class-link-prior.json",
   "tasha-artificer-progression-links": "history/2026-12-12/tasha-artificer-progression-links-prior.json",
   'srd51-class-reference-links': 'history/2026-12-12/srd51-class-reference-links-prior.json',
   'grapple-shove-incapacitated': 'history/2026-12-11/grapple-shove-incapacitated-prior.json',
@@ -282,6 +284,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  "tasha-alchemist-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
   "tasha-artificer-progression-links": ["legacy:2014:mechanic:artificer-tasha-level-progression"],
   'srd51-class-reference-links': ['srd51:2014:mechanic:sorcerer-class','srd51:2014:mechanic:warlock-class','srd51:2014:mechanic:druid-class','srd51:2014:mechanic:wizard-class'],
   'grapple-shove-incapacitated': ['srd51:2014:mechanic:grappling','srd51:2014:mechanic:shoving'],

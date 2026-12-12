@@ -69,7 +69,9 @@ test('all five reviewed Tasha Artificer references open by name and ID while pre
  const { bundle, version } = bundledCatalog();
  store.catalog.installBundled({ version });
  const supplied = new Set([...bundle.entries, ...cards].map(({ id }) => id));
- const supplements = new Map(reviewedSupplementalReferences().map(entry => [entry.id, entry]));
+ const ray = read('phb-2014-low-circle-summaries.json').entries.find(entry => entry.id === 'phb:2014:spell:ray-of-sickness');
+ assert.ok(ray);
+ const supplements = new Map([...reviewedSupplementalReferences(), ray].map(entry => [entry.id, entry]));
  const dependencies = [];
  const pending = cards.flatMap(({ links }) => links);
  while (pending.length) {
