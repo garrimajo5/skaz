@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:ranger-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Следопыт",
+        "en": "Ranger"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=35",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 35",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к10 за уровень следопыта. На первом общем уровне максимум равен 10 + модификатор Телосложения. На последующих уровнях следопыта прибавляй 1к10 или фиксированные 6 и модификатор Телосложения к максимуму по общему правилу повышения.\n\nНачальные владения: лёгкие и средние доспехи, щиты, простое и воинское оружие. Владений инструментами класс не даёт. Спасброски Силы и Ловкости. Выбери три навыка: Уход за животными, Атлетика, Проницательность, Анализ, Природа, Внимательность, Скрытность и Выживание.\n\nПри старте следопытом получаешь длинный лук с колчаном и 20 стрелами. Выбери чешуйчатый или кожаный доспех, два коротких меча или два простых рукопашных оружия, набор подземельщика или путешественника. Снаряжение предыстории учитывается отдельно.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-proficiencies",
+        "srd51:2014:mechanic:ranger-archetype",
+        "srd51:2014:mechanic:ranger-favored-enemy",
+        "srd51:2014:mechanic:ranger-level-progression",
+        "srd51:2014:mechanic:ranger-natural-explorer",
+        "srd51:2014:mechanic:ranger-spellcasting"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к10 · Сила и Ловкость для спасбросков"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие следопыта по уровням",
+        "en": "Ranger Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=35",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 35",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень следопыта / бонус мастерства одноклассового персонажа / известные заклинания / ячейки кругов 1–5 / новые умения и улучшения. При мультиклассе бонус мастерства зависит от общего уровня, ячейки определяются общими правилами.\n\n1 / +2 / — / 0, 0, 0, 0, 0 / Избранный враг, Исследователь природы\n2 / +2 / 2 / 2, 0, 0, 0, 0 / Боевой стиль, Использование заклинаний\n3 / +2 / 3 / 3, 0, 0, 0, 0 / Архетип следопыта, Первозданная осведомлённость\n4 / +2 / 3 / 3, 0, 0, 0, 0 / Увеличение характеристик\n5 / +3 / 4 / 4, 2, 0, 0, 0 / Дополнительная атака\n6 / +3 / 4 / 4, 2, 0, 0, 0 / Улучшение избранного врага и местности\n7 / +3 / 5 / 4, 3, 0, 0, 0 / Умение архетипа\n8 / +3 / 5 / 4, 3, 0, 0, 0 / Увеличение характеристик, Тропами земли\n9 / +4 / 6 / 4, 3, 2, 0, 0 / —\n10 / +4 / 6 / 4, 3, 2, 0, 0 / Улучшение Исследователя природы, Маскировка на виду\n11 / +4 / 7 / 4, 3, 3, 0, 0 / Умение архетипа\n12 / +4 / 7 / 4, 3, 3, 0, 0 / Увеличение характеристик\n13 / +5 / 8 / 4, 3, 3, 1, 0 / —\n14 / +5 / 8 / 4, 3, 3, 1, 0 / Улучшение Избранного врага, Исчезновение\n15 / +5 / 9 / 4, 3, 3, 2, 0 / Умение архетипа\n16 / +5 / 9 / 4, 3, 3, 2, 0 / Увеличение характеристик\n17 / +6 / 10 / 4, 3, 3, 3, 1 / —\n18 / +6 / 10 / 4, 3, 3, 3, 1 / Дикие чувства\n19 / +6 / 11 / 4, 3, 3, 3, 2 / Увеличение характеристик\n20 / +6 / 11 / 4, 3, 3, 3, 2 / Убийца врагов",
+      "links": [
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:ranger-ability-score-improvement",
+        "srd51:2014:mechanic:ranger-archetype",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-extra-attack",
+        "srd51:2014:mechanic:ranger-favored-enemy",
+        "srd51:2014:mechanic:ranger-favored-improvements",
+        "srd51:2014:mechanic:ranger-feral-senses",
+        "srd51:2014:mechanic:ranger-fighting-style",
+        "srd51:2014:mechanic:ranger-foe-slayer",
+        "srd51:2014:mechanic:ranger-hide-in-plain-sight",
+        "srd51:2014:mechanic:ranger-lands-stride",
+        "srd51:2014:mechanic:ranger-natural-explorer",
+        "srd51:2014:mechanic:ranger-primeval-awareness",
+        "srd51:2014:mechanic:ranger-spellcasting",
+        "srd51:2014:mechanic:ranger-vanish"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · известные заклинания и ячейки кругов 1–5"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-favored-enemy",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Избранный враг",
+        "en": "Favored Enemy"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=35",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 35–36",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери один тип избранного врага: аберрации, звери, небожители, конструкты, драконы, элементали, феи, исчадия, великаны, монстры, слизи, растения или нежить. Вместо одного типа можешь выбрать две разновидности гуманоидов, например орков и гноллов. Получаешь преимущество на проверку Мудрости (Выживание) для выслеживания избранных врагов и на проверки Интеллекта, чтобы вспомнить сведения о них. При выборе изучи один язык, на котором говорят выбранные враги, если у них есть язык. На 6-м и 14-м уровнях выбери ещё по одному избранному врагу и языку, опираясь на встреченных в приключениях существ.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-favored-improvements",
+        "srd51:2014:mechanic:ranger-foe-slayer"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Выбор на уровнях 1, 6 и 14 · преимущество при выслеживании и вспоминании сведений"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-natural-explorer",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Исследователь природы",
+        "en": "Natural Explorer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=36",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 36",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери одну местность: Арктика, Побережье, Пустыня, Лес, Луг, Горы или Болото. Для связанной с ней проверки Интеллекта или Мудрости удваивай бонус мастерства, если используешь навык, которым владеешь. На 6-м и 10-м уровнях выбери ещё по одной местности.\n\nВ путешествии не менее часа по избранной местности труднопроходимые участки не замедляют твою группу, а заблудиться она может только из-за магии. Даже занимаясь другой работой в пути, сохраняешь бдительность. В одиночку можешь передвигаться скрытно с обычным темпом. При сборе пищи находишь вдвое больше обычного. По следам других существ узнаёшь их точное количество, размеры и как давно они прошли.",
+      "links": [
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-favored-improvements",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:travel-pace"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Местности на уровнях 1, 6 и 10 · походные преимущества при пути от часа"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-favored-improvements",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Улучшение избранного врага и местности",
+        "en": "Favored Enemy and Natural Explorer Improvements"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=35",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 35–36",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 6-м уровне следопыта выбери ещё одного избранного врага с языком, если он доступен, и дополнительную избранную местность. На 10-м уровне добавляется ещё одна местность, а на 14-м — ещё один избранный враг и язык, если он доступен.",
+      "links": [
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-favored-enemy",
+        "srd51:2014:mechanic:ranger-level-progression",
+        "srd51:2014:mechanic:ranger-natural-explorer"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Уровень 6 · выбор врага и местности, 10 · местность, 14 · враг"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-fighting-style",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой стиль следопыта",
+        "en": "Ranger Fighting Style"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=36",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 36",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 2-м уровне выбери один из четырёх вариантов. Каждый вариант можно выбрать только один раз.\n\nСтрельба: +2 к броскам атаки дальнобойным оружием.\nОборона: +1 к КД, пока носишь доспех.\nДуэлянт: +2 к броскам урона рукопашным оружием в одной руке, если не держишь другого оружия.\nСражение двумя оружиями: можешь прибавить модификатор характеристики к урону второй атаки при сражении двумя оружиями.",
+      "links": [
+        "srd51:2014:mechanic:fighter-fighting-style",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:two-weapon-fighting"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один из четырёх стилей на 2-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование заклинаний следопыта",
+        "en": "Ranger Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=36",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 36",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня выбери два известных заклинания 1-го круга из списка следопыта. Таблица класса определяет, когда узнаёшь новые. Получая уровень следопыта, можешь заменить одно известное заклинание следопыта. При изучении и при замене выбирай заклинания из списка следопыта, чей круг доступен по таблице следопыта. Более высокие общие ячейки мультикласса не открывают этот круг для изучения.\n\nДля сотворения трать ячейку круга заклинания или выше. Израсходованные ячейки восстанавливаются после продолжительного отдыха. СЛ = 8 + бонус мастерства + модификатор Мудрости. Бонус к атаке заклинанием = бонус мастерства + модификатор Мудрости.",
+      "links": [
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-level-progression"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 2-го уровня · известные заклинания по таблице класса · Мудрость"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-archetype",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Архетип следопыта",
+        "en": "Ranger Archetype"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери архетип следопыта. Он даёт умения на 3-м, 7-м, 11-м и 15-м уровнях. Из этого раздела SRD доступен Охотник.",
+      "links": [
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-hunter",
+        "srd51:2014:mechanic:ranger-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Умения архетипа на уровнях 3, 7, 11 и 15"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-primeval-awareness",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Первозданная осведомлённость",
+        "en": "Primeval Awareness"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня следопыта действием потрать одну ячейку заклинания следопыта. На 1 минуту за круг ячейки ощущаешь, присутствуют ли аберрации, небожители, драконы, элементали, феи, исчадия или нежить. Радиус составляет 1 милю, а в избранной местности — до 6 миль. Умение сообщает присутствие, а местоположение и число существ остаются неизвестными.",
+      "links": [
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-natural-explorer",
+        "srd51:2014:mechanic:ranger-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие · одна ячейка · 1 минута за круг · радиус 1 или до 6 миль"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик следопыта",
+        "en": "Ranger Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях следопыта подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительная атака следопыта",
+        "en": "Ranger Extra Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня следопыта, когда совершаешь действие «Атака» на своём ходу, можешь атаковать дважды.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-multiattack"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие «Атака» на своём ходу · две атаки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-lands-stride",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Тропами земли следопыта",
+        "en": "Ranger Land’s Stride"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 8-го уровня следопыта немагическая труднопроходимая местность не требует от тебя дополнительного перемещения. Немагические растения не замедляют тебя и не ранят шипами или колючками. Получаешь преимущество на спасброски против растений, магически созданных или изменённых, чтобы мешать перемещению, например при «Опутывании».",
+      "links": [
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:druid-land-lands-stride",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:spell:entangle"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обычные препятствия не замедляют · преимущество против магических растений, мешающих перемещению"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-hide-in-plain-sight",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Маскировка на виду",
+        "en": "Hide in Plain Sight"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня можешь за 1 минуту изготовить себе маскировку. Нужны подручные природные материалы, например свежая грязь, земля, растения или сажа. После этого можешь попытаться спрятаться, прижавшись к твёрдой поверхности не ниже и не уже тебя. Получаешь +10 к проверкам Ловкости (Скрытность), пока остаёшься на месте без действий. После перемещения, действия или реакции для получения бонуса изготовь маскировку заново.",
+      "links": [
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-vanish"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+10 к Скрытности в маскировке, пока остаёшься неподвижен без действий"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-vanish",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Исчезновение",
+        "en": "Vanish"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня следопыта можешь совершать действие «Спрятаться» бонусным действием на своём ходу. Тебя нельзя выследить немагическими средствами, если сам не решил оставить след.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-hide-in-plain-sight"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Бонусное действие «Спрятаться» · защита от немагического выслеживания"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-feral-senses",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дикие чувства",
+        "en": "Feral Senses"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня следопыта, атакуя существо, которого не видишь, ты не получаешь помеху из-за того, что не видишь именно его. Также знаешь местоположение невидимого существа в пределах 30 футов, если оно от тебя не спрятано, а ты не ослеплён и не оглох.",
+      "links": [
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:unseen-attackers-and-targets"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Атака невидимой цели · обнаружение невидимых в 30 футах с условиями"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-foe-slayer",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Убийца врагов",
+        "en": "Foe Slayer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 20-го уровня следопыта один раз в каждый свой ход можешь прибавить модификатор Мудрости либо к броску атаки, либо к броску урона атаки по своему избранному врагу. Решение можно принять до или после броска, пока его эффекты ещё не применены.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-favored-enemy"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Раз в свой ход · избранный враг · Мудрость к атаке или к урону"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-hunter",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Охотник",
+        "en": "Hunter"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37–38",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Охотник учится справляться с опасными существами и их приёмами. На каждом из уровней следопыта 3, 7, 11 и 15 этот архетип даёт выбрать один вариант из соответствующего списка: Добыча охотника, Защитная тактика, Мультиатака и Превосходная защита охотника.",
+      "links": [
+        "srd51:2014:mechanic:ranger-archetype",
+        "srd51:2014:mechanic:ranger-class",
+        "srd51:2014:mechanic:ranger-defensive-tactics",
+        "srd51:2014:mechanic:ranger-hunters-prey",
+        "srd51:2014:mechanic:ranger-multiattack",
+        "srd51:2014:mechanic:ranger-superior-hunters-defense"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Четыре выбора · уровни 3, 7, 11 и 15"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-hunters-prey",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Добыча охотника",
+        "en": "Hunter’s Prey"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=37",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 37–38",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне Охотника выбери один вариант.\n\nУбийца колоссов: при попадании атакой оружием по существу с хитами ниже его максимума добавь 1к8 урона. Срабатывает не чаще одного раза за ход.\nУбийца великанов: когда видимое существо Большого размера или крупнее в пределах 5 футов попадает по тебе или промахивается атакой, можешь реакцией немедленно атаковать его после завершения атаки.\nСокрушитель орд: раз за свой ход при атаке оружием можешь атаковать тем же оружием другую цель в пределах 5 футов от первоначальной цели и в пределах дистанции оружия.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:ranger-foe-slayer",
+        "srd51:2014:mechanic:ranger-hunter",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один выбор на 3-м уровне · ослабленная цель, ответ великану или соседняя цель"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-defensive-tactics",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Защитная тактика",
+        "en": "Defensive Tactics"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=38",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 38",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 7-м уровне Охотника выбери один вариант.\n\nУход от орды: провоцированные атаки по тебе совершаются с помехой.\nЗащита от мультиатаки: когда существо попадает по тебе атакой, получаешь +4 к КД против всех следующих атак этого существа до конца текущего хода.\nСтальная воля: получаешь преимущество на спасброски против испуга.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:ranger-hunter",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один выбор на 7-м уровне · помеха провоцированным атакам, +4 КД или преимущество"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-multiattack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мультиатака Охотника",
+        "en": "Hunter Multiattack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=38",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 38",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 11-м уровне Охотника выбери один вариант.\n\nЗалп: действием можешь совершить дальнобойную атаку по любому числу существ в пределах 10 футов от видимой точки в дистанции оружия. Для каждой цели нужен боеприпас и отдельный бросок атаки.\nВихревая атака: действием можешь совершить рукопашную атаку по любому числу существ в пределах 5 футов от тебя. Для каждой цели делается отдельный бросок атаки.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:ranger-extra-attack",
+        "srd51:2014:mechanic:ranger-hunter"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один выбор на 11-м уровне · Залп или Вихревая атака отдельным действием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:ranger-superior-hunters-defense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Превосходная защита охотника",
+        "en": "Superior Hunter’s Defense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=38",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 38",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 15-м уровне Охотника выбери один вариант.\n\nУвёртливость: если эффект позволяет пройти спасбросок Ловкости для половины урона, при успехе ты не получаешь урона, а при провале получаешь половину.\nОтпор: если враждебное существо промахнулось по тебе рукопашной атакой, можешь реакцией заставить его повторить эту атаку против другого существа по твоему выбору, кроме самого атакующего.\nНевероятное уклонение: когда видимый тобой атакующий попадает по тебе атакой, можешь реакцией уменьшить вдвое получаемый от этой атаки урон.",
+      "links": [
+        "srd51:2014:mechanic:ranger-hunter",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:rogue-evasion",
+        "srd51:2014:mechanic:rogue-uncanny-dodge",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один выбор на 15-м уровне · Увёртливость, перенаправление промаха или половина урона"
+        ]
+      }
+    }
+  ]
+}
