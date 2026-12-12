@@ -1,0 +1,544 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:bard-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бард",
+        "en": "Bard"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=11",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 11",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень барда. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях барда к максимуму прибавляется 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие доспехи, простое оружие, ручные арбалеты, длинные мечи, рапиры, короткие мечи и три музыкальных инструмента на выбор. Спасброски Ловкости и Харизмы. Выбери любые три навыка.\n\nПри старте бардом получаешь кожаный доспех и кинжал. Выбери рапиру, длинный меч или простое оружие, затем набор дипломата или набор артиста, а также лютню или другой музыкальный инструмент. Снаряжение предыстории учитывается отдельно. При мультиклассе применяются отдельные правила владений.",
+      "links": [
+        "srd51:2014:item:lute",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:bard-college",
+        "srd51:2014:mechanic:bard-inspiration",
+        "srd51:2014:mechanic:bard-level-progression",
+        "srd51:2014:mechanic:bard-spellcasting",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Ловкость и Харизма для спасбросков",
+          "Три навыка и три музыкальных инструмента на выбор"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие барда по уровням",
+        "en": "Bard Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=11",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 11",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень барда / бонус мастерства одноклассового персонажа / известные заговоры / известные заклинания / ячейки кругов 1–9 / новые умения и улучшения. В мультиклассе бонус мастерства определяется общим уровнем, запас ячеек — общими правилами.\n\n1 / +2 / 2 / 4 / 2, 0, 0, 0, 0, 0, 0, 0, 0 / Использование заклинаний, Бардовское вдохновение (к6)\n2 / +2 / 2 / 5 / 3, 0, 0, 0, 0, 0, 0, 0, 0 / Мастер на все руки, Песнь отдыха (к6)\n3 / +2 / 2 / 6 / 4, 2, 0, 0, 0, 0, 0, 0, 0 / Коллегия бардов, Компетентность\n4 / +2 / 3 / 7 / 4, 3, 0, 0, 0, 0, 0, 0, 0 / Увеличение характеристик\n5 / +3 / 3 / 8 / 4, 3, 2, 0, 0, 0, 0, 0, 0 / Бардовское вдохновение (к8), Источник вдохновения\n6 / +3 / 3 / 9 / 4, 3, 3, 0, 0, 0, 0, 0, 0 / Контрочарование, Умение коллегии\n7 / +3 / 3 / 10 / 4, 3, 3, 1, 0, 0, 0, 0, 0 / —\n8 / +3 / 3 / 11 / 4, 3, 3, 2, 0, 0, 0, 0, 0 / Увеличение характеристик\n9 / +4 / 3 / 12 / 4, 3, 3, 3, 1, 0, 0, 0, 0 / Песнь отдыха (к8)\n10 / +4 / 4 / 14 / 4, 3, 3, 3, 2, 0, 0, 0, 0 / Бардовское вдохновение (к10), Компетентность, Тайны магии\n11 / +4 / 4 / 15 / 4, 3, 3, 3, 2, 1, 0, 0, 0 / —\n12 / +4 / 4 / 15 / 4, 3, 3, 3, 2, 1, 0, 0, 0 / Увеличение характеристик\n13 / +5 / 4 / 16 / 4, 3, 3, 3, 2, 1, 1, 0, 0 / Песнь отдыха (к10)\n14 / +5 / 4 / 18 / 4, 3, 3, 3, 2, 1, 1, 0, 0 / Тайны магии, Умение коллегии\n15 / +5 / 4 / 19 / 4, 3, 3, 3, 2, 1, 1, 1, 0 / Бардовское вдохновение (к12)\n16 / +5 / 4 / 19 / 4, 3, 3, 3, 2, 1, 1, 1, 0 / Увеличение характеристик\n17 / +6 / 4 / 20 / 4, 3, 3, 3, 2, 1, 1, 1, 1 / Песнь отдыха (к12)\n18 / +6 / 4 / 22 / 4, 3, 3, 3, 3, 1, 1, 1, 1 / Тайны магии\n19 / +6 / 4 / 22 / 4, 3, 3, 3, 3, 2, 1, 1, 1 / Увеличение характеристик\n20 / +6 / 4 / 22 / 4, 3, 3, 3, 3, 2, 2, 1, 1 / Превосходное вдохновение",
+      "links": [
+        "srd51:2014:mechanic:bard-ability-score-improvement",
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-college",
+        "srd51:2014:mechanic:bard-countercharm",
+        "srd51:2014:mechanic:bard-expertise",
+        "srd51:2014:mechanic:bard-font-of-inspiration",
+        "srd51:2014:mechanic:bard-inspiration",
+        "srd51:2014:mechanic:bard-jack-of-all-trades",
+        "srd51:2014:mechanic:bard-magical-secrets",
+        "srd51:2014:mechanic:bard-song-of-rest",
+        "srd51:2014:mechanic:bard-spellcasting",
+        "srd51:2014:mechanic:bard-superior-inspiration",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · заговоры, известные заклинания и ячейки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование заклинаний барда",
+        "en": "Bard Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=12",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 12",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери два заговора и четыре заклинания 1-го круга из списка барда. При новом уровне барда можно заменить одно известное заклинание барда другим из списка класса доступного по таблице круга. Таблица барда определяет число известных заклинаний и заговоров.\n\nСотворение заклинания 1-го круга или выше тратит ячейку его круга или выше. Израсходованные ячейки восстанавливаются после продолжительного отдыха. Известное заклинание барда с меткой ритуала можно сотворить ритуалом. Для заклинаний барда музыкальный инструмент может служить фокусировкой.\n\nСЛ спасброска = 8 + бонус мастерства + модификатор Харизмы. К атаке заклинанием прибавляй бонус мастерства и модификатор Харизмы.",
+      "links": [
+        "srd51:2014:item:lute",
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-level-progression",
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:multiclass-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Два заговора и четыре заклинания на старте",
+          "Известное заклинание с меткой ритуала · Харизма для заклинаний"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-inspiration",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бардовское вдохновение",
+        "en": "Bardic Inspiration"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=12",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 12",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Бонусным действием на своём ходу выбери другое существо, которое слышит тебя в пределах 60 футов. Оно получает одну кость Бардовского вдохновения. В течение 10 минут её можно один раз бросить и прибавить результат к одной проверке характеристики, броску атаки или спасброску. Решение можно принять после броска к20, пока мастер не объявил успех или провал. Брошенная кость теряется, и у существа может быть только одна такая кость одновременно.\n\nЧисло применений равно модификатору Харизмы, минимум одно. До 5-го уровня они возвращаются после продолжительного отдыха. Размер кости на уровнях барда 1, 5, 10 и 15 — к6, к8, к10 и к12 соответственно. С 5-го уровня действует Источник вдохновения.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-font-of-inspiration",
+        "srd51:2014:mechanic:bard-superior-inspiration",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:long-rest"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Бонусное действие · другое слышащее существо в 60 футах",
+          "10 минут · к6, к8, к10 или к12"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-jack-of-all-trades",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мастер на все руки",
+        "en": "Jack of All Trades"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=12",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 12",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня барда прибавляй половину бонуса мастерства с округлением вниз к проверке характеристики, если в ней ещё не учтён твой бонус мастерства.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-expertise",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Половина бонуса мастерства для проверки без него"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-song-of-rest",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Песнь отдыха",
+        "en": "Song of Rest"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=12",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 12",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня музыка или речь на коротком отдыхе помогает тебе и дружественным существам, которые слышат исполнение. Каждый из них, кто в конце отдыха восстанавливает хиты, потратив одну или больше Костей Хитов, восстанавливает дополнительно 1к6 хитов. На 9-м уровне барда дополнительно восстанавливается 1к8, на 13-м — 1к10, на 17-м — 1к12.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-level-progression",
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Короткий отдых · слышит исполнение и тратит Кость Хитов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-college",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Коллегия бардов",
+        "en": "Bard College"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=12",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 12",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери коллегию бардов. Коллегия даёт умения на 3-м, 6-м и 14-м уровнях барда. Из этого раздела SRD доступна Коллегия знаний.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-level-progression",
+        "srd51:2014:mechanic:bard-lore-college"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Уровни коллегии 3, 6 и 14"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-expertise",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Компетентность барда",
+        "en": "Bard Expertise"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери два навыка, которыми владеешь. При проверке характеристики с использованием выбранного навыка удвой бонус мастерства. На 10-м уровне можешь выбрать ещё два навыка, которыми владеешь.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-jack-of-all-trades",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Два выбранных навыка на 3-м, ещё два на 10-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик барда",
+        "en": "Bard Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях барда подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-level-progression",
+        "srd51:2014:mechanic:character-advancement"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-font-of-inspiration",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Источник вдохновения",
+        "en": "Font of Inspiration"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня барда все потраченные применения Бардовского вдохновения восстанавливаются после короткого или продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-inspiration",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "С 5-го уровня · короткий или продолжительный отдых"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-countercharm",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Контрочарование",
+        "en": "Countercharm"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня барда можешь действием начать исполнение до конца своего следующего хода. Пока оно длится, ты и дружественные существа в пределах 30 футов получаете преимущество на спасброски против испуга и очарования, если можете слышать исполнение. Оно заканчивается раньше, если ты становишься недееспособным, лишаешься возможности издавать звук или прекращаешь исполнение добровольно без действия.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:spell:silence"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие · до конца следующего хода · слышащие в 30 футах"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-magical-secrets",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Тайны магии",
+        "en": "Magical Secrets"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 10-м, 14-м и 18-м уровнях барда каждый раз изучи два заклинания из списков любых классов, включая барда. Каждое — заговор или заклинание доступного тебе по таблице барда круга. Для тебя они считаются заклинаниями барда и входят в число известных заклинаний по его таблице. Дополнительные магические тайны Коллегии знаний учитываются отдельно.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-level-progression",
+        "srd51:2014:mechanic:bard-lore-additional-magical-secrets",
+        "srd51:2014:mechanic:bard-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Два заклинания при каждом пороге · входят в обычное число известных"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-superior-inspiration",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Превосходное вдохновение",
+        "en": "Superior Inspiration"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне барда, если при броске инициативы у тебя не осталось применений Бардовского вдохновения, восстанови одно.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-inspiration",
+        "srd51:2014:mechanic:initiative"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Бросок инициативы при нуле применений · вернуть одно"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-lore-college",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Коллегия знаний",
+        "en": "College of Lore"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13–14",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне Коллегия знаний даёт Дополнительные владения и Острое словцо. На 6-м уровне получаешь Дополнительные магические тайны, на 14-м — Непревзойдённый навык.",
+      "links": [
+        "srd51:2014:mechanic:bard-class",
+        "srd51:2014:mechanic:bard-college",
+        "srd51:2014:mechanic:bard-cutting-words",
+        "srd51:2014:mechanic:bard-lore-additional-magical-secrets",
+        "srd51:2014:mechanic:bard-lore-bonus-proficiencies",
+        "srd51:2014:mechanic:bard-peerless-skill"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Четыре умения · уровни 3, 3, 6 и 14"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-lore-bonus-proficiencies",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительные владения Коллегии знаний",
+        "en": "Lore Bonus Proficiencies"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне барда, когда выбираешь Коллегию знаний, получи владение тремя навыками на свой выбор.",
+      "links": [
+        "srd51:2014:mechanic:bard-expertise",
+        "srd51:2014:mechanic:bard-lore-college",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Владение тремя навыками на выбор"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-cutting-words",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Острое словцо",
+        "en": "Cutting Words"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня Коллегии знаний, если видимое тобой существо в пределах 60 футов совершает бросок атаки, проверку характеристики или бросок урона, можешь реакцией потратить применение Бардовского вдохновения. Брось кость вдохновения и вычти результат из броска существа. Решение можно принять после броска, пока мастер не объявил исход атаки или проверки либо пока существо не нанесло урон. Существо невосприимчиво к умению, если не слышит тебя или невосприимчиво к очарованию.",
+      "links": [
+        "srd51:2014:mechanic:bard-inspiration",
+        "srd51:2014:mechanic:bard-lore-college",
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Реакция · видимое существо в 60 футах · атака, проверка или урон"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-lore-additional-magical-secrets",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительные магические тайны",
+        "en": "Additional Magical Secrets"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=13",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 13",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 6-м уровне Коллегии знаний изучи два заклинания любого класса. Это могут быть заговоры или заклинания круга, доступного по таблице барда. Для тебя они считаются заклинаниями барда и не входят в обычное число его известных заклинаний.",
+      "links": [
+        "srd51:2014:mechanic:bard-lore-college",
+        "srd51:2014:mechanic:bard-magical-secrets",
+        "srd51:2014:mechanic:bard-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Два заклинания на 6-м уровне · сверх обычного числа известных"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:bard-peerless-skill",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Непревзойдённый навык",
+        "en": "Peerless Skill"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=14",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 14",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня Коллегии знаний при своей проверке характеристики можешь потратить одно применение Бардовского вдохновения. Брось кость вдохновения и прибавь результат к проверке. Решение можно принять после броска проверки, пока мастер не объявил успех или провал.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:bard-inspiration",
+        "srd51:2014:mechanic:bard-lore-college"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Своя проверка · потратить применение до объявления исхода"
+        ]
+      }
+    }
+  ]
+}

@@ -93,6 +93,7 @@ export function reviewedSupplementalReferences() {
     'srd51-rogue-class-and-thief.json',
     'srd51-druid-core-and-wild-shape.json',
     'srd51-druid-circle-of-land.json',
+    'srd51-bard-class-and-lore.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
