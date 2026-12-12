@@ -20,7 +20,7 @@ test('the 2014 Draconic Bloodline reference preserves the ten ancestry choices a
   'Чёрный / кислота','Синий / электричество','Латунный / огонь','Бронзовый / электричество',
   'Медный / кислота','Золотой / огонь','Зелёный / яд','Красный / огонь','Серебряный / холод','Белый / холод',
  ]);
- assert.match(text('dragon-ancestor'), /при проверке Харизмы.*общения с драконами.*если он применяется/i);
+ assert.match(text('dragon-ancestor'), /при проверке Харизмы.*взаимодействии с драконами.*если он применяется/i);
  const parent = get('draconic-bloodline');
  for (const id of ['dragon-ancestor','draconic-resilience','elemental-affinity','dragon-wings','draconic-presence']) {
   assert.ok(parent.links.includes(get(id).id));
@@ -29,7 +29,7 @@ test('the 2014 Draconic Bloodline reference preserves the ten ancestry choices a
 });
 
 test('the Draconic Bloodline reference preserves armor, action, damage and aura boundaries', () => {
- assert.match(text('draconic-resilience'), /Каждый последующий уровень чародея.*без доспеха.*13 \+ модификатор Ловкости/);
+ assert.match(text('draconic-resilience'), /На 1-м уровне чародея.*Каждый последующий уровень чародея.*без доспеха.*13 \+ модификатор Ловкости/);
  assert.match(text('elemental-affinity'), /модификатор Харизмы к одному броску.*1 единицу чародейства.*1 час/);
  assert.match(text('dragon-wings'), /бонусным действием на своём ходу.*текущей скорости.*уберёшь их бонусным действием/);
  assert.match(text('dragon-wings'), /только если он сделан с учётом крыльев/);

@@ -47,7 +47,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "На 1-м уровне выбери один вид дракона. Связанный с ним тип урона используется дальнейшими особенностями происхождения.\n\nЧёрный / кислота\nСиний / электричество\nЛатунный / огонь\nБронзовый / электричество\nМедный / кислота\nЗолотой / огонь\nЗелёный / яд\nКрасный / огонь\nСеребряный / холод\nБелый / холод\n\nТы можешь говорить, читать и писать по-драконьи. При проверке Харизмы во время общения с драконами удваивай бонус мастерства, если он применяется к этой проверке.",
+      "text": "На 1-м уровне чародея выбери один вид дракона. Связанный с ним тип урона используется дальнейшими особенностями происхождения.\n\nЧёрный / кислота\nСиний / электричество\nЛатунный / огонь\nБронзовый / электричество\nМедный / кислота\nЗолотой / огонь\nЗелёный / яд\nКрасный / огонь\nСеребряный / холод\nБелый / холод\n\nТы можешь говорить, читать и писать по-драконьи. При проверке Харизмы при взаимодействии с драконами удваивай бонус мастерства, если он применяется к этой проверке.",
       "links": [
         "srd51:2014:mechanic:character-languages",
         "srd51:2014:mechanic:charisma-checks",
@@ -78,7 +78,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "На 1-м уровне максимум хитов увеличивается на 1. Каждый последующий уровень чародея снова увеличивает его на 1. Когда ты без доспеха, твой КД равен 13 + модификатор Ловкости.",
+      "text": "На 1-м уровне чародея максимум хитов увеличивается на 1. Каждый последующий уровень чародея снова увеличивает его на 1. Когда ты без доспеха, твой КД равен 13 + модификатор Ловкости.",
       "links": [
         "srd51:2014:mechanic:armor-proficiency",
         "srd51:2014:mechanic:character-advancement",
