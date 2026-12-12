@@ -99,6 +99,7 @@ export function reviewedSupplementalReferences() {
     'srd51-monk-class-and-open-hand.json',
     'srd51-paladin-class-and-devotion.json',
     'srd51-ranger-class-and-hunter.json',
+    'srd51-barbarian-class-and-berserker.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }

@@ -1,0 +1,624 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:barbarian-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Варвар",
+        "en": "Barbarian"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=8",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 8",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к12 за уровень варвара. На первом общем уровне максимум равен 12 + модификатор Телосложения. На последующих уровнях варвара к максимуму прибавляется 1к12 или фиксированные 7 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие и средние доспехи, щиты, простое и воинское оружие. Владений инструментами класс не даёт. Спасброски Силы и Телосложения. Выбери два навыка: Уход за животными, Атлетика, Запугивание, Природа, Внимательность или Выживание.\n\nПри старте варваром получаешь набор путешественника и четыре метательных копья. Выбери секиру или воинское рукопашное оружие, затем два ручных топора или простое оружие. Снаряжение предыстории учитывается отдельно.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:barbarian-level-progression",
+        "srd51:2014:mechanic:barbarian-primal-path",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:barbarian-unarmored-defense",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к12 · Сила и Телосложение для спасбросков"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие варвара по уровням",
+        "en": "Barbarian Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=8",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 8",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень варвара / бонус мастерства одноклассового персонажа / применения ярости / бонус урона ярости / новые умения и улучшения. При мультиклассе бонус мастерства зависит от общего уровня, классовые умения — от уровня варвара.\n\n1 / +2 / 2 / +2 / Ярость, Защита без доспехов\n2 / +2 / 2 / +2 / Безрассудная атака, Чувство опасности\n3 / +2 / 3 / +2 / Путь дикости\n4 / +2 / 3 / +2 / Увеличение характеристик\n5 / +3 / 3 / +2 / Дополнительная атака, Быстрое передвижение\n6 / +3 / 4 / +2 / Умение пути\n7 / +3 / 4 / +2 / Дикий инстинкт\n8 / +3 / 4 / +2 / Увеличение характеристик\n9 / +4 / 4 / +3 / Жестокий критический удар (дополнительных костей: 1)\n10 / +4 / 4 / +3 / Умение пути\n11 / +4 / 4 / +3 / Непреклонная ярость\n12 / +4 / 5 / +3 / Увеличение характеристик\n13 / +5 / 5 / +3 / Жестокий критический удар (дополнительных костей: 2)\n14 / +5 / 5 / +3 / Умение пути\n15 / +5 / 5 / +3 / Непрерывная ярость\n16 / +5 / 5 / +4 / Увеличение характеристик\n17 / +6 / 6 / +4 / Жестокий критический удар (дополнительных костей: 3)\n18 / +6 / 6 / +4 / Неукротимая мощь\n19 / +6 / 6 / +4 / Увеличение характеристик\n20 / +6 / без ограничений / +4 / Первобытный чемпион",
+      "links": [
+        "srd51:2014:mechanic:barbarian-ability-score-improvement",
+        "srd51:2014:mechanic:barbarian-brutal-critical",
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-danger-sense",
+        "srd51:2014:mechanic:barbarian-extra-attack",
+        "srd51:2014:mechanic:barbarian-fast-movement",
+        "srd51:2014:mechanic:barbarian-feral-instinct",
+        "srd51:2014:mechanic:barbarian-indomitable-might",
+        "srd51:2014:mechanic:barbarian-persistent-rage",
+        "srd51:2014:mechanic:barbarian-primal-champion",
+        "srd51:2014:mechanic:barbarian-primal-path",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:barbarian-reckless-attack",
+        "srd51:2014:mechanic:barbarian-relentless-rage",
+        "srd51:2014:mechanic:barbarian-unarmored-defense"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · применения ярости и бонус урона"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-rage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ярость",
+        "en": "Rage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=8",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 8",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На своём ходу можешь войти в ярость бонусным действием. Пока ты в ярости и без тяжёлого доспеха, получаешь преимущество на проверки и спасброски Силы и сопротивление дробящему, колющему и рубящему урону. При тех же условиях, если используешь Силу для рукопашной атаки категории «атака оружием», добавляешь к её урону бонус по таблице варвара. Это относится и к безоружным ударам. Во время ярости нельзя накладывать заклинания и поддерживать на них концентрацию.\n\nЯрость длится 1 минуту. Она заканчивается досрочно, если теряешь сознание либо заканчиваешь ход и с прошлого хода ни разу не атаковал враждебное существо и не получал урон. На своём ходу можешь завершить ярость бонусным действием. Израсходованные применения возвращаются после продолжительного отдыха. С 15-го уровня условия досрочного завершения меняются.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-frenzy",
+        "srd51:2014:mechanic:barbarian-level-progression",
+        "srd51:2014:mechanic:barbarian-persistent-rage",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:long-rest"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Бонусное действие · 1 минута · без тяжёлого доспеха действуют боевые бонусы"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-unarmored-defense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Защита без доспехов варвара",
+        "en": "Barbarian Unarmored Defense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=8",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 8",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Пока не носишь доспех, КД равен 10 + модификатор Ловкости + модификатор Телосложения. Щит можно использовать вместе с этим умением.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:monk-unarmored-defense"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "КД 10 + ЛОВ + ТЕЛ без доспеха · щит допустим"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-reckless-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Безрассудная атака",
+        "en": "Reckless Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня варвара, совершая первую атаку на своём ходу, можешь объявить её безрассудной. Получаешь преимущество на броски рукопашных атак категории «атака оружием» с использованием Силы, включая безоружный удар, в этот ход. До твоего следующего хода броски атак по тебе тоже совершаются с преимуществом.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:barbarian-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Решение на первой атаке · преимущество к своим атакам Силой и к атакам по тебе"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-danger-sense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чувство опасности",
+        "en": "Danger Sense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня варвара получаешь преимущество на спасброски Ловкости против эффектов, которые видишь, например ловушек и заклинаний. Бонус действует, пока ты не ослеплён, не оглох и не недееспособен.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Преимущество на спасброски Ловкости от видимых эффектов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-primal-path",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Путь дикости",
+        "en": "Primal Path"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери путь варвара, который определяет особенности его ярости. Он даёт умения на 3-м, 6-м, 10-м и 14-м уровнях. Из этого раздела SRD доступен Путь берсерка.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-berserker",
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Умения пути на уровнях 3, 6, 10 и 14"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик варвара",
+        "en": "Barbarian Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях варвара подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-level-progression",
+        "srd51:2014:mechanic:character-advancement"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительная атака варвара",
+        "en": "Barbarian Extra Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня варвара, когда совершаешь действие «Атака» на своём ходу, можешь атаковать дважды.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:barbarian-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие «Атака» на своём ходу · две атаки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-fast-movement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Быстрое передвижение",
+        "en": "Fast Movement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня варвара твоя скорость увеличивается на 10 футов, пока ты не носишь тяжёлый доспех.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:travel-pace"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+10 футов скорости без тяжёлого доспеха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-feral-instinct",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дикий инстинкт",
+        "en": "Feral Instinct"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 7-го уровня варвара бросаешь инициативу с преимуществом. Если застигнут врасплох в начале боя и дееспособен, можешь действовать обычно в свой первый ход, если войдёшь в ярость, прежде чем сделать что-либо ещё в этом ходу.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:surprise"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Преимущество к инициативе · при неожиданности сначала войти в ярость"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-brutal-critical",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Жестокий критический удар",
+        "en": "Brutal Critical"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 9-го уровня варвара при определении дополнительного урона критического попадания рукопашной атакой можешь бросить одну дополнительную кость урона оружия. С 13-го уровня добавляй две, с 17-го — три дополнительные кости.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-level-progression",
+        "srd51:2014:mechanic:critical-hits",
+        "srd51:2014:mechanic:damage-rolls"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "К криту рукопашной атаки · 1, 2 или 3 дополнительных кости оружия"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-relentless-rage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Непреклонная ярость",
+        "en": "Relentless Rage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 11-го уровня варвара, если в ярости твои хиты падают до 0 и ты не погибаешь сразу, можешь совершить спасбросок Телосложения со СЛ 10. При успехе вместо 0 у тебя остаётся 1 хит. После каждого применения СЛ следующего спасброска увеличивается на 5. После короткого или продолжительного отдыха СЛ снова становится 10.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "В ярости при 0 хитов · спасбросок Телосложения, при успехе остаться с 1 хитом"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-persistent-rage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Непрерывная ярость",
+        "en": "Persistent Rage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 15-го уровня варвара ярость заканчивается раньше истечения 1 минуты только при потере сознания или если ты решаешь завершить её.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "В пределах минуты · досрочно только при потере сознания или по выбору"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-indomitable-might",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Неукротимая мощь",
+        "en": "Indomitable Might"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня варвара, если итог проверки Силы ниже значения твоей Силы, можешь использовать значение Силы вместо этого итога.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:barbarian-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Проверка Силы · вместо низкого итога можно взять значение Силы"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-primal-champion",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Первобытный чемпион",
+        "en": "Primal Champion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 8–9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне варвара Сила и Телосложение увеличиваются на 4, их максимумы становятся 24. Таблица варвара даёт неограниченное число применений ярости.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-level-progression",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:character-advancement"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+4 к Силе и Телосложению · максимумы 24 · ярость без ограничения"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-berserker",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Путь берсерка",
+        "en": "Path of the Berserker"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9–10",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне Путь берсерка даёт Бешенство. На 6-м уровне получаешь Бездумную ярость, на 10-м — Пугающее присутствие, на 14-м — Ответный удар.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-class",
+        "srd51:2014:mechanic:barbarian-frenzy",
+        "srd51:2014:mechanic:barbarian-intimidating-presence",
+        "srd51:2014:mechanic:barbarian-mindless-rage",
+        "srd51:2014:mechanic:barbarian-primal-path",
+        "srd51:2014:mechanic:barbarian-retaliation"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Четыре умения · уровни 3, 6, 10 и 14"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-frenzy",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бешенство",
+        "en": "Frenzy"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=9",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 9",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня Пути берсерка, когда входишь в ярость, можешь перейти в бешенство. Пока длится эта ярость, на каждом своём ходу после хода входа в ярость можешь бонусным действием совершить одну рукопашную атаку категории «атака оружием», включая безоружный удар. Когда ярость заканчивается, получаешь один уровень истощения.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-berserker",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:exhaustion"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Одна бонусная атака со следующего хода · 1 уровень истощения при окончании"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-mindless-rage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бездумная ярость",
+        "en": "Mindless Rage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=10",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 10",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня Пути берсерка, пока ты в ярости, не можешь быть очарован или испуган. Если уже очарован или испуган в момент входа в ярость, соответствующий эффект приостанавливается на время этой ярости.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-berserker",
+        "srd51:2014:mechanic:barbarian-rage",
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened"
+      ],
+      "mechanic": {
+        "category": "condition",
+        "effects": [
+          "Защита в ярости · действующие эффекты приостанавливаются"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-intimidating-presence",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Пугающее присутствие",
+        "en": "Intimidating Presence"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=10",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 10",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня Пути берсерка можешь действием выбрать одно видимое тобой существо в пределах 30 футов. Если оно видит или слышит тебя, оно совершает спасбросок Мудрости со СЛ 8 + бонус мастерства + модификатор твоей Харизмы. При провале оно испугано тобой до конца твоего следующего хода. На последующих ходах можешь действием продлевать этот эффект до конца следующего своего хода.\n\nЭффект заканчивается, если существо завершает свой ход вне твоей линии видимости или дальше 60 футов от тебя. После успешного спасброска воздействовать этим умением на то же существо нельзя 24 часа.",
+      "links": [
+        "srd51:2014:mechanic:barbarian-berserker",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие · видимая цель в 30 футах · СЛ по Харизме"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:barbarian-retaliation",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ответный удар",
+        "en": "Retaliation"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=10",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 10",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня Пути берсерка, получив урон от существа в пределах 5 футов, можешь реакцией совершить по нему рукопашную атаку категории «атака оружием», включая безоружный удар.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:barbarian-berserker",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Реакция на урон от существа в пределах 5 футов"
+        ]
+      }
+    }
+  ]
+}
