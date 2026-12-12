@@ -41,6 +41,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-wizard-conjuration.json',
     'legacy-2014-tasha-artillerist.json',
     'legacy-2014-tasha-artificer-basics.json',
+    'legacy-2014-tasha-artificer-start-and-progression.json',
     'legacy-2014-spelljammer-compendium-low.json',
     'legacy-2014-spelljammer-compendium-remaining.json',
     'legacy-2014-minecraft-creatures-first.json',
