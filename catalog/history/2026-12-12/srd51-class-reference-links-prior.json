@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:sorcerer-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чародей",
+        "en": "Sorcerer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=42",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 42–44",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к6 за уровень чародея. На первом общем уровне максимум равен 6 + модификатор Телосложения. На последующих уровнях чародея прибавляешь к максимуму 1к6 или фиксированные 4 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения. Доспехов и инструментов нет. Оружие: кинжалы, дротики, пращи, боевые посохи и лёгкие арбалеты. Спасброски Телосложения и Харизмы. Выбери два навыка из списка: Магия, Обман, Проницательность, Запугивание, Убеждение и Религия.\n\nЕсли чародей — твой начальный класс, получаешь два кинжала. Дополнительно выбери лёгкий арбалет с 20 болтами или простое оружие, мешочек с компонентами или магическую фокусировку, набор подземельщика или путешественника. Комплект предыстории учитывается отдельно.\n\n«Использование заклинаний» и происхождение чародея открываются на 1-м уровне. Умения происхождения появляются на 1-м, 6-м, 14-м и 18-м уровнях. «Источник магии» доступен со 2-го, Метамагия — с 3-го. Улучшение характеристик доступно на 4-м, 8-м, 12-м, 16-м и 19-м. «Чародейское восстановление» открывается на 20-м.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:sorcerer-font-of-magic",
+        "srd51:2014:mechanic:sorcerer-level-progression",
+        "srd51:2014:mechanic:sorcerer-metamagic",
+        "srd51:2014:mechanic:sorcerer-restoration",
+        "srd51:2014:mechanic:sorcerer-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кость хитов к6 · Харизма для заклинаний",
+          "Источник магии на 2-м уровне, Метамагия на 3-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Колдун",
+        "en": "Warlock"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=46",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 46–48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень колдуна. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях прибавляешь к максимуму 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие доспехи, простое оружие, спасброски Мудрости и Харизмы. Инструментов нет. Выбери два навыка из списка: Магия, Обман, История, Запугивание, Анализ, Природа и Религия.\n\nЕсли колдун — твой начальный класс, получаешь кожаный доспех, простое оружие и два кинжала. Дополнительно выбери лёгкий арбалет с 20 болтами или простое оружие, мешочек с компонентами или магическую фокусировку, набор учёного или подземельщика. Комплект предыстории учитывается отдельно.\n\nНа 1-м уровне выбираешь покровителя и получаешь «Магию договора». Умения покровителя открываются на 1-м, 6-м, 10-м и 14-м. Воззвания доступны со 2-го уровня, Дар договора — с 3-го. Улучшения характеристик доступны на 4-м, 8-м, 12-м, 16-м и 19-м. «Таинственный арканум» открывается на 11-м, 13-м, 15-м и 17-м, «Мастер тайн» — на 20-м.\n\nЗаклинательная характеристика — Харизма. СЛ спасброска равна 8 + бонус мастерства + модификатор Харизмы. Этот модификатор и бонус мастерства прибавляй к атаке заклинанием. Для заклинаний колдуна можно использовать магическую фокусировку по обычным правилам компонентов.\n\nНа 1-м уровне выбери два заговора и два заклинания 1-го круга из списка колдуна. Число заговоров растёт до трёх на 4-м и четырёх на 10-м уровне. Новое известное заклинание должно быть доступно по кругу ячейки из таблицы колдуна. Получая уровень колдуна, можешь заменить одно известное заклинание колдуна на другое из списка класса, подходящее по кругу.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:spell-components",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-eldritch-master",
+        "srd51:2014:mechanic:warlock-level-progression",
+        "srd51:2014:mechanic:warlock-mystic-arcanum",
+        "srd51:2014:mechanic:warlock-pact-boon"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кость хитов к8 · Харизма для заклинаний",
+          "Воззвания на 2-м уровне, Дар договора на 3-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Друид",
+        "en": "Druid"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=19",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 19",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень друида. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях друида к максимуму прибавляется 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие и средние доспехи, щиты, дубинки, кинжалы, дротики, метательные копья, булавы, боевые посохи, скимитары, серпы, пращи, копья и набор травника. По обычному правилу 2014 друиды не носят металлические доспехи и не пользуются металлическими щитами. Спасброски Интеллекта и Мудрости. Выбери два навыка: Магия, Уход за животными, Проницательность, Медицина, Природа, Внимательность, Религия или Выживание.\n\nПри старте друидом получаешь кожаный доспех, набор путешественника и друидическую фокусировку. Выбери деревянный щит или простое оружие, затем скимитар или простое рукопашное оружие. Снаряжение предыстории учитывается отдельно. При мультиклассе применяются отдельные правила владений.",
+      "links": [
+        "srd51:2014:item:herbalism-kit",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:druid-circle",
+        "srd51:2014:mechanic:druid-level-progression",
+        "srd51:2014:mechanic:druid-spellcasting",
+        "srd51:2014:mechanic:druid-wild-shape",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Интеллект и Мудрость для спасбросков",
+          "Два начальных навыка · круг на 2-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:wizard-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Волшебник",
+        "en": "Wizard"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=52",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 52–54",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к6 за уровень волшебника. На первом общем уровне максимум равен 6 + модификатор Телосложения. На последующих уровнях волшебника прибавляешь к максимуму 1к6 или фиксированные 4 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения. Доспехов и инструментов нет. Оружие: кинжалы, дротики, пращи, боевые посохи и лёгкие арбалеты. Спасброски Интеллекта и Мудрости. Выбери два навыка из списка: Магия, История, Проницательность, Анализ, Медицина и Религия.\n\nЕсли волшебник — твой начальный класс, его стартовый комплект добавляется к комплекту предыстории. Выбери боевой посох или кинжал, мешочек с компонентами или магическую фокусировку, набор учёного или путешественника. Также получаешь книгу заклинаний.\n\nНа 1-м уровне открываются «Использование заклинаний» и «Магическое восстановление». Традицию выбираешь на 2-м. Её умения доступны на 2-м, 6-м, 10-м и 14-м. Характеристики можно улучшить на 4-м, 8-м, 12-м, 16-м и 19-м. «Мастерство заклинаний» доступно на 18-м, «Фирменные заклинания» — на 20-м.",
+      "links": [
+        "legacy:2014:mechanic:wizard-arcane-recovery",
+        "legacy:2014:mechanic:wizard-spellbook-preparation",
+        "srd51:2014:item:component-pouch",
+        "srd51:2014:item:spellbook",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclassing",
+        "srd51:2014:mechanic:wizard-copying-spellbook",
+        "srd51:2014:mechanic:wizard-school-of-evocation",
+        "srd51:2014:mechanic:wizard-signature-spells",
+        "srd51:2014:mechanic:wizard-spell-mastery",
+        "srd51:2014:mechanic:wizard-spellcasting-ability-and-focus"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кость хитов к6",
+          "Традиция на 2-м уровне, её умения также на 6-м, 10-м и 14-м"
+        ]
+      }
+    }
+  ]
+}
