@@ -146,6 +146,18 @@ const subclassLists = subclassReferences.flatMap(({id, classId, name, spellTable
     classId, name: spellTables.length === 1 ? name : name + ' · ' + table.name,
     spells: new Set(table.rows.flatMap(row => row.spellIds)),
   })));
+const artificerSubclassTables = [
+  ['artificer-alchemist', 'Алхимик', 'legacy-2014-tasha-alchemist-foundation.json', 'alchemist-spell-table'],
+  ['artificer-artillerist', 'Артиллерист', 'legacy-2014-tasha-artificer-start-and-progression.json', 'artillerist-spell-table'],
+];
+for (const [id, name, file, table] of artificerSubclassTables) {
+  const {entries} = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
+  const card = entries.find(entry => entry.id === 'legacy:2014:mechanic:artificer-tasha-' + table);
+  if (card?.kind !== 'mechanic' || card.ruleset !== '5e-2014' || card.source.usage !== 'original-summary')
+    throw new Error('Unreviewed Artificer specialty table: ' + table);
+  const spells = new Set(card.links.filter(link => link.split(':')[2] === 'spell'));
+  subclassLists.push({id, classId: 'artificer', name, spells});
+}
 const spellsBySubclass = new Map(subclassLists.map(row => [row.id, row]));
 const rarityOrder = {common:0, uncommon:1, rare:2, 'very-rare':3, legendary:4};
 const movementModes = ['walk','fly','swim','climb','burrow'];
