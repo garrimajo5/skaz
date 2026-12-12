@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:druid-land-circle",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Круг земли",
+        "en": "Circle of the Land"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21–22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выбери Круг земли на 2-м уровне друида. На 2-м уровне получаешь дополнительный заговор и Естественное восстановление. Местность определяет заклинания круга на уровнях друида 3, 5, 7 и 9. Умение «Тропами земли» доступно с 6-го уровня, «Защита природы» — с 10-го, «Убежище природы» — с 14-го.",
+      "links": [
+        "legacy:2014:mechanic:druid-natural-recovery",
+        "srd51:2014:mechanic:druid-circle",
+        "srd51:2014:mechanic:druid-class",
+        "srd51:2014:mechanic:druid-land-bonus-cantrip",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:mechanic:druid-land-lands-stride",
+        "srd51:2014:mechanic:druid-land-natures-sanctuary",
+        "srd51:2014:mechanic:druid-land-natures-ward",
+        "srd51:2014:mechanic:druid-land-sacred-plants-and-wood"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Дополнительный заговор и восстановление на 2-м уровне",
+          "Семь местностей с отдельными таблицами"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-bonus-cantrip",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительный заговор Круга земли",
+        "en": "Land Druid Bonus Cantrip"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 2-м уровне, когда выбираешь Круг земли, изучи один дополнительный заговор из списка друида. Он прибавляется к обычному числу известных заговоров класса.",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-level-progression",
+        "srd51:2014:mechanic:druid-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Один дополнительный заговор друида на 2-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-circle-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли",
+        "en": "Land Druid Circle Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=21",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 21–22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выбери одну местность посвящения: Арктика, Побережье, Пустыня, Лес, Луг, Горы или Болото. На 3-м, 5-м, 7-м и 9-м уровнях друида открываются две новые записи из таблицы этой местности. Они всегда подготовлены и не входят в обычный предел подготовки. Даже заклинание вне общего списка друида считается для тебя заклинанием друида.",
+      "links": [
+        "srd51:2014:mechanic:druid-land-arctic",
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-coast",
+        "srd51:2014:mechanic:druid-land-desert",
+        "srd51:2014:mechanic:druid-land-forest",
+        "srd51:2014:mechanic:druid-land-grassland",
+        "srd51:2014:mechanic:druid-land-mountain",
+        "srd51:2014:mechanic:druid-land-swamp",
+        "srd51:2014:mechanic:druid-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Уровни друида 3, 5, 7 и 9 · всегда подготовлены"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-arctic",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Арктика",
+        "en": "Land Circle Spells: Arctic"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Удержание личности / Шипы\n5 / Метель / Замедление\n7 / Свобода перемещения / Град\n9 / Общение с природой / Конус холода",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:commune-with-nature",
+        "srd51:2014:spell:cone-of-cold",
+        "srd51:2014:spell:freedom-of-movement",
+        "srd51:2014:spell:hold-person",
+        "srd51:2014:spell:ice-storm",
+        "srd51:2014:spell:sleet-storm",
+        "srd51:2014:spell:slow",
+        "srd51:2014:spell:spike-growth"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Арктика · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-coast",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Побережье",
+        "en": "Land Circle Spells: Coast"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Отражения / Туманный шаг\n5 / Подводное дыхание / Хождение по воде\n7 / Власть над водами / Свобода перемещения\n9 / Призыв элементаля / Наблюдение",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:conjure-elemental",
+        "srd51:2014:spell:control-water",
+        "srd51:2014:spell:freedom-of-movement",
+        "srd51:2014:spell:mirror-image",
+        "srd51:2014:spell:misty-step",
+        "srd51:2014:spell:scrying",
+        "srd51:2014:spell:water-breathing",
+        "srd51:2014:spell:water-walk"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Побережье · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-desert",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Пустыня",
+        "en": "Land Circle Spells: Desert"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Размытый образ / Тишина\n5 / Сотворение пищи и воды / Защита от энергии\n7 / Усыхание / Мираж местности\n9 / Нашествие насекомых / Каменная стена",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:blight",
+        "srd51:2014:spell:blur",
+        "srd51:2014:spell:create-food-and-water",
+        "srd51:2014:spell:hallucinatory-terrain",
+        "srd51:2014:spell:insect-plague",
+        "srd51:2014:spell:protection-from-energy",
+        "srd51:2014:spell:silence",
+        "srd51:2014:spell:wall-of-stone"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Пустыня · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-forest",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Лес",
+        "en": "Land Circle Spells: Forest"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Дубовая кора / Паук\n5 / Призыв молнии / Рост растений\n7 / Предсказание / Свобода перемещения\n9 / Общение с природой / Путь через деревья",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:barkskin",
+        "srd51:2014:spell:call-lightning",
+        "srd51:2014:spell:commune-with-nature",
+        "srd51:2014:spell:divination",
+        "srd51:2014:spell:freedom-of-movement",
+        "srd51:2014:spell:plant-growth",
+        "srd51:2014:spell:spider-climb",
+        "srd51:2014:spell:tree-stride"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Лес · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-grassland",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Луг",
+        "en": "Land Circle Spells: Grassland"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Невидимость / Бесследное передвижение\n5 / Дневной свет / Ускорение\n7 / Предсказание / Свобода перемещения\n9 / Сновидение / Нашествие насекомых",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:daylight",
+        "srd51:2014:spell:divination",
+        "srd51:2014:spell:dream",
+        "srd51:2014:spell:freedom-of-movement",
+        "srd51:2014:spell:haste",
+        "srd51:2014:spell:insect-plague",
+        "srd51:2014:spell:invisibility",
+        "srd51:2014:spell:pass-without-trace"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Луг · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-mountain",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Горы",
+        "en": "Land Circle Spells: Mountain"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Паук / Шипы\n5 / Молния / Слияние с камнем\n7 / Изменение формы камня / Каменная кожа\n9 / Проход сквозь стену / Каменная стена",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:lightning-bolt",
+        "srd51:2014:spell:meld-into-stone",
+        "srd51:2014:spell:passwall",
+        "srd51:2014:spell:spider-climb",
+        "srd51:2014:spell:spike-growth",
+        "srd51:2014:spell:stone-shape",
+        "srd51:2014:spell:stoneskin",
+        "srd51:2014:spell:wall-of-stone"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Горы · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-swamp",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Круга земли · Болото",
+        "en": "Land Circle Spells: Swamp"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания этой местности всегда подготовлены и не входят в предел подготовки. Строки показывают уровень друида и добавляемые заклинания.\n\n3 / Кислотная стрела / Тьма\n5 / Хождение по воде / Зловонное облако\n7 / Свобода перемещения / Поиск существа\n9 / Нашествие насекомых / Наблюдение",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-land-circle-spells",
+        "srd51:2014:spell:acid-arrow",
+        "srd51:2014:spell:darkness",
+        "srd51:2014:spell:freedom-of-movement",
+        "srd51:2014:spell:insect-plague",
+        "srd51:2014:spell:locate-creature",
+        "srd51:2014:spell:scrying",
+        "srd51:2014:spell:stinking-cloud",
+        "srd51:2014:spell:water-walk"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Болото · по два заклинания на уровнях 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-lands-stride",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Тропами земли",
+        "en": "Land’s Stride"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня Круга земли немагическая труднопроходимая местность не требует от тебя дополнительного перемещения. Немагические растения не замедляют тебя и не ранят шипами, колючками или подобными препятствиями. Получаешь преимущество на спасброски против растений, магически созданных или изменённых, чтобы мешать перемещению, например при «Опутывании».",
+      "links": [
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:spell:entangle"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Немагические препятствия из растений не замедляют",
+          "Преимущество против магических растений, мешающих перемещению"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-natures-ward",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Защита природы",
+        "en": "Nature’s Ward"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня Круга земли элементали и феи не могут очаровать или испугать тебя. Ты также получаешь иммунитет к яду и болезням.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "mechanic": {
+        "category": "condition",
+        "effects": [
+          "Защита от очарования и испуга элементалями и феями · иммунитет к яду и болезням"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-natures-sanctuary",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Убежище природы",
+        "en": "Nature’s Sanctuary"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня Круга земли существо типа «Зверь» или «Растение», атакующее тебя, должно пройти спасбросок Мудрости против СЛ твоих заклинаний друида. При провале существо должно выбрать другую цель, иначе атака автоматически промахивается. При успехе это существо невосприимчиво к эффекту 24 часа. Оно знает об эффекте до атаки.",
+      "links": [
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-spellcasting",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Тип «Зверь» или «Растение» · спасбросок Мудрости · иммунитет 24 часа после успеха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:druid-land-sacred-plants-and-wood",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Священные растения и древесина",
+        "en": "Sacred Plants and Wood"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=22",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 22",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "В традициях друидов почитаются ольха, ясень, берёза, бузина, орешник, падуб, можжевельник, омела, дуб, рябина, ива и тис. Из священной древесины делают друидические фокусировки, например жезл из тиса. Веточка омелы тоже может служить фокусировкой.\n\nТис связывают со смертью и возрождением, из него могут делать рукояти серпов и скимитаров. Ясень символизирует жизнь, дуб — силу. Их используют для дубинок, посохов, рукоятей и щитов. Ольха связана с воздухом и подходит для дротиков и метательных копий. Местные растения могут играть те же роли, например юкка и кактусы в пустыне.",
+      "links": [
+        "srd51:2014:item:druidic-focus-mistletoe",
+        "srd51:2014:item:druidic-focus-wooden-staff",
+        "srd51:2014:item:druidic-focus-yew-wand",
+        "srd51:2014:mechanic:druid-land-circle",
+        "srd51:2014:mechanic:druid-spellcasting"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Материалы друидических фокусировок и обычного снаряжения"
+        ]
+      }
+    }
+  ]
+}
