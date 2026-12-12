@@ -190,8 +190,9 @@ const fingerprint=entry=>createHash('sha256').update(JSON.stringify(entry)).dige
 export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().upgrades) {
   return previous?.id===next?.id && upgrades.some(rule=>rule.id===next.id&&rule.fromSha256===fingerprint(previous)&&rule.toSha256===fingerprint(next));
 }
+const reviewedLinkedSpellIds = new Set(['phb:2014:spell:ray-of-sickness']);
 let reviewedBundle;
-export function isReviewedCatalogEntry(entry) {
+function reviewedCatalogBundle() {
   if (!reviewedBundle) {
     const {bundle, upgrades} = bundledCatalog();
     // Reviewed packages can be installed independently of the bundled library.
@@ -224,8 +225,13 @@ export function isReviewedCatalogEntry(entry) {
     }
     reviewedBundle = {byId, upgrades:[...upgrades, ...reviewedSupplementalUpgrades()]};
   }
-  const current = reviewedBundle.byId.get(entry?.id);
-  return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, reviewedBundle.upgrades)));
+  return reviewedBundle;
+}
+
+export function isReviewedCatalogEntry(entry) {
+  const {byId, upgrades} = reviewedCatalogBundle();
+  const current = byId.get(entry?.id);
+  return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
 }
 
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
@@ -555,7 +561,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
               queue.push(installed);
               continue;
             }
-            const dependency = stockById.get(link);
+            const dependency = stockById.get(link) ?? (reviewedLinkedSpellIds.has(link) ? reviewedCatalogBundle().byId.get(link) : undefined);
             if (!dependency || !isReviewedCatalogEntry(dependency)) fail(`Не найдена проверенная связь ${entry.id} → ${link}`);
             if (entries.length >= 1000) fail('Пакет со связанными материалами превышает 1000 записей');
             entries.push(dependency);

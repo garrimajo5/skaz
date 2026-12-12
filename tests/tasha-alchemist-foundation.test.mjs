@@ -56,16 +56,18 @@ test('the six 2014 elixir effects retain their dice, durations, targets and modi
   assert.match(text,/Интеллекте Алхимика 16.*2к4 \+ 3 хита/);
 });
 
-test('prepared spell links require the reviewed PHB card and install atomically and repeatably', t => {
+test('prepared spell links resolve the explicitly reviewed PHB card and install atomically and repeatably', t => {
   const store = openStore(':memory:');
   t.after(() => store.close());
   store.catalog.installBundled({ version: bundledCatalog().version });
   const state = store.read();
-  assert.throws(() => store.catalog.importEntries(pack, { apply: true, withBundledLinks: true }), /ray-of-sickness/);
-  for(const card of cards) assert.equal(store.catalog.search(new URLSearchParams({ q: card.name.en })).entries.some(entry=>entry.id===card.id),false);
-  assert.equal(store.catalog.importEntries({ schemaVersion: 1, entries: [ray] }, { apply: true }).added, 1);
-  assert.ok(isReviewedCatalogEntry(validateCatalog({ schemaVersion: 1, entries: [ray] })[0]));
+  const preview=store.catalog.importEntries(pack, { withBundledLinks: true });
+  assert.ok(preview.bundledLinks.includes(ray.id));
+  for (const card of cards) assert.equal(store.catalog.search(new URLSearchParams({ q: card.name.en })).entries.some(entry => entry.id === card.id), false);
   const applied = store.catalog.importEntries(pack, { apply: true, withBundledLinks: true });
+  assert.ok(applied.bundledLinks.includes(ray.id));
+  const published = store.catalog.lookup(new URLSearchParams({ id: ray.id })).entry;
+  assert.deepEqual(published, validateCatalog({ schemaVersion: 1, entries: [ray] })[0]);
   assert.equal(applied.added, 4 + applied.bundledLinks.length);
   assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 4);
   for(const card of cards) {
@@ -79,4 +81,17 @@ test('prepared spell links require the reviewed PHB card and install atomically 
     assert.deepEqual(related.map(({id})=>id).sort(),card.links);
   }
   assert.deepEqual(store.read(),state);
+});
+
+test('a same-ID manual Ray of Sickness is preserved and blocks the complete dependency import', t => {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  store.catalog.installBundled({ version: bundledCatalog().version });
+  const own = { ...ray, text: ray.text + ' Ручная заметка.' };
+  store.catalog.importEntries({ schemaVersion: 1, entries: [own] }, { apply: true });
+  const before = store.read();
+  assert.throws(() => store.catalog.importEntries(pack, { apply: true, withBundledLinks: true }), { status: 409 });
+  assert.deepEqual(store.catalog.lookup(new URLSearchParams({ id: ray.id })).entry, validateCatalog({ schemaVersion: 1, entries: [own] })[0]);
+  for (const card of cards) assert.equal(store.catalog.search(new URLSearchParams({ q: card.name.en })).entries.some(entry => entry.id === card.id), false);
+  assert.deepEqual(store.read(), before);
 });
