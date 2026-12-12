@@ -50,7 +50,7 @@ test('the six 2014 elixir effects retain their dice, durations, targets and modi
   assert.match(rows[0],/Лечение.*2к4 \+ модификатор Интеллекта Алхимика/);
   assert.match(rows[1],/скорость ходьбы на 10 футов на 1 час/);
   assert.match(rows[2],/\+1 к КД на 10 минут/);
-  assert.match(rows[3],/1 минуты.*броска к4 к броскам атаки и спасброскам/);
+  assert.match(rows[3],/один раз бросить к4.*1 минуты.*выпавшее число прибавляется к каждому его броску атаки и спасброску/);
   assert.match(rows[4],/полёта 10 футов на 10 минут/);
   assert.match(rows[5],/«Изменения облика».*10 минут/);
   assert.match(text,/Интеллекте Алхимика 16.*2к4 \+ 3 хита/);
