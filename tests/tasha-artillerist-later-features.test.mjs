@@ -18,6 +18,7 @@ const query = values => new URLSearchParams(values);
 test('Artillerist specialty links its four levels, cannon rules and spell table', () => {
  const card=get('artillerist');
  assert.match(card.text,/3-м уровне.*5-м уровне.*9-м.*15-м/s);
+ assert.match(card.text,/выбери владение другим видом ремесленных инструментов/);
  for(const key of ['artillerist-third-level','eldritch-cannon-creation','eldritch-cannon-modes','artillerist-spell-table',
   'artillerist-arcane-firearm','artillerist-explosive-cannon','artillerist-fortified-position']){
   assert.ok(card.links.includes(root+key),key);
@@ -35,7 +36,7 @@ test('Cannon features retain detonation timing, half cover, and two-cannon econo
  assert.match(explosive,/60 футов.*действием подорвать.*уничтожается.*Все существа в пределах 20 футов.*спасбросок Ловкости.*3к8 урона силовым полем.*половину/s);
  const fortified=text('artillerist-fortified-position');
  assert.match(fortified,/ты и союзники получаете укрытие наполовину в пределах 10 футов.*которую ты создал/);
- assert.match(fortified,/две пушки одновременно.*одного или разных типов.*создать обе одним действием.*одной ячейкой оплачивается только одна пушка.*одним бонусным действием.*третью создать нельзя/s);
+ assert.match(fortified,/две пушки одновременно.*одного или разных типов.*создать обе одним действием.*одной ячейкой оплачивается только одна пушка.*одним бонусным действием.*каждая находится в пределах 60 футов.*третью создать нельзя/s);
 });
 test('all four reviewed Tasha Artillerist references open by name and ID while preserving the game', t => {
  const store = openStore(':memory:');
