@@ -38,13 +38,33 @@ def verify_pdf(path, report):
             raise ValueError("Missing or ambiguous heading: " + candidate["name"])
 
 
+def verify_revision(original, revision):
+    raw = revision.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "ff0290fc0252de6df7d4e24b31ccdf9f17baae88bd68bef397dcc923c55b70d0":
+        raise ValueError("Revised Companion PDF does not match the reviewed source")
+    first = PdfReader(original)
+    second = PdfReader(io.BytesIO(raw))
+    if len(second.pages) != len(first.pages):
+        raise ValueError("Companion page count changed")
+
+    for number in (8, 9, 10):
+        first_text = "".join(first.pages[number - 1].extract_text().split())
+        second_text = "".join(second.pages[number - 1].extract_text().split())
+        if not first_text or first_text != second_text:
+            raise ValueError(f"Genasi references differ on PDF page {number}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pdf", type=Path)
+    parser.add_argument("--compare-revision", type=Path, help="Compare Genasi pages against the 2016 publisher PDF")
     args = parser.parse_args()
     report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
     verify_pdf(args.pdf, report)
     print("Publisher notice and four Genasi headings verified")
+    if args.compare_revision:
+        verify_revision(args.pdf, args.compare_revision)
+        print("Genasi pages 8–10 match in the 2015 and 2016 publisher PDFs, ignoring whitespace")
 
 
 if __name__ == "__main__":
