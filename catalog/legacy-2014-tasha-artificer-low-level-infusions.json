@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-enhanced-defense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Улучшенная защита",
+        "en": "Tasha Artificer Enhanced Defense"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Enhanced Defense; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по разделу инфузий в 5e14. Издательский Artificer 101 подтверждает состав части примеров, точные параметры сверены по вторичной публикации."
+      },
+      "text": "Со 2-го уровня изобретателя эту инфузию можно изучить и применить к немагическому доспеху или щиту. Носитель получает +1 к КД, пока носит доспех или держит щит. После достижения изобретателем 10-го уровня класса бонус становится +2.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:scale-mail",
+        "srd51:2014:item:shield",
+        "srd51:2014:mechanic:attack-action"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Доспех или щит · +1 к КД · +2 с 10-го уровня изобретателя"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-enhanced-arcane-focus",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Улучшенная магическая фокусировка",
+        "en": "Tasha Artificer Enhanced Arcane Focus"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Enhanced Arcane Focus; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по разделу инфузий в 5e14. Издательский Artificer 101 подтверждает состав части примеров, точные параметры сверены по вторичной публикации."
+      },
+      "text": "Со 2-го уровня изобретателя подходит немагический жезл, посох или палочка. Предмет с инфузией требует настройки. Пока настроившееся существо держит его, оно получает +1 к броскам атаки заклинаниями и игнорирует укрытие наполовину для таких атак. После достижения изобретателем 10-го уровня класса бонус к атаке становится +2.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-spellcasting-tools",
+        "srd51:2014:mechanic:cover"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Требуется настройка · +1 к атаке заклинанием · игнорирует полуукрытие"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-enhanced-weapon",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Улучшенное оружие",
+        "en": "Tasha Artificer Enhanced Weapon"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Enhanced Weapon; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по разделу инфузий в 5e14. Издательский Artificer 101 подтверждает состав части примеров, точные параметры сверены по вторичной публикации."
+      },
+      "text": "Со 2-го уровня изобретателя выбери немагическое простое или воинское оружие. Оно становится магическим и даёт +1 к броскам атаки и урона этим оружием. После достижения изобретателем 10-го уровня класса бонус становится +2.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:damage-rolls"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Простое или воинское оружие · +1 к атаке и урону · +2 с 10-го уровня изобретателя"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-returning-weapon",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Возвращающееся оружие",
+        "en": "Tasha Artificer Returning Weapon"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Returning Weapon; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по разделу инфузий в 5e14. Издательский Artificer 101 подтверждает состав части примеров, точные параметры сверены по вторичной публикации."
+      },
+      "text": "Со 2-го уровня изобретателя подходит немагическое простое или воинское оружие со свойством «метательное». С инфузией оно становится магическим, добавляет +1 к броскам атаки и урона этим оружием и сразу возвращается в руку владельца после дальнобойной атаки, в том числе при промахе.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:damage-rolls"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Только метательное оружие · +1 к атаке и урону · возврат в руку после дальнобойной атаки"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-mind-sharpener",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Усилитель разума",
+        "en": "Tasha Artificer Mind Sharpener"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Mind Sharpener; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по разделу инфузий в 5e14. Издательский Artificer 101 подтверждает состав части примеров, точные параметры сверены по вторичной публикации."
+      },
+      "text": "Со 2-го уровня изобретателя подходит немагический доспех или ряса. Предмет с инфузией имеет четыре заряда. Если носитель провалил спасбросок Телосложения для поддержания концентрации на заклинании, он может реакцией потратить один заряд и всё же добиться успеха. На рассвете предмет восстанавливает 1к4 потраченных зарядов.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Четыре заряда · реакция после провала спасброска концентрации · 1к4 на рассвете"
+        ]
+      }
+    }
+  ]
+}
