@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:eepc-genasi",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дженази",
+        "en": "Genasi"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=9",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "D&D 5e (2014), PDF Wizards 2016, с. 9. Сверено с PDF 2015, 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым свойствам из этой публикации. Печатный текст и иллюстрации издателя остаются в источнике."
+      },
+      "text": "Общие особенности дженази (их также называют генази) из Elemental Evil Player’s Companion. Телосложение +2. Выбери одну подрасу: воздушную, земляную, огненную или водную. Её свойства добавляются к общим.\n\nРазмер Средний, обычная скорость ходьбы 30 футов. Дженази достигают зрелости к концу подросткового возраста, и могут жить до 120 лет. В справочнике отмечена склонность к нейтральному мировоззрению.\n\nЗнаешь Общий и Первичный. На обоих языках можно говорить, читать и писать.",
+      "links": [
+        "legacy:2014:mechanic:eepc-air-genasi",
+        "legacy:2014:mechanic:eepc-earth-genasi",
+        "legacy:2014:mechanic:eepc-fire-genasi",
+        "legacy:2014:mechanic:eepc-water-genasi",
+        "srd51:2014:mechanic:racial-traits",
+        "srd51:2014:mechanic:character-languages"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 Телосложение · 30 футов · Средний",
+          "Общий и Первичный"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:eepc-air-genasi",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дженази воздуха",
+        "en": "Air Genasi"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=9",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "D&D 5e (2014), PDF Wizards 2016, с. 9. Сверено с PDF 2015, 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым свойствам из этой публикации. Печатный текст и иллюстрации издателя остаются в источнике."
+      },
+      "text": "Добавь к общим особенностям дженази Ловкость +1.\n\nМожешь задерживать дыхание сколько угодно, пока у тебя нет состояния «Недееспособность».\n\nМожешь один раз применить «Левитацию» без материальных компонентов. Использование возвращается после продолжительного отдыха. Характеристика заклинания — Телосложение.",
+      "links": [
+        "legacy:2014:mechanic:eepc-genasi",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:spell:levitate"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Ловкость",
+          "Левитация без материалов · раз до продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:eepc-earth-genasi",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дженази земли",
+        "en": "Earth Genasi"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=9",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "D&D 5e (2014), PDF Wizards 2016, с. 9. Сверено с PDF 2015, 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым свойствам из этой публикации. Печатный текст и иллюстрации издателя остаются в источнике."
+      },
+      "text": "Добавь к общим особенностям дженази Силу +1.\n\nДвижешься по труднопроходимой местности из земли или камня без дополнительного расхода перемещения.\n\nМожешь один раз применить «Бесследное передвижение» без материальных компонентов. Использование возвращается после продолжительного отдыха. Характеристика заклинания — Телосложение.",
+      "links": [
+        "legacy:2014:mechanic:eepc-genasi",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:spell:pass-without-trace"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Сила",
+          "Бесследное передвижение без материалов · раз до продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:eepc-fire-genasi",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дженази огня",
+        "en": "Fire Genasi"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=10",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "D&D 5e (2014), PDF Wizards 2016, с. 10. Сверено с PDF 2015, 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым свойствам из этой публикации. Печатный текст и иллюстрации издателя остаются в источнике."
+      },
+      "text": "Добавь к общим особенностям дженази Интеллект +1.\n\nТёмное зрение 60 футов: тусклый свет различаешь как яркий, темноту — как тусклый свет. В темноте видишь оттенки красного. У тебя есть сопротивление урону огнём.\n\nЗнаешь заговор «Сотворение пламени». С 3-го уровня персонажа можешь один раз применить «Огненные ладони» как заклинание 1-го круга. Использование ладоней возвращается после продолжительного отдыха. Характеристика обоих заклинаний — Телосложение.",
+      "links": [
+        "legacy:2014:mechanic:eepc-genasi",
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:spell:produce-flame",
+        "srd51:2014:spell:burning-hands"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Интеллект · Тёмное зрение 60 футов · Сопротивление огню",
+          "«Огненные ладони» 1-го круга с 3-го уровня"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:eepc-water-genasi",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дженази воды",
+        "en": "Water Genasi"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2016/downloads/DND/EE-Players-Companion.pdf#page=10",
+        "title": "Elemental Evil Player’s Companion",
+        "version": "D&D 5e (2014), PDF Wizards 2016, с. 10. Сверено с PDF 2015, 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым свойствам из этой публикации. Печатный текст и иллюстрации издателя остаются в источнике."
+      },
+      "text": "Добавь к общим особенностям дженази Мудрость +1.\n\nУ тебя есть сопротивление урону кислотой. Можешь дышать воздухом и водой. Скорость плавания 30 футов.\n\nЗнаешь заговор «Формование воды». С 3-го уровня персонажа можешь один раз применить «Сотворение или уничтожение воды» как заклинание 2-го круга. Использование возвращается после продолжительного отдыха. Характеристика обоих заклинаний — Телосложение.",
+      "links": [
+        "legacy:2014:mechanic:eepc-genasi",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:long-rest",
+        "eepc:2014:spell:shape-water",
+        "srd51:2014:spell:create-or-destroy-water"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+1 Мудрость · Плавание 30 футов · Сопротивление кислоте",
+          "«Сотворение или уничтожение воды» 2-го круга с 3-го уровня"
+        ]
+      }
+    }
+  ]
+}

@@ -70,6 +70,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-minecraft-creatures-battle.json',
     'legacy-2014-minecraft-ender-dragon.json',
     'legacy-2014-redbrand-ruffians.json',
+    'legacy-2014-eepc-genasi.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
