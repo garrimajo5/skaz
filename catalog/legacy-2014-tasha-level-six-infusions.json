@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-repulsion-shield",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Отталкивающий щит",
+        "en": "Tasha Artificer Repulsion Shield"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Repulsion Shield; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 6-го уровня изобретателя можно применить эту инфузию к немагическому щиту, который после инфузии требует настройки.\n\nПока владелец использует щит, он получает +1 к КД сверх обычного бонуса щита.\n\nУ щита 4 заряда. Если рукопашная атака попадает по владельцу, пока тот держит щит, он может сразу реакцией потратить 1 заряд и оттолкнуть атакующего на расстояние до 15 футов. Щит восстанавливает 1к4 потраченных зарядов на рассвете.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:shield",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "+1 к КД · 4 заряда · после рукопашного попадания отталкивание до 15 футов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-boots-of-the-winding-path",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Сапоги извилистого пути",
+        "en": "Tasha Artificer Boots of the Winding Path"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Boots of the Winding Path; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 6-го уровня изобретателя можно применить эту инфузию к паре немагических сапог, которая после инфузии требует настройки.\n\nНоситель может бонусным действием телепортироваться на расстояние до 15 футов. Место назначения должно быть свободным и видимым. Оно должно совпадать с местом, где носитель уже находился в течение этого хода.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:bonus-actions"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Бонусное действие · до 15 футов · в свою прежнюю точку на этом ходу"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-radiant-weapon",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Излучающее свет оружие",
+        "en": "Tasha Artificer Radiant Weapon"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Radiant Weapon; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 6-го уровня изобретателя можно применить эту инфузию к немагическому простому или воинскому оружию, которое после инфузии требует настройки.\n\nЭто оружие даёт +1 к броскам атаки и урона им. Владелец, держащий оружие, может бонусным действием зажечь его: яркий свет на 30 футов, затем тусклый ещё на 30 футов. Погасить свет тоже можно бонусным действием.\n\nВ оружии 4 заряда. Сразу после того, как по владельцу попали атакой, он может реакцией потратить 1 заряд. Атакующий совершает спасбросок Телосложения против СЛ заклинаний изобретателя. При провале он ослеплён до конца своего следующего хода. Оружие восстанавливает 1к4 потраченных зарядов на рассвете.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:longsword",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "+1 к атаке и урону · свет 30 + 30 футов · ослепление за 1 из 4 зарядов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-resistant-armor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Доспех сопротивления",
+        "en": "Tasha Artificer Resistant Armor"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Resistant Armor; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 6-го уровня изобретателя можно применить эту инфузию к немагическому доспеху, который после инфузии требует настройки.\n\nИзобретатель при наложении инфузии выбирает один вид урона: гром, излучение, кислота, некротическая энергия, огонь, психическая энергия, силовое поле, холод, электричество или яд. Носитель получает сопротивление выбранному виду урона, пока носит доспех.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:damage-types"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Одно сопротивление · тип урона выбирается при наложении инфузии"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-spell-refueling-ring",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Кольцо восстановления заклинаний",
+        "en": "Tasha Artificer Spell-Refueling Ring"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Spell-Refueling Ring; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 6-го уровня изобретателя можно применить эту инфузию к немагическому кольцу, которое после инфузии требует настройки.\n\nДействием носитель восстанавливает себе одну потраченную ячейку заклинаний 3-го круга или ниже. После этого носитель может снова использовать кольцо со следующего рассвета.\n\nВ СКАЗ эффект учитывается вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:spell-slots"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие · одна потраченная ячейка до 3-го круга · следующее применение с рассвета"
+        ]
+      }
+    }
+  ]
+}
