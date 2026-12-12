@@ -95,6 +95,7 @@ export function reviewedSupplementalReferences() {
     'srd51-druid-circle-of-land.json',
     'srd51-bard-class-and-lore.json',
     'srd51-cleric-class-and-life.json',
+    'srd51-fighter-class-and-champion.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }

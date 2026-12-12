@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:fighter-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Воин",
+        "en": "Fighter"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=24",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 24",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к10 за уровень воина. На первом общем уровне максимум равен 10 + модификатор Телосложения. На последующих уровнях воина к максимуму прибавляется 1к10 или фиксированные 6 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: все доспехи, щиты, простое и воинское оружие. Владений инструментами класс не даёт. Спасброски Силы и Телосложения. Выбери два навыка из восьми: Акробатика, Уход за животными, Атлетика, История, Проницательность, Запугивание, Внимательность и Выживание.\n\nПри старте воином сделай четыре выбора: кольчуга либо кожаный доспех с длинным луком и 20 стрелами, воинское оружие со щитом либо два воинских оружия, лёгкий арбалет с 20 болтами либо два ручных топора, набор подземельщика либо путешественника. Снаряжение предыстории учитывается отдельно.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:fighter-fighting-style",
+        "srd51:2014:mechanic:fighter-level-progression",
+        "srd51:2014:mechanic:fighter-martial-archetype",
+        "srd51:2014:mechanic:multiclass-proficiencies",
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к10 · Сила и Телосложение для спасбросков",
+          "Все доспехи, щиты, простое и воинское оружие"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие воина по уровням",
+        "en": "Fighter Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=24",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 24",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень воина / бонус мастерства одноклассового персонажа / новые умения и улучшения. При мультиклассе бонус мастерства зависит от общего уровня, классовые умения — от уровня воина.\n\n1 / +2 / Боевой стиль, Второе дыхание\n2 / +2 / Всплеск действий (применений: 1)\n3 / +2 / Воинский архетип\n4 / +2 / Увеличение характеристик\n5 / +3 / Дополнительная атака (атак: 2)\n6 / +3 / Увеличение характеристик\n7 / +3 / Умение архетипа\n8 / +3 / Увеличение характеристик\n9 / +4 / Упорный (применений: 1)\n10 / +4 / Умение архетипа\n11 / +4 / Дополнительная атака (атак: 3)\n12 / +4 / Увеличение характеристик\n13 / +5 / Упорный (применений: 2)\n14 / +5 / Увеличение характеристик\n15 / +5 / Умение архетипа\n16 / +5 / Увеличение характеристик\n17 / +6 / Всплеск действий (применений: 2), Упорный (применений: 3)\n18 / +6 / Умение архетипа\n19 / +6 / Увеличение характеристик\n20 / +6 / Дополнительная атака (атак: 4)",
+      "links": [
+        "srd51:2014:mechanic:fighter-ability-score-improvement",
+        "srd51:2014:mechanic:fighter-action-surge",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:fighter-extra-attack",
+        "srd51:2014:mechanic:fighter-fighting-style",
+        "srd51:2014:mechanic:fighter-indomitable",
+        "srd51:2014:mechanic:fighter-martial-archetype",
+        "srd51:2014:mechanic:fighter-second-wind",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · от двух атак на 5-м уровне до четырёх на 20-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-fighting-style",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой стиль воина",
+        "en": "Fighter Fighting Style"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=24",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 24",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери один из шести стилей. Один и тот же вариант можно выбрать только один раз, даже если получаешь ещё один выбор.\n\nСтрельба: +2 к броскам атаки дальнобойным оружием.\nОборона: +1 к КД, пока носишь доспех.\nДуэлянт: +2 к броскам урона рукопашным оружием, которое держишь в одной руке, если не держишь другого оружия.\nСражение большим оружием: при атаке рукопашным оружием, которое держишь двумя руками, можешь перебросить выпавшее 1 или 2 на кости урона. Используй новый результат, даже если снова выпало 1 или 2. Требуется свойство «двуручное» или «универсальное».\nЗащита: если видимое тобой существо атакует другую цель в пределах 5 футов от тебя, можешь реакцией наложить помеху на эту атаку. Требуется держать щит.\nСражение двумя оружиями: при сражении двумя оружиями можешь прибавить модификатор характеристики к урону второй атаки.",
+      "links": [
+        "srd51:2014:mechanic:fighter-additional-fighting-style",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:two-weapon-fighting"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один из шести вариантов на 1-м уровне · каждый стиль выбирается один раз"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-second-wind",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Второе дыхание",
+        "en": "Second Wind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=24",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 24",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На своём ходу можешь бонусным действием восстановить 1к10 + уровень воина хитов. После применения нужен короткий или продолжительный отдых.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Бонусное действие · 1к10 + уровень воина · до отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-action-surge",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Всплеск действий",
+        "en": "Action Surge"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня получаешь одно дополнительное действие на своём ходу сверх обычного действия и возможного бонусного. После применения нужен короткий или продолжительный отдых. С 17-го уровня доступно два применения до отдыха, но только одно за один ход.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:fighter-extra-attack",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Дополнительное действие · один раз за ход"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-martial-archetype",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Воинский архетип",
+        "en": "Martial Archetype"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери воинский архетип. Он даёт умения на 3-м, 7-м, 10-м, 15-м и 18-м уровнях. Из этого раздела SRD доступен Чемпион.",
+      "links": [
+        "srd51:2014:mechanic:fighter-champion",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:fighter-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Умения архетипа на уровнях 3, 7, 10, 15 и 18"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик воина",
+        "en": "Fighter Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 6-м, 8-м, 12-м, 14-м, 16-м и 19-м уровнях воина подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:fighter-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительная атака воина",
+        "en": "Fighter Extra Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня воина, когда совершаешь действие «Атака» на своём ходу, можешь атаковать дважды. С 11-го уровня можешь атаковать трижды, с 20-го — четырежды.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:fighter-action-surge",
+        "srd51:2014:mechanic:fighter-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие «Атака» на своём ходу · 2, 3 или 4 атаки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-indomitable",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Упорный",
+        "en": "Indomitable"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 9-го уровня воина можешь перебросить свой проваленный спасбросок. Новый результат обязателен. Доступно одно применение до продолжительного отдыха, два с 13-го уровня и три с 17-го.",
+      "links": [
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Переброс проваленного спасброска · новый результат обязателен"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-champion",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чемпион",
+        "en": "Champion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Чемпион — воинский архетип. «Улучшенный критический удар» доступен с 3-го уровня, «Выдающийся атлет» — с 7-го, «Дополнительный боевой стиль» — с 10-го, «Превосходный критический удар» — с 15-го, «Уцелевший» — с 18-го.",
+      "links": [
+        "srd51:2014:mechanic:fighter-additional-fighting-style",
+        "srd51:2014:mechanic:fighter-class",
+        "srd51:2014:mechanic:fighter-improved-critical",
+        "srd51:2014:mechanic:fighter-martial-archetype",
+        "srd51:2014:mechanic:fighter-remarkable-athlete",
+        "srd51:2014:mechanic:fighter-superior-critical",
+        "srd51:2014:mechanic:fighter-survivor"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Пять умений · уровни 3, 7, 10, 15 и 18"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-improved-critical",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Улучшенный критический удар",
+        "en": "Improved Critical"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня Чемпиона твои атаки оружием становятся критическими при результате 19 или 20 на к20.",
+      "links": [
+        "srd51:2014:mechanic:critical-hits",
+        "srd51:2014:mechanic:fighter-champion",
+        "srd51:2014:mechanic:fighter-superior-critical"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Критическое попадание атакой оружием на 19 или 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-remarkable-athlete",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Выдающийся атлет",
+        "en": "Remarkable Athlete"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 7-го уровня Чемпиона можешь прибавить половину бонуса мастерства с округлением вверх к проверке Силы, Ловкости или Телосложения, если в ней ещё не учтён твой бонус мастерства. При прыжке в длину с разбега прибавь к дистанции число футов, равное модификатору Силы.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:fighter-champion",
+        "srd51:2014:mechanic:jumping",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Половина мастерства вверх к проверке СИЛ, ЛОВ или ТЕЛ без него",
+          "Модификатор Силы к прыжку в длину с разбега"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-additional-fighting-style",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительный боевой стиль",
+        "en": "Additional Fighting Style"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 10-м уровне Чемпиона выбери второй вариант из умения «Боевой стиль». Каждый вариант можно выбрать только один раз.",
+      "links": [
+        "srd51:2014:mechanic:fighter-champion",
+        "srd51:2014:mechanic:fighter-fighting-style"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Второй боевой стиль на 10-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-superior-critical",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Превосходный критический удар",
+        "en": "Superior Critical"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 15-го уровня Чемпиона твои атаки оружием становятся критическими при результате 18, 19 или 20 на к20.",
+      "links": [
+        "srd51:2014:mechanic:critical-hits",
+        "srd51:2014:mechanic:fighter-champion",
+        "srd51:2014:mechanic:fighter-improved-critical"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Критическое попадание атакой оружием на 18–20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:fighter-survivor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Уцелевший",
+        "en": "Survivor"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=25",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 25",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня Чемпиона в начале каждого своего хода восстанавливаешь 5 + модификатор Телосложения хитов, если текущие хиты не выше половины максимума. При 0 хитов умение не действует.",
+      "links": [
+        "srd51:2014:mechanic:fighter-champion",
+        "srd51:2014:mechanic:hit-points"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Начало своего хода · больше 0 хитов и не больше половины максимума"
+        ]
+      }
+    }
+  ]
+}
