@@ -1,0 +1,813 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:paladin-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Паладин",
+        "en": "Paladin"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=30",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 30",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к10 за уровень паладина. На первом общем уровне максимум равен 10 + модификатор Телосложения. На последующих уровнях паладина к максимуму прибавляется 1к10 или фиксированные 6 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: все доспехи, щиты, простое и воинское оружие. Владений инструментами класс не даёт. Спасброски Мудрости и Харизмы. Выбери два навыка: Атлетика, Проницательность, Запугивание, Медицина, Убеждение или Религия.\n\nПри старте паладином получаешь кольчугу и священный символ. Выбери воинское оружие и щит либо два воинских оружия, пять метательных копий либо простое рукопашное оружие, набор священника либо путешественника. Снаряжение предыстории учитывается отдельно.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:multiclass-proficiencies",
+        "srd51:2014:mechanic:paladin-divine-sense",
+        "srd51:2014:mechanic:paladin-lay-on-hands",
+        "srd51:2014:mechanic:paladin-level-progression",
+        "srd51:2014:mechanic:paladin-oath",
+        "srd51:2014:mechanic:paladin-spellcasting"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к10 · Мудрость и Харизма для спасбросков"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие паладина по уровням",
+        "en": "Paladin Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=30",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 30",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень паладина / бонус мастерства одноклассового персонажа / ячейки кругов 1–5 / новые умения и улучшения. При мультиклассе бонус мастерства зависит от общего уровня, ячейки определяются общими правилами.\n\n1 / +2 / 0, 0, 0, 0, 0 / Божественное чувство, Наложение рук\n2 / +2 / 2, 0, 0, 0, 0 / Боевой стиль, Использование заклинаний, Божественная кара\n3 / +2 / 3, 0, 0, 0, 0 / Божественное здоровье, Священная клятва\n4 / +2 / 3, 0, 0, 0, 0 / Увеличение характеристик\n5 / +3 / 4, 2, 0, 0, 0 / Дополнительная атака\n6 / +3 / 4, 2, 0, 0, 0 / Аура защиты\n7 / +3 / 4, 3, 0, 0, 0 / Умение клятвы\n8 / +3 / 4, 3, 0, 0, 0 / Увеличение характеристик\n9 / +4 / 4, 3, 2, 0, 0 / —\n10 / +4 / 4, 3, 2, 0, 0 / Аура отваги\n11 / +4 / 4, 3, 3, 0, 0 / Улучшенная божественная кара\n12 / +4 / 4, 3, 3, 0, 0 / Увеличение характеристик\n13 / +5 / 4, 3, 3, 1, 0 / —\n14 / +5 / 4, 3, 3, 1, 0 / Очищающее касание\n15 / +5 / 4, 3, 3, 2, 0 / Умение клятвы\n16 / +5 / 4, 3, 3, 2, 0 / Увеличение характеристик\n17 / +6 / 4, 3, 3, 3, 1 / —\n18 / +6 / 4, 3, 3, 3, 1 / Улучшение аур\n19 / +6 / 4, 3, 3, 3, 2 / Увеличение характеристик\n20 / +6 / 4, 3, 3, 3, 2 / Умение клятвы",
+      "links": [
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:paladin-ability-score-improvement",
+        "srd51:2014:mechanic:paladin-aura-courage",
+        "srd51:2014:mechanic:paladin-aura-improvements",
+        "srd51:2014:mechanic:paladin-aura-protection",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-cleansing-touch",
+        "srd51:2014:mechanic:paladin-divine-health",
+        "srd51:2014:mechanic:paladin-divine-sense",
+        "srd51:2014:mechanic:paladin-divine-smite",
+        "srd51:2014:mechanic:paladin-extra-attack",
+        "srd51:2014:mechanic:paladin-fighting-style",
+        "srd51:2014:mechanic:paladin-improved-smite",
+        "srd51:2014:mechanic:paladin-lay-on-hands",
+        "srd51:2014:mechanic:paladin-oath",
+        "srd51:2014:mechanic:paladin-spellcasting"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · ячейки 1–5, ауры и пороги класса"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-divine-sense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественное чувство",
+        "en": "Divine Sense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=30",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 30",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием обостри чувства до конца своего следующего хода. В пределах 60 футов знаешь местоположение небожителей, исчадий и нежити если они не за полным укрытием. Чувство определяет их тип, а личность остаётся неизвестной. В том же радиусе ощущаешь наличие освящённых или осквернённых мест и предметов. Запас применений равен 1 + модификатор Харизмы. Все потраченные применения возвращаются после продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:spell:hallow"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Действие · радиус 60 футов · до конца следующего хода"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-lay-on-hands",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Наложение рук",
+        "en": "Lay on Hands"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=31",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 31",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Запас исцеления равен уровню паладина, умноженному на пять, и пополняется после продолжительного отдыха. Действием коснись существа и восстанови ему любое число хитов в пределах остатка. Вместо восстановления хитов можешь потратить по 5 хитов из запаса за каждую излеченную болезнь или за каждый нейтрализованный яд у этой цели. За одно применение можно убрать несколько болезней или ядов с отдельной оплатой каждого. Нежить и конструкты не получают эффекта.",
+      "links": [
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Касание действием · 5 × уровень паладина · по 5 за болезнь или яд"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-fighting-style",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой стиль паладина",
+        "en": "Paladin Fighting Style"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=31",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 31",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 2-м уровне выбери один из четырёх вариантов. Каждый вариант можно выбрать только один раз, даже если получаешь ещё один выбор.\n\nОборона: +1 к КД, пока носишь доспех.\nДуэлянт: +2 к урону рукопашным оружием, которое держишь в одной руке, если не держишь другого оружия.\nСражение большим оружием: при атаке рукопашным оружием, которое держишь двумя руками, можешь перебросить 1 или 2 на кости урона. Новый результат обязателен. Требуется свойство «двуручное» или «универсальное».\nЗащита: если видимое тобой существо атакует другую цель в пределах 5 футов от тебя, можешь реакцией наложить помеху на этот бросок атаки. Требуется держать щит.",
+      "links": [
+        "srd51:2014:mechanic:fighter-fighting-style",
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один из четырёх стилей на 2-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование заклинаний паладина",
+        "en": "Paladin Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=31",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 31",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня подготавливай заклинания из списка паладина. Предел равен модификатору Харизмы плюс половина уровня паладина с округлением вниз, минимум одно заклинание. Выбирай круги, доступные по таблице паладина. При мультиклассе общие ячейки определяются отдельно. Заклинания клятвы считаются отдельно. После продолжительного отдыха можно сменить подготовленный список, потратив в молитве и медитации не менее 1 минуты за круг каждого заклинания в списке.\n\nДля сотворения трать ячейку нужного круга или выше. Заклинание остаётся подготовленным. Ячейки восстанавливаются после продолжительного отдыха. СЛ = 8 + бонус мастерства + модификатор Харизмы. Бонус к атаке заклинанием = бонус мастерства + модификатор Харизмы. Священный символ подходит как фокусировка.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:multiclass-spellcasting",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-level-progression",
+        "srd51:2014:mechanic:paladin-oath-spells"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Подготовка: модификатор Харизмы + половина уровня паладина вниз, минимум одно"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-divine-smite",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественная кара",
+        "en": "Divine Smite"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=31",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 31–32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня, попав по существу рукопашной атакой оружием, можешь потратить одну ячейку заклинания и добавить урон излучением к урону оружия. За ячейку 1-го круга кара добавляет 2к8, за каждый круг выше первого добавляется ещё 1к8 до предела 5к8. Если цель — нежить или исчадие, добавь ещё 1к8. Улучшенная божественная кара даёт отдельный бонус на 11-м уровне паладина.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-improved-smite",
+        "srd51:2014:mechanic:paladin-spellcasting"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "При попадании · одна ячейка · 2–5к8, ещё 1к8 против нежити или исчадия"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-divine-health",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественное здоровье",
+        "en": "Divine Health"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня паладина получаешь иммунитет к болезням.",
+      "links": [
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-lay-on-hands"
+      ],
+      "mechanic": {
+        "category": "condition",
+        "effects": [
+          "Иммунитет к болезням"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-oath",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Священная клятва",
+        "en": "Sacred Oath"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери клятву паладина. Она даёт заклинания клятвы и Божественный канал. Следующие умения клятвы открываются на 7-м, 15-м и 20-м уровнях. Из этого раздела SRD доступна Клятва преданности.",
+      "links": [
+        "srd51:2014:mechanic:paladin-breaking-oath",
+        "srd51:2014:mechanic:paladin-channel-divinity",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:paladin-oath-spells"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Умения клятвы на уровнях 3, 7, 15 и 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-oath-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания клятвы паладина",
+        "en": "Paladin Oath Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Доступ к заклинаниям клятвы открывается на уровнях паладина из её таблицы. Они всегда подготовлены и не входят в обычный предел подготовки. Для тебя заклинания клятвы считаются заклинаниями паладина, даже если отсутствуют в общем списке класса.",
+      "links": [
+        "srd51:2014:mechanic:paladin-devotion-spells",
+        "srd51:2014:mechanic:paladin-oath",
+        "srd51:2014:mechanic:paladin-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Постоянно подготовлены · сверх обычного предела"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-channel-divinity",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный канал паладина",
+        "en": "Paladin Channel Divinity"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 3-го уровня, применяя Божественный канал, выбери один из эффектов своей клятвы. Следующее применение доступно после короткого или продолжительного отдыха. Если эффект требует спасброска, используй СЛ заклинаний паладина.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:paladin-oath",
+        "srd51:2014:mechanic:paladin-sacred-weapon",
+        "srd51:2014:mechanic:paladin-spellcasting",
+        "srd51:2014:mechanic:paladin-turn-the-unholy",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Одно применение до короткого или продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик паладина",
+        "en": "Paladin Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях паладина подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительная атака паладина",
+        "en": "Paladin Extra Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня паладина, когда совершаешь действие «Атака» на своём ходу, можешь атаковать дважды.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:paladin-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие «Атака» на своём ходу · две атаки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-aura-protection",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Аура защиты",
+        "en": "Aura of Protection"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня, пока ты в сознании, ты и дружественные существа в пределах 10 футов от тебя получают бонус к спасброскам, равный модификатору твоей Харизмы, минимум +1. С 18-го уровня радиус увеличивается до 30 футов.",
+      "links": [
+        "srd51:2014:mechanic:paladin-aura-improvements",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "В сознании · 10 или 30 футов · бонус к спасброску минимум +1"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-aura-courage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Аура отваги",
+        "en": "Aura of Courage"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня, пока ты в сознании, ты и дружественные существа в пределах 10 футов от тебя не можете быть испуганы. С 18-го уровня радиус увеличивается до 30 футов.",
+      "links": [
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:paladin-aura-improvements",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "mechanic": {
+        "category": "condition",
+        "effects": [
+          "В сознании · 10 или 30 футов · защита от испуга"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-improved-smite",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Улучшенная божественная кара",
+        "en": "Improved Divine Smite"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 11-го уровня паладина при попадании по существу рукопашным оружием цель получает дополнительно 1к8 урона излучением. Если при том же попадании применена Божественная кара, этот урон прибавляется к урону кары.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-divine-smite"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Дополнительные 1к8 при попадании рукопашным оружием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-cleansing-touch",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Очищающее касание",
+        "en": "Cleansing Touch"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня паладина можешь действием завершить одно заклинание на себе или на одном согласном существе, которого касаешься. Запас применений равен модификатору Харизмы, минимум одно. Восстанавливается после продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-spellcasting",
+        "srd51:2014:spell:dispel-magic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие · одно заклинание · себя или согласное существо касанием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-aura-improvements",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Улучшение аур паладина",
+        "en": "Paladin Aura Improvements"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32–33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня паладина радиус Ауры защиты и Ауры отваги увеличивается с 10 до 30 футов. Аура преданности от Клятвы преданности также получает радиус 30 футов по своему правилу.",
+      "links": [
+        "srd51:2014:mechanic:paladin-aura-courage",
+        "srd51:2014:mechanic:paladin-aura-of-devotion",
+        "srd51:2014:mechanic:paladin-aura-protection",
+        "srd51:2014:mechanic:paladin-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "С 18-го уровня · радиус соответствующих аур 30 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-devotion-oath",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Клятва преданности",
+        "en": "Oath of Devotion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=32",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 32–33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Эта клятва связывает паладина с идеалами справедливости, добродетели и порядка. На 3-м уровне она даёт два варианта Божественного канала и открывает первую пару заклинаний клятвы. На 7-м уровне появляется Аура преданности, на 15-м — Чистота духа, на 20-м — Священный нимб.",
+      "links": [
+        "srd51:2014:mechanic:paladin-aura-of-devotion",
+        "srd51:2014:mechanic:paladin-breaking-oath",
+        "srd51:2014:mechanic:paladin-class",
+        "srd51:2014:mechanic:paladin-devotion-spells",
+        "srd51:2014:mechanic:paladin-devotion-tenets",
+        "srd51:2014:mechanic:paladin-holy-nimbus",
+        "srd51:2014:mechanic:paladin-oath",
+        "srd51:2014:mechanic:paladin-purity-of-spirit",
+        "srd51:2014:mechanic:paladin-sacred-weapon",
+        "srd51:2014:mechanic:paladin-turn-the-unholy"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Два эффекта канала на 3-м уровне · умения на 7-м, 15-м и 20-м"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-devotion-tenets",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Принципы преданности",
+        "en": "Tenets of Devotion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Честность: держи слово, избегай лжи и обмана. Отвага: решайся действовать, соизмеряя риск. Сострадание: помогай другим и защищай слабых и наказывай тех, кто им угрожает. Проявляй к врагам милосердие с рассудительностью. Честь: поступай справедливо, подавай пример своими делами и стремись помочь, причиняя как можно меньше вреда. Долг: отвечай за свои поступки и последствия, защищай вверенных тебе и подчиняйся тем, кто обладает над тобой справедливой властью.",
+      "links": [
+        "srd51:2014:mechanic:paladin-breaking-oath",
+        "srd51:2014:mechanic:paladin-devotion-oath"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Честность, отвага, сострадание, честь и долг"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-devotion-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Клятвы преданности",
+        "en": "Oath of Devotion Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания из этой таблицы всегда подготовлены и не входят в обычный предел подготовки. Строки показывают уровень паладина и два открываемых заклинания.\n\n3 / Защита от добра и зла / Убежище\n5 / Малое восстановление / Область истины\n9 / Маяк надежды / Рассеивание магии\n13 / Свобода перемещения / Страж веры\n17 / Общение / Небесный огонь",
+      "links": [
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:paladin-oath-spells",
+        "srd51:2014:spell:beacon-of-hope",
+        "srd51:2014:spell:commune",
+        "srd51:2014:spell:dispel-magic",
+        "srd51:2014:spell:flame-strike",
+        "srd51:2014:spell:freedom-of-movement",
+        "srd51:2014:spell:guardian-of-faith",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:spell:protection-from-evil-and-good",
+        "srd51:2014:spell:sanctuary",
+        "srd51:2014:spell:zone-of-truth"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По два постоянно подготовленных заклинания на уровнях 3, 5, 9, 13 и 17"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-sacred-weapon",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный канал: Священное оружие",
+        "en": "Sacred Weapon"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне Клятвы преданности можешь действием потратить Божественный канал на одно оружие, которое держишь. На 1 минуту прибавляй модификатор Харизмы к броскам атаки этим оружием, минимум +1. Оно излучает яркий свет на 20 футов и тусклый ещё на 20 футов. Если оружие было немагическим, на это время оно становится магическим.\n\nНа своём ходу можешь закончить эффект как часть другого действия. Он также заканчивается, если ты больше не держишь и не несёшь оружие или теряешь сознание.",
+      "links": [
+        "srd51:2014:mechanic:paladin-channel-divinity",
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:unconscious",
+        "srd51:2014:mechanic:vision-light"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие · 1 минута · бонус к атаке минимум +1"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-turn-the-unholy",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный канал: Изгнание нечисти",
+        "en": "Turn the Unholy"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне Клятвы преданности действием покажи священный символ и произнеси молитву против исчадий и нежити, потратив Божественный канал. Каждое исчадие или нежить в пределах 30 футов, которое видит или слышит тебя, совершает спасбросок Мудрости. При провале существо изгнано на 1 минуту или до получения урона.\n\nИзгнанное существо тратит ходы, чтобы удалиться от тебя насколько возможно. Оно не может добровольно переместиться в пространство в пределах 30 футов от тебя и не может совершать реакции. Действием оно может только совершить Рывок или попытаться освободиться от эффекта, мешающего двигаться. Когда двигаться некуда, может совершить Уклонение.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:cleric-turn-undead",
+        "srd51:2014:mechanic:paladin-channel-divinity",
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Исчадия и нежить в 30 футах · спасбросок Мудрости · до урона или минуты"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-aura-of-devotion",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Аура преданности",
+        "en": "Aura of Devotion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 7-го уровня паладина Клятвы преданности, пока ты в сознании, ты и дружественные существа в пределах 10 футов от тебя не можете быть очарованы. С 18-го уровня радиус увеличивается до 30 футов.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:paladin-aura-improvements",
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:unconscious"
+      ],
+      "mechanic": {
+        "category": "condition",
+        "effects": [
+          "В сознании · 10 или 30 футов · защита от очарования"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-purity-of-spirit",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чистота духа",
+        "en": "Purity of Spirit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 15-го уровня паладина Клятвы преданности ты постоянно находишься под эффектами заклинания «Защита от добра и зла».",
+      "links": [
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:spell:protection-from-evil-and-good"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Постоянный эффект «Защиты от добра и зла»"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-holy-nimbus",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Священный нимб",
+        "en": "Holy Nimbus"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне паладина Клятвы преданности можешь действием создать ауру солнечного света на 1 минуту. Яркий свет распространяется на 30 футов от тебя, тусклый — ещё на 30 футов. Враг, начинающий свой ход в ярком свете, получает 10 урона излучением. Пока действует нимб, у тебя преимущество на спасброски против заклинаний исчадий и нежити. Повтор доступен после продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:vision-light"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "1 минута · 10 урона излучением врагу в начале его хода в ярком свете"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:paladin-breaking-oath",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Нарушение клятвы паладина",
+        "en": "Breaking Your Oath"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=33",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 33–34",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Паладин, нарушивший обет, может искать прощения у жреца своей веры или у паладина того же ордена. Возможные формы покаяния — ночная молитва, пост или другое воздержание. Исповедь и прощение позволяют начать заново. При сознательном нарушении без раскаяния мастер решает, к каким последствиям это приведёт, включая возможность смены класса.",
+      "links": [
+        "srd51:2014:mechanic:paladin-devotion-oath",
+        "srd51:2014:mechanic:paladin-devotion-tenets",
+        "srd51:2014:mechanic:paladin-oath"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Последствия определяет мастер"
+        ]
+      }
+    }
+  ]
+}
