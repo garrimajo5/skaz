@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-repeating-shot",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Повторный выстрел",
+        "en": "Tasha Artificer Repeating Shot"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Repeating Shot; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по 5e14. Официальные поправки к Таше и Эберрону указаны в связанных справках по своим изданиям."
+      },
+      "text": "Со 2-го уровня изобретателя выбери немагическое простое или воинское оружие со свойством «боеприпас». Предмет с инфузией требует настройки. Он даёт +1 к броскам атаки и урона при дальнобойной атаке этим оружием. Для этих атак свойство «перезарядка» не ограничивает число выстрелов, если у оружия оно есть.\n\nКогда владелец совершает дальнобойную атаку этим оружием без боеприпаса, оно создаёт один магический боеприпас для атаки. Созданный боеприпас исчезает сразу после попадания или промаха.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-repeating-shot-ammunition",
+        "srd51:2014:item:light-crossbow",
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:damage-rolls"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "+1 к дальнобойной атаке и урону · настройка · создаёт отсутствующий боеприпас"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Копия магического предмета на 2-м уровне",
+        "en": "Tasha Artificer Replicate Magic Item at Level Two"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Replicable Items, level 2; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по 5e14. Официальные поправки к Таше и Эберрону указаны в связанных справках по своим изданиям."
+      },
+      "text": "При изучении этой инфузии выбери один конкретный магический предмет. Инфузию можно изучать несколько раз, с выбором предмета при каждом изучении. Доступны предметы из таблиц не выше твоего уровня изобретателя или обычные магические предметы, кроме зелий и свитков.\n\nТаблица 2-го уровня даёт восемь вариантов без настройки:\n• Алхимический сосуд\n• Верёвка лазания\n• Палочка обнаружения магии\n• Палочка секретов\n• Камни послания\n• Очки ночного зрения\n• Сумка хранения\n• Шапка подводного дыхания\n\nПри применении инфузии действует общее ограничение на немагический исходный предмет. Содержимое Сумки хранения остаётся рядом, если инфузия заканчивается. На правила выбора из других изданий указывает связанная справка.",
+      "links": [
+        "legacy:2014:item:alchemy-jug",
+        "legacy:2014:item:cap-of-water-breathing",
+        "legacy:2014:item:sending-stones",
+        "legacy:2014:mechanic:artificer-eberron-container-infusion-end",
+        "legacy:2014:mechanic:artificer-eberron-replicate-magic-item-errata",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:bag-of-holding",
+        "srd51:2014:item:goggles-of-night",
+        "srd51:2014:item:rope-of-climbing",
+        "srd51:2014:item:wand-of-magic-detection",
+        "srd51:2014:item:wand-of-secrets"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Восемь вариантов 2-го уровня без настройки · отдельный выбор для каждой изученной инфузии"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:item:alchemy-jug",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Алхимический сосуд",
+        "en": "Alchemy Jug"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/items/2-alchemy-jug/",
+        "title": "Dungeon Master’s Guide 2014",
+        "version": "D&D 5e 2014; Alchemy Jug (DMG14); сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии DMG14 в 5e14. Цифровая глава Legacy у издателя требует доступа к книге."
+      },
+      "text": "Керамический сосуд весит 12 фунтов при любом наполнении, выглядит рассчитанным примерно на галлон и плещется даже пустым.\n\nДействием назови жидкость. Другим действием открой сосуд, чтобы лить её со скоростью до 2 галлонов в минуту. Пока не наступит следующий рассвет, нельзя сменить жидкость или превысить её общий предел.\n\nПределы до следующего рассвета: пресная вода — 8 галлонов, солёная — 12, пиво — 4, майонез и уксус — по 2, вино и мёд — по 1, масло — 1 кварта, кислота — 8 унций, простой яд — половина унции.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:sending-stones",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Камни послания",
+        "en": "Sending Stones"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/items/84-sending-stones/",
+        "title": "Dungeon Master’s Guide 2014",
+        "version": "D&D 5e 2014; Sending Stones (DMG14); сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии DMG14 в 5e14. Цифровая глава Legacy у издателя требует доступа к книге."
+      },
+      "text": "Камни образуют узнаваемую пару. Коснувшись одного, можешь действием наложить «Послание» на существо, которое несёт второй. Если его никто не несёт, ты узнаёшь об этом при попытке и заклинание не применяется.\n\nКогда через один из камней наложено «Послание», повторное применение пары возможно со следующего рассвета. Если один уничтожен, оставшийся теряет магию.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+        "srd51:2014:spell:sending"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:cap-of-water-breathing",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Шапка подводного дыхания",
+        "en": "Cap of Water Breathing"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/items/249-cap-of-water-breathing/",
+        "title": "Dungeon Master’s Guide 2014",
+        "version": "D&D 5e 2014; Cap of Water Breathing (DMG14); сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии DMG14 в 5e14. Цифровая глава Legacy у издателя требует доступа к книге."
+      },
+      "text": "Когда находишься под водой с надетой шапкой, действием произнеси командное слово. Воздушный пузырь вокруг головы позволяет дышать под водой. Он исчезает после повторного командного слова или когда ты выходишь из воды.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+        "srd51:2014:spell:water-breathing"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-homunculus-servant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Слуга-гомункул",
+        "en": "Tasha Artificer Homunculus Servant"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Homunculus Servant; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по 5e14. Официальные поправки к Таше и Эберрону указаны в связанных справках по своим изданиям."
+      },
+      "text": "Со 2-го уровня изобретателя можно применить эту инфузию к самоцвету или кристаллу стоимостью от 100 зм. Он становится сердцем конструкта. Гомункул дружелюбен к тебе и спутникам, следует приказам, а его внешность определяешь ты.\n\nУ гомункула та же инициатива, что у тебя, и отдельный ход сразу после твоего. Он движется и реагирует сам. На своём ходу обычно использует Уклонение. Бонусным действием можешь приказать ему использовать другое действие. Если ты недееспособен, он сам выбирает действие.\n\n«Починка» возвращает ему 2к6 хитов. При смерти изобретателя или слуги конструкция исчезает, а сердце остаётся там, где находился слуга.",
+      "links": [
+        "legacy:2014:mechanic:artificer-eberron-homunculus-servant-errata",
+        "legacy:2014:mechanic:artificer-tasha-homunculus-servant-stat-block",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "srd51:2014:mechanic:dodge",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:spell:mending"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Сердце от 100 зм · собственный ход после изобретателя · «Починка» восстанавливает 2к6"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-homunculus-servant-stat-block",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Слуга-гомункул Таши: характеристики и действия",
+        "en": "Tasha Artificer Homunculus Servant Stat Block"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/bestiary/3987-homunculus-servant/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Homunculus Servant stat block; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по 5e14. Официальные поправки к Таше и Эберрону указаны в связанных справках по своим изданиям."
+      },
+      "text": "Крошечный конструкт. КД 13. Максимум хитов равен 1 + модификатор Интеллекта изобретателя + уровень изобретателя. Костей хитов к4 столько, сколько уровней изобретателя. Скорость 20 футов, полёт 30 футов.\n\nСила 4 (−3), Ловкость 15 (+2), Телосложение 12 (+1), Интеллект 10 (+0), Мудрость 10 (+0), Харизма 7 (−2). Спасбросок Ловкости +2 + БМ, Скрытность +2 + БМ, Внимательность 2 × БМ, пассивная Внимательность 10 + 2 × БМ. Во всех формулах БМ принадлежит изобретателю. Тёмное зрение 60 футов. Слуга понимает языки изобретателя. Иммунитет к урону ядом, состояниям отравления и истощения.\n\nУвёртливость. Если эффект допускает спасбросок Ловкости для половины урона, при успехе гомункул избегает урона, при провале получает половину. При недееспособности увёртливость не действует.\n\nСиловой удар. Дальнобойная атака оружием с модификатором атаки заклинанием изобретателя. Одна видимая изобретателю цель в пределах 30 футов от слуги. При попадании 1к4 + БМ урона силовым полем.\n\nКанал магии. Реакцией слуга доставляет наложенное изобретателем заклинание с дистанцией «касание». Слуга должен находиться в пределах 120 футов от изобретателя.\n\nПример для вымышленного Изобретателя 3 уровня с модификатором Интеллекта +3 и БМ +2. У слуги 7 хитов, Силовой удар +5 к попаданию и 1к4 + 2 урона, пассивная Внимательность 14. Справочник содержит отдельную карточку обычного Гомункула SRD.",
+      "links": [
+        "legacy:2014:mechanic:artificer-eberron-homunculus-servant-errata",
+        "legacy:2014:mechanic:artificer-tasha-homunculus-servant",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:monster:homunculus"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "КД 13 · параметры по Изобретателю · Силовой удар и Канал магии"
+        ]
+      }
+    }
+  ]
+}
