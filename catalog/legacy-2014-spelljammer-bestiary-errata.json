@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-bestiary-errata",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Исправления статблоков Spelljammer",
+        "en": "Spelljammer Bestiary Errata"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=2",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022, с. 1–2. Boo’s Astral Menagerie, с. 13–14, 21, 37, 50, 52–53. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по выбранным публичным исправлениям Wizards of the Coast к статблокам."
+      },
+      "text": "Меркан относится к небожителям. Этот тип учитывают эффекты вроде «Защиты от добра и зла», когда меркан — существо, от которого действует защита. В строке чувств дурноглаза указано слепое зрение. Дальность берётся из его статблока.\n\nВ таблице неисправностей автогнома из бестиария употребляется название Shock. Поправка относится к таблице этого статблока. У звёздного жреца астральных эльфов показатель опасности 5 (1 800 опыта), бонус мастерства +3, хиты 90 (20к8).\n\nУ древнего солнечного дракона показатель опасности 21 (33 000 опыта) и 425 хитов (23к20 + 184). У молодого солнечного дракона показатель опасности 9 (5 000 опыта) и 178 хитов (17к10 + 85). У древнего и взрослого солнечных драконов легендарное действие Blinding Brilliance переименовано в Burst of Light.",
+      "links": [
+        "legacy:2014:mechanic:creature-type-and-spell-targets",
+        "srd51:2014:spell:protection-from-evil-and-good",
+        "srd51:2014:mechanic:monster-senses",
+        "srd51:2014:mechanic:monster-armor-class-and-hit-points",
+        "srd51:2014:mechanic:monster-challenge-and-experience"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Меркан: небожитель. Дурноглаз: слепое зрение",
+          "Автогном: название Shock в таблице неисправностей",
+          "У жреца и двух солнечных драконов уточнены показатели опасности и хиты"
+        ]
+      }
+    }
+  ]
+}
