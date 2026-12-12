@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-background-feat",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Черта предыстории в Spelljammer",
+        "en": "Spelljammer Background Feat · Spelljammer Errata"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=1",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022. Astral Adventurer’s Guide, с. 7. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по публичному исправлению Wizards of the Coast. Сохраняет границу отдельной поправки к книге."
+      },
+      "text": "Предыстории из Astral Adventurer’s Guide дают персонажу черту. Если в игре по этому руководству персонаж берёт предысторию из другого источника и она не даёт ему черту, он выбирает одну из трёх: «Посвящённый в магию», «Одарённый» или «Крепкий». Черта из самой предыстории заменяет этот дополнительный выбор.",
+      "links": [
+        "legacy:2014:mechanic:feat-magic-initiate",
+        "legacy:2014:mechanic:feat-skilled",
+        "legacy:2014:mechanic:feat-tough"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Предыстория из другого источника без черты даёт один выбор из трёх"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-astral-elf-prerequisites",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Астральный эльф: требования и эффекты",
+        "en": "Astral Elf Prerequisites · Spelljammer Errata"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=1",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022. Astral Adventurer’s Guide, с. 10. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по публичному исправлению Wizards of the Coast. Сохраняет границу отдельной поправки к книге."
+      },
+      "text": "При проверке требований и эффектов, для которых нужно быть эльфом, астральный эльф считается эльфом. Например, он удовлетворяет условию происхождения для черты «Эльфийская точность». Остальные условия получения черты проверяются отдельно.",
+      "links": [
+        "legacy:2014:mechanic:feat-elven-accuracy",
+        "srd51:2014:mechanic:monster-stat-block"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Астральный эльф подходит под требования и эффекты для эльфов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-hadozee-glide",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Планирование хадози",
+        "en": "Hadozee Glide · Spelljammer Errata"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=1",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022. Astral Adventurer’s Guide, с. 13. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по публичному исправлению Wizards of the Coast. Сохраняет границу отдельной поправки к книге."
+      },
+      "text": "Хадози может потратить реакцию, если падает и находится как минимум в 10 футах над землёй. Он выбирает горизонтальное направление и перемещается на расстояние, равное его скорости ходьбы. Урон от этого падения равен 0. Например, при скорости ходьбы 30 футов перемещение в выбранном направлении составляет 30 футов.\n\nВ той же поправке свойство Hadozee Resilience переименовано в Hadozee Dodge («Уклонение хадози»).",
+      "links": [
+        "srd51:2014:mechanic:falling",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Падение с высоты от 10 футов: реакция на планирование",
+          "Дальность по горизонтали равна скорости ходьбы, урон от падения равен 0"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-thri-kreen-telepathy",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Телепатия три-крина и видимость",
+        "en": "Thri-kreen Telepathy and Sight · Spelljammer Errata"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=1",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022. Astral Adventurer’s Guide, с. 15. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по публичному исправлению Wizards of the Coast. Сохраняет границу отдельной поправки к книге."
+      },
+      "text": "Три-крин может установить телепатическую связь с существом, которое не видит. Исправление убирает требование видеть собеседника. Дистанцию и прочие условия этой способности смотри в описании три-крина. Общая карточка телепатии чудовищ объясняет отдельные правила для статблоков.",
+      "links": [
+        "srd51:2014:mechanic:monster-languages-and-telepathy"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Видимость собеседника для связи не требуется"
+        ]
+      }
+    }
+  ]
+}
