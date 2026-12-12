@@ -993,3 +993,33 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  await check.onclick();assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'increases'),true);
  assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'feat'),false);
 });
+
+test('the selected feat requirement is announced without moving focus and remains visible on preview', async () => {
+ const e=environment(),commands=[];
+ const requirement='Требование: кампания Planescape.';
+ const description='Выбери тип плана.';
+ const option={id:'legacy:2014:mechanic:feat-scion-of-the-outer-planes',name:{ru:'Наследник внешних планов',en:'Scion of the Outer Planes'},
+  text:requirement+' '+description,source:{title:'Planescape',version:'2014'},requirement,warnings:[]};
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ await e.mount(e.root,{
+  load:async()=>({...data(),featOptions:[option],plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>({...summary(),feat:command.choices[choice].feat}),
+  send:async body=>{commands.push(JSON.parse(body));return saved();}
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ field('mode').value='catalog';field('mode').emit('change');
+ const picker=field('feat');
+ picker.focus();picker.value=option.id;picker.emit('change');
+ const notice=walk(e.root).find(node=>node.role==='status'&&walk(node).some(part=>part.textContent===requirement));
+ assert.ok(notice);
+ assert.equal(e.document.activeElement,picker);
+ assert.equal(walk(e.root).filter(node=>node.textContent===requirement).length,1);
+ assert.ok(walk(e.root).some(node=>node.textContent===description));
+ await e.button('Проверить повышение').onclick();
+ const summaryPanel=walk(e.root).find(node=>node.className==='advancement-summary panel');
+ assert.ok(walk(summaryPanel).some(node=>node.textContent===requirement));
+ const confirm=e.button('Подтвердить повышение');
+ assert.equal(confirm.hidden,false);
+ await confirm.onclick();
+ assert.deepEqual(commands[0].choices[choice].feat,{catalogId:option.id,agreedWithGm:false});
+});

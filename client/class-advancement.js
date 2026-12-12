@@ -98,6 +98,10 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
+ function renderFeatNotices(parent,{requirement,warnings=[]}){
+  if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
+  for(const warning of warnings)el('p',warning,parent).className='notice';
+ }
  function renderAbilityChoice(parent,choice,data){
   const options=data.featOptions;
   let mode=null,featPanel=null,manualPanel=null,agreement=null,feat=null,manual=null;
@@ -127,6 +131,8 @@ el('p','Подтверждается прежний покровитель Ис�
    const search=el('input',undefined,searchLabel);search.type='search';search.maxLength=120;
    const selectLabel=el('label','Черта из справочника',featPanel);selectLabel.className='advancement-field';
    feat=el('select',undefined,selectLabel);feat.name=choice.id+':feat';
+   const notices=el('div',undefined,featPanel);
+   notices.setAttribute('role','status');
    const help=el('div',undefined,featPanel);
    const updateList=()=>{
     const active=feat.value,query=search.value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
@@ -138,13 +144,17 @@ el('p','Подтверждается прежний покровитель Ис�
     feat.value=active;
    };
    const updateDetails=()=>{
+    notices.replaceChildren();
     help.replaceChildren();
     const reference=options.find(option=>option.id===feat.value);
     if(!reference)return;
-    for(const warning of reference.warnings||[])el('p',warning,help).className='notice';
+    renderFeatNotices(notices,reference);
+    const description=reference.requirement&&reference.text.startsWith(reference.requirement)
+     ? reference.text.slice(reference.requirement.length).trimStart() : reference.text;
+    const paragraphs=description.split(/\n\s*\n/);
     const details=el('details',undefined,help);details.open=true;
     el('summary','Описание и условия',details);
-    for(const paragraph of reference.text.split(/\n\s*\n/))el('p',paragraph,details);
+    for(const paragraph of paragraphs)el('p',paragraph,details);
     el('p',reference.source.title+' · '+reference.source.version,details).className='small';
    };
    search.addEventListener('input',updateList);
@@ -182,7 +192,7 @@ el('p','Подтверждается прежний покровитель Ис�
   if(requested.catalogId){
    const reference=data.featOptions?.find(option=>option.id===requested.catalogId);
    if(!reference||result.feat.catalogId!==requested.catalogId)return false;
-   return {name:reference.name.ru, warnings:reference.warnings||[], agreement:requested.agreedWithGm};
+   return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings, agreement:requested.agreedWithGm};
   }
   return result.feat.name===requested.name?{name:requested.name,warnings:[],agreement:requested.agreedWithGm}:false;
  }
@@ -658,7 +668,7 @@ el('p','Подтверждается прежний покровитель Ис�
      }
      if(feat){
       el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
-      for(const warning of feat.warnings)el('p',warning,summary).className='notice';
+      renderFeatNotices(summary,feat);
      }
      renderChosenChanges(summary,data,command);
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);

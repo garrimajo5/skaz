@@ -70,6 +70,7 @@ export function advancementFeats(ledger) {
 }
 
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
+const elementalAdeptId = featId('elemental-adept');
 // Only warn where the sheet provides enough evidence. Other prerequisites stay in the card.
 const abilityPrerequisites = new Map([
   [featId('grappler'), { abilities:['str'], label:'Сила', minimum:13 }],
@@ -83,12 +84,18 @@ export function advancementFeatOptions(current, lookup) {
   const loggedIds = new Set(advancementFeats(current.advancement).map(feat => feat.catalogId));
   return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup))
     .sort((left,right) => left.name.ru.localeCompare(right.name.ru,'ru')).map(entry => {
-    const warnings = [];
-    const requirement = abilityPrerequisites.get(entry.id);
-    if (requirement && requirement.abilities.every(id => current.characterStats.abilities[id] < requirement.minimum)) {
-      warnings.push('Для этой черты обычно нужна характеристика '+requirement.label+' '+requirement.minimum+'. Значение персонажа ниже.');
-    }
-    if (loggedIds.has(entry.id)) warnings.push('Эта черта уже записана. Проверь, разрешено ли взять её повторно.');
-    return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, warnings };
+      // Only extract the authored condition for display. Adjacent benefits stay in the description.
+      const requirement = entry.mechanic.effects[0]?.match(/^Требование: [^.]+\./u)?.[0];
+      const warnings = [];
+      const ability = abilityPrerequisites.get(entry.id);
+      if (ability && ability.abilities.every(id => current.characterStats.abilities[id] < ability.minimum)) {
+        warnings.push('Для этой черты обычно нужна характеристика '+ability.label+' '+ability.minimum+'. Значение персонажа ниже.');
+      }
+      if (loggedIds.has(entry.id)) {
+        warnings.push(entry.id === elementalAdeptId
+          ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
+          : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.');
+      }
+      return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, warnings, ...(requirement ? { requirement } : {}) };
   });
 }
