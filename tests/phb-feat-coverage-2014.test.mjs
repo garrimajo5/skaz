@@ -49,6 +49,6 @@ test('all 42 Player Handbook 2014 observations map exactly once to reviewed in-a
   assert.deepEqual(warnings('defensive-duelist'), []);
   assert.deepEqual(warnings('ritual-caster'), []);
   assert.match(lookup(featId('polearm-master')).text, /пикой/);
-  assert.match(lookup(featId('magic-initiate')).text, /из твоих классов/);
+  assert.match(lookup(featId('magic-initiate')).text, /именно выбранный для черты класс есть у персонажа/);
   assert.match(lookup(featId('elemental-adept')).text, /получить снова/);
 });
