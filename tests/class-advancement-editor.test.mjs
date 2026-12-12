@@ -952,3 +952,44 @@ test('preview reconciliation rebuilds the choices when the server plan changes',
  assert.equal(previewed.fromLevel,5);
  assert.equal(previewed.hpRoll,null);
 });
+
+test('the feat picker keeps the reviewed choice while searching and requires a fresh exact preview after editing', async () => {
+ const e=environment(),commands=[];
+ const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Требование: Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Обычное требование — Сила 13.']};
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ let wrong=false;
+ await e.mount(e.root,{
+  load:async()=>({...data(),featOptions:[option],plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>{
+   commands.push(command);
+   const value=command.choices[choice].feat;
+   return {...summary(),...(value?{feat:wrong?{...value,catalogId:'wrong'}:value}:{})};
+  },
+  send:async()=>saved()
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ const mode=field('mode'),picker=field('feat'),agreement=field('agreement'),manual=field('manual');
+ const check=e.button('Проверить повышение'),apply=e.button('Подтвердить повышение');
+ const choose=(node,value)=>{node.value=value;node.emit('change');};
+ choose(mode,'catalog');choose(picker,option.id);
+ assert.ok(walk(e.root).some(node=>node.textContent===option.warnings[0]));
+ await check.onclick();assert.equal(apply.hidden,false);
+ assert.equal(commands.at(-1).choices[choice].feat.catalogId,option.id);
+ const search=walk(e.root).find(node=>node.type==='search');
+ search.value='не найдено';search.emit('input');
+ assert.equal(picker.value,option.id);
+ assert.equal(apply.hidden,false);
+ agreement.checked=true;agreement.emit('change');assert.equal(apply.hidden,true);
+ wrong=true;await check.onclick();
+ assert.equal(apply.hidden,true);
+ assert.match(walk(e.root).find(node=>node.role==='alert').textContent,/Сервер не подтвердил/);
+ wrong=false;
+ choose(mode,'manual');manual.value='  Личный выбор  ';manual.emit('input');
+ await check.onclick();assert.equal(apply.hidden,false);
+ assert.equal(commands.at(-1).choices[choice].feat.name,'Личный выбор');
+ assert.equal(commands.at(-1).choices[choice].feat.agreedWithGm,false);
+ choose(mode,'ability');
+ assert.equal(apply.hidden,true);
+ await check.onclick();assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'increases'),true);
+ assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'feat'),false);
+});
