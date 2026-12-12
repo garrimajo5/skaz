@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Four selected character-option and bestiary families in the 2022 Spelljammer boxed set",
+  "evidence": "public-publisher-contents",
+  "bodyCoverage": "not-verified",
+  "sources": {
+    "aag": {
+      "title": "Astral Adventurer’s Guide",
+      "url": "https://www.dndbeyond.com/sources/dnd/sais/aag",
+      "capturedAt": "2026-12-12T23:37Z",
+      "bytes": 245485,
+      "sha256": "0038c44fd8976633ab671d781a4d529986f48fc1eb735931eceb1d183b37722d"
+    },
+    "bam": {
+      "title": "Boo’s Astral Menagerie",
+      "url": "https://www.dndbeyond.com/sources/dnd/sais/bam",
+      "capturedAt": "2026-12-12T23:37Z",
+      "bytes": 246290,
+      "sha256": "be569dfa7c6efbd23e6e0454bf9d84bfe74c03909b708ef3d887dc17305231d6"
+    }
+  },
+  "groups": [
+    {
+      "family": "astral-elf",
+      "playable": {
+        "observationId": "dndsu:multiverse:race:213",
+        "book": "aag",
+        "heading": "Astral Elf",
+        "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#AstralElf"
+      },
+      "bestiary": [
+        {
+          "observationId": "dndsu:bestiary:8702",
+          "book": "bam",
+          "heading": "Astral Elf Aristocrat",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#AstralElfAristocrat"
+        },
+        {
+          "observationId": "dndsu:bestiary:8703",
+          "book": "bam",
+          "heading": "Astral Elf Commander",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#AstralElfCommander"
+        },
+        {
+          "observationId": "dndsu:bestiary:8704",
+          "book": "bam",
+          "heading": "Astral Elf Honor Guard",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#AstralElfHonorGuard"
+        },
+        {
+          "observationId": "dndsu:bestiary:8705",
+          "book": "bam",
+          "heading": "Astral Elf Star Priest",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#AstralElfStarPriest"
+        },
+        {
+          "observationId": "dndsu:bestiary:8706",
+          "book": "bam",
+          "heading": "Astral Elf Warrior",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#AstralElfWarrior"
+        }
+      ]
+    },
+    {
+      "family": "autognome",
+      "playable": {
+        "observationId": "dndsu:multiverse:race:214",
+        "book": "aag",
+        "heading": "Autognome",
+        "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#Autognome"
+      },
+      "bestiary": [
+        {
+          "observationId": "dndsu:bestiary:8707",
+          "book": "bam",
+          "heading": "Autognome",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#Autognome"
+        }
+      ]
+    },
+    {
+      "family": "hadozee",
+      "playable": {
+        "observationId": "dndsu:multiverse:race:216",
+        "book": "aag",
+        "heading": "Hadozee",
+        "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#Hadozee"
+      },
+      "bestiary": [
+        {
+          "observationId": "dndsu:bestiary:8841",
+          "book": "bam",
+          "heading": "Hadozee Explorer",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#HadozeeExplorer"
+        },
+        {
+          "observationId": "dndsu:bestiary:8842",
+          "book": "bam",
+          "heading": "Hadozee Shipmate",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#HadozeeShipmate"
+        },
+        {
+          "observationId": "dndsu:bestiary:8843",
+          "book": "bam",
+          "heading": "Hadozee Warrior",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#HadozeeWarrior"
+        }
+      ]
+    },
+    {
+      "family": "thri-kreen",
+      "playable": {
+        "observationId": "dndsu:multiverse:race:218",
+        "book": "aag",
+        "heading": "Thri-kreen",
+        "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#Thrikreen"
+      },
+      "bestiary": [
+        {
+          "observationId": "dndsu:bestiary:8881",
+          "book": "bam",
+          "heading": "Thri-kreen Gladiator",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#ThrikreenGladiator"
+        },
+        {
+          "observationId": "dndsu:bestiary:8882",
+          "book": "bam",
+          "heading": "Thri-kreen Hunter",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#ThrikreenHunter"
+        },
+        {
+          "observationId": "dndsu:bestiary:8883",
+          "book": "bam",
+          "heading": "Thri-kreen Mystic",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#ThrikreenMystic"
+        }
+      ]
+    }
+  ]
+}
