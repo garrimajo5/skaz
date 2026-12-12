@@ -52,7 +52,7 @@ test('the Oath of Devotion preserves all spell assignments and feature limits', 
   assert.ok(get('devotion-oath').links.includes(get(id).id));
  }
  assert.match(text('sacred-weapon'),/к броскам атаки.*минимум \+1.*20 футов.*ещё на 20 футов.*не держишь и не несёшь.*теряешь сознание/s);
- assert.match(text('turn-the-unholy'),/исчадие или нежить.*видит или слышит.*1 минуту или до получения урона/);
+ assert.match(text('turn-the-unholy'),/покажи священный символ и произнеси молитву.*исчадие или нежить.*видит или слышит.*1 минуту или до получения урона/);
  assert.match(text('turn-the-unholy'),/не может добровольно переместиться в пространство в пределах 30 футов.*только совершить Рывок/);
  assert.match(text('holy-nimbus'),/начинающий свой ход в ярком свете.*10 урона излучением.*против заклинаний исчадий и нежити.*продолжительного отдыха/);
  assert.match(text('breaking-oath'),/мастер решает/);
