@@ -69,14 +69,24 @@ export function advancementFeats(ledger) {
   });
 }
 
+const featId = name => 'legacy:2014:mechanic:feat-' + name;
+// Only warn where the sheet provides enough evidence. Other prerequisites stay in the card.
+const abilityPrerequisites = new Map([
+  [featId('grappler'), { abilities:['str'], label:'Сила', minimum:13 }],
+  [featId('inspiring-leader'), { abilities:['cha'], label:'Харизма', minimum:13 }],
+  [featId('defensive-duelist'), { abilities:['dex'], label:'Ловкость', minimum:13 }],
+  [featId('skulker'), { abilities:['dex'], label:'Ловкость', minimum:13 }],
+  [featId('ritual-caster'), { abilities:['int','wis'], label:'Интеллект или Мудрость', minimum:13 }],
+]);
+
 export function advancementFeatOptions(current, lookup) {
   const loggedIds = new Set(advancementFeats(current.advancement).map(feat => feat.catalogId));
-  return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup)).map(entry => {
+  return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup))
+    .sort((left,right) => left.name.ru.localeCompare(right.name.ru,'ru')).map(entry => {
     const warnings = [];
-    // The only numerical prerequisite in the first package is explicit in the
-    // character sheet. Spellcasting may come from sources not bound to the sheet.
-    if (entry.id === 'legacy:2014:mechanic:feat-grappler' && current.characterStats.abilities.str < 13) {
-      warnings.push('Для этой черты обычно нужна Сила 13. Сила персонажа ниже.');
+    const requirement = abilityPrerequisites.get(entry.id);
+    if (requirement && requirement.abilities.every(id => current.characterStats.abilities[id] < requirement.minimum)) {
+      warnings.push('Для этой черты обычно нужна характеристика '+requirement.label+' '+requirement.minimum+'. Значение персонажа ниже.');
     }
     if (loggedIds.has(entry.id)) warnings.push('Эта черта уже записана. Проверь, разрешено ли взять её повторно.');
     return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, warnings };
