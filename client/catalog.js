@@ -298,7 +298,8 @@ const SkazCatalog = (() => {
   }
 
   let detailSerial=0, currentEntry=null, trail=[], returnToInventory=false, referenceReturn=null;
-  const relatedCache=new Map();
+  let relatedCache=new WeakMap();
+  const renderedRelated=new WeakMap();
   let bundleSerial=0, installing=false;
   const usageLabel = usage => ({ 'reference-only': 'Справочная ссылка · без текста', personal: 'Личный импорт', 'cc-by-4.0': 'Открытый материал · CC BY 4.0', 'original-summary': 'Сводка правил СКАЗ' }[usage] || 'Неизвестные условия');
   const scopeText=()=>coverage?.scopes?.srd51Spells?` Заклинания SRD 5.1: актуальных версий установлено ${coverage.scopes.srd51Spells.installed}${coverage.scopes.srd51Spells.upgradable?`, доступны обновления для ${Number(coverage.scopes.srd51Spells.upgradable)}`:''}, подготовлено ${coverage.scopes.srd51Spells.prepared} из ${coverage.scopes.srd51Spells.expected} описаний. Это охват SRD, не всех книг D&D.`:'';
@@ -1072,7 +1073,7 @@ const SkazCatalog = (() => {
   const relatedListRetry='<button id="catalog-related-retry">Повторить загрузку связей</button>';
   function invalidateDetails(){
     ++detailSerial;
-    relatedCache.clear();
+    relatedCache=new WeakMap();
     if(!detailVisible(detailSerial))return;
     const region=document.getElementById('catalog-related');
     if(region?.getAttribute('aria-busy')!=='true')return;
@@ -1107,6 +1108,8 @@ const SkazCatalog = (() => {
       region.innerHTML=related.map(item=>'<button data-catalog-related="'+escape(item.id)+'">'+escape(item.name.ru)+' · '+
         escape(item.name.en)+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>').join('')||'Связанные материалы сейчас недоступны.';
       relatedCache.set(entry,related);
+      // A revision clears request caches, while visible links still open through the current API.
+      renderedRelated.set(region,{entry,related});
       setRelatedBusy(region,false);
       relatedFeedback('');
       if(returnToLink&&document.activeElement===originalFocus){
@@ -1123,9 +1126,11 @@ const SkazCatalog = (() => {
     }
   }
   async function openRelated(id) {
-    if(!detailVisible(detailSerial)||!(currentEntry?.links?.includes(id)||relatedCache.get(currentEntry)?.some(item=>item.id===id)))return;
+    if(!detailVisible(detailSerial))return;
     const region=document.getElementById('catalog-related');
     if(!region||region.getAttribute('aria-busy')==='true')return;
+    const rendered=renderedRelated.get(region);
+    if(!(currentEntry?.links?.includes(id)||rendered?.entry===currentEntry&&rendered.related.some(item=>item.id===id)))return;
     const previous=currentEntry,token=++detailSerial;
     setRelatedBusy(region,true);
     relatedFeedback('Открываем материал…');
@@ -1168,7 +1173,7 @@ const SkazCatalog = (() => {
     try{
       const response=await fetch('/api/catalog/bundled',{method:'POST',headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1'},body:JSON.stringify({version}),signal:AbortSignal.timeout(10000)}),value=await response.json();
       if(!response.ok)throw new Error(value.error||'Не удалось установить подборку');
-      relatedCache.clear();
+      relatedCache=new WeakMap();
       for(const id of ['spell-catalog-setup','inventory-catalog-setup']){const host=document.getElementById(id);if(host)host.innerHTML='';}
       if(bundleVisible(token))modal(`<div id="bundled-catalog"><h2>Подборка установлена</h2><p>Добавлено: ${Number(value.added)}. Обновлено: ${Number(value.updated||0)}. Уже совпадало: ${Number(value.unchanged)}. Прогресс игры не изменён.</p><button id="bundled-done" class="primary">Готово</button></div>`);
       await load();

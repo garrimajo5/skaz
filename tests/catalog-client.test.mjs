@@ -460,6 +460,25 @@ test('a refreshed game releases the linked button and ignores its old response',
  assert.match(h.dialog(),/Child/);
 });
 
+test('a refreshed game keeps the visible optional relation actionable',async()=>{
+ const h=harness('http:',true),{related}=h.separateRelated(),parent={...entry,id:'test:parent',links:[]};
+ const child={...entry,id:'test:child',links:[],name:{ru:'Child',en:'Child'}};
+ h.submit('parent');
+ respond(h.requests[0],{entries:[parent],total:1,relatedHints:[parent.id]});respond(h.requests[1],coverage);
+ await settle();h.detail();
+ respond(h.requests[2],{entry:parent,related:[child]});await settle();
+ const links=related.innerHTML;
+ assert.match(links,/data-catalog-related="test:child"/);
+ h.setOwner('hero:1');h.updateResources();
+ assert.equal(related.innerHTML,links);
+ h.click('',{catalogRelated:child.id});
+ const request=h.requests.at(-1);
+ assert.match(request.url,/id=test%3Achild/);
+ respond(request,{entry:child,related:[]});await settle();
+ assert.match(h.dialog(),/catalog-detail-back/);
+ assert.match(h.dialog(),/Child/);
+});
+
 test('a late linked list from the previous revision does not replace newer related links',async()=>{
  const h=harness('http:',true),{related,feedback}=h.separateRelated(),parent={...entry,kind:'mechanic',id:'test:parent',links:['test:child']};
  const child={...entry,id:'test:child',links:[],name:{ru:'New link',en:'New link'}};
