@@ -1,6 +1,6 @@
 # Игровые происхождения и статблоки Spelljammer
 
-Публичные оглавления двух книг коробки Spelljammer от 15 августа 2022 года подтверждают 16 самостоятельных позиций в выбранных семействах. Игровые варианты перечислены в разделе Character Options, статблоки — в Bestiary. [Astral Adventurer’s Guide](https://www.dndbeyond.com/sources/dnd/sais/aag) · [Boo’s Astral Menagerie](https://www.dndbeyond.com/sources/dnd/sais/bam)
+Публичные оглавления двух книг коробки Spelljammer 2022 года подтверждают 16 самостоятельных позиций в выбранных семействах. Игровые варианты перечислены в разделе Character Options, статблоки — в Bestiary. [Astral Adventurer’s Guide](https://www.dndbeyond.com/sources/dnd/sais/aag) · [Boo’s Astral Menagerie](https://www.dndbeyond.com/sources/dnd/sais/bam)
 
 | Семейство | Игровые происхождения | Индивидуальные статблоки |
 | --- | ---: | ---: |
